@@ -13,13 +13,16 @@
  *
  * Dibs was Magpie until 0.5.0, and was prepared as Magpad and as Ataiva HQ, names dropped before
  * anything was published. 0.5.1 removes all three from the app, its identity, its code and its
- * documents (docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md). The 0.5.0 check read
+ * documents (the maintainer's ../dibs-spec/app-docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md).
+ * The 0.5.0 check read
  * only a capitalised "Magpie" a person could see, because every identity name was still lower-case
  * `magpie`; now those are renamed too, so every spelling is a stray: in any case, inside a word, in a
  * file's name, and in what the old name gave its prefixes and magic (REFUSED).
  *
  * Where one may still stand is the design's list, each entry with its reason, and nothing else:
- *   - EXCEPTED_PATHS: this check and its test, the design and its plan;
+ *   - EXCEPTED_PATHS: this check and its test. The design and its plan were the other two until
+ *     2026-12-18, when they moved to the maintainer's private spec repository with the rest of the
+ *     plans; this repository is public, and a copy put back here is refused like any file;
  *   - the shipped migrations' text in store/migrations.rs (frozenSpans), never edited (AGENTS.md
  *     §1.6), because a database has already run it;
  *   - git history, which no file scan reads;
@@ -64,11 +67,6 @@ export const REFUSED = [
 export const EXCEPTED_PATHS = [
   { path: 'scripts/check-name.mjs', why: 'the check itself: a guard has to know what it guards against' },
   { path: 'scripts/check-name.test.mjs', why: "the check's test, which spells every name the check refuses" },
-  {
-    path: 'docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md',
-    why: 'the design, which has to name what it removes',
-  },
-  { path: 'docs/superpowers/plans/2026-12-08-dibs-0-5-1-one-name.md', why: 'its implementation plan, for the same reason' },
 ];
 const EXCEPTED = new Set(EXCEPTED_PATHS.map((entry) => entry.path));
 

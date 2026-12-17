@@ -512,8 +512,10 @@ To publish (this script never does):
   # 3. The Homebrew tap is the same repository: commit the rendered cask to Casks/dibs.rb.
   cp "$OUT/dibs.rb" <checkout of $REPO>/Casks/dibs.rb   # then commit and push there
 
-  # 4. Tag the source it came from, in this repository.
+  # 4. Tag the source it came from, in this repository (ao/dibs, public), and push the tag once
+  #    scripts/prepush-check.sh passes for it.
   git tag -a $TAG -m "$PRODUCT $VERSION" $COMMIT
+  scripts/prepush-check.sh $TAG && git push origin $TAG
 
   # 5. Bump [package] version in src-tauri/Cargo.toml and "version" in package.json for the next one.
 EOF

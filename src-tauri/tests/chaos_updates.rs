@@ -1,7 +1,7 @@
 //! Chaos for the updater's own half: the swap that puts a verified download where the running
 //! copy is (`updates::swap_in`). The network half — `latest.json`, the download, its minisign
 //! check — is tauri-plugin-updater's, reached only through an `AppHandle` on macOS
-//! (`updates/macos.rs`), and is in `docs/superpowers/chaos-native-checklist.md` for a Mac.
+//! (`updates/macos.rs`), and is in `../dibs-spec/app-docs/superpowers/chaos-native-checklist.md` for a Mac.
 //!
 //! The promise here is the one that matters most to a user: **whatever goes wrong, there is a
 //! working copy of Dibs where they keep it.** Every failure must leave the running copy in place,

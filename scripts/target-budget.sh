@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/target-budget.sh — Dibs's Rust build directories: how big they are, and the rules that
-# keep them from filling the disk (docs/superpowers/AGENTS.md, "Build directories and disk").
+# keep them from filling the disk (../dibs-spec/app-docs/superpowers/AGENTS.md, "Build directories and disk").
 #
 #   scripts/target-budget.sh report              every target directory on this machine: size, last
 #                                                build, what the policy says to do with it; free space

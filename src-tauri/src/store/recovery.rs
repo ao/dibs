@@ -12,7 +12,7 @@
 //! `ClipboardStore.open()` `DELETE`s the database, its `-wal` and its `-shm` on
 //! **any** open failure, unable to tell corruption from `SQLITE_BUSY`, a full disk,
 //! or a failed statement preparation — so a future column rename silently wipes
-//! every user's history (`docs/research/2026-09-17-tinycast-codebase.md` §16.2 #3).
+//! every user's history (`../dibs-spec/app-docs/research/2026-09-17-tinycast-codebase.md` §16.2 #3).
 //!
 //! Neither. This module:
 //!

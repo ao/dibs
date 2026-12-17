@@ -1,4 +1,4 @@
-//! Recall — `next`'s G5 (`docs/superpowers/specs/2026-10-27-dibs-next-design.md`): three ways
+//! Recall — `next`'s G5 (`../dibs-spec/app-docs/superpowers/specs/2026-10-27-dibs-next-design.md`): three ways
 //! to get back to something you copied that plain search cannot reach.
 //!
 //! | Part | What it adds | Where it lives |

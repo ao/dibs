@@ -3,7 +3,7 @@
  * (`onHubKeyDown`) — answer a key with the state on screen, even one pressed the moment that state
  * changed. The release gate's first root cause was a listener bound in `useEffect`, which React
  * runs after the commit that drew the change, so a key in between reached the previous render's
- * (`docs/superpowers/release-gate-2026-10-28.md`); ff1's re-check suspected these two of it, both
+ * (`../dibs-spec/app-docs/superpowers/release-gate-2026-10-28.md`); ff1's re-check suspected these two of it, both
  * still bound that way.
  *
  * **ff2 checked them and called the mode keymap safe, on a premise that does not hold.** It said a

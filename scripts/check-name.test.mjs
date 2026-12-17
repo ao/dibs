@@ -102,7 +102,7 @@ describe('what the check refuses', () => {
     expect(offending('src-tauri/swift/MagpieNative/Probe.swift', 'import Foundation\n')).toEqual([
       { line: 0, text: 'src-tauri/swift/MagpieNative/Probe.swift', name: 'Magpie' },
     ]);
-    expect(offending('docs/superpowers/plans/2026-11-03-magpad-r1-rename.md', 'Magpad\n').map((h) => h.line)).toEqual([0, 1]);
+    expect(offending('docs/plans/2026-11-03-magpad-r1-rename.md', 'Magpad\n').map((h) => h.line)).toEqual([0, 1]);
     // The product's own name, its identifiers and its link scheme are what every one becomes.
     for (const line of ['About Dibs', '"identifier": "com.ataiva.dibs",', 'dibs://clip/42', 'config_dir.join("dibs.db")']) {
       expect(flagged('src/x.ts', line), line).toBe(false);
@@ -179,9 +179,12 @@ describe('what the check refuses', () => {
 
 describe('where a former name may stand', () => {
   // The design's list (§ "How a stray name is kept out") and nothing else. The places the 0.5.0
-  // check let the old name stand — dated documents, release notes, the spec suite's copies, the
-  // baselines, the identity pins — are refused now: each is renamed by a later task of the plan.
-  it('allows a former name only in the check, the shipped migrations, the design and its plan', () => {
+  // check let the old name stand (dated documents, release notes, the spec suite's copies, the
+  // baselines, the identity pins) are refused now: each was renamed by a later task of the plan.
+  // The design and its plan were exceptions too until 2026-12-18, when the plans left this public
+  // repository for the maintainer's private one: a copy put back here is not an exception.
+  it('allows a former name only in the check, its test and the shipped migrations', () => {
+    expect(EXCEPTED_PATHS.map((entry) => entry.path)).toEqual(['scripts/check-name.mjs', 'scripts/check-name.test.mjs']);
     const every = 'Magpie, magpad, Ataiva HQ, MAG-066, .mpc-x, --mpc-x, --mp-x, .mpa-x, --mpa-x, mps-x, mpf-x, MGPNEST';
     for (const { path, why } of EXCEPTED_PATHS) {
       expect(offending(path, every), path).toEqual([]);
@@ -191,6 +194,8 @@ describe('where a former name may stand', () => {
       'docs/superpowers/plans/2026-09-17-x.md',
       'docs/superpowers/specs/2026-11-03-magpad-0.5.0-design.md',
       'docs/superpowers/HANDOFF.md',
+      'docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md',
+      'docs/superpowers/plans/2026-12-08-dibs-0-5-1-one-name.md',
       'release/v0.5.0/notes.md',
       'spec-trace.tsv',
       'baselines/v0.4.0/vitest.json',

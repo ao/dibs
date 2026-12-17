@@ -427,7 +427,7 @@ impl Store {
     /// turns into an immediate `SQLITE_BUSY`, which on the startup path means an app
     /// that does not launch. Tinycast ships no `busy_timeout` on either of its
     /// connections and its own import path sets 5000ms while naming the risk
-    /// (`docs/research/2026-09-17-tinycast-codebase.md` §16.2 #5).
+    /// (`../dibs-spec/app-docs/research/2026-09-17-tinycast-codebase.md` §16.2 #5).
     fn set_busy_timeout(conn: &Connection) -> Result<()> {
         conn.busy_timeout(std::time::Duration::from_millis(BUSY_TIMEOUT_MS))?;
         Ok(())

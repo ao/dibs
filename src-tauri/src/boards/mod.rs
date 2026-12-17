@@ -1,5 +1,5 @@
 //! Boards: clips put together under a name, reached by `@boards` and filled by "Add to board…"
-//! (design `docs/superpowers/specs/2026-10-29-boards-and-snippets-design.md` §3).
+//! (design `../dibs-spec/app-docs/superpowers/specs/2026-10-29-boards-and-snippets-design.md` §3).
 //!
 //! | File | Holds |
 //! |---|---|

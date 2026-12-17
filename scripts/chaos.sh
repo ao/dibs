@@ -60,7 +60,7 @@ step "disk full, a second volume, resident memory" \
   --skip chaos_store_child --skip undo_after_the_clock_went_back \
   --skip a_data_directory_deleted_while_running
 if [ "${1:-}" = --known ]; then
-  # Expected to fail until fixed; see docs/superpowers/chaos-native-checklist.md, "Found on
+  # Expected to fail until fixed; see ../dibs-spec/app-docs/superpowers/chaos-native-checklist.md, "Found on
   # Linux and not fixed". Reported, never counted against the run.
   echo "==== known defects (expected to fail)"
   cargo test --test chaos_time -- --ignored --exact undo_after_the_clock_went_back_puts_back_the_delete_the_user_just_made || true

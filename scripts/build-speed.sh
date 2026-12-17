@@ -4,7 +4,7 @@
 #   scripts/ec2/builder.sh run --head "bash scripts/build-speed.sh profiles parallel noop sccache"
 #
 # Prints one tab-separated line per measurement (`what  config  seconds  bytes`) and keeps them in
-# ~/build-speed/results.tsv. docs/superpowers/build-speed-2026-10-28.md holds what was measured.
+# ~/build-speed/results.tsv. ../dibs-spec/app-docs/superpowers/build-speed-2026-10-28.md holds what was measured.
 #
 #   profiles   the release profile as it is (lto = true, codegen-units = 1) against thin LTO with
 #              codegen-units = 16, set through CARGO_PROFILE_RELEASE_*: a cold build of each, then

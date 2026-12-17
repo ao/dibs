@@ -202,7 +202,7 @@ discussion.
 **1. Diverge and converge.** Device A and device B write **concurrently**, each into its own
 `devices/<id>/` prefix, neither having seen the other. A third container, which wrote nothing,
 reads the whole Nest and asserts — which is the plan's own requirement
-(`docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:688-689`) and the M0 lesson at `:53-57`.
+(`../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:688-689`) and the M0 lesson at `:53-57`.
 28 assertions pass in phase 1 and 35 in phase 2, including all four of the gate assertions the plan
 carried at the time (`:25-30`). **Citations into that plan were re-resolved twice on 2026-10-08**, the
 second time because the first re-resolution was itself overtaken within the day: the plan was amended
@@ -283,7 +283,7 @@ as a union, and express revocation as a signed tombstone record in the revoking 
 rather than as a rewrite of a shared file. That makes `DIBS-M56`'s "exactly one writer" true without
 an asterisk, and it is the single highest-value change this harness found.
 
-**Adopted 2026-10-08.** This is no longer a recommendation. `docs/superpowers/specs/2026-09-14-dibs-design.md`
+**Adopted 2026-10-08.** This is no longer a recommendation. `../dibs-spec/app-docs/superpowers/specs/2026-09-14-dibs-design.md`
 §16.1 now carries `meta/devices/<uuid>.age` in its layout, a writer census, and revocation as a signed
 record in the revoking device's own log; §16.3 moves the rotated content key to
 `devices/<revoker>/keys-NNNNNN.age` wrapped to the survivor set. The M4 plan carries the same under

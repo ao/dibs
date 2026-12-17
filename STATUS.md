@@ -97,7 +97,7 @@ The other two gates — `cargo clippy --all-targets -- -D warnings` and
 `npm run check:contracts` — and why `-j 2` / `--maxWorkers=2` are mandatory here,
 are in [`AGENTS.md`](AGENTS.md) §4.
 
-The maintainer's private proof captures include real output from that harness, not a mockup. Public source snapshots omit those historical images because they show the previous product name.
+The maintainer's private proof captures include real output from that harness, not a mockup. They are not in this repository, because they show the previous product name.
 
 ## Done and verified
 
@@ -207,7 +207,7 @@ npm run dev:web
 ```
 
 No signing identity, no Accessibility grant, no access to your real clipboard —
-the harness serves fixtures. The maintainer's private light and dark proof captures are output from that harness. Public source snapshots omit those historical images because they show the previous product name.
+the harness serves fixtures. The maintainer's private light and dark proof captures are output from that harness. They are not in this repository, because they show the previous product name.
 
 ## Decisions I made without asking
 
@@ -361,7 +361,7 @@ Worth recording because none would have been caught by review:
   `hotkey.stack.pasteNext` and `hotkey.stack.join`
 
 And the plan document exists:
-`docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` §3, *Ordered work
+`../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` (the maintainer's, private) §3, *Ordered work
 packages* — **P1 through P20**, each independently buildable, with a contention
 protocol (§3.0) for the four files nearly every package touches. Two of the three
 uncommitted streams are packages from it: FTS5 search is **P1**, the design-token

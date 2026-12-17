@@ -1468,7 +1468,7 @@ const ALIAS_RELEASE_PSEUDO_KIND: u8 = 0xFE;
 /// A FOLD OF [`ingest`], AND ITS ORDER CANNOT MATTER: `ingest(s, r)` is `join(s, accumulate(&[r]))`,
 /// and [`join`] is commutative, associative and idempotent. So iCloud Drive re-presenting a file —
 /// the normal behaviour of this transport rather than a fault
-/// (`docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:42-43`), and `DIBS-M62` criterion 3's case —
+/// (`../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:42-43`), and `DIBS-M62` criterion 3's case —
 /// changes nothing, and needs no deduplication to change nothing.
 ///
 /// IT USED TO DEDUPLICATE BY [`RecordId`] FIRST, keeping the LAST record for each identity, and

@@ -128,7 +128,7 @@ pub const SETTINGS_KEY: &str = "sync.settings";
 pub const BACKUP_KEY: &str = "sync.backup";
 
 /// The folder inside iCloud Drive a default Nest lives in. Visible in Finder, where the user can
-/// see it and delete it; see `docs/superpowers/sync-two-mac-test-plan.md` for why not the app's own
+/// see it and delete it; see `../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md` for why not the app's own
 /// iCloud container. Named for Dibs in 0.5.1, before sync had been set up on any Mac, and pinned
 /// from here: every Mac syncing finds the others' files by this name, and another one splits them
 /// into two Nests (`tests/identity.rs`).

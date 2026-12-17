@@ -378,7 +378,7 @@ MAC_TARGET="${DIBS_MAC_TARGET_DIR:-$SCRATCH/mac-build/target}"
 SLOT="${DIBS_BUILD_SLOT:-$SCRATCH/streams/build-slot}"
 # `mac cargo ARGS` is scripts/target-budget.sh's `cargo`: the disk guard, the shared target's lock for
 # the whole command, the build slot, background priority unless DIBS_OWNER_WAITING=1, no incremental
-# state, and a sweep of what no recent build used (docs/superpowers/AGENTS.md, "Build directories").
+# state, and a sweep of what no recent build used (../dibs-spec/app-docs/superpowers/AGENTS.md, "Build directories").
 mac() {
   shift
   DIBS_MAC_TARGET_DIR="$MAC_TARGET" DIBS_BUILD_SLOT="$SLOT" bash scripts/target-budget.sh cargo "$@"

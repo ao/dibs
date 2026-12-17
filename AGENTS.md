@@ -8,6 +8,14 @@ coherent only when its invariants are written down *where they will be read* —
 not in a plan nobody opens twice. If you are an agent or a new contributor, read §1 and §2
 before you write anything; everything after that is reference.
 
+**This repository, `github.com/ao/dibs`, is where Dibs is developed, and it is public.** Every
+file and every commit pushed here is published, its author and message included. The
+maintainer's plans, specs and research are not here: they live in a private spec repository,
+checked out beside this one as `../dibs-spec`, under `app-docs/superpowers/` and
+`app-docs/research/`. Where this file or a comment names one of them, it names it there; a
+contributor does not have them and does not need them. Releases, the Homebrew cask and the
+updater feed are in `github.com/ao/dibs-homebrew-tap`.
+
 ---
 
 ## 0. Posture
@@ -35,7 +43,8 @@ system-wide ⌘V with no verification and deletes a database it cannot open.
 
 **Correctness over reach.** Where the two conflict — an unsandboxed extension host that runs
 arbitrary third-party JavaScript in-process is the standing example — Dibs declines the
-reach and says so in `docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` §4.
+reach and says so in the maintainer's parity checklist
+(`../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` §4).
 
 ---
 
@@ -214,10 +223,11 @@ destination, which read as the verb doing nothing.
 
 ### Research is evidence about the thing researched
 
-`docs/research/` holds a full read of the nearest competitor. **A bug found there is evidence
-about them, not about us.** Two entries in `docs/superpowers/plans/2026-09-17-dibs-polish.md`
-had to be withdrawn because they were written from the competitor's defects without opening
-our own files. Check the code before asserting a defect in it.
+The maintainer's research (`../dibs-spec/app-docs/research/`) holds a full read of the nearest
+competitor. **A bug found there is evidence about them, not about us.** Two entries in the polish
+plan (`../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-polish.md`) had to be withdrawn
+because they were written from the competitor's defects without opening our own files. Check the
+code before asserting a defect in it.
 
 ---
 
@@ -246,6 +256,8 @@ our own files. Check the code before asserting a defect in it.
 | `src/surfaces/ask/` | The AI surface. |
 | `src/surfaces/settings/` | Settings, rendered from the schema. Plus Tour and Permissions. |
 | `packages/api/src/generated/` | **Generated.** Never hand-edit; run `npm run check:contracts`. |
+| `scripts/ec2/`, `baselines/`, `scripts/release-gate.sh` | The maintainer's EC2 builders, the recorded gate runs and the release gate. Their private values (the AWS profile and account, the Macs' folders) are not in this repository: `scripts/maintainer-paths.sh` reads them from the maintainer env file, and a script that needs one refuses without it. |
+| `scripts/prepush-check.sh`, `scripts/oss/` | What a push here must pass: gitleaks, the identity scan (its rules are private, beside the maintainer env file), the licence inventory. |
 
 ### Serialised paths
 
@@ -276,12 +288,14 @@ is a list nobody opens.
 | give a kind of row in All a key of its own | `src/surfaces/clipboard/keymap/rowChords.ts` — one table; its test refuses a key twice on one row kind, and the `?` Help sheet lists it |
 | style anything | `src/ui/tokens.css`, `textMetrics.ts` |
 | claim a change is done | §4, all five gates |
-| decide what to build next | `docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` |
+| push to this repository | `scripts/prepush-check.sh`, which must pass: secrets, the identity scan, former names, licences, no agents' folder, no symlink, no file over 10 MB, and every commit by the public identity. Everything pushed here is public |
+| decide what to build next | the maintainer's `../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` |
 
 ### Documents, and what each is for
 
-The public source leaves out `docs/superpowers/` and `docs/research/`; the documents below that live
-there are the maintainer's.
+The first four are in this repository. The rest are the maintainer's and private, in the spec
+repository beside this one: each path below is relative to its `app-docs/` folder
+(`../dibs-spec/app-docs/` from here). This repository holds no copy of any of them.
 
 | Document | For |
 |---|---|
@@ -289,17 +303,17 @@ there are the maintainer's.
 | `docs/privacy.md` | What Dibs refuses, what it cannot tell is a password, what never leaves the Mac, and every network call. Its lists are generated from the code and a test refuses a stale one; the README and the site point at it. |
 | `STATUS.md` | Where the project stood on 2026-09-22 (a dated page, not 0.5.0), and — more valuable — the bugs found by *using* the app, each dated and recorded with how it hid. |
 | `docs/numbers.md` | The measured numbers — memory with the web views, launch to capturing, keystroke to paint, at 100,000 clips and empty — and how to take them again. Its table and the README's are rendered from `docs/numbers/<date>.json` by `scripts/measure-app.mjs`; a number typed into either fails `measure-report.test.mjs`. |
-| `docs/superpowers/HANDOFF.md` | What a fresh context needs and cannot re-derive: competitive reality, the hub's design numbers, this machine's quirks. §1 and §7 are facts as of 2026-09-22, not current ones; §2–§6 are a dated session log. Correct any of it by annotation rather than by rewriting. |
-| `docs/superpowers/specs/2026-09-14-dibs-design.md` | The design. §5 frozen contracts, §7.1 privacy ordering, §15 what real users complain about. |
-| `docs/research/2026-09-17-tinycast-codebase.md` | The nearest competitor, read from source, every claim `path:line`-cited. §4 is its design system with real numbers; §16 is copy/avoid. |
-| `docs/research/2026-09-17-tinycast-market.md` | Counted demand evidence: what users ask for and what that maintainer refuses in writing. |
-| `docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` | 500 capabilities, one row each, with status and size. The worksheet. |
-| `docs/superpowers/plans/2026-09-17-dibs-parity-and-wedge.md` | Positioning, the ranking ladder, sync, notarisation. |
-| `docs/superpowers/plans/2026-09-17-dibs-polish.md` | The open defects and the design-token pass. |
-| `docs/superpowers/plans/2026-09-16-dibs-one-grammar.md` | Why Clips, Apps, Ask and Notes are one list with one gesture rather than four features. Read it before adding a mode. |
-| `docs/superpowers/plans/2026-09-16-dibs-m4-sync.md` | Sync ("the Nest"), `LocalFolder` only. Planned, nothing built. Its load-bearing decision: every log record carries its own length and checksum, because iCloud can present a partially-uploaded file. |
-| `docs/superpowers/plans/2026-09-14-dibs-p0-spike-and-harness.md` | **Historical.** The P0 spike and dev-harness plan, task-by-task with checkboxes. Landed. |
-| `docs/superpowers/AGENTS.md` | **Historical.** The P0–P3 parallel-stream ownership tables. Superseded by this file for anything current. |
+| `superpowers/HANDOFF.md` | What a fresh context needs and cannot re-derive: competitive reality, the hub's design numbers, this machine's quirks. §1 and §7 are facts as of 2026-09-22, not current ones; §2–§6 are a dated session log. Correct any of it by annotation rather than by rewriting. |
+| `superpowers/specs/2026-09-14-dibs-design.md` | The design. §5 frozen contracts, §7.1 privacy ordering, §15 what real users complain about. |
+| `research/2026-09-17-tinycast-codebase.md` | The nearest competitor, read from source, every claim `path:line`-cited. §4 is its design system with real numbers; §16 is copy/avoid. |
+| `research/2026-09-17-tinycast-market.md` | Counted demand evidence: what users ask for and what that maintainer refuses in writing. |
+| `superpowers/plans/2026-09-17-dibs-parity-checklist.md` | 500 capabilities, one row each, with status and size. The worksheet. |
+| `superpowers/plans/2026-09-17-dibs-parity-and-wedge.md` | Positioning, the ranking ladder, sync, notarisation. |
+| `superpowers/plans/2026-09-17-dibs-polish.md` | The open defects and the design-token pass. |
+| `superpowers/plans/2026-09-16-dibs-one-grammar.md` | Why Clips, Apps, Ask and Notes are one list with one gesture rather than four features. Read it before adding a mode. |
+| `superpowers/plans/2026-09-16-dibs-m4-sync.md` | Sync ("the Nest"), `LocalFolder` only. Planned, nothing built. Its load-bearing decision: every log record carries its own length and checksum, because iCloud can present a partially-uploaded file. |
+| `superpowers/plans/2026-09-14-dibs-p0-spike-and-harness.md` | **Historical.** The P0 spike and dev-harness plan, task-by-task with checkboxes. Landed. |
+| `superpowers/AGENTS.md` | **Historical.** The P0–P3 parallel-stream ownership tables. Superseded by this file for anything current. |
 
 ---
 
@@ -332,7 +346,7 @@ And one that no command checks:
 **Any document your change made wrong is fixed in the same commit.** Stolen from the nearest
 competitor's contract, and it is the rule that keeps a file like this one true. A plan that
 still lists a defect you fixed will send the next person to fix it again — which has already
-happened here, twice, in `docs/superpowers/plans/2026-09-17-dibs-polish.md`.
+happened here, twice, in the polish plan (`../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-polish.md`).
 
 ---
 

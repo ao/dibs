@@ -3,7 +3,7 @@
 //!
 //! It is the one folder a launch opens. Nothing chooses between folders: the move of a history out
 //! of the folder the app had before 0.5.0 went with the upgrade path from it (the 0.5.1 design,
-//! `docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md`, decision 2), so a history
+//! `../dibs-spec/app-docs/superpowers/specs/2026-12-08-dibs-0-5-1-one-name-design.md`, decision 2), so a history
 //! still there stays where it was, unread, and Dibs begins its own here.
 use std::path::{Path, PathBuf};
 

@@ -185,10 +185,22 @@ Dibs is licensed GPL-3.0-or-later ([LICENSE](LICENSE)). A contribution is made u
 licence — what comes in goes out on the same terms. No CLA: there is no contributor licence
 agreement to sign, and nobody can relicense your work without you.
 
+## This repository
+
+This is where Dibs is developed, and it is public: every commit pushed here is published, with its
+author and message. Releases, the Homebrew cask and the updater feed live in
+[ao/dibs-homebrew-tap](https://github.com/ao/dibs-homebrew-tap). The maintainer's plans, specs and
+research are in a private repository; where a comment names one (`../dibs-spec/app-docs/...`),
+you do not need it to understand or change the code beside it.
+
 ## Maintainer tooling you will not have
 
 Some scripts in this tree are the maintainer's own and need things you do not have: the EC2 build
-farm that `scripts/release-gate.sh` drives, its recorded baselines, and the release certificate and
-update key that `scripts/release.sh` and `scripts/mint-signing-identity.sh` use. None of them is
-needed to build, test or send a change: the gates run on any machine with the toolchain in
-AGENTS.md §5 — Linux included, with Tauri's Linux prerequisites, though only a Mac runs the app.
+farm that `scripts/ec2/` and `scripts/release-gate.sh` drive, and the release certificate and
+update key that `scripts/release.sh` and `scripts/mint-signing-identity.sh` use. The values that
+are the maintainer's alone, such as the AWS profile the builders run under, are not in this
+repository: `scripts/maintainer-paths.sh` reads them from a private file, and a script that needs
+one says so and stops. `scripts/prepush-check.sh`, which the maintainer runs before every push,
+needs the private identity rules for the same reason. None of them is needed to build, test or
+send a change: the gates run on any machine with the toolchain in AGENTS.md §5 (Linux included,
+with Tauri's Linux prerequisites, though only a Mac runs the app).

@@ -22,7 +22,7 @@ tmp="$(mktemp -d)"; tar -x -C "$tmp"
 rsync -rlpc --delete --exclude=/node_modules/ --exclude=/src-tauri/target/ "$tmp/" "$dst/"
 rm -rf "$tmp"; cd "$dst"
 
-# The disk (docs/superpowers/AGENTS.md, "Build directories and disk"): first the targets of trees
+# The disk (../dibs-spec/app-docs/superpowers/AGENTS.md, "Build directories and disk"): first the targets of trees
 # nobody has built in for two days, and orphaned fuzz copies; then, below 40 GB free, the least
 # recently built of the rest; then the guard, which stops a run below 20 GB rather than fill the disk.
 # DIBS_TARGET_PRUNE=0 skips the pruning, never the guard. DIBS_MIN_FREE_GB sets the guard's level: the

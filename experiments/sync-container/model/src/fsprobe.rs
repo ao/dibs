@@ -377,7 +377,7 @@ pub fn registry_check(nest: &Path, mode: &str, expected: usize) -> i32 {
 // REORDERED VISIBILITY — the one iCloud behaviour the plan names that a container CAN model.
 // ---------------------------------------------------------------------------------------------
 //
-// `docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:33-36` lists three daemon behaviours the
+// `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:33-36` lists three daemon behaviours the
 // format must survive: a partially-uploaded file, a "downloading" state where `read()` returns
 // short, and REORDERED VISIBILITY. The first two are about bytes inside one file and a container
 // reproduces them (see `midwrite_*` above). The third is about WHICH FILES EXIST, and a container

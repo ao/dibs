@@ -1,5 +1,5 @@
 //! Snippets: text the user wrote, pasted by name with `;name` in the field, with placeholders
-//! (design `docs/superpowers/specs/2026-10-29-boards-and-snippets-design.md` §4).
+//! (design `../dibs-spec/app-docs/superpowers/specs/2026-10-29-boards-and-snippets-design.md` §4).
 //!
 //! | File | Holds |
 //! |---|---|

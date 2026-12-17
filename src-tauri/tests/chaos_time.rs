@@ -99,7 +99,7 @@ fn a_clock_jump_never_makes_retention_take_a_pinned_clip_or_anything_at_all_goin
 /// sequence beside the stamp, which is a migration, and the next migration number is held for
 /// sync (`lib.rs`). Stamping the new batch after the newest one instead would hold it as long
 /// past its window as the clock jumped. Needs a decision; recorded in
-/// `docs/superpowers/chaos-native-checklist.md` with the other open findings.
+/// `../dibs-spec/app-docs/superpowers/chaos-native-checklist.md` with the other open findings.
 #[test]
 #[ignore = "known defect: ⌘Z orders delete batches by wall-clock stamp (see the comment); run by scripts/chaos.sh --known"]
 fn undo_after_the_clock_went_back_puts_back_the_delete_the_user_just_made() {

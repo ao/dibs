@@ -85,7 +85,7 @@ fn a_settings_file_that_does_not_parse_is_kept_rather_than_written_over() {
 /// provider is an error naming the four that exist, and a switch of the wrong kind is reported to
 /// the pane as its default, the one normalisation `Settings::effective` makes. What is left open —
 /// the pane drawing a mistyped number as the default while Rust reads it as unlimited — is in
-/// `docs/superpowers/chaos-native-checklist.md`.
+/// `../dibs-spec/app-docs/superpowers/chaos-native-checklist.md`.
 #[test]
 fn a_value_of_the_wrong_kind_removes_nothing_and_routes_no_prompt() {
     let wrong = [json!(null), json!(true), json!(-7), json!(1e300), json!("2GB"), json!([1, "x"]), json!({"a": 1})];

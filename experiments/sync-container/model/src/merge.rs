@@ -1,5 +1,5 @@
 //! The merge rules, as a pure function over a set of records. No I/O and no clock, which is what
-//! `docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:157` requires of the real one.
+//! `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:157` requires of the real one.
 //!
 //! WHAT IS MODELLED, with the row that owns each rule:
 //!   * union by hash, `copy_count` summed, `first_copied_at` min, `last_copied_at` max — `DIBS-M62` 1-2

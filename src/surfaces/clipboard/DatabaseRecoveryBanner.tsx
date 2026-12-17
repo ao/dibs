@@ -5,7 +5,7 @@
  * ## Why this is the loudest thing the panel can say
  *
  * Refusing to launch over a corrupt database is Maccy's bug (spec §15) and *deleting* it is the
- * nearest competitor's (`docs/research/2026-09-17-tinycast-codebase.md` §16.2 item 3 — it
+ * nearest competitor's (`../dibs-spec/app-docs/research/2026-09-17-tinycast-codebase.md` §16.2 item 3 — it
  * cannot tell corruption from `SQLITE_BUSY` and removes the file either way). Dibs does
  * neither: `store::recovery` renames the damaged file, starts empty, and reports.
  *

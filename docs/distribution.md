@@ -289,7 +289,7 @@ On the Mac that holds both keys (next section), with a clean tree:
 3. It **prints, and never runs**, the publish commands: a draft `gh release create` with every
    asset, then `gh release edit --draft=false --latest` (a release is visible to every installed
    copy the moment it is published, so the assets go up first), the cask commit for the tap, and a
-   tag for this repository.
+   tag for this repository, `ao/dibs`, pushed here once `scripts/prepush-check.sh` passes for it.
 
 The base URL is one variable: `plugins.updater.endpoints[0]` in `tauri.conf.json`
 (`https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json`), because that
@@ -298,7 +298,11 @@ cask's URLs from it. To move the hosting, change it there and publish one releas
 place, so the copies in the field learn the new address.
 
 **Publishing** needs the public repository `ao/dibs-homebrew-tap` (design §5.1), with `Casks/dibs.rb` in it. Nothing
-in this repository creates or renames it.
+in this repository creates or renames it. The two repositories split the work: the source, its
+history and its release tags are here, in `ao/dibs`, which is public and where Dibs is developed;
+the release assets, the cask, `install.sh` and `latest.json` are on the tap, which every
+installed copy reads. Moving the source changes no installed copy; moving the tap needs the step
+above.
 
 Release-only settings live in `src-tauri/tauri.release.conf.json`, merged over `tauri.conf.json`
 with `--config`, not in `tauri.conf.json` itself: with `createUpdaterArtifacts` on, every

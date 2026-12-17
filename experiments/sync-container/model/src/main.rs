@@ -62,11 +62,10 @@ fn usage() -> i32 {
 
 fn provenance(repo: &Path) {
     println!("PROVENANCE the model ran against the repository mounted at {}", repo.display());
-    let files = [
-        "docs/superpowers/plans/2026-09-16-dibs-m4-sync.md",
-        "docs/superpowers/specs/2026-09-14-dibs-design.md",
-        "src-tauri/Cargo.toml",
-    ];
+    // The sync plan and the design the model was written against were here too until 2026-12-18,
+    // when they moved to the maintainer's private spec repository (../dibs-spec/app-docs/): this
+    // repository is public, and a provenance line for a file it does not hold says only UNREADABLE.
+    let files = ["src-tauri/Cargo.toml"];
     for f in files {
         let p = repo.join(f);
         match std::fs::read(&p) {

@@ -81,7 +81,7 @@
 //! top `⌊log2 E⌋ + 1` bits survive, where `E = ⌊log2 L⌋`, which leaks O(log log L) bits and costs at
 //! most 6.25 % above 1 KiB (3.2 % above 64 KiB). Every clip, registry entry and retirement under
 //! 1 KiB — nearly all of them — is one size; an image's size says which of about 16 steps per
-//! doubling it is in. Measured over the shapes the folder holds: `docs/superpowers/CONTINUE-sync-and-convergence.md`.
+//! doubling it is in. Measured over the shapes the folder holds: `../dibs-spec/app-docs/superpowers/CONTINUE-sync-and-convergence.md`.
 //!
 //! # ARRIVAL AND DAMAGE ARE NOW TOLD APART HERE, and `age` could not
 //!
@@ -433,7 +433,7 @@ impl fmt::Display for KeyId {
 ///
 /// The secret lives in a synchronizable iCloud Keychain item where the build allows one, and that
 /// needs an entitlement only a paid Developer ID signs; Dibs today is signed with a self-signed
-/// identity, which gets the login keychain only (`docs/superpowers/sync-two-mac-test-plan.md`). So
+/// identity, which gets the login keychain only (`../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md`). So
 /// this code is how a second Mac joins: the first Mac shows it in Settings › Sync, the person types
 /// it on the second. It is also the backstop if iCloud Keychain is off or reset.
 ///

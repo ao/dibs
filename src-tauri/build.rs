@@ -50,7 +50,7 @@
 //! recompiles the crate, so every `cargo build`, `cargo test` and `cargo clippy`
 //! recompiled and relinked `dibs` when nothing had changed: 29 s for a `cargo build`
 //! and 48 s for a `cargo test --no-run` on the EC2 builder, 75 s and 212 s on the Mac
-//! (`docs/superpowers/build-speed-2026-10-28.md`), several times in every gate run.
+//! (`../dibs-spec/app-docs/superpowers/build-speed-2026-10-28.md`), several times in every gate run.
 //!
 //! **So the script names what the binary is made of** (`name_the_inputs`), and cargo
 //! re-runs it when one of those changes and at no other time:

@@ -9,7 +9,7 @@
 //!   path re-runs the script on every invocation, the number moves, the moved `rustc-env`
 //!   recompiles the whole crate, and a `cargo build` / `test` / `clippy` that changed nothing costs a
 //!   full recompile: 29 s for a `cargo build` on the EC2 builder and 75 s on the Mac, 48 s and 212 s
-//!   for a `cargo test` (`docs/superpowers/build-speed-2026-10-28.md`). Until this file existed,
+//!   for a `cargo test` (`../dibs-spec/app-docs/superpowers/build-speed-2026-10-28.md`). Until this file existed,
 //!   `build.rs` did that on purpose, with a sentinel it deleted on every run.
 //! - **A name that is missing.** If rustc reads something the script does not name, a change to it
 //!   recompiles the binary while the script stays silent. That is a new binary wearing the old

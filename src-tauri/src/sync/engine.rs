@@ -1963,7 +1963,7 @@ impl Engine {
         // already read, may have erased in it what any Mac copied before. A clip new here waits
         // while one does (`apply::waiting_clips`) — so an erase a file behind its copy, the copier's
         // or a third Mac's, is not preceded by the
-        // copy, shown whole and pasteable (`docs/superpowers/sync-two-mac-test-plan.md`, 6b.10).
+        // copy, shown whole and pasteable (`../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md`, 6b.10).
         // Bounded twice: a file asked for `download_polls` times is given up on (`Read::Waiting { over
         // }`), the footer says so, and the clips show; and a clip waits at most `download_polls - 1`
         // rounds, as long as a file is waited for, whatever comes after it — a Mac that goes on

@@ -5,7 +5,7 @@
 //!
 //! Until now `tracing_subscriber::fmt()` wrote only to stdout, and every way the app is
 //! actually launched — LaunchServices, the login item, `./run.sh` — discards stdout. So the
-//! log a support question starts from did not exist: `docs/superpowers/CONTINUE-sync-and-
+//! log a support question starts from did not exist: `../dibs-spec/app-docs/superpowers/CONTINUE-sync-and-
 //! convergence.md` records that the one panel diagnostic anyone has read was obtained by
 //! running the bundle's executable by hand with its output redirected. A crash left nothing
 //! at all — not even the panic message, which the default hook prints to the same stderr.

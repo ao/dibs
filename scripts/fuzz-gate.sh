@@ -26,7 +26,7 @@
 # OUT_DIR relative to the target directory, so `<home>/target` at a new path led to the same fresh
 # build (two mktemp-homed gates in a row compiled nothing, 2026-10-29). What does recompile dibs
 # in a second fuzz build is a NEW OUT_DIR — a new tree, version or lock file — which
-# `docs/superpowers/build-speed-2026-10-28.md` ("The fuzz gate's second build") measures.
+# `../dibs-spec/app-docs/superpowers/build-speed-2026-10-28.md` ("The fuzz gate's second build") measures.
 #
 # The fuzz build cache is freed when the pass ends, found or not: the shared ~/dibs-fuzz/target is
 # deleted unless another pass still holds it (each holds its lock shared while it runs, flock where

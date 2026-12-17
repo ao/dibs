@@ -3,7 +3,9 @@
 `dibs-icon.svg` is the source of every file in `src-tauri/icons/`: the D tile the owner chose on
 2026-12-07, in colour. The menu bar icon is the same mark as a template mask, drawn in code
 (`src-tauri/src/tray_icon.rs`) rather than exported from here. The website uses this mark too
-(`ao/ataiva.com`, the Dibs product page's logo).
+(the Dibs product page's logo on ataiva.com), and so do this repository's README header
+(`src-tauri/icons/128x128.png`) and the web build's favicon (`public/favicon.svg`, this file's
+drawing scaled to 64).
 
 To regenerate (in the gate container, `dibs-gate` from `scripts/container/Dockerfile.gate`, never on
 the Mac):

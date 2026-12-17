@@ -120,7 +120,7 @@ fn is_known_kind(kind: u8) -> bool {
 }
 
 /// Replay a segment. Stops at the first record that does not verify and never resynchronises,
-/// which is the plan's rule at `docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:38-39`.
+/// which is the plan's rule at `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:38-39`.
 pub fn replay(bytes: &[u8]) -> Replay {
     let mut out = Replay {
         records: Vec::new(),

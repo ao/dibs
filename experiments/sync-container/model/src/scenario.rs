@@ -3,7 +3,7 @@
 //! Three "devices", each a separate process in a separate container, over one shared volume. Each
 //! writes ONLY into its own `devices/<id>/` prefix. A fourth process — the observer, which wrote
 //! nothing — reads the whole Nest and asserts. The observer is a separate process on purpose:
-//! `docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:158-159` requires the gate's assertions to
+//! `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:158-159` requires the gate's assertions to
 //! come from a third process that wrote none of it, and the M0 lesson at `:44-48` is what happens
 //! when they do not.
 //!

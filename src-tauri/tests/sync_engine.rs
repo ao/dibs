@@ -1266,7 +1266,7 @@ fn two_processes_writing_one_real_folder_at_once_converge() {
 }
 
 /// The same over a folder the environment names — an iCloud Drive folder on a Mac that has it, for
-/// the two-Mac test plan's first step (`docs/superpowers/sync-two-mac-test-plan.md`):
+/// the two-Mac test plan's first step (`../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md`):
 ///
 /// ```sh
 /// DIBS_SYNC_TEST_DIR="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Dibs Sync Test" \
@@ -2072,7 +2072,7 @@ fn a_history_erased_on_this_mac_alone_leaves_nothing_of_it_in_sync_and_the_other
 /// can stay a placeholder. A clip new here, copied only on a Mac whose later file is still in
 /// iCloud, now waits for that file — so when it arrives within `download_polls` requests, the
 /// erased clip is never shown there at all. (Round 2 measured it shown whole, and pasteable, in
-/// every round the file was away.) Step 6b.10 of `docs/superpowers/sync-two-mac-test-plan.md`.
+/// every round the file was away.) Step 6b.10 of `../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md`.
 #[test]
 fn an_erase_a_file_behind_its_copy_is_not_preceded_by_the_copy_when_icloud_brings_it_in_time() {
     let key = NestKey::generate().expect("random");
