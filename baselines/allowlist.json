@@ -814,6 +814,41 @@
       "suite": "vitest",
       "id": "src/surfaces/clipboard/unified.test.tsx | reopening the panel > puts the cursor back at the top of the mixed list",
       "reason": "the Kept pane (dc59b4e5): All now opens on the newest Recent clip, not on row 0, which was the first kept item (the owner, 2026-12-16); now `src/surfaces/clipboard/unified.test.tsx | reopening the panel > puts the cursor back where the mixed list opens, on the newest clip`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/export.test.mjs | *",
+      "reason": "the snapshot machinery went on 2026-12-18 (onerepo, item d): this is the public development repository now, so there is no export, and scripts/prepush-check.sh checks what is pushed instead"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/snapshot.test.mjs | *",
+      "reason": "the snapshot machinery went on 2026-12-18 (onerepo, item d): this is the public development repository now, so there is no export, and scripts/prepush-check.sh checks what is pushed instead"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/private-paths.test.mjs | *",
+      "reason": "the snapshot machinery went on 2026-12-18 (onerepo, item d): this is the public development repository now, so there is no export, and scripts/prepush-check.sh checks what is pushed instead; a pushed file that names a private folder is the identity scan's private-path rule's to find"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/scan.test.mjs | findings > the home-path rule ignores /Users/me and /Users/you",
+      "reason": "the real identity rules are private since 2026-12-18 (app-ops/identity-patterns.txt in the spec repository), so the tests that read them moved under `the real rules`, which skip on a builder without them; scripts/prepush-check.sh refuses to run without them; now `scripts/oss/scan.test.mjs | the real rules > the home-path rule ignores /Users/me and /Users/you`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/scan.test.mjs | findings > every rule in identity-patterns.txt compiles, matches each of its examples and none of its nevers",
+      "reason": "the real identity rules are private since 2026-12-18 (app-ops/identity-patterns.txt in the spec repository), so the tests that read them moved under `the real rules`, which skip on a builder without them; scripts/prepush-check.sh refuses to run without them; now `scripts/oss/scan.test.mjs | the real rules > every rule compiles, matches each of its examples and none of its nevers`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/scan.test.mjs | findings > catches the spellings a real fixture would carry, not only the ones already seen",
+      "reason": "the real identity rules are private since 2026-12-18 (app-ops/identity-patterns.txt in the spec repository), so the tests that read them moved under `the real rules`, which skip on a builder without them; scripts/prepush-check.sh refuses to run without them; its table spelled what the rules find, so its rows are example rows in the private file now, held by `the real rules > every rule compiles, matches each of its examples and none of its nevers`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/scan.test.mjs | findings > leaves alone the public hosts, documented placeholders and place names the tree holds",
+      "reason": "the real identity rules are private since 2026-12-18 (app-ops/identity-patterns.txt in the spec repository), so the tests that read them moved under `the real rules`, which skip on a builder without them; scripts/prepush-check.sh refuses to run without them; its list is the private file's clean rows now; now `scripts/oss/scan.test.mjs | the real rules > leaves alone the public hosts, documented placeholders and place names the tree holds`"
     }
   ]
 }

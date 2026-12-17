@@ -1,4 +1,5 @@
-# gitleaks, for the scan a published snapshot must pass. The default rules, plus one allowance per
+# gitleaks, for the scan every commit pushed to this public repository must pass (scripts/oss/scan.sh,
+# from scripts/prepush-check.sh). The default rules, plus one allowance per
 # fixture file or fake value, each naming one file (a path regex anchored at both ends) and, where
 # the rule allows, the fake value itself. condition = "AND" makes both hold: gitleaks' default is OR,
 # which would let a fake value's pattern hide a real key anywhere. Each key is written bare, at the
@@ -98,6 +99,15 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^src-tauri/tests/sync_engine\.rs$''']
 regexes = ['''^hunter2-CONCEALED$''']
+
+# The literal-value grammar's own test (scripts/oss/scan.test.mjs) spells the made-up GitLab token
+# above as one value this file's grammar must take. Private until 2026-12-18, so never scanned before.
+[[allowlists]]
+description = "oss/scan.test.mjs: the made-up GitLab token the grammar test spells as a value it must take"
+targetRules = ["gitlab-pat"]
+condition = "AND"
+paths = ['''^scripts/oss/scan\.test\.mjs$''']
+regexes = ['''^glpat-abcdefghij0123456789$''']
 
 # A 300-character token from a seeded random generator (scripts/generate-fixtures.mjs:168-174), there
 # to test line-wrapping. Its value changes when the generator does, so it is allowed by file and rule.

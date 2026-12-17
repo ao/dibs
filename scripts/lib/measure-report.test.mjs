@@ -90,8 +90,8 @@ function reportOver(empty, seeded) {
 
 describe('the measurement harness', () => {
   // REL2 finding 4 (S-OSS m-7): measure-app.mjs ships in the public tree, so its usage sends a run's
-  // output to a folder of the user's own. That no shipped file names the maintainer's scratch folders
-  // at all is scripts/oss/private-paths.test.mjs's.
+  // output to a folder of the user's own. That no pushed file names the maintainer's scratch folders
+  // at all is the identity scan's (its private-path rule; scripts/prepush-check.sh).
   it("measure-app's usage writes to a folder of the user's own", () => {
     const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'measure-app.mjs'), 'utf8');
     expect(app).toMatch(/--out ~\/dibs-numbers\/run-<name>\//);

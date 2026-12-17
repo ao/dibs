@@ -1,0 +1,16 @@
+[
+  {
+    "name": "tauri-nspanel",
+    "license": "",
+    "decision": "accept",
+    "reason": "Its Cargo.toml has no licence field; the source at the pinned rev c9ec213 carries LICENSE_MIT and LICENSE_APACHE-2.0, so it is MIT OR Apache-2.0, both compatible with GPL-3.0-or-later.",
+    "decidedBy": "orchestrator ruling 2026-11-04 (S-OSS read the licence files); the owner reviews before publishing"
+  },
+  {
+    "name": "webpki-root-certs",
+    "license": "CDLA-Permissive-2.0",
+    "decision": "accept",
+    "reason": "A permissive licence for data (Mozilla's root certificates) that asks only that the licence text travel with the data. Recorded although the macOS build does not reach it today: only rustls-platform-verifier's non-Apple targets do.",
+    "decidedBy": "orchestrator ruling 2026-11-04; the owner reviews before publishing"
+  }
+]
