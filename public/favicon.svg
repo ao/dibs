@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#18181b"/><text x="32" y="44" font-size="36" text-anchor="middle" fill="#f4f4f5">M</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="64" height="64">
+  <!-- The web build's favicon: Dibs's D tile, the tile and the D of src-tauri/icons/source/dibs-icon.svg
+       drawn at full bleed and shown at 64. The source's macOS icon-grid margin and its two drop shadows
+       are left out, because at a tab's 16 to 32 pixels they only make the mark smaller and blurred.
+       scripts/icons.test.mjs holds the geometry and colours to the source's. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="0.55" stop-color="#172554"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.28" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="230" fill="url(#sheen)"/>
+  <path d="M301 247 H476 A265 265 0 0 1 476 777 H301 Z" fill="none" stroke="url(#ink)" stroke-width="139"
+        stroke-linejoin="round"/>
+</svg>

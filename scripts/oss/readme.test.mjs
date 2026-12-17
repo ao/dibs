@@ -31,11 +31,17 @@ const section = (text, name) => {
  */
 const PRIVACY_MODULE = existsSync(join(ROOT, 'src-tauri', 'src', 'privacy'));
 
+/** The app's own icons, as tauri.conf.json bundles them: paths relative to src-tauri/. */
+const BUNDLE_ICONS = JSON.parse(read('src-tauri/tauri.conf.json')).bundle.icon;
+
 describe('the README', () => {
+  // The heading's mark is the app's own icon, the D tile, read from the file the bundle ships,
+  // so the README and Finder show one mark. It was a bird emoji until 2026-12-18: the earlier
+  // product's mark, which the app itself had already dropped for the D tile on 2026-12-07.
   it('opens with the strapline and the hero of spec §2', () => {
     expect(README.startsWith(
       [
-        '# 🐦‍⬛ Dibs',
+        '# <img src="src-tauri/icons/128x128.png" width="40" alt=""> Dibs',
         '> Call dibs on everything you copy.',
         '',
         '**Everything you copy, kept.** Double-tap ⌘ to find it, and to reach everything else on your Mac.',
@@ -45,6 +51,17 @@ describe('the README', () => {
         '',
       ].join('\n'),
     )).toBe(true);
+  });
+
+  it("draws its heading's mark from an icon the app bundle ships, and no bird", () => {
+    const src = /^# <img src="([^"]+)"/.exec(README)?.[1];
+    expect(src).toBeTruthy();
+    expect(existsSync(join(ROOT, src)), src).toBe(true);
+    expect(BUNDLE_ICONS.map((icon) => `src-tauri/${icon}`)).toContain(src);
+    // The bird, in any of the code points the old heading used, anywhere a stranger reads first.
+    for (const doc of ['README.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
+      expect(read(doc), doc).not.toMatch(/\u{1F426}|\u{1F426}\u{200D}\u{2B1B}/u);
+    }
   });
 
   it('states the default history cap the schema holds', () => {

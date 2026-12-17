@@ -1,4 +1,4 @@
-# 🐦‍⬛ Dibs
+# <img src="src-tauri/icons/128x128.png" width="40" alt=""> Dibs
 > Call dibs on everything you copy.
 
 **Everything you copy, kept.** Double-tap ⌘ to find it, and to reach everything else on your Mac.
