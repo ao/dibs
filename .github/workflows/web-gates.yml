@@ -44,10 +44,9 @@
 #       pango-sys, cairo-sys-rs, gdk-pixbuf-sys, atk-sys), each wanting a Linux sysroot
 #       for pkg-config. That is a cross-compilation setup problem and not a property of
 #       this code, and it does not arise on a Linux runner, which has them natively.
-#       NO macOS JOB IS DEFINED IN THIS FILE. The current macOS Rust lane is in
-#       rust-gates.yml, where it runs for main, s-integrate, release tags and manual dispatches,
-#       restores a pinned Cargo cache, and carries the platform-layer positive control. It stays
-#       out of this web-only workflow because macOS minutes cost more and tsc/vitest need none.
+#       The macOS Rust lane is in rust-gates.yml, where it runs for release tags and manual
+#       dispatches, restores a pinned Cargo cache, and carries the platform-layer positive
+#       control. It stays out of this web-only workflow because tsc and vitest need no Mac.
 #
 #   The browser tier (`scripts/tier1.sh`) -- CAN run on Linux: package.json's dev:web is
 #       bare vite, no Tauri and nothing native. Deferred because one UNTAGGED scenario,
@@ -69,10 +68,10 @@ on:
     branches: ['**']
     tags: ['v*']
   workflow_dispatch:
-# push on '**' rather than [main]: ao/dibs does have a main (origin/HEAD -> origin/main,
-# verified 2026-10-07), so [main] would fire -- but branch runs are what make a gate
-# useful before a merge, and the project's own history is a 74-commit PR that merged with
-# Checks 0.
+# push on '**' rather than [main]: [main] alone would fire for this repository's main, but
+# branch runs are what make a gate useful before a merge, and the project's own history is a
+# 74-commit PR that merged with Checks 0. These are the Linux job's triggers; the BDD job's
+# `if:` narrows them to release tags and manual dispatches.
 
 permissions:
   contents: read
@@ -89,6 +88,8 @@ jobs:
   web:
     name: web gates (typecheck + vitest)
     runs-on: ubuntu-latest
+    # npm ci, tsc and the whole vitest suite at two workers; past half an hour it is stuck.
+    timeout-minutes: 30
     # ubuntu, not macOS: tsc and vitest/jsdom touch nothing native, and
     # package-lock.json is lockfileVersion 3 carrying 41 linux platform entries beside
     # 10 darwin ones (verified 2026-10-07), so `npm ci` resolves on Linux with no
@@ -246,15 +247,13 @@ jobs:
   # The Gherkin suite in features/ (`npm run test:web`, scripts/tier1.sh): Playwright against
   # the web harness. On macOS because its pixel baselines (features/**/__baselines__) were
   # rendered there with `maxDiffPixels: 0`, and a Linux runner's fonts would fail them for a
-  # reason that is not the app. macOS minutes cost ten times Linux minutes on a private
-  # repository, so — like rust-gates.yml's macOS lane — this runs for the shipping branch,
-  # release tags and on demand, not on every push.
+  # reason that is not the app. Like rust-gates.yml's macOS lane it runs on release tags and on
+  # demand, not on every push: this repository is public, so the minutes cost nothing, but a
+  # macOS runner is a scarcer queue, and tier 1 runs on EC2 and the Mac before a release anyway.
   bdd:
     name: BDD (Playwright, tier 1, macOS)
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.ref == 'refs/heads/s-integrate' ||
-      github.ref == 'refs/heads/main' ||
       startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
     timeout-minutes: 30

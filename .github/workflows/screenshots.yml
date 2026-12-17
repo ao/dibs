@@ -6,8 +6,9 @@
 # `screenshots/site.spec.ts`, which says what each one shows.
 #
 # macOS, not Linux, and on purpose: on a Linux runner the UI's text falls back to another
-# typeface, and these are for the website. macOS minutes cost ten times Linux minutes on a
-# private repository, which is why this runs on demand and per release rather than on push.
+# typeface, and these are for the website. It runs on demand and per release rather than on
+# push: this repository is public, so the minutes cost nothing, but a macOS runner is a scarcer
+# queue, and the pictures are wanted for a release, not for every change.
 #
 # What the images are: the hub window's web content, driven by the web harness (the real UI,
 # the mock backend, the fixture history in `src/fixtures/`) in WebKit — the engine the app's
@@ -16,17 +17,14 @@
 
 name: screenshots
 
+# Release tags and manual dispatches only. It used to run as well on any push or pull request
+# that changed the shot list; a changed shot is now seen working by dispatching this workflow
+# on main after the change lands, or by running `npm run screenshots` on the Mac or a builder
+# (scripts/ec2/builder.sh run 'screenshots/linux-fonts.sh npm run screenshots').
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
-    branches: ['**']
-    paths: ['screenshots/**', 'playwright.screenshots.config.ts', '.github/workflows/screenshots.yml']
-  # And whenever the shot list itself changes, on any branch — so a new or edited shot is
-  # seen working before anyone relies on it. (`workflow_dispatch` alone cannot do that: it
-  # only offers workflows that exist on the default branch.)
-  pull_request:
-    paths: ['screenshots/**', 'playwright.screenshots.config.ts', '.github/workflows/screenshots.yml']
 
 permissions:
   contents: read
