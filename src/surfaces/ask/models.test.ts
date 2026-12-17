@@ -407,14 +407,14 @@ describe('providerStatus', () => {
       requiresKey: false,
       keyStored: false,
       configured: true,
-      signIn: { via: 'AWS profile primary1', problem: null, waitsForChoice: false },
+      signIn: { via: 'AWS profile example1', problem: null, waitsForChoice: false },
       ...over,
     });
 
   it('names the AWS profile Bedrock signs in with, rather than talking about a key', () => {
     // "No key saved (optional for this endpoint)" was the line this row would otherwise get:
     // true, and no help to someone who signed in with `aws configure`.
-    expect(providerStatus(viaProfile())).toEqual({ text: 'Using AWS profile primary1', tone: 'ready' });
+    expect(providerStatus(viaProfile())).toEqual({ text: 'Using AWS profile example1', tone: 'ready' });
   });
 
   it('says a profile Bedrock is not using yet will be used once Bedrock is chosen', () => {
@@ -425,17 +425,17 @@ describe('providerStatus', () => {
   it('says what to run when the profile is missing, and passes on why signing in failed', () => {
     const missing = viaProfile({
       configured: false,
-      signIn: { via: 'AWS profile primary1', problem: 'There is no AWS profile named primary1 …', waitsForChoice: false },
+      signIn: { via: 'AWS profile example1', problem: 'There is no AWS profile named example1 …', waitsForChoice: false },
     });
-    expect(providerStatus(missing)).toEqual({ text: 'There is no AWS profile named primary1 …', tone: 'missing' });
-    const expired = viaProfile({ error: 'The AWS SSO session for profile primary1 has ended …' });
-    expect(providerStatus(expired)).toEqual({ text: 'The AWS SSO session for profile primary1 has ended …', tone: 'failed' });
+    expect(providerStatus(missing)).toEqual({ text: 'There is no AWS profile named example1 …', tone: 'missing' });
+    const expired = viaProfile({ error: 'The AWS SSO session for profile example1 has ended …' });
+    expect(providerStatus(expired)).toEqual({ text: 'The AWS SSO session for profile example1 has ended …', tone: 'failed' });
   });
 
   it('says a stored Bedrock key whose Region is the profile’s lists its models once Bedrock is chosen', () => {
     // Listed for Ask, nothing under `~/.aws` is read for a Bedrock nobody chose — so a key with no
     // Region typed, whose Region is the profile's, waits for the choice like the profile does.
-    const waiting = viaProfile({ keyStored: true, signIn: { via: 'AWS profile primary1', problem: null, waitsForChoice: true } });
+    const waiting = viaProfile({ keyStored: true, signIn: { via: 'AWS profile example1', problem: null, waitsForChoice: true } });
     expect(providerStatus(waiting)).toEqual({ text: 'Key saved — models listed once chosen in Settings › Ask', tone: 'ready' });
   });
 
@@ -443,7 +443,7 @@ describe('providerStatus', () => {
     // The key wins; a user who forgot one was stored should not wonder why the profile they
     // just configured is ignored.
     expect(providerStatus(viaProfile({ keyStored: true }))).toEqual({
-      text: 'Key saved — used instead of AWS profile primary1',
+      text: 'Key saved — used instead of AWS profile example1',
       tone: 'ready',
     });
   });

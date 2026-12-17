@@ -526,7 +526,7 @@ pub struct ProviderStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignIn {
-    /// What it signs in with, as the status line names it: "AWS profile primary1".
+    /// What it signs in with, as the status line names it: "AWS profile example1".
     pub via: String,
     /// Why that cannot work, and what fixes it, when it cannot: the profile does not exist.
     pub problem: Option<String>,
@@ -3930,7 +3930,7 @@ mod tests {
             .set(COMPATIBLE_BASE_URL_KEY, serde_json::json!("http://gateway.corp/v1"))
             .unwrap();
         settings
-            .set(bedrock::PROFILE_KEY, serde_json::json!("primary1"))
+            .set(bedrock::PROFILE_KEY, serde_json::json!("example1"))
             .unwrap();
         let secrets = Arc::new(Secrets::in_memory());
         let service = Arc::new(
@@ -3958,12 +3958,12 @@ mod tests {
 
     #[tokio::test]
     async fn bedrock_in_use_with_a_profile_is_configured_says_which_and_lists_its_models() {
-        // The user's own setup: `aws sts get-caller-identity --profile primary1` works, no key
+        // The user's own setup: `aws sts get-caller-identity --profile example1` works, no key
         // was pasted, and Bedrock is the provider they chose.
         let transport = Arc::new(FakeTransport::new());
         transport.push(FakeHttpResponse::ok([PROFILES]));
         transport.push(FakeHttpResponse::ok([FOUNDATION]));
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, _secrets, service) = bedrock_service(transport.clone(), aws.clone());
         choose_bedrock(&service);
 
@@ -3974,7 +3974,7 @@ mod tests {
         assert_eq!(
             entry.status.sign_in,
             Some(SignIn {
-                via: "AWS profile primary1".into(),
+                via: "AWS profile example1".into(),
                 problem: None,
                 waits_for_choice: false,
             })
@@ -3987,7 +3987,7 @@ mod tests {
         assert_eq!(transport.sent().len(), 2, "two listings, both to Bedrock");
         // And on the wire to the webview, nothing of the credentials.
         let json = serde_json::to_string(&entry).unwrap();
-        assert!(json.contains(r#""signIn":{"via":"AWS profile primary1","problem":null,"waitsForChoice":false}"#), "{json}");
+        assert!(json.contains(r#""signIn":{"via":"AWS profile example1","problem":null,"waitsForChoice":false}"#), "{json}");
         assert!(!json.contains(SECRET) && !json.contains("DIBSFIXTUREACCESS"), "{json}");
     }
 
@@ -3999,7 +3999,7 @@ mod tests {
         // section names are read so Bedrock's row can say the profile is there; nothing else is.
         // (Listed for Ask, not even those are: `listing_the_providers_for_ask_reads_nothing_…`.)
         let transport = Arc::new(FakeTransport::new());
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, _secrets, service) = bedrock_service(transport.clone(), aws.clone());
 
         let entry = bedrock_entry(service.catalog_for(ListedFor::Settings).await.unwrap());
@@ -4030,7 +4030,7 @@ mod tests {
         let transport = Arc::new(FakeTransport::new());
         transport.push(FakeHttpResponse::ok([PROFILES]));
         transport.push(FakeHttpResponse::ok([FOUNDATION]));
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, secrets, service) = bedrock_service(transport.clone(), aws.clone());
         service.settings.set(bedrock::REGION_KEY, serde_json::json!("us-east-1")).unwrap();
         secrets.set(ProviderId::Bedrock.as_str(), SECRET).unwrap();
@@ -4053,7 +4053,7 @@ mod tests {
         // models of the Region a question would go to — and still runs no credential chain.
         let dir = tempfile::tempdir().unwrap();
         let (config, credentials) = (dir.path().join("config"), dir.path().join("credentials"));
-        std::fs::write(&config, "[profile primary1]\nregion = eu-west-1\n").unwrap();
+        std::fs::write(&config, "[profile example1]\nregion = eu-west-1\n").unwrap();
         std::fs::write(&credentials, "").unwrap();
         let aws = AwsFiles::at(config, credentials);
         let transport = Arc::new(FakeTransport::new());
@@ -4082,13 +4082,13 @@ mod tests {
 
         assert!(!status.configured);
         let problem = status.sign_in.unwrap().problem.expect("a reason and a remedy");
-        assert!(problem.contains("aws configure --profile primary1"), "{problem}");
+        assert!(problem.contains("aws configure --profile example1"), "{problem}");
     }
 
     #[tokio::test]
     async fn a_bedrock_region_that_is_not_a_region_is_refused_beside_the_field_and_never_called() {
         let transport = Arc::new(FakeTransport::new());
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, secrets, service) = bedrock_service(transport.clone(), aws);
         secrets.set(ProviderId::Bedrock.as_str(), SECRET).unwrap();
         service
@@ -4105,12 +4105,12 @@ mod tests {
 
     #[tokio::test]
     async fn bedrock_with_an_unreadable_keychain_is_not_configured_and_says_why() {
-        // Review finding 1, in the row: "Will use AWS profile primary1" over a Keychain that
+        // Review finding 1, in the row: "Will use AWS profile example1" over a Keychain that
         // would not say whether a key is stored would be a guess about which account answers.
         let transport = Arc::new(FakeTransport::new());
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, settings) = settings();
-        settings.set(bedrock::PROFILE_KEY, serde_json::json!("primary1")).unwrap();
+        settings.set(bedrock::PROFILE_KEY, serde_json::json!("example1")).unwrap();
         // The local endpoint would otherwise be asked too, and this is about Bedrock alone.
         settings
             .set(COMPATIBLE_BASE_URL_KEY, serde_json::json!("http://gateway.corp/v1"))
@@ -4135,7 +4135,7 @@ mod tests {
         // after the default has moved back to Anthropic. The profile route waits for the
         // choice there too, and says where to make it.
         let transport = Arc::new(FakeTransport::new());
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, _secrets, service) = bedrock_service(transport.clone(), aws.clone());
         let turn = Turn::new(
             CONVERSATION,
@@ -4160,7 +4160,7 @@ mod tests {
     #[tokio::test]
     async fn with_ai_off_nothing_under_aws_is_read() {
         // The README's promise, as a number: `~/.aws` is never read while Ask AI is off.
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, settings) = settings_as_shipped();
         settings.set(super::super::DEFAULT_PROVIDER_KEY, serde_json::json!("bedrock")).unwrap();
         let service = AiService::with_parts(
@@ -4183,7 +4183,7 @@ mod tests {
         // because Ask defaulted on, for a provider nobody chose. Not the section names, not the
         // Region: nothing, until Bedrock is chosen or its settings are on screen.
         let transport = Arc::new(FakeTransport::new());
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, secrets, service) = bedrock_service(transport.clone(), aws.clone());
 
         let status = service.providers().unwrap().into_iter().find(|s| s.id == "bedrock").unwrap();
@@ -4195,7 +4195,7 @@ mod tests {
         assert_eq!((aws.scans(), aws.resolutions()), (0, 0), "~/.aws was not read");
         assert!(transport.sent().is_empty(), "nothing was sent to AWS");
         let unread = SignIn {
-            via: "AWS profile primary1".into(),
+            via: "AWS profile example1".into(),
             problem: None,
             waits_for_choice: true,
         };
@@ -4215,10 +4215,10 @@ mod tests {
         // Apple's model is the provider Dibs chooses by itself, so this is the shipped path for
         // most people with Ask on: their questions, and listing what else there is, never reach
         // `~/.aws`.
-        let (_dir, aws) = aws_profile("primary1");
+        let (_dir, aws) = aws_profile("example1");
         let (_s, settings) = settings();
         settings.set(super::super::DEFAULT_PROVIDER_KEY, serde_json::json!("apple")).unwrap();
-        settings.set(bedrock::PROFILE_KEY, serde_json::json!("primary1")).unwrap();
+        settings.set(bedrock::PROFILE_KEY, serde_json::json!("example1")).unwrap();
         let transport = Arc::new(FakeTransport::new());
         transport.push(says("Shiny things."));
         let secrets = Arc::new(Secrets::in_memory());

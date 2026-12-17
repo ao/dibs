@@ -535,12 +535,12 @@ describe('Settings › Ask — keys', () => {
 
 describe('Settings › Ask — Amazon Bedrock', () => {
   // The user's request: "can we use AWS Bedrock for the 'ask'? and use keys or local profiles".
-  const settings = { 'ai.bedrockProfile': 'primary1', 'ai.bedrockRegion': '' };
+  const settings = { 'ai.bedrockProfile': 'example1', 'ai.bedrockRegion': '' };
 
   it('says which AWS profile Bedrock signs in with, and offers its models', async () => {
-    bedrock = { profile: 'primary1', found: true, chosen: true };
+    bedrock = { profile: 'example1', found: true, chosen: true };
     await renderList({ ...settings, 'ai.defaultProvider': 'bedrock' }, BEDROCK_DEFS);
-    expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile primary1');
+    expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile example1');
     // Dibs's pick is a Claude Sonnet inference profile (`recommendedModel`).
     expect(within(row('Amazon Bedrock')).getByRole('combobox')).toHaveDisplayValue(
       'Recommended (US Anthropic Claude Sonnet 5)',
@@ -548,10 +548,10 @@ describe('Settings › Ask — Amazon Bedrock', () => {
   });
 
   it('draws the profile and Region in Bedrock’s row, with the schema’s words for them', async () => {
-    bedrock = { profile: 'primary1', found: true, chosen: false };
+    bedrock = { profile: 'example1', found: true, chosen: false };
     await renderList(settings, BEDROCK_DEFS);
     const bedrockRow = row('Amazon Bedrock');
-    expect(within(bedrockRow).getByRole('textbox', { name: 'AWS profile' })).toHaveValue('primary1');
+    expect(within(bedrockRow).getByRole('textbox', { name: 'AWS profile' })).toHaveValue('example1');
     const region = within(bedrockRow).getByRole('textbox', { name: 'AWS Region' });
     expect(region).toHaveValue('');
     expect(region).toHaveAttribute('placeholder', 'From the profile');
@@ -568,15 +568,15 @@ describe('Settings › Ask — Amazon Bedrock', () => {
     const { user, onChange } = await renderList({ ...settings, 'ai.bedrockProfile': 'default' }, BEDROCK_DEFS);
     const field = within(row('Amazon Bedrock')).getByRole('textbox', { name: 'AWS profile' });
     await user.clear(field);
-    await user.type(field, 'primary1{Enter}');
-    expect(onChange).toHaveBeenCalledWith('ai.bedrockProfile', 'primary1');
+    await user.type(field, 'example1{Enter}');
+    expect(onChange).toHaveBeenCalledWith('ai.bedrockProfile', 'example1');
 
     // Rust announces the write; the profile decides whether Bedrock is configured at all.
-    bedrock = { profile: 'primary1', found: true, chosen: true };
+    bedrock = { profile: 'example1', found: true, chosen: true };
     act(() => {
-      emitMock('settings:changed', { key: 'ai.bedrockProfile', value: 'primary1' });
+      emitMock('settings:changed', { key: 'ai.bedrockProfile', value: 'example1' });
     });
-    await waitFor(() => expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile primary1'));
+    await waitFor(() => expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile example1'));
     expect(called('list_ai_providers')).toHaveLength(2);
   });
 
@@ -587,7 +587,7 @@ describe('Settings › Ask — Amazon Bedrock', () => {
     // runs that commit's passive effects in a later task, so a field that set its draft from the
     // stored value in `useEffect` had that effect still to run when it was already on screen —
     // and the clear made in that task was put back to `default` by it. The typing that followed
-    // landed after `default`, and `defaultprimary1` was saved. That is the flake the test above
+    // landed after `default`, and `defaultexample1` was saved. That is the flake the test above
     // showed under load, where the clear after `findByText` sometimes beat the effect.
     bedrock = { profile: 'default', found: true, chosen: true };
     let cleared = false;
@@ -606,23 +606,23 @@ describe('Settings › Ask — Amazon Bedrock', () => {
 
     expect(cleared).toBe(true);
     const field = within(row('Amazon Bedrock')).getByRole('textbox', { name: 'AWS profile' });
-    await user.type(field, 'primary1{Enter}');
-    expect(onChange).toHaveBeenCalledWith('ai.bedrockProfile', 'primary1');
+    await user.type(field, 'example1{Enter}');
+    expect(onChange).toHaveBeenCalledWith('ai.bedrockProfile', 'example1');
   });
 
   it('says what to run when the profile does not exist, and offers the API key instead', async () => {
-    bedrock = { profile: 'primary1', found: false, chosen: true };
+    bedrock = { profile: 'example1', found: false, chosen: true };
     await renderList({ ...settings, 'ai.defaultProvider': 'bedrock' }, BEDROCK_DEFS);
-    expect(row('Amazon Bedrock')).toHaveTextContent('There is no AWS profile named primary1.');
+    expect(row('Amazon Bedrock')).toHaveTextContent('There is no AWS profile named example1.');
     expect(within(row('Amazon Bedrock')).getByRole('button', { name: 'Add key for Amazon Bedrock' })).toBeInTheDocument();
   });
 
   it('lists a Bedrock nobody chose only once “Use this” chooses it', async () => {
     // Signing in with a profile runs its credential chain and lands in CloudTrail, so Rust
     // waits for the choice; choosing it must then list its models, or the row offers nothing.
-    bedrock = { profile: 'primary1', found: true, chosen: false };
+    bedrock = { profile: 'example1', found: true, chosen: false };
     const { user, onChange } = await renderList(settings, BEDROCK_DEFS);
-    expect(row('Amazon Bedrock')).toHaveTextContent('Will use AWS profile primary1 once chosen in Settings › Ask');
+    expect(row('Amazon Bedrock')).toHaveTextContent('Will use AWS profile example1 once chosen in Settings › Ask');
     expect(called('list_ai_providers')).toHaveLength(1);
 
     await user.click(screen.getByRole('radio', { name: 'Use this Amazon Bedrock' }));
@@ -631,7 +631,7 @@ describe('Settings › Ask — Amazon Bedrock', () => {
     act(() => {
       emitMock('settings:changed', { key: 'ai.defaultProvider', value: 'bedrock' });
     });
-    await waitFor(() => expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile primary1'));
+    await waitFor(() => expect(row('Amazon Bedrock')).toHaveTextContent('Using AWS profile example1'));
     expect(called('list_ai_providers')).toHaveLength(2);
     // Choosing a provider that was already listed costs no second round trip.
     act(() => {
@@ -641,10 +641,10 @@ describe('Settings › Ask — Amazon Bedrock', () => {
   });
 
   it('says a stored Bedrock key is used in place of the profile', async () => {
-    bedrock = { profile: 'primary1', found: true, chosen: false };
+    bedrock = { profile: 'example1', found: true, chosen: false };
     keys.add('bedrock');
     await renderList(settings, BEDROCK_DEFS);
-    expect(row('Amazon Bedrock')).toHaveTextContent('Key saved — used instead of AWS profile primary1');
+    expect(row('Amazon Bedrock')).toHaveTextContent('Key saved — used instead of AWS profile example1');
     expect(within(row('Amazon Bedrock')).getByRole('button', { name: 'Remove key for Amazon Bedrock' })).toBeInTheDocument();
   });
 });

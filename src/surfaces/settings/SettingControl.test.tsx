@@ -565,7 +565,7 @@ describe('a composition in a field that commits on ↵', () => {
  * scheduled — Settings draws its rows once Rust's values arrive, Bedrock's profile field once
  * the providers are listed — an edit made in that task was put back to the stored value by the
  * mount's own effect. That was the flake in `AiProviders.test.tsx`'s "saves a profile typed into
- * its row", which saved `defaultprimary1`.
+ * its row", which saved `defaultexample1`.
  *
  * Each edit is made from a MutationObserver that sees its field arrive, so it lands in that
  * window every time.

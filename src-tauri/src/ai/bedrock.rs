@@ -1668,8 +1668,8 @@ mod tests {
     #[tokio::test]
     async fn with_no_key_the_profile_signs_and_its_region_is_used() {
         let (_s, settings) = settings();
-        settings.set(PROFILE_KEY, json!("primary1")).unwrap();
-        let (_a, aws) = aws_with("primary1", Some("eu-central-1"));
+        settings.set(PROFILE_KEY, json!("example1")).unwrap();
+        let (_a, aws) = aws_with("example1", Some("eu-central-1"));
         let transport = Arc::new(FakeTransport::new());
         transport.push(FakeHttpResponse::new(200, vec![Ok(a_whole_answer().concat())]));
 
@@ -1693,7 +1693,7 @@ mod tests {
     #[tokio::test]
     async fn a_profile_that_does_not_exist_fails_before_any_request_naming_the_fix() {
         let (_s, settings) = settings();
-        settings.set(PROFILE_KEY, json!("primary1")).unwrap();
+        settings.set(PROFILE_KEY, json!("example1")).unwrap();
         let transport = Arc::new(FakeTransport::new());
         let provider = bedrock(transport.clone(), Arc::new(Secrets::in_memory()), &settings, AwsFiles::none());
 
@@ -1701,7 +1701,7 @@ mod tests {
         let err = provider.complete_ai_request(request(), tx).await.unwrap_err();
 
         assert!(matches!(err, AiError::Credentials { .. }), "{err:?}");
-        assert!(err.to_string().contains("aws configure --profile primary1"), "{err}");
+        assert!(err.to_string().contains("aws configure --profile example1"), "{err}");
         assert!(transport.sent().is_empty());
     }
 
@@ -1763,7 +1763,7 @@ mod tests {
         assert!(!standing.configured);
 
         assert!(profile_name_objection(HOSTILE).is_some());
-        for fine in ["default", "primary1", "work-sso", "team/dev@corp:a+b%c", "a.b_c"] {
+        for fine in ["default", "example1", "work-sso", "team/dev@corp:a+b%c", "a.b_c"] {
             assert_eq!(profile_name_objection(fine), None, "{fine}");
         }
     }
@@ -1937,7 +1937,7 @@ mod tests {
 
     #[test]
     fn a_model_the_account_has_not_enabled_is_named_as_model_access() {
-        let err = explain(rejected(403, "You don't have access to the model with the specified model ID."), &signed(false), "primary1");
+        let err = explain(rejected(403, "You don't have access to the model with the specified model ID."), &signed(false), "example1");
         let message = err.to_string();
         assert!(message.starts_with("bedrock returned 403: You don't have access"), "the provider's words first: {message}");
         assert!(message.contains("Model access") && message.contains("us-east-1"), "{message}");
@@ -1948,7 +1948,7 @@ mod tests {
     fn a_403_nobody_recognises_is_reported_in_awss_words_with_no_guessed_fix() {
         // Review finding 7. Every unrecognised 403 was told to enable Model access — a remedy
         // for one refusal, offered for all of them, and wrong for an organisation's policy.
-        let err = explain(rejected(403, "Access denied by organization policy."), &signed(false), "primary1");
+        let err = explain(rejected(403, "Access denied by organization policy."), &signed(false), "example1");
         let AiError::Provider { message, status, .. } = &err else { panic!("{err:?}") };
         assert_eq!(*status, 403);
         assert_eq!(message, "AWS refused the request (403): Access denied by organization policy.");
@@ -1977,7 +1977,7 @@ mod tests {
         let message = explain(
             rejected(400, "Invocation of model ID anthropic.claude-sonnet-4-5-20250929-v1:0 with on-demand throughput isn’t supported. Retry your request with the ID or ARN of an inference profile that contains this model."),
             &signed(false),
-            "primary1",
+            "example1",
         )
         .to_string();
         assert!(message.contains("inference profile") && message.contains("⌘M"), "{message}");
@@ -1988,7 +1988,7 @@ mod tests {
         let err = explain(
             AiError::Network { provider: ID.into(), message: "error sending request: dns error: failed to lookup address".into() },
             &signed(false),
-            "primary1",
+            "example1",
         );
         assert!(err.to_string().contains("change the Region"), "{err}");
         // A refused connection is not a Region problem, and is not dressed up as one.

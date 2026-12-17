@@ -762,15 +762,15 @@ mod tests {
 
     #[test]
     fn a_profile_is_found_in_either_file_and_its_region_read_from_the_config() {
-        // `aws configure --profile primary1` writes the keys to `credentials` and the region to
+        // `aws configure --profile example1` writes the keys to `credentials` and the region to
         // `config`; an SSO profile lives in `config` alone; a hand-made one may be keys only.
         let (_dir, aws) = files(
-            "# comment\n[default]\nregion = eu-west-1\n\n[profile primary1]\nregion=us-west-2\noutput = json\n[profile sso-only]\nsso_session = corp\n",
-            "[primary1]\naws_access_key_id = X\n[keys-only]\naws_access_key_id = Y\n",
+            "# comment\n[default]\nregion = eu-west-1\n\n[profile example1]\nregion=us-west-2\noutput = json\n[profile sso-only]\nsso_session = corp\n",
+            "[example1]\naws_access_key_id = X\n[keys-only]\naws_access_key_id = Y\n",
         );
 
         assert_eq!(
-            aws.profile_facts("primary1"),
+            aws.profile_facts("example1"),
             ProfileFacts { exists: true, region: Some("us-west-2".into()) }
         );
         assert_eq!(
@@ -784,11 +784,11 @@ mod tests {
 
     #[test]
     fn a_profile_whose_name_merely_starts_like_another_is_not_it() {
-        // `[profile primary1-dev]` is not `primary1`, and `[primary1]` in the *config* file is not
+        // `[profile example1-dev]` is not `example1`, and `[example1]` in the *config* file is not
         // a profile at all — the AWS CLI reads only `[profile …]` and `[default]` there.
-        let (_dir, aws) = files("[profile primary1-dev]\nregion = us-east-2\n[primary1]\nregion = x\n", "");
-        assert!(!aws.profile_facts("primary1").exists);
-        assert!(aws.profile_facts("primary1-dev").exists);
+        let (_dir, aws) = files("[profile example1-dev]\nregion = us-east-2\n[example1]\nregion = x\n", "");
+        assert!(!aws.profile_facts("example1").exists);
+        assert!(aws.profile_facts("example1-dev").exists);
         // And `[profile default]` is the default profile too.
         let (_dir, aws) = files("[profile default]\nregion = ap-south-1\n", "");
         assert_eq!(aws.profile_facts("default").region.as_deref(), Some("ap-south-1"));
@@ -940,12 +940,12 @@ mod tests {
     #[tokio::test]
     async fn static_keys_in_the_credentials_file_resolve_without_any_request() {
         let (_dir, aws) = files(
-            "[profile primary1]\nregion = us-east-1\n",
-            &format!("[primary1]\naws_access_key_id = {ACCESS_KEY}\naws_secret_access_key = {SECRET_KEY}\n"),
+            "[profile example1]\nregion = us-east-1\n",
+            &format!("[example1]\naws_access_key_id = {ACCESS_KEY}\naws_secret_access_key = {SECRET_KEY}\n"),
         );
         let transport = Arc::new(FakeTransport::new());
 
-        let credentials = aws.credentials("primary1", "us-east-1", transport.clone()).await.unwrap();
+        let credentials = aws.credentials("example1", "us-east-1", transport.clone()).await.unwrap();
 
         assert_eq!(credentials.access_key_id(), ACCESS_KEY);
         assert_eq!(credentials.secret_access_key(), SECRET_KEY);
@@ -1032,10 +1032,10 @@ mod tests {
     async fn a_profile_that_does_not_exist_is_named_with_the_command_that_makes_it() {
         let (_dir, aws) = files("[profile other]\nregion = us-east-1\n", "");
         let err = aws
-            .credentials("primary1", "us-east-1", Arc::new(FakeTransport::new()))
+            .credentials("example1", "us-east-1", Arc::new(FakeTransport::new()))
             .await
             .unwrap_err();
-        assert!(err.contains("aws configure --profile primary1"), "{err}");
+        assert!(err.contains("aws configure --profile example1"), "{err}");
     }
 
     #[test]

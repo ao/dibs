@@ -105,7 +105,7 @@ export interface AiProviderInfo {
 
 /** A provider's sign-in that is not a stored key — `SignIn` in `ai/service.rs`. */
 export interface AiSignIn {
-  /** What it signs in with, as the status line names it: "AWS profile primary1". */
+  /** What it signs in with, as the status line names it: "AWS profile example1". */
   via: string;
   /** Why that cannot work, and what fixes it, when it cannot. */
   problem: string | null;

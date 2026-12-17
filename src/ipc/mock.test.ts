@@ -1115,9 +1115,9 @@ describe('Ask', () => {
     expect(unchosen.configured).toBe(true);
     expect(unchosen.signIn).toEqual({ via: 'AWS profile default', problem: null, waitsForChoice: true });
     expect(unchosen.models).toEqual([]);
-    await mockInvoke('set_setting', { key: 'ai.bedrockProfile', value: 'primary1' });
-    expect((await bedrock()).signIn).toEqual({ via: 'AWS profile primary1', problem: null, waitsForChoice: true });
-    expect(JSON.stringify((await bedrock(true)).signIn)).toContain('aws configure --profile primary1');
+    await mockInvoke('set_setting', { key: 'ai.bedrockProfile', value: 'example1' });
+    expect((await bedrock()).signIn).toEqual({ via: 'AWS profile example1', problem: null, waitsForChoice: true });
+    expect(JSON.stringify((await bedrock(true)).signIn)).toContain('aws configure --profile example1');
     await mockInvoke('set_setting', { key: 'ai.bedrockProfile', value: 'default' });
 
     await mockInvoke('set_setting', { key: 'ai.defaultProvider', value: 'bedrock' });
@@ -1126,10 +1126,10 @@ describe('Ask', () => {
     expect(chosen.models.length).toBeGreaterThan(0);
 
     // A profile the harness's `~/.aws` does not have is a problem with a remedy, not a model list.
-    await mockInvoke('set_setting', { key: 'ai.bedrockProfile', value: 'primary1' });
+    await mockInvoke('set_setting', { key: 'ai.bedrockProfile', value: 'example1' });
     const missing = await bedrock();
     expect(missing.configured).toBe(false);
-    expect(JSON.stringify(missing.signIn)).toContain('aws configure --profile primary1');
+    expect(JSON.stringify(missing.signIn)).toContain('aws configure --profile example1');
     expect(missing.models).toEqual([]);
   });
 
