@@ -12,7 +12,7 @@ new release rather than a patch to an old one.
 Report privately, in either of two ways:
 
 - **GitHub's private vulnerability reporting** on Dibs's repository,
-  <https://github.com/ao/dibs-app>: the *Security* tab, then *Report a vulnerability*. Only the
+  <https://github.com/ao/dibs>: the *Security* tab, then *Report a vulnerability*. Only the
   maintainer sees it.
 - **Email** `info@ataiva.com`, the contact the Ataiva site publishes.
 

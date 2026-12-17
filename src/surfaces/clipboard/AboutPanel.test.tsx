@@ -225,16 +225,18 @@ describe('the legal notices', () => {
     await waitFor(() => expect(callsTo('open_url')[0]?.args).toEqual({ url: 'https://www.gnu.org/licenses/gpl-3.0.html' }));
   });
 
-  it('Source code opens the public repository, ao/dibs-app', async () => {
-    // The real constant, not the mock: the owner named the repository (2026-11-06), and About's
-    // link is the one place in the app that says where the source is.
+  it('Source code opens the public repository, ao/dibs', async () => {
+    // The real constant, not the mock: About's link is the one place in the app that says where the
+    // source is. It is the development repository's own name since 2026-12-18; the old snapshot
+    // name `ao/dibs-app` only redirects, and a link that leans on a redirect breaks the day
+    // someone takes the old name.
     const real = (await vi.importActual<typeof import('./legal')>('./legal')).SOURCE_URL;
-    expect(real).toBe('https://github.com/ao/dibs-app');
+    expect(real).toBe('https://github.com/ao/dibs');
     legal.sourceUrl = real;
     render(<AboutPanel onDismiss={() => {}} />);
     const note = await screen.findByText(/Copyright ©/);
     fireEvent.click(within(note).getByRole('button', { name: 'Source code' }));
-    await waitFor(() => expect(callsTo('open_url')[0]?.args).toEqual({ url: 'https://github.com/ao/dibs-app' }));
+    await waitFor(() => expect(callsTo('open_url')[0]?.args).toEqual({ url: 'https://github.com/ao/dibs' }));
   });
 
   it('no source link is drawn without a repository to link', async () => {

@@ -321,6 +321,6 @@ The toolchain is in [`AGENTS.md`](AGENTS.md) §5; signed builds, the gates and e
 ## Licence
 
 GPL-3.0-or-later; see [LICENSE](LICENSE). Copyright © 2026 Ataiva. The source is at
-<https://github.com/ao/dibs-app>. Security: [SECURITY.md](SECURITY.md).
+<https://github.com/ao/dibs>. Security: [SECURITY.md](SECURITY.md).
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Third-party notices:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

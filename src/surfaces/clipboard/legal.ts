@@ -9,7 +9,9 @@ export const COPYRIGHT = 'Copyright © 2026 Ataiva';
 export const LICENCE_NAME = 'GNU General Public License, version 3 or later';
 export const LICENCE_URL = 'https://www.gnu.org/licenses/gpl-3.0.html';
 /**
- * The public repository the owner named on 2026-11-06 (spec §6.9). `null` would draw no link; the
- * README and SECURITY.md name the same address (`scripts/oss/docs.test.mjs`).
+ * The public repository (spec §6.9): `ao/dibs`, the development repository itself since 2026-12-18,
+ * when it took that name from the snapshot repository `ao/dibs-app` (which now redirects here).
+ * `null` would draw no link; the README and SECURITY.md name the same address
+ * (`scripts/oss/docs.test.mjs`).
  */
-export const SOURCE_URL: string | null = 'https://github.com/ao/dibs-app';
+export const SOURCE_URL: string | null = 'https://github.com/ao/dibs';
