@@ -1,0 +1,18 @@
+#!/bin/bash
+# A stand-in C, C++ and Objective-C compiler for check-only macOS builds on Linux
+# (scripts/ec2/mac-check.sh), reached only through CC_<macOS target>/CXX_<macOS target>, never as
+# the host's `cc`. It compiles nothing: `-o FILE` gets an empty file, `-E` preprocesses to nothing. A
+# check build never links, so nothing ever reads what it writes.
+out=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="${2:-}"; shift 2; continue ;;
+    -o?*) out="${1#-o}" ;;
+    --version | -v | -###) echo "dibs xcheck stand-in cc (compiles nothing; scripts/ec2/mac-check.sh)"; exit 0 ;;
+    -dumpversion | -dumpfullversion) echo "17.0.0"; exit 0 ;;
+    -print-* | --print-*) exit 0 ;;
+  esac
+  shift
+done
+[ -z "$out" ] || : >"$out"
+exit 0

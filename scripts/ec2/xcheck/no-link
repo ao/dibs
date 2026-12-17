@@ -1,0 +1,5 @@
+#!/bin/bash
+# The macOS targets' linker in a check-only build on Linux (scripts/ec2/mac-check.sh): nothing may
+# link there, and something that tries is a mistake to say out loud, not a binary to make.
+echo "mac-check: a check-only macOS build tried to link (arguments: $*); nothing links here" >&2
+exit 1

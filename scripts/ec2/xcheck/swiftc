@@ -1,0 +1,14 @@
+#!/bin/bash
+# A stand-in swiftc for check-only macOS builds on Linux (scripts/ec2/mac-check.sh). build.rs's
+# compile_swift_bridge asks for `--version` and compiles the bridge to `-o FILE`: FILE becomes an
+# empty static library, which nothing links. The Swift itself is not checked here.
+out=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --version | -version) echo "dibs xcheck stand-in swiftc (compiles nothing; scripts/ec2/mac-check.sh)"; exit 0 ;;
+    -o) out="${2:-}"; shift ;;
+  esac
+  shift
+done
+[ -z "$out" ] || printf '!<arch>\n' >"$out"
+exit 0

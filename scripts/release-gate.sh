@@ -368,11 +368,11 @@ sync_deep() {
 }
 
 # 5. the Mac: clippy, and the tests only macOS has.
-# The shared build state's folder, as scripts/target-budget.sh finds it: DIBS_SCRATCH, else the
-# maintainer's own layout (scripts/maintainer-paths.sh, left out of the public tree), else
+# The shared build state's folder, as scripts/target-budget.sh finds it: DIBS_SCRATCH, from the
+# environment or the maintainer's private env file (scripts/maintainer-paths.sh), else
 # ${XDG_CACHE_HOME:-~/.cache}/dibs.
 # shellcheck source=/dev/null
-[ -f "$ROOT/scripts/maintainer-paths.sh" ] && . "$ROOT/scripts/maintainer-paths.sh"
+. "$ROOT/scripts/maintainer-paths.sh"
 SCRATCH="${DIBS_SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/dibs}"
 MAC_TARGET="${DIBS_MAC_TARGET_DIR:-$SCRATCH/mac-build/target}"
 SLOT="${DIBS_BUILD_SLOT:-$SCRATCH/streams/build-slot}"

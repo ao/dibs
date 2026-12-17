@@ -1,0 +1,7 @@
+#!/bin/bash
+# A stand-in archiver for check-only macOS builds on Linux (scripts/ec2/mac-check.sh), reached only
+# through AR_<macOS target>. Whatever it is asked, each archive it names exists afterwards, empty.
+for a in "$@"; do
+  case "$a" in *.a) [ -s "$a" ] || printf '!<arch>\n' >"$a" ;; esac
+done
+exit 0

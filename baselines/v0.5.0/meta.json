@@ -1,0 +1,15 @@
+{
+  "commit": "c5cc488b994cfd93052f16977d2686062544bf89",
+  "recorded_at": "2026-12-08T05:08:34Z",
+  "host": "Linux 7.2.12-orbstack-00394-gbecdd6130068 aarch64 · 12 cpus",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "node": "v24.11.0",
+  "suites": {
+    "rust": { "exit": 0, "seconds": 181 },
+    "vitest": { "exit": 0, "seconds": 207 },
+    "tier1": { "exit": 0, "seconds": 116 },
+    "chaos": { "exit": 0, "seconds": 272 },
+    "fuzz": { "exit": 0, "seconds": 0 },
+    "screenshots": { "exit": 0, "seconds": 89 }
+  }
+}

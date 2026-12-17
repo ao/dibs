@@ -1,0 +1,30 @@
+#!/bin/bash
+# A stand-in for xcrun, for check-only macOS builds on Linux (scripts/ec2/mac-check.sh). It is not
+# Apple's tool and runs none of Apple's: it names a stand-in SDK directory, which holds one JSON file
+# of ours and nothing of Apple's, and runs the stand-in tools beside it. Nothing it touches is linked
+# or run.
+here="$(cd "$(dirname "$0")/.." && pwd)"
+sdk="${DIBS_XCHECK_SDK:?scripts/ec2/mac-check.sh sets DIBS_XCHECK_SDK}"
+stand_in() {
+  case "$1" in
+    swiftc | swift) echo "$here/swiftc" ;;
+    clang | clang++ | cc | c++ | gcc | g++) echo "$here/cc" ;;
+    ar | libtool | ranlib) echo "$here/ar" ;;
+    *) echo "xcrun (dibs xcheck stand-in): there is no stand-in for '$1'" >&2; return 1 ;;
+  esac
+}
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdk | -sdk) shift; [ $# -gt 0 ] && shift ;;
+    --sdk=*) shift ;;
+    --show-sdk-path | --show-sdk-platform-path) echo "$sdk"; exit 0 ;;
+    --show-sdk-version | --show-sdk-build-version | --show-sdk-platform-version) echo "26.0"; exit 0 ;;
+    --find | -f) stand_in "${2:-}"; exit $? ;;
+    --log | --verbose | -v | -l | -n | --no-cache | -k | --kill-cache | -r | --run) shift ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "xcrun (dibs xcheck stand-in): no tool named" >&2; exit 1; }
+tool="$(stand_in "$1")" || exit 1
+shift
+exec "$tool" "$@"

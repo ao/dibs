@@ -1,0 +1,819 @@
+{
+  "removed": [
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::fileverbs::tests::a_folder_above_dibss_data_is_never_zipped_moved_trashed_or_duplicated",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::fileverbs::tests::a_folder_above_dibs_data_is_never_zipped_moved_trashed_or_duplicated`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::tests::a_file_or_folder_that_exists_outside_dibss_folders_is_a_noun",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::tests::a_file_or_folder_that_exists_outside_dibs_folders_is_a_noun`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::tests::a_neighbour_whose_name_starts_with_dibss_folder_is_not_refused",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::tests::a_neighbour_whose_name_starts_with_dibs_folder_is_not_refused`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::tests::a_symlink_into_dibss_folders_is_refused_wherever_it_lives",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::tests::a_symlink_into_dibs_folders_is_refused_wherever_it_lives`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::tests::dibss_folder_spelled_in_another_case_is_refused_on_any_disk",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::tests::dibs_folder_spelled_in_another_case_is_refused_on_any_disk`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | actions::tests::dibss_own_folders_and_everything_in_them_are_refused",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | actions::tests::dibs_own_folders_and_everything_in_them_are_refused`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::aws::tests::an_assume_role_profile_calls_sts_through_dibss_own_transport",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::aws::tests::an_assume_role_profile_calls_sts_through_dibs_own_transport`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::bedrock::tests::a_refused_model_list_says_why_in_awss_words_and_dibss",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::bedrock::tests::a_refused_model_list_says_why_in_awss_words_and_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::selection::tests::dibss_own_field_is_never_offered_as_a_selection",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::selection::tests::dibs_own_field_is_never_offered_as_a_selection`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::service::tests::every_question_carries_dibss_system_prompt_with_the_tools_and_the_users_own_words",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::service::tests::every_question_carries_dibs_system_prompt_with_the_tools_and_the_users_own_words`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::system_prompt::tests::a_callers_system_prompt_still_reaches_the_model_after_dibss",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::system_prompt::tests::a_callers_system_prompt_still_reaches_the_model_after_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tests::a_value_the_user_set_is_never_overwritten",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tests::an_upgrader_starts_with_conversations_not_kept_and_a_new_install_keeps_them",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tests::every_launch_asks_whether_this_history_is_from_before_0_5_0",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tests::nothing_is_written_while_settings_json_could_not_be_read",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tests::the_copy_says_a_new_install_keeps_them_and_an_upgrader_starts_without",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ai::tools::builtin::tests::calculate_answers_from_dibss_own_engine_and_says_when_it_cannot",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ai::tools::builtin::tests::calculate_answers_from_dibs_own_engine_and_says_when_it_cannot`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::export_bindings_oldhistoryfolder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_copy_from_before_0_5_0_writing_to_the_old_folder_is_noticed_once_per_run",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_copy_missing_a_file_is_refused_and_says_which",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_copy_that_cannot_be_made_or_does_not_check_is_removed_and_the_old_folder_stays_in_use",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_crashed_attempt_is_cleared_and_made_again_but_a_folder_that_is_not_ours_is_never_touched",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_folder_holding_a_symbolic_link_anywhere_is_not_moved_and_nothing_is_written",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_fresh_mac_starts_in_the_new_folder_and_dibss_stays_until_it_has_moved",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_history_from_before_0_5_0_is_told_from_a_new_installs_on_every_launch",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_linked_old_folder_whose_disk_is_away_is_still_the_history_and_nothing_begins_beside_it",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_marker_without_the_old_folders_stamps_still_parses_and_says_nothing",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_new_install_claims_its_folder_so_a_later_dibs_cannot_take_its_place",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_second_move_at_the_same_time_is_refused_and_writes_nothing",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_sidecar_of_another_history_is_left_to_be_wiped_and_one_that_cannot_be_bound_does_not_stop_the_move",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::a_version_before_0_5_0_is_one_that_knows_only_the_old_folder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::an_empty_incoming_folder_left_by_a_crash_is_cleared_and_the_move_made",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::nothing_is_written_while_another_copy_runs_or_when_the_disk_is_short",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_casks_zap_names_both_data_folders_and_the_one_a_move_is_made_in",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_guards_know_both_folders",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_history_moves_whole_and_checked_and_the_old_folder_is_not_touched",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_moved_history_keeps_its_find_by_meaning_vectors_and_the_old_sidecar_is_untouched",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_old_folder_is_offered_only_after_a_move_and_while_it_is_there",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_real_probe_tells_the_waiter_only_on_a_volume_that_clones",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | data_dir::tests::the_waiter_is_told_the_launch_is_busy_only_when_a_copy_begins",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | diagnostics::tests::a_developer_variable_is_read_by_its_new_name_first_and_its_old_name_after",
+      "reason": "deleted in 0.5.1's one-name pass: no earlier variable is read as a fallback any more (Task 12)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::attach::tests::keys_env_files_and_dibss_own_files_are_refused",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::attach::tests::keys_env_files_and_dibs_own_files_are_refused`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::guard::tests::a_folder_above_dibss_data_holds_it_and_a_sibling_does_not",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::guard::tests::a_folder_above_dibs_data_holds_it_and_a_sibling_does_not`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::guard::tests::case_never_hides_a_key_or_dibss_data_on_a_case_insensitive_disk",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::guard::tests::case_never_hides_a_key_or_dibs_data_on_a_case_insensitive_disk`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::ops::tests::a_summary_steps_around_dibss_folders_and_says_what_is_there",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::ops::tests::a_summary_steps_around_dibs_folders_and_says_what_is_there`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::tests::a_link_into_dibss_own_folder_is_never_opened_and_a_dangling_link_is_only_revealed",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::tests::a_link_into_dibs_own_folder_is_never_opened_and_a_dangling_link_is_only_revealed`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::tests::enter_and_reveal_never_act_on_dibss_own_files_and_only_an_opened_folder_is_remembered",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::tests::enter_and_reveal_never_act_on_dibs_own_files_and_only_an_opened_folder_is_remembered`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | files::tests::enter_and_reveal_refuse_dibss_own_folders_when_they_are_read_live",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | files::tests::enter_and_reveal_refuse_dibs_own_folders_when_they_are_read_live`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::a_handoff_with_no_recognised_purpose_still_shows_the_hub",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::a_rename_rollback_never_replaces_a_bundle_that_appeared_at_the_old_name",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::a_successful_second_rename_try_never_rolls_the_bundle_name_back",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::a_translocated_second_rename_try_is_success_and_never_rolls_the_name_back",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::an_update_handoff_defers_the_hub_but_the_final_rename_handoff_shows_it",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::news_never_covers_a_notice_to_act_on_and_a_dismissal_says_which_went",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::the_041_update_handoff_defers_while_running_from_dibs_app_without_a_purpose_flag",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::the_renames_restart_is_tried_once_more_when_it_does_not_come_up",
+      "reason": "rewritten when the upgrade path from 0.4.1 went (0.5.1 design, decision 2); now `src/lib.rs | instance::tests::a_successor_named_as_its_own_fallback_is_tried_once_more_when_it_does_not_come_up`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | instance::tests::when_both_rename_starts_fail_the_waiter_restores_the_bundle_name_before_alerting",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ipc::commands::tests::a_file_path_into_dibss_own_folders_or_beside_another_noun_is_refused",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ipc::commands::tests::a_file_path_into_dibs_own_folders_or_beside_another_noun_is_refused`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | ipc::commands::tests::dibss_own_folders_are_its_data_and_cache_folders_and_its_log_each_once",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | ipc::commands::tests::dibs_own_folders_are_its_data_and_cache_folders_and_its_log_each_once`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | login_item::tests::a_safe_mode_launch_holds_the_switch_on_for_the_login_item_from_before_the_rename",
+      "reason": "rewritten when the upgrade path from 0.4.1 went (0.5.1 design, decision 2); now `src/lib.rs | login_item::tests::a_safe_mode_launch_holds_the_switch_at_whether_dibs_s_own_login_item_is_there`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | login_item::tests::a_safe_mode_launch_holds_the_switch_only_for_the_login_item_0_4_1_wrote",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | login_item::tests::the_label_is_the_string_right_after_its_key",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | measure::tests::the_seeder_refuses_a_folder_dibs_would_not_open",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | measure::tests::the_seeder_refuses_dibss_old_folder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | privacy::page::tests::the_page_names_the_copy_from_before_0_5_0_and_does_not_say_the_history_stays_here",
+      "reason": "rewritten when the upgrade path from 0.4.1 went (0.5.1 design, decision 2); now `src/lib.rs | privacy::page::tests::the_page_says_a_delete_does_not_reach_a_copy_from_before_0_5_0_nor_that_the_history_stays_here`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::a_dibs_plist_that_is_not_the_one_0_4_1_wrote_is_left_alone",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::a_handovers_successor_waits_out_its_waiter_before_it_renames",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::a_translocated_disk_image_or_development_copy_is_never_renamed",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::a_waiter_rollback_restores_only_dibs_to_its_old_dibs_name",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::an_installed_dibs_app_is_renamed_beside_itself",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::an_old_login_item_that_is_a_link_is_left_alone_with_what_it_points_to",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::nothing_is_renamed_that_is_already_dibs_or_has_dibs_beside_it_or_cannot_be_written",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::only_the_file_0_4_1_wrote_is_its_login_item",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_notice_is_said_until_dismissed_and_never_to_a_new_user",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_old_login_item_goes_only_once_the_one_the_switch_asks_for_stands",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_old_login_item_is_read_as_a_regular_file_and_never_past_its_bound",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_old_login_item_is_removed_and_the_new_one_left_alone",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_old_login_item_is_unloaded_unless_it_started_this_process",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | rename::tests::the_rename_never_replaces_what_is_already_there",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | settings::schema::tests::the_sync_folder_tooltip_says_why_the_folder_has_the_old_name",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | settings::schema::tests::the_sync_folder_tooltip_names_the_icloud_folder_and_explains_no_old_name`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | shell::env::tests::a_child_gets_the_overlay_and_none_of_dibss_or_a_terminals_variables",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | shell::env::tests::a_child_gets_the_overlay_and_none_of_a_terminals_variables`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | shortcuts::run::tests::the_environment_is_a_fixed_path_and_five_names_and_nothing_of_dibss_own",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | shortcuts::run::tests::the_environment_is_a_fixed_path_and_five_names_and_nothing_of_dibs_own`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | snippets::commands::tests::a_pasted_snippet_is_marked_as_dibss_writing_and_concealed_when_hidden",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | snippets::commands::tests::a_pasted_snippet_is_marked_as_dibs_writing_and_concealed_when_hidden`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | snippets::commands::tests::dibss_own_capture_never_records_a_pasted_snippet",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | snippets::commands::tests::dibs_own_capture_never_records_a_pasted_snippet`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | store::recovery::tests::a_marker_saying_a_schema_this_build_knows_was_not_dibss_is_withdrawn_and_the_history_kept",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | store::recovery::tests::a_marker_saying_a_schema_this_build_knows_was_not_dibs_is_withdrawn_and_the_history_kept`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | store::recovery::tests::every_schema_a_pre_release_build_left_at_10_is_dibss_and_no_other_text_there_is",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | store::recovery::tests::every_schema_a_pre_release_build_left_at_10_is_dibs_and_no_other_text_there_is`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | sync::providers::tests::a_name_that_is_not_dibss_in_any_spelling_is_other",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | sync::providers::tests::a_name_that_is_not_dibs_in_any_spelling_is_other`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | vault::privacy::tests::dibs_private_still_marks_a_note_private",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/lib.rs | vault::privacy::tests::the_key_before_dibs_still_marks_a_note_private`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/chaos_clipboard.rs | dibss_own_writes_beside_the_users_copies_are_never_recorded_and_the_users_always_are",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/chaos_clipboard.rs | dibs_own_writes_beside_the_users_copies_are_never_recorded_and_the_users_always_are`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/chaos_settings.rs | a_newer_dibss_settings_survive_an_older_dibss_save",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/chaos_settings.rs | a_newer_dibs_settings_survive_an_older_dibs_save`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/data_continuity.rs | dibss_history_arrives_whole_in_the_new_folder_and_dibss_folder_is_untouched",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | bundle_id_never_changes",
+      "reason": "reworded when 0.5.1 gave the app its new bundle id (0.5.1 design, decision 1); now `tests/identity.rs | the_bundle_id_is_com_ataiva_dibs_the_folder_and_the_login_item_label`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | crate_and_library_names_never_change",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_crate_and_library_are_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | database_name_never_changes",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_history_is_dibs_db`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | handover_names_never_change",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_handover_names_are_dibs_names`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | handover_report_files_never_change",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_handover_names_are_dibs_names`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | keychain_services_never_change",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_keychain_services_are_the_bundle_id_s`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | signing_identity_never_changes",
+      "reason": "reworded when 0.5.1 changed the signing certificate with the bundle id (0.5.1 design, decision 1); now `tests/identity.rs | the_release_signs_with_dibs_signing_and_pins_that_certificate`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | sync_folder_name_never_changes",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_sync_folder_the_nest_files_and_the_vault_folder_say_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | the_cask_is_dibs_and_every_old_token_leads_to_it",
+      "reason": "reworded when the casks before 0.5.0 and their renames went (0.5.1 design, decision 2); now `tests/identity.rs | the_cask_is_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | unpublished_names_are_in_nothing_the_release_is_built_from",
+      "reason": "deleted in 0.5.1's one-name pass: `scripts/check-name.mjs` holds every earlier name out of the whole tree, a gate step (Task 18)"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/identity.rs | vault_notes_folder_name_never_changes",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/identity.rs | the_sync_folder_the_nest_files_and_the_vault_folder_say_dibs`"
+    },
+    {
+      "suite": "rust",
+      "id": "tests/sync_scope.rs | the_sync_folders_are_dibss_own_and_no_file_verb_acts_inside_them",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/sync_scope.rs | the_sync_folders_are_dibs_own_and_no_file_verb_acts_inside_them`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows Dibs's old folder, the one the history moved from, by that name alone",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows a line marked with its reason, and only that line",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows a shipped migration’s SQL comments, which are never edited",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows dated history, the spec suite’s copies and the recorded baselines",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows the dropped name in a dated document, and in a living file only as one cited by name",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows the first-launch rename to name the old bundle and login item",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows the iCloud Drive folder, which keeps its name",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows the signing identity, its predecessor and the continuity line",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > allows the vault folder by its name, and a note in it by its path",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > does not let a marker excuse an unpublished name",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > flags every Dibs spelling and derived token outside history",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > flags the dropped name Dibs anywhere outside history, in any case and inside any word",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/check-name.test.mjs | what the check refuses > refuses every former name in any case, inside identifiers, and in file names`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > flags the dropped name in the files that may name the old app, and on a marked line",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > flags the old name right after an escape in a string literal",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > flags the product called by its old name",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > is case-sensitive on the capitalised word, so identifiers and lower-case names pass",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the name check > passes the product's name, and the names that never changed",
+      "reason": "reworded in 0.5.1's one-name pass; now the whole-tree check's own tests (`scripts/check-name.test.mjs`, Task 11)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/check-name.test.mjs | the scan > walks a tree with no git — the archive the gates run in — skipping build output and binaries",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/check-name.test.mjs | the tree and the web assets > walks a tree with no git — the archive the gates run in — skipping build output, and reading a binary by its name only`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer downloads both files from one release > install.sh honours DIBS_BASE when DIBS_BASE is unset",
+      "reason": "deleted in 0.5.1's one-name pass: no earlier variable is read as a fallback any more (Task 12)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer installs a release under the names it was published with > asks each release for the zip name its manifest declares",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer installs a release under the names it was published with > installs a release from before 0.5.0 as the app it held then, and every later one as Dibs",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer installs a release under the names it was published with > names the bundle the build makes and the zip release.sh publishes exactly",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/install.test.mjs | the installer knows one pair of names > names the bundle the build makes and the zip release.sh publishes exactly`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer lets only a copy of this app choose the folder > installs where a copy of this app already is, under either name, so the Dock and Login Items keep finding it",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/install.test.mjs | the installer lets only a copy of this app choose the folder > installs where a copy of this app already is, so the Dock and Login Items keep finding it`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/install.test.mjs | the installer lets only a copy of this app choose the folder > is not drawn by another app at either name's path, as Homebrew's dibs.app is on a case-insensitive volume",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/install.test.mjs | the installer lets only a copy of this app choose the folder > is not drawn by another app at the app's path, as an unrelated app is on a case-insensitive volume`"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/lib/release-manifest.test.mjs | the assets > every release attaches identical compatibility copies under the names before 0.5.0, listed in SHA256SUMS",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/lib/release-manifest.test.mjs | the tap's cask_renames.json > is printed by release.sh from here, so the file the tap is given is this one",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/lib/release-manifest.test.mjs | the tap's cask_renames.json > names no token that was never published",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/lib/release-manifest.test.mjs | the tap's cask_renames.json > sends every token the cask had before straight to the one it has now, one hop each",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/lib/smoke-launch.test.mjs | running_copy_pid > finds the owner's 0.4.1 by its executable name `dibs` when no names are given",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "scripts/oss/readme.test.mjs | the README > the data folder the README names is data_dir's",
+      "reason": "rewritten when the upgrade path from 0.4.1 went (0.5.1 design, decision 2); now `scripts/oss/readme.test.mjs | the README > the data folder the README names is the bundle id's, and the only one`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | a copy from before 0.5.0 > an older copy from 0.5.0 on sees the same history, and is not warned about",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | a copy from before 0.5.0 > opened as an older copy: Switch anyway is told it cannot see anything copied since the move",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | a copy from before 0.5.0 > that ran on the old folder since the move: what happened, where those clips are, and the folder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | the rename notice > draws no link it could not follow",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | the rename notice > in the hub, opens the site and then gets out of its way",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | the rename notice > links to the product page under its new name",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/InstanceNoticeBanner.test.tsx | the rename notice > says Dibs is now Dibs, once, links to the site and dismisses",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > draws no row for an old folder there is not",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > in Settings: the Storage row, and the note under \"Clear history when Dibs quits\", only with a folder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > names the copy in Deleted items' erase",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > says so on screen when Finder could not be asked",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > shows the folder's place and size, and shows it in Finder when asked — and offers nothing that removes it",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | the Clear sheet > names the copy kept from before 0.5.0 in the clear, and again before the erase",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | the Clear sheet > says nothing of an old folder there is not",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | the sentences > follow every toast that says something went for good, and no other",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | the sentences > name the folder kept from before 0.5.0 when there is one, and nothing when there is not",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/prefix.test.ts | `@` and the scope words > prefix aliases accept Dibs and the published alias, not an unpublished working name",
+      "reason": "reworded in 0.5.1's one-name pass; now `src/surfaces/clipboard/prefix.test.ts | `@` and the scope words > prefix aliases accept Dibs and no name the app had before it`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/settings/oldFolderNotes.test.tsx | the copy from before 0.5.0, where an erase is claimed > \"Keep deleted items recoverable for (days)\" names it under its row, only with a folder",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/settings/oldFolderNotes.test.tsx | the copy from before 0.5.0, where an erase is claimed > a hidden snippet's erase names it, and says nothing without one",
+      "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
+    },
+    {
+      "suite": "chaos",
+      "id": "tests/chaos_clipboard.rs | dibss_own_writes_beside_the_users_copies_are_never_recorded_and_the_users_always_are",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/chaos_clipboard.rs | dibs_own_writes_beside_the_users_copies_are_never_recorded_and_the_users_always_are`"
+    },
+    {
+      "suite": "chaos",
+      "id": "tests/chaos_settings.rs | a_newer_dibss_settings_survive_an_older_dibss_save",
+      "reason": "reworded in 0.5.1's one-name pass; now `tests/chaos_settings.rs | a_newer_dibs_settings_survive_an_older_dibs_save`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | platform::fake::tests::fake_clipboard_bumps_change_count_on_write",
+      "reason": "item 1 of the after-0.5.1 spec (73dcb638): the fake clears and writes as AppKit does, so the belief this test held (the write moves the count) is the bug it hid; now `src/lib.rs | platform::fake::tests::a_fake_write_moves_the_count_on_the_clear_and_is_classified_as_dibss_own`"
+    },
+    {
+      "suite": "rust",
+      "id": "src/lib.rs | self_write::tests::concurrent_write_notice_exercises_the_native_count_classification",
+      "reason": "item 1 of the after-0.5.1 spec (73dcb638): the fake clears and writes as AppKit does, so the classification it exercised (`written == cleared + 1`) is gone; now `src/lib.rs | self_write::tests::only_a_copy_between_dibss_clear_and_publish_is_reported_as_another_apps`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > draws nothing when the binary has no such command, rather than a guess",
+      "reason": "item 8 (34202b88): an unreadable state is said on screen rather than drawn as nothing, so the claim reversed; now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > says it could not read the state when the read fails, rather than drawing nothing for good`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > is on Ask’s off card, which still reaches no provider",
+      "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > is on Ask’s off card, which still reaches no provider`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > reads it again when the panel is shown — Apple Intelligence is switched on out of Dibs’s sight",
+      "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > reads it again when the panel is shown — Apple Intelligence is switched on out of Dibs’s sight`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > reads it without taking the notice, and follows ai:on-device-changed without asking again",
+      "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > reads it without taking the notice, and follows ai:on-device-changed without asking again`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/imageViewer.test.tsx | closing it > closes itself when the clip is deleted from under it",
+      "reason": "item 6 (1d5b65a1): the viewer closes on Rust's `clip:removed`, never on a lookup; now `src/surfaces/clipboard/imageViewer.test.tsx | closing it > closes itself when Rust says the clip is gone` and `src/surfaces/clipboard/imageViewer.test.tsx | closing it > closes itself when the history is cleared`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/imageViewer.test.tsx | closing it > survives typing in the search box rather than closing on it",
+      "reason": "item 6 (1d5b65a1): this one asserted before the search had answered, so it passed with the bug in; now `src/surfaces/clipboard/imageViewer.test.tsx | closing it > survives a search that filters its clip out, once that search has answered`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/unified.test.tsx | reopening the panel > puts the cursor back at the top of the mixed list",
+      "reason": "the Kept pane (dc59b4e5): All now opens on the newest Recent clip, not on row 0, which was the first kept item (the owner, 2026-12-16); now `src/surfaces/clipboard/unified.test.tsx | reopening the panel > puts the cursor back where the mixed list opens, on the newest clip`"
+    }
+  ]
+}

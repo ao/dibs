@@ -1,0 +1,38 @@
+{
+  "suite": "screenshots",
+  "counts": {
+    "passed": 30
+  },
+  "tests": {
+    "Ask, turned on and in a conversation [dark]": "passed",
+    "Ask, turned on and in a conversation [light]": "passed",
+    "Places, at ~ [dark]": "passed",
+    "Places, at ~ [light]": "passed",
+    "Settings [dark]": "passed",
+    "Settings [light]": "passed",
+    "Settings › Ask, answered on this Mac by Apple's model [dark]": "passed",
+    "Settings › Ask, answered on this Mac by Apple's model [light]": "passed",
+    "Settings › Ask, with every provider and its key [dark]": "passed",
+    "Settings › Ask, with every provider and its key [light]": "passed",
+    "Settings › Sync, choosing where your Macs meet [dark]": "passed",
+    "Settings › Sync, choosing where your Macs meet [light]": "passed",
+    "Settings › Sync, ready on a Mac of its own [dark]": "passed",
+    "Settings › Sync, ready on a Mac of its own [light]": "passed",
+    "System Settings, from the field [dark]": "passed",
+    "System Settings, from the field [light]": "passed",
+    "a board of clips [dark]": "passed",
+    "a board of clips [light]": "passed",
+    "a note, made sticky [dark]": "passed",
+    "a note, made sticky [light]": "passed",
+    "a shell command, run from the field [dark]": "passed",
+    "a shell command, run from the field [light]": "passed",
+    "searching, and acting on a clip [dark]": "passed",
+    "searching, and acting on a clip [light]": "passed",
+    "snippets, with ; [dark]": "passed",
+    "snippets, with ; [light]": "passed",
+    "the five tabs [dark]": "passed",
+    "the five tabs [light]": "passed",
+    "the next meeting, from the field [dark]": "passed",
+    "the next meeting, from the field [light]": "passed"
+  }
+}

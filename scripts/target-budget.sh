@@ -44,10 +44,11 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SWEEP="$ROOT/scripts/lib/target-sweep.mjs"
 OS="$(uname -s)"
-# Where this machine keeps the shared build state: DIBS_SCRATCH, else the maintainer's own layout
-# (scripts/maintainer-paths.sh, which the public tree leaves out), else ${XDG_CACHE_HOME:-~/.cache}/dibs.
+# Where this machine keeps the shared build state: DIBS_SCRATCH, from the environment or the
+# maintainer's private env file (scripts/maintainer-paths.sh, which sets nothing on a machine
+# without one), else ${XDG_CACHE_HOME:-~/.cache}/dibs.
 # shellcheck source=/dev/null
-[ -f "$ROOT/scripts/maintainer-paths.sh" ] && . "$ROOT/scripts/maintainer-paths.sh"
+. "$ROOT/scripts/maintainer-paths.sh" || exit 1
 SCRATCH="${DIBS_SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/dibs}"
 MAC_TARGET="${DIBS_MAC_TARGET_DIR:-$SCRATCH/mac-build/target}"
 SLOT="${DIBS_BUILD_SLOT:-$SCRATCH/streams/build-slot}"
