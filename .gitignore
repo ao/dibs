@@ -47,3 +47,8 @@ build.log
 # dev build through Playwright — useful while looking at a bug, never a source of
 # truth, and it accumulates a file per navigation.
 .playwright-mcp/
+
+# Coding agents' working folders: session notes, worktrees, stream ledgers and the Mac's shared
+# build state. This repository is public, so nothing in them is ever committed.
+.claude/
+.superpowers/
