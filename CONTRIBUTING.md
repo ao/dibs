@@ -189,7 +189,7 @@ agreement to sign, and nobody can relicense your work without you.
 
 This is where Dibs is developed, and it is public: every commit pushed here is published, with its
 author and message. Releases, the Homebrew cask and the updater feed live in
-[ao/dibs-homebrew-tap](https://github.com/ao/dibs-homebrew-tap). The maintainer's plans, specs and
+[ao/homebrew-dibs](https://github.com/ao/homebrew-dibs). The maintainer's plans, specs and
 research are in a private repository; where a comment names one (`../dibs-spec/app-docs/...`),
 you do not need it to understand or change the code beside it.
 

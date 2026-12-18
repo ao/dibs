@@ -271,15 +271,21 @@ fn the_sync_folder_the_nest_files_and_the_vault_folder_say_dibs() {
 /// titles, and the one feed every copy from 0.5.0 on asks. Copies before it ask the tap
 /// repository's URL under its name before 0.5.0, which GitHub redirects to this one after the
 /// rename.
+///
+/// The feed is `ao/homebrew-dibs` (the tap `ao/dibs`). Copies of 0.5.1 to 0.5.4 compiled in
+/// `ao/dibs-homebrew-tap` and are served by GitHub's rename redirect (this repository's earlier
+/// rename, before 0.5.0, still redirects to the tap). A new repository under either old name
+/// would take that redirect over and feed every one of those copies its own `latest.json`, so
+/// `ao/dibs-homebrew-tap` must never be reused. `docs/distribution.md` carries the same rule.
 #[test]
-fn product_is_dibs_and_feed_is_dibs_homebrew_tap() {
+fn product_is_dibs_and_feed_is_homebrew_dibs() {
     let conf = json("tauri.conf.json");
     assert_eq!(conf["productName"], "Dibs");
     assert_eq!(conf["app"]["windows"][0]["title"], "Dibs");
     assert_eq!(conf["app"]["windows"][1]["title"], "Dibs \u{2014} Ask");
     assert_eq!(
         conf["plugins"]["updater"]["endpoints"],
-        serde_json::json!(["https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json"])
+        serde_json::json!(["https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json"])
     );
 }
 
@@ -351,7 +357,7 @@ fn the_log_file_is_dibs_log() {
     assert_contains("src/diagnostics.rs", r#"pub const LOG_FOLDER: &str = "Dibs";"#, why);
 }
 
-/// The cask: `dibs`, in the tap `ataiva/dibs` at ao/dibs-homebrew-tap, installing `Dibs.app`
+/// The cask: `dibs`, in the tap `ao/dibs`, which is the repository ao/homebrew-dibs, installing `Dibs.app`
 /// from the release's `Dibs.zip`. It is the only cask the repository carries: no cask under an
 /// earlier token is kept, and no rename table is written from here. The folder is listed rather
 /// than an earlier token looked for by name, so any second cask fails it, whatever it is called.
@@ -368,7 +374,7 @@ fn the_cask_is_dibs() {
     assert_contains(cask, r#"  app "Dibs.app""#, why);
     assert_contains(
         cask,
-        r#"  url "https://github.com/ao/dibs-homebrew-tap/releases/download/v#{version}/Dibs.zip""#,
+        r#"  url "https://github.com/ao/homebrew-dibs/releases/download/v#{version}/Dibs.zip""#,
         why,
     );
     let text = read(cask);

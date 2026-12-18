@@ -14,7 +14,7 @@ maintainer's plans, specs and research are not here: they live in a private spec
 checked out beside this one as `../dibs-spec`, under `app-docs/superpowers/` and
 `app-docs/research/`. Where this file or a comment names one of them, it names it there; a
 contributor does not have them and does not need them. Releases, the Homebrew cask and the
-updater feed are in `github.com/ao/dibs-homebrew-tap`.
+updater feed are in `github.com/ao/homebrew-dibs`.
 
 ---
 

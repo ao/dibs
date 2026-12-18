@@ -146,7 +146,7 @@
     "scripts/lib/release-manifest.test.mjs | latest.json > writes pub_date as RFC 3339 in UTC, which is the only format the plugin accepts": "passed",
     "scripts/lib/release-manifest.test.mjs | the assets > are what SHA256SUMS lists, in its order, and what release.sh is handed one by one": "passed",
     "scripts/lib/release-manifest.test.mjs | the assets > every release attaches identical compatibility copies under the names before 0.5.0, listed in SHA256SUMS": "passed",
-    "scripts/lib/release-manifest.test.mjs | the assets > give the cask Dibs.zip under ao/dibs-homebrew-tap, and it installs the bundle inside it": "passed",
+    "scripts/lib/release-manifest.test.mjs | the assets > give the cask Dibs.zip under ao/homebrew-dibs, and it installs the bundle inside it": "passed",
     "scripts/lib/release-manifest.test.mjs | the assets > send the updater to this version's Dibs.app.tar.gz, never to latest": "passed",
     "scripts/lib/release-manifest.test.mjs | the assets > use the bundle basename and contain no whitespace, so every published name stays literal": "passed",
     "scripts/lib/release-manifest.test.mjs | the base URL > is read from the one endpoint the app is built with": "passed",

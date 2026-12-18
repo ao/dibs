@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install Dibs. The one command a tester runs:
 #
-#   curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/install.sh | bash
+#   curl -fsSL https://github.com/ao/homebrew-dibs/releases/latest/download/install.sh | bash
 #
 # Every update after this one arrives through Dibs itself, About → Check for updates, or the
 # banner it shows when a new version exists, so this runs once per Mac.
@@ -53,7 +53,7 @@
 # download cut off half-way through this file executes nothing.
 set -euo pipefail
 
-DIBS_BASE="${DIBS_BASE:-https://github.com/ao/dibs-homebrew-tap}"
+DIBS_BASE="${DIBS_BASE:-https://github.com/ao/homebrew-dibs}"
 DIBS_VERSION="${DIBS_VERSION:-}"
 DIBS_INSTALL_DIR="${DIBS_INSTALL_DIR:-}"
 DIBS_NO_LAUNCH="${DIBS_NO_LAUNCH:-}"

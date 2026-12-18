@@ -1323,9 +1323,9 @@ mod tests {
     /// names its own version. Redirects are followed as GitHub's `latest` needs, over HTTPS only.
     #[test]
     fn the_status_is_asked_for_the_way_the_plugin_asks_and_over_https_alone() {
-        let endpoint = "https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json";
+        let endpoint = "https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json";
         let github = Scripted::new(vec![
-            redirect("https://github.com/ao/dibs-homebrew-tap/releases/download/v0.5.0/latest.json"),
+            redirect("https://github.com/ao/homebrew-dibs/releases/download/v0.5.0/latest.json"),
             redirect("https://objects.githubusercontent.com/x/latest.json"),
             Ok((503, vec![])),
         ]);
@@ -1357,9 +1357,9 @@ mod tests {
     fn probe_follows_a_renamed_repos_chain() {
         let old = "https://github.com/ao/old-tap/releases/latest/download/latest.json";
         let renamed = Scripted::new(vec![
-            redirect("https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json"),
-            redirect("https://github.com/ao/dibs-homebrew-tap/releases/download/v0.5.0/latest.json"),
-            redirect("https://github.com/ao/dibs-homebrew-tap/releases/download/v0.5.0/latest.json?x=1"),
+            redirect("https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json"),
+            redirect("https://github.com/ao/homebrew-dibs/releases/download/v0.5.0/latest.json"),
+            redirect("https://github.com/ao/homebrew-dibs/releases/download/v0.5.0/latest.json?x=1"),
             redirect("https://release-assets.githubusercontent.com/a/latest.json"),
             redirect("https://objects.githubusercontent.com/b/latest.json"),
             redirect("https://objects.githubusercontent.com/c/latest.json"),
@@ -2265,7 +2265,7 @@ mod tests {
         let release: tauri_plugin_updater::RemoteRelease =
             serde_json::from_str(include_str!("../../../scripts/lib/fixtures/latest.json")).unwrap();
         assert_eq!(release.version.to_string(), "0.2.0");
-        let tarball = "https://github.com/ao/dibs-homebrew-tap/releases/download/v0.2.0/Dibs.app.tar.gz";
+        let tarball = "https://github.com/ao/homebrew-dibs/releases/download/v0.2.0/Dibs.app.tar.gz";
         // The plugin looks up `darwin-<arch>-app` first and then `darwin-<arch>`; the second is
         // what we write, once per architecture, both pointing at the one universal tarball.
         for target in ["darwin-aarch64", "darwin-x86_64"] {

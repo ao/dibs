@@ -230,7 +230,7 @@ describe.skipIf(!onMac)('the installer replaces only Dibs', () => {
 // Not macOS-only: the function is pulled out by name, as above, and run with a stand-in `curl`.
 describe('the installer downloads both files from one release', () => {
   const fn = readFileSync(installer, 'utf8').match(/^release_download\(\) \{[\s\S]*?^\}$/m)?.[0];
-  const BASE = 'https://github.com/ao/dibs-homebrew-tap';
+  const BASE = 'https://github.com/ao/homebrew-dibs';
   // The settings' lines, each read under its DIBS_ name alone (the last test here).
   const settings = readFileSync(installer, 'utf8').match(/^DIBS_BASE=.*$\n(?:^DIBS_\w+=.*$\n)*/m)?.[0] ?? '';
   const work = mkdtempSync(join(tmpdir(), 'dibs-release-download-'));

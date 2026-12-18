@@ -52,7 +52,7 @@ identity is minted.
 ### 1. One command (recommended)
 
 ```sh
-curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/ao/homebrew-dibs/releases/latest/download/install.sh | bash
 ```
 
 What it does, in order (the order is the point; `scripts/install.sh` header):
@@ -100,16 +100,18 @@ names the certificate it found.
 ### 2. Homebrew
 
 ```sh
-brew tap ataiva/dibs https://github.com/ao/dibs-homebrew-tap && brew trust --tap ataiva/dibs && brew install --cask dibs
+brew tap ao/dibs
+brew trust --tap ao/dibs
+brew install --cask dibs
 ```
 
 **The token is `dibs`** (from 0.5.0), the product's lower-case name, matching Velo and Seek.
-`brew install --cask ataiva/dibs/dibs` names the tap as well, should a cask of that name ever
+`brew install --cask ao/dibs/dibs` names the tap as well, should a cask of that name ever
 appear in the catalogue. The repository carries no cask under an earlier token and writes no
 rename table.
 
-`ao/dibs-homebrew-tap` is both the tap and the place releases are published. A tap whose
-repository is not named `homebrew-…` needs its URL spelled out, as above. Homebrew 5.0
+`ao/homebrew-dibs` is both the tap and the place releases are published. A repository named
+`homebrew-<name>` is the tap `<owner>/<name>`, so `brew tap ao/dibs` needs no URL. Homebrew 5.0
 deprecated `brew install --no-quarantine` (it is gone from 7.0.9's help) and requires third-party
 taps to be trusted with `brew trust --tap`. Homebrew quarantines every cask download, so the
 cask's `postflight_steps` removes the attribute from the installed app, **after** Homebrew has
@@ -292,12 +294,21 @@ On the Mac that holds both keys (next section), with a clean tree:
    tag for this repository, `ao/dibs`, pushed here once `scripts/prepush-check.sh` passes for it.
 
 The base URL is one variable: `plugins.updater.endpoints[0]` in `tauri.conf.json`
-(`https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json`), because that
+(`https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json`), because that
 copy is compiled into every installed app. `release.sh` renders the installer's default and the
 cask's URLs from it. To move the hosting, change it there and publish one release from the old
 place, so the copies in the field learn the new address.
 
-**Publishing** needs the public repository `ao/dibs-homebrew-tap` (design §5.1), with `Casks/dibs.rb` in it. Nothing
+**The tap was renamed, and the old name stays reserved.** Copies installed from 0.5.1 to 0.5.4
+read the feed at `github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json`. That
+repository was renamed to `ao/homebrew-dibs`, and GitHub's rename redirect serves those copies
+the new feed (this repository's earlier rename, before 0.5.0, still redirects to the tap today). The
+redirect lasts only while nobody creates a repository under the old name: **`ao/dibs-homebrew-tap`
+must never be reused by a new repository**, or every one of those copies reads that repository's
+feed instead. The endpoint in `tauri.conf.json` is JSON and takes no comment, so the rule is
+written here and in `src-tauri/tests/identity.rs`.
+
+**Publishing** needs the public repository `ao/homebrew-dibs` (design §5.1), with `Casks/dibs.rb` in it. Nothing
 in this repository creates or renames it. The two repositories split the work: the source, its
 history and its release tags are here, in `ao/dibs`, which is public and where Dibs is developed;
 the release assets, the cask, `install.sh` and `latest.json` are on the tap, which every

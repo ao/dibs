@@ -40,7 +40,7 @@ const root = join(here, '..', '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const tauriConf = JSON.parse(read('src-tauri/tauri.conf.json'));
 const releaseConf = JSON.parse(read('src-tauri/tauri.release.conf.json'));
-const BASE = 'https://github.com/ao/dibs-homebrew-tap';
+const BASE = 'https://github.com/ao/homebrew-dibs';
 const SIG = read('scripts/lib/fixtures/payload.txt.sig');
 /** The command line release.sh runs (`manifest …`), as a child process. */
 const manifestCli = (...args) =>
@@ -56,11 +56,11 @@ describe('the base URL', () => {
     // case) make the app send its version and architecture, which the setting's tooltip says
     // it never does.
     for (const endpoint of [
-      'http://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json',
-      'https://github.com/ao/dibs-homebrew-tap/releases/download/v0.2.0/latest.json',
-      'https://github.com/ao/dibs-homebrew-tap/releases/latest/download/{{target}}.json',
+      'http://github.com/ao/homebrew-dibs/releases/latest/download/latest.json',
+      'https://github.com/ao/homebrew-dibs/releases/download/v0.2.0/latest.json',
+      'https://github.com/ao/homebrew-dibs/releases/latest/download/{{target}}.json',
       'https://example.com/{{current_version}}/releases/latest/download/latest.json',
-      'https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json?v=1',
+      'https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json?v=1',
     ]) {
       expect(() => baseFromEndpoint(endpoint), endpoint).toThrow();
     }
@@ -297,7 +297,7 @@ describe('the assets', () => {
     }
   });
 
-  it('give the cask Dibs.zip under ao/dibs-homebrew-tap, and it installs the bundle inside it', () => {
+  it('give the cask Dibs.zip under ao/homebrew-dibs, and it installs the bundle inside it', () => {
     // Rendered from the base the app is built with, as release.sh renders it. The zip holds the
     // bundle by its own name, which is what the cask's `app` and quarantine step must use.
     const cask = renderCask(read('packaging/homebrew/Casks/dibs.rb'), {
@@ -305,7 +305,7 @@ describe('the assets', () => {
       sha256: 'a'.repeat(64),
       base: baseFromConfig(tauriConf),
     });
-    expect(cask).toContain('  url "https://github.com/ao/dibs-homebrew-tap/releases/download/v#{version}/Dibs.zip"\n');
+    expect(cask).toContain('  url "https://github.com/ao/homebrew-dibs/releases/download/v#{version}/Dibs.zip"\n');
     expect(cask).toContain(`  app "${tauriConf.productName}.app"\n`);
     expect(cask).toContain(`"{{appdir}}/${tauriConf.productName}.app"`);
   });

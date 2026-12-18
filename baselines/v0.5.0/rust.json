@@ -4785,7 +4785,7 @@
     "tests/identity.rs | handover_names_never_change": "passed",
     "tests/identity.rs | handover_report_files_never_change": "passed",
     "tests/identity.rs | keychain_services_never_change": "passed",
-    "tests/identity.rs | product_is_dibs_and_feed_is_dibs_homebrew_tap": "passed",
+    "tests/identity.rs | product_is_dibs_and_feed_is_homebrew_dibs": "passed",
     "tests/identity.rs | signing_identity_never_changes": "passed",
     "tests/identity.rs | sync_folder_name_never_changes": "passed",
     "tests/identity.rs | the_bundle_and_the_executable_are_both_the_product_name": "passed",

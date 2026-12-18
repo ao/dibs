@@ -178,15 +178,22 @@ tracking parameters. Users keep asking for verbs. That gap is why Dibs exists.
 
 ## Install
 
-The releases live in `ao/dibs-homebrew-tap`.
+The releases live in `ao/homebrew-dibs`, which is also the Homebrew tap.
 
 ```sh
-curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/install.sh | bash
-# or
-brew tap ataiva/dibs https://github.com/ao/dibs-homebrew-tap && brew trust --tap ataiva/dibs && brew install --cask dibs
+brew tap ao/dibs
+brew trust --tap ao/dibs
+brew install --cask dibs
 ```
 
-`brew install --cask ataiva/dibs/dibs` is the same install, spelled out, should a `dibs`
+Once the tap is added, `brew install --cask dibs` and `brew upgrade` are all you need. Or, without
+Homebrew:
+
+```sh
+curl -fsSL https://github.com/ao/homebrew-dibs/releases/latest/download/install.sh | bash
+```
+
+`brew install --cask ao/dibs/dibs` is the same install, spelled out, should a `dibs`
 ever appear in Homebrew's own catalogue.
 
 Then let it paste: System Settings → Privacy & Security → Accessibility → switch on Dibs.

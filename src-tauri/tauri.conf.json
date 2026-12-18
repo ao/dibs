@@ -84,7 +84,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYwMTdFODdCMzI2QjdDOTAKUldTUWZHc3llK2dYOEZYZENrVGhpbmdraFVtQUI2Q1dHdUsySTVKc2JlTi83QkI5RHhzVlVKRkoK",
       "endpoints": [
-        "https://github.com/ao/dibs-homebrew-tap/releases/latest/download/latest.json"
+        "https://github.com/ao/homebrew-dibs/releases/latest/download/latest.json"
       ]
     }
   }

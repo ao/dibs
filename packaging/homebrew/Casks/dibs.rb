@@ -2,13 +2,13 @@
 
 # Homebrew cask for Dibs, one of the three install routes (docs/distribution.md).
 #
-#   brew tap ataiva/dibs https://github.com/ao/dibs-homebrew-tap
-#   brew trust --tap ataiva/dibs && brew install --cask dibs
+#   brew tap ao/dibs
+#   brew trust --tap ao/dibs && brew install --cask dibs
 #
 # `scripts/release.sh` renders this file with the release's version and the SHA-256 of its
 # Dibs.zip (the source, in the app repository, carries `sha256 :no_check`, which the render
 # replaces), and the rendered copy is what is committed to Casks/dibs.rb in the tap repository,
-# ao/dibs-homebrew-tap, where the releases are also published. A user only ever installs that copy.
+# ao/homebrew-dibs, where the releases are also published. A user only ever installs that copy.
 #
 # The release zip and the bundle inside it share the product basename: `Dibs.zip` contains
 # `Dibs.app`. The `app` stanza and quarantine step below use that bundle name exactly.
@@ -39,7 +39,7 @@ cask "dibs" do
   version "0.1.0"
   sha256 :no_check
 
-  url "https://github.com/ao/dibs-homebrew-tap/releases/download/v#{version}/Dibs.zip"
+  url "https://github.com/ao/homebrew-dibs/releases/download/v#{version}/Dibs.zip"
   name "Dibs"
   desc "Clipboard history, notes and launcher for the keyboard"
   homepage "https://ataiva.com/products/dibs/"
