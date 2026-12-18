@@ -1,8 +1,8 @@
 //! The manifest half of the specification suite's drift control.
 //!
 //! The suite lives in a sibling repository (`~/src/dibs-spec`) at the user's request, which means
-//! this repo's own contract cannot reach it: `AGENTS.md` §4's last gate — *"any document your change
-//! made wrong is fixed in the same commit"* — is unenforceable across a repo boundary, and this
+//! this repo's own contract cannot reach it: `AGENTS.md` §4's last gate, *"any document your change
+//! made wrong is fixed in the same commit"*, is unenforceable across a repo boundary, and this
 //! project has already had to withdraw written-down claims twice for exactly that reason.
 //!
 //! So `spec-trace.tsv` is a committed copy of that suite's generated manifest, and this file is what
@@ -12,7 +12,7 @@
 //!
 //! What this test can assert **today** is deliberately modest and stated as such: the manifest is
 //! well-formed, its vocabularies are closed, its ids are unique and well-ordered, and the one
-//! substantive clause that does not need the spec files — a capability whose criteria are written
+//! substantive clause that does not need the spec files, a capability whose criteria are written
 //! must name what proves them. The clause goes fully live as pass 2 fills the scenario columns; it is
 //! written now so the requirement exists before the work does, rather than after.
 //!
@@ -26,10 +26,11 @@ use std::path::PathBuf;
 const STATUSES: &[&str] = &["shipped", "partial", "missing", "unknown", "refused"];
 const TIERS: &[&str] = &["web", "native", "unit", "lint", "os", "none"];
 const DEPTHS: &[&str] = &["full", "NEEDS-DEPTH"];
-/// `Size` is not restated per spec — the checklist row owns it and the manifest joins it, so this is
-/// the check that the join stayed sane. An em dash is legal: six checklist rows carry no size because
-/// they are properties of another row's work (authoring-rules §11.20, §11.24).
-const SIZES: &[&str] = &["S", "M", "L", "S–M", "S-M", "M–L", "M-L", "—"];
+/// `Size` is not restated per spec: the checklist row owns it and the manifest joins it, so this is
+/// the check that the join stayed sane. A hyphen alone is legal: the rows that carry no size are
+/// properties of another row's work (authoring-rules §11.20, §11.24). It was an em dash until the
+/// spec's manifest lost every one (ruling R4, 2026-12-18).
+const SIZES: &[&str] = &["S", "M", "L", "S–M", "S-M", "M–L", "M-L", "-"];
 
 /// One manifest row. Column order is fixed by the suite's own `TRACE.tsv` header.
 struct Row {
@@ -97,7 +98,7 @@ fn the_manifest_is_present_and_not_a_stub() {
     let rows = rows();
     assert!(
         rows.len() > 200,
-        "only {} manifest rows — a truncated copy passes every other check in this file by \
+        "only {} manifest rows: a truncated copy passes every other check in this file by \
          having nothing to check",
         rows.len()
     );
@@ -123,13 +124,13 @@ fn every_row_uses_the_closed_vocabularies() {
         for tier in r.tier.split(',').filter(|t| !t.is_empty()) {
             assert!(
                 TIERS.contains(&tier),
-                "{}: tier {tier:?} is outside {TIERS:?} — a new harness needs a ruling first",
+                "{}: tier {tier:?} is outside {TIERS:?}, a new harness needs a ruling first",
                 r.dibs_id
             );
         }
         assert!(
             SIZES.contains(&r.size.as_str()),
-            "{}: size {:?} is outside {SIZES:?} — the column is joined from the checklist row, so a \
+            "{}: size {:?} is outside {SIZES:?}, the column is joined from the checklist row, so a \
              surprise here means the join broke rather than that someone typed it wrong",
             r.dibs_id,
             r.size
@@ -154,7 +155,7 @@ fn a_capability_id_appears_once_and_matches_its_own_spec_path() {
     for r in rows() {
         if let Some(first) = seen.get(&r.dibs_id) {
             panic!(
-                "{} appears twice — ids are permanent and unique (authoring-rules §4); also in {first}",
+                "{} appears twice: ids are permanent and unique (authoring-rules §4); also in {first}",
                 r.dibs_id
             );
         }
@@ -169,7 +170,7 @@ fn a_capability_id_appears_once_and_matches_its_own_spec_path() {
         );
         assert!(
             r.spec_file.contains(&format!("/{}/", r.domain)),
-            "{}: domain {:?} disagrees with its own path {:?} — the domain *is* the directory",
+            "{}: domain {:?} disagrees with its own path {:?}, the domain *is* the directory",
             r.dibs_id,
             r.domain,
             r.spec_file
@@ -179,7 +180,7 @@ fn a_capability_id_appears_once_and_matches_its_own_spec_path() {
 }
 
 /// Which domains have been declared ready to build. Until a domain is, a spec written at full depth
-/// legitimately names its scenarios in prose rather than in the manifest (authoring-rules §11.26) —
+/// legitimately names its scenarios in prose rather than in the manifest (authoring-rules §11.26),
 /// so gating on this is what stops the clause below contradicting that rule, which the first version
 /// of this test did.
 fn ready_to_build_domains() -> Vec<String> {
@@ -198,7 +199,7 @@ fn ready_to_build_domains() -> Vec<String> {
 
 /// The clause that carries the weight, and the reason this file exists rather than a README.
 ///
-/// A capability whose criteria are written has to name what proves them — but only once its domain is
+/// A capability whose criteria are written has to name what proves them, but only once its domain is
 /// declared ready to build. Before that, §11.26 has a full-depth spec name its scenarios in prose
 /// with proposed paths, and the manifest columns stay empty. An earlier version of this test ignored
 /// that and failed dozens of legitimate specs; an earlier version of the *rule* demanded a scenario
@@ -242,7 +243,7 @@ fn every_named_test_function_exists_in_this_repository() {
             continue;
         }
         // A path or a function marked `PROPOSED:` is where the proof *will* live (§11.40). Skipping
-        // it is what keeps "we intend to prove this" from reading as "this is proved" — the check
+        // it is what keeps "we intend to prove this" from reading as "this is proved", the check
         // found two such rows on its first run, both naming a file that does not exist.
         if path.starts_with("PROPOSED:") || scenario.starts_with("PROPOSED:") {
             continue;

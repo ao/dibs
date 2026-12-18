@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates realistic clip fixtures so UI work needs no Rust build and no
-// clipboard — the whole point of the dev harness (see src/ipc/mock.ts).
+// clipboard, the whole point of the dev harness (see src/ipc/mock.ts).
 //
 // Deterministic (seeded PRNG) so regenerating does not churn the diff.
 //
@@ -80,7 +80,7 @@ const APPS = [
 ];
 
 // One generator per ClipKind. Asserted below to cover every variant Rust
-// declares — never just the ones this file happened to remember.
+// declares, never just the ones this file happened to remember.
 const GENERATORS = {
   url: () =>
     pick([
@@ -106,7 +106,7 @@ const GENERATORS = {
   file: () =>
     pick(['/Users/you/Downloads/invoice-2026-Q3.pdf', '/Users/you/src/dibs/src-tauri/Cargo.toml']),
   image: () => 'Screenshot 2026-09-14 at 11.04.22.png',
-  rtf: () => 'Quarterly summary (bold, 14pt) — revenue up 12% QoQ',
+  rtf: () => 'Quarterly summary (bold, 14pt) \u2014 revenue up 12% QoQ',
   html: () => '<p>Shipping to <strong>Berlin</strong> on Tuesday</p>',
   text: () =>
     pick([
@@ -120,7 +120,7 @@ for (const kind of KINDS) {
   if (typeof GENERATORS[kind] !== 'function') {
     throw new Error(
       `generate-fixtures: ClipKind '${kind}' has no fixture generator. ` +
-        `Add one to GENERATORS in scripts/generate-fixtures.mjs — the Rust enum just grew a variant this file doesn't know about.`,
+        `Add one to GENERATORS in scripts/generate-fixtures.mjs, the Rust enum just grew a variant this file doesn't know about.`,
     );
   }
 }
@@ -143,29 +143,29 @@ const HOSTILE = [
   {
     kind: 'text',
     previewText:
-      'Postmortem — clipboard poller stalled\n' +
+      'Postmortem \u2014 clipboard poller stalled\n' +
       'Root cause: a race between the change-count poller and the FTS writer.\n\n' +
       '\tMitigation shipped in v0.3.2.\n' +
       'Follow-up: still need a regression test for the race itself.',
   },
-  // 8000+ chars, unsliced — proves the list truncates for display while
+  // 8000+ chars, unsliced, proves the list truncates for display while
   // Detail (spec: "nothing here is truncated") gets the whole thing.
   { kind: 'text', previewText: buildLongText() },
-  // Three clips whose *visible* text is identical and whose bytes are not —
+  // Three clips whose *visible* text is identical and whose bytes are not,
   // trailing newline, doubled interior space, and padding whitespace. Exists
   // to catch code that dedupes/renders by trimmed text and silently drops
   // two of the three.
   { kind: 'text', previewText: 'Deploy window: Tuesdays 14:00–16:00 UTC.' },
   { kind: 'text', previewText: 'Deploy window: Tuesdays 14:00–16:00 UTC.\n' },
   { kind: 'text', previewText: '  Deploy  window: Tuesdays 14:00–16:00 UTC.  ' },
-  // RTL — bidi rendering has its own class of layout bug.
+  // RTL: bidi rendering has its own class of layout bug.
   {
     kind: 'text',
     previewText: 'مرحباً، هذا اختبار للنص العربي من اليمين إلى اليسار في التطبيق.',
   },
   // Emoji, including a ZWJ sequence, to stress grapheme-cluster handling.
   { kind: 'text', previewText: '🎉🚀✨ Shipped v1.0! 🔥💯 Great work everyone 🙌🧑‍💻🐦‍⬛ #ship' },
-  // A single unbroken 300+ char token — nothing for line-wrapping to grab
+  // A single unbroken 300+ char token, nothing for line-wrapping to grab
   // onto, the classic overflow bug.
   {
     kind: 'url',
@@ -173,7 +173,7 @@ const HOSTILE = [
       'https://example.com/api/v2/objects?token=' +
       Array.from({ length: 300 }, () => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[int(0, 61)]).join(''),
   },
-  // CJK — Han, Hiragana/Katakana, and Hangul in one clip.
+  // CJK: Han, Hiragana/Katakana, and Hangul in one clip.
   {
     kind: 'text',
     previewText:
@@ -228,19 +228,24 @@ for (let i = 0; i < TOTAL; i++) {
   });
 }
 
-// Pinned first, then by first-copied descending — the shipped default sort
+// Pinned first, then by first-copied descending, the shipped default sort
 // (spec §7.4: sort by first-copied).
 clips.sort(
   (a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.firstCopiedAt) - Date.parse(a.firstCopiedAt),
 );
 
+// JSON's own escape for a dash, so the clip text keeps its bytes and the file holds no U+2014 or
+// U+2013 glyph (scripts/check-dashes.mjs reads every tracked file): `import` and JSON.parse read
+// `\u2014` back as the same character.
+const json = (value) => JSON.stringify(value, null, 2).replace(/[\u2013\u2014]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`) + '\n';
+
 mkdirSync(dirname(OUT_PATH), { recursive: true });
-writeFileSync(OUT_PATH, JSON.stringify(clips, null, 2) + '\n');
+writeFileSync(OUT_PATH, json(clips));
 
 const kindsCovered = new Set(clips.map((c) => c.kind)).size;
 const longest = Math.max(...clips.map((c) => c.previewText.length));
 console.log(
-  `wrote ${OUT_PATH.replace(ROOT + '/', '')} — ${clips.length} clips, ${kindsCovered}/${KINDS.length} kinds, ` +
+  `wrote ${OUT_PATH.replace(ROOT + '/', '')}: ${clips.length} clips, ${kindsCovered}/${KINDS.length} kinds, ` +
     `${HOSTILE.length} hostile-content fixtures, longest previewText ${longest} chars`,
 );
 
@@ -249,7 +254,7 @@ console.log(
 // The other three things `src/ipc/mock.ts` has to answer for, and the reason they
 // are here rather than hand-written in the mock: a literal in a double is a second
 // source of truth with nothing checking it, and these three feed the Launcher
-// scope, the conversation rows and the learned ordering — the slices of the product
+// scope, the conversation rows and the learned ordering, the slices of the product
 // that could not be exercised in `npm run dev:web` at all (decision D4).
 //
 // **The ⌘K verb catalogue is deliberately not here.** It is generated from the real
@@ -262,7 +267,7 @@ console.log(
 /**
  * Installed applications, as `list_apps` and a filtered `list_actions` return them.
  *
- * Small on purpose — fourteen, not six hundred — because the interesting properties
+ * Small on purpose, fourteen, not six hundred, because the interesting properties
  * are collisions rather than volume:
  *
  * - `Calendar`, `Calculator` and `Cap` all match `cal`, which is the exact query in
@@ -299,7 +304,7 @@ const APP_SEEDS = [
 ];
 
 const apps = APP_SEEDS.map(([title, alias, score]) => ({
-  // `app.<slug>` — the id shape `actions::apps` mints and the one `run_action`
+  // `app.<slug>`: the id shape `actions::apps` mints and the one `run_action`
   // resolves against its own catalogue. Never a path: the webview may not name a
   // directory for `app.trash` to move (`ipc::commands::action_context`).
   id: `app.${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
@@ -316,8 +321,8 @@ const apps = APP_SEEDS.map(([title, alias, score]) => ({
   appliesToKinds: [],
 })).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 
-writeFileSync(APPS_PATH, JSON.stringify(apps, null, 2) + '\n');
-console.log(`wrote ${APPS_PATH.replace(ROOT + '/', '')} — ${apps.length} applications`);
+writeFileSync(APPS_PATH, json(apps));
+console.log(`wrote ${APPS_PATH.replace(ROOT + '/', '')}: ${apps.length} applications`);
 
 /**
  * The Ask archive, plus the keyword prompts.
@@ -375,7 +380,7 @@ const conversations = CONVERSATION_SEEDS.map(([title, provider, model], i) => {
   };
 });
 
-/** Keyword-invoked prompts — `store::conversations::SavedPrompt`. */
+/** Keyword-invoked prompts: `store::conversations::SavedPrompt`. */
 const savedPrompts = [
   {
     id: 'prompt-tr',
@@ -408,10 +413,10 @@ const savedPrompts = [
 
 writeFileSync(
   CONVERSATIONS_PATH,
-  JSON.stringify({ conversations, savedPrompts }, null, 2) + '\n',
+  json({ conversations, savedPrompts }),
 );
 console.log(
-  `wrote ${CONVERSATIONS_PATH.replace(ROOT + '/', '')} — ${conversations.length} conversations, ` +
+  `wrote ${CONVERSATIONS_PATH.replace(ROOT + '/', '')}: ${conversations.length} conversations, ` +
     `${savedPrompts.length} saved prompts`,
 );
 
@@ -425,7 +430,7 @@ console.log(
  * make testable.
  *
  * `ca` and `c` both latch *Cap*, which is the row `apps.json` puts **last** of the
- * three that match `ca` — so typing `ca` in the harness shows learned ordering doing
+ * three that match `ca`, so typing `ca` in the harness shows learned ordering doing
  * something, and typing `cap` shows the containment rule doing something (a query
  * inherits from every prefix of itself). Two rows for one target also exercise
  * `Scored::beats`: the more specific key wins, so `ca` is reported as what `ca`
@@ -437,8 +442,8 @@ const latches = [
   { query: 's', kind: 'app', targetId: 'app.slack', choiceCount: 7, chosenAt: hoursBefore(2) },
   { query: 'sub', kind: 'app', targetId: 'app.sublime-text', choiceCount: 3, chosenAt: hoursBefore(26) },
   // A clip, so the kinds are not all applications: the ranker compares across kinds
-  // and a fixture of one kind could not exercise that. The id is `HOSTILE[2]`'s —
-  // "Deploy window: Tuesdays 14:00–16:00 UTC." — reached deterministically because
+  // and a fixture of one kind could not exercise that. The id is `HOSTILE[2]`'s,
+  // "Deploy window: Tuesdays 14:00–16:00 UTC.", reached deterministically because
   // every clip id is derived from its index, so this latches something `dep`
   // actually finds rather than a row the query never returns.
   {
@@ -464,5 +469,5 @@ const latches = [
   },
 ];
 
-writeFileSync(LATCHES_PATH, JSON.stringify(latches, null, 2) + '\n');
-console.log(`wrote ${LATCHES_PATH.replace(ROOT + '/', '')} — ${latches.length} learned preferences`);
+writeFileSync(LATCHES_PATH, json(latches));
+console.log(`wrote ${LATCHES_PATH.replace(ROOT + '/', '')}: ${latches.length} learned preferences`);
