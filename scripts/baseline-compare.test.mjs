@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   compareSuites,
+  looseKey,
   parseCargoTest,
   parseFuzzList,
   parsePlaywrightJson,
@@ -348,7 +349,7 @@ describe('parsePlaywrightJson', () => {
         specs: [],
         suites: [
           {
-            title: 'clipboard-search — Searching the whole clip',
+            title: 'clipboard-search: Searching the whole clip',
             specs: [
               { title: 'one hit [DIBS-066 #1]', tests: [pwTest('expected', 'passed')] },
               { title: 'pixels [DIBS-066 #9]', tests: [pwTest('unexpected', 'failed')] },
@@ -365,11 +366,11 @@ describe('parsePlaywrightJson', () => {
 
   it("buckets tier 1's scenarios the way scripts/tier1.sh reports them", () => {
     expect(parsePlaywrightJson(tier1, 'tier1').tests).toEqual({
-      'clipboard-search — Searching the whole clip | one hit [DIBS-066 #1]': 'passed',
-      'clipboard-search — Searching the whole clip | pixels [DIBS-066 #9]': 'failed',
-      'clipboard-search — Searching the whole clip | later [DIBS-066 #10]': 'pending-fixture',
-      'clipboard-search — Searching the whole clip | harness [DIBS-066 #11]': 'pending-harness',
-      'clipboard-search — Searching the whole clip | red on purpose [DIBS-066 #12]': 'fails-today',
+      'clipboard-search: Searching the whole clip | one hit [DIBS-066 #1]': 'passed',
+      'clipboard-search: Searching the whole clip | pixels [DIBS-066 #9]': 'failed',
+      'clipboard-search: Searching the whole clip | later [DIBS-066 #10]': 'pending-fixture',
+      'clipboard-search: Searching the whole clip | harness [DIBS-066 #11]': 'pending-harness',
+      'clipboard-search: Searching the whole clip | red on purpose [DIBS-066 #12]': 'fails-today',
     });
   });
 
@@ -444,6 +445,43 @@ describe('compareSuites', () => {
     const run = [suite('rust', { a: 'passed', b: 'ignored', c: 'ignored' }), base[1]];
     expect(compareSuites(base, run, {}).problems.join('\n')).toMatch(/"b" passed in the baseline and is now ignored/);
     expect(compareSuites(base, run, { removed: [{ suite: 'rust', id: 'b', reason: 'Mac-only now; the Mac lane runs it' }] }).ok).toBe(true);
+  });
+
+  // The em-dash rewrite of 2026-12-18 turned `a \u2014 b` into `a, b` or `a: b` in titles a baseline had
+  // recorded before it. Without this, every one of them read as a passing test gone missing.
+  it('finds a test whose title was only re-punctuated, and still holds it to its baseline', () => {
+    const b = [suite('vitest', { 'f.test.ts | off \u2014 as shipped > refuses': 'passed', 'f.test.ts | other': 'passed' })];
+    const reworded = [suite('vitest', { 'f.test.ts | off, as shipped > refuses': 'passed', 'f.test.ts | other': 'passed' })];
+    const result = compareSuites(b, reworded, {});
+    expect(result.ok).toBe(true);
+    expect(result.added).toEqual([]);
+    expect(result.loose).toEqual([
+      { suite: 'vitest', from: 'f.test.ts | off \u2014 as shipped > refuses', to: 'f.test.ts | off, as shipped > refuses' },
+    ]);
+    // Found that way, it is compared like any other: passing then, failing now, is a regression.
+    const failing = [suite('vitest', { 'f.test.ts | off: as shipped > refuses': 'failed', 'f.test.ts | other': 'passed' })];
+    const regressed = compareSuites(b, failing, {});
+    expect(regressed.ok).toBe(false);
+    expect(regressed.problems).toEqual(['vitest: "f.test.ts | off \u2014 as shipped > refuses" passed in the baseline and now fails']);
+  });
+
+  it('never takes a different word, a different symbol, or one of two candidates for the same test', () => {
+    const b = [suite('vitest', { 'a | opens on ⌘K \u2014 and closes': 'passed' })];
+    for (const id of ['a | opens on ⌘K, and stays', 'a | opens on ⌥K, and closes', 'a | opens on ⌘K and closes it']) {
+      const result = compareSuites(b, [suite('vitest', { [id]: 'passed' })], {});
+      expect(result.loose, id).toEqual([]);
+      expect(result.problems.join('\n'), id).toMatch(/"a \| opens on ⌘K \u2014 and closes" passed in the baseline and is missing/);
+    }
+    // Two run ids under the one key: which is the same test is a guess, so neither is.
+    const two = compareSuites(b, [suite('vitest', { 'a | opens on ⌘K, and closes': 'passed', 'a | opens on ⌘K: and closes': 'passed' })], {});
+    expect(two.loose).toEqual([]);
+    expect(two.ok).toBe(false);
+  });
+
+  it('keys an id by its letters, digits and symbols, never its punctuation or spaces', () => {
+    expect(looseKey('a | b \u2014 “c”: d, e > ⌘K')).toBe('a|bcde>⌘K');
+    expect(looseKey('walks a tree with no git, the archive')).toBe(looseKey('walks a tree with no git \u2014 the archive'));
+    expect(looseKey('⌘K')).not.toBe(looseKey('⌥K'));
   });
 
   it('fails a lost BDD scenario', () => {

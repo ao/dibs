@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * baseline-compare.mjs — every test's id and status, recorded once per release and compared on
+ * baseline-compare.mjs, every test's id and status, recorded once per release and compared on
  * every run after it, so a test that used to pass cannot quietly stop existing.
  *
  *   node scripts/baseline-compare.mjs normalize RAW OUT --root ROOT [SUITE...]
@@ -18,6 +18,9 @@
  *           baseline is let through);
  *         - an allowlist entry with no reason, or one naming nothing in the baseline;
  *         - a suite the baseline has and the run does not.
+ *       A baseline id the run lacks is first looked for under its loose key: the same id with its
+ *       punctuation and whitespace removed (looseKey). One run id the baseline lacks with that key,
+ *       and no second on either side, is the same test reworded, and is compared as that test.
  *
  * The allowlist, committed with the change that removes tests:
  *   { "removed": [ { "suite": "rust", "id": "src/lib.rs | old::test", "reason": "why it went" } ] }
@@ -34,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 const PASSING = new Set(['passed', 'present']);
 const SUITES = ['rust', 'vitest', 'tier1', 'chaos', 'fuzz', 'screenshots'];
 
-/** `name`, then `name #2`, `name #3` for repeats — two tests may share a title, never an id. */
+/** `name`, then `name #2`, `name #3` for repeats, two tests may share a title, never an id. */
 function adder(tests) {
   const seen = new Map();
   return (id, status) => {
@@ -56,7 +59,7 @@ const GLUED_RESULT = /\s(ok|FAILED)$/;
 // parallel test's `[chaos] random paths: …` was split around it (the container release gate,
 // 2026-12-07). Read as ignored; the summary check below still catches a wrong guess.
 const GLUED_IGNORED = /(?:^|\s)ignored, /;
-// And the other way round: a test's stderr with no newline, then libtest's whole line after it —
+// And the other way round: a test's stderr with no newline, then libtest's whole line after it:
 // `[chaos] update-clock: DIBS_CHAOS_SEED=…test frecency_stays_… ... ok` (the container release
 // gate, 2026-12-08). Only a complete result is taken from mid-line; anything less stays unread.
 const GLUED_TEST_LINE = /test (\S+(?: - should panic)?) \.\.\. (ok|FAILED|ignored(?:, .*)?)$/;
@@ -64,7 +67,7 @@ const GLUED_TEST_LINE = /test (\S+(?: - should panic)?) \.\.\. (ok|FAILED|ignore
 // then a parallel test's stderr, then the result's own text, none of it at the end of the line:
 // `[chaos] test NAME ... random pathsignored, fills a filesystem: …: DIBS_CHAOS_SEED=` with the
 // seed on the next line. The name is certain; the result is not, so it stays unresolved and the
-// section's summary decides it (settle, below) — never the text around it.
+// section's summary decides it (settle, below), never the text around it.
 const GLUED_TEST_START = /test (\S+(?: - should panic)?) \.\.\. (.*)$/;
 const SUMMARY = /^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;/;
 const STATUS = { ok: 'passed', FAILED: 'failed' };
@@ -76,7 +79,7 @@ const RANK = { failed: 3, passed: 2, ignored: 1 };
 /**
  * libtest's human output. In a parallel run every result is one line, `test NAME ... RESULT`. In a
  * single-threaded `--nocapture` run (chaos.sh's second half) the name is printed when the test
- * starts and the result when it ends, with whatever the test printed in between — so a name with
+ * starts and the result when it ends, with whatever the test printed in between, so a name with
  * no result is held until a line that is only a result arrives. Each binary's section is then
  * checked against its own `test result:` line; anything still unresolved is settled from the
  * `failures:` list, and a disagreement that remains is reported rather than guessed.
@@ -281,8 +284,46 @@ function allowMatcher(entry) {
 }
 
 /**
+ * A test id with its punctuation and whitespace taken out: Unicode's punctuation classes (dashes,
+ * quotes, commas, colons, brackets) and every space. Symbols stay (`⌘`, `⌥`, `→`, `|`, `>`, a
+ * backtick), and so do letters and digits, so two ids with one key differ only in how a title was
+ * punctuated. The em-dash rewrite of 2026-12-18 turned `a \u2014 b` into `a, b` or `a: b` in titles the
+ * baseline recorded before it: the same test, under a reworded id.
+ */
+export function looseKey(id) {
+  return id.normalize('NFC').replace(/[\p{P}\s]/gu, '');
+}
+
+/**
+ * Pairs each baseline id the run lacks with the one run id the baseline lacks that has its loose
+ * key, where exactly one of each has it: { baselineId: runId }. Two candidates on either side are
+ * no match at all, since which of them is the same test is then a guess.
+ */
+export function looseMatches(baseTests, runTests) {
+  const lostByKey = new Map();
+  const newByKey = new Map();
+  for (const id of Object.keys(baseTests)) {
+    if (id in runTests) continue;
+    const key = looseKey(id);
+    lostByKey.set(key, [...(lostByKey.get(key) ?? []), id]);
+  }
+  for (const id of Object.keys(runTests)) {
+    if (id in baseTests) continue;
+    const key = looseKey(id);
+    newByKey.set(key, [...(newByKey.get(key) ?? []), id]);
+  }
+  const out = {};
+  for (const [key, lost] of lostByKey) {
+    const found = newByKey.get(key) ?? [];
+    if (lost.length === 1 && found.length === 1) out[lost[0]] = found[0];
+  }
+  return out;
+}
+
+/**
  * baseline and run: [{ suite, tests: { id: status } }]. allowlist: { removed: [{ suite, id, reason }] }.
- * Returns { ok, problems, added, excused, improved, warnings }.
+ * Returns { ok, problems, added, excused, improved, warnings, loose }. A baseline id missing from the
+ * run is first looked for under its loose key (looseMatches), and compared there; `loose` lists those.
  */
 export function compareSuites(baseline, run, allowlist, { only = null, knownFailures = false } = {}) {
   const problems = [];
@@ -290,6 +331,7 @@ export function compareSuites(baseline, run, allowlist, { only = null, knownFail
   const added = [];
   const excused = [];
   const improved = [];
+  const loose = [];
   const entries = (allowlist?.removed ?? []).map((entry) => ({ ...entry, matches: allowMatcher(entry), used: false }));
   const runBySuite = new Map(run.map((s) => [s.suite, s]));
 
@@ -316,8 +358,11 @@ export function compareSuites(baseline, run, allowlist, { only = null, knownFail
       continue;
     }
     let explained = 0;
+    const renamed = looseMatches(base.tests, now.tests);
+    const renamedFrom = new Map(Object.entries(renamed).map(([from, to]) => [to, from]));
+    for (const [from, to] of Object.entries(renamed)) loose.push({ suite: base.suite, from, to });
     for (const [id, was] of Object.entries(base.tests)) {
-      const is = now.tests[id];
+      const is = now.tests[renamed[id] ?? id];
       if (is === undefined) {
         const entry = allowed(base.suite, id);
         if (entry) {
@@ -342,7 +387,7 @@ export function compareSuites(baseline, run, allowlist, { only = null, knownFail
       else problems.push(`${base.suite}: "${id}" passed in the baseline and is now ${is}`);
     }
     for (const [id, is] of Object.entries(now.tests)) {
-      const was = base.tests[id];
+      const was = base.tests[renamedFrom.get(id) ?? id];
       if (was === undefined) added.push({ suite: base.suite, id, status: is });
       if (is !== 'failed' || (was !== undefined && PASSING.has(was))) continue;
       if (knownFailures && was === 'failed') {
@@ -365,7 +410,7 @@ export function compareSuites(baseline, run, allowlist, { only = null, knownFail
       warnings.push(`allowlist: ${entry.suite} "${entry.id}" excused nothing in this run (still present?)`);
     }
   }
-  return { ok: problems.length === 0, problems, warnings, added, excused, improved };
+  return { ok: problems.length === 0, problems, warnings, added, excused, improved, loose };
 }
 
 // ── the command line ──────────────────────────────────────────────────────────────────────────
@@ -432,8 +477,12 @@ function compare(baselineDir, runDir, { allow, only, knownFailures }) {
     console.log(`  ${''.padEnd(12)} run:      ${now ? fmt(counts(now.tests)) : '(none)'}`);
   }
   if (result.added.length > 0) console.log(`  ${result.added.length} test(s) new since the baseline`);
+  if (result.loose.length > 0) {
+    console.log(`  ${result.loose.length} test(s) matched by their ids without punctuation (a reworded title), e.g.`);
+    for (const l of result.loose.slice(0, 3)) console.log(`    ${l.suite} "${l.from}"\n      as "${l.to}"`);
+  }
   for (const i of result.improved) console.log(`  improved: ${i.suite} "${i.id}" ${i.was} → ${i.is}`);
-  for (const e of result.excused) console.log(`  excused: ${e.suite} "${e.id}" — ${e.reason}`);
+  for (const e of result.excused) console.log(`  excused: ${e.suite} "${e.id}": ${e.reason}`);
   for (const w of result.warnings) console.log(`  warning: ${w}`);
   for (const p of result.problems) console.log(`  REGRESSION: ${p}`);
   console.log(result.ok ? 'baseline-compare: no regressions' : `baseline-compare: ${result.problems.length} problem(s)`);
