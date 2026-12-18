@@ -76,6 +76,21 @@ describe('unfoldUserContent', () => {
     });
   });
 
+  // Up to 0.5.4 a cut-short attachment's heading ended with an em dash and "cut short:"; from 0.5.5 it ends ", cut short:".
+  // Conversations kept on disk still hold the old form, so both must unfold, or an old thread would
+  // show its attachment's raw heading inside the question.
+  it('a cut-short attachment kept by an older Dibs, with the dash in its heading, still unfolds to its chip', () => {
+    const sent = composeAttachments(composeUserContent('compare these', null, null), [
+      chip('Receipt', 'paid £38', true),
+    ]).replace(', cut short:', ' \u2014 cut short:');
+    expect(sent).toContain(' \u2014 cut short:');
+    expect(unfoldUserContent(sent)).toEqual({
+      question: 'compare these',
+      context: null,
+      attachments: [{ label: 'Receipt', chars: 8, truncated: true }],
+    });
+  });
+
   it('a context and attachments together unfold to both', () => {
     const sent = composeAttachments(composeUserContent('both?', 'selected', 'Mail', 'c1'), [chip('Note', 'n')]);
     const unfolded = unfoldUserContent(sent);

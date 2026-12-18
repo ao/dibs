@@ -143,7 +143,7 @@ const HOSTILE = [
   {
     kind: 'text',
     previewText:
-      'Postmortem \u2014 clipboard poller stalled\n' +
+      'Postmortem: clipboard poller stalled\n' +
       'Root cause: a race between the change-count poller and the FTS writer.\n\n' +
       '\tMitigation shipped in v0.3.2.\n' +
       'Follow-up: still need a regression test for the race itself.',

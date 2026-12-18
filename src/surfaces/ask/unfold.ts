@@ -56,7 +56,7 @@ function escaped(text: string): string {
 
 /** `Attached clip “Invoice” (dibs://clip/x, Safari), cut short:`, as `composeAttachments` writes it. */
 const ATTACHED = new RegExp(
-  `^Attached (?:${[...new Set(Object.values(NOUN))].map(escaped).join('|')}) “(.*)”(?: \\((.*)\\))?( \u2014 cut short)?:$`,
+  `^Attached (?:${[...new Set(Object.values(NOUN))].map(escaped).join('|')}) “(.*)”(?: \\((.*)\\))?(, cut short| \u2014 cut short)?:$`,
 );
 
 /** `Context from Safari (dibs://clip/x):`, as `composeUserContent` writes it. */

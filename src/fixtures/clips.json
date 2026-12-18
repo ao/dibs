@@ -14291,12 +14291,12 @@
   {
     "id": "0192f8c1-0000-7000-8000-000000000013",
     "kind": "text",
-    "hash": "de5a860bbdf76ef4b86482996c9525eb64453378b28ee73619155be76b7f52a6",
-    "previewText": "Postmortem \u2014 clipboard poller stalled\nRoot cause: a race between the change-count poller and the FTS writer.\n\n\tMitigation shipped in v0.3.2.\nFollow-up: still need a regression test for the race itself.",
+    "hash": "be8bedfb134ba1087c17b8a4cb3c9affc3e7c1cecfa14d5e6120c976e7062990",
+    "previewText": "Postmortem: clipboard poller stalled\nRoot cause: a race between the change-count poller and the FTS writer.\n\n\tMitigation shipped in v0.3.2.\nFollow-up: still need a regression test for the race itself.",
     "flavors": [
       {
         "uti": "public.utf8-plain-text",
-        "byteSize": 203,
+        "byteSize": 200,
         "inline": true
       }
     ],

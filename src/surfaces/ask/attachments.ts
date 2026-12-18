@@ -190,7 +190,7 @@ export const NOUN: Record<AttachmentKind, string> = {
 function renderTextAttachment(attachment: Attachment, item: TextAttachedItem): string {
   const where = [item.cite, item.detail].filter(Boolean).join(', ');
   // An application or a selection has nothing to cite it by, and `()` would read as a gap.
-  const head = `Attached ${NOUN[attachment.kind]} “${item.label}”${where === '' ? '' : ` (${where})`}${item.truncated ? ' \u2014 cut short' : ''}:`;
+  const head = `Attached ${NOUN[attachment.kind]} “${item.label}”${where === '' ? '' : ` (${where})`}${item.truncated ? ', cut short' : ''}:`;
   // A fence in the text cannot close the block (`unfence`).
   return `${head}\n"""\n${unfence(item.text)}\n"""`;
 }
