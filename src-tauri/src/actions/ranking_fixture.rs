@@ -1,18 +1,18 @@
 //! The synthetic catalogue, and the one seeded generator over the ranking domain.
 //!
 //! Shared test support for two capabilities that must not grow a generator each:
-//! DIBS-037's committed corpus (criterion 5 — *"the catalogue under test is
+//! DIBS-037's committed corpus (criterion 5, *"the catalogue under test is
 //! synthetic rather than the machine's installed applications"*) and DIBS-038's
-//! property loop (criterion 4 — *"the generator is the same one DIBS-037's corpus
+//! property loop (criterion 4, *"the generator is the same one DIBS-037's corpus
 //! uses"*). Both say `shares`, and this module is the shared thing.
 //!
 //! ## Why synthetic, and not a `TempDir`
 //!
-//! [`apps::default_search_paths`] returns **five** machine-dependent roots —
+//! [`apps::default_search_paths`] returns **five** machine-dependent roots,
 //! `/Applications`, `/System/Applications`,
 //! `/System/Library/CoreServices/Applications`, the lone
 //! `/System/Library/CoreServices/Finder.app` bundle, and `~/Applications` when
-//! `$HOME` is set — so a corpus ranked over the real catalogue measures whatever
+//! `$HOME` is set, so a corpus ranked over the real catalogue measures whatever
 //! happens to be installed, not the ranker. `apps::test_support::catalog` is the
 //! existing answer and it is not this one: it writes real bundles into a `TempDir`,
 //! which is *deterministic* and still the machine's filesystem. A disk full, a
@@ -35,7 +35,7 @@
 //! * DIBS-038's loop belongs inside `ranking.rs`'s own `#[cfg(test)] mod tests`,
 //!   because it needs the module's private `Ranked` fields.
 //! * DIBS-037's corpus belongs in `src-tauri/tests/`, which is a *separate crate*
-//!   and can see only `pub` items — `src-tauri/tests/ipc_contract.rs:21-22` is the
+//!   and can see only `pub` items: `src-tauri/tests/ipc_contract.rs:21-22` is the
 //!   statement of what that directory is for.
 //!
 //! A `#[cfg(test)]` module satisfies the first and is invisible to the second. The
@@ -44,7 +44,7 @@
 //! `src-tauri/tests/` does, so if the reachability ever breaks `cargo test` says so.
 //!
 //! Nothing in production constructs anything here, and the module is `pub` so that
-//! `dead_code` is not the thing keeping it honest — the two consumers are. Against
+//! `dead_code` is not the thing keeping it honest, the two consumers are. Against
 //! `AGENTS.md` §1.8: this is support code with named callers, not a deprecated path
 //! kept "just in case".
 //!
@@ -55,12 +55,12 @@
 //! | | |
 //! |---|---|
 //! | seed | [`SEED`] = `0x2026_1005`, date-shaped like the fixed LCG at `calc.rs`'s `the_row_and_the_clipboard_never_disagree_about_the_number` |
-//! | algorithm | SplitMix64 — [`SplitMix64`], four lines, 64 bits of state, **no new dependency** |
+//! | algorithm | SplitMix64: [`SplitMix64`], four lines, 64 bits of state, **no new dependency** |
 //! | output | [`GeneratedCandidate`], the six fields DIBS-038's *Fixtures required* table names |
 //! | count | the caller's; [`SAMPLE_1000`] and [`SAMPLE_20_000`] are the two this module's own tests pin |
 //! | proof | [`digest`] against [`DIGEST_1000`], a constant measured in a different process |
 //!
-//! No `proptest`, no `quickcheck`, no `rand` — DIBS-038 open question 1 asks "which
+//! No `proptest`, no `quickcheck`, no `rand`: DIBS-038 open question 1 asks "which
 //! crate, or none" and this is *none*, for the reason `AGENTS.md` §5 gives: this
 //! machine is memory-starved enough that `-j 2` is mandatory, and another build
 //! unit is a real cost against shrinking we do not need. A failure here is
@@ -70,7 +70,7 @@
 //! worth using and the low ones are visibly periodic, which matters when a draw is
 //! `state % 4` for an [`ActionKind`]. (DIBS-038 attributes SplitMix64 to the nearest
 //! competitor's `fuzz-test.swift`. That is **not** why it is here and the claim is
-//! not checkable from this repository — see the hand-back report.)
+//! not checkable from this repository, see the hand-back report.)
 //!
 //! ## What a consumer still has to decide
 //!
@@ -97,7 +97,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 /// The generator's seed.
 ///
 /// Date-shaped (2026-10-05) to match the only other fixed generator in
-/// `src-tauri/src/actions/` — the money-chain LCG seeded `0x2026_0923` inside
+/// `src-tauri/src/actions/`: the money-chain LCG seeded `0x2026_0923` inside
 /// `calc.rs`'s `the_row_and_the_clipboard_never_disagree_about_the_number`. Two
 /// seeds that look alike are two seeds a reader can tell apart from a hash.
 pub const SEED: u64 = 0x2026_1005;
@@ -105,7 +105,7 @@ pub const SEED: u64 = 0x2026_1005;
 /// The longest query the generator draws.
 ///
 /// Not a literal: it is the latch key cap, so a query this fixture can produce is a
-/// query the product can store. One number, one home (`AGENTS.md` §2) — restating
+/// query the product can store. One number, one home (`AGENTS.md` §2), restating
 /// `64` here is how the two drift.
 pub const QUERY_MAX_CHARS: usize = crate::store::latch::MAX_QUERY_CHARS;
 
@@ -135,7 +135,7 @@ pub const USAGE_COUNT_MAX: u32 = 10_000;
 /// 90-day latch cutoff"*.
 pub const AGE_DAYS_MAX: i32 = 400;
 
-/// The *most negative* age drawn, in days — a `last_used_at` in the **future**.
+/// The *most negative* age drawn, in days, a `last_used_at` in the **future**.
 ///
 /// This bound is this module's addition to DIBS-038's table, and the reason is the
 /// sentence DIBS-038 attaches to its own 400: *"`frecency::factor` clamps a negative
@@ -145,7 +145,7 @@ pub const AGE_DAYS_MAX: i32 = 400;
 /// An age of 400 days does not reach that clamp. The clamp is
 /// `now.duration_since(last_used_at).unwrap_or(Duration::ZERO)`
 /// (`src-tauri/src/actions/frecency.rs:147-149`), and `duration_since` only errors
-/// when `last_used_at` is **after** `now` — which is a *negative* age, not a large
+/// when `last_used_at` is **after** `now`, which is a *negative* age, not a large
 /// one. Seven days is a clock skew a real machine produces: an NTP correction, a
 /// restore from backup, a user fixing their timezone, all named at
 /// `frecency.rs:138-141`.
@@ -162,7 +162,7 @@ pub const SAMPLE_1000: usize = 1_000;
 ///
 /// 20,000 because that is the loop bound DIBS-038 names for the property loop, so
 /// the coverage assertion is made over the same number of draws the loop will take.
-/// It is *not* an assertion that 20,000 is the right loop bound — DIBS-038 criterion
+/// It is *not* an assertion that 20,000 is the right loop bound: DIBS-038 criterion
 /// 6 makes that a measurement, and it belongs to T-04.3.
 pub const SAMPLE_20_000: usize = 20_000;
 
@@ -171,7 +171,7 @@ pub const SAMPLE_20_000: usize = 20_000;
 /// **Measured in a different process from the one that asserts it**, which is the
 /// only part of "identical across two processes" that a single test run cannot
 /// otherwise reach. A run inside one process proves the generator holds no hidden
-/// state; this constant proves it holds no hidden *process* state — no address, no
+/// state; this constant proves it holds no hidden *process* state, no address, no
 /// `HashMap` iteration order, no clock.
 ///
 /// If you changed the generator on purpose, this constant changes with it in the
@@ -193,7 +193,7 @@ pub const FIXTURE_NAMESPACE: &str = "fixture";
 /// `src-tauri/src/actions/`.
 ///
 /// Four lines and one `u64` of state. Every draw advances the state by a fixed
-/// gamma and then mixes, so successive outputs are independent in every bit — which
+/// gamma and then mixes, so successive outputs are independent in every bit, which
 /// is what lets `% 4` pick an [`ActionKind`] without the choice being periodic.
 #[derive(Debug, Clone)]
 pub struct SplitMix64 {
@@ -208,8 +208,8 @@ impl SplitMix64 {
     /// The next 64 bits.
     ///
     /// Named `draw` rather than `next` on purpose: `next` would read as
-    /// `Iterator::next` to every tool and every reader, and this is not an iterator
-    /// — it is infinite and it is seeded.
+    /// `Iterator::next` to every tool and every reader, and this is not an iterator,
+    /// it is infinite and it is seeded.
     pub fn draw(&mut self) -> u64 {
         // The SplitMix64 constants. Not tunable: the mixer's avalanche properties
         // are a property of exactly these three numbers.
@@ -225,7 +225,7 @@ impl SplitMix64 {
     /// Modulo, and the bias is stated rather than hidden: for a `bound` under a
     /// million the modulo bias is below `2^-44`, which no assertion in this project
     /// can see. Rejection sampling would make the draw sequence depend on the bound,
-    /// so changing one field's range would shift every later field — and a fixture
+    /// so changing one field's range would shift every later field, and a fixture
     /// whose tuples move when an unrelated bound is edited is not reproducible in
     /// the way DIBS-038 criterion 4 means.
     pub fn below(&mut self, bound: u64) -> u64 {
@@ -255,8 +255,8 @@ pub struct GeneratedCandidate {
     pub title: String,
     pub keywords: Vec<String>,
     /// `fixture.<stem>-<index>`, and the stem is drawn **independently of the
-    /// title** so that "a candidate matched only through its id" — DIBS-038's own
-    /// example of an input nobody would think of — is reachable rather than
+    /// title** so that "a candidate matched only through its id", DIBS-038's own
+    /// example of an input nobody would think of, is reachable rather than
     /// theoretical.
     pub id: String,
     pub query: String,
@@ -341,7 +341,7 @@ impl RankingGenerator {
         }
     }
 
-    /// The seed this sequence came from — what a failure must print.
+    /// The seed this sequence came from, what a failure must print.
     pub fn seed(&self) -> u64 {
         self.seed
     }
@@ -457,7 +457,7 @@ impl RankingGenerator {
     /// **Not uniform noise, and that is the point.** A generator whose queries were
     /// random letters would miss every candidate, and a loop over 20,000 misses
     /// cannot see DIBS-038 criterion 2 at all: with no `Matched` row in the set,
-    /// "no `QueryFallback` precedes any `Matched`" is vacuously true — which
+    /// "no `QueryFallback` precedes any `Matched`" is vacuously true, which
     /// `00-meta/authoring-rules.md` §1 calls a test that cannot fail. So four of the
     /// five sources are derived from the candidate and one is noise.
     fn draw_query(&mut self, title: &str, keywords: &[String], stem: &str) -> String {
@@ -465,7 +465,7 @@ impl RankingGenerator {
             // Empty. The palette's most common state, and the one input for which
             // nucleo returns `Some(0)` for every haystack.
             0 => String::new(),
-            // A prefix of the title — the ordinary hit.
+            // A prefix of the title, the ordinary hit.
             1 => {
                 let chars: Vec<char> = title.chars().collect();
                 let take = 1 + self.rng.below(chars.len() as u64);
@@ -478,7 +478,7 @@ impl RankingGenerator {
                 .split_whitespace()
                 .filter_map(|word| word.chars().next())
                 .collect(),
-            // A keyword, or the id stem when there are none — the two non-title
+            // A keyword, or the id stem when there are none, the two non-title
             // strings `best_match` searches, and the only way "matched only through
             // its id" is reached.
             3 => match keywords.first() {
@@ -496,8 +496,8 @@ impl RankingGenerator {
 
     /// Exactly `n` chars, drawn from the full alphabet the titles use.
     ///
-    /// Exact rather than "up to", because the two query lengths that have to appear
-    /// — `0` and [`QUERY_MAX_CHARS`] — are boundaries, and a boundary reached by
+    /// Exact rather than "up to", because the two query lengths that have to appear,
+    /// `0` and [`QUERY_MAX_CHARS`], are boundaries, and a boundary reached by
     /// chance is a boundary that is one seed away from not being reached.
     fn query_of_length(&mut self, n: usize) -> String {
         (0..n)
@@ -530,7 +530,7 @@ struct EdgeDraw {
 ///
 /// **Fixed, not hoped for.** A uniform query length over `0..=64` reaches `0` with
 /// probability `1 - (64/65)^n`, which at 20,000 draws is a number no reader would
-/// question — and it is still a lottery whose outcome depends on [`SEED`]. The
+/// question, and it is still a lottery whose outcome depends on [`SEED`]. The
 /// boundaries DIBS-038 and T-04.1 criterion 3 name are exactly the inputs that must
 /// not be left to a draw: an empty query, a 64-char query, a one-char title, a
 /// 60-char title, one emoji, CJK, zero keywords, three keywords, zero usage,
@@ -611,7 +611,7 @@ const EDGE_DRAWS: [EdgeDraw; 8] = [
     },
 ];
 
-/// All four kinds, so a draw reaches [`ActionKind::Query`] — the only kind that can
+/// All four kinds, so a draw reaches [`ActionKind::Query`], the only kind that can
 /// be a `QueryFallback`, and therefore the only instrument DIBS-038 criterion 2 has.
 const KINDS: [ActionKind; 4] = [
     ActionKind::Clip,
@@ -624,8 +624,8 @@ const KINDS: [ActionKind; 4] = [
 ///
 /// Ordinary English, because the point of the fixture is the *ranker*, and a pool of
 /// random letters would make every fuzzy score a near-tie and hide the thing under
-/// test. Short and long, overlapping prefixes on purpose — `pretty`/`preview`,
-/// `code`/`colour` — because an overlapping prefix is where a tiebreak shows.
+/// test. Short and long, overlapping prefixes on purpose, `pretty`/`preview`,
+/// `code`/`colour`, because an overlapping prefix is where a tiebreak shows.
 const WORDS: [&str; 24] = [
     "pretty", "preview", "print", "code", "colour", "copy", "decode", "encode", "json", "markdown",
     "notes", "open", "paste", "reveal", "search", "settings", "studio", "terminal", "text",
@@ -665,8 +665,8 @@ pub fn digest(candidates: &[GeneratedCandidate]) -> String {
 /// Eleven ship with macOS and one does not, which is deliberate: `Visual Studio
 /// Code` is the target of `vsc`, the acronym case DIBS-039 is about and the one
 /// T-04.2 seeds its corpus with. The ids these produce are the ids the **real**
-/// launcher produces for the same names — [`apps::slug`] and [`apps::NAMESPACE`],
-/// not a fixture spelling — so an expectation written against this catalogue still
+/// launcher produces for the same names, [`apps::slug`] and [`apps::NAMESPACE`],
+/// not a fixture spelling, so an expectation written against this catalogue still
 /// means something against a real one.
 pub const TWELVE_APPLICATIONS: [&str; 12] = [
     "Visual Studio Code",
@@ -687,7 +687,7 @@ pub const TWELVE_APPLICATIONS: [&str; 12] = [
 ///
 /// Holds no path, opens no file, names no search root. Its membership rule is
 /// [`apps::AppCatalog`]'s, copied rather than relaxed: **nothing until something has
-/// been typed**. `AGENTS.md` §1.5's corollary is why it is not a flag — *"a fake must
+/// been typed**. `AGENTS.md` §1.5's corollary is why it is not a flag: *"a fake must
 /// not accept what production refuses"*, and a catalogue that answered an empty
 /// filter would let a corpus assert an ordering the real palette never shows.
 ///
@@ -720,7 +720,7 @@ impl SyntheticCatalogue {
     /// A catalogue over `names`, with the ids the real launcher would have given
     /// them.
     ///
-    /// De-duplicated by id, first one wins — which is `discover`'s own rule
+    /// De-duplicated by id, first one wins, which is `discover`'s own rule
     /// (`src-tauri/src/actions/apps.rs`, `seen.insert`), so two names that slug to
     /// one id behave here the way two bundles of the same name behave there.
     ///
@@ -754,8 +754,8 @@ impl SyntheticCatalogue {
     /// draw from one generator rather than two that agree today.
     ///
     /// De-duplicated by id for the same reason as [`Self::from_names`]. Within one
-    /// [`RankingGenerator`]'s output ids are already unique — they carry the draw
-    /// index — so this only bites a caller who concatenated two sequences.
+    /// [`RankingGenerator`]'s output ids are already unique, they carry the draw
+    /// index, so this only bites a caller who concatenated two sequences.
     pub fn from_generated(candidates: &[GeneratedCandidate]) -> Self {
         let mut seen = HashSet::new();
         let actions: Vec<Arc<dyn Action>> = candidates
@@ -777,7 +777,7 @@ impl SyntheticCatalogue {
         self.actions.is_empty()
     }
 
-    /// Every row, filter or no filter — for a caller that wants the catalogue as a
+    /// Every row, filter or no filter, for a caller that wants the catalogue as a
     /// list rather than as a source.
     pub fn rows(&self) -> &[Arc<dyn Action>] {
         &self.actions
@@ -805,7 +805,7 @@ impl ActionSource for SyntheticCatalogue {
 /// One generated tuple as something [`super::ranking::rank_all`] can score.
 ///
 /// Separate from [`Self`] so a caller can put generated candidates into a
-/// [`super::Registry`] instead of into a source — which is how a property loop
+/// [`super::Registry`] instead of into a source, which is how a property loop
 /// reaches them without [`super::ranking::MAX_DISCOVERED_ROWS`] trimming the set it
 /// is asserting over.
 pub fn candidate_action(candidate: &GeneratedCandidate) -> Arc<dyn Action> {
@@ -865,7 +865,7 @@ impl Action for FixtureRow {
     /// An error rather than an `Ok` that does nothing: a fixture row reaching a run
     /// path means a test wired a ranking fixture into execution, and that is a
     /// defect the test should hear about. `AGENTS.md` §1.1's rule in its
-    /// non-UI form — a failure must not be something only a log knows.
+    /// non-UI form, a failure must not be something only a log knows.
     async fn run(&self, _ctx: &ActionContext) -> Result<ActionResult> {
         Err(ActionError::Failed(format!(
             "'{}' is a ranking fixture and has nothing to run; \
@@ -944,7 +944,7 @@ mod tests {
             "positive control: the real roots must hold more than the synthetic \
              twelve, or 'twelve rows' proves nothing"
         );
-        // And the synthetic catalogue is not merely *a* subset of the machine —
+        // And the synthetic catalogue is not merely *a* subset of the machine,
         // it is independent of it. Ranking it twice against the same inputs is
         // the determinism half; this is the synthetic half.
         assert_ne!(
@@ -956,7 +956,7 @@ mod tests {
 
     #[test]
     fn the_catalogue_module_names_no_filesystem_type() {
-        // The other half of criterion 1 — "creates no `TempDir`" — is a claim about
+        // The other half of criterion 1, "creates no `TempDir`", is a claim about
         // this module's source, so it is asserted against this module's source.
         // Reading the file rather than trusting the absence of a compile error,
         // because `tempfile` is a dev-dependency and would compile here.
@@ -970,7 +970,7 @@ mod tests {
 
         // Scoped to the module's own code: everything above `mod tests`, with the
         // comment lines dropped. The test module below is excluded on purpose and
-        // it is not a loophole — it names every forbidden token, because the
+        // it is not a loophole, it names every forbidden token, because the
         // positive control for "no search root is read" *is* a real
         // `default_search_paths` walk, and this list is a literal array two
         // assertions down from here.
@@ -1071,7 +1071,7 @@ mod tests {
 
     #[test]
     fn the_generator_is_reproducible_across_processes() {
-        // T-04.1 criterion 2, second half — the one a single test run cannot reach
+        // T-04.1 criterion 2, second half, the one a single test run cannot reach
         // on its own. `DIGEST_1000` was measured in a different process, so this
         // assertion compares two processes' answers.
         let drawn = RankingGenerator::new().take(SAMPLE_1000);
@@ -1087,7 +1087,7 @@ mod tests {
              If you changed the generator deliberately, update DIGEST_1000 in the \
              same commit and say in the message what moved.\n\
              If you did not, the generator is not reproducible across processes, \
-             which is the defect — not this constant."
+             which is the defect, not this constant."
         );
     }
 
@@ -1155,7 +1155,7 @@ mod tests {
             "a query longer than the latch cap {QUERY_MAX_CHARS}"
         );
 
-        // Titles: 1 to 60 chars, never zero — a zero-length title is not an input
+        // Titles: 1 to 60 chars, never zero, a zero-length title is not an input
         // the ranker can receive, since `bundle_at` refuses an empty name.
         assert!(title_chars.iter().all(|n| *n >= 1 && *n <= TITLE_MAX_CHARS));
         assert!(
@@ -1256,16 +1256,16 @@ mod tests {
         // T-04.1 criterion 4, in the form that is true and falsifiable rather than
         // the form it was written in.
         //
-        // The criterion as written — "exactly one seeded generator type in
-        // `src-tauri/src/actions/`" — is already false, and was before this module
+        // The criterion as written, "exactly one seeded generator type in
+        // `src-tauri/src/actions/`", is already false, and was before this module
         // existed: `calc.rs`'s
         // `the_row_and_the_clipboard_never_disagree_about_the_number` runs 40,000
         // money chains off a fixed LCG seeded `0x2026_0923`. Asserting the literal
         // count would put a bounty on deleting that test, which is the cheapest way
         // to make it pass and makes the product worse.
         //
-        // So the assertion is DIBS-038 criterion 4's actual reason — "two generators
-        // over the same domain is two things to keep in step" — scoped to the
+        // So the assertion is DIBS-038 criterion 4's actual reason, "two generators
+        // over the same domain is two things to keep in step", scoped to the
         // domain: the ranking tuple. `calc.rs`'s is over arithmetic, and is named
         // here as the one permitted exception so that a *third* generator cannot
         // arrive quietly.
@@ -1282,7 +1282,7 @@ mod tests {
         // below would pass over an empty set.
         assert!(
             files.len() > 8,
-            "control: only {} .rs files under {} — the enumeration failed",
+            "control: only {} .rs files under {}, the enumeration failed",
             files.len(),
             dir.display()
         );
@@ -1321,7 +1321,7 @@ mod tests {
             vec!["calc.rs".to_owned(), "ranking_fixture.rs".to_owned()],
             "a seeded generator arrived in src-tauri/src/actions/ that is neither \
              this module's nor calc.rs's money-chain LCG. If it is over the ranking \
-             tuple, it is the second one DIBS-038 criterion 4 forbids — use \
+             tuple, it is the second one DIBS-038 criterion 4 forbids, use \
              RankingGenerator. If it is over some other domain, add it here with \
              its domain named."
         );
@@ -1356,7 +1356,7 @@ mod tests {
             now(),
         );
 
-        // Ranked twice, same answer — the determinism half of DIBS-037 criterion 5,
+        // Ranked twice, same answer, the determinism half of DIBS-037 criterion 5,
         // over a catalogue that never touched a disk.
         let again = rank_all(
             &registry,
@@ -1376,7 +1376,7 @@ mod tests {
             !ranked.is_empty(),
             "no generated candidate matched 'co', so this asserts nothing"
         );
-        // Every row is a real `Matched` — a discovered source cannot produce a
+        // Every row is a real `Matched`, a discovered source cannot produce a
         // `QueryFallback`, because `MAX_DISCOVERED_ROWS` and the tier are
         // independent and `rank_all` only keeps a fallback for an `ActionKind::Query`
         // the *context* supports.

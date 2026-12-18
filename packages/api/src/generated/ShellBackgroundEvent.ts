@@ -2,6 +2,6 @@
 
 /**
  * The shell exited and left a background job in its process group: still running, until the
- * group is empty — ⌃C, the timeout and quitting stop it.
+ * group is empty: ⌃C, the timeout and quitting stop it.
  */
 export type ShellBackgroundEvent = { runId: string, code: number | null, signal: number | null, };

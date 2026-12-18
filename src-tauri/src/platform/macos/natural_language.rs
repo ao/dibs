@@ -1,4 +1,4 @@
-//! Apple's sentence embedding — `NLEmbedding.sentenceEmbedding(for: .english)` — behind
+//! Apple's sentence embedding, `NLEmbedding.sentenceEmbedding(for: .english)`, behind
 //! `recall::embed::Embedder`.
 //!
 //! Shipped with macOS (11 and later), on the device, no download and no network. Loaded on first
@@ -7,7 +7,7 @@
 //! the model makes `semantic.db` embed everything again rather than compare vectors from two
 //! models.
 //!
-//! **Uncompiled on the Linux builder** — this directory is macOS-only. Checked line by line
+//! **Uncompiled on the Linux builder**: this directory is macOS-only. Checked line by line
 //! against `objc2-natural-language` 0.3.2's generated `NLEmbedding.rs` and `NLLanguage.rs`.
 
 use crate::recall::embed::{normalized, Embedder};
@@ -28,8 +28,8 @@ pub struct MacEmbedder {
     loaded: Mutex<Option<Loaded>>,
 }
 
-// SAFETY: `NLEmbedding` is a read-only model object with no thread affinity — it is not UI and
-// not bound to a run loop — and every use of it here is inside the `Mutex`, so it is never used
+// SAFETY: `NLEmbedding` is a read-only model object with no thread affinity, it is not UI and
+// not bound to a run loop, and every use of it here is inside the `Mutex`, so it is never used
 // from two threads at once. objc2 does not mark it `Send`/`Sync` only because Apple's headers do
 // not say either way.
 unsafe impl Send for MacEmbedder {}

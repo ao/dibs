@@ -1,17 +1,17 @@
-//! The user's Shortcuts library, cached — and the [`ActionSource`] that offers each shortcut as a
+//! The user's Shortcuts library, cached, and the [`ActionSource`] that offers each shortcut as a
 //! verb on a clip.
 //!
 //! ## Never on a keystroke
 //!
 //! Listing runs a process ([`super::run::Cli::list`]), so it never happens on the path a keystroke
-//! takes. Every read here — [`Catalog::search`], [`ActionSource::candidates`] — reads the last
+//! takes. Every read here, [`Catalog::search`], [`ActionSource::candidates`], reads the last
 //! listing and does no I/O. A new listing is asked for by [`Catalog::refresh_if_stale`], which the
 //! panel calls when it is shown: at most one listing runs at a time, it runs on a task of its own,
 //! and the answer is published whole, so a search mid-refresh sees the old library or the new one
 //! and never half of either.
 //!
 //! **Stale** is [`STALE_AFTER`] since the last listing that worked, or [`RETRY_AFTER`] since one
-//! that failed — so a Mac where `shortcuts` is broken is not asked again on every panel open, and
+//! that failed, so a Mac where `shortcuts` is broken is not asked again on every panel open, and
 //! one where it was briefly busy is asked again soon. The clock is [`Ticks`], so a test says how
 //! much time passed instead of waiting for it.
 //!
@@ -21,13 +21,13 @@
 //!   [`Catalog::search`]; ↵ runs one with no input or with the field's text, and the output lands
 //!   in the field's card.
 //! - **A clip's verbs** (→ on a clip, the ⌘K panel): [`ShortcutVerbs`], an [`ActionSource`]. Each
-//!   shortcut is [`RunOnClip`], a [`ActionKind::Clip`] verb — "Run “Translate” on this clip" — whose
+//!   shortcut is [`RunOnClip`], a [`ActionKind::Clip`] verb, "Run “Translate” on this clip", whose
 //!   input is the clip's text and whose output is a new clip, the way every verb on a clip delivers
 //!   text. It goes through `actions::run_checked`, so the registry's own checks hold: offered only
-//!   where [`Action::applies_to`] says so — **never on a hidden clip** — and run only with the
+//!   where [`Action::applies_to`] says so, **never on a hidden clip**, and run only with the
 //!   `Shell` grant this source gives its own actions and nothing else. And it runs **through the
 //!   field's own service** (`super::Shortcuts::run_on_clip`): one of the [`super::MAX_LIVE`], the
-//!   panel stepped aside for its dialogs, stopped when Dibs quits — none of which the verb had
+//!   panel stepped aside for its dialogs, stopped when Dibs quits, none of which the verb had
 //!   when it ran the tool itself (bug hunt 030, mini #5).
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -52,7 +52,7 @@ pub const STALE_AFTER: Duration = Duration::from_secs(5 * 60);
 pub const RETRY_AFTER: Duration = Duration::from_secs(30);
 
 /// How long a shortcut run from a clip's verbs may take. It has no card: its Stop is ⌘., in the ⌘K
-/// panel while it is open and from any tab after (`super::Shortcuts::stop_verbs`) — a key the user
+/// panel while it is open and from any tab after (`super::Shortcuts::stop_verbs`), a key the user
 /// has to know, so a shortcut that waited on a dialog nobody saw still ends on its own after this.
 /// The field's own runs have no deadline because the field's card shows their stop
 /// (`super::Shortcuts::cancel`).
@@ -112,7 +112,7 @@ pub struct ShortcutsStatus {
     pub count: u32,
     /// A listing is running now.
     pub refreshing: bool,
-    /// No listing has finished yet — the library is not empty, it is unknown.
+    /// No listing has finished yet, the library is not empty, it is unknown.
     pub unlisted: bool,
     /// Why the last listing failed, when it did. The library shown is the one before it.
     pub error: Option<String>,
@@ -158,7 +158,7 @@ impl Catalog {
         self.state.read().unwrap().library.clone()
     }
 
-    /// One shortcut by identifier, from the last listing — and only while Shortcuts are on. No I/O.
+    /// One shortcut by identifier, from the last listing, and only while Shortcuts are on. No I/O.
     pub fn shortcut(&self, id: &str) -> Option<Shortcut> {
         if !self.is_enabled() {
             return None;
@@ -175,7 +175,7 @@ impl Catalog {
     }
 
     /// Whether the panel's next open should list again: never listed, or listed [`STALE_AFTER`]
-    /// ago, or failed [`RETRY_AFTER`] ago — whichever finished last decides.
+    /// ago, or failed [`RETRY_AFTER`] ago, whichever finished last decides.
     pub fn is_stale(&self) -> bool {
         let now = self.ticks.now();
         let state = self.state.read().unwrap();
@@ -189,7 +189,7 @@ impl Catalog {
         }
     }
 
-    /// List again, on a task of its own, when the library is stale and no listing is running —
+    /// List again, on a task of its own, when the library is stale and no listing is running,
     /// and do nothing otherwise. Returns the task, for a caller (a test) that wants to wait.
     pub fn refresh_if_stale(self: &Arc<Self>) -> Option<tauri::async_runtime::JoinHandle<()>> {
         if !self.is_enabled() || !self.is_stale() {
@@ -230,7 +230,7 @@ impl Catalog {
         }
     }
 
-    /// How many listings have run — the bounded count the tests assert instead of a time.
+    /// How many listings have run, the bounded count the tests assert instead of a time.
     pub fn listings(&self) -> usize {
         self.listings.load(Ordering::SeqCst)
     }
@@ -258,7 +258,7 @@ pub fn shortcut_id(action_id: &str) -> Option<&str> {
     action_id.strip_prefix(NAMESPACE)?.strip_prefix('.')
 }
 
-/// The Shortcuts as verbs on a clip — for `list_actions` and `run_action`.
+/// The Shortcuts as verbs on a clip, for `list_actions` and `run_action`.
 pub struct ShortcutVerbs(pub Arc<Shortcuts>);
 
 impl ShortcutVerbs {
@@ -284,7 +284,7 @@ impl ActionSource for ShortcutVerbs {
         Some(self.verb(shortcut))
     }
 
-    /// `Shell` for its own verbs, while Shortcuts are on — the grant `AppCatalog` gives a launch,
+    /// `Shell` for its own verbs, while Shortcuts are on, the grant `AppCatalog` gives a launch,
     /// for the same reason: a registry verb that one day declares `Shell` must not inherit it.
     fn grants(&self) -> Grants {
         if self.0.catalog().is_enabled() {
@@ -295,12 +295,12 @@ impl ActionSource for ShortcutVerbs {
     }
 }
 
-/// Two sources offered as one — the applications and the Shortcuts — for the ⌘K panel's ranked
+/// Two sources offered as one, the applications and the Shortcuts, for the ⌘K panel's ranked
 /// list (`ipc::commands::list_actions`).
 ///
 /// **It grants nothing**, on purpose: grants are per source (`ActionSource::grants`), and a union
 /// would hand an application launch the Shortcuts' grant and a shortcut the launcher's. So the run
-/// path never resolves through this — `run_action` resolves each source on its own — and anything
+/// path never resolves through this, `run_action` resolves each source on its own, and anything
 /// that tried would be refused, which is the direction to fail in.
 pub struct Both<'a>(pub &'a dyn ActionSource, pub &'a dyn ActionSource);
 
@@ -363,7 +363,7 @@ impl Action for RunOnClip {
         NEEDS
     }
 
-    /// A clip with text — and **never a hidden one**: a shortcut can send what it is given
+    /// A clip with text, and **never a hidden one**: a shortcut can send what it is given
     /// anywhere a shortcut can, and its output would reach a new clip unless the provenance gate
     /// refused it (`tests/privacy.rs`). `run_checked` asks this on every run, not only when offering.
     fn applies_to(&self, clip: &Clip) -> bool {
@@ -472,7 +472,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// A text clip with the one `meta` key that hides it — keyed on `META_SECRET_KEY`, so a rename
+    /// A text clip with the one `meta` key that hides it, keyed on `META_SECRET_KEY`, so a rename
     /// cannot leave this building a clip that is not hidden and a test that passes for nothing.
     pub(crate) fn hidden_clip(text: &str) -> Clip {
         let mut hidden = clip(ClipKind::Text, text);
@@ -503,7 +503,7 @@ pub(crate) mod tests {
 
     struct Harness {
         catalog: Arc<Catalog>,
-        /// The Shortcuts as verbs, over [`Self::runs`] — as `run_action` resolves them.
+        /// The Shortcuts as verbs, over [`Self::runs`], as `run_action` resolves them.
         verbs: ShortcutVerbs,
         lister: Arc<ScriptedLister>,
         runs: Arc<RecordingRuns>,
@@ -531,7 +531,7 @@ pub(crate) mod tests {
     #[tokio::test]
     async fn nothing_is_listed_until_the_panel_asks_and_then_once() {
         let h = harness(vec![Ok(listing(&[("Take a Break", ID_A)]))]);
-        // Searching — the keystroke path — never lists.
+        // Searching, the keystroke path, never lists.
         assert!(h.catalog.search("take", Scope::All).is_empty());
         assert_eq!(h.lister.calls.load(Ordering::SeqCst), 0);
         assert!(h.catalog.status().unlisted);
@@ -679,7 +679,7 @@ pub(crate) mod tests {
         assert_eq!(both.candidates("transl").len(), 1);
         assert_eq!(both.get(&action_id(ID_A)).map(|a| a.id().to_owned()), Some(action_id(ID_A)));
         assert_eq!(both.grants(), Grants::none(), "a union of grants is the leak per-source grants exist to stop");
-        // Resolved through `Both`, the verb gets no grant and refuses — the safe way round.
+        // Resolved through `Both`, the verb gets no grant and refuses, the safe way round.
         let resolved = actions::resolve(&actions::Registry::new(), &both, &action_id(ID_A)).unwrap();
         let ctx = ActionContext::for_clip(clip(ClipKind::Text, "x"), "x").with_grants(resolved.grants);
         assert!(matches!(actions::run_checked(resolved.action.as_ref(), &ctx).await, Err(ActionError::PermissionDenied { .. })));

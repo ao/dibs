@@ -1,13 +1,13 @@
 //! An [`EventStore`] in memory, for the tests and `tests/chaos_eventkit.rs`.
 //!
 //! **It refuses what EventKit refuses** (AGENTS.md §1.5's corollary): no events are read and no
-//! reminder is added without the access that would allow it, whatever the test set up — so a
+//! reminder is added without the access that would allow it, whatever the test set up, so a
 //! test that forgets to grant access fails, as the real Mac would, instead of passing on a
 //! lenient double. It counts every call, can be made to hang (a gate the test opens), and can have
 //! its access taken away mid-session, the way System Settings can.
 //!
 //! **And it answers as EventKit does**: earliest first and at most `limit` events, the way the
-//! Swift side cuts them (`EventKit.swift`) — a fake that sent everything hid that "…and N more"
+//! Swift side cuts them (`EventKit.swift`), a fake that sent everything hid that "…and N more"
 //! could never pass 1 on a real Mac. A store made before a grant that came from System Settings
 //! sees nothing until it is reset ([`FakeEventStore::stale_until_reset`]), as an `EKEventStore`
 //! does.
@@ -46,17 +46,17 @@ struct State {
     prompts: usize,
     fail_next: Option<String>,
     panic_next: bool,
-    /// Panic at this call, before it runs — a throw at one particular call.
+    /// Panic at this call, before it runs, a throw at one particular call.
     panic_at: Option<usize>,
     /// Whether a grant made outside the store leaves it blind until [`EventStore::reset`].
     stale_mode: bool,
     /// Blind now: a grant arrived and the store has not been reset since.
     stale: bool,
     resets: usize,
-    /// Take this entity's access away once this many calls have been made — between a check
+    /// Take this entity's access away once this many calls have been made, between a check
     /// and the read it allowed, the window System Settings can close at any time.
     revoke_at: Option<(usize, AgendaEntity)>,
-    /// Shut the gate when the call count reaches this — a hang at one particular call.
+    /// Shut the gate when the call count reaches this, a hang at one particular call.
     shut_at: Option<usize>,
 }
 
@@ -70,7 +70,7 @@ fn key(entity: AgendaEntity) -> AgendaEntityKey {
     })
 }
 
-/// While shut, every call waits inside the store — a hung EventKit.
+/// While shut, every call waits inside the store, a hung EventKit.
 #[derive(Debug, Default)]
 struct Gate {
     shut: Mutex<bool>,
@@ -111,7 +111,7 @@ impl FakeEventStore {
     }
 
     /// From now on, a grant made outside the store ([`Self::set_access`]) leaves it seeing no events
-    /// until it is reset — what an `EKEventStore` made before the grant does.
+    /// until it is reset, what an `EKEventStore` made before the grant does.
     pub fn stale_until_reset(&self) {
         self.inner.state.lock().unwrap().stale_mode = true;
     }
@@ -121,7 +121,7 @@ impl FakeEventStore {
         self.inner.state.lock().unwrap().resets
     }
 
-    /// Panic at call `calls` — the request for access, say, rather than the status check before it.
+    /// Panic at call `calls`: the request for access, say, rather than the status check before it.
     pub fn panic_at_call(&self, calls: usize) {
         self.inner.state.lock().unwrap().panic_at = Some(calls);
     }

@@ -9,7 +9,7 @@ export type Reclaimed = {
  */
 clips: number, 
 /**
- * Their TIFF bytes that left the disk — hidden clips' are in no number ([`StoredTwice`]).
+ * Their TIFF bytes that left the disk, hidden clips' are in no number ([`StoredTwice`]).
  */
 bytes: number, 
 /**
@@ -22,6 +22,6 @@ hidden: number,
 kept: number, 
 /**
  * Clips left alone because a flavour or the clip's metadata could not be read, or because the
- * clip changed while it was being checked — counted, never sized.
+ * clip changed while it was being checked, counted, never sized.
  */
 skipped: number, };

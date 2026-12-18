@@ -1,12 +1,12 @@
-//! Which folder a command runs in — the working-directory chip.
+//! Which folder a command runs in, the working-directory chip.
 //!
 //! The order, first that answers:
 //!
 //! 1. **Finder's front window**, when Finder is the app the user came from: they were looking at
 //!    a folder, and `!ls` means that one. Asked through AppleScript, so macOS asks for Automation
-//!    permission the first time — only then, and only for someone who opened Dibs over Finder.
+//!    permission the first time, only then, and only for someone who opened Dibs over Finder.
 //! 2. **The frontmost terminal's shell**, when a terminal is the app they came from: its current
-//!    folder, read with `proc_pidinfo(PROC_PIDVNODEPATHINFO)` — no permission at all. (libproc's
+//!    folder, read with `proc_pidinfo(PROC_PIDVNODEPATHINFO)`, no permission at all. (libproc's
 //!    `pidcwd` wrapper always errors on macOS, so the call is made directly.)
 //! 3. **The last folder a command ran in.**
 //! 4. **Home.**
@@ -23,7 +23,7 @@ use ts_rs::TS;
 
 /// The two reads that need macOS.
 pub trait CwdProbe: Send + Sync {
-    /// The bundle id of the app the user is in — the one under Dibs's non-activating panel.
+    /// The bundle id of the app the user is in, the one under Dibs's non-activating panel.
     fn frontmost_bundle(&self) -> Option<String>;
     /// The folder of Finder's front window.
     fn finder_folder(&self) -> Option<PathBuf>;
@@ -50,7 +50,7 @@ pub enum ShellCwdOrigin {
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct ShellCwd {
     pub path: String,
-    /// `~/src/dibs` — what the chip shows.
+    /// `~/src/dibs`: what the chip shows.
     pub display: String,
     pub origin: ShellCwdOrigin,
 }
@@ -202,7 +202,7 @@ mod tests {
         let mut probe = FakeProbe { front: Some(FINDER.into()), finder: Some(finder.clone()), terminal: Some(term.clone()) };
         let got = resolve(&probe, None, &home);
         assert_eq!((PathBuf::from(&got.path), got.origin), (finder.clone(), ShellCwdOrigin::Finder));
-        // Over Safari, Finder is not asked — no Automation prompt for someone who was not there.
+        // Over Safari, Finder is not asked, no Automation prompt for someone who was not there.
         probe.front = Some("com.apple.Safari".into());
         assert_eq!(resolve(&probe, None, &home).origin, ShellCwdOrigin::Home);
     }

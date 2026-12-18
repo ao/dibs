@@ -1,9 +1,9 @@
-//! Settings › Storage's "Reclaim": the rule `capture::rebuild` applies to every new copy — a TIFF
-//! the PNG beside it rebuilds exactly is not stored — applied, when the user asks, to the clips
+//! Settings › Storage's "Reclaim": the rule `capture::rebuild` applies to every new copy, a TIFF
+//! the PNG beside it rebuilds exactly is not stored, applied, when the user asks, to the clips
 //! stored before it.
 //!
 //! The user's decision of 2026-10-15: offered in Settings, never automatic, and asking first
-//! (`AGENTS.md` §1.2 — `ReclaimRow.tsx` asks; this is the verb). On their own history it is the
+//! (`AGENTS.md` §1.2: `ReclaimRow.tsx` asks; this is the verb). On their own history it is the
 //! difference between 1,712 MiB of images and about 76.
 //!
 //! ## What it touches
@@ -14,33 +14,33 @@
 //! | pinned or named | checked | it pastes as before, so nothing the user said "keep" about changes |
 //! | hidden | checked | it pastes as before; it is **counted and never sized** in what Settings shows, since a size is a fact about the content (`DIBS-111`) |
 //! | in the delete window | **skipped** | the census keeps a held clip's file bytes (`held_files`, migration 9), moved only as a clip enters or leaves the window, so a file taken from a held clip would leave it counting bytes that are gone; ⌘Z brings the clip back as it was deleted, and the window erases it in days |
-//! | refused by this check before ([`CHECK_VERSION`]) | skipped, and counted as kept | it would be refused again; it is offered again when the check changes — as every clip refused under check 1 is under 2 |
+//! | refused by this check before ([`CHECK_VERSION`]) | skipped, and counted as kept | it would be refused again; it is offered again when the check changes, as every clip refused under check 1 is under 2 |
 //!
 //! ## In what order
 //!
 //! One clip at a time, so the store's lock is never held across one: its rows are read under the
-//! lock and let go; the check runs with no lock held — AppKit and two decodes, 48 ms for a Retina
-//! screenshot in a debug build — and then one short transaction re-reads the rows it is about to
+//! lock and let go; the check runs with no lock held, AppKit and two decodes, 48 ms for a Retina
+//! screenshot in a debug build, and then one short transaction re-reads the rows it is about to
 //! change and gives the clip up for this run if anything moved (deleted, evicted, its flavours
 //! changed). That transaction runs under the **eviction lock** (`Store::eviction_lock`), so no
-//! eviction pass — the drain's or a capture's — can measure the history before a TIFF goes and
+//! eviction pass, the drain's or a capture's, can measure the history before a TIFF goes and
 //! delete after: a pass that had counted the TIFF would evict a clip it no longer needed to.
 //!
 //! **The cost moves with it.** The same transaction re-costs the clip from what it now stores
 //! (`store::cost::refresh`, the formula `clips::insert` stores and `COST_SQL` spells), so the
-//! census's live total — the byte budget's — moves by exactly the new cost less the old: the TIFF's
+//! census's live total, the byte budget's, moves by exactly the new cost less the old: the TIFF's
 //! file and row out, the longer metadata in. `trash`'s every-write census test runs a reclaim.
 //!
 //! **No window lock, and why none is needed.** `Store::window_lock` keeps two changes to the delete
 //! window from interleaving across the chunks a Clear or a ⌘Z releases the connection between. A
-//! reclaim changes no held clip — its transaction re-reads that the clip is live, and a clip a
-//! Clear has just held is left as it was deleted — so it has nothing in the window to interleave
+//! reclaim changes no held clip, its transaction re-reads that the clip is live, and a clip a
+//! Clear has just held is left as it was deleted, so it has nothing in the window to interleave
 //! with. And a ⌘Z holds the eviction lock across its whole restore, which this transaction waits
 //! for, so no reclaim lands inside one. It takes the eviction lock alone, never the window's, so it
 //! cannot deadlock against the order a ⌘Z takes them in (window, then eviction).
 //!
-//! The TIFF's row goes in that transaction, with `secure_delete` on, and its file after the commit
-//! — the order `clips::erase` uses for every erasure, so a crash between the two leaves a file no
+//! The TIFF's row goes in that transaction, with `secure_delete` on, and its file after the commit,
+//! the order `clips::erase` uses for every erasure, so a crash between the two leaves a file no
 //! row names, which `clips::sweep_at_launch` removes, and never a row naming a file that is
 //! gone. A clip whose TIFF is not the PNG's rebuild keeps both, is counted, and is marked
 //! (`meta.rebuildRefused`) so the row stops offering it. Run twice, the second run finds nothing.
@@ -58,7 +58,7 @@ use ts_rs::TS;
 /// what an earlier check already kept.
 ///
 /// **Hidden clips are counted and never sized** (`DIBS-111`: a size is a fact about the content).
-/// They are reclaimed like any other — each pastes as before — but their TIFFs' bytes are in no
+/// They are reclaimed like any other, each pastes as before, but their TIFFs' bytes are in no
 /// number here, or a history with one hidden screenshot would print its size in Settings.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -66,13 +66,13 @@ use ts_rs::TS;
 pub struct StoredTwice {
     /// Visible clips storing a PNG and a TIFF that no check has ruled on.
     pub clips: u32,
-    /// Their TIFFs' bytes — "up to", since a TIFF the check refuses stays.
+    /// Their TIFFs' bytes: "up to", since a TIFF the check refuses stays.
     #[ts(type = "number")]
     pub bytes: u64,
     /// Hidden clips of the same kind, which a reclaim checks too.
     pub hidden: u32,
     /// Visible clips this check already ruled on and kept both, because their TIFF is not the
-    /// PNG's rebuild — still stored twice, and not offered again until the check changes.
+    /// PNG's rebuild, still stored twice, and not offered again until the check changes.
     pub kept: u32,
     #[ts(type = "number")]
     pub kept_bytes: u64,
@@ -85,7 +85,7 @@ pub struct StoredTwice {
 pub struct Reclaimed {
     /// Visible clips that now store the PNG alone.
     pub clips: u32,
-    /// Their TIFF bytes that left the disk — hidden clips' are in no number ([`StoredTwice`]).
+    /// Their TIFF bytes that left the disk, hidden clips' are in no number ([`StoredTwice`]).
     #[ts(type = "number")]
     pub bytes: u64,
     /// Hidden clips that now store the PNG alone.
@@ -93,7 +93,7 @@ pub struct Reclaimed {
     /// Visible clips kept as they were, because their TIFF is not the PNG's rebuild.
     pub kept: u32,
     /// Clips left alone because a flavour or the clip's metadata could not be read, or because the
-    /// clip changed while it was being checked — counted, never sized.
+    /// clip changed while it was being checked, counted, never sized.
     pub skipped: u32,
 }
 
@@ -111,8 +111,8 @@ struct Pair {
     hidden: bool,
     /// Ruled on by this check already, and kept.
     kept: bool,
-    /// Its metadata parses. One whose does not is never checked, never sized and never rewritten
-    /// — the bytes that do not parse may be its hidden flag and its name.
+    /// Its metadata parses. One whose does not is never checked, never sized and never rewritten,
+    /// the bytes that do not parse may be its hidden flag and its name.
     readable: bool,
 }
 
@@ -359,8 +359,8 @@ fn unlink_blob(path: &Path) {
     }
 }
 
-/// Mark or clear a clip's rebuilt flavour as stale — the paste's one write to a stored clip
-/// (`capture::rebuild::paste_flavors`) — leaving the rest of its metadata as it is; `true` when
+/// Mark or clear a clip's rebuilt flavour as stale, the paste's one write to a stored clip
+/// (`capture::rebuild::paste_flavors`), leaving the rest of its metadata as it is; `true` when
 /// it wrote. Re-costed in the same transaction, since the metadata is part of the cost, under the
 /// eviction lock for the reason [`reclaim`] takes it. Metadata that does not parse as an object is
 /// never rewritten, for the reason this module's reclaim never rewrites it either.
@@ -633,7 +633,7 @@ mod tests {
         assert_eq!(clips::get(&h.store, &id).unwrap().unwrap().flavors.len(), 2);
     }
 
-    /// The fake board, which deletes the clip while AppKit is "rebuilding" — a user's ⌥⌫, or an
+    /// The fake board, which deletes the clip while AppKit is "rebuilding", a user's ⌥⌫, or an
     /// eviction, landing in the one window a reclaim holds no lock across.
     struct DeletedMidCheck<'a> {
         board: &'a FakeClipboard,
@@ -694,8 +694,8 @@ mod tests {
 
     #[test]
     fn a_screenshot_refused_by_the_first_check_is_offered_to_the_second() {
-        // Check 2 accepts what check 1 refused for its profile or its Exif comment — most
-        // screenshots — so a refusal stamped 1 is not a verdict any more.
+        // Check 2 accepts what check 1 refused for its profile or its Exif comment, most
+        // screenshots, so a refusal stamped 1 is not a verdict any more.
         let h = History::new();
         let (png, tiff) = pair();
         let id = h.old_way(&png, &tiff);

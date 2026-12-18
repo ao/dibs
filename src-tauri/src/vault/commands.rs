@@ -1,5 +1,5 @@
 //! The vault's IPC commands. Thin: each is one `Vault` call, run off the main thread when it
-//! touches the disk, and a clip is resolved by id here — never sent as text by the webview — so
+//! touches the disk, and a clip is resolved by id here, never sent as text by the webview, so
 //! the hidden-clip rule is applied in Rust, where it cannot be skipped.
 
 use super::{AppendTarget, NewNote, Vault, VaultStatus, VaultTemplate, VaultWrite};
@@ -20,13 +20,13 @@ pub fn emit_changes_to(vault: &Vault, app: AppHandle) {
 
 /// Why a clip from a password manager, or one marked private by its app, or one made from such a
 /// clip (`capture::secrecy::clip_is_uncertain`), is never written to the vault: the user can
-/// explicitly attach or choose a vault note for Ask, and may sync the vault by other means — the
+/// explicitly attach or choose a vault note for Ask, and may sync the vault by other means, the
 /// reason Ask's own `append_to_obsidian` refuses one (ruling 110; the bug hunt, F2-4).
 pub const UNCERTAIN_TO_VAULT: &str = "This clip came from a password manager or was marked private by its app, or was made \
      from such a clip, so it is never written to your vault, which Ask can read.";
 
 /// Why `clip` is never written to the vault, if it is: hidden, for the reason `actions` refuses
-/// such a clip every verb — its text must not reach a file the mask cannot follow — or one Ask
+/// such a clip every verb, its text must not reach a file the mask cannot follow, or one Ask
 /// never reads ([`UNCERTAIN_TO_VAULT`]). The privacy census finds this gate by its first line.
 fn kept_from_the_vault(clip: &crate::contracts::Clip) -> Option<&'static str> {
     if crate::store::clips::is_secret(clip) {
@@ -35,7 +35,7 @@ fn kept_from_the_vault(clip: &crate::contracts::Clip) -> Option<&'static str> {
     crate::capture::secrecy::clip_is_uncertain(clip).then_some(UNCERTAIN_TO_VAULT)
 }
 
-/// A clip's full text for writing into the vault — or why it cannot be written, decided before any
+/// A clip's full text for writing into the vault, or why it cannot be written, decided before any
 /// of its text is read ([`kept_from_the_vault`]).
 fn clip_text(state: &AppState, clip_id: &str) -> Result<(crate::contracts::Clip, String), String> {
     let clip = crate::store::clips::get(&state.store, clip_id)
@@ -67,7 +67,7 @@ pub fn clip_frontmatter(clip: &crate::contracts::Clip) -> Vec<(String, String)> 
 }
 
 /// A page's address fit to keep in a note: http(s) only, and without what identifies the
-/// user rather than the page — a username or password in it, the query string (session ids,
+/// user rather than the page, a username or password in it, the query string (session ids,
 /// tracking, tokens in a magic link) and the fragment.
 pub fn source_link(raw: &str) -> Option<String> {
     let mut url = url::Url::parse(raw).ok()?;
@@ -108,7 +108,7 @@ pub fn vault_open(vault: State<'_, Arc<Vault>>, path: String) -> Result<(), Stri
     vault.open_note(&path).map_err(|e| e.to_string())
 }
 
-/// Open the note an Ask citation names — `[[Folder/Note#Heading]]`, or a bare title — in
+/// Open the note an Ask citation names, `[[Folder/Note#Heading]]`, or a bare title, in
 /// Obsidian (`Vault::open_link`).
 #[tauri::command(async)]
 pub fn vault_open_link(vault: State<'_, Arc<Vault>>, link: String) -> Result<(), String> {
@@ -127,7 +127,7 @@ pub fn vault_templates(vault: State<'_, Arc<Vault>>) -> Result<Vec<VaultTemplate
     vault.templates().map_err(|e| e.to_string())
 }
 
-/// Append a clip to today's note or to a chosen note, always at its end — the user chose this in
+/// Append a clip to today's note or to a chosen note, always at its end, the user chose this in
 /// ⌘K. Middle-note rewrites are deliberately absent because another editor may hold the old file
 /// descriptor and lose a concurrent save.
 #[tauri::command]
@@ -191,7 +191,7 @@ impl Drop for Chosen {
 /// vault.
 ///
 /// The dialog blocks the thread that asks for as long as the user takes, so it is asked from a
-/// thread of its own and the answer awaited over a channel — no executor thread is held.
+/// thread of its own and the answer awaited over a channel, no executor thread is held.
 #[tauri::command]
 pub async fn vault_choose_folder(vault: State<'_, Arc<Vault>>) -> Result<Option<String>, String> {
     let dialog = vault.folder_dialog().ok_or_else(|| "choosing a folder needs macOS".to_owned())?;

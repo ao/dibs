@@ -1,4 +1,4 @@
-//! ⌘⇧T on this Mac: Apple's Translation framework, with no model and no network, where it can —
+//! ⌘⇧T on this Mac: Apple's Translation framework, with no model and no network, where it can,
 //! and the AI verb where it cannot (`ai::presets::Verb::Translate`).
 //!
 //! `TranslationSession(installedSource:target:)` is macOS 26's: a session over languages already
@@ -6,13 +6,13 @@
 //! the pair, which of three things ⌘⇧T does:
 //!
 //! - **On the Mac**, when both languages are downloaded. Nothing leaves the Mac, and Ask AI does
-//!   not need to be on — there is no model.
+//!   not need to be on, there is no model.
 //! - **Point to Settings**, when the pair is supported but a language is not downloaded: macOS
 //!   downloads translation languages only from System Settings › General › Language & Region ›
 //!   Translation Languages (or from a SwiftUI sheet Dibs's panel cannot host), so the refusal
 //!   names that place and the card offers a button to it. Not a quiet hand-off to a cloud
 //!   provider: the user asked for a translation, not for their text to leave the Mac.
-//! - **The AI verb**, with Ask on, when this Mac cannot translate the pair at all — before macOS
+//! - **The AI verb**, with Ask on, when this Mac cannot translate the pair at all, before macOS
 //!   26, a pair Apple does not support, a language it cannot detect. Never silently: the route
 //!   carries why, and `ipc::commands::ask_verb` puts it on the card with "↵ translates it with …"
 //!   before anything goes to a model off the Mac. Apple's own model, on this Mac too, is not asked
@@ -54,14 +54,14 @@ pub trait Translator: Send + Sync {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Route {
     OnDevice { source: String, target: String },
-    /// The AI verb, into `target` — and `why` this Mac cannot do it, which the card says before
+    /// The AI verb, into `target`, and `why` this Mac cannot do it, which the card says before
     /// anything is sent to a model that would take the text off the Mac (`ipc::commands::ask_verb`).
     Model { target: String, why: String },
     /// Neither; `settings_pane` is the System Settings button, when there is one.
     Refused { message: String, settings_pane: Option<&'static str> },
 }
 
-/// The decision — see the module comment.
+/// The decision: see the module comment.
 pub fn route(translator: &dyn Translator, text: &str, named: Option<&str>, preferred: &[String], ask_on: bool) -> Route {
     let refused = |message: String| Route::Refused { message, settings_pane: None };
     let source = translator.detect(text);
@@ -280,7 +280,7 @@ mod tests {
     #[test]
     fn with_no_language_named_the_target_is_the_users_own() {
         // German text, an English reader: into English. English text, an English and French
-        // reader: into French — the next language they read.
+        // reader: into French, the next language they read.
         let german = FakeTranslator::new(Some("de"), Pair::Installed, Ok(""));
         assert_eq!(route(&german, "Hallo", None, &preferred(), false), Route::OnDevice { source: "de".into(), target: "en-GB".into() });
         let english = FakeTranslator::new(Some("en"), Pair::Installed, Ok(""));

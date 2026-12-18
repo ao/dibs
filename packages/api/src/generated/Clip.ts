@@ -8,7 +8,7 @@ import type { ClipSource } from "./ClipSource";
  */
 export type Clip = { 
 /**
- * uuidv7 — time-sortable, so id order matches insertion order.
+ * uuidv7: time-sortable, so id order matches insertion order.
  */
 id: string, kind: ClipKind, 
 /**

@@ -1,10 +1,10 @@
-//! `commands.db`: the history of commands run from the field — a sidecar, never `dibs.db`.
+//! `commands.db`: the history of commands run from the field, a sidecar, never `dibs.db`.
 //!
 //! ## Why a file of its own
 //!
 //! `next` changes nothing in `dibs.db`'s schema (design, non-goals): the owner switches back to
 //! 0.1.10, which refuses a newer schema. So the shell's history lives beside it with **its own
-//! connection and its own `user_version` migrations**, and is never `ATTACH`ed — an attached
+//! connection and its own `user_version` migrations**, and is never `ATTACH`ed, an attached
 //! database's schema is one a migration of the other could touch, and one corrupt file could stop
 //! the other opening. `tests::opening_the_shell_history_leaves_dibs_db_exactly_as_it_was`
 //! holds that.
@@ -15,15 +15,15 @@
 //!   of output, and where the command came from. Secrets are taken out of the command *and* the
 //!   output before the insert ([`super::secrets`]); a run whose command lost one is marked
 //!   `redacted` and cannot be re-run from history (the stored text is not what ran).
-//! - **Commands** (`commands`): one row per distinct command — pinned, alias, how often it ran.
+//! - **Commands** (`commands`): one row per distinct command, pinned, alias, how often it ran.
 //! - **Never**: a command's stdin (a piped clip stays a clip) or its arguments (`{clipboard}`'s
 //!   text is `$1`, never stored); a run made with ⌥S; anything older than 30 days' output
 //!   ([`ShellStore::purge`] clears it and keeps the run's line); and the output of a run given a
-//!   clip that has since been hidden — on stdin, in `{clipboard}`, or through a `|` from such a
-//!   run — which the hide replaces with [`HIDDEN_OUTPUT`] and keeps the run's line
+//!   clip that has since been hidden, on stdin, in `{clipboard}`, or through a `|` from such a
+//!   run, which the hide replaces with [`HIDDEN_OUTPUT`] and keeps the run's line
 //!   ([`ShellStore::hide_output`], `Shell::forget_output_given`). A run recorded before
 //!   0.5.0 did not record which clip it was given, so its output stays until its 30 days are up.
-//! - **The file is plaintext and 0600**, like `dibs.db` — the Settings copy says so — and it is
+//! - **The file is plaintext and 0600**, like `dibs.db`, the Settings copy says so, and it is
 //!   erased by "Erase everything" and by "Clear history when Dibs quits" ([`ShellStore::erase`]).
 //!   `secure_delete` is on, so an erase overwrites rather than unlinks pages.
 
@@ -62,7 +62,7 @@ const PURGE_EVERY_MS: i64 = 60 * 60 * 1000;
 
 /// What a run's output becomes once a clip it was given is hidden: this sentence as its stdout, and
 /// nothing as its stderr (`conversations::HIDDEN_ANSWER`'s house style). Showing the clip again does
-/// not bring the output back — the text is gone, as a hidden clip's preview is.
+/// not bring the output back, the text is gone, as a hidden clip's preview is.
 pub const HIDDEN_OUTPUT: &str = "This run was given a clip you have since hidden, so Dibs no longer keeps what it printed.";
 
 /// Whether stored output is [`HIDDEN_OUTPUT`]: what a hide left of a run's.
@@ -85,7 +85,7 @@ pub struct GivenRun {
 
 /// The schema, one entry per version.
 const MIGRATIONS: &[&str] = &[
-    // 1 — runs, commands, and a trigram index over commands and their aliases.
+    // 1: runs, commands, and a trigram index over commands and their aliases.
     r#"
     CREATE TABLE runs (
         id            TEXT PRIMARY KEY,
@@ -136,7 +136,7 @@ const MIGRATIONS: &[&str] = &[
         INSERT INTO commands_fts(rowid, command, alias) VALUES (new.rowid, new.command, coalesce(new.alias, ''));
     END;
     "#,
-    // 2 — where each command came from, kept with it: a command pasted once is still a paste when
+    // 2, where each command came from, kept with it: a command pasted once is still a paste when
     // it is pinned, named, re-run or edited, so it never earns a single-↵ run by being saved.
     r#"
     ALTER TABLE commands ADD COLUMN provenance TEXT NOT NULL DEFAULT 'typed';
@@ -177,8 +177,8 @@ pub struct RunRecord {
     pub provenance: ShellProvenance,
     /// What it was given, never what that said: comma-joined tokens, `clip:<id>` for a clip on stdin
     /// or in `{clipboard}` and `run:<id>` for a run whose output was piped in; `None` for nothing.
-    /// Given anything Ask never reads — a clip like that piped in, the output of a run that was, or
-    /// such a clip in `{clipboard}` — the first token is `privateClip` when a clip or nothing was
+    /// Given anything Ask never reads, a clip like that piped in, the output of a run that was, or
+    /// such a clip in `{clipboard}`, the first token is `privateClip` when a clip or nothing was
     /// piped in, and `privateRun` when a run's output was, whichever of them was the kept one; such a
     /// run is never asked about (`Shell::ask_context`), and the ids follow, so a hide still finds it
     /// (`Shell::forget_output_given`). Runs recorded before 0.5.0 hold `clip` or `run`, no id.
@@ -251,7 +251,7 @@ pub struct ShellStore {
     path: Option<PathBuf>,
     /// Bumped by every erase, under the connection's lock. A run records itself only if the epoch
     /// it started in is still the current one, so a run that ends after "Erase everything" or a
-    /// quit's erase cannot write itself back — the check and the write share the lock.
+    /// quit's erase cannot write itself back, the check and the write share the lock.
     epoch: AtomicI64,
     /// When [`ShellStore::purge`] last ran. A menu-bar app stays up for weeks, so purging only
     /// at open would keep "30 days" only across restarts; `record` purges again hourly.
@@ -305,9 +305,9 @@ pub fn valid_alias(alias: &str) -> std::result::Result<String, String> {
 }
 
 impl ShellStore {
-    /// Open — or create, 0600 — `commands.db` in `dir`. A file that will not open (damaged, not a
+    /// Open, or create, 0600, `commands.db` in `dir`. A file that will not open (damaged, not a
     /// database) is moved aside as `commands.db.damaged-<time>` and a new one started: never
-    /// deleted here (AGENTS.md §1.6), and never the reason the shell stops working — Erase
+    /// deleted here (AGENTS.md §1.6), and never the reason the shell stops working: Erase
     /// everything takes the copy, and the 30-day purge once it is that old ([`remove_damaged`]).
     /// A newer schema is left exactly as it is.
     pub fn open(dir: &Path) -> Result<Self> {
@@ -366,12 +366,12 @@ impl ShellStore {
             return Err(StoreError::Newer { found, supported: LATEST_VERSION });
         }
         conn.pragma_update(None, "secure_delete", true)?;
-        // **No journal file, ever.** A rollback journal or a WAL holds copies of pages — command
-        // text and output — in a file of its own, and a deleted or truncated journal leaves those
+        // **No journal file, ever.** A rollback journal or a WAL holds copies of pages, command
+        // text and output, in a file of its own, and a deleted or truncated journal leaves those
         // bytes in free disk blocks no erase can reach. With the journal in memory and temporary
         // tables (VACUUM's copy among them) in memory, `commands.db` is the only file the history
         // is ever written to, and `secure_delete` zeroes what an erase frees inside it. The cost,
-        // stated: a crash in the middle of a write can damage the file — which `open` then moves
+        // stated: a crash in the middle of a write can damage the file, which `open` then moves
         // aside and starts again, losing a command history rather than a clip.
         conn.pragma_update(None, "journal_mode", "MEMORY")?;
         conn.pragma_update(None, "temp_store", "MEMORY")?;
@@ -399,12 +399,12 @@ impl ShellStore {
         self.conn.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// The erase epoch a run started in — see [`ShellStore::record`].
+    /// The erase epoch a run started in, see [`ShellStore::record`].
     pub fn epoch(&self) -> i64 {
         self.epoch.load(Ordering::SeqCst)
     }
 
-    /// The stored provenance of `command`, when it is known — the redacted text, as it is stored.
+    /// The stored provenance of `command`, when it is known, the redacted text, as it is stored.
     pub fn provenance_of(&self, command: &str) -> Result<Option<ShellProvenance>> {
         let command = command_key(command);
         let conn = self.conn();
@@ -492,7 +492,7 @@ impl ShellStore {
     }
 
     /// The `!` scope's list: pinned commands first, then the most recently run. `query` narrows by
-    /// command or alias — a substring, through the trigram index once it is three characters.
+    /// command or alias, a substring, through the trigram index once it is three characters.
     pub fn history(&self, query: &str, limit: usize) -> Result<Vec<ShellHistoryEntry>> {
         let query = query.trim();
         let conn = self.conn();
@@ -531,7 +531,7 @@ impl ShellStore {
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
-    /// The commands whose alias is `alias`, exactly — what `!gs` expands to.
+    /// The commands whose alias is `alias`, exactly, what `!gs` expands to.
     pub fn by_alias(&self, alias: &str) -> Result<Option<String>> {
         let conn = self.conn();
         Ok(conn
@@ -539,7 +539,7 @@ impl ShellStore {
             .optional()?)
     }
 
-    /// The last run of anything — `!!`.
+    /// The last run of anything: `!!`.
     pub fn last_command(&self) -> Result<Option<ShellRunSummary>> {
         let conn = self.conn();
         let sql = format!("SELECT {SUMMARY_COLUMNS} FROM runs r ORDER BY r.started_at DESC LIMIT 1");
@@ -580,7 +580,7 @@ impl ShellStore {
         }))
     }
 
-    /// Pin or unpin a command — one that never ran included, which is how a command is saved —
+    /// Pin or unpin a command, one that never ran included, which is how a command is saved,
     /// with where it came from, which a pin can make worse and never better.
     pub fn set_pinned(&self, command: &str, pinned: bool, provenance: ShellProvenance) -> Result<()> {
         let command = command_key(command);
@@ -597,7 +597,7 @@ impl ShellStore {
         Ok(())
     }
 
-    /// Name a command, which pins it — as naming a clip does — or take its name away.
+    /// Name a command, which pins it, as naming a clip does, or take its name away.
     pub fn set_alias(&self, command: &str, alias: Option<&str>, provenance: ShellProvenance) -> Result<()> {
         let command = command_key(command);
         if command.text.is_empty() {
@@ -664,8 +664,8 @@ impl ShellStore {
         Ok(())
     }
 
-    /// Every run whose `stdin_kind` names what it was given by id — at most [`MAX_RUNS`] rows, ids,
-    /// tokens, and output-state flags only — for a hide to follow forward from a clip.
+    /// Every run whose `stdin_kind` names what it was given by id, at most [`MAX_RUNS`] rows, ids,
+    /// tokens, and output-state flags only, for a hide to follow forward from a clip.
     pub fn given_runs(&self) -> Result<Vec<GivenRun>> {
         let conn = self.conn();
         let mut stmt = conn.prepare(
@@ -683,8 +683,8 @@ impl ShellStore {
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
-    /// Replace what each of `ids` printed with [`HIDDEN_OUTPUT`] — `first_line` too, which is up to
-    /// 200 characters of it — and keep the run's line, as [`ShellStore::purge`] does. The command
+    /// Replace what each of `ids` printed with [`HIDDEN_OUTPUT`], `first_line` too, which is up to
+    /// 200 characters of it, and keep the run's line, as [`ShellStore::purge`] does. The command
     /// stays (it never held the clip: `{clipboard}` is `$1`), and so does what it was given, by id.
     /// `secure_delete` zeroes the cells and overflow pages the old text was in, and the journal is in
     /// memory, so no other file holds it. Output already purged or already hidden is left. Returns
@@ -710,7 +710,7 @@ impl ShellStore {
         Ok(changed)
     }
 
-    /// Everything gone — "Erase everything" and "Clear history when Dibs quits". The rows are
+    /// Everything gone: "Erase everything" and "Clear history when Dibs quits". The rows are
     /// deleted under `secure_delete`, and the file is rewritten so no free page keeps an old one.
     pub fn erase(&self) -> Result<()> {
         let conn = self.conn();
@@ -723,7 +723,7 @@ impl ShellStore {
         Ok(())
     }
 
-    /// How many runs are kept — for tests and Settings.
+    /// How many runs are kept, for tests and Settings.
     pub fn run_count(&self) -> Result<u64> {
         let conn = self.conn();
         Ok(conn.query_row("SELECT count(*) FROM runs", [], |r| r.get::<_, i64>(0))?.max(0) as u64)
@@ -744,7 +744,7 @@ pub fn damaged_copies(dir: &Path) -> Vec<(PathBuf, i64)> {
         .collect()
 }
 
-/// Remove the moved-aside copies — all of them (`older_than: None`, Erase everything), or those
+/// Remove the moved-aside copies: all of them (`older_than: None`, Erase everything), or those
 /// moved before `older_than` (the 30-day purge: what they hold is older still). A copy is plain
 /// text like the history it was, so it goes when the history would. Returns how many went.
 pub fn remove_damaged(dir: &Path, older_than: Option<i64>) -> usize {
@@ -760,7 +760,7 @@ pub fn remove_damaged(dir: &Path, older_than: Option<i64>) -> usize {
     gone
 }
 
-/// A command as it runs: line ends and ASCII blanks off its end, blanks off its start — what
+/// A command as it runs: line ends and ASCII blanks off its end, blanks off its start, what
 /// `Shell::start` runs. One function for every caller, so a lookup by the text a session holds
 /// finds the row `record` wrote (`str::trim` would also take a trailing U+00A0 or U+2028 off one
 /// side only).
@@ -784,7 +784,7 @@ pub fn now_ms() -> i64 {
 mod tests {
     use super::*;
 
-    /// `record` in the epoch the store is in now — every test but the erase races.
+    /// `record` in the epoch the store is in now, every test but the erase races.
     trait Rec {
         fn rec(&self, run: &RunRecord) -> Result<Recorded>;
     }
@@ -1119,7 +1119,7 @@ mod tests {
         assert_eq!(
             crate::store::migrations::LATEST_VERSION,
             13,
-            "dibs.db's schema version moved past migration 13 — an older build would refuse the owner's history"
+            "dibs.db's schema version moved past migration 13, an older build would refuse the owner's history"
         );
         let dir = tempfile::tempdir().unwrap();
         let history = dir.path().join("dibs.db");
@@ -1150,7 +1150,7 @@ mod tests {
     }
 
     /// Owner decision (2026-11-05): a hide replaces what a run given the clip printed with one
-    /// sentence and keeps its line — command, folder, how it ended, what it was given by id — as the
+    /// sentence and keeps its line, command, folder, how it ended, what it was given by id, as the
     /// 30-day purge does. Read from the file's own bytes, so a copy left in a freed cell or overflow
     /// page would fail: one run's output fits its page, the other's is three pages long. Purged
     /// output is left as purged, and a second hide changes nothing.
@@ -1179,7 +1179,7 @@ mod tests {
             assert_eq!((run.stdout.as_str(), run.stderr.as_str()), (HIDDEN_OUTPUT, ""), "{id}");
             assert_eq!(run.summary.first_line, HIDDEN_OUTPUT, "{id}: the list's first line kept the output");
             assert!(is_hidden_output(&run.stdout, &run.stderr));
-            assert!(!run.summary.output_purged, "{id}: hidden is not purged — the pane says which");
+            assert!(!run.summary.output_purged, "{id}: hidden is not purged, the pane says which");
         }
         assert_eq!(s.run("short").unwrap().unwrap().summary.stdin_kind.as_deref(), Some("clip:ab"), "what it was given went");
         assert_eq!(s.run("long").unwrap().unwrap().summary.command, "base64");

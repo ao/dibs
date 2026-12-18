@@ -1,13 +1,13 @@
-//! The panic report's redactor (`diagnostics::redact`), which stands between a panic message —
-//! where std prints *values*, and in this app a value can be a clip — and a log kept on disk.
+//! The panic report's redactor (`diagnostics::redact`), which stands between a panic message,
+//! where std prints *values*, and in this app a value can be a clip, and a log kept on disk.
 //!
 //! Property: whatever value std quotes, none of it survives. The messages are the shapes std
 //! really produces, built here with the same `Debug` formatting std uses, around a value that
 //! carries a marker; the marker must not appear in the redacted text. Arbitrary text is redacted
 //! too, for panics.
 //!
-//! Real panics are raised as well — a `str` sliced off a character boundary, `unwrap` on an `Err`
-//! holding the value, `assert_eq!` of two strings — and their actual messages, from this
+//! Real panics are raised as well, a `str` sliced off a character boundary, `unwrap` on an `Err`
+//! holding the value, `assert_eq!` of two strings, and their actual messages, from this
 //! toolchain's std, are what is redacted, so a change in std's wording cannot hide behind a
 //! template.
 #![no_main]

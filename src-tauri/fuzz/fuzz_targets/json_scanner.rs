@@ -1,5 +1,5 @@
 //! Gemini's stream framer (`provider::JsonObjectScanner`) against the stream it exists to read:
-//! a JSON array of arbitrary objects — strings full of quotes, backslashes and braces — laid out
+//! a JSON array of arbitrary objects, strings full of quotes, backslashes and braces, laid out
 //! compactly or pretty-printed, cut anywhere. It must hand back exactly the text of each object,
 //! in order, and end with nothing incomplete.
 #![no_main]

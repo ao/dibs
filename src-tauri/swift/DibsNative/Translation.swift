@@ -7,7 +7,7 @@
 // `if #available(macOS 26.0, *)`, nothing here is newer than 26, and the caller owns every buffer.
 //
 // The framework is async; the C boundary is not. Each call runs the async work on a detached task
-// and waits for it on a semaphore, with a deadline, on the caller's thread — Rust's blocking pool
+// and waits for it on a semaphore, with a deadline, on the caller's thread: Rust's blocking pool
 // or a thread of its own, never the main thread.
 
 import Foundation
@@ -69,7 +69,7 @@ public func dibsTranslateDetect(
 /// Whether `source` can be translated into `target` here: 0 both downloaded, 1 supported but not
 /// downloaded, 2 not a pair this Mac translates, 3 before macOS 26, 4 no Translation framework,
 /// 5 no answer within the deadline. The framework finishes on the main queue, so this must never
-/// be called from the main thread — it would wait for itself.
+/// be called from the main thread, it would wait for itself.
 @_cdecl("dibs_translate_pair")
 public func dibsTranslatePair(
     _ source: UnsafePointer<UInt8>?,
@@ -103,7 +103,7 @@ public func dibsTranslatePair(
     #endif
 }
 
-/// Translate, from a JSON request — `{"text","source","target","timeoutSeconds"}` — writing
+/// Translate, from a JSON request, `{"text","source","target","timeoutSeconds"}`, writing
 /// `{"text":…}` or `{"error":…,"kind":…}` into `buffer`. Returns the length; when `capacity` is too
 /// small nothing is written, and the caller asks again with room for that length.
 @_cdecl("dibs_translate_run")

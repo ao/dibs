@@ -5,7 +5,7 @@ import type { SurfaceId } from "./SurfaceId";
  * One global accelerator the OS would not give Dibs.
  *
  * The whole point of carrying this to the UI: hotkey registration is
- * first-come-first-served, and **every new user is a switcher** — Raycast, Alfred or
+ * first-come-first-served, and **every new user is a switcher**: Raycast, Alfred or
  * Spotlight is still holding the chord. Logging it and moving on produces the worst
  * possible first impression, which is an app that launches, looks fine, and does
  * nothing when you press the key it told you to press. Tinycast has the same bug
@@ -18,7 +18,7 @@ export type HotkeyConflict = {
  */
 surface: SurfaceId, 
 /**
- * The accelerator, as stored — so the UI can render it with `formatAccelerator`
+ * The accelerator, as stored, so the UI can render it with `formatAccelerator`
  * and the user recognises the keys they pressed.
  */
 accelerator: string, 

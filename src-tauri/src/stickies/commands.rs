@@ -6,16 +6,16 @@
 //!
 //! A sticky is a window labelled `sticky-<note id>` loading the same bundle as the hub at
 //! `index.html?surface=sticky&note=<id>` (`src/surfaces/stickies/`). Windows are built from async
-//! commands and from a task at launch — never on the main thread, where `build` would wait on the
-//! event loop it is blocking — and their AppKit flags are then set on the main thread
+//! commands and from a task at launch, never on the main thread, where `build` would wait on the
+//! event loop it is blocking, and their AppKit flags are then set on the main thread
 //! (`platform::macos::stickies`).
 //!
 //! ## Never the keyboard by surprise
 //!
 //! A sticky reopened at launch, or shown again from the menu bar, comes front without becoming key
 //! and without activating Dibs (`order_front`): the app the user is typing in keeps the caret.
-//! Only a sticky the user has just asked for — *New sticky*, *Make sticky*, opening a stickied note
-//! from the hub — takes the keyboard. *Make a sticky* on a clip (`note_from_clip`) does not, nor
+//! Only a sticky the user has just asked for, *New sticky*, *Make sticky*, opening a stickied note
+//! from the hub, takes the keyboard. *Make a sticky* on a clip (`note_from_clip`) does not, nor
 //! *Make a sticky from image text* (`note_from_image`): the hub that asked stays in front with the
 //! toast that names it and offers Undo.
 //!
@@ -23,7 +23,7 @@
 //!
 //! The × on the header and ⌘W are the page's own; a close from outside it reaches the page first
 //! (`sticky:close-requested`). Either way the page writes what is pending and then calls
-//! [`sticky_close`] — and stays, saying why, when it cannot write. Rust closes a sticky without
+//! [`sticky_close`], and stays, saying why, when it cannot write. Rust closes a sticky without
 //! its page only on the way out (`stickies::on_close`), which nothing may hold.
 //!
 //! ## A note that goes, and a quit, ask the page first
@@ -32,7 +32,7 @@
 //! page ([`NOTE_GONE`]): one holding nothing closes, one holding typing stays and offers to keep it
 //! as a new note ([`note_gone`]). A user's quit asks every sticky to write what it holds
 //! ([`hold_quit_for_stickies`]); one that cannot keeps Dibs running and says why. A quit no one can
-//! refuse — a logout, an update — asks unwaited, and what a sticky held unwritten is said at the
+//! refuse, a logout, an update, asks unwaited, and what a sticky held unwritten is said at the
 //! next launch (`super::HeldRecord`).
 
 use super::{
@@ -54,8 +54,8 @@ pub const HOTKEY_KEY: &str = "hotkey.stickies.toggle";
 /// The id the shortcut is registered under, beside the surfaces' own.
 const HOTKEY_ID: &str = "stickies";
 /// The switch for every door in Dibs that makes a sticky (`settings/schema.rs`; spec 0.5.0 §6
-/// item 5, first run's "turn on what you use"). Off, none does — the menu bar item, New sticky,
-/// ⌥⌘S, Make a sticky, the chord — and the stickies already open stay until closed: off means
+/// item 5, first run's "turn on what you use"). Off, none does, the menu bar item, New sticky,
+/// ⌥⌘S, Make a sticky, the chord, and the stickies already open stay until closed: off means
 /// "make no new one", not "take mine away".
 pub const ENABLED_KEY: &str = "stickies.enabled";
 /// What a door says while the switch is off: the error toast of the door that asked, or the
@@ -70,10 +70,10 @@ pub const CLOSE_REQUESTED: &str = "sticky:close-requested";
 pub const NOTE_CHANGED: &str = "sticky:note-changed";
 
 /// Sent to every sticky's page when the user quits: write what you hold, and answer
-/// ([`sticky_quit_answer`]) — a sticky that cannot write keeps Dibs running and says why.
+/// ([`sticky_quit_answer`]), a sticky that cannot write keeps Dibs running and says why.
 pub const QUIT_REQUESTED: &str = "sticky:quit-requested";
 
-/// Sent to one sticky's page when its note was deleted — here, on another Mac, or by Undo of
+/// Sent to one sticky's page when its note was deleted, here, on another Mac, or by Undo of
 /// "Make a sticky": a page holding nothing closes; one holding typing stays, offering to keep it
 /// as a new note ([`note_gone`]).
 pub const NOTE_GONE: &str = "sticky:note-gone";
@@ -100,7 +100,7 @@ pub const NONE_YET: &str =
 /// The menu bar item's id (`tray.rs`).
 pub const TRAY_ID: &str = "tray.stickies";
 
-/// Every sticky window's title — `platform::macos::stickies::STICKY_TITLE`, which must match it
+/// Every sticky window's title: `platform::macos::stickies::STICKY_TITLE`, which must match it
 /// (`the_window_title_is_the_one_the_panel_reads`).
 pub const STICKY_TITLE: &str = "Dibs sticky";
 
@@ -111,7 +111,7 @@ pub struct Service {
     /// Only AppKit reports a sticky's frame (`watch`), so elsewhere nothing sends.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     dirty: mpsc::Sender<()>,
-    /// Whether frames have moved since the last write — what [`save_now`] checks at exit.
+    /// Whether frames have moved since the last write, what [`save_now`] checks at exit.
     unsaved: Arc<AtomicBool>,
     /// "Hide stickies" is in force: none is on screen until shown again.
     hidden: AtomicBool,
@@ -136,7 +136,7 @@ pub struct Service {
     gone: Mutex<HashSet<String>>,
     /// "New sticky" is on its way: a second press while it is makes nothing more.
     making_new: AtomicBool,
-    /// The sticky that had the keyboard last while Dibs stayed in front — kept when the hub takes
+    /// The sticky that had the keyboard last while Dibs stayed in front, kept when the hub takes
     /// the keyboard from it, let go when anything else does: where a paste from the hub goes
     /// (re-check #9, [`paste_into_sticky`]).
     key_sticky: Mutex<Option<String>>,
@@ -171,7 +171,7 @@ impl Chord {
         Some(Ok(()))
     }
 
-    /// Register what `read` says the setting holds now, in the hotkey registry's turn — the read,
+    /// Register what `read` says the setting holds now, in the hotkey registry's turn, the read,
     /// the release and the registration as one, so they never interleave with another rebind of
     /// this chord or with a surface's (`HotkeyRegistry::in_turn`, final hunt 040 #8). What was
     /// read, and [`Self::bind`]'s answer.
@@ -250,11 +250,11 @@ fn start_saver(stickies: Arc<Stickies>, unsaved: Arc<AtomicBool>) -> mpsc::Sende
 }
 
 /// Dibs is quitting (`lib.rs`, `RunEvent::ExitRequested`): from now on a sticky's close is never
-/// held for its page (`stickies::on_close`) — nothing may hold the way out.
+/// held for its page (`stickies::on_close`), nothing may hold the way out.
 pub fn exiting(app: &AppHandle) {
     if let Some(service) = app.try_state::<Service>() {
         service.exiting.store(true, Ordering::SeqCst);
-        // A quit no one could refuse — a logout, an update, a handover — still asks each sticky to
+        // A quit no one could refuse, a logout, an update, a handover, still asks each sticky to
         // write what it holds, best effort and unwaited: the main thread is on its way out, and a
         // page's answer would need it. What a page could not write is in `held`, and `save_now`
         // leaves it for the next launch to say.
@@ -265,9 +265,9 @@ pub fn exiting(app: &AppHandle) {
     }
 }
 
-/// The way out (`lib.rs::on_exit`): write the frames — always, not only when a move is pending,
-/// because the frame writer may have taken the pending move and not yet written it (re-check #17)
-/// — and leave the next launch a note of the stickies that held typing they could not write.
+/// The way out (`lib.rs::on_exit`): write the frames, always, not only when a move is pending,
+/// because the frame writer may have taken the pending move and not yet written it (re-check #17),
+/// and leave the next launch a note of the stickies that held typing they could not write.
 pub fn save_now(app: &AppHandle) {
     let Some(service) = app.try_state::<Service>() else { return };
     service.unsaved.store(false, Ordering::SeqCst);
@@ -401,7 +401,7 @@ fn screens_now() -> Vec<(crate::platform::geometry::Rect, crate::platform::geome
     Vec::new()
 }
 
-/// Run `work` on the main thread and wait for its answer — from a command or a task, never from
+/// Run `work` on the main thread and wait for its answer, from a command or a task, never from
 /// the main thread itself. `None` when the main thread did not answer within five seconds, which
 /// is a hung app rather than a busy one.
 fn on_main<T: Send + 'static>(app: &AppHandle, work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
@@ -453,7 +453,7 @@ fn build_window(app: &AppHandle, label: &str, note_id: &str, layout: &Layout) ->
         .inner_size(frame.width, layout.drawn_height())
         .position(frame.x, frame.y)
         // The smallest a sticky can be: its header alone while folded, room to read unfolded
-        // (re-check #11 — it was the header's height either way).
+        // (re-check #11, it was the header's height either way).
         .min_inner_size(super::MIN_SIZE.0, super::min_height(layout.collapsed))
         .decorations(false)
         .transparent(true)
@@ -480,7 +480,7 @@ fn bring_up(window: &WebviewWindow, layout: &Layout, focus: bool, hidden: bool) 
         #[cfg(target_os = "macos")]
         {
             use crate::platform::macos::stickies as native;
-            // Onto a screen that exists now, every time it comes up — not only at launch: a display
+            // Onto a screen that exists now, every time it comes up, not only at launch: a display
             // unplugged while a sticky was hidden would otherwise bring it back nowhere (#10).
             let frame = place_on_screen(layout.frame, &native::screens());
             if !native::is_visible(&window) {
@@ -538,7 +538,7 @@ fn watch(app: &AppHandle, window: &WebviewWindow, note_id: &str) {
             }
         }
         tauri::WindowEvent::Focused(false) => {
-            // Kept when the hub took the keyboard — the user summoned it to paste here — and let
+            // Kept when the hub took the keyboard, the user summoned it to paste here, and let
             // go when anything else did: Settings, or another app. Asked on the next turn of the
             // main thread, once AppKit has named the new key window.
             #[cfg(target_os = "macos")]
@@ -559,7 +559,7 @@ fn watch(app: &AppHandle, window: &WebviewWindow, note_id: &str) {
             }
         }
         tauri::WindowEvent::CloseRequested { api, .. } => {
-            // ⌘W, or a close from outside the page: the page saves first, then asks — unless
+            // ⌘W, or a close from outside the page: the page saves first, then asks, unless
             // Dibs is quitting or the note is no sticky any more (`stickies::on_close`). To every
             // window, with the id, and the sticky that holds it answers: a listener's target is
             // the page's to choose, so an `emit_to` could miss one that chose "any".
@@ -642,7 +642,7 @@ pub fn sticky_view(app: AppHandle, note_id: String) -> Result<StickyView, String
 }
 
 /// Make note `note_id` a sticky, or bring up the one it is. Takes the keyboard. `Some(warning)`
-/// when it is on screen but its place could not be saved — said, and not a failure: the sticky
+/// when it is on screen but its place could not be saved, said, and not a failure: the sticky
 /// is there (re-check #14).
 #[tauri::command(async)]
 pub fn sticky_make(app: AppHandle, note_id: String) -> Result<Option<String>, String> {
@@ -658,7 +658,7 @@ pub fn sticky_make(app: AppHandle, note_id: String) -> Result<Option<String>, St
     })
 }
 
-/// Make note `note_id` a sticky and put it on screen — with the keyboard (`focus`) or without.
+/// Make note `note_id` a sticky and put it on screen, with the keyboard (`focus`) or without.
 /// `Ok(Some(warning))` when it is on screen but its place could not be saved for the next launch.
 fn make_with(app: &AppHandle, note_id: &str, focus: bool) -> Result<Option<String>, String> {
     let service = service(app)?;
@@ -701,8 +701,8 @@ pub struct MadeFromClip {
     pub warning: Option<String>,
 }
 
-/// "Make a note" and "Make a sticky" (`super::from_clip`): the clip, read here by id, made a note
-/// — refused for a hidden clip, and one a note cannot hold. With `sticky` its sticky opens at
+/// "Make a note" and "Make a sticky" (`super::from_clip`): the clip, read here by id, made a note,
+/// refused for a hidden clip, and one a note cannot hold. With `sticky` its sticky opens at
 /// once, on top as every new sticky is, **without** the keyboard: the panel that asked stays in
 /// front with the toast that names the note and offers Undo. A sticky that cannot open takes its
 /// note with it, so nothing is left half-made; at the bound, nothing is made at all.
@@ -723,7 +723,7 @@ pub fn note_from_clip(app: AppHandle, webview: tauri::Webview, clip_id: String, 
     })
 }
 
-/// A note just made of a clip — its text, or a picture's — told to sync; with `sticky`, its sticky
+/// A note just made of a clip, its text, or a picture's, told to sync; with `sticky`, its sticky
 /// opened without the keyboard. A sticky that cannot open takes its note with it, so nothing is
 /// left half-made.
 fn made_from_clip(app: &AppHandle, state: &AppState, note: crate::store::notes::Note, sticky: bool) -> Result<MadeFromClip, String> {
@@ -751,7 +751,7 @@ fn made_from_clip(app: &AppHandle, state: &AppState, note: crate::store::notes::
 }
 
 /// "Make a note from image text" and "Make a sticky from image text" (`recall::image_text`): the
-/// text in image `clip_id`, read here by id — by Vision now, as written — made a note
+/// text in image `clip_id`, read here by id, by Vision now, as written, made a note
 /// by Make a note's rules (`from_clip::make_note_from_image`); with `sticky` its sticky opens as
 /// "Make a sticky"'s does, without the keyboard. Refused before the picture is read for a hidden
 /// image and one sync keeps on this Mac, and at the stickies' bound. `Ok(None)`: the picture has no
@@ -785,7 +785,7 @@ pub async fn note_from_image(app: AppHandle, webview: tauri::Webview, clip_id: S
     .map_err(|e| e.to_string())?
 }
 
-/// Undo of "Make a note" / "Make a sticky": the note it made goes, and its sticky with it —
+/// Undo of "Make a note" / "Make a sticky": the note it made goes, and its sticky with it,
 /// unless it has been written since `made` (its `updatedAt` as made), when it is the user's words
 /// now and stays, and the refusal says so (`from_clip::undo`). Whether it was deleted.
 #[tauri::command(async)]
@@ -818,7 +818,7 @@ pub fn note_from_clip_undo(app: AppHandle, webview: tauri::Webview, note_id: Str
     })
 }
 
-/// The take-back itself: the note it made goes — unless written since `made` — and sync and an
+/// The take-back itself: the note it made goes, unless written since `made`, and sync and an
 /// open sticky are told.
 fn undo_made(app: &AppHandle, state: &AppState, note_id: &str, made: &str) -> Result<bool, String> {
     let deleted = super::from_clip::undo(&state.store, note_id, made)?;
@@ -852,8 +852,8 @@ pub fn sticky_undo_answer(app: AppHandle, request: u64, refusal: Option<String>)
     })
 }
 
-/// What "New sticky" made: the note's id — `None` when one was already on its way and this press
-/// made nothing more — and a warning when its place could not be saved.
+/// What "New sticky" made: the note's id, `None` when one was already on its way and this press
+/// made nothing more, and a warning when its place could not be saved.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StickyMade {
@@ -861,7 +861,7 @@ pub struct StickyMade {
     pub warning: Option<String>,
 }
 
-/// A new, empty note, as a sticky with the keyboard — "New sticky".
+/// A new, empty note, as a sticky with the keyboard: "New sticky".
 #[tauri::command(async)]
 pub fn sticky_new(app: AppHandle) -> Result<StickyMade, String> {
     answered("sticky_new", || {
@@ -873,7 +873,7 @@ pub fn sticky_new(app: AppHandle) -> Result<StickyMade, String> {
     })
 }
 
-/// `None`: a "New sticky" from the menu bar, the chord or `>` is already on its way — a double
+/// `None`: a "New sticky" from the menu bar, the chord or `>` is already on its way, a double
 /// press makes one, not two (re-check #16).
 fn new_sticky(app: &AppHandle) -> Result<Option<(String, Option<String>)>, String> {
     let service = service(app)?;
@@ -930,7 +930,7 @@ fn apply_change(window: &WebviewWindow, layout: &Layout, change: &Change) {
             use crate::platform::macos::stickies as native;
             if folded {
                 if let Some(now) = native::frame_of(&window) {
-                    // Keeping the top edge — and, unfolding, the whole sticky on its screen: one
+                    // Keeping the top edge, and, unfolding, the whole sticky on its screen: one
                     // folded near the bottom would otherwise open below it (re-check #21).
                     let wanted = crate::platform::geometry::Rect::new(now.x, now.y, now.width, layout.drawn_height());
                     let placed = if layout.collapsed {
@@ -965,7 +965,7 @@ pub fn sticky_close(app: AppHandle, note_id: String) -> Result<(), String> {
         retitle_tray(&app);
         if let Err(e) = removed {
             // The window is closing either way, so its page cannot say it: in front of everything,
-            // and true — the close happened, only the file is behind (re-check #14).
+            // and true, the close happened, only the file is behind (re-check #14).
             crate::startup::warn(crate::startup::Alert {
                 title: "A closed sticky may open again".into(),
                 message: format!(
@@ -983,7 +983,7 @@ pub fn sticky_close(app: AppHandle, note_id: String) -> Result<(), String> {
     })
 }
 
-/// Bring up note `note_id`'s sticky with the keyboard, if it is one — how the hub opens a note that
+/// Bring up note `note_id`'s sticky with the keyboard, if it is one, how the hub opens a note that
 /// is on screen as a sticky, so a note is never open in two editors at once. Whether it was.
 #[tauri::command(async)]
 pub fn sticky_focus_if_open(app: AppHandle, note_id: String) -> Result<bool, String> {
@@ -1002,8 +1002,8 @@ pub fn sticky_focus_if_open(app: AppHandle, note_id: String) -> Result<bool, Str
 }
 
 /// Show every sticky, or hide every sticky: what the menu bar, `>` and the shortcut do. Answers
-/// what happened, for the toast. Refused while Stickies are off — from a `>` row drawn before the
-/// switch moved — since stickies hidden then could not be shown again: the menu bar item, `>` and
+/// what happened, for the toast. Refused while Stickies are off, from a `>` row drawn before the
+/// switch moved, since stickies hidden then could not be shown again: the menu bar item, `>` and
 /// the chord are all gone.
 #[tauri::command(async)]
 pub fn stickies_toggle(app: AppHandle) -> Result<String, String> {
@@ -1083,8 +1083,8 @@ pub fn note_deleted(app: &AppHandle, note_id: &str) {
     note_gone(app, note_id, Gone::Here);
 }
 
-/// A sticky's note is gone. Its place comes off `stickies.json` at once — it is not reopened at the
-/// next launch, and a close from outside is no longer held for it (`on_close`) — and **its page is
+/// A sticky's note is gone. Its place comes off `stickies.json` at once, it is not reopened at the
+/// next launch, and a close from outside is no longer held for it (`on_close`), and **its page is
 /// told before the window goes** (re-check #2): a page holding nothing closes itself; one holding
 /// typing stays, with "Keep as a new note" and "Close" ([`sticky_keep_as_new`], [`sticky_hold`]).
 /// A page that answers neither within [`GONE_WAIT`] is not there to hold anything, and the window
@@ -1124,7 +1124,7 @@ pub fn sticky_hold(app: AppHandle, note_id: String) -> Result<(), String> {
 }
 
 /// "Keep as a new note": what a sticky held when its note went, made a note of its own, in a sticky
-/// where this one was — then this one closes. Answers the new note's id.
+/// where this one was, then this one closes. Answers the new note's id.
 #[tauri::command(async)]
 pub fn sticky_keep_as_new(app: AppHandle, note_id: String, title: String, body: String, change: Change) -> Result<String, String> {
     answered("sticky_keep_as_new", || {
@@ -1185,7 +1185,7 @@ pub fn sticky_held(app: AppHandle, note_id: String, held: bool) -> Result<(), St
 // ── A user's quit asks the stickies first (re-check #3) ─────────────────────────────
 
 /// Before a user's quit (`ipc::commands::quit_by_user`): every open sticky is asked to write what
-/// it holds ([`QUIT_REQUESTED`]). `true`: asked — the quit goes on, on the main thread, once every
+/// it holds ([`QUIT_REQUESTED`]). `true`: asked, the quit goes on, on the main thread, once every
 /// sticky has answered with nothing held (or not answered within [`QUIT_WAIT`]); a sticky that
 /// could not write keeps Dibs running, comes to the front and says why. `false`: nothing to ask
 /// (no sticky open), or this is the quit going on after they answered.
@@ -1267,10 +1267,10 @@ pub fn paste_target(key_sticky: Option<&str>, open: &dyn Fn(&str) -> bool) -> Pa
 pub const INSERT: &str = "sticky:insert";
 
 /// A paste from the hub (`ipc::commands::paste_clip`) while Dibs is in front: into the sticky
-/// the hub was summoned from, as its page's own edit — undoable, saved by the editor — instead of a
+/// the hub was summoned from, as its page's own edit, undoable, saved by the editor, instead of a
 /// synthetic ⌘V Dibs would type into itself. `None`: no sticky is that target, and the paste is
 /// refused as before. Never a hidden clip's text: a sticky shows a note on screen for good (bug
-/// class 7), so that is refused, saying why — nor one sync keeps on this Mac, since the note syncs.
+/// class 7), so that is refused, saying why, nor one sync keeps on this Mac, since the note syncs.
 pub fn paste_into_sticky(app: &AppHandle, clip_id: &str) -> Option<Result<(), String>> {
     let service = app.try_state::<Service>()?;
     let key = lock(&service.key_sticky).clone();
@@ -1293,7 +1293,7 @@ pub fn paste_into_sticky(app: &AppHandle, clip_id: &str) -> Option<Result<(), St
     })())
 }
 
-/// A note was written here by something other than its sticky — Ask's "append to a note": an open
+/// A note was written here by something other than its sticky: Ask's "append to a note": an open
 /// sticky of it reads it again, as it does for another Mac's change ([`NOTE_CHANGED`]).
 pub fn note_changed_here(app: &AppHandle, note_id: &str) {
     let Some(service) = app.try_state::<Service>() else { return };
@@ -1306,7 +1306,7 @@ pub fn note_changed_here(app: &AppHandle, note_id: &str) {
 
 /// A sync round wrote or removed notes (`sync::store_history::NotesChanged`, on the sync thread):
 /// a sticky whose note another Mac deleted is told so, as one deleted here is ([`note_gone`]),
-/// and one whose note another Mac changed is told to read it again ([`NOTE_CHANGED`]) — to every
+/// and one whose note another Mac changed is told to read it again ([`NOTE_CHANGED`]), to every
 /// window with the id, as [`CLOSE_REQUESTED`] is, and the sticky that holds it answers.
 pub fn notes_synced(app: &AppHandle, applied: &[crate::sync::store_history::NoteApplied]) {
     let Some(service) = app.try_state::<Service>() else { return };
@@ -1356,7 +1356,7 @@ fn retitle_tray(app: &AppHandle) {
     }
 }
 
-/// A click on the item, or the shortcut: what the item says — a new sticky when there are none,
+/// A click on the item, or the shortcut: what the item says, a new sticky when there are none,
 /// else show or hide them all. Off the calling thread: making a sticky builds a window.
 pub fn tray_clicked(app: &AppHandle) {
     let handle = app.clone();
@@ -1369,7 +1369,7 @@ pub fn tray_clicked(app: &AppHandle) {
             crate::startup::warn(crate::startup::Alert { title: title.into(), message, reveal: None });
         };
         // Off, the item is not drawn and the chord not bound ([`switched`]); a click that reaches
-        // here anyway — an item the menu would not give back — says why rather than doing nothing.
+        // here anyway, an item the menu would not give back, says why rather than doing nothing.
         if handle.try_state::<AppState>().is_some_and(|state| !stickies_on(&state.settings)) {
             say("Stickies are off", OFF.to_owned());
             return;
@@ -1431,7 +1431,7 @@ pub fn rebind_hotkey(app: &AppHandle) -> Option<String> {
     bind_hotkey(app)
 }
 
-/// The chord to register: the stored one while Stickies are on, none while off — so the key goes
+/// The chord to register: the stored one while Stickies are on, none while off, so the key goes
 /// back to every other app, and a press cannot reach [`tray_clicked`] to make a sticky.
 fn configured_chord(settings: &crate::settings::Settings) -> String {
     if stickies_on(settings) {
@@ -1442,7 +1442,7 @@ fn configured_chord(settings: &crate::settings::Settings) -> String {
 }
 
 /// `set_setting`'s arm for [`ENABLED_KEY`]: the menu bar item drawn or taken away (`tray.rs`), the
-/// chord bound or released — and, switched off, any stickies "Hide stickies" put away shown again:
+/// chord bound or released, and, switched off, any stickies "Hide stickies" put away shown again:
 /// with the item, `>` and the chord gone, nothing else could bring them back before a relaunch,
 /// and the stickies already open stay. The chord's refusal, for the Settings pane.
 pub fn switched(app: &AppHandle) -> Option<String> {
@@ -1459,7 +1459,7 @@ pub fn switched(app: &AppHandle) -> Option<String> {
     rebind_hotkey(app)
 }
 
-/// Whether `fired` is the stickies' shortcut — and if so, the stickies were shown or hidden.
+/// Whether `fired` is the stickies' shortcut, and if so, the stickies were shown or hidden.
 /// Called first by the global shortcut handler (`lib.rs`), on the main thread, so the work goes to
 /// a thread of its own.
 pub fn hotkey_fired(app: &AppHandle, fired: &tauri_plugin_global_shortcut::Shortcut) -> bool {
@@ -1504,7 +1504,7 @@ mod tests {
         assert_eq!(os.registered(), [("clipboard".to_owned(), "CmdOrCtrl+Ctrl+V".to_owned())]);
     }
 
-    /// A register that waits, once, until the test lets it go — `MacHotkeys::register` waits for
+    /// A register that waits, once, until the test lets it go: `MacHotkeys::register` waits for
     /// the main thread, which is where the second rebind overtakes the first.
     struct Parked {
         inner: FakeHotkeys,
@@ -1528,7 +1528,7 @@ mod tests {
     }
 
     /// `set_setting` runs off the main thread in 0.4.0, so two edits of the stickies' chord can be
-    /// in flight at once — set, then cleared at once. Unturned, the clear read "none", released a
+    /// in flight at once, set, then cleared at once. Unturned, the clear read "none", released a
     /// chord the OS did not hold yet and finished; then the set's registration landed, and the
     /// chord was taken from every app with the setting empty. The stickies bind in the hotkey
     /// registry's turn (final hunt 040 #8's), the read of the setting inside it, so the one that
@@ -1578,7 +1578,7 @@ mod tests {
     }
 
     /// The re-check of st040 (#9): a paste from the hub while Dibs is in front goes into the
-    /// sticky the hub was summoned from — if it is still open — and otherwise is refused as before.
+    /// sticky the hub was summoned from, if it is still open, and otherwise is refused as before.
     #[test]
     fn a_paste_from_the_hub_goes_into_the_sticky_it_was_summoned_from() {
         use super::{paste_target, PasteTarget};
@@ -1602,7 +1602,7 @@ mod tests {
     }
 
     /// Review focus 5: a door Task 3's front end forgets still reaches Rust, so each command that
-    /// makes a sticky asks the switch before it makes anything — the note included, so "Make a
+    /// makes a sticky asks the switch before it makes anything, the note included, so "Make a
     /// sticky" off leaves no orphan note behind. The menu bar and the chord share `tray_clicked`,
     /// which asks it before `new_sticky`; the toggle makes nothing (and asks for its own reason,
     /// `a_stale_show_or_hide_is_refused_while_stickies_are_off`).
@@ -1642,7 +1642,7 @@ mod tests {
         assert!(check < toggled, "the switch is asked after the stickies are hidden");
     }
 
-    /// Each refusal names the switch, so the way back is in the sentence — it is what the door's
+    /// Each refusal names the switch, so the way back is in the sentence, it is what the door's
     /// own error toast says (AGENTS.md §1.1: a failure the user can act on reaches the screen).
     #[test]
     fn the_switch_refuses_with_a_way_back() {
@@ -1661,9 +1661,9 @@ mod tests {
         assert!(refused.contains(label) && refused.contains("Settings › General"), "{refused}");
     }
 
-    /// Review focus 4: Stickies switched off with stickies on screen. They stay — reopened at the
+    /// Review focus 4: Stickies switched off with stickies on screen. They stay, reopened at the
     /// next launch, closable with their own ✕, their switches still working, a deleted note's typing
-    /// still kept — because off means "make no new one", not "take mine away". None of these asks
+    /// still kept, because off means "make no new one", not "take mine away". None of these asks
     /// the switch.
     #[test]
     fn turning_stickies_off_leaves_open_stickies_alone_and_makes_no_new_one() {

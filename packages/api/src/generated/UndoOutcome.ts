@@ -7,7 +7,7 @@ import type { Clip } from "./Clip";
  */
 export type UndoOutcome = { 
 /**
- * As the list draws them, so the panel puts the rows back without a refetch — all of
+ * As the list draws them, so the panel puts the rows back without a refetch, all of
  * them when `restored_count` is at most a page (`trash::UNDO_PAGE`), and none when it is
  * more: the panel reloads its first page then. Every clip of a 100,000-clip Clear was
  * 54.6 MB of JSON.
@@ -19,7 +19,7 @@ restored: Array<Clip>,
 restoredCount: number, 
 /**
  * Still in the window, under the same stamp: the next ⌘Z tries them again, so raising
- * a limit in Settings › Storage is what brings them back. Never silent — the toast says
+ * a limit in Settings › Storage is what brings them back. Never silent, the toast says
  * how many, because a restore the next copy undid was the failure this replaces.
  */
 stillHeld: number, 
@@ -28,7 +28,7 @@ stillHeld: number,
  */
 keepDays: number, 
 /**
- * Live clips the history's limits evicted to make room for the restored ones — the
+ * Live clips the history's limits evicted to make room for the restored ones, the
  * ones it would have evicted had the user never deleted. Their rows are dropped by
  * `clip:removed`; the count is for the toast, so the room is never made silently.
  */

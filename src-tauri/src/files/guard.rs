@@ -1,23 +1,23 @@
-//! What a file verb may touch — checked in Rust, on every call, whatever the panel sent.
+//! What a file verb may touch, checked in Rust, on every call, whatever the panel sent.
 //!
 //! The path arrives from the webview, so it is checked as it arrives (`actions::FileNoun::
 //! from_wire`: absolute, no `..`, there, never one of Dibs's own files) and then by the verb's
 //! own rules here:
 //!
 //! - **Never Dibs's own data, from above either.** `from_wire` refuses a path *into* Dibs's
-//!   folders but allows their ancestors — `~/Library`, `~` — because Reveal or Get info on those
+//!   folders but allows their ancestors, `~/Library`, `~`, because Reveal or Get info on those
 //!   is harmless. A verb that acts on a folder's **contents** is not: zipping, copying, moving or
 //!   trashing `~/Library` would take `dibs.db` with it. [`holds_dibs_data`] refuses those,
 //!   and a walk ([`super::ops::summary`]) steps around the folders.
 //! - **Never a secret's contents.** `~/.ssh`, `~/.aws`, `~/.gnupg`, keychains, `.env` files and
-//!   private keys are refused to every verb that would read them out — into a question for a
+//!   private keys are refused to every verb that would read them out, into a question for a
 //!   model, a clip, or a paste ([`holds_credentials`]). Judged on the path as given and on where it
 //!   really is, so a symlink on the Desktop to `~/.ssh/id_ed25519` is the key it points at.
 //! - **Rename refused inside the vault** ([`in_vault`]): a note's name is its links' target, and
 //!   renaming it outside Obsidian breaks every `[[link]]` to it. Obsidian renames and relinks.
 //!   **And the vault guarded from above** as Dibs's own folders are ([`holds_vault`]): the vault
 //!   and a folder holding it (`~/src` over `~/src/vault`) are never renamed, moved or trashed, and
-//!   no note is moved into or out of it — a move breaks links as a rename does.
+//!   no note is moved into or out of it, a move breaks links as a rename does.
 
 use std::path::{Path, PathBuf};
 
@@ -51,7 +51,7 @@ const SECRET_DIRS: &[&str] = &[
     ".ssh", ".aws", ".gnupg", ".gpg", "Library/Keychains", ".config/gcloud", ".kube", ".docker", ".password-store", ".azure",
     ".config/gh",
 ];
-/// File names that are credentials wherever they are — and the shell and REPL histories, which
+/// File names that are credentials wherever they are, and the shell and REPL histories, which
 /// hold every password ever typed or pasted at a prompt.
 const SECRET_NAMES: &[&str] = &[
     ".netrc", ".pgpass", ".npmrc", ".pypirc", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", ".git-credentials",
@@ -66,11 +66,11 @@ fn name_is_credential(path: &Path) -> bool {
         return false;
     };
     let lower = name.to_ascii_lowercase();
-    // `.env`, `.env.local`, `.env.production` — and `prod.env`.
+    // `.env`, `.env.local`, `.env.production`, and `prod.env`.
     if lower == ".env" || lower.starts_with(".env.") || lower.ends_with(".env") {
         return true;
     }
-    // `id_rsa`, `id_ed25519_work` — an SSH key's name, which has no extension (its `.pub` does).
+    // `id_rsa`, `id_ed25519_work`, an SSH key's name, which has no extension (its `.pub` does).
     if SECRET_NAMES.contains(&lower.as_str()) || (lower.starts_with("id_") && !lower.contains('.')) {
         return true;
     }
@@ -79,7 +79,7 @@ fn name_is_credential(path: &Path) -> bool {
         .is_some_and(|e| SECRET_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()))
 }
 
-/// Whether `path` starts with `prefix`, component by component, **case aside** — the comparison
+/// Whether `path` starts with `prefix`, component by component, **case aside**, the comparison
 /// a case-insensitive APFS makes, so `~/.SSH/config` is `~/.ssh/config`.
 fn starts_with_any_case(path: &Path, prefix: &Path) -> bool {
     let mut p = path.components();
@@ -93,7 +93,7 @@ fn under_secret_dir(path: &Path, home: &Path) -> bool {
 }
 
 /// Whether reading `path` out would hand over a credential: by its name and by its folder, both
-/// as given and as it really is (symlinks followed — one `realpath`), case aside.
+/// as given and as it really is (symlinks followed, one `realpath`), case aside.
 pub fn holds_credentials(path: &Path, home: &Path) -> bool {
     let check = |p: &Path| {
         name_is_credential(p)
@@ -106,13 +106,13 @@ pub fn holds_credentials(path: &Path, home: &Path) -> bool {
     super::disk::canonicalize(path).is_ok_and(|real| check(&real))
 }
 
-/// A folder's identity on disk — device and inode — which no spelling of its path can change.
+/// A folder's identity on disk, device and inode, which no spelling of its path can change.
 fn identity(path: &Path) -> Option<(u64, u64)> {
     use std::os::unix::fs::MetadataExt;
     super::disk::metadata(path).ok().map(|m| (m.dev(), m.ino()))
 }
 
-/// Whether the folder `outer` is `inner` or one of the folders above it — by identity, walking up
+/// Whether the folder `outer` is `inner` or one of the folders above it, by identity, walking up
 /// from where `inner` really is, as `FileNoun::from_wire` decides "inside Dibs's folders". So a
 /// symlink, a second spelling of the case on APFS, or a `/private` prefix cannot hide the
 /// relation. Falls back to the names when either is not there to ask.
@@ -134,7 +134,7 @@ pub fn in_vault(path: &Path, vault: Option<&Path>) -> bool {
     vault.is_some_and(|vault| is_within(path, vault))
 }
 
-/// Whether `folder` is the vault or a folder holding it — by identity, as [`holds_dibs_data`].
+/// Whether `folder` is the vault or a folder holding it, by identity, as [`holds_dibs_data`].
 pub fn holds_vault(folder: &Path, vault: Option<&Path>) -> bool {
     vault.is_some_and(|vault| is_within(vault, folder))
 }
@@ -143,7 +143,7 @@ fn is_link(path: &Path) -> bool {
     super::disk::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink())
 }
 
-/// [`holds_vault`] for an entry renamed, moved or put in the Trash — judged as the entry itself:
+/// [`holds_vault`] for an entry renamed, moved or put in the Trash, judged as the entry itself:
 /// a link to the vault (or to a folder holding it) holds nothing, and renaming, moving or
 /// trashing it moves only the link.
 pub fn entry_holds_vault(path: &Path, vault: Option<&Path>) -> bool {
@@ -151,7 +151,7 @@ pub fn entry_holds_vault(path: &Path, vault: Option<&Path>) -> bool {
 }
 
 /// [`in_vault`] for an entry renamed, moved or put in the Trash: where it is, its folder followed
-/// and the entry itself not — a link in the vault is in it, a link elsewhere to a note is not.
+/// and the entry itself not, a link in the vault is in it, a link elsewhere to a note is not.
 pub fn entry_in_vault(path: &Path, vault: Option<&Path>) -> bool {
     if is_link(path) {
         path.parent().is_some_and(|folder| in_vault(folder, vault))
@@ -166,7 +166,7 @@ pub fn noun(path: &str, own: &[PathBuf]) -> Result<crate::actions::FileNoun, Ref
 }
 
 /// Whether a name is one a file may be given: not empty, not `.` or `..`, no `/` or NUL, at most
-/// 255 bytes — and not starting with a space or ending with one, which Finder would keep and no
+/// 255 bytes, and not starting with a space or ending with one, which Finder would keep and no
 /// one would see.
 pub fn valid_name(name: &str) -> Result<&str, String> {
     let trimmed = name.trim();
@@ -209,7 +209,7 @@ mod tests {
         }
     }
 
-    /// A nit of the 0.3.0 hunt's: tokens and histories the list did not know — Cargo's and the
+    /// A nit of the 0.3.0 hunt's: tokens and histories the list did not know: Cargo's and the
     /// GitHub CLI's tokens, Azure's, and the shell histories that hold every pasted password.
     #[test]
     fn tokens_and_shell_histories_are_secret_too() {

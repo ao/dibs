@@ -16,6 +16,6 @@ token: string | null, verdict: ShellVerdict,
  */
 provenance: ShellProvenance, unseen: Array<ShellUnseen>, 
 /**
- * It goes to the terminal ([`Shell::open_terminal`]) — asked for (⌘T), or it needs one.
+ * It goes to the terminal ([`Shell::open_terminal`]), asked for (⌘T), or it needs one.
  */
 terminal: boolean, };

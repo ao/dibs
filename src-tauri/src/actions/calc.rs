@@ -5,12 +5,12 @@
 //! The nearest competitor's calculator is reported to be around 2,300 lines, and
 //! the shape of it is the finding: most of that size is a committed corpus of
 //! strings that must *not* calculate. The design follows from the corpus, not the
-//! other way around, and it is this — **a calculator that hijacks a launcher query
+//! other way around, and it is this: **a calculator that hijacks a launcher query
 //! is worse than no calculator**.
 //!
 //! The failure is asymmetric, which is the part worth being precise about. A
 //! missed calculation costs one keystroke: the user types `=`, or opens
-//! Spotlight. A *stolen* query costs the user the thing they were looking for —
+//! Spotlight. A *stolen* query costs the user the thing they were looking for,
 //! they type `Screen Time`, the calculator claims a row, and the app is pushed
 //! down the list or off it. Only the second one is a bug the user cannot work
 //! around, because they cannot tell the calculator to stop guessing.
@@ -22,7 +22,7 @@
 //!
 //! ## Five gates, each of which alone can refuse the query
 //!
-//! They run in this order, cheapest first, and they are deliberately redundant —
+//! They run in this order, cheapest first, and they are deliberately redundant,
 //! most strings in [`tests::NEVER_A_CALCULATION`] are caught by two or three:
 //!
 //! 1. **Length.** Longer than [`MAX_QUERY_BYTES`] and there is nothing to think
@@ -35,15 +35,15 @@
 //!    calculation"* gate, generalised: it is what makes `Safari`, `FaceTime`,
 //!    `Screen Time`, `Notes`, `Xcode`, `pi`, `e`, `x`, `todo`, `prod deploy
 //!    token`, `-` and `+` free.
-//! 3. **Shapes that are never arithmetic.** [`SHAPES`] — one row per shape, each
+//! 3. **Shapes that are never arithmetic.** [`SHAPES`]: one row per shape, each
 //!    with the example that motivated it. `2026-09-17` evaluates to 2000 in a
 //!    naive calculator, and `192.168.1.1`, `#ff00aa` and `9/17/2026` are all
 //!    strings a launcher sees constantly.
 //! 4. **Every word must be a word this module knows.** Unit aliases, base names
 //!    and [`KEYWORDS`], and nothing else. `1password`, `version 2.0`,
 //!    `1-800-FLOWERS`, `3 of clubs`, `Python 3.12` and `iPhone 15 Pro` all die
-//!    here. Numeric literals — including `0xff`, whose letters are part of the
-//!    number — are skipped before the words are collected.
+//!    here. Numeric literals, including `0xff`, whose letters are part of the
+//!    number, are skipped before the words are collected.
 //! 5. **There must be something to compute.** A binary operator, a base prefix, a
 //!    `%`, or a conversion keyword. Without this gate, typing `42` or `2026` in
 //!    the launcher produces a row that restates the query, and `-5` produces a row
@@ -51,7 +51,7 @@
 //!
 //! ## What is deliberately not here
 //!
-//! Currency and dates now have answers — in `answers/`, the router that wraps this module and
+//! Currency and dates now have answers, in `answers/`, the router that wraps this module and
 //! asks it first. The reasons below are why they are *there* and not here: each needs something
 //! this pure function must not have (a rate table with an age, a clock), so each lives in a
 //! grammar of its own with its own corpora, and this module still refuses them.
@@ -61,7 +61,7 @@
 //! provider's rate is the answer. None of that belongs in a pure function, and a
 //! currency conversion that is silently a week old is a wrong answer rather than a
 //! missing one. `usd` and `eur` are therefore unknown words and gate 4 refuses
-//! them — the query falls through to search, which is the honest behaviour.
+//! them, the query falls through to search, which is the honest behaviour.
 //!
 //! **Date arithmetic** (`today + 30 days`). It needs a clock, and every other
 //! function in this module is pure. Doing it properly means a second entry point
@@ -74,8 +74,8 @@
 //! more than the convenience.
 //!
 //! **Scientific notation in input** (`1e3`). `e` would have to become a known
-//! word, and then a stray `e` — a far more common typo than a deliberate exponent
-//! — stops being caught by gate 4.
+//! word, and then a stray `e`, a far more common typo than a deliberate exponent,
+//! stops being caught by gate 4.
 
 // ─── The result ──────────────────────────────────────────────────────────────
 
@@ -87,8 +87,8 @@
 /// be silently rounded to what happened to fit). Collapsing them would have to
 /// pick one, and either choice is wrong somewhere.
 ///
-/// Those two strings are ten and twelve significant digits — `DISPLAY_DIGITS` and
-/// `COPY_DIGITS` in this module, never literals here — so the example is only ever as
+/// Those two strings are ten and twelve significant digits, `DISPLAY_DIGITS` and
+/// `COPY_DIGITS` in this module, never literals here, so the example is only ever as
 /// true as they are. It went stale when D8 lowered `COPY_DIGITS` from 15 to 12
 /// (`dd6703a`), because nothing checks a doc comment; the only thing that can keep this
 /// paragraph honest is `the_row_rounds_and_the_copy_does_not`, which asserts both
@@ -120,8 +120,8 @@ pub const MAX_QUERY_BYTES: usize = 256;
 
 /// The deepest nesting [`Parser`] will descend.
 ///
-/// Redundant with [`MAX_QUERY_BYTES`] — 256 bytes cannot express 65 nested
-/// parentheses *and* an operand — and kept anyway, because the day someone raises
+/// Redundant with [`MAX_QUERY_BYTES`], 256 bytes cannot express 65 nested
+/// parentheses *and* an operand, and kept anyway, because the day someone raises
 /// the byte cap is not the day they should discover the parser was the thing
 /// holding the stack together.
 const MAX_DEPTH: u32 = 64;
@@ -139,7 +139,7 @@ const MAX_EXACT_INTEGER: u64 = 1 << 53;
 /// Answer `query`, or return `None` to leave the launcher alone.
 ///
 /// `None` means "not a calculation" *and* "a calculation with no representable
-/// answer" — division by zero, an overflowing power, `1.5 in hex`. Both produce
+/// answer", division by zero, an overflowing power, `1.5 in hex`. Both produce
 /// no row rather than an error row, because a row that says "cannot divide by
 /// zero" occupies the slot the user's actual search wanted while they are still
 /// mid-type: `10/` is a keystroke on the way to `10/4`.
@@ -181,7 +181,7 @@ pub fn evaluate(query: &str) -> Option<CalcResult> {
 }
 
 /// The number `text` evaluates to, for a grammar in `answers/` that has already decided the
-/// query is its own — `16` in `sqrt of 16`, `100` in `100 usd to aed`.
+/// query is its own: `16` in `sqrt of 16`, `100` in `100 usd to aed`.
 ///
 /// Gates 1 to 4 and not gate 5, and the difference is the point: gate 5 exists so that `42`
 /// alone makes no row, but here the surrounding grammar *is* the operation, so a bare number
@@ -203,7 +203,7 @@ pub(crate) fn value_of(text: &str) -> Option<f64> {
 /// Units whose usual spelling contains the division operator.
 ///
 /// `100 km/h in mph` is how a speed is written, and the tokenizer would read it as `km`
-/// divided by `h` — a word, an operator and a word, which no rule accepts. Joining the
+/// divided by `h`, a word, an operator and a word, which no rule accepts. Joining the
 /// spelling into its alias before anything parses keeps `/` meaning division everywhere
 /// else. Only as a whole token: `km/s` is not `k` and `mps`, and `5km/hours` is not a speed.
 static COMPOUND_UNITS: &[(&str, &str)] =
@@ -275,7 +275,7 @@ static SHAPES: &[(&str, &str, ShapeTest)] = &[
     // group of exactly four. `415-555-0100` was −240 and `555-0100` was 455 until the `answers/`
     // round (2026-10-27) put "phone numbers" in its must-not-answer list and found them answering
     // here; `2024-2025` was −1. Two groups of four are a range only when both are years and the
-    // second is later — `2500-1200` is a subtraction, and the first cut of this rule refused it
+    // second is later: `2500-1200` is a subtraction, and the first cut of this rule refused it
     // (the re-check). Anything refused still has its answer one space away (`2024 - 2025`).
     ("short phone number, ZIP+4 or year range", "415-555-0100", |q| {
         numeric_groups(q, '-').is_some_and(|g| match g.as_slice() {
@@ -294,7 +294,7 @@ static SHAPES: &[(&str, &str, ShapeTest)] = &[
     // A URL. Nothing in the grammar uses `:` or `/` this way.
     ("URL", "https://example.com/2", |q| q.contains("://")),
     // A clock time. `:` is not in the grammar at all, so the tokenizer would
-    // refuse it anyway — this states the intent where someone will read it.
+    // refuse it anyway, this states the intent where someone will read it.
     ("clock time", "9:41", |q| q.contains(':')),
 ];
 
@@ -302,7 +302,7 @@ static SHAPES: &[(&str, &str, ShapeTest)] = &[
 ///
 /// The pieces as well as the whole, since the `answers/` round (2026-10-27): the shapes were
 /// written against whole queries, so `2026-09-17` was refused and `2026-09-17 - 1` answered
-/// 1999 — the date was still a date, it just had company. A query containing a version, an IP
+/// 1999, the date was still a date, it just had company. A query containing a version, an IP
 /// address or a phone number is a search for it, wherever in the query it sits.
 fn has_a_shape(text: &str) -> bool {
     let shaped = |piece: &str| SHAPES.iter().any(|(_, _, looks_like)| looks_like(piece));
@@ -343,7 +343,7 @@ static KEYWORDS: &[&str] = &["in", "to", "into", "as", "a", "of", "off", "percen
 /// Numeric literals are consumed rather than scanned for letters, which is the
 /// point: `0xff`'s letters belong to the number, and treating `xff` as a word
 /// would make the hex literal unreachable. `0x` with no digits after it is *not*
-/// a literal, so its `x` is a word — and an unknown one, which is why `0x` and
+/// a literal, so its `x` is a word, and an unknown one, which is why `0x` and
 /// `0xgg` are refused here rather than deeper in.
 fn every_word_is_known(query: &str) -> bool {
     let chars: Vec<char> = query.chars().collect();
@@ -391,7 +391,7 @@ fn is_word_char(c: char) -> bool {
 /// Whether `query` asks for a computation at all.
 ///
 /// A leading sign is deliberately not a signal. `-5` parses, evaluates, and
-/// produces a row that restates the query — which is noise in a list the user is
+/// produces a row that restates the query, which is noise in a list the user is
 /// using to find something else. `+` and `-` count only in binary position,
 /// where there is genuinely an operation.
 fn has_calculation_signal(query: &str) -> bool {
@@ -442,14 +442,14 @@ struct Unit {
     /// `" (US)"` on the US customary volumes, and nothing on anything else.
     ///
     /// A US gallon is 3.785 L and an imperial one 4.546 L, and both are typed `gal`. The
-    /// table can hold one, so it holds the US one — the one macOS and every converter on the
-    /// web mean — and the row says so in its explanation (`gal (US) → L`), because a UK
+    /// table can hold one, so it holds the US one, the one macOS and every converter on the
+    /// web mean, and the row says so in its explanation (`gal (US) → L`), because a UK
     /// reader handed 3.785 with nothing to say whose gallon it was has been given a
     /// plausible wrong answer, which is the kind this module exists not to give.
     note: &'static str,
     /// How the answer is spelled: `1.2kg in lb` renders `lb`, not `pounds`.
     name: &'static str,
-    /// Everything a user might type for it, lowercase and exhaustive — including
+    /// Everything a user might type for it, lowercase and exhaustive, including
     /// the lowercase of `name`, asserted by
     /// `every_unit_lists_the_lowercase_of_its_own_name_as_an_alias`.
     aliases: &'static [&'static str],
@@ -460,7 +460,7 @@ struct Unit {
     ///
     /// The `offset` is why this is not a table of plain multipliers: 0 °C and
     /// 0 °F are not the same temperature, and `100c in f` computed as a
-    /// multiplication gives 55.6 — a plausible-looking wrong answer, which is the
+    /// multiplication gives 55.6, a plausible-looking wrong answer, which is the
     /// worst kind.
     factor: f64,
     /// Where this unit's zero sits, *in this unit's own scale*. Zero for
@@ -482,7 +482,7 @@ struct Unit {
 /// only by case, every other alias here is matched case-insensitively, and a
 /// factor-of-eight error the user cannot see is not worth the feature.
 static UNITS: &[Unit] = &[
-    // Length — base metre.
+    // Length: base metre.
     unit("mm", &["mm", "millimetre", "millimeter", "millimetres", "millimeters"], Dimension::Length, 1e-3),
     unit("cm", &["cm", "centimetre", "centimeter", "centimetres", "centimeters"], Dimension::Length, 1e-2),
     unit("m", &["m", "metre", "meter", "metres", "meters"], Dimension::Length, 1.0),
@@ -491,7 +491,7 @@ static UNITS: &[Unit] = &[
     unit("ft", &["ft", "foot", "feet"], Dimension::Length, 0.3048),
     unit("yd", &["yd", "yard", "yards"], Dimension::Length, 0.9144),
     unit("mi", &["mi", "mile", "miles"], Dimension::Length, 1609.344),
-    // Mass — base kilogram.
+    // Mass: base kilogram.
     unit("mg", &["mg", "milligram", "milligrams"], Dimension::Mass, 1e-6),
     unit("g", &["g", "gram", "grams", "gramme", "grammes"], Dimension::Mass, 1e-3),
     unit("kg", &["kg", "kilogram", "kilograms", "kilo", "kilos"], Dimension::Mass, 1.0),
@@ -499,11 +499,11 @@ static UNITS: &[Unit] = &[
     unit("oz", &["oz", "ounce", "ounces"], Dimension::Mass, 0.028_349_523_125),
     unit("lb", &["lb", "lbs", "pound", "pounds"], Dimension::Mass, 0.453_592_37),
     unit("st", &["st", "stone", "stones"], Dimension::Mass, 6.350_293_18),
-    // Temperature — base Celsius. The only rows with an offset.
+    // Temperature: base Celsius. The only rows with an offset.
     Unit { name: "°C", aliases: &["c", "°c", "celsius", "centigrade"], dimension: Dimension::Temperature, factor: 1.0, offset: 0.0, note: "" },
     Unit { name: "°F", aliases: &["f", "°f", "fahrenheit"], dimension: Dimension::Temperature, factor: 5.0 / 9.0, offset: 32.0, note: "" },
     Unit { name: "K", aliases: &["k", "kelvin"], dimension: Dimension::Temperature, factor: 1.0, offset: 273.15, note: "" },
-    // Data — base byte. Decimal and binary spellings, never mixed.
+    // Data: base byte. Decimal and binary spellings, never mixed.
     unit("B", &["b", "byte", "bytes"], Dimension::Data, 1.0),
     unit("kB", &["kb", "kilobyte", "kilobytes"], Dimension::Data, 1e3),
     unit("MB", &["mb", "megabyte", "megabytes"], Dimension::Data, 1e6),
@@ -514,7 +514,7 @@ static UNITS: &[Unit] = &[
     unit("MiB", &["mib", "mebibyte", "mebibytes"], Dimension::Data, 1_048_576.0),
     unit("GiB", &["gib", "gibibyte", "gibibytes"], Dimension::Data, 1_073_741_824.0),
     unit("TiB", &["tib", "tebibyte", "tebibytes"], Dimension::Data, 1_099_511_627_776.0),
-    // Time — base second. `yr` is the Julian year (365.25 d), the definition
+    // Time: base second. `yr` is the Julian year (365.25 d), the definition
     // every other tool uses; months are absent because "a month" is between 28
     // and 31 days and picking one silently is a wrong answer.
     unit("ms", &["ms", "millisecond", "milliseconds"], Dimension::Time, 1e-3),
@@ -524,8 +524,8 @@ static UNITS: &[Unit] = &[
     unit("d", &["d", "day", "days"], Dimension::Time, 86_400.0),
     unit("wk", &["wk", "week", "weeks"], Dimension::Time, 604_800.0),
     unit("yr", &["yr", "year", "years"], Dimension::Time, 31_557_600.0),
-    // Volume — base litre. Metric, then US customary (see `Unit::note`). No `fl oz`: two
-    // words is a unit this grammar cannot read, and `oz` is already a mass — guessing which
+    // Volume: base litre. Metric, then US customary (see `Unit::note`). No `fl oz`: two
+    // words is a unit this grammar cannot read, and `oz` is already a mass, guessing which
     // one `8 oz in ml` meant would be the silent wrong answer this table refuses to give.
     unit("mL", &["ml", "millilitre", "milliliter", "millilitres", "milliliters"], Dimension::Volume, 1e-3),
     unit("cL", &["cl", "centilitre", "centiliter", "centilitres", "centiliters"], Dimension::Volume, 1e-2),
@@ -536,14 +536,14 @@ static UNITS: &[Unit] = &[
     us_unit("pt", &["pt", "pint", "pints"], Dimension::Volume, 0.473_176_473),
     us_unit("qt", &["qt", "quart", "quarts"], Dimension::Volume, 0.946_352_946),
     us_unit("gal", &["gal", "gallon", "gallons"], Dimension::Volume, 3.785_411_784),
-    // Speed — base metre per second. `km/h` and `m/s` are spelled with the division
+    // Speed: base metre per second. `km/h` and `m/s` are spelled with the division
     // operator, so `join_compound_units` turns them into `kph` and `mps` before any of
     // this reads them; the names keep the spelling people expect to see.
     unit("m/s", &["mps", "m/s"], Dimension::Speed, 1.0),
     unit("km/h", &["kph", "kmh", "kmph", "km/h"], Dimension::Speed, 1.0 / 3.6),
     unit("mph", &["mph"], Dimension::Speed, 0.447_04),
     unit("kn", &["kn", "knot", "knots"], Dimension::Speed, 1_852.0 / 3_600.0),
-    // Area — base square metre. `sqm` rather than `m²`, because `²` is not a character
+    // Area: base square metre. `sqm` rather than `m²`, because `²` is not a character
     // this tokenizer reads, and a unit the row prints must be one the field accepts back.
     unit("sqm", &["sqm"], Dimension::Area, 1.0),
     unit("sqkm", &["sqkm"], Dimension::Area, 1e6),
@@ -600,7 +600,7 @@ struct Base {
     title: &'static str,
     radix: u32,
     /// What the output is prefixed with, and therefore what [`evaluate`] will
-    /// read back — asserted by `a_base_conversion_can_be_pasted_back_in`.
+    /// read back, asserted by `a_base_conversion_can_be_pasted_back_in`.
     prefix: &'static str,
     aliases: &'static [&'static str],
 }
@@ -632,7 +632,7 @@ fn radix_for(marker: char) -> Option<u32> {
 
 /// The four percentage forms, or `None`.
 ///
-/// `%` is overloaded — modulo in `10 % 3`, a percentage everywhere here — and the
+/// `%` is overloaded, modulo in `10 % 3`, a percentage everywhere here, and the
 /// resolution is positional rather than a heuristic about the numbers: a
 /// percentage form is a *whole-query* pattern with a keyword or a trailing `%`,
 /// and anything else leaves `%` to the expression parser as modulo. That is why
@@ -643,7 +643,7 @@ fn try_percent(lower: &str) -> Option<CalcResult> {
     // `% of` matches inside `as % of`. Searching in the order written here means
     // the longest reading of the query wins. Testing `% of` first instead makes
     // `20% off 50` split into `20` and `f 50`, and the query produces no row at
-    // all — which is how a percentage form silently disappears.
+    // all, which is how a percentage form silently disappears.
     //
     // `20% off 50` is the same arithmetic as `50 - 20%`, and both are typed.
     for marker in ["% off", "percent off"] {
@@ -749,7 +749,7 @@ fn try_conversion(lower: &str) -> Option<CalcResult> {
     let (left, right) = split_last_separator(lower)?;
     let right = right.trim();
     // The target is exactly one word. Two words means this was never a
-    // conversion — `120` / `% of 400` reaches here when a percentage form has
+    // conversion: `120` / `% of 400` reaches here when a percentage form has
     // already declined it.
     if right.is_empty() || right.split_whitespace().count() != 1 {
         return None;
@@ -787,7 +787,7 @@ fn try_conversion(lower: &str) -> Option<CalcResult> {
             let rendered = render_base(value, target)?;
             Some(CalcResult {
                 display: rendered.clone(),
-                // A base string is exact — there is nothing for the row to have
+                // A base string is exact, there is nothing for the row to have
                 // rounded away, so display and copy cannot differ.
                 copy: rendered,
                 explanation: format!("{} → {}", source_base_label(left), target.label),
@@ -823,7 +823,7 @@ fn split_last_separator(text: &str) -> Option<(&str, &str)> {
 
 /// `255` as `0xff`, or `None` when the value is not an integer this can show.
 ///
-/// `1.5 in hex` has no answer — bases describe integers — and a calculator that
+/// `1.5 in hex` has no answer, bases describe integers, and a calculator that
 /// answered `0x1` would be quietly discarding the half.
 fn render_base(value: f64, base: &Base) -> Option<String> {
     let integer = to_integer(value)?;
@@ -875,7 +875,7 @@ fn evaluate_text(text: &str) -> Option<f64> {
 enum Token {
     Number(f64),
     /// A run of letters. The expression parser has no rule for one, so any word
-    /// reaching it is a parse failure — which is how `2 apples + 3` is refused
+    /// reaching it is a parse failure, which is how `2 apples + 3` is refused
     /// even if it somehow got past gate 4.
     Word(String),
     Operator(char),
@@ -942,7 +942,7 @@ fn starts_a_number(chars: &[char], at: usize) -> bool {
 /// The number starting at `at`, and the index just past it.
 ///
 /// Unicode digits are absent by construction: only `is_ascii_digit` advances the
-/// scanner, so `٢+٢` cannot become a number here — and gate 2 has already
+/// scanner, so `٢+٢` cannot become a number here, and gate 2 has already
 /// refused it, because it contains no ASCII digit at all.
 fn scan_number(chars: &[char], at: usize) -> Option<(f64, usize)> {
     if chars.get(at) == Some(&'0') {
@@ -1070,7 +1070,7 @@ impl Parser<'_> {
                 // is a keystroke, not a question.
                 '/' if right != 0.0 => left / right,
                 // `%` between two numbers is modulo, with the sign of the
-                // left-hand side — the same answer C, Rust and JavaScript give.
+                // left-hand side, the same answer C, Rust and JavaScript give.
                 '%' if right != 0.0 => left % right,
                 _ => return None,
             };
@@ -1088,7 +1088,7 @@ impl Parser<'_> {
     }
 
     /// `^` is right-associative and binds tighter than unary minus, so `2^3^2` is
-    /// 512 and `-2^2` is −4 — which is what every calculator, spreadsheet and
+    /// 512 and `-2^2` is −4, which is what every calculator, spreadsheet and
     /// maths textbook means, and the opposite of what a naive left-fold gives.
     fn power(&mut self) -> Option<f64> {
         let base = self.atom()?;
@@ -1133,7 +1133,7 @@ impl Parser<'_> {
 /// This is the overflow policy, and it is *reject*, never wrap and never
 /// saturate to a number that looks real: `2^10000` is infinity and
 /// `(-8)^(1/3)` is NaN, and a row reading `inf` or `NaN` is worse than no row.
-/// Wrapping is impossible by construction — every value here is an `f64`, and
+/// Wrapping is impossible by construction, every value here is an `f64`, and
 /// integers too large to be exact are refused where they are read.
 fn finite(value: f64) -> Option<f64> {
     value.is_finite().then_some(value)
@@ -1154,7 +1154,7 @@ fn to_integer(value: f64) -> Option<i64> {
 ///
 /// The bounds are JavaScript's, from `Number.prototype.toString`: it is the
 /// convention every user of a calculator has already been trained on, and the
-/// lower bound is not cosmetic — a small value rendered as fixed decimals rounds
+/// lower bound is not cosmetic, a small value rendered as fixed decimals rounds
 /// to `0`, which is a wrong answer rather than an ugly one.
 const SCIENTIFIC_ABOVE: f64 = 1e21;
 const SCIENTIFIC_BELOW: f64 = 1e-6;
@@ -1162,26 +1162,26 @@ const SCIENTIFIC_BELOW: f64 = 1e-6;
 /// The digits `copy` renders, three below `f64`'s round-trip budget
 /// (`DBL_DIG` = 15) and equal to [`scrub`]'s own threshold.
 ///
-/// **Why not 15.** `DBL_DIG` is the point where an `f64` stops round-tripping —
+/// **Why not 15.** `DBL_DIG` is the point where an `f64` stops round-tripping,
 /// it is not the point where it stops showing its binary representation. On
 /// additive money the noise arrives well above it: `82.42-91.82` *shows* `-9.4`
 /// and at 15 digits *copied* `-9.39999999999999`, so the clipboard got a number
 /// the user never saw, and it surfaced later in a spreadsheet where it was blamed
 /// on the spreadsheet. Measured over 40,000 generated 2–8-term two-decimal chains
 /// (`the_row_and_the_clipboard_never_disagree_about_the_number`): **2.92% of
-/// copies were not the exact decimal answer at 15 digits, 0.0025% at 12** — and
+/// copies were not the exact decimal answer at 15 digits, 0.0025% at 12**, and
 /// every case left is a near-total cancellation, answer under ten cents, which is
 /// the class below. Eleven digits reaches 0.000% and 12 is still chosen, because
-/// 12 is already the threshold [`scrub`] rounds at — so the two budgets in this
+/// 12 is already the threshold [`scrub`] rounds at, so the two budgets in this
 /// file no longer disagree about where an `f64`'s digits stop being the user's.
 ///
-/// **Cost.** `1/3` copies `0.333333333333` rather than `0.333333333333333` —
+/// **Cost.** `1/3` copies `0.333333333333` rather than `0.333333333333333`,
 /// three fewer digits of a value that is irrational anyway.
 ///
 /// **This is a mitigation, not a fix, and must not be described as one.** It does
 /// nothing for the case where cancellation leaves only noise: `542.44-36.17-506.27`
 /// is exactly zero and still answers `5.684342e-14`, because there the noise *is*
-/// the value and no digit budget can distinguish it from a small real answer —
+/// the value and no digit budget can distinguish it from a small real answer:
 /// `1/1000000000` is also tiny and is also correct. Decision D8 is the argument in
 /// full: the renderer sees only the result, and the information about how much of
 /// it is noise was destroyed during evaluation, so this class of defect is
@@ -1211,7 +1211,7 @@ pub(crate) fn render_number(value: f64) -> (String, String) {
 /// Two things differ from [`render_number`], and both come from the conversion
 /// factors. The value is scrubbed first, because no factor in [`UNITS`] is known
 /// to more than nine significant digits, so digits beyond twelve are artefacts of
-/// the division rather than measurements — `1 in in cm` is exactly 2.54, and
+/// the division rather than measurements: `1 in in cm` is exactly 2.54, and
 /// unscrubbed it renders 2.5399999999999996. And the display is four decimal
 /// places rather than ten significant digits, because that is the precision a
 /// conversion is read at: `1.6093 km` is a mile and `1.609344 km` is a citation.
@@ -1305,7 +1305,7 @@ fn trim(rendered: &str) -> String {
 ///
 /// Only `display` is grouped. `copy` is not, because a grouped number pasted into
 /// a spreadsheet cell, a JSON body or a code literal is text rather than a
-/// number — which is the whole reason `display` and `copy` are two fields.
+/// number, which is the whole reason `display` and `copy` are two fields.
 pub(crate) fn group(rendered: &str) -> String {
     let (sign, rest) = match rendered.strip_prefix('-') {
         Some(rest) => ("-", rest),
@@ -1622,7 +1622,7 @@ pub(crate) mod tests {
     #[test]
     fn a_query_of_only_letters_and_spaces_is_never_a_calculation() {
         // The chief gate. Without it every app name is a candidate, and the
-        // launcher's most common query — a name — competes with a number.
+        // launcher's most common query, a name, competes with a number.
         for query in [
             "Safari",
             "Screen Time",
@@ -1661,7 +1661,7 @@ pub(crate) mod tests {
         for query in ["415-555-0100", "555-0100", "+1-415-555-0100", "2024-2025"] {
             assert_eq!(evaluate(query), None, "{query:?}");
         }
-        // A tight subtraction of two four-digit numbers is still a subtraction — `2500-1200` is not
+        // A tight subtraction of two four-digit numbers is still a subtraction: `2500-1200` is not
         // a phone number and not a run of years (the re-check, 2026-10-27).
         for (query, expected) in [
             ("2024 - 2025", "-1"),
@@ -1728,7 +1728,7 @@ pub(crate) mod tests {
 
     #[test]
     fn nesting_deeper_than_the_parser_allows_is_refused_rather_than_overflowing() {
-        // Within the byte cap, so gate 1 does not catch it — this is the depth
+        // Within the byte cap, so gate 1 does not catch it, this is the depth
         // guard itself being exercised.
         let deep = format!("{}1{}", "(".repeat(70), ")".repeat(70));
         assert!(deep.len() <= MAX_QUERY_BYTES * 2);
@@ -1782,7 +1782,7 @@ pub(crate) mod tests {
     #[test]
     fn unicode_digits_are_not_numbers() {
         // Gate 2 asks for an ASCII digit specifically. An Arabic-Indic or
-        // fullwidth digit is a search — probably for a filename.
+        // fullwidth digit is a search, probably for a filename.
         for query in ["٢+٢", "２＋２", "①+①", "٥ kg in lb"] {
             assert_eq!(evaluate(query), None, "{query:?}");
         }
@@ -1793,9 +1793,9 @@ pub(crate) mod tests {
         // The gates and the parser are the only things between a launcher
         // keystroke and this module, and a panic inside a Tauri command takes the
         // panel with it. Twenty thousand deterministic strings drawn from exactly
-        // the characters the scanners branch on — the digits, the separators, the
+        // the characters the scanners branch on, the digits, the separators, the
         // base markers, the unit letters, `°`, and the two characters the shape
-        // table looks for — which is where an index or a slicing bug hides.
+        // table looks for, which is where an index or a slicing bug hides.
         //
         // The second assertion is the one that catches a subtler regression: an
         // arithmetic path that forgets to call `finite` produces a row reading
@@ -1840,9 +1840,9 @@ pub(crate) mod tests {
         // The copy is twelve significant digits and not fifteen since D8. Fifteen
         // is where an `f64` stops round-tripping, which is not where it stops
         // showing its binary representation: at fifteen, `82.42-91.82` showed
-        // `-9.4` and copied `-9.39999999999999`. A third is what that costs —
+        // `-9.4` and copied `-9.39999999999999`. A third is what that costs,
         // `0.333333333333` rather than `0.333333333333333`, three fewer digits of
-        // a value that is irrational anyway — and the relationship this test is
+        // a value that is irrational anyway, and the relationship this test is
         // really about is unchanged: the copy still carries more of the answer
         // than the row does.
         let third = evaluate("1/3").expect("1/3 is a calculation");
@@ -1859,7 +1859,7 @@ pub(crate) mod tests {
         // This input was the whole of that claim until D8, and it is why the
         // clipboard defect survived 42 tests: `0.1+0.2` is clean at fifteen digits
         // as well, so nothing here could fail when the noise arrived two digits
-        // earlier on money. One input is an example, not a property —
+        // earlier on money. One input is an example, not a property:
         // `the_row_and_the_clipboard_never_disagree_about_the_number` is the
         // property.
         let sum = evaluate("0.1+0.2").expect("a calculation");
@@ -1873,12 +1873,12 @@ pub(crate) mod tests {
         // budgets, and a copy budget above the noise floor lets the clipboard
         // carry a number the row never showed: at fifteen digits `82.42-91.82`
         // showed `-9.4` and copied `-9.39999999999999`. The user cannot see the
-        // defect — it surfaces a day later in a spreadsheet, where it gets blamed
+        // defect, it surfaces a day later in a spreadsheet, where it gets blamed
         // on the spreadsheet.
         //
         // Additive two-decimal chains are the corpus because that is where the
-        // defect lives: prices, typed by hand. Deterministic by construction —
-        // a fixed LCG, no `rand` dependency — so a failure names one query and
+        // defect lives: prices, typed by hand. Deterministic by construction,
+        // a fixed LCG, no `rand` dependency, so a failure names one query and
         // stays reproducible. At fifteen digits 2.92% of these chains disagree and
         // this test fails on the first of them; at twelve it passes.
         //
@@ -1891,7 +1891,7 @@ pub(crate) mod tests {
         // stated exclusion rather than corpus-tuning: there the terms are five
         // orders of magnitude larger than the answer, so `f64`'s absolute noise
         // (~1e-13) reaches the twelfth significant digit whatever the budget is.
-        // Over 200,000 chains every surviving disagreement was one of those — six
+        // Over 200,000 chains every surviving disagreement was one of those, six
         // of them, largest answer eight cents. That is the cancellation case, and
         // its limiting case, an answer of exactly zero, is
         // `an_exact_total_minus_its_own_parts_answers_zero`. D8 is the argument for
@@ -1903,7 +1903,7 @@ pub(crate) mod tests {
                 .wrapping_add(1_442_695_040_888_963_407);
             (state >> 33) % bound
         };
-        // Cents in, `123.45` out — the shape a user types a price in.
+        // Cents in, `123.45` out, the shape a user types a price in.
         let money = |cents: i64| format!("{}.{:02}", cents / 100, cents % 100);
 
         let mut checked = 0usize;
@@ -1950,18 +1950,18 @@ pub(crate) mod tests {
     ///
     /// Ignored rather than deleted, following `reveal_activates_finder`: an ignored
     /// test with a reason is a recorded requirement, and a deleted one is a
-    /// forgotten one. It is the specification of D8 step 3 — the migration of this
-    /// module's arithmetic to `rust_decimal` — and it is expected to go green on
+    /// forgotten one. It is the specification of D8 step 3, the migration of this
+    /// module's arithmetic to `rust_decimal`, and it is expected to go green on
     /// the commit that lands it, at which point the `#[ignore]` comes off.
     ///
     /// Dropping `COPY_DIGITS` to twelve does not help here and was never meant to:
     /// when cancellation leaves only noise, the noise *is* the value, and no digit
-    /// budget can tell it from a small real answer — `1/1000000000` is tiny too,
+    /// budget can tell it from a small real answer: `1/1000000000` is tiny too,
     /// and correct. D8's prototyped snap-to-zero fixed 100% of these and
     /// false-zeroed that division, which is the worse failure: Android's calculator
     /// may show `0.0000…` for a true zero but never `0` for a nonzero value.
     #[test]
-    #[ignore = "fails until the arithmetic is exact — D8 step 3, the rust_decimal migration"]
+    #[ignore = "fails until the arithmetic is exact: D8 step 3, the rust_decimal migration"]
     fn an_exact_total_minus_its_own_parts_answers_zero() {
         // "Do these three receipts add up?" is the query, and it needs no currency
         // keyword, no unit and no percent to reach this module:
@@ -1973,7 +1973,7 @@ pub(crate) mod tests {
         // unmissable rather than merely wrong: it renders `5.684342e-14` at the
         // same size as a real answer. GNOME Calculator has the identical bug with
         // MPFR at 585 orders of magnitude smaller and it is just as visible
-        // (issue !539, unanswered since 2026-07-02) — more precision moves the
+        // (issue !539, unanswered since 2026-07-02), more precision moves the
         // exponent, only exactness removes it.
         let mut state: u64 = 0x2026_0923;
         let mut next = |bound: u64| {
@@ -2048,7 +2048,7 @@ pub(crate) mod tests {
     #[test]
     fn exponentiation_is_right_associative_and_outranks_unary_minus() {
         // Both are the conventions of every spreadsheet and textbook, and both
-        // are what a naive left-folding parser gets backwards — producing 64
+        // are what a naive left-folding parser gets backwards, producing 64
         // for `2^3^2` and 4 for `-2^2`.
         assert_eq!(evaluate("2^3^2").map(|r| r.display), Some("512".to_owned()));
         assert_eq!(evaluate("-2^2").map(|r| r.display), Some("-4".to_owned()));
@@ -2058,7 +2058,7 @@ pub(crate) mod tests {
     #[test]
     fn percent_is_modulo_between_numbers_and_a_percentage_at_the_end() {
         // The overload that has to be resolved positionally. `340 + 15%` is 391,
-        // not 340.15 — reading the `%` as "one hundredth" is the classic bug.
+        // not 340.15, reading the `%` as "one hundredth" is the classic bug.
         assert_eq!(evaluate("10 % 3").map(|r| r.display), Some("1".to_owned()));
         assert_eq!(evaluate("340 + 15%").map(|r| r.display), Some("391".to_owned()));
         assert_eq!(evaluate("-10 % 3").map(|r| r.display), Some("-1".to_owned()));
@@ -2088,7 +2088,7 @@ pub(crate) mod tests {
     #[test]
     fn temperature_is_not_a_bare_multiplication() {
         // 0 °C and 0 °F are not the same temperature, and a table of plain
-        // multipliers answers `100c in f` with 55.6 — plausible and wrong.
+        // multipliers answers `100c in f` with 55.6, plausible and wrong.
         assert_eq!(evaluate("0c in f").map(|r| r.display), Some("32 °F".to_owned()));
         assert_eq!(evaluate("212f in c").map(|r| r.display), Some("100 °C".to_owned()));
         assert_eq!(evaluate("0k in c").map(|r| r.display), Some("-273.15 °C".to_owned()));
@@ -2143,14 +2143,14 @@ pub(crate) mod tests {
         // so a conversion's twelfth digit onwards is the division's noise, not a
         // measurement: unscrubbed, `1 in in cm` renders 2.5399999999999996. A
         // third, by contrast, is a third to every digit an `f64` has, and the
-        // arithmetic path never rounds the *value* — only the rendering is
+        // arithmetic path never rounds the *value*, only the rendering is
         // budgeted.
         //
         // Since D8 dropped `COPY_DIGITS` to twelve, that budget equals [`scrub`]'s
         // own threshold, so the two conversion copies below are clean twice over
         // and no longer single out the scrub: rendering the unscrubbed value at
         // twelve digits would produce the same two strings. The last assertion is
-        // therefore the one that still fails if the scrub stops rounding — kept
+        // therefore the one that still fails if the scrub stops rounding, kept
         // because the mechanism outlives the copy budget's agreement with it, and
         // D8 step 3 deletes `scrub` outright once the arithmetic is exact.
         assert_eq!(evaluate("1 in in cm").map(|r| r.copy), Some("2.54".to_owned()));
@@ -2196,7 +2196,7 @@ pub(crate) mod tests {
     #[test]
     fn no_two_units_share_an_alias() {
         // Two units answering to the same word means one of them is unreachable,
-        // and which one depends on table order — a bug that looks like a missing
+        // and which one depends on table order, a bug that looks like a missing
         // feature.
         let mut seen: Vec<&str> = UNITS.iter().flat_map(|u| u.aliases.iter().copied()).collect();
         let total = seen.len();
@@ -2282,7 +2282,7 @@ pub(crate) mod tests {
     #[test]
     fn the_explanation_names_the_gate_that_matched() {
         // It is the row's subtitle, and it is the only thing that tells a user
-        // *why* they were given a number — which is what makes an unexpected row
+        // *why* they were given a number, which is what makes an unexpected row
         // legible rather than alarming.
         for (query, expected) in [
             ("2+2", "Arithmetic"),
@@ -2323,7 +2323,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_zero_is_never_rendered_with_a_sign() {
-        // Arithmetic reaches zero from below often — `32f in c` is one — and
+        // Arithmetic reaches zero from below often, `32f in c` is one, and
         // `-0 °C` reads as a bug.
         assert_eq!(trim("-0.0000"), "0");
         assert_eq!(trim("-0"), "0");

@@ -6,8 +6,8 @@
 //! local preview for chips and one-key sizing only; its text is never the provider's authority.
 //! The field's own search ([`Vault::search`]) stays local and may use the index.
 //!
-//! Every call here blocks — file I/O, the index's lock, and for an append to today's note a
-//! Templater hand-off of up to 15 s — so Ask's tools call them from `spawn_blocking`.
+//! Every call here blocks, file I/O, the index's lock, and for an append to today's note a
+//! Templater hand-off of up to 15 s, so Ask's tools call them from `spawn_blocking`.
 
 use super::{lock, sync, write, AppendTarget, Vault, VaultError, WriteScope};
 use crate::ai::provider::CompletionRequest;
@@ -752,7 +752,7 @@ fn render_message_segment(
             format!(
                 "Attached Obsidian note “{}” ({where_}){}",
                 reference.label,
-                if truncated { " — cut short" } else { "" }
+                if truncated { " \u{2014} cut short" } else { "" }
             )
         }
     };
@@ -912,7 +912,7 @@ impl Vault {
         self.open_note(&rel)
     }
 
-    /// One note's text for `@vault`, read now from the file — never a note marked private, and
+    /// One note's text for `@vault`, read now from the file, never a note marked private, and
     /// without the passages that look like a credential. With `heading`, only what is under it.
     /// At most `max_chars`.
     pub fn attachment(&self, rel: &str, heading: Option<&str>, max_chars: usize) -> Result<VaultAttachment, VaultError> {
@@ -974,7 +974,7 @@ impl Vault {
 
 // ─── append_to_obsidian ──────────────────────────────────────────────────────
 
-/// Ask's `append_to_obsidian`, over [`Vault::append`] — `O_APPEND` at the end, with a short
+/// Ask's `append_to_obsidian`, over [`Vault::append`]: `O_APPEND` at the end, with a short
 /// write retried to completion, and today's note made from its template or by Obsidian.
 ///
 /// **The write lands where the approval card said, or nowhere.** The card's sentence is written
@@ -1178,7 +1178,7 @@ mod tests {
         assert!(report.blocked.is_empty(), "{:?}", report.blocked);
         assert_eq!(
             request.messages[0].content,
-            "question\n\nAttached Obsidian note “Plan” ([[Plan]], Plan.md) — cut short:\n\"\"\"\n\n\"\"\""
+            "question\n\nAttached Obsidian note “Plan” ([[Plan]], Plan.md) \u{2014} cut short:\n\"\"\"\n\n\"\"\""
         );
         assert!(!request.messages[0].content.contains('…'));
     }
@@ -1467,7 +1467,7 @@ mod tests {
         assert_eq!(
             request.messages[0].content,
             format!(
-                "summarise\n\nAttached Obsidian note “Long” ([[Folder/Long]], Folder/Long.md) — cut short:\n\"\"\"\n{}\n\"\"\"",
+                "summarise\n\nAttached Obsidian note “Long” ([[Folder/Long]], Folder/Long.md) \u{2014} cut short:\n\"\"\"\n{}\n\"\"\"",
                 unfence(baseline.text)
             )
         );
@@ -1496,7 +1496,7 @@ mod tests {
         assert_eq!(
             request.messages[0].content,
             format!(
-                "summarise\n\nAttached Obsidian note “Plan” ([[Projects/Plan]], Projects/Plan.md · 1 passage left out: it looks like a password or key) — cut short:\n\"\"\"\n{}\n\"\"\"",
+                "summarise\n\nAttached Obsidian note “Plan” ([[Projects/Plan]], Projects/Plan.md · 1 passage left out: it looks like a password or key) \u{2014} cut short:\n\"\"\"\n{}\n\"\"\"",
                 unfence(baseline.text)
             )
         );

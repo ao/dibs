@@ -9,15 +9,15 @@
 //!    `JsonObjectScanner`'s entire reason for existing.
 //! 2. **The key belongs in a header, not the query string.** Google's own
 //!    examples put `?key=...` in the URL. Dibs sends `x-goog-api-key` instead:
-//!    a URL is the single most-logged string in any HTTP stack — access logs,
-//!    proxy logs, error reports, `tracing` spans — and a credential in one is a
+//!    a URL is the single most-logged string in any HTTP stack, access logs,
+//!    proxy logs, error reports, `tracing` spans, and a credential in one is a
 //!    credential in all of them.
 //! 3. **Roles and the system prompt are named differently.** The assistant is
 //!    `model`, and a system prompt is `systemInstruction`; sending `assistant`
 //!    or a `system` turn is a 400.
 //! 4. **The model thinks first, and the thinking is not streamed.** Left at its
 //!    default a Flash model thinks long enough that the answer reads as slow, so
-//!    Dibs asks it to think briefly unless `ai.thinkHarder` is on — see
+//!    Dibs asks it to think briefly unless `ai.thinkHarder` is on, see
 //!    `thinking_ladder` for how, and for what happens when a model refuses.
 
 use super::provider::{
@@ -37,7 +37,7 @@ pub const ID: &str = "gemini";
 
 const API_BASE: &str = "https://generativelanguage.googleapis.com/v1beta";
 
-/// Gemini over HTTP. Holds no key — see `ApiKey::fetch`.
+/// Gemini over HTTP. Holds no key, see `ApiKey::fetch`.
 pub struct Gemini {
     transport: Arc<dyn HttpTransport>,
     secrets: Arc<Secrets>,
@@ -64,8 +64,8 @@ impl Gemini {
 fn wire_role(role: Role) -> &'static str {
     match role {
         Role::Assistant => "model",
-        // System turns never reach this function — they are hoisted into
-        // `systemInstruction` — but mapping it to `user` is the safe fallback if
+        // System turns never reach this function, they are hoisted into
+        // `systemInstruction`, but mapping it to `user` is the safe fallback if
         // one ever did, since Gemini would reject `system` outright.
         Role::System | Role::User => "user",
     }
@@ -75,13 +75,13 @@ fn wire_role(role: Role) -> &'static str {
 const THINKING_LEVEL_LOW: &str = "thinkingLevel LOW";
 const THINKING_BUDGET_LOW: &str = "thinkingBudget 1024";
 
-/// The token budget that means "low" on a 2.5 model — what Google's own OpenAI-compatible
+/// The token budget that means "low" on a 2.5 model, what Google's own OpenAI-compatible
 /// endpoint sends for `reasoning_effort: low`, and inside every 2.5's range (Flash 0–24576,
 /// Flash-Lite 512–24576, Pro 128–32768).
 const LOW_BUDGET: u32 = 1024;
 const NO_THINKING_CONFIG: &str = "no thinkingConfig";
 
-/// Words in a model id that mark a variant with no thinking — image, speech, live,
+/// Words in a model id that mark a variant with no thinking, image, speech, live,
 /// embedding and computer-use models. They borrow a generation's name without its
 /// thinking (`gemini-2.5-flash-image` reads as a 2.5 Flash), so the marker wins over the
 /// version.
@@ -100,7 +100,7 @@ const CANNOT_THINK: &[&str] = &[
 ///
 /// Thinking is not streamed, so the panel shows nothing until the model has finished,
 /// and a Flash model left at its own default thinks at medium or high. That was the
-/// user's report — "the responses are extremely slow" on `gemini-flash-latest`. The field
+/// user's report: "the responses are extremely slow" on `gemini-flash-latest`. The field
 /// changed shape across generations and every wrong shape is a 400, so the first stage is
 /// chosen per generation, from Google's v1beta discovery document and thinking-levels
 /// table:
@@ -113,7 +113,7 @@ const CANNOT_THINK: &[&str] = &[
 /// | `gemini-1…`, `gemini-2.0…`, any other 2.5, and non-Gemini ids (`gemma-…`) | none | as for the markers |
 /// | no version: an alias (`gemini-flash-latest`) or an id this cannot read (`gemini-exp-1206`) | LOW, then `thinkingBudget` 1024 if the id says flash or pro, then none | a guess: aliases point at current models, but one that points at a 2.5 refuses LOW and takes a budget |
 ///
-/// **Low, not off.** This asked a 2.5 Flash for a budget of 0 — no thinking at all — and a 2.5
+/// **Low, not off.** This asked a 2.5 Flash for a budget of 0, no thinking at all, and a 2.5
 /// Pro for 128, its least. The answer started sooner and was worse: a model that cannot think
 /// cannot check a date or a sum, which is half of what Ask is asked (research, 2026-10-27).
 /// Low thinking on every generation is the trade the user asked for; `ai.thinkHarder` still
@@ -170,7 +170,7 @@ fn parse_version(version: &str) -> Option<(u32, Option<u32>)> {
 }
 
 /// The ladder this request is asked down: none but its last stage when the user turned
-/// `ai.thinkHarder` on, which leaves the model at its own default — exactly the request
+/// `ai.thinkHarder` on, which leaves the model at its own default, exactly the request
 /// Dibs sent before the setting existed.
 fn requested_ladder(req: &CompletionRequest) -> Vec<(&'static str, Option<Value>)> {
     if req.think_harder {
@@ -237,8 +237,8 @@ fn build_request(
             })
         })
         .collect();
-    // A tool round: the model's `functionCall` parts — each with the `thoughtSignature` it came
-    // with, which Gemini 3 refuses the next request without — then the user's
+    // A tool round: the model's `functionCall` parts, each with the `thoughtSignature` it came
+    // with, which Gemini 3 refuses the next request without, then the user's
     // `functionResponse`s.
     for round in &req.tool_rounds {
         let mut parts = Vec::new();
@@ -313,7 +313,7 @@ fn build_request(
             &format!("/models/{}:streamGenerateContent", req.model),
         ),
         headers: vec![
-            // Not `?key=` — see this module's header.
+            // Not `?key=`: see this module's header.
             ("x-goog-api-key".into(), HeaderValue::Secret(key.clone())),
             ("content-type".into(), HeaderValue::Plain("application/json".into())),
         ],
@@ -346,7 +346,7 @@ pub(crate) fn parse_models(body: &Value) -> Vec<ModelInfo> {
                     m.get("supportedGenerationMethods")
                         .and_then(Value::as_array)
                         // Absent means the field was not returned, not that the
-                        // model is unusable — keep it rather than hiding it.
+                        // model is unusable, keep it rather than hiding it.
                         .is_none_or(|methods| {
                             methods
                                 .iter()
@@ -390,7 +390,7 @@ pub struct GeminiParser {
     /// Answer text arrived (a function call is not answer text).
     wrote: bool,
     /// `finishReason: "MAX_TOKENS"`: stopped at `maxOutputTokens`, so the end of the body ends the
-    /// turn cut short (`provider::cut_short`) — for a 2.5 or 3 model, possibly before any answer,
+    /// turn cut short (`provider::cut_short`), for a 2.5 or 3 model, possibly before any answer,
     /// its thinking having taken the whole allowance.
     cut: bool,
 }
@@ -511,7 +511,7 @@ impl ChunkParser for GeminiParser {
     }
 
     /// The array has no per-chunk terminator, so `Done` is emitted when the body
-    /// ends — which is also the only place the accumulated usage can be reported.
+    /// ends, which is also the only place the accumulated usage can be reported.
     fn finish(&mut self) -> Vec<StreamEvent> {
         if self.scanner.has_incomplete_object() {
             // Distinguished from a clean end: the answer the user is reading is
@@ -694,7 +694,7 @@ mod tests {
         // its default thinks at medium or high, and none of the thinking is streamed, so
         // the panel sat empty until it ended. LOW and never MINIMAL, because Google's
         // thinking-levels table lists LOW for every current text model while MINIMAL is
-        // missing from 3.8 Flash and both Pros — it would be a 400 on every ask.
+        // missing from 3.8 Flash and both Pros, it would be a 400 on every ask.
         for model in [
             "gemini-3-flash-preview",
             "gemini-3-pro-preview",
@@ -715,7 +715,7 @@ mod tests {
     #[test]
     fn gemini_2_5_thinks_low_rather_than_not_at_all() {
         // 2.5 refuses `thinkingLevel` ("use with earlier models results in an error") and
-        // takes a token budget instead. 1024 is "low" — never 0, which is off, and which made
+        // takes a token budget instead. 1024 is "low", never 0, which is off, and which made
         // a 2.5 Flash answer sooner and worse.
         for model in [
             "gemini-2.5-flash",
@@ -802,7 +802,7 @@ mod tests {
     fn each_kind_of_id_steps_down_its_own_ladder() {
         // A versioned id is known, so it has its own setting and then nothing. A
         // version-less one is a guess: LOW for a current model, then the budget a 2.5
-        // takes, then nothing — so an alias that resolves to a 2.5 still thinks briefly
+        // takes, then nothing, so an alias that resolves to a 2.5 still thinks briefly
         // rather than falling straight back to the slow request the user reported. A
         // budget is only guessed where the id says flash or pro, because only those
         // budgets are known; `gemini-exp-1206` names neither, and is not an alias but an
@@ -862,7 +862,7 @@ mod tests {
     }
 
     /// The bug hunt's #1 and #3: `finishReason: "MAX_TOKENS"` is the model stopped at
-    /// `maxOutputTokens` — mid-answer, or, for a model that thinks first, before any answer at all.
+    /// `maxOutputTokens`: mid-answer, or, for a model that thinks first, before any answer at all.
     #[test]
     fn a_stream_stopped_at_the_output_cap_ends_cut_short_not_finished() {
         let mut parser = GeminiParser::new();
@@ -1103,7 +1103,7 @@ mod tests {
 
     #[test]
     fn a_stream_of_nothing_but_thoughts_is_not_a_finished_answer() {
-        // Left to the driver, which says the stream sent no content — rather than `Done`
+        // Left to the driver, which says the stream sent no content, rather than `Done`
         // over an empty bubble, which reads as the model answering with nothing.
         let mut parser = GeminiParser::new();
         let out = events(
@@ -1251,7 +1251,7 @@ mod tests {
         ])
     }
 
-    /// Gemini over `transport`, with a key stored — the provider `AiService` builds for
+    /// Gemini over `transport`, with a key stored, the provider `AiService` builds for
     /// each ask.
     fn gemini(transport: &Arc<FakeTransport>) -> Gemini {
         let secrets = Secrets::in_memory();
@@ -1259,7 +1259,7 @@ mod tests {
         Gemini::new(transport.clone(), Arc::new(secrets))
     }
 
-    /// One ask of `model`, through `complete` — the path that builds the ladder.
+    /// One ask of `model`, through `complete`, the path that builds the ladder.
     ///
     /// Each test names its own model, because the stage a model accepted is remembered
     /// for the whole process and the tests share one.
@@ -1299,7 +1299,7 @@ mod tests {
         let sent = transport.sent();
         assert_eq!(sent[0].url, sent[1].url, "the same model, asked the same way");
 
-        // Each step at info — model, stage, status — and never the provider's words.
+        // Each step at info, model, stage, status, and never the provider's words.
         let text = logs.text();
         let step = text
             .lines()
@@ -1336,7 +1336,7 @@ mod tests {
     #[tokio::test]
     async fn an_alias_that_refuses_low_and_a_budget_is_asked_for_nothing() {
         // The last stage is the request Dibs sent before any of this, so the worst an
-        // alias can do is end up where every ask used to be — once, then remembered.
+        // alias can do is end up where every ask used to be, once, then remembered.
         let transport = Arc::new(FakeTransport::new());
         transport.push(FakeHttpResponse::error(400, INVALID_ARGUMENT));
         transport.push(FakeHttpResponse::error(400, INVALID_ARGUMENT));
@@ -1354,8 +1354,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_400_at_every_stage_is_reported_as_it_always_was_and_nothing_is_remembered() {
-        // A bad key is a 400 too. It costs the extra stages — the price of not trusting
-        // Google's wording — but what the user reads is the last answer, exactly as
+        // A bad key is a 400 too. It costs the extra stages, the price of not trusting
+        // Google's wording, but what the user reads is the last answer, exactly as
         // before, and since no stage succeeded none is remembered: fixing the key brings
         // brief thinking back with it.
         let transport = Arc::new(FakeTransport::new());
@@ -1490,7 +1490,7 @@ mod tests {
 
     #[tokio::test]
     async fn an_ask_that_fails_at_the_keychain_is_still_timed_from_its_start() {
-        // `total_ms` is the whole ask, so the timer starts before the keychain read — and
+        // `total_ms` is the whole ask, so the timer starts before the keychain read, and
         // an ask that ends there is an error on the line, not a missing line.
         let transport = Arc::new(FakeTransport::new());
         let keyless = Gemini::new(transport.clone(), Arc::new(Secrets::in_memory()));

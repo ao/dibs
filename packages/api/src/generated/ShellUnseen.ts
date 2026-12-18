@@ -2,7 +2,7 @@
 import type { ShellUnseenSource } from "./ShellUnseenSource";
 
 /**
- * Text a command would use that is not in the field — shown in full, above it, before its second ↵.
+ * Text a command would use that is not in the field, shown in full, above it, before its second ↵.
  */
 export type ShellUnseen = { source: ShellUnseenSource, 
 /**

@@ -1,8 +1,8 @@
-//! Classification — spec §7.1 step 6.
+//! Classification: spec §7.1 step 6.
 //!
 //! Turns a clip's text and its pasteboard types into a [`ClipKind`] plus the
 //! per-kind `meta` the list and the ⌘K action registry read
-//! (`Action::appliesTo` is nothing more than a match on this — spec §5.2).
+//! (`Action::appliesTo` is nothing more than a match on this, spec §5.2).
 //!
 //! **Order is the whole problem.** Every interesting kind is a subset of a more
 //! general one: a URL is also text, a git SHA is also hex, a hex string is also
@@ -40,7 +40,7 @@ pub const UTI_HTML: &str = "public.html";
 pub const UTI_FILE_URL: &str = "public.file-url";
 
 /// Image UTIs Dibs recognises. `public.heic` is in the shipped capture list
-/// (spec §7.4) even though its dimensions are not parsed below — being able to
+/// (spec §7.4) even though its dimensions are not parsed below, being able to
 /// *store and paste* a HEIC matters more than being able to describe it.
 pub const IMAGE_UTIS: &[&str] = &[
     "public.png",
@@ -53,7 +53,7 @@ pub const IMAGE_UTIS: &[&str] = &[
 ];
 
 /// Whether a UTI names an image. A function rather than an inline `contains` so
-/// every caller agrees on what "an image" is — the pipeline's dedupe preference
+/// every caller agrees on what "an image" is, the pipeline's dedupe preference
 /// and this module's classification would otherwise be free to disagree.
 pub fn is_image_uti(uti: &str) -> bool {
     IMAGE_UTIS.contains(&uti)
@@ -65,7 +65,7 @@ static RE_HEX_COLOR: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"(?i)^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$").unwrap()
 });
 /// `rgb()` and `hsl()` as `actions::color` reads them, so a clip labelled a colour is one ⌘K can
-/// convert. Each number has a digit — `[\d.]+` also took a bare `.` — and a hue takes no `%`; both
+/// convert. Each number has a digit, `[\d.]+` also took a bare `.`, and a hue takes no `%`; both
 /// were clips labelled `Color` whose "Convert to…" could only fail, found by the `color` fuzz
 /// target (`rgb(82 1 28/.)`).
 ///
@@ -101,7 +101,7 @@ static RE_LOWER_HEX: LazyLock<regex::Regex> =
 static RE_BASE64: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"^[A-Za-z0-9+/]+={0,2}$").unwrap());
 
-/// Decide what a clip *is* — spec §7.1 step 6.
+/// Decide what a clip *is*, spec §7.1 step 6.
 ///
 /// `text` is the plain-text flavor's content, or `""` when there is none (a
 /// screenshot has no text). `utis` is the flavor list that survived the privacy
@@ -163,7 +163,7 @@ fn classify_text(trimmed: &str) -> Option<ClipKind> {
 
     // JSON before Code, because JSON is a subset of "looks like code", and
     // gated on a leading brace or bracket because `serde_json` also accepts
-    // bare `123` and `"str"` — which are a number and a string, not a document.
+    // bare `123` and `"str"`, which are a number and a string, not a document.
     //
     // `validate_json`, which builds nothing, and which the JSON verbs use too.
     if matches!(trimmed.as_bytes().first(), Some(b'{') | Some(b'['))
@@ -199,7 +199,7 @@ fn classify_text(trimmed: &str) -> Option<ClipKind> {
 /// limit, which was the rule while this parsed into a `Value`.
 pub const JSON_MAX_DEPTH: usize = 128;
 
-/// Whether `text` is one JSON document — the one rule classification and the JSON verbs
+/// Whether `text` is one JSON document, the one rule classification and the JSON verbs
 /// (`actions::json_fmt`) share, so a clip shown as JSON is a clip they will format.
 ///
 /// It was two rules once this validated into `IgnoredAny` (to stop building a whole document
@@ -210,7 +210,7 @@ pub const JSON_MAX_DEPTH: usize = 128;
 /// the tree. Now the depth is checked here, byte by byte, and the range is not checked anywhere:
 /// JSON's grammar has no range (RFC 8259 §6), and the verbs copy numbers as written.
 ///
-/// `Err` is `serde_json`'s message — a line and column from a fixed set, never the input — or
+/// `Err` is `serde_json`'s message, a line and column from a fixed set, never the input, or
 /// the depth.
 pub fn validate_json(text: &str) -> Result<(), String> {
     if nests_deeper_than(text, JSON_MAX_DEPTH) {
@@ -251,7 +251,7 @@ fn nests_deeper_than(text: &str, max: usize) -> bool {
 /// A full SHA-1 (40) or SHA-256 (64) object name, or a common abbreviation of
 /// 7–12 characters.
 ///
-/// Lowercase only, because git emits lowercase — an uppercase 40-character hex
+/// Lowercase only, because git emits lowercase, an uppercase 40-character hex
 /// string is far more likely a checksum pasted from a Windows tool.
 ///
 /// The abbreviated form additionally requires a letter, so that an all-digit
@@ -275,8 +275,8 @@ fn is_git_sha(s: &str) -> bool {
 ///
 /// `Internationalization` is 20 characters of `[A-Za-z]`, and 20 % 4 == 0, so
 /// length and alphabet alone would classify it as an encoded blob. The extra
-/// requirement — a base64-specific character, or the upper/lower/digit mix that
-/// encoded bytes practically always produce — is what keeps ordinary words out.
+/// requirement, a base64-specific character, or the upper/lower/digit mix that
+/// encoded bytes practically always produce, is what keeps ordinary words out.
 fn looks_like_base64(s: &str) -> bool {
     // Below ~16 characters the false-positive rate swamps the signal: `data`,
     // `test`, `abcd` are all "valid base64".
@@ -333,7 +333,7 @@ fn looks_like_code(s: &str) -> bool {
     indented && terminated
 }
 
-/// Per-kind extras for `Clip::meta` — dimensions, line counts, colour hex, file
+/// Per-kind extras for `Clip::meta`: dimensions, line counts, colour hex, file
 /// paths (spec §5.1).
 ///
 /// `meta` is deliberately loose JSON so a new [`ClipKind`] needs no schema
@@ -342,13 +342,13 @@ fn looks_like_code(s: &str) -> bool {
 /// holds, which is what keeps this callable only *after* the privacy gate.
 ///
 /// One entry is not cheap: an image's `thumbnail` decodes pixels (see
-/// [`thumbnail`](crate::capture::thumbnail)). It is bounded there — by a source
-/// pixel budget checked before any decode, and by a byte budget on the result —
+/// [`thumbnail`](crate::capture::thumbnail)). It is bounded there, by a source
+/// pixel budget checked before any decode, and by a byte budget on the result,
 /// and it fails soft, so a malformed or enormous image costs a mark rather than
 /// the clip.
 ///
 /// `files` is the pasteboard items' file URLs and their count (`Clipboard::file_urls`), which
-/// a `File` clip lists its paths from — see [`file_meta_paths`].
+/// a `File` clip lists its paths from, see [`file_meta_paths`].
 pub fn extract_meta(
     kind: ClipKind,
     text: &str,
@@ -445,7 +445,7 @@ fn insert_text_shape(meta: &mut Map<String, Value>, text: &str) {
 /// Width and height from an image header, without decoding the image.
 ///
 /// Covers exactly the five formats [`thumbnail`](crate::capture::thumbnail) can
-/// decode — PNG, GIF, JPEG, TIFF and BMP — and that is not a coincidence: this
+/// decode, PNG, GIF, JPEG, TIFF and BMP, and that is not a coincidence: this
 /// function is the *gate* that decides whether a decode is attempted, so a
 /// format whose header cannot be read here gets no thumbnail either. HEIC still
 /// returns `None`: it needs an ISO-BMFF box walk, there is no HEIC decoder in
@@ -456,7 +456,7 @@ fn insert_text_shape(meta: &mut Map<String, Value>, text: &str) {
 /// every image and are worth nothing if they cost a decode, while a thumbnail
 /// cannot be had any other way and so pays for itself by being bounded,
 /// panic-guarded and optional. Every parse below is a bounded walk over bytes
-/// that are already in memory — no allocation is proportional to the image's
+/// that are already in memory, no allocation is proportional to the image's
 /// pixel count, which is what lets a declared 20000×20000 image be refused for
 /// the price of a comparison.
 pub fn image_dimensions(uti: &str, bytes: &[u8]) -> Option<(u32, u32)> {
@@ -521,8 +521,8 @@ fn jpeg_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
 /// declares `public.tiff` *ahead* of PNG on the pasteboard, so a screenshot
 /// arrives as TIFF and nothing downstream could describe or draw it.
 ///
-/// A TIFF header is not fixed-layout like PNG's — it is a pointer to a directory
-/// that can sit anywhere in the file — so this is a walk rather than two reads.
+/// A TIFF header is not fixed-layout like PNG's, it is a pointer to a directory
+/// that can sit anywhere in the file, so this is a walk rather than two reads.
 /// It is still header-only in the sense that matters: every read is
 /// bounds-checked against bytes already in memory, the entry count is a `u16` so
 /// the walk is at most 65,535 iterations, and nothing is allocated. Only the
@@ -558,7 +558,7 @@ fn tiff_dimensions(bytes: &[u8], little_endian: bool) -> Option<(u32, u32)> {
         // so a directory near the end of the address space ends the walk.
         let at = ifd.checked_add(2)?.checked_add(entry.checked_mul(12)?)?;
         // A directory that runs off the end of the buffer ends the walk with
-        // whatever it was going to say unread — which is `None`, since a
+        // whatever it was going to say unread, which is `None`, since a
         // complete pair returns immediately below.
         let tag = short(at)?;
         // Tags are supposed to be sorted ascending, so an early `break` at
@@ -593,7 +593,7 @@ fn tiff_dimensions(bytes: &[u8], little_endian: bool) -> Option<(u32, u32)> {
 /// dependency the TIFF fix needed anyway.
 fn bmp_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
     // The 14-byte file header is followed by a DIB header whose own first field
-    // is its length — which is what says how wide the two dimension fields are.
+    // is its length, which is what says how wide the two dimension fields are.
     let (width, height) = match le_u32(bytes, 14)? {
         // BITMAPCOREHEADER: two signed 16-bit values.
         12 => (
@@ -630,8 +630,8 @@ fn le_be_u16(bytes: &[u8], at: usize) -> Option<u16> {
 ///
 /// The text used to be the only source, on the assumption that it held the paths. Finder's
 /// plain text beside a copied file is the file's **name**, so `filePaths` was `["report.pdf"]`,
-/// Reveal in Finder was handed a relative path that is nowhere, and a copy of three files —
-/// whose flavour is the first item's URL alone — listed at most one.
+/// Reveal in Finder was handed a relative path that is nowhere, and a copy of three files,
+/// whose flavour is the first item's URL alone, listed at most one.
 ///
 /// With the count of files, which is the pasteboard's count of items when there are URLs: at
 /// most `MAX_FILE_URLS` paths are listed, and a copy of more says how many it was.
@@ -660,7 +660,7 @@ pub fn file_paths(text: &str) -> Vec<String> {
         .map(str::trim)
         .filter(|l| !l.is_empty())
         .map(|line| match line.strip_prefix("file://") {
-            // `file:///Users/x` — the host part is empty for local files, so
+            // `file:///Users/x`: the host part is empty for local files, so
             // what remains after the scheme starts with the absolute path.
             Some(rest) => percent_decode(rest.strip_prefix("localhost").unwrap_or(rest)),
             None => line.to_string(),
@@ -697,7 +697,7 @@ fn percent_decode(s: &str) -> String {
 ///
 /// The swatch renderer needs one form, and shorthand (`#abc`) and `rgb()` are
 /// both common in the wild. Returns `None` for the forms whose conversion is
-/// not lossless in this direction (percentages, `hsl`) — the UI falls back to
+/// not lossless in this direction (percentages, `hsl`), the UI falls back to
 /// showing the text.
 pub fn normalize_color(s: &str) -> Option<String> {
     if let Some(hex) = s.strip_prefix('#') {
@@ -728,8 +728,8 @@ pub fn normalize_color(s: &str) -> Option<String> {
     }
     // Rounded, as `actions::color` rounds a channel, before the clamp. Truncating made the swatch
     // one step darker than the colour ⌘K converts the same clip to whenever a channel had a
-    // fraction of a half or more — `rgb(0.5, 0, 0)` painted `#000000` and converted to `#010000`
-    // — which that module's header promises cannot happen. Found by the `color` fuzz target.
+    // fraction of a half or more, `rgb(0.5, 0, 0)` painted `#000000` and converted to `#010000`,
+    // which that module's header promises cannot happen. Found by the `color` fuzz target.
     let channels: Option<Vec<u8>> = parts
         .iter()
         .take(3)
@@ -848,7 +848,7 @@ mod tests {
     #[test]
     fn an_all_digit_short_hash_is_a_number() {
         // `1234567` is a valid 7-character short SHA. It is also, far more
-        // often, a number — so Number is checked first, on purpose.
+        // often, a number, so Number is checked first, on purpose.
         assert_eq!(classify("1234567", &utis(&[UTI_TEXT])), ClipKind::Number);
         // With a hex letter, the SHA reading is the plausible one.
         assert_eq!(classify("1234abc", &utis(&[UTI_TEXT])), ClipKind::GitSha);
@@ -1017,7 +1017,7 @@ mod tests {
     #[test]
     fn a_specific_text_kind_beats_a_rich_flavor() {
         // A URL copied from Safari arrives as html + text. Calling it Html
-        // would be true and useless — "open in browser" is the useful verb.
+        // would be true and useless: "open in browser" is the useful verb.
         assert_eq!(
             classify("https://example.com", &utis(&[UTI_HTML, UTI_TEXT])),
             ClipKind::Url
@@ -1092,7 +1092,7 @@ mod tests {
         // Reading a SHORT's 4-byte field as a LONG yields width × 65536.
         //
         // Both byte orders, because a SHORT is *left*-justified in that field
-        // rather than stored at its natural offset — so big-endian is the case
+        // rather than stored at its natural offset, so big-endian is the case
         // where reading it at the wrong end of the field still parses, and
         // silently returns zero.
         for little_endian in [true, false] {
@@ -1108,7 +1108,7 @@ mod tests {
     #[test]
     fn a_tiff_whose_directory_points_outside_the_file_reports_nothing() {
         // Any app can put anything on the pasteboard, and a TIFF's directory
-        // offset is an arbitrary 32-bit number in the first eight bytes — the
+        // offset is an arbitrary 32-bit number in the first eight bytes, the
         // one field in any of these formats that is a pointer.
         let mut tiff = fake_tiff(64, 64, true, 4);
         tiff[4..8].copy_from_slice(&0xFFFF_FFF0u32.to_le_bytes());
@@ -1166,7 +1166,7 @@ mod tests {
         let mut tiff = fake_tiff(64, 64, true, 4);
         tiff[8..10].copy_from_slice(&u16::MAX.to_le_bytes());
         // The two real entries still come first, so the pair is found before the
-        // buffer runs out — which is the interesting half: the walk must not
+        // buffer runs out, which is the interesting half: the walk must not
         // require the declared count to be honest.
         assert_eq!(image_dimensions("public.tiff", &tiff), Some((64, 64)));
 
@@ -1296,7 +1296,7 @@ mod tests {
     #[test]
     fn only_a_colour_the_converter_reads_is_classified_as_one() {
         // Found by the `color` fuzz target: these were `Color`, so ⌘K offered conversions that
-        // could only fail — a bare `.` as a number, and a hue with `%`.
+        // could only fail, a bare `.` as a number, and a hue with `%`.
         for text in ["rgb(82 1 28/.)", "rgb(., 1, 2)", "hsl(10%, 20%, 30%)"] {
             assert_ne!(classify(text, &utis(&[UTI_TEXT])), ClipKind::Color, "{text}");
         }
@@ -1309,7 +1309,7 @@ mod tests {
     #[test]
     fn a_colour_spelled_with_another_scripts_digit_or_letter_is_not_classified_as_one() {
         // Found by the `color` fuzz target: `\d` is any Unicode digit (here Arabic-Indic four), and
-        // `(?i)` folds the long s `ſ` into `s`, so these were `Color` — and `actions::color`, which
+        // `(?i)` folds the long s `ſ` into `s`, so these were `Color`, and `actions::color`, which
         // reads ASCII, refused every conversion ⌘K offered on them.
         for text in ["hsla(111,٤01\n 28%\n)", "rgb(١٢, 0, 0)", "rgb(1, 2, ३)", "hſl(225, 71%, 40%)", "HſLA(0, 1%, 2%, 1)"] {
             assert!(crate::actions::color::parse(text).is_err(), "the premise: the converter refuses {text:?}");

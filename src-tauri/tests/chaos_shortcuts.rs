@@ -1,9 +1,9 @@
 //! Chaos for Apple Shortcuts: the real runner (`shell::run`) against fake `shortcuts` binaries
-//! that hang, flood, fail, lie and print garbage — on any Unix, no Shortcuts app needed.
+//! that hang, flood, fail, lie and print garbage, on any Unix, no Shortcuts app needed.
 //!
 //! Each fake is a `/bin/sh` script standing where `/usr/bin/shortcuts` would (`Cli::binary`),
-//! so everything between Dibs and the tool — the argv, the environment, the input file, the
-//! process group, the bounds — is the production code. The claims are counts and states, never
+//! so everything between Dibs and the tool, the argv, the environment, the input file, the
+//! process group, the bounds, is the production code. The claims are counts and states, never
 //! wall-clock bounds: a hang is stopped by its timeout or by a cancel, and the test asserts that it
 //! was, not how fast.
 
@@ -25,9 +25,9 @@ const ID: &str = "6BD27B46-3F85-4A42-B8B1-04781446C6A7";
 /// **Not written as an executable per test.** Writing a file and then executing it races every
 /// other test thread's `fork`: a child forked while the file is open for writing holds that
 /// descriptor until it execs, and executing the file meanwhile fails with `ETXTBSY` ("Text file
-/// busy") — measured on the EC2 builder, four tests at once. So one wrapper is written, once, before
-/// any test here can start a process ([`wrapper`]), each test's `shortcuts` is a hard link to it —
-/// a link opens nothing — and the wrapper `exec`s `/bin/sh` on the test's own `script.sh`, which is
+/// busy"), measured on the EC2 builder, four tests at once. So one wrapper is written, once, before
+/// any test here can start a process ([`wrapper`]), each test's `shortcuts` is a hard link to it,
+/// a link opens nothing, and the wrapper `exec`s `/bin/sh` on the test's own `script.sh`, which is
 /// only ever read. `exec` keeps the pid, so `$$` in a script is the process the runner started.
 fn fake(dir: &Path, script: &str) -> PathBuf {
     std::fs::write(dir.join("script.sh"), format!("{script}\n")).unwrap();
@@ -90,7 +90,7 @@ async fn gone(pgid: i32) -> bool {
     false
 }
 
-/// Whether `pid` is a live process — not gone, and not a zombie waiting to be reaped.
+/// Whether `pid` is a live process, not gone, and not a zombie waiting to be reaped.
 fn running(pid: i32) -> bool {
     let out = std::process::Command::new("/bin/ps").args(["-o", "stat=", "-p", &pid.to_string()]).output().unwrap();
     let stat = String::from_utf8_lossy(&out.stdout);
@@ -106,7 +106,7 @@ fn empty(dir: &Path) -> bool {
 async fn a_listing_that_hangs_is_given_up_at_its_timeout_and_leaves_no_process() {
     let dir = tempfile::tempdir().unwrap();
     let pidfile = dir.path().join("pid");
-    // Five seconds, not less: the fake has to have started — and written its pid — before the
+    // Five seconds, not less: the fake has to have started, and written its pid, before the
     // timeout fires for "no process left" to mean anything, and on the Mac a new script waits on
     // the endpoint scanner first (800 ms was measured to be too short there, 2026-10-28).
     let cli = cli_timing_out(dir.path(), &format!("echo $$ > {}; sleep 600", pidfile.display()), Duration::from_secs(5));
@@ -145,7 +145,7 @@ async fn a_catalogue_whose_listing_hangs_keeps_the_library_it_had_and_runs_one_l
     for _ in 0..50 {
         assert!(catalog.refresh_if_stale().is_none(), "a second listing started behind a hung one");
     }
-    // The hang is real — the fake is running, and the listing still out — and then it is ended.
+    // The hang is real, the fake is running, and the listing still out, and then it is ended.
     // A count, not a time: up to a minute for a new process to start on a loaded Mac.
     let mut pid = None;
     for _ in 0..12_000 {
@@ -362,7 +362,7 @@ async fn quitting_kills_every_running_shortcut_and_leaves_no_input_behind() {
     // the processes have to be gone, and the input with them, when it returns.
     let dir = tempfile::tempdir().unwrap();
     let pids = dir.path().join("pids");
-    // ⌃C and SIGTERM ignored — kept through the `exec` — so only the SIGKILL `kill_all_now` sends
+    // ⌃C and SIGTERM ignored, kept through the `exec`, so only the SIGKILL `kill_all_now` sends
     // ends it: a ⌃C escalating on the runtime's timers, as a cancel does, is not what is measured.
     let script = format!(
         "case \"$1\" in list) echo 'Wait ({ID})';; run) trap '' INT TERM; echo $$ >> {pids}; exec sleep 600;; esac",
@@ -389,8 +389,8 @@ async fn quitting_kills_every_running_shortcut_and_leaves_no_input_behind() {
     assert_eq!(started.len(), 2, "both runs did not start");
     assert!(!empty(&scratch), "the runs' input was not where the test looks");
     shortcuts.kill_all_now();
-    // Dead — a zombie at most, which the process that started it reaps, or launchd once Dibs has
-    // exited — with nothing of the runtime's run after `kill_all_now`: the wait is a blocking sleep
+    // Dead, a zombie at most, which the process that started it reaps, or launchd once Dibs has
+    // exited, with nothing of the runtime's run after `kill_all_now`: the wait is a blocking sleep
     // on this current-thread runtime, so no task gets to escalate anything, and whatever ends them
     // is what `kill_all_now` already sent. Not asserted at the very instant it returns: a SIGKILLed
     // process dies once the kernel next schedules it, and under the whole suite's load in the

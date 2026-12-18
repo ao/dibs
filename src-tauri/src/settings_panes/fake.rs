@@ -19,7 +19,7 @@ pub struct FakeHost {
     pub build: Option<String>,
     /// What `open` was asked, in order.
     pub opened: Mutex<Vec<OpenTarget>>,
-    /// How many times anything was asked — `nothing_is_read_while_the_switch_is_off`'s observable.
+    /// How many times anything was asked: `nothing_is_read_while_the_switch_is_off`'s observable.
     pub asked: AtomicUsize,
 }
 
@@ -43,7 +43,7 @@ impl FakeHost {
 
 impl SettingsHost for FakeHost {
     /// The first preferred language the bundle has, by its whole tag and then by its language
-    /// alone (`de-DE` → `de`) — a plain version of what macOS does.
+    /// alone (`de-DE` → `de`), a plain version of what macOS does.
     fn localization(&self, available: &[String]) -> Option<String> {
         self.ask();
         for want in &self.preferred {

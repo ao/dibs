@@ -1,11 +1,11 @@
-//! The capture pipeline — spec §7.1 steps 1–8, in exactly that order.
+//! The capture pipeline: spec §7.1 steps 1–8, in exactly that order.
 //!
 //! ```text
 //! 1. type list only, no data          6. classify what is kept -> ClipKind
 //! 2. privacy gate                     7. regexp denylist on the text
 //! 3. frontmost app -> app lists       7b. size: keep, shed, or refuse and say so
 //! 4. read only the enabled flavors,   7c. a deleted clip's bytes: bring it back
-//!    each within its type ceiling     8. persist, then evict — sparing the
+//!    each within its type ceiling     8. persist, then evict, sparing the
 //! 5. sha256 the primary flavor -> dedupe   clip this capture just stored
 //! ```
 //!
@@ -19,7 +19,7 @@
 //! new content passes the ignore patterns and the size limits before it is recorded.
 //!
 //! **7b is last of the refusals on purpose** (`capture::limits`). A copy already in
-//! the history needs no room — step 5 bumps it — and a copy matching an ignore
+//! the history needs no room, step 5 bumps it, and a copy matching an ignore
 //! pattern must stay silent at step 7. A size refusal that ran before either told
 //! the user to raise a budget for a pinned clip they had just copied again, and
 //! announced an ignored key with its app, time and length.
@@ -33,7 +33,7 @@
 //! frontmost application is fetched *before* the gate runs, because the
 //! concealed-type exception list is keyed by bundle id (§15.5.5). Asking the
 //! window server which app is in front is not a clipboard read, so the
-//! guarantee — no pasteboard *data* before the gate — is intact.
+//! guarantee, no pasteboard *data* before the gate, is intact.
 
 use crate::capture::classify::{self, UTI_TEXT};
 use crate::capture::filter::{self, CaptureDecision, ContentDecision};
@@ -58,7 +58,7 @@ use thiserror::Error;
 ///
 /// The trade-off is real and accepted: two visually different rich clips whose
 /// plain text matches collapse into one, and the first one's formatting is what
-/// is kept. A history full of apparent duplicates is the worse outcome — it is
+/// is kept. A history full of apparent duplicates is the worse outcome, it is
 /// the thing users notice every day.
 ///
 /// A fixed list rather than the order in `clipboard.enabledPasteboardTypes`,
@@ -68,7 +68,7 @@ use thiserror::Error;
 /// **Except that an image is never identified by its caption alone** (see
 /// [`identity`]). Text leading the list made a picture's identity whatever text
 /// came with it, so two different screenshots carrying the same file name were
-/// one clip — the second only bumped the first — and an image whose caption
+/// one clip, the second only bumped the first, and an image whose caption
 /// matched a text clip bumped that text clip and was never stored.
 pub const PRIMARY_FLAVOR_PREFERENCE: &[&str] = &[
     UTI_TEXT,
@@ -105,7 +105,7 @@ pub enum CaptureOutcome {
     Deduped {
         clip: Clip,
     },
-    /// The copy is too large for a limit the user set, so nothing was stored — and, unlike
+    /// The copy is too large for a limit the user set, so nothing was stored, and, unlike
     /// the privacy refusals that are `Ok(None)`, the user has to be told (`TKT-057`): a copy
     /// that disappeared is indistinguishable from a capture that never happened.
     Refused {
@@ -126,7 +126,7 @@ impl CaptureOutcome {
         matches!(self, CaptureOutcome::Inserted { .. })
     }
 
-    /// The event name the caller should emit — kept here so the mapping from
+    /// The event name the caller should emit, kept here so the mapping from
     /// outcome to event lives next to the outcome rather than being re-derived
     /// at every call site.
     pub fn event_name(&self) -> &'static str {
@@ -139,9 +139,9 @@ impl CaptureOutcome {
 }
 
 /// Only genuine failures. A clip that was *refused* is never an error: a privacy
-/// refusal is `Ok(None)` — declining to record a password is the pipeline working,
+/// refusal is `Ok(None)`, declining to record a password is the pipeline working,
 /// and surfacing it as an error would put a warning in the log every time the user
-/// touches their password manager — and a size refusal is
+/// touches their password manager, and a size refusal is
 /// `Ok(Some(CaptureOutcome::Refused))`, which the user is shown.
 #[derive(Debug, Error)]
 pub enum CaptureError {
@@ -156,11 +156,11 @@ pub enum CaptureError {
 }
 
 /// Shadows `std::result::Result` within this module, so every signature here
-/// reads as "either it captured or something genuinely broke" — a refusal is
+/// reads as "either it captured or something genuinely broke", a refusal is
 /// `Ok(None)` or `Ok(Some(Refused))`, never an `Err`.
 pub type Result<T> = std::result::Result<T, CaptureError>;
 
-/// Run one capture — spec §7.1.
+/// Run one capture: spec §7.1.
 ///
 /// Returns `Ok(None)` when there was nothing to record: capture is paused, the
 /// privacy gate refused, no enabled flavor was present, every flavor read back
@@ -169,11 +169,11 @@ pub type Result<T> = std::result::Result<T, CaptureError>;
 ///
 /// **Paused means nothing new is recorded, whichever way it comes in** (F5-4). The
 /// poller does not poll while paused; this is every capture that is not the
-/// poller's — a shortcut's result kept in the history alone, when the user copied
-/// while it ran (`shortcuts::deliver`), among them — and it reads nothing while
+/// poller's, a shortcut's result kept in the history alone, when the user copied
+/// while it ran (`shortcuts::deliver`), among them, and it reads nothing while
 /// paused. It asks the stored key, as the poller does each tick
 /// ([`tray::paused_in`](crate::tray::paused_in)), not the menu bar's mirror of it,
-/// which lags a tick — and so the pause an unreadable settings file starts holds
+/// which lags a tick, and so the pause an unreadable settings file starts holds
 /// here too.
 ///
 /// Returns [`CaptureOutcome::Refused`] when the copy is too large for a limit the
@@ -199,12 +199,12 @@ pub fn capture_once(
     capture_change(clipboard, focused_app, store, settings, app_data_dir, seen, reading)
 }
 
-/// [`capture_once`] for the pasteboard state `seen` — the `change_count` a poll saw
-/// change ([`poller`](crate::capture::poller)) — and for no other.
+/// [`capture_once`] for the pasteboard state `seen`, the `change_count` a poll saw
+/// change ([`poller`](crate::capture::poller)), and for no other.
 ///
 /// **A copy that lands while this runs is discarded, not recorded under this one's
 /// verdict.** Step 1 reads the type list once and the gate decides on it; the bytes
-/// come later, and between the two the capture can wait — on a slow source app, or, for a
+/// come later, and between the two the capture can wait, on a slow source app, or, for a
 /// type over the ceiling, on the store lock (a backfill step holds it for up to 250 ms). A
 /// password copied from a manager in that window put its plain text behind
 /// the type the earlier copy was cleared for, and it was stored and indexed though
@@ -220,10 +220,10 @@ pub fn capture_once(
 /// with [`self_write::begin_capture`](crate::self_write::begin_capture) before it read
 /// `seen`). The re-check above cannot tell a paste from another application's copy: a
 /// paste of Dibs's landing between the reads and the re-check moved the count, the
-/// user's copy was dropped, and the next poll skipped the paste as Dibs's own — the copy
+/// user's copy was dropped, and the next poll skipped the paste as Dibs's own, the copy
 /// lost for good (stab-fix-paste c6b6656). So no write begins while `reading` is held, and
 /// it is dropped the moment the re-check has passed, before dedupe and the store, so a
-/// paste waits for the pasteboard reads and never for SQLite — the pins are read after it, and
+/// paste waits for the pasteboard reads and never for SQLite, the pins are read after it, and
 /// the one question the reads need answered first is asked with the turn given back
 /// ([`Turn::without`]). A return before that drops
 /// it too. Handed in rather than taken here: the poll took it before it read `seen`, and a
@@ -311,18 +311,18 @@ pub struct Imported<'a> {
     /// ISO 8601 UTC (`clips::iso8601`): the other app's last copy of it, stored as this clip's
     /// first and last copy until `import::run` puts its own first copy and count back.
     pub copied_at: &'a str,
-    /// `meta.imported` — `{"from": …, "batch": …}`, what Undo this import finds its clips by.
+    /// `meta.imported`: `{"from": …, "batch": …}`, what Undo this import finds its clips by.
     /// Set before the clip's cost is predicted, so the room it is checked against is exact.
     pub provenance: &'a serde_json::Value,
     /// The history has no room left for a new item (`import::plan`): the item is still looked
-    /// for — one already here is `Deduped`, so the report can say so — but nothing new is stored.
+    /// for, one already here is `Deduped`, so the report can say so, but nothing new is stored.
     pub no_room: bool,
 }
 
 /// Record an item another clipboard manager kept, through this pipeline: `snapshot` is a
 /// pasteboard holding that item's flavours (`import::snapshot`) and `source` names the app it was
 /// copied from. So the privacy gate, the app lists, the per-type ceiling, the ignore patterns, the
-/// dedupe identity, thumbnails and metadata are a copy's own — there is no second implementation
+/// dedupe identity, thumbnails and metadata are a copy's own, there is no second implementation
 /// of any of them to drift.
 ///
 /// What an import does differently is only what it must never do to the history the user already
@@ -331,7 +331,7 @@ pub struct Imported<'a> {
 ///   because a copy's room assumes it may evict the rest;
 /// - (b) a captioned image stored under its caption is found (`clips::captioned_image_under`), and
 ///   neither re-keyed nor bumped;
-/// - (c) an item already here is `Deduped` into the clip as it is — no bump, so it neither moves to
+/// - (c) an item already here is `Deduped` into the clip as it is, no bump, so it neither moves to
 ///   the top nor counts a copy nobody made, however often the import is run;
 /// - (d) an item whose clip the user deleted here is `Ok(None)` while that clip is in the delete
 ///   window: it stays deleted, never revived. Past the window the held row is erased, as a copy's
@@ -420,10 +420,10 @@ fn record(
             return Ok(None);
         }
     };
-    // The gate cleared a type list carrying a concealed marker, so an exception let it in — a
+    // The gate cleared a type list carrying a concealed marker, so an exception let it in, a
     // Firefox private window's copy, which Dibs cannot tell from a password. The marker is not
-    // stored (it is no enabled flavour), so the row says so in `meta`, wherever the copy lands — a
-    // new row, a bump, an adopted image or a revival — and sync keeps it on this Mac
+    // stored (it is no enabled flavour), so the row says so in `meta`, wherever the copy lands, a
+    // new row, a bump, an adopted image or a revival, and sync keeps it on this Mac
     // (`capture::secrecy::Uncertain::MarkedConcealed`).
     let marked_concealed = crate::capture::secrecy::carries_concealed_marker(&types);
 
@@ -434,14 +434,14 @@ fn record(
     //
     // Each read is bounded by the per-type ceiling (`CopyLimits::read_bound`): a
     // type over it arrives as a length with no bytes and is never copied, hashed,
-    // decoded or written. Plain text is read whole — it is what the dedupe
+    // decoded or written. Plain text is read whole, it is what the dedupe
     // identity and the ignore patterns are computed on, and DIBS-065 keeps it whole.
     // Not bounded by the room: steps 5 and 7 must see the copy before the room
     // can refuse it. Still strictly after the gate: `utis` is its verdict.
     //
     // **And without the pins.** The bound is the per-type ceiling alone, and the pins are a
     // SQLite read: here, under the turn, a backfill step or a Clear chunk holding the connection
-    // kept Dibs's paste — on the main thread — waiting for up to half a second, and past that
+    // kept Dibs's paste, on the main thread, waiting for up to half a second, and past that
     // the paste went ahead and the re-check below dropped the user's copy. They are read once
     // the turn is over (`copy_limits`).
     let read_limits = CopyLimits::from_settings(settings, 0, 0);
@@ -471,8 +471,8 @@ fn record(
 
     // A copy of several files is an item per file, and a flavour is one item's: the URL
     // just read is the first file's, which is what the clip pastes. Every item's is read
-    // here, beside the flavours and as strictly after the gate — only when it cleared the
-    // type and the first item had one — and lists the clip's paths (`classify::extract_meta`).
+    // here, beside the flavours and as strictly after the gate, only when it cleared the
+    // type and the first item had one, and lists the clip's paths (`classify::extract_meta`).
     let file_urls = if read
         .iter()
         .any(|(uti, _, bytes)| uti == classify::UTI_FILE_URL && bytes.is_some())
@@ -484,7 +484,7 @@ fn record(
 
     // "Take me back" (`recall::source`): the bytes that name the page the copy came from, when a
     // browser put them on the pasteboard. A data read, so strictly after the gate cleared the
-    // copy — a concealed one, or one from an ignored app, never reaches here — and before the
+    // copy, a concealed one, or one from an ignored app, never reaches here, and before the
     // re-check below, which drops a copy that changed while it was read, page and all. Read here
     // and parsed once the turn is over, so Dibs's own paste never waits on another
     // application's archive. Not a flavour: it is never pasted, only kept in `meta`, and only
@@ -504,7 +504,7 @@ fn record(
     };
 
     // The last read of the pasteboard is behind us (`identity` may make one), so this is
-    // where a copy that landed mid-capture is caught — before anything is bumped or stored.
+    // where a copy that landed mid-capture is caught, before anything is bumped or stored.
     // See `capture_change`.
     if clipboard.change_count() != seen {
         tracing::debug!("the clipboard changed while it was being read; leaving it to the next poll");
@@ -515,7 +515,7 @@ fn record(
     let source_page = source_raw.and_then(crate::recall::source::RawSource::parse);
 
     // What the copy costs beyond its flavours, now that its text is known: its row, preview,
-    // metadata and index entry (`limits::copy_overhead`) — exact for the text, a bound for the
+    // metadata and index entry (`limits::copy_overhead`), exact for the text, a bound for the
     // metadata, which step 8 checks exactly once it is built. And the pins, which the room is
     // the budget less: read here, with the turn over, so no paste waits on the history for them.
     // (a) An import may evict nothing, so its room is the budget less everything held.
@@ -537,15 +537,15 @@ fn record(
             pinned,
             ..read_limits
         };
-        // (a′) An import the history has no room for is still looked for — one already here is
-        // `Deduped` below — and refused, as having no room, where a new item would be stored.
+        // (a′) An import the history has no room for is still looked for, one already here is
+        // `Deduped` below, and refused, as having no room, where a new item would be stored.
         match arrival {
             Arrival::Imported(item) if item.no_room => CopyLimits { total: Some(0), pinned: 0, ..limits },
             _ => limits,
         }
     };
 
-    // What to keep, decided from lengths alone — and only *decided* here. It is acted
+    // What to keep, decided from lengths alone, and only *decided* here. It is acted
     // on at step 7b, because two things outrank a size refusal: a copy already in the
     // history needs no room at all (step 5 bumps it), and a copy the user asked never
     // to record must stay silent rather than reach a banner (step 7).
@@ -566,7 +566,7 @@ fn record(
     // A captioned image stored before its picture joined its identity is under its caption's
     // hash. Missed, a hidden one came back as a new row, unhidden and unpinned, with its
     // thumbnail and caption on screen; a named one lost its name, its count and its place in the
-    // delete window. So it is looked for by that hash, with the same picture — and re-keyed,
+    // delete window. So it is looked for by that hash, with the same picture, and re-keyed,
     // and bumped if it is on the list, in one transaction. One in the window is re-keyed only,
     // and step 7c brings it back like any other.
     if existing.is_none() {
@@ -601,7 +601,7 @@ fn record(
         //
         // Note that this happens *before* step 7's regexp filter, as the spec
         // orders it. A pattern added after a clip was stored therefore still
-        // bumps that clip's count — which records no new content, since the row
+        // bumps that clip's count, which records no new content, since the row
         // already exists. Filtering here instead would silently leave the
         // clipboard's current contents unrepresented in the history.
         //
@@ -611,7 +611,7 @@ fn record(
             return Ok(Some(CaptureOutcome::Deduped { clip: marked(store, existing, marked_concealed)? }));
         }
         // And the app it was copied in this time, unless the clip came from an app whose clips
-        // stay on this Mac — a password manager, or one in `sync.excludeApps` — and this one is
+        // stay on this Mac, a password manager, or one in `sync.excludeApps`, and this one is
         // not, or from a password manager and this one is not one (`provenance::recopied_source`:
         // sync refuses by the stored source and Ask by the password manager, so taking the new app
         // would publish, or hand a provider, what was kept here).
@@ -676,8 +676,8 @@ fn record(
         Ok(kept) => kept,
         Err(size) => return refuse(size),
     };
-    // `plan` only keeps a flavor within the bound it was read under — asserted over a
-    // grid in `limits`'s tests — so every kept index has its bytes.
+    // `plan` only keeps a flavor within the bound it was read under, asserted over a
+    // grid in `limits`'s tests, so every kept index has its bytes.
     let flavors: Vec<(String, Vec<u8>)> = keep
         .into_iter()
         .filter_map(|i| {
@@ -690,21 +690,21 @@ fn record(
     // Stored under `own`, never `wider`: `wider` exists only when the history held an
     // unrelated flavour of the right length, so storing it would make this clip's identity
     // depend on that clip (verifier probe F). `own` is `None` only when nothing was read,
-    // and a plan that keeps something kept a type with bytes — so this fallback never
+    // and a plan that keeps something kept a type with bytes, so this fallback never
     // runs; it makes the invariant cost a hash rather than an `unwrap`.
     let hash = own.unwrap_or_else(|| sha256_hex(&primary_flavor(&flavors).1));
 
     // The same bytes as a clip the user deleted inside its window (DIBS-M55): that
-    // clip comes back — same id, same name — rather than a second row for one
+    // clip comes back, same id, same name, rather than a second row for one
     // `hash`, which is `UNIQUE` and would refuse the insert below. Reported as
     // `Inserted` because for every observer a row has appeared that was not in the
-    // list, and evicted for the same reason an insert is: it counts again — sparing
+    // list, and evicted for the same reason an insert is: it counts again, sparing
     // the revived clip, for the reason step 8 spares a new one (`TKT-057`).
     //
     // **After step 7, not beside the dedupe in step 5.** A live clip's dedupe runs
     // before the filters on purpose (see above): the row is already in the list, and
-    // a copy records nothing new. A held clip is not in the list — to the user this
-    // copy is new content — so it must pass the same filters new content does. Above
+    // a copy records nothing new. A held clip is not in the list, to the user this
+    // copy is new content, so it must pass the same filters new content does. Above
     // step 7, a clip deleted and then covered by a `clipboard.ignoredRegexps` pattern
     // came back on its next copy, the one thing the pattern was added to stop. And
     // after 7b for the same reason: a copy too large to keep is refused and said so,
@@ -737,7 +737,7 @@ fn record(
             }
         }
     }
-    // Bumped as step 5 bumps a live clip, the app it was copied in included — or kept, for a clip
+    // Bumped as step 5 bumps a live clip, the app it was copied in included, or kept, for a clip
     // whose app keeps it on this Mac (`provenance::recopied_source`): a revival is told to sync
     // as a capture is.
     if let Some(clip) = trash::revive_as_copied(
@@ -793,7 +793,7 @@ fn record(
         }
     }
     // After `extract_meta`, which describes the copy by the TIFF when it came first: the clip
-    // still pastes one. Then the TIFF leaves what is stored, and `meta` says it is rebuilt —
+    // still pastes one. Then the TIFF leaves what is stored, and `meta` says it is rebuilt,
     // before the cost is predicted, so a rebuilt screenshot is charged its PNG and the entry
     // that says how to rebuild the TIFF, and never the TIFF it does not store (`store::cost`).
     let flavors = rebuild::settle(&rebuilt, &mut meta, flavors);
@@ -873,7 +873,7 @@ fn sync_policy(settings: &Settings) -> crate::sync::local::Policy {
     crate::sync::local::Policy { exclude_apps: exclude_apps.into_iter().collect(), ..Default::default() }
 }
 
-/// `clip`, marked as one its app marked concealed when this copy was (`clips::mark_concealed`) —
+/// `clip`, marked as one its app marked concealed when this copy was (`clips::mark_concealed`),
 /// for a copy that landed on a row that already existed. The row as it was if it went meanwhile.
 fn marked(store: &Store, clip: Clip, marked_concealed: bool) -> Result<Clip> {
     if !marked_concealed {
@@ -887,7 +887,7 @@ fn marked(store: &Store, clip: Clip, marked_concealed: bool) -> Result<Clip> {
 ///
 /// It was a `?`. The row had committed by then, so a failed pass made the whole capture an
 /// `Err`: `lib.rs` logged "capture failed", no `clip:added` went out, and the poller had
-/// already moved past the change, so nothing tried again — a copy in the history that the
+/// already moved past the change, so nothing tried again, a copy in the history that the
 /// open panel never showed. The budget is not given up on: the drain is woken to run the
 /// pass again (`clips::run_drain`), sparing this clip as the capture's own pass would have.
 /// A pass that failed part-way reports what it had removed ([`StoreError::EvictionInterrupted`]).
@@ -898,7 +898,7 @@ fn evict_after_storing(store: &Store, settings: &Settings, spare: &str) -> clips
             tracing::warn!("eviction after a capture failed; the background pass will retry: {e}");
             store.wake_drain();
             // What the pass removed before it failed is gone all the same, so it is reported
-            // with the clip — `clip:removed` and the trim notice — not dropped with the error.
+            // with the clip, `clip:removed` and the trim notice, not dropped with the error.
             match e {
                 StoreError::EvictionInterrupted { done, .. } => *done,
                 _ => clips::EvictionReport::default(),
@@ -907,7 +907,7 @@ fn evict_after_storing(store: &Store, settings: &Settings, spare: &str) -> clips
     }
 }
 
-/// The flavor whose bytes become the dedupe hash — the first
+/// The flavor whose bytes become the dedupe hash, the first
 /// [`PRIMARY_FLAVOR_PREFERENCE`] entry present, or the pasteboard's own first
 /// flavor if none of them are.
 ///
@@ -924,7 +924,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 /// The domain tag [`hash_with_image`] starts with, frozen as the bytes 0.5.0 hashed. Every image
-/// clip that came with a caption is stored under this hash — `clips.hash` — and its boards point at
+/// clip that came with a caption is stored under this hash, `clips.hash`, and its boards point at
 /// it (`board_clips.clip_hash`), so a renamed tag would give each such clip a new identity and
 /// split it from its boards. It was written under the app's earlier name, which 0.5.1 removed from
 /// the source; the bytes stay, spelled only as bytes. The built binary still holds them, so the
@@ -938,8 +938,8 @@ const IMAGE_PAIR_TAG: [u8; 42] = [
 
 /// The identity of a copy whose primary flavour came with an image: one hash over both.
 ///
-/// Tagged and length-prefixed, so it is not the hash of any one flavour's bytes — a text
-/// clip whose words are this copy's caption cannot share it — and so moving bytes from the
+/// Tagged and length-prefixed, so it is not the hash of any one flavour's bytes, a text
+/// clip whose words are this copy's caption cannot share it, and so moving bytes from the
 /// primary to the image cannot make two copies one.
 fn hash_with_image(primary: &[u8], image: &[u8]) -> String {
     use sha2::{Digest, Sha256};
@@ -952,7 +952,7 @@ fn hash_with_image(primary: &[u8], image: &[u8]) -> String {
 }
 
 /// One cleared, non-empty clipboard type as step 4 read it: its UTI, its length,
-/// and its bytes — `None` when it was over the per-type ceiling and only measured.
+/// and its bytes: `None` when it was over the per-type ceiling and only measured.
 type Measured = (String, u64, Option<Vec<u8>>);
 
 /// The plain-text flavor as a `String`, or empty when there is none.
@@ -978,7 +978,7 @@ fn primary_position<'a>(utis: impl Iterator<Item = &'a str> + Clone) -> Option<u
         .or_else(|| utis.clone().next().map(|_| 0))
 }
 
-/// A copy's dedupe identities — spec §7.1 step 5's "sha256 the primary flavor".
+/// A copy's dedupe identities: spec §7.1 step 5's "sha256 the primary flavor".
 ///
 /// Two, because "the primary" has two answers once a type can be over the per-type
 /// ceiling, and only one of them may be stored.
@@ -992,7 +992,7 @@ struct Identity {
     /// that image ([`hash_with_image`]), so neither a second picture with the same
     /// caption nor a text clip with that caption's words can claim it.
     ///
-    /// **What it depends on, exactly**: the copy's bytes, and which of them were read —
+    /// **What it depends on, exactly**: the copy's bytes, and which of them were read:
     /// `clipboard.enabledPasteboardTypes` and `clipboard.maxFlavorBytes`. Never the room:
     /// an image read and then shed at step 7b to fit still counts, or one copy would get
     /// a row per budget; that clip is stored as text under the combined hash, and its
@@ -1001,24 +1001,24 @@ struct Identity {
     /// settings exist to refuse. What lookups can do without that read, they do: an
     /// image over the ceiling is read only when the history holds one of exactly its
     /// type and size ([`Identity::over_ceiling`]), as `wider` is. A disabled image type
-    /// is never read at all, so that copy is its caption — the one case one copy gets
+    /// is never read at all, so that copy is its caption, the one case one copy gets
     /// two identities, and it takes the user changing which types are recorded.
     own: Option<String>,
-    /// The primary among **every** type, when that one was over the ceiling — looked
+    /// The primary among **every** type, when that one was over the ceiling, looked
     /// up, never stored. It finds a clip kept before the ceiling was lowered, under
     /// the hash of a type this copy can no longer keep. Reading it costs a copy past
     /// the ceiling, so it is read only when the history holds a flavour of exactly its
-    /// type and length — and that is why it may not be stored: whether it exists
+    /// type and length, and that is why it may not be stored: whether it exists
     /// depends on some *other* clip, so a clip stored under it got a second row once
     /// that unrelated clip was deleted (verifier probe F).
     wider: Option<String>,
-    /// `own` as it would be had the image over the ceiling been read — looked up, never
+    /// `own` as it would be had the image over the ceiling been read, looked up, never
     /// stored, and read under `wider`'s guard and for its reason: a captioned picture
     /// kept before the ceiling was lowered is found again, instead of its caption
     /// becoming a second, text-only row.
     over_ceiling: Option<String>,
     /// The hash a captioned image was stored under before its picture joined its
-    /// identity — its caption's alone — and where in `read` that picture is. Looked up
+    /// identity, its caption's alone, and where in `read` that picture is. Looked up
     /// last, and only together with the picture's bytes ([`clips::adopt_captioned_image`]):
     /// a caption's hash is also a text clip's. Rows are re-keyed as they are copied again,
     /// never in bulk, because the new key needs each picture read back from its file; until
@@ -1026,7 +1026,7 @@ struct Identity {
     legacy: Option<(String, usize)>,
 }
 
-/// The copy's [`Identity`] — `None` when the pasteboard moved while the history was asked about
+/// The copy's [`Identity`]: `None` when the pasteboard moved while the history was asked about
 /// a type over the ceiling ([`read_past_the_ceiling`]), which ends the capture.
 fn identity(read: &[Measured], store: &Store, turn: &mut Turn<'_>) -> Result<Option<Identity>> {
     let with_bytes: Vec<(usize, &str, &[u8])> = read
@@ -1067,8 +1067,8 @@ fn identity(read: &[Measured], store: &Store, turn: &mut Turn<'_>) -> Result<Opt
         },
     };
 
-    // If the overall primary was read, it is also the primary among what was read —
-    // the preference order is the same list — so it is `own` and there is no wider one.
+    // If the overall primary was read, it is also the primary among what was read,
+    // the preference order is the same list, so it is `own` and there is no wider one.
     let wider = match primary_position(read.iter().map(|(uti, _, _)| uti.as_str())) {
         Some(at) if read[at].2.is_none() => {
             let (uti, len, _) = &read[at];
@@ -1094,13 +1094,13 @@ fn preferred_image<'a>(among: impl Iterator<Item = (usize, &'a str)>) -> Option<
         .map(|(at, _)| *at)
 }
 
-/// A type over the per-type ceiling, read whole — but only when the history holds a flavour of
+/// A type over the per-type ceiling, read whole, but only when the history holds a flavour of
 /// exactly its type and length, so a new oversized type is still measured and never copied out
 /// (`clips::has_flavor_of_size`).
 ///
 /// The history is asked with the turn given back ([`Turn::without`]): an unindexed query, which
 /// waits for the connection like any other, between two pasteboard reads. `Ok(None)` when the
-/// pasteboard moved while it was asked — the copy is left to the next poll, as the re-check
+/// pasteboard moved while it was asked, the copy is left to the next poll, as the re-check
 /// leaves one; `Ok(Some(None))` when there is nothing to read past the ceiling for.
 fn read_past_the_ceiling(
     store: &Store,
@@ -1122,7 +1122,7 @@ fn read_past_the_ceiling(
 }
 
 /// The capture's turn with Dibs's own writes (`self_write::begin_capture`), and the pasteboard
-/// state it was taken for — held across the pasteboard reads and nothing else.
+/// state it was taken for, held across the pasteboard reads and nothing else.
 struct Turn<'a> {
     clipboard: &'a dyn Clipboard,
     seen: u64,
@@ -1151,7 +1151,7 @@ impl Turn<'_> {
 /// flavor from disk instead (§15.5.7).
 ///
 /// Flavor-only clips get a synthesized description rather than an empty string,
-/// because an empty preview is an unsearchable, unlabelled row — "PNG image
+/// because an empty preview is an unsearchable, unlabelled row: "PNG image
 /// 800×600" is something a user can actually find later.
 fn preview_text(kind: ClipKind, text: &str, meta: &serde_json::Value) -> String {
     if !text.trim().is_empty() {
@@ -1178,7 +1178,7 @@ fn preview_text(kind: ClipKind, text: &str, meta: &serde_json::Value) -> String 
 /// Truncate to at most `max` **bytes**, never mid-character.
 ///
 /// The cap is a byte cap because it protects the SQLite row and the FTS index,
-/// both of which are sized in bytes — but slicing a `String` at a byte offset
+/// both of which are sized in bytes, but slicing a `String` at a byte offset
 /// inside a multi-byte character panics, so the boundary is walked back. Any
 /// non-ASCII preview would otherwise be a crash waiting for the right clip.
 fn truncate_on_char_boundary(s: &str, max: usize) -> &str {
@@ -1196,14 +1196,14 @@ fn truncate_on_char_boundary(s: &str, max: usize) -> &str {
 ///
 /// The threshold is the frozen [`INLINE_BLOB_MAX_BYTES`]: at or above it, bytes
 /// go to a file. Keeping large blobs out of SQLite is half the answer to Maccy's
-/// second-biggest complaint (spec §15.1) — the database that grew to 10 GB was
+/// second-biggest complaint (spec §15.1), the database that grew to 10 GB was
 /// storing every screenshot inline.
 ///
-/// **All or nothing on disk.** A write that fails part-way — the disk filling between one
-/// blob and the next, or in the middle of one — takes back every file this call wrote,
+/// **All or nothing on disk.** A write that fails part-way, the disk filling between one
+/// blob and the next, or in the middle of one, takes back every file this call wrote,
 /// including the one it was writing, before it returns the error. Without that, each failed
 /// copy left its files with no row to name them until a later launch's sweep
-/// (`clips::sweep_at_launch`) moved them aside, to be deleted a week after that — on the full
+/// (`clips::sweep_at_launch`) moved them aside, to be deleted a week after that, on the full
 /// disk that caused the failure, which is the one place leaked bytes hurt, and in numbers the
 /// sweep's mass-delete guard can refuse to move at all. Measured on a 16 MB tmpfs: 130 files
 /// left by 400 copies (`tests/chaos_store.rs`).
@@ -1223,8 +1223,8 @@ fn store_flavors(
             continue;
         }
 
-        // Owner-only from the moment each exists — `blobs/` and this clip's directory
-        // 0700, the file 0600 — because a blob is a copied screenshot or a large paste
+        // Owner-only from the moment each exists, `blobs/` and this clip's directory
+        // 0700, the file 0600, because a blob is a copied screenshot or a large paste
         // as a file of its own. `private_files` says what that protects and what it
         // does not.
         let dir = clips::blob_dir_for(app_data_dir, id);
@@ -1546,7 +1546,7 @@ mod tests {
 
     /// A Firefox private window marks every copy concealed, and the exception lets those copies
     /// in (§15.5.5). Dibs cannot tell such a copy from a password a manager marked, so it is
-    /// kept on this Mac only — and what says so is this mark in `meta`, since the marker type
+    /// kept on this Mac only, and what says so is this mark in `meta`, since the marker type
     /// itself is never stored (it is not an enabled flavour).
     fn copy_through_the_exception(h: &Harness, text: &str) -> Option<CaptureOutcome> {
         h.clipboard.set_contents(&[
@@ -1602,7 +1602,7 @@ mod tests {
 
     #[test]
     fn a_deleted_clip_brought_back_by_a_concealed_copy_is_marked() {
-        // Step 7c: the same bytes as a clip in the delete window bring that clip back, same id —
+        // Step 7c: the same bytes as a clip in the delete window bring that clip back, same id,
         // and a private window's copy brings it back marked.
         let h = Harness::new();
         h.set(crate::capture::filter::KEY_CONCEALED_EXCEPTIONS, json!(["com.apple.Safari"]));
@@ -1657,7 +1657,7 @@ mod tests {
     }
 
     /// A pasteboard on which a password manager copies at the moment the capture first
-    /// reads it — the window between the type list and the bytes, which a wait on the store
+    /// reads it, the window between the type list and the bytes, which a wait on the store
     /// lock made 250 ms wide, made to happen every time.
     struct ConcealedMidRead {
         board: FakeClipboard,
@@ -1698,7 +1698,7 @@ mod tests {
     fn a_password_copied_while_the_capture_reads_is_not_stored_under_the_earlier_copys_types() {
         // The review's race. The gate cleared plain text for an ordinary copy; before its bytes
         // were read a password manager copied, and the read returned the password, which was
-        // stored and indexed — its `ConcealedType` was on a type list nobody read. The count
+        // stored and indexed, its `ConcealedType` was on a type list nobody read. The count
         // moved, so nothing is kept, and the next poll refuses the new state on its own types
         // without reading a byte of it.
         let h = Harness::new();
@@ -1727,7 +1727,7 @@ mod tests {
         assert_eq!(clips::count(&h.store).unwrap(), 0);
     }
 
-    /// A pasteboard whose first read stops for a while and says it has begun — a capture
+    /// A pasteboard whose first read stops for a while and says it has begun, a capture
     /// waiting on the store's lock, or a slow source app, held open for a paste to land in.
     struct SlowFirstRead {
         board: std::sync::Arc<FakeClipboard>,
@@ -1758,7 +1758,7 @@ mod tests {
 
     /// Where stab-fix-capture's re-check and stab-fix-paste's write met. A paste of Dibs's
     /// landing between a capture's reads and its re-check moved the count, so the re-check
-    /// dropped the user's copy — and the next poll skipped the paste as Dibs's own, so the
+    /// dropped the user's copy, and the next poll skipped the paste as Dibs's own, so the
     /// copy was never recorded at all. Through the merged pipeline: the paste is asked for
     /// while the capture is reading; it waits for the re-check, the user's copy is stored, and
     /// the paste is still Dibs's to skip. Without the turn the capture takes, the copy is
@@ -1802,7 +1802,7 @@ mod tests {
 
     /// The capture's turn was held while it waited on the history: `pinned_bytes` before its
     /// reads. A backfill step, the drain or a Clear chunk holding the connection kept Dibs's
-    /// paste — on the main thread — waiting up to half a second, and past that the paste went
+    /// paste, on the main thread, waiting up to half a second, and past that the paste went
     /// ahead and the re-check dropped the user's copy. The turn spans the pasteboard reads alone.
     #[test]
     fn a_paste_never_waits_on_the_history_behind_a_capture_and_the_copy_is_kept() {
@@ -1848,8 +1848,8 @@ mod tests {
         assert_eq!(clip.preview_text, "the user's copy");
     }
 
-    /// The one question the reads need the history for — whether to read a type past the ceiling
-    /// — is asked with the turn given back, and the copy is still deduped against the clip that
+    /// The one question the reads need the history for, whether to read a type past the ceiling,
+    /// is asked with the turn given back, and the copy is still deduped against the clip that
     /// holds that type when nothing moved meanwhile.
     #[test]
     fn the_question_a_read_past_the_ceiling_asks_the_history_holds_no_paste_back() {
@@ -1898,8 +1898,8 @@ mod tests {
     #[test]
     fn a_copy_made_between_the_poll_and_its_capture_is_recorded_once_by_the_next_poll() {
         // Why the capture compares against the count the poll saw rather than one it reads
-        // itself: a count read at the start would capture the later copy now, and the next poll
-        // — which saw a count it had not processed — would capture it again, a copy count of 2
+        // itself: a count read at the start would capture the later copy now, and the next poll,
+        // which saw a count it had not processed, would capture it again, a copy count of 2
         // for one copy.
         let h = Harness::new();
         h.clipboard.set_text("the copy the poll saw");
@@ -1928,7 +1928,7 @@ mod tests {
 
     #[test]
     fn only_the_enabled_flavors_are_read() {
-        // Not just "the disabled flavor is absent from the clip" — it must never
+        // Not just "the disabled flavor is absent from the clip", it must never
         // have been read. A disabled type is a type the user asked us not to
         // touch.
         let h = Harness::new();
@@ -2032,7 +2032,7 @@ mod tests {
         // `sync.excludeApps` and a password manager (`capture::secrecy`), and a re-copy that kept
         // the source only for the first moved a password manager's clip to Notes, which sync then
         // admitted: the password, published to the Nest. An upgrader's 0.4-era copy from a
-        // password manager is the real case — recorded before "Never capture from password
+        // password manager is the real case, recorded before "Never capture from password
         // managers" existed, so here with it off, and then back on, as it is by default.
         for manager in crate::capture::secrecy::PASSWORD_MANAGERS {
             let h = Harness::new();
@@ -2056,7 +2056,7 @@ mod tests {
             let clip = second.clip().unwrap();
             assert!(
                 refused_as_a_password_managers(&h, clip),
-                "{}: sync admits the re-copy — the password would be published",
+                "{}: sync admits the re-copy, the password would be published",
                 manager.name
             );
             assert_eq!(clip.source.bundle_id.as_deref(), Some(manager.bundle_id), "{}: the source moved", manager.name);
@@ -2089,7 +2089,7 @@ mod tests {
         // Review focus 5: the safe direction is taken. The row names the kept-out app, and sync
         // refuses the clip's copies from now on; the earlier copy stays where it went. Its copies,
         // not everything about it (review M4): a pin of it is still told to the other Macs, which
-        // have the earlier copy — `sync::local::admit` admits it for a clip the Nest knows.
+        // have the earlier copy: `sync::local::admit` admits it for a clip the Nest knows.
         let h = Harness::new();
         h.set(crate::sync::service::EXCLUDE_APPS_KEY, json!(["com.work.vault"]));
         h.clipboard.set_text("a shared line");
@@ -2151,7 +2151,7 @@ mod tests {
     #[test]
     fn a_deleted_clip_copied_again_in_another_app_comes_back_naming_it() {
         // Review M1. A copy of a clip in the delete window brings that clip back, "bumped exactly
-        // as a dedupe bumps a live one" (`trash::revive`) — and a dedupe names the app the copy
+        // as a dedupe bumps a live one" (`trash::revive`), and a dedupe names the app the copy
         // was made in. The revival did not: copied in Safari, deleted, copied again in Notes, and
         // the row came back saying Safari.
         let h = Harness::new();
@@ -2198,7 +2198,7 @@ mod tests {
 
     /// What review CR-1 asks of a password manager's clip after a copy in Terminal, an app kept out
     /// of sync: the row, read back, still names the password manager; Ask still may not read it
-    /// (`secrecy::clip_is_uncertain`); and sync refuses it as a password manager's — and still
+    /// (`secrecy::clip_is_uncertain`); and sync refuses it as a password manager's, and still
     /// does once Terminal leaves `sync.excludeApps`, the list the user edits.
     fn still_the_password_managers(h: &Harness, id: &str, manager: &crate::capture::secrecy::PasswordManager) {
         use crate::capture::secrecy::Uncertain;
@@ -2369,7 +2369,7 @@ mod tests {
     fn two_different_images_with_the_same_caption_are_two_clips() {
         // The review's case. Plain text leads the dedupe preference, so a picture was identified
         // by whatever text came with it: two screenshots carrying one file name were one clip,
-        // and the second copy only bumped the first — the picture the user had just copied was
+        // and the second copy only bumped the first, the picture the user had just copied was
         // nowhere in the history.
         let h = Harness::new();
         h.clipboard.set_contents(&[("public.png", png_bytes(4, 4)), (UTI_TEXT, b"x".to_vec())]);
@@ -2404,7 +2404,7 @@ mod tests {
         assert_eq!(clips::count(&h.store).unwrap(), 2);
     }
 
-    /// Renaming this tag would give every image clip a new identity — `clips.hash` — and split it from
+    /// Renaming this tag would give every image clip a new identity, `clips.hash`, and split it from
     /// its boards (`board_clips.clip_hash`), so it is frozen as the bytes 0.5.0 hashed.
     #[test]
     fn an_image_clip_keeps_the_identity_0_5_0_gave_it() {
@@ -2438,8 +2438,8 @@ mod tests {
     #[test]
     fn a_hidden_captioned_image_from_before_the_identity_changed_is_bumped_and_stays_hidden() {
         // The re-check's privacy case. The old row is under its caption's hash, so the lookup by
-        // the new one missed, and the copy became a new row — unhidden, unpinned, its thumbnail
-        // and caption on screen — beside the hidden one.
+        // the new one missed, and the copy became a new row, unhidden, unpinned, its thumbnail
+        // and caption on screen, beside the hidden one.
         let h = Harness::new();
         let png = png_bytes(4, 4);
         let id = captioned_image_from_before(&h, &png, "x");
@@ -2527,7 +2527,7 @@ mod tests {
 
     #[test]
     fn text_matching_an_ignored_pattern_is_read_but_never_stored() {
-        // Step 7 necessarily sees the bytes — that is why it is step 7 and not
+        // Step 7 necessarily sees the bytes, that is why it is step 7 and not
         // part of the gate. What it must guarantee is that nothing reaches the
         // database.
         let h = Harness::new();
@@ -2575,7 +2575,7 @@ mod tests {
         assert_eq!(std::fs::read(written[0].path()).unwrap(), big);
     }
 
-    /// A blob is a copied screenshot or a large paste, as a file of its own — the
+    /// A blob is a copied screenshot or a large paste, as a file of its own, the
     /// most readable thing in the directory. Measured on the user's disk before
     /// this: `blobs/` 0755 and the files inside it 0644.
     #[cfg(unix)]
@@ -2615,7 +2615,7 @@ mod tests {
         // and DIBS-M55 falsified that sentence on purpose: a delete now holds the
         // clip for the user's window, so the erasure that has to find the
         // pipeline's blobs is the window's purge. The contract under test is
-        // unchanged — the store's erasure finds the directory the pipeline wrote.
+        // unchanged, the store's erasure finds the directory the pipeline wrote.
         let h = Harness::new();
         h.clipboard.set_contents(&[(
             "public.png",
@@ -2636,8 +2636,8 @@ mod tests {
     #[test]
     fn copying_a_deleted_clip_again_brings_it_back_as_a_new_row_on_screen() {
         // `hash` is UNIQUE, so before the revive a copy of a held clip's bytes failed
-        // its insert and was lost from the history entirely. It must come back — the
-        // same clip — and be reported as `Inserted`, because the list does not have
+        // its insert and was lost from the history entirely. It must come back, the
+        // same clip, and be reported as `Inserted`, because the list does not have
         // it and `clip:updated` would update nothing.
         let h = Harness::new();
         h.clipboard.set_text("marmalade");
@@ -2658,7 +2658,7 @@ mod tests {
         // The user deletes `sk-live-…`, adds `^sk-live-` to the ignored patterns, and the
         // token is copied again. A held clip is not in the list, so to the user this is new
         // content and the pattern applies: the revive used to run before the content filter
-        // and brought the token back on that copy. The second key is the control — new
+        // and brought the token back on that copy. The second key is the control, new
         // content under the same pattern is refused too, so the filter is live.
         let h = Harness::new();
         h.clipboard.set_text("sk-live-ABC123");
@@ -2725,7 +2725,7 @@ mod tests {
         assert!(clip.preview_text.len() <= PREVIEW_TEXT_MAX_BYTES);
         assert!(clip.preview_text.starts_with('é'));
         // The full bytes are still stored; only the preview is truncated
-        // (§15.5.7 — the detail pane shows everything).
+        // (§15.5.7, the detail pane shows everything).
         assert_eq!(clip.flavors[0].byte_size, long.len() as u64);
     }
 
@@ -2757,7 +2757,7 @@ mod tests {
         // The thumbnail decoder is the first thing in the pipeline that looks at
         // *pixels* rather than at a header, so it is the newest way to get spec
         // §7.1's ordering wrong. It lives inside step 8's `extract_meta`, which
-        // is unreachable unless the gate cleared the clip at step 2 — and
+        // is unreachable unless the gate cleared the clip at step 2, and
         // `read_call_count` is the only assertion that can prove it, exactly as
         // in `tests/privacy.rs`.
         //
@@ -2834,7 +2834,7 @@ mod tests {
     #[test]
     fn an_image_refused_at_step_7_stores_no_thumbnail_because_it_stores_nothing() {
         // Step 7 needs the text, so the bytes are already in memory here. What
-        // must still hold is that a refused clip leaves nothing behind — a
+        // must still hold is that a refused clip leaves nothing behind, a
         // thumbnail of a screenshot the user's pattern rejected would be a copy
         // of that content, in the database, in base64.
         let h = Harness::new();
@@ -3072,14 +3072,14 @@ mod tests {
     /// (`limits::copy_overhead`), in flavour charges (`limits::flavor_charge`: a flavour's bytes
     /// and its row).
     ///
-    /// These tests were written in flavour bytes — "100 pinned bytes leave 50 of a 150-byte
-    /// budget" — and a clip costs more than its flavours (`store::cost`), so each keeps its
+    /// These tests were written in flavour bytes, "100 pinned bytes leave 50 of a 150-byte
+    /// budget", and a clip costs more than its flavours (`store::cost`), so each keeps its
     /// arithmetic relative to what the store holds back.
     fn budget_leaving(h: &Harness, room: u64, text: &str, image: bool) -> u64 {
         clips::pinned_bytes(&h.store).unwrap() + limits::copy_overhead(text, image, 0) + room
     }
 
-    /// A clip whose only flavour is a file of `n` bytes, straight into the store — counted by
+    /// A clip whose only flavour is a file of `n` bytes, straight into the store, counted by
     /// the byte budget exactly, where a row's bytes are counted by the page.
     fn seed_file(h: &Harness, hash: &str, n: usize, at: &str) -> String {
         let id = clips::new_id();
@@ -3137,7 +3137,7 @@ mod tests {
     #[test]
     fn a_copy_larger_than_the_room_the_byte_budget_leaves_is_not_deleted_by_its_own_capture() {
         // TKT-057's fixture: an empty store, a 100-byte budget, 200 bytes of text. Before, the
-        // insert succeeded and the eviction pass it triggered deleted it — `Inserted.evicted`
+        // insert succeeded and the eviction pass it triggered deleted it: `Inserted.evicted`
         // held the id the caller had just emitted `clip:added` for, so the row appeared and
         // vanished and nothing was said. Now the copy is refused before anything is stored, and
         // the refusal names the budget that would have kept it.
@@ -3175,9 +3175,9 @@ mod tests {
     #[test]
     fn the_largest_copy_the_plan_lets_in_still_fits_once_the_rest_of_the_history_is_gone() {
         // INTEGRATION.md's test for the merged cost model. A copy `plan` keeps must fit with
-        // every unpinned clip gone — otherwise storing it is TKT-057 again: every other
+        // every unpinned clip gone, otherwise storing it is TKT-057 again: every other
         // unpinned clip evicted, the total still over, the copy next. So the largest copy the
-        // plan admits is taken here — through the production inputs — stored, eviction run to
+        // plan admits is taken here, through the production inputs, stored, eviction run to
         // rest, and the history must end inside its budget with the copy and the pin in it.
         let h = Harness::new();
         h.clipboard.set_contents(&[("public.png", vec![1u8; 200_000])]);
@@ -3194,7 +3194,7 @@ mod tests {
         let room = CopyLimits::from_settings(&h.settings, pinned, overhead)
             .room()
             .unwrap();
-        // The largest PNG whose charge — its bytes and the row naming its file — is the room.
+        // The largest PNG whose charge, its bytes and the row naming its file, is the room.
         let largest = room - crate::store::cost::FILE_FLAVOR_ROW_BYTES;
         assert_eq!(limits::flavor_charge(largest), room, "the premise: exactly at the boundary");
 
@@ -3224,7 +3224,7 @@ mod tests {
 
     #[test]
     fn a_deleted_clip_too_large_for_the_room_now_is_refused_rather_than_brought_back() {
-        // A re-copy of a held clip's bytes brings that clip back (step 7c) — with the flavours
+        // A re-copy of a held clip's bytes brings that clip back (step 7c), with the flavours
         // it was stored with, not the ones this copy's plan keeps. The plan sheds the image to
         // fit the room the budget leaves now, and passes; brought back whole, the clip would be
         // over that room, and its own sparing eviction would take every other unpinned clip
@@ -3250,7 +3250,7 @@ mod tests {
         assert_eq!(clips::count(&h.store).unwrap(), 1, "the history paid for it");
     }
 
-    /// Text a person might copy — words, numbers, punctuation — `n` bytes of it, the same for a
+    /// Text a person might copy, words, numbers, punctuation, `n` bytes of it, the same for a
     /// seed. Indexed realistically: many distinct trigrams, unlike a repeated sentence.
     fn prose(n: usize, seed: u64) -> String {
         let words = [
@@ -3376,12 +3376,12 @@ mod tests {
     fn a_text_copy_the_plan_lets_in_still_fits_once_the_rest_of_the_history_is_gone() {
         // The verifier's probe, at the merge: a 4.5 MB text copy just under the room the plan
         // computed was let in, the walks took all 300 other clips for it, and the history ended
-        // 609 KB over its budget with nothing left to take — TKT-057's wipe, back for text. The
+        // 609 KB over its budget with nothing left to take: TKT-057's wipe, back for text. The
         // room charged the copy its flavour bytes and an average row, and a text copy also writes
         // up to 128 KiB of the search index's content, its trigrams and a 4 KiB preview.
         //
         // The budgets here owe nothing to the plan's estimate: each is what the pin and this copy
-        // cost in a store that holds nothing else — measured — plus or minus a slack, swept
+        // cost in a store that holds nothing else, measured, plus or minus a slack, swept
         // across the boundary. Whatever the plan admits must end inside its budget once
         // eviction comes to rest, with the copy and the pin still there; and the sweep must both
         // admit and refuse, or it proves nothing.
@@ -3445,8 +3445,8 @@ mod tests {
         // The verifier's boundary probe (round 3): a history of 5,000 clips, three of them
         // pinned, and a budget at exactly the smallest the plan admits a copy at. While the
         // budget measured pages the copy evicted every other unpinned clip and left the history
-        // over all the same — +1.0 MB for 128 KiB of random ASCII, +1.1 MB for a 3 MB image, at
-        // 5,000 clips — because removing a clip did not give back the pages adding it took.
+        // over all the same, +1.0 MB for 128 KiB of random ASCII, +1.1 MB for a 3 MB image, at
+        // 5,000 clips, because removing a clip did not give back the pages adding it took.
         // With costs that add: one byte less is refused and evicts nothing; at the boundary the
         // copy is kept, eviction comes to rest under the budget, and what it kept is exactly the
         // pins, the copy and the newest clips the room left over still fits, to the clip.
@@ -3528,7 +3528,7 @@ mod tests {
             let copy_cost: i64 =
                 conn.query_row("SELECT cost FROM clips WHERE id = ?1", [&copy], |r| r.get(0)).unwrap();
             // Pins and the copy are kept, and the others newest first for as long as their costs
-            // fit what is left — the prefix by recency that removing the oldest leaves.
+            // fit what is left, the prefix by recency that removing the oldest leaves.
             let mut room = budget - pinned - copy_cost as u64;
             let mut cut = false;
             let mut expected: Vec<String> = Vec::new();
@@ -3562,7 +3562,7 @@ mod tests {
     #[test]
     fn a_copy_whose_metadata_outgrows_the_plans_estimate_is_refused_at_its_exact_cost() {
         // The plan decides before the copy's metadata exists, so it charges a bound for it
-        // (`limits::copy_overhead`) — and a file copy whose URL flavour lists no file URL falls
+        // (`limits::copy_overhead`), and a file copy whose URL flavour lists no file URL falls
         // back to its text for its paths (`classify::file_meta_paths`): 2,000 one-letter lines
         // are 2,000 paths in `filePaths` at four bytes each, twice the text the bound allows for.
         // Step 8 costs the copy exactly before it writes anything: at the plan's boundary it is
@@ -3613,7 +3613,7 @@ mod tests {
     #[test]
     fn pins_that_fill_the_budget_refuse_a_copy_rather_than_deleting_it_unseen() {
         // A 100 KB copy fits a budget that leaves it 50 KB to spare beside an unpinned 100 KB
-        // clip — eviction would take that clip — and cannot fit once the clip is pinned, because
+        // clip, eviction would take that clip, and cannot fit once the clip is pinned, because
         // a pin is never evicted. It used to be stored and immediately deleted, on every copy,
         // with nothing on screen. The refusal says how much the pins hold. The control at the end
         // is the point: unpinned, the same copy is stored, so the pin is what refused it.
@@ -3638,13 +3638,13 @@ mod tests {
         h.clipboard.set_contents(&[("public.png", copy)]);
         assert!(
             matches!(h.capture(), Some(CaptureOutcome::Inserted { .. })),
-            "the same copy, the clip unpinned, was refused too — so the pin was not the cause"
+            "the same copy, the clip unpinned, was refused too, so the pin was not the cause"
         );
     }
 
     #[test]
     fn a_capture_never_evicts_its_own_clip_even_behind_a_clip_stamped_in_the_future() {
-        // The copy fits — 150 KB with room for 160 KB and nothing pinned — so it is stored, and
+        // The copy fits, 150 KB with room for 160 KB and nothing pinned, so it is stored, and
         // eviction then has to take the 200 KB clip already there. The clip stamped while the
         // clock was ahead ranks *after* the new one, so an unspared walk took the new copy.
         let h = Harness::new();
@@ -3707,7 +3707,7 @@ mod tests {
         // What makes the ceiling a bound on the Rust heap and not just on disk: a type that is
         // going to be dropped is answered with its length and is never handed to the pipeline,
         // so it is never cloned, hashed or decoded. The transfer from the pasteboard server is
-        // unavoidable (`capture::limits`) and is the platform's to free — on macOS the read
+        // unavoidable (`capture::limits`) and is the platform's to free, on macOS the read
         // drains its own autorelease pool so that it is freed (`platform::macos::clipboard`).
         // This test holds the half a fake can see: the copy after the transfer.
         let h = Harness::new();
@@ -3728,7 +3728,7 @@ mod tests {
     #[test]
     fn a_copy_whose_only_type_is_over_the_ceiling_is_refused_naming_the_limit() {
         // Dropping the only type and saying nothing would be a copy that silently never
-        // happened — the defect TKT-057 is about, reached by a different limit.
+        // happened, the defect TKT-057 is about, reached by a different limit.
         let h = Harness::new();
         h.set(MAX_FLAVOR, json!(1_000));
         h.clipboard.set_contents(&[("public.png", vec![7u8; 2_000])]);
@@ -3807,8 +3807,8 @@ mod tests {
     //
     // A copy already in the history needs no room, and a copy the user asked Dibs never to
     // record must stay silent. A first version of the size limits refused before either was
-    // checked — its over-room plain text was never read, so there was nothing to hash or
-    // match — and the verifier's probes B, B2, C, C2 and E reproduced every case below.
+    // checked, its over-room plain text was never read, so there was nothing to hash or
+    // match, and the verifier's probes B, B2, C, C2 and E reproduced every case below.
 
     fn deduped_into(outcome: Option<CaptureOutcome>, id: &str) -> Clip {
         match outcome {
@@ -3839,7 +3839,7 @@ mod tests {
     #[test]
     fn a_recopy_is_deduped_after_the_budget_has_shrunk_below_it() {
         // Probe B2. Kept under a roomy budget, then pins grew and the budget fell, so the
-        // 200-byte copy no longer fits the 190 bytes of room — and it does not have to.
+        // 200-byte copy no longer fits the 190 bytes of room, and it does not have to.
         let h = Harness::new();
         let body = "y".repeat(200);
         h.clipboard.set_text(&body);
@@ -3873,7 +3873,7 @@ mod tests {
     fn a_copy_the_user_asked_never_to_record_stays_silent_even_when_it_is_too_large_to_keep() {
         // Probes C and C2. The ignore patterns decide before the size limits do. Refused first,
         // a key matching `^sk-live-` reached the screen with its app, time and exact length, and
-        // reached the persistent log at info — for text the user had asked never to record.
+        // reached the persistent log at info, for text the user had asked never to record.
         let h = Harness::new();
         h.set(MAX_TOTAL, json!(100));
         h.set("clipboard.ignoredRegexps", json!(["^sk-live-"]));
@@ -3912,7 +3912,7 @@ mod tests {
     fn a_recopy_of_an_image_now_over_the_type_ceiling_is_deduped_against_the_clip_that_holds_it() {
         // Stored before the ceiling was lowered, copied again after. Every type is over it, so
         // as a new copy this would be refused; the history holds a PNG of exactly this size, so
-        // it is read once — to hash, never to store — and bumps that clip.
+        // it is read once, to hash, never to store, and bumps that clip.
         let h = Harness::new();
         let png = vec![7u8; 2_000];
         h.clipboard.set_contents(&[("public.png", png.clone())]);
@@ -4090,7 +4090,7 @@ mod tests {
         #[test]
         fn an_imported_item_already_here_is_left_exactly_as_it_was() {
             // A bump would move a clip the user copied last month to the top of the list, and
-            // count a copy nobody made — once for every time the import is run again.
+            // count a copy nobody made, once for every time the import is run again.
             let h = Harness::new();
             h.clipboard.set_text("hello");
             let id = h.capture().unwrap().clip().unwrap().id.clone();
@@ -4296,7 +4296,7 @@ mod tests {
         #[test]
         fn an_import_does_not_re_key_a_captioned_image_stored_under_its_caption() {
             // A copy re-keys such a row and bumps it (`clips::adopt_captioned_image`). An import
-            // changes nothing that was here — but it must still find the row, or the picture
+            // changes nothing that was here, but it must still find the row, or the picture
             // comes in a second time beside it.
             let h = Harness::new();
             let png = png_bytes(4, 4);

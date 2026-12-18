@@ -1,14 +1,14 @@
-//! Spotlight by name — `mdfind -name` — for `~ invoice` and `/invoice`, and the one rule that
+//! Spotlight by name, `mdfind -name`, for `~ invoice` and `/invoice`, and the one rule that
 //! makes it safe to ask on every keystroke: **the latest search wins**.
 //!
 //! Typing `~ invoice` asks Spotlight seven times, each as its own process, each allowed 1.5 s.
-//! They used to run to their limit side by side, behind a field that had already moved on — a
+//! They used to run to their limit side by side, behind a field that had already moved on, a
 //! slow index under a fast typist was a dozen `mdfind`s at once. Now each search, as it starts,
 //! kills the process group of the one before it (`SIGKILL`, the group, so whatever `mdfind`
 //! started goes too), and a search that was superseded returns nothing: its rows answer a
 //! question the field no longer asks.
 //!
-//! Killing another search's group is safe only while that group's leader has not been reaped —
+//! Killing another search's group is safe only while that group's leader has not been reaped,
 //! after that its number could be anyone's. So a search clears itself from [`Spotlight`]'s slot,
 //! under the slot's lock, *before* it reaps its child, and a newer search only ever signals what
 //! is in the slot.
@@ -58,7 +58,7 @@ impl Spotlight {
         Self { argv, generation: AtomicU64::new(0), running: Mutex::new(None) }
     }
 
-    /// The paths Spotlight has for `name`, at most `limit`, within `timeout` — or nothing, if a
+    /// The paths Spotlight has for `name`, at most `limit`, within `timeout`, or nothing, if a
     /// newer search started before this one finished.
     pub fn search(&self, name: &str, within: Option<&Path>, cwd: &Path, limit: usize, timeout: Duration) -> Vec<String> {
         let argv = (self.argv)(name, within);
@@ -89,7 +89,7 @@ impl Spotlight {
         *slot = Some(Running { generation, group });
     }
 
-    /// Leave the slot, if this search still holds it. Before the reap — see the module docs.
+    /// Leave the slot, if this search still holds it. Before the reap, see the module docs.
     fn leave(&self, generation: u64) {
         let mut slot = lock(&self.running);
         if slot.is_some_and(|r| r.generation == generation) {
@@ -106,7 +106,7 @@ impl Spotlight {
 /// How often a silent search looks up to see whether it has been superseded.
 const POLL: Duration = Duration::from_millis(50);
 
-/// Run `argv` — a program and its arguments, never a shell — and keep at most `limit` non-blank
+/// Run `argv`, a program and its arguments, never a shell, and keep at most `limit` non-blank
 /// lines of what it prints, for at most `timeout`. Nothing is inherited but `PATH` and `HOME`;
 /// stdin is closed and stderr dropped. When the lines are in, the time is up or the output ends,
 /// the process is killed and **reaped**, so a slow Spotlight leaves neither a zombie nor a
@@ -225,7 +225,7 @@ mod tests {
             // No limit and an hour: only being superseded can end it early.
             std::thread::spawn(move || spot.search("first", None, &cwd, usize::MAX, Duration::from_secs(3600)))
         };
-        // Blocks until the first search's `cat` has the FIFO open for reading — so it is running.
+        // Blocks until the first search's `cat` has the FIFO open for reading, so it is running.
         let mut writer = std::fs::OpenOptions::new().write(true).open(&feed).unwrap();
         writer.write_all(b"/Users/me/invoice.pdf\n").unwrap();
 

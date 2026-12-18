@@ -4,7 +4,7 @@
 //! **Offline, unless the user turned live answers on.** The router itself is offline: calc,
 //! words, time zones and dates are worked out on the Mac. Currency is the one grammar a tool
 //! reaches that needs the network, and it goes through [`Service::answer_with`] exactly as the
-//! field does — so with `answers.live` off it is refused in words, and nothing is fetched; on,
+//! field does, so with `answers.live` off it is refused in words, and nothing is fetched; on,
 //! the day's table is used from cache, or fetched once (the whole table, no query text), as the
 //! field would fetch it. A tool never asks for a forecast: weather is not a calculation, and
 //! no tool takes it.
@@ -40,7 +40,7 @@ impl RouterCalculator {
         Calculation {
             value: answer.text.clone(),
             exact: (!answer.value_to_paste.is_empty() && answer.value_to_paste != answer.text).then(|| answer.value_to_paste.clone()),
-            explanation: format!("{} — {}", answer.expression, answer.subtitle),
+            explanation: format!("{} \u{2014} {}", answer.expression, answer.subtitle),
         }
     }
 

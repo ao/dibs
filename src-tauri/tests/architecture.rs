@@ -40,7 +40,7 @@ fn native_apis_are_confined_to_the_macos_platform_module() {
 
     let mut files = Vec::new();
     rust_files(Path::new("src"), &mut files);
-    assert!(!files.is_empty(), "found no Rust sources — wrong cwd?");
+    assert!(!files.is_empty(), "found no Rust sources: wrong cwd?");
 
     let mut violations = Vec::new();
     for file in &files {
@@ -80,7 +80,7 @@ fn native_apis_are_confined_to_the_macos_platform_module() {
 ///
 /// **A bound and not an existence check, and the difference is the point.**
 /// `native_apis_are_confined_to_the_macos_platform_module` above catches a `use objc2::…` in
-/// the wrong file, but it only looks at `use` and `extern crate` lines — a
+/// the wrong file, but it only looks at `use` and `extern crate` lines, a
 /// `#[link(name = "Carbon")] extern "C" { fn IsSecureEventInputEnabled() -> bool; }` pasted
 /// into `ipc/commands.rs` carries neither, so it would pass that test, pass a naive "the
 /// symbol exists somewhere" check, and break the rule both exist to hold.
@@ -89,14 +89,14 @@ fn native_apis_are_confined_to_the_macos_platform_module() {
 /// is added because the first was not where somebody was working, and then the two can be
 /// read on different paths and disagree about whether the keyboard is shielded.
 ///
-/// This file is not inside the corpus it walks — `rust_files(Path::new("src"))`, and this test
-/// lives in `tests/` — so the needle below cannot match the assertion looking for it. That
+/// This file is not inside the corpus it walks, `rust_files(Path::new("src"))`, and this test
+/// lives in `tests/`, so the needle below cannot match the assertion looking for it. That
 /// trap is real and `the_tray_pause_click_retitles_its_own_item` at the bottom of this file
 /// records the commit it cost.
 ///
 /// **Comment lines are skipped, and the first version of this test is why.** It counted
 /// *mentions* and went red on `platform/fake.rs`, whose doc comment says the fake's field
-/// mirrors this symbol on the real paster — a true sentence, naming the thing it mirrors.
+/// mirrors this symbol on the real paster, a true sentence, naming the thing it mirrors.
 /// `the_webview_never_reaches_the_backend_except_through_the_ipc_client` above learned the
 /// same lesson first and records it in the same words: a lint that punishes writing down the
 /// rule it enforces is worse than no lint. What is counted is therefore the symbol in *code*,
@@ -107,7 +107,7 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
 
     let mut files = Vec::new();
     rust_files(Path::new("src"), &mut files);
-    assert!(!files.is_empty(), "found no Rust sources — wrong cwd?");
+    assert!(!files.is_empty(), "found no Rust sources: wrong cwd?");
 
     /// Files with the needle on a line that is not a comment.
     fn naming_in_code(files: &[PathBuf], needle: &str) -> Vec<String> {
@@ -129,7 +129,7 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
     let declaring = naming_in_code(&files, SYMBOL);
 
     // The control. An absence proves nothing until the probe has found something over the
-    // same corpus, read the same way — and the first draft of this test would have passed on a
+    // same corpus, read the same way, and the first draft of this test would have passed on a
     // tree where the symbol did not exist at all.
     let trusted = naming_in_code(&files, "AXIsProcessTrusted");
     assert!(
@@ -152,7 +152,7 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
         declaring[0].starts_with("platform/macos/"),
         "`{SYMBOL}` is declared in src/{}, outside platform/macos/. A `CGEvent`-adjacent \
          extern anywhere else passes `native_apis_are_confined_to_the_macos_platform_module` \
-         — it declares no `use` line — while breaking the rule that test exists for.",
+it declares no `use` line, while breaking the rule that test exists for.",
         declaring[0]
     );
 }
@@ -163,14 +163,14 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
 /// "Nothing you copy leaves this Mac unless you turn on Ask AI with your own key" is the
 /// strongest claim this product has, and the first thing a sceptical reader does is
 /// `grep -rn reqwest src-tauri/src`. The one other request the process makes is the update
-/// check — tauri-plugin-updater's `GET` of `latest.json`, and the tarball when the user presses
-/// Restart to update (`updates/`) — which carries nothing of the user's, is made by the plugin's
+/// check, tauri-plugin-updater's `GET` of `latest.json`, and the tarball when the user presses
+/// Restart to update (`updates/`), which carries nothing of the user's, is made by the plugin's
 /// own client rather than by this crate's code, and is switched off by
 /// `updates.checkAutomatically`. So the sentence has to be true of the *code* and has to survive
 /// that grep, which is two different things:
 ///
 /// - `transport.rs`'s header used to read "The only place `reqwest` appears." The grep
-///   returns three other files — `ai/mod.rs` twice and `ai/compatible.rs` once — all of
+///   returns three other files, `ai/mod.rs` twice and `ai/compatible.rs` once, all of
 ///   them *comments*, two of which restate this very rule. A reader who runs the grep
 ///   finds the claim refuted by its own documentation and stops trusting the rest.
 /// - The header now says what is enforceable, and this test is what enforces it. Code
@@ -178,7 +178,7 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
 ///   records in full: a lint that punishes writing the rule down is worse than no lint.
 ///
 /// A second file touching `reqwest` is the failure this bounds, and it would not be
-/// malice — it would be one `reqwest::Client::new()` added where somebody happened to be
+/// malice, it would be one `reqwest::Client::new()` added where somebody happened to be
 /// working, which is how a transport seam stops being a seam and how "one adapter, one
 /// method, no logic" quietly stops being checkable at all.
 #[test]
@@ -187,7 +187,7 @@ fn the_http_client_is_reached_from_exactly_one_file() {
 
     let mut files = Vec::new();
     rust_files(Path::new("src"), &mut files);
-    assert!(!files.is_empty(), "found no Rust sources — wrong cwd?");
+    assert!(!files.is_empty(), "found no Rust sources: wrong cwd?");
 
     fn naming_in_code(files: &[PathBuf], needle: &str) -> Vec<String> {
         let mut out = Vec::new();
@@ -222,7 +222,7 @@ fn the_http_client_is_reached_from_exactly_one_file() {
         vec!["ai/transport.rs".to_string()],
         "`{SYMBOL}` is reached in code from {:?}, not from ai/transport.rs alone. Every \
          provider takes an `Arc<dyn HttpTransport>` precisely so that the only socket Dibs's \
-         own code opens is behind one adapter — and \"nothing you copy leaves this Mac unless \
+         own code opens is behind one adapter, and \"nothing you copy leaves this Mac unless \
          Ask AI is on\" is a claim about that, auditable by one grep. (The update check is \
          tauri-plugin-updater's own client and carries nothing of the user's.)",
         reaching
@@ -254,8 +254,8 @@ fn the_webview_never_reaches_the_backend_except_through_the_ipc_client() {
             let trimmed = line.trim();
 
             // Skip comments. An earlier version of this test matched the bare
-            // string and flagged a file whose comment *documented this very rule*
-            // — a lint that punishes writing down the rule it enforces is worse
+            // string and flagged a file whose comment *documented this very rule*,
+            // a lint that punishes writing down the rule it enforces is worse
             // than no lint.
             if trimmed.starts_with("//")
                 || trimmed.starts_with("*")
@@ -303,7 +303,7 @@ fn collect_ts(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Whether a file in the same directory declares `file` as a child module through
-/// `#[path = "<its name>"]` followed by a `mod …;` line — a module's tests kept in a file of their
+/// `#[path = "<its name>"]` followed by a `mod …;` line, a module's tests kept in a file of their
 /// own, as a child that reads the module's private state (`sync/service.rs`'s `lifecycle_tests`).
 fn declared_by_path(file: &Path) -> bool {
     let (Some(dir), Some(name)) = (file.parent(), file.file_name().and_then(|n| n.to_str())) else { return false };
@@ -319,7 +319,7 @@ fn declared_by_path(file: &Path) -> bool {
 fn every_source_file_is_reachable_from_a_module_declaration() {
     // An unregistered module is the worst kind of failure: `cargo test` reports
     // success because the file was never compiled, so its tests are invisible
-    // rather than passing. This actually happened — 59 capture tests sat dead
+    // rather than passing. This actually happened: 59 capture tests sat dead
     // because the module was never declared in lib.rs.
     //
     // Rule: `src/foo.rs` or `src/foo/mod.rs` must be declared in `lib.rs`;
@@ -340,7 +340,7 @@ fn every_source_file_is_reachable_from_a_module_declaration() {
             [dir, leaf] => (format!("src/{dir}/mod.rs"), leaf.trim_end_matches(".rs")),
             // A deeper `dir/mod.rs` is declared by the `mod.rs` one level up, as `mod dir;`.
             // Without this arm it fell to the one below and was looked for in *itself* as
-            // `mod mod` — which any `mod …;` line contains, so `actions/structure`, `ai/tools`,
+            // `mod mod`, which any `mod …;` line contains, so `actions/structure`, `ai/tools`,
             // `platform/macos` and `sync/backend` passed only because they declare children,
             // and `platform/macos/native`, which declares none, could not pass at all.
             [.., dir, "mod.rs"] => {
@@ -372,7 +372,7 @@ fn every_source_file_is_reachable_from_a_module_declaration() {
 
         if !declared {
             orphans.push(format!(
-                "src/{rel} is never declared — add `pub mod {module_name};` to {parent_decl_file}. \
+                "src/{rel} is never declared: add `pub mod {module_name};` to {parent_decl_file}. \
                  Until then it is not compiled and its tests do not run."
             ));
         }
@@ -384,7 +384,7 @@ fn every_source_file_is_reachable_from_a_module_declaration() {
 #[test]
 fn every_surface_declared_in_contracts_has_a_window_in_tauri_conf() {
     // A SurfaceId with no matching window label means `get_webview_window`
-    // returns None at runtime and the hotkey does nothing — a failure that only
+    // returns None at runtime and the hotkey does nothing, a failure that only
     // shows up when a user presses the key.
     let conf = fs::read_to_string("tauri.conf.json").expect("tauri.conf.json unreadable");
 
@@ -429,7 +429,7 @@ fn generated_typescript_contracts_are_present() {
 ///
 /// **Why this is an architecture test and not a unit test in `tray.rs`.** Retitling
 /// needs a `MenuItem`, a `MenuItem` needs a window server, and nothing in this
-/// repository has one — so the only available proof is that the call is present in
+/// repository has one, so the only available proof is that the call is present in
 /// the source. The first draft of this check lived inside `tray.rs` and read its own
 /// file with `include_str!`, which does not work and passed with the call deleted:
 /// **a source-text assertion inside the file it reads matches its own assertion
@@ -447,7 +447,7 @@ fn generated_typescript_contracts_are_present() {
 /// that word survives the resume: the menu bar says capture is off while every copy
 /// is being recorded. That is the one direction a privacy control's label must never
 /// fail in, and `DIBS-054` criterion 8 and `DIBS-M19` criterion 6 both assert
-/// Pause → click → Resume and never the reverse — so no criterion in the suite would
+/// Pause → click → Resume and never the reverse, so no criterion in the suite would
 /// have caught its deletion. It was absent for exactly one commit.
 #[test]
 fn the_tray_pause_click_retitles_its_own_item() {
@@ -456,7 +456,7 @@ fn the_tray_pause_click_retitles_its_own_item() {
     // The control: an absence proves nothing until the probe has found something.
     assert!(
         src.contains("fn pause_label(paused: bool)"),
-        "the probe cannot read src/tray.rs — an absence below would be the probe's, \
+        "the probe cannot read src/tray.rs, an absence below would be the probe's, \
          not the code's"
     );
 
@@ -464,7 +464,7 @@ fn the_tray_pause_click_retitles_its_own_item() {
         src.contains("item.0.set_text(pause_label(paused))"),
         "src/tray.rs's `retitle_pause_item` must set the title from `pause_label`. \
          Without it, a toggle that RESUMES capture leaves the menu item reading \
-         \"Resume capturing\" — the menu bar telling the user capture is off while \
+         \"Resume capturing\", the menu bar telling the user capture is off while \
          it is recording."
     );
 
@@ -476,7 +476,7 @@ fn the_tray_pause_click_retitles_its_own_item() {
 
     // BOTH writers of the key, which is the half the first version of this test missed.
     // It asserted only the tray's own click arm, and the Privacy pane writes the same
-    // key through `ipc::commands::set_setting` with no handle to the menu — so a pause
+    // key through `ipc::commands::set_setting` with no handle to the menu, so a pause
     // toggled from the pane left the label saying the opposite of the truth, in the
     // unsafe direction, and this test passed.
     assert!(
@@ -494,16 +494,16 @@ fn the_tray_pause_click_retitles_its_own_item() {
         "src/ipc/commands.rs's `set_setting` must retitle the tray's pause item when it \
          writes `clipboard.capturePaused`. The Privacy pane is the key's second writer, \
          and without this arm the menu bar can read \"Resume capturing\" over a session \
-         that is recording — which is the one direction this label must never fail in."
+         that is recording, which is the one direction this label must never fail in."
     );
 }
 
-/// The methods of one `impl` block, as `(name, body)` with comment lines removed — so a
+/// The methods of one `impl` block, as `(name, body)` with comment lines removed, so a
 /// doc comment that *mentions* a call is never mistaken for one.
 fn impl_methods(src: &str, header: &str) -> Vec<(String, String)> {
     let start = src
         .find(header)
-        .unwrap_or_else(|| panic!("`{header}` not found — was the impl renamed?"));
+        .unwrap_or_else(|| panic!("`{header}` not found: was the impl renamed?"));
     let block = &src[start + header.len()..];
     let block = &block[..block.find("\n}\n").unwrap_or(block.len())];
     let code: String = block
@@ -522,7 +522,7 @@ fn impl_methods(src: &str, header: &str) -> Vec<(String, String)> {
 
 /// The pool must *wrap* the AppKit calls, not merely appear in the method. A body that
 /// calls `Self::pasteboard().changeCount()` and then opens a pool for the arithmetic has a
-/// pool and drains nothing — the s-capture verifier wrote exactly that and the presence
+/// pool and drains nothing, the s-capture verifier wrote exactly that and the presence
 /// check passed. So nothing that reaches AppKit may come before the first `autoreleasepool(`.
 fn assert_pool_wraps_the_calls(method: &str, body: &str) {
     const APPKIT: &[&str] = &[
@@ -590,7 +590,7 @@ fn every_appkit_call_on_the_capture_path_drains_its_own_autorelease_pool() {
 
 /// Text Input Services is asked on the main thread only, because macOS 26 traps when it is asked
 /// anywhere else while its input-source list refreshes (`islGetInputSourceListWithAdditions` →
-/// `dispatch_assert_queue_fail`, SIGTRAP — after a layout switch, say). No behavioural test can see
+/// `dispatch_assert_queue_fail`, SIGTRAP, after a layout switch, say). No behavioural test can see
 /// it: nothing refreshes the list in a test, and this suite's threads are never the main one. The
 /// paste's keystroke is the one path that asks it from an IPC command, and it moved off the main
 /// thread once, with every test green (the verifier caught it, 2026-10-15). So the shape is held:
@@ -607,7 +607,7 @@ fn the_paste_keystroke_and_every_text_input_services_call_are_on_the_main_thread
     assert_eq!(
         flat.matches("paster.paste()").count(),
         1,
-        "the keystroke has more than one home, or none — each must be sent from the main thread"
+        "the keystroke has more than one home, or none, each must be sent from the main thread"
     );
     let home = flat.find("fn press_when_released(").expect("`press_when_released` is gone");
     let after_home = flat[home + 1..].find(" fn ").map_or(flat.len(), |i| home + 1 + i);
@@ -651,7 +651,7 @@ fn the_paste_keystroke_and_every_text_input_services_call_are_on_the_main_thread
 /// `DIBS-M55` criterion 9: the delete window is a column, created by a migration.
 ///
 /// A window kept anywhere but on the `clips` row would be emptied by the orphan sweep,
-/// which unlinks every blob no `clip_flavors` row names — so "the column exists" is the
+/// which unlinks every blob no `clip_flavors` row names, so "the column exists" is the
 /// structural half of "a deleted clip's files survive its window". Read from
 /// `migrations.rs`, a file this test is not written in (the rule above).
 #[test]
@@ -662,7 +662,7 @@ fn the_delete_window_is_a_column_on_the_clips_row() {
     assert!(migrations.contains("pinned           INTEGER NOT NULL DEFAULT 0"));
     assert!(
         migrations.contains("ALTER TABLE clips ADD COLUMN deleted_at TEXT"),
-        "no migration adds `clips.deleted_at` — DIBS-M55's window has no column to live in"
+        "no migration adds `clips.deleted_at`: DIBS-M55's window has no column to live in"
     );
 }
 
@@ -671,8 +671,8 @@ fn the_delete_window_is_a_column_on_the_clips_row() {
 ///
 /// The obvious implementation of an expiring window is a fourth phase inside `evict_at`
 /// with a `by_window` field, and `DIBS-M05` is where the claim that this list is closed is
-/// asserted. An expiry is not a budget — it runs over rows the user already deleted, on
-/// wall-clock time — so `store::trash::purge_trash_at` returns the report with all three at
+/// asserted. An expiry is not a budget, it runs over rows the user already deleted, on
+/// wall-clock time, so `store::trash::purge_trash_at` returns the report with all three at
 /// zero instead.
 #[test]
 fn eviction_still_attributes_a_removal_to_exactly_three_budgets() {
@@ -702,10 +702,10 @@ fn eviction_still_attributes_a_removal_to_exactly_three_budgets() {
 /// it is a list, written down here.
 ///
 /// A quit the **user** asked for may: `ipc::commands::quit_by_user`, which the tray's Quit,
-/// the footer's Quit and ⌘Q all reach — and `lib.rs::on_exit`, the `RunEvent::Exit` arm, which
+/// the footer's Quit and ⌘Q all reach, and `lib.rs::on_exit`, the `RunEvent::Exit` arm, which
 /// is every other way a user's copy of Dibs ends: logout, restart, shutdown, Activity Monitor,
 /// `osascript quit`. Nothing else may. Dibs also quits itself to hand over to another build,
-/// and the updater restarts it through that handover — so `on_exit` asks
+/// and the updater restarts it through that handover, so `on_exit` asks
 /// `instance::is_handing_over()` before it may name `forget_on_quit`, and that order is held
 /// here too: an exit hook that erased unguarded would wipe a user's clipboard on an update.
 #[test]
@@ -713,7 +713,7 @@ fn only_the_users_quit_doors_may_erase_the_history_on_quit() {
     const NAME: &str = "forget_on_quit";
     let mut files = Vec::new();
     rust_files(Path::new("src"), &mut files);
-    assert!(!files.is_empty(), "found no Rust sources — wrong cwd?");
+    assert!(!files.is_empty(), "found no Rust sources: wrong cwd?");
 
     let mut callers = Vec::new();
     for file in &files {
@@ -744,10 +744,10 @@ fn only_the_users_quit_doors_may_erase_the_history_on_quit() {
         callers,
         vec!["ipc/commands.rs::quit_by_user".to_string(), "lib.rs::on_exit".to_string()],
         "`forget_on_quit` erases the whole history and may be named only by a quit the user \
-         asked for — called, or passed as a function. Named from {callers:?}."
+         asked for, called, or passed as a function. Named from {callers:?}."
     );
 
-    // Both doors ask whether this is a handover before they may name the erase — a Quit
+    // Both doors ask whether this is a handover before they may name the erase, a Quit
     // pressed during a handover's stop-capture window, or the exit the handover itself makes,
     // would otherwise empty the history the successor is about to open. And the exit arm's
     // answer must leave: a guard whose `return` was deleted is a guard in name only.
@@ -770,7 +770,7 @@ fn only_the_users_quit_doors_may_erase_the_history_on_quit() {
     assert!(answer.contains("return"), "on_exit asks whether it is handing over and goes on regardless: {answer}");
 }
 
-/// A quit the user asked for that is refused — its erase failed, or capture would not settle —
+/// A quit the user asked for that is refused, its erase failed, or capture would not settle,
 /// leaves Dibs running, and must leave no `forget-pending` marker behind: the next launch
 /// would finish an erase of a history the user went on using, perhaps with the setting off
 /// (the verifier, round 3: refused quit, setting off, 40 copies, all 40 erased at the next
@@ -794,7 +794,7 @@ fn a_refused_quit_removes_the_erase_marker_before_it_says_no() {
     }
 }
 
-/// `fn …` in `code` from its name to the line that closes it — a top-level item, so its closing
+/// `fn …` in `code` from its name to the line that closes it, a top-level item, so its closing
 /// brace is the first `}` at the start of a line after it.
 fn fn_body<'a>(code: &'a str, signature: &str) -> &'a str {
     let start = code.find(signature).unwrap_or_else(|| panic!("`{signature}` not found"));
@@ -806,9 +806,9 @@ fn fn_body<'a>(code: &'a str, signature: &str) -> &'a str {
 /// `clips::run_drain` deletes rows on a thread of its own, so both ways this process stops
 /// owning the history must stop it: the handover, which hands the database to another copy of
 /// Dibs, and `RunEvent::Exit`. Otherwise the drain can begin a pass of deletes after capture
-/// has stopped — in a process whose history is now its successor's, or on its way out. Read
+/// has stopped, in a process whose history is now its successor's, or on its way out. Read
 /// from the two functions, after capture stops in the handover (stopping the drain first would
-/// let a capture's own pass leave it a backlog nobody drains — harmless on the way out, but not
+/// let a capture's own pass leave it a backlog nobody drains, harmless on the way out, but not
 /// the order the comment there gives).
 #[test]
 fn both_ways_this_process_stops_owning_the_history_stop_the_drain() {
@@ -828,7 +828,7 @@ fn both_ways_this_process_stops_owning_the_history_stop_the_drain() {
     assert!(stopped < drain, "the handover stops the drain before capture");
 }
 
-/// Byte offsets where `name` appears as a whole identifier — called, referenced, or passed.
+/// Byte offsets where `name` appears as a whole identifier, called, referenced, or passed.
 fn identifier_uses(code: &str, name: &str) -> Vec<usize> {
     let ident = |c: char| c.is_alphanumeric() || c == '_';
     code.match_indices(name)
@@ -923,9 +923,9 @@ fn prepared_stack_mutations_remain_serial_after_worker_dispatch() {
     }
 }
 
-/// The commands that change the delete window can take seconds on a long history — a Clear of
+/// The commands that change the delete window can take seconds on a long history, a Clear of
 /// 100,000 clips took 3.9 s, its ⌘Z 5.2 s, "Erase everything now" 3.8 s (the verifier, at the
-/// merge) — and a delete waits for any of them (`Store::window_lock`). A synchronous Tauri
+/// merge), and a delete waits for any of them (`Store::window_lock`). A synchronous Tauri
 /// command runs inline on the main thread (tauri-macros 2.6), so each of those seconds was a
 /// frozen app. `#[tauri::command(async)]` runs them on the async runtime instead. Read from the
 /// attribute above each one, so a later edit back to `#[tauri::command]` fails here.
@@ -973,12 +973,12 @@ fn push_clip_moves_its_history_insert_off_the_main_thread() {
     assert!(blocking < work, "push_clip enters history before the blocking task");
 }
 
-/// `ask_selection` asks the frontmost application for its selection over Accessibility — two
-/// messages, each of which a hung app held for AX's default six seconds — and its predecessor
+/// `ask_selection` asks the frontmost application for its selection over Accessibility, two
+/// messages, each of which a hung app held for AX's default six seconds, and its predecessor
 /// `get_selected_text` was a synchronous command once, so on the main thread, called every time
 /// the Ask tab was entered: a beachballing frontmost app froze the hotkeys, the paste and the
 /// second-launch handshake with it. It runs on the async runtime, and both elements it sends to
-/// are given a second (`platform/macos/focused_app.rs`, which no Linux build compiles — so its
+/// are given a second (`platform/macos/focused_app.rs`, which no Linux build compiles, so its
 /// source is read here).
 #[test]
 fn the_selection_read_for_ask_runs_off_the_main_thread_and_gives_a_hung_app_a_second() {
@@ -1006,7 +1006,7 @@ fn the_selection_read_for_ask_runs_off_the_main_thread_and_gives_a_hung_app_a_se
 
 /// DIBS-068. `clips::sweep_orphaned_blobs` had a doc comment, tests and no production caller,
 /// while `capture::pipeline` and `store::clips` both named it as the backstop for the blobs a
-/// crash leaves — so those files stayed on disk for good, outside the byte budget. No unit test
+/// crash leaves, so those files stayed on disk for good, outside the byte budget. No unit test
 /// can see a launch, so the shape is held: the launch path starts the sweep after the store is
 /// open (its migrations run inside `open_or_recover`) and after the cut-short erasures are
 /// finished, which unlink their own files first.
@@ -1053,7 +1053,7 @@ fn the_orphaned_blob_sweep_runs_at_launch_once_the_store_is_open() {
 /// `setFrameTopLeftPoint:` on the main queue with `dispatch_async`, even from the main thread
 /// (`platform_impl/macos/util/async.rs`, `window.rs:728-760`). `MacPanel::show` orders the panel
 /// front synchronously, so a placement through them showed the panel at its old frame and moved
-/// it a moment later — onto the other display, with two — and the Space check, its repair and the
+/// it a moment later, onto the other display, with two, and the Space check, its repair and the
 /// `panel shown` log line all read the frame being left (review, 2026-10-26). The startup restore
 /// had the same flaw against a show inside `setup`. A source check because no test here has a
 /// window server to watch the jump; read from outside the files, per the rule above.
@@ -1069,7 +1069,7 @@ fn the_panel_is_never_placed_through_taos_queued_setters() {
         for setter in [".set_size(", ".set_position(", ".set_outer_position(", ".set_inner_size("] {
             assert!(
                 !src.contains(setter),
-                "{path} places a window with `{setter}`, which tao only queues — set the \
+                "{path} places a window with `{setter}`, which tao only queues, set the \
                  NSPanel's frame (`MacPanel::reposition`)"
             );
         }
@@ -1080,7 +1080,7 @@ fn the_panel_is_never_placed_through_taos_queued_setters() {
 
 /// Every menu-bar item that puts the hub on screen tells the webview so with `surface:shown`.
 ///
-/// That event is where a reopen resets — the cursor back to the top, a stale toast cleared — and
+/// That event is where a reopen resets, the cursor back to the top, a stale toast cleared, and
 /// *Clear history…* and a refused *Quit* showed the hub without it, so a hub opened from either
 /// came back with the last visit's cursor and toast (review, 2026-10-26). The hotkey, double-tap,
 /// *Settings…* and the handover all send it. A source check, as the pause title's is: the tray's
@@ -1092,7 +1092,7 @@ fn every_tray_item_that_shows_the_hub_announces_it() {
         .iter()
         .flat_map(|call| src.match_indices(call).map(|(at, _)| at).collect::<Vec<_>>())
         .collect();
-    // The control: the probe found the shows it is about — Open/Ask, Clear, Quit.
+    // The control: the probe found the shows it is about: Open/Ask, Clear, Quit.
     assert!(shows.len() >= 3, "the probe found {} shows in src/tray.rs", shows.len());
     for at in shows {
         // The announcement belongs to the same arm: before the next arm of `on_menu_event`'s
@@ -1117,7 +1117,7 @@ fn every_tray_item_that_shows_the_hub_announces_it() {
 /// `capabilities/default.json` granted `show`, `hide`, `close`, `set-position`, `set-size` and
 /// `set-focus` on both windows, and the front end calls none of them: it reaches Rust through
 /// `invoke` and `listen` alone (`the_webview_never_reaches_the_backend_except_through_the_ipc_client`).
-/// Each was a door left open for any script that got into a webview — `close` destroys a panel
+/// Each was a door left open for any script that got into a webview: `close` destroys a panel
 /// that is built once at startup, for the rest of the session; `set-focus` activates Dibs and
 /// takes the focus paste-back depends on; `show` and the setters go round `MacPanel` (review,
 /// 2026-10-26). `start-dragging` stays: `data-tauri-drag-region` is how the panel is moved. The
@@ -1159,14 +1159,14 @@ fn the_webview_is_granted_no_window_verb_it_does_not_use() {
 /// A double-click on the chrome never resizes a window, and every undecorated window can be moved.
 ///
 /// Tauri's drag script (`drag.js`, Tauri 2.11.5) turns a double-click in a
-/// `data-tauri-drag-region` into `internal_toggle_maximize` — on macOS at the mouse-up — and
+/// `data-tauri-drag-region` into `internal_toggle_maximize`, on macOS at the mouse-up, and
 /// `core:default` allows it. `"maximizable": false` stops only half of what that does. The command
 /// (`window/plugin.rs`) *un*-maximizes any resizable window that reads as maximized, and tao reads
 /// a window without a title bar as maximized whenever its frame is the size of its screen's visible
 /// frame (`is_zoomed`, tao 0.35.3 `platform_impl/macos/window.rs`). The panel is resizable and
 /// borderless, and `MacPanel::reposition`'s clamp makes it exactly that size whenever the user's
 /// size is bigger than the screen it opens on. The un-maximize then sets the frame tao keeps for
-/// it, which tao only records when it maximizes — so the default, 800×600 at (50, 50), the corner
+/// it, which tao only records when it maximizes, so the default, 800×600 at (50, 50), the corner
 /// of the primary display. With the chrome a drag region from end to end (FX-DRAG, 2026-10-30), a
 /// double-click on a footer was all it took. So the verb is denied: a deny outranks an allow
 /// (`ipc/authority.rs`, `resolve_access`), and Tauri refuses it before it runs.
@@ -1176,7 +1176,7 @@ fn the_webview_is_granted_no_window_verb_it_does_not_use() {
 /// 2026-10-30, #23). The page stops the double-click's mouse-up before the script sees it
 /// (`src/ui/dragRegion.ts`); this is the floor under that.
 ///
-/// And every undecorated window is in a capability that lets it be dragged — those
+/// And every undecorated window is in a capability that lets it be dragged, those
 /// `tauri.conf.json` builds, and the stickies, built at run time as `sticky-<note id>`
 /// (`stickies::LABEL_PREFIX`, `.decorations(false)`): with no title bar, a drag region is its only
 /// handle, and a window left out of the capability would have one that does nothing.
@@ -1276,7 +1276,7 @@ fn swift_sources() -> Vec<(String, String)> {
 /// The Swift bridge is reached from one Rust module, `platform/macos/native/`.
 ///
 /// Every `@_cdecl` the Swift exports is a raw C symbol, and an `extern "C"` block naming one
-/// carries no `use` line — so `native_apis_are_confined_to_the_macos_platform_module` above
+/// carries no `use` line, so `native_apis_are_confined_to_the_macos_platform_module` above
 /// cannot see a second declaration in, say, `ai/apple.rs`, and the bridge would stop being one
 /// seam that A1's fake can stand in for (AGENTS.md §1.5). So each exported name is counted in
 /// code, the way `the_secure_input_read_does_not_escape_the_macos_module` counts its symbol.
@@ -1295,7 +1295,7 @@ fn the_swift_bridge_is_named_only_in_platform_macos_native() {
     // answer and not the probe's.
     assert!(
         exported.iter().any(|name| name == "dibs_on_device_model_availability"),
-        "found no `@_cdecl` exports in {} Swift files — wrong cwd, or the bridge moved",
+        "found no `@_cdecl` exports in {} Swift files, wrong cwd, or the bridge moved",
         swift.len()
     );
 
@@ -1318,7 +1318,7 @@ fn the_swift_bridge_is_named_only_in_platform_macos_native() {
         for file in &naming {
             assert!(
                 file.starts_with("platform/macos/native/"),
-                "`{name}` is named in src/{file}, outside platform/macos/native/ — the one module \
+                "`{name}` is named in src/{file}, outside platform/macos/native/, the one module \
                  the Swift bridge is reached through"
             );
         }
@@ -1370,11 +1370,11 @@ fn every_swift_export_is_declared_in_rust_by_the_same_name() {
 /// The bridge never names Apple's off-device model.
 ///
 /// Ask on by default rests on one claim: Apple's model runs **on this Mac**, so the reason
-/// for "off by default" — that a question leaves the machine — does not apply (the next-round
+/// for "off by default", that a question leaves the machine, does not apply (the next-round
 /// plan, 2026-10-28). FoundationModels also offers a model that runs on Apple's servers
 /// (`PrivateCloudComputeLanguageModel`, in the macOS 27 SDK). A Swift line that named it would
 /// make the claim false while every Rust test stayed green, so the name is refused anywhere in
-/// the Swift sources, comments included — the bridge's own header says what it avoids without
+/// the Swift sources, comments included, the bridge's own header says what it avoids without
 /// spelling it.
 #[test]
 fn the_swift_bridge_never_names_the_off_device_model() {
@@ -1382,7 +1382,7 @@ fn the_swift_bridge_never_names_the_off_device_model() {
     // The control: these are the sources that ask the on-device model.
     assert!(
         swift.iter().any(|(_, text)| text.contains("SystemLanguageModel")),
-        "found no Swift that asks `SystemLanguageModel` in {} files — wrong cwd?",
+        "found no Swift that asks `SystemLanguageModel` in {} files, wrong cwd?",
         swift.len()
     );
     for (path, text) in &swift {
@@ -1399,8 +1399,8 @@ fn the_swift_bridge_never_names_the_off_device_model() {
 
 /// The bridge reads a date's parts on the Gregorian calendar, never the user's.
 ///
-/// Rust works out a reminder's day and time with `jiff` — the ISO calendar, which is the
-/// Gregorian one — and hands EventKit `2026`, `10`, `27`, `17:00` (`agenda::store::DueParts`).
+/// Rust works out a reminder's day and time with `jiff`, the ISO calendar, which is the
+/// Gregorian one, and hands EventKit `2026`, `10`, `27`, `17:00` (`agenda::store::DueParts`).
 /// `Calendar.current` is whatever calendar the Mac is set to, and on a Mac in Thailand that is the
 /// Buddhist one by default (as it can be the Japanese or an Islamic one elsewhere): `2026` there is
 /// 1483 in the Gregorian count, so the alarm of "remind me at 5 to call Sam" would be set five
@@ -1411,7 +1411,7 @@ fn the_swift_bridge_reads_dates_on_the_gregorian_calendar_not_the_users() {
     // The control: the source that turns a reminder's parts into a date.
     assert!(
         swift.iter().any(|(_, text)| text.contains("dueDateComponents")),
-        "found no Swift that sets a reminder's due date in {} files — wrong cwd, or the bridge moved",
+        "found no Swift that sets a reminder's due date in {} files, wrong cwd, or the bridge moved",
         swift.len()
     );
     for (path, text) in &swift {
@@ -1431,11 +1431,11 @@ fn the_swift_bridge_reads_dates_on_the_gregorian_calendar_not_the_users() {
 
 /// Upgrade #4 (0.4.0): every Tauri command that reaches sync runs off the main thread. A
 /// synchronous command runs ON it, and a hook there waited for the queue's door, which waits for a
-/// round's commit — so a pin, a hide or a rename froze the app while a large first sync committed;
+/// round's commit, so a pin, a hide or a rename froze the app while a large first sync committed;
 /// and `set_setting` started sync there, Keychain read, folder walk and all. So: every command whose
 /// body reaches `sync::service` is `async`, none of them starts sync itself (a start is signalled
 /// to the sync thread, `SyncService::request_start`), and the computer's name the devices list
-/// shows — a `scutil` run — is read on the sync thread, not in the launch's setup.
+/// shows, a `scutil` run, is read on the sync thread, not in the launch's setup.
 ///
 /// Commands in files another stream owns are named below with why, and converted there; the list
 /// can only shrink.
@@ -1453,7 +1453,7 @@ fn every_command_that_reaches_sync_runs_off_the_main_thread() {
         for (at, _) in source.match_indices("#[tauri::command") {
             // Only an attribute is a command: nothing but indentation before it on its line. A
             // string, a comment or a doc that names the attribute is not one, and the "body" read
-            // after it — to the next unindented `}` — runs on through whatever tests follow.
+            // after it, to the next unindented `}`, runs on through whatever tests follow.
             let line = &source[source[..at].rfind('\n').map_or(0, |n| n + 1)..at];
             if !line.trim().is_empty() {
                 continue;
@@ -1472,7 +1472,7 @@ fn every_command_that_reaches_sync_runs_off_the_main_thread() {
             if !is_async && !excused {
                 offenders.push(format!("{file}: `{name}` reaches sync on the main thread"));
             }
-            assert!(!(is_async && excused), "{file}: `{name}` is async now — take it off NOT_YET");
+            assert!(!(is_async && excused), "{file}: `{name}` is async now, take it off NOT_YET");
             assert!(!body.contains(".start()"), "{file}: `{name}` starts sync on its own thread; signal it (`request_start`)");
             if body.contains("sync::service::BACKUP_KEY") {
                 backup_switch = Some((name.clone(), is_async, body.contains(".request_start()")));
@@ -1486,7 +1486,7 @@ fn every_command_that_reaches_sync_runs_off_the_main_thread() {
         Some(("set_setting".to_owned(), true, true)),
         "the backup switch's command is not an async one that signals the sync thread"
     );
-    assert!(reaching >= 20, "the probe found only {reaching} commands that reach sync — wrong cwd, or the hooks moved");
+    assert!(reaching >= 20, "the probe found only {reaching} commands that reach sync, wrong cwd, or the hooks moved");
     for (name, why) in NOT_YET {
         assert!(why.len() > name.len() && why.contains(' '), "`{name}` needs a reason");
     }
@@ -1499,7 +1499,7 @@ fn every_command_that_reaches_sync_runs_off_the_main_thread() {
 /// only. The Ask window has the same capabilities and draws a model's output; it must not ask for
 /// the recovery code, erase the synced copy, say a Mac was lost, join, move the folder or forget a
 /// Mac. Read from the source: each `sync_*` command registered in `lib.rs` takes the webview it was
-/// called from, and its body's first statement is `require_panel(webview.label())?;` — and the gate
+/// called from, and its body's first statement is `require_panel(webview.label())?;`, and the gate
 /// `sync::commands` uses is the shell's own test of the same label (`sync/` may not name `ipc`,
 /// `tests/sync_scope.rs`).
 #[test]
@@ -1590,15 +1590,15 @@ fn every_sync_command_runs_its_work_on_the_dedicated_sync_thread() {
     assert!(checked >= 20, "the probe found only {checked} registered sync commands");
 }
 
-/// The commands the panel sends in turn — each family's through one `commandQueue()`
-/// (`src/surfaces/clipboard/inTurn.ts`), waiting for each to answer before the next — read from
+/// The commands the panel sends in turn, each family's through one `commandQueue()`
+/// (`src/surfaces/clipboard/inTurn.ts`), waiting for each to answer before the next, read from
 /// their TypeScript, file by file.
 ///
 /// Every use is accounted for, or the probe fails (the UI re-check, #20): a queue is made only as
 /// `const NAME = commandQueue(`, and every later use of `NAME` is a command sent
 /// (`NAME(() => invoke…('name'`), the settings barrier (`NAME(() => Promise.resolve())`) or a
-/// subscription to late answers (`NAME.onLate(`). Anything else — a queue made another way, a send
-/// through a variable — is a use this probe cannot read, not one it may skip. Comments and imports
+/// subscription to late answers (`NAME.onLate(`). Anything else, a queue made another way, a send
+/// through a variable, is a use this probe cannot read, not one it may skip. Comments and imports
 /// are not uses.
 fn queued_commands() -> Vec<(String, String)> {
     fn ident(c: char) -> bool {
@@ -1713,12 +1713,12 @@ fn every_command_a_panel_queue_sends_answers_even_when_it_panics() {
     assert!(offenders.is_empty(), "{}", offenders.join("\n"));
 }
 
-/// Settings holds the panel's hotkeys off the panel's own chords, and leaves the global ones alone —
+/// Settings holds the panel's hotkeys off the panel's own chords, and leaves the global ones alone,
 /// the chords the system registers for every app (`src/surfaces/clipboard/keymap/fixedChords.ts`'s
 /// `GLOBAL_HOTKEYS`). The UI re-check, #19: that side was "every `hotkey.*` but `hotkey.surface.*`",
 /// so the stickies' global `hotkey.stickies.toggle` was judged a key of the panel's. The list is
 /// named one by one now, and held here to what Rust registers: the surfaces' chords, and every other
-/// chord bound with the registry outside `hotkeys/` — today the stickies' alone.
+/// chord bound with the registry outside `hotkeys/`, today the stickies' alone.
 #[test]
 fn settings_knows_every_hotkey_the_system_registers_for_every_app() {
     use dibs_lib::contracts::SurfaceId;

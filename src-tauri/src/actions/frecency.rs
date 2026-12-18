@@ -1,4 +1,4 @@
-//! Frecency — the third factor in spec §9's `fuzzy × typeAffinity × frecency`.
+//! Frecency: the third factor in spec §9's `fuzzy × typeAffinity × frecency`.
 //!
 //! ## The seam, and why it is a trait
 //!
@@ -8,7 +8,7 @@
 //!
 //! So persistence goes behind [`FrecencyStore`] with two implementations:
 //! [`InMemoryFrecency`] for tests and for a first run, and [`SqliteFrecency`] for
-//! real use. That is not architecture for its own sake — it is what lets
+//! real use. That is not architecture for its own sake, it is what lets
 //! [`factor`]'s decay curve be tested at simulated timestamps years apart without
 //! a database, and it is what makes `ranking`'s tests deterministic.
 //!
@@ -37,7 +37,7 @@
 //! "I always uppercase text" are learned separately. One consequence is worth
 //! naming: usage learned on `Text` clips does not boost the same action on a
 //! `Json` clip, so learning is per-kind and therefore slower than a single global
-//! counter would be. That is the spec's formula and it is the right trade — a
+//! counter would be. That is the spec's formula and it is the right trade, a
 //! global counter would put "Base64 encode" above "Pretty-print JSON" on a JSON
 //! clip purely because the user encodes a lot of text.
 
@@ -57,7 +57,7 @@ pub const HALF_LIFE_DAYS: f64 = 14.0;
 /// How much a fresh, heavily-used action can multiply its score by.
 ///
 /// Capped, and capped low. Frecency is a tiebreak among things that already match
-/// the query and already apply to the clip — if it could dominate, the panel would
+/// the query and already apply to the clip, if it could dominate, the panel would
 /// stop responding to what the user typed, which is the specific way learned
 /// rankings become infuriating.
 pub const FRECENCY_MAX: f64 = 4.0;
@@ -78,8 +78,8 @@ pub struct Usage {
 
 /// Why writing usage failed.
 ///
-/// A `String` rather than a `rusqlite::Error`, so the trait — and therefore the
-/// in-memory fake and any future backend — does not depend on SQLite. The detail
+/// A `String` rather than a `rusqlite::Error`, so the trait, and therefore the
+/// in-memory fake and any future backend, does not depend on SQLite. The detail
 /// is preserved in the message; nothing branches on it.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum FrecencyError {
@@ -91,7 +91,7 @@ pub enum FrecencyError {
 ///
 /// `""` for a query or global action, matching the column's `DEFAULT ''`. A
 /// function rather than an inline `map_or` so the read and the write can never
-/// disagree about the key — which would look like frecency simply not working.
+/// disagree about the key, which would look like frecency simply not working.
 pub fn bucket(kind: Option<ClipKind>) -> &'static str {
     kind.map_or("", |k| k.as_str())
 }
@@ -129,15 +129,15 @@ pub trait FrecencyStore: Send + Sync {
 ///
 /// The properties that matter, each pinned by a test:
 ///
-/// * **Never used is exactly `1.0`** — a neutral multiplier. An unused action must
+/// * **Never used is exactly `1.0`**: a neutral multiplier. An unused action must
 ///   be ranked purely on how well it matches, not penalised for being new.
 /// * **Monotone in count and in recency**, so the ranking cannot reward you for
 ///   using something less.
 /// * **Bounded above by [`FRECENCY_MAX`]**, so frecency can break a tie but never
 ///   overrule the query.
-/// * **A timestamp in the future does not amplify anything.** Clocks go backwards
-///   — NTP corrections, a laptop restored from a backup, a user fixing their
-///   timezone — and an unclamped `0.5^negative` grows without bound, so a single
+/// * **A timestamp in the future does not amplify anything.** Clocks go backwards,
+/// NTP corrections, a laptop restored from a backup, a user fixing their
+///   timezone, and an unclamped `0.5^negative` grows without bound, so a single
 ///   bad row could pin one action to the top of the panel forever.
 pub fn factor(usage: Option<&Usage>, now: SystemTime) -> f64 {
     let Some(usage) = usage else { return 1.0 };
@@ -159,7 +159,7 @@ pub fn factor(usage: Option<&Usage>, now: SystemTime) -> f64 {
 /// An in-memory [`FrecencyStore`].
 ///
 /// Not only a test double: it is also the correct implementation for a context
-/// with no database — the dev harness that serves fixture clips in a browser, and
+/// with no database, the dev harness that serves fixture clips in a browser, and
 /// any future ephemeral mode. That is why it is a real type rather than a
 /// `#[cfg(test)]` mock.
 #[derive(Debug, Default)]
@@ -305,7 +305,7 @@ impl FrecencyStore for SqliteFrecency {
 /// The store's own formatter, under a local name.
 ///
 /// Delegated rather than reimplemented so `action_usage.used_at` is
-/// byte-identical to `clips.last_copied_at` — eviction compares those
+/// byte-identical to `clips.last_copied_at`, eviction compares those
 /// lexicographically, and two timestamp formats in one database is a trap for
 /// whoever writes the next query.
 ///
@@ -326,11 +326,11 @@ fn format_iso8601(t: SystemTime) -> String {
 /// come from us, and guessing at it would be worse than skipping the row.
 ///
 /// The civil-date arithmetic is Howard Hinnant's `days_from_civil`, which is exact
-/// for the whole proleptic Gregorian calendar and has no branch on leap years —
+/// for the whole proleptic Gregorian calendar and has no branch on leap years,
 /// the place a hand-written date conversion normally goes wrong.
 pub fn parse_iso8601(text: &str) -> Option<SystemTime> {
     let bytes = text.as_bytes();
-    // 1970-01-01T00:00:00Z — 20 bytes, fixed positions. Anything else is not ours.
+    // 1970-01-01T00:00:00Z: 20 bytes, fixed positions. Anything else is not ours.
     if bytes.len() != 20 || bytes[4] != b'-' || bytes[7] != b'-' || bytes[10] != b'T' {
         return None;
     }
@@ -340,7 +340,7 @@ pub fn parse_iso8601(text: &str) -> Option<SystemTime> {
 
     // Digits and nothing else: `i64::from_str` also takes a sign, so `T-0:00:00Z` and
     // `2026-+1-01T…` read as timestamps no writer here produces. Found by the `iso8601` fuzz
-    // target, whose property is the doc's own — a string in any other shape is not ours.
+    // target, whose property is the doc's own, a string in any other shape is not ours.
     let field = |from: usize, to: usize| {
         let digits = text.get(from..to)?;
         if digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -437,8 +437,8 @@ mod tests {
     #[test]
     fn using_something_more_ranks_it_higher_until_the_cap() {
         // Strictly increasing below [`FRECENCY_MAX`], then flat. The flat part is
-        // the intended behaviour, not a bug — see
-        // `the_boost_saturates_rather_than_growing_without_bound` — so the
+        // the intended behaviour, not a bug, see
+        // `the_boost_saturates_rather_than_growing_without_bound`, so the
         // monotonicity claim is only made where the cap is not what is being
         // measured.
         let scored = |count: u32| {
@@ -502,7 +502,7 @@ mod tests {
         assert!(ten > one, "more uses must still rank higher");
         assert!(
             ten < one * 10.0,
-            "one={one} ten={ten} — this is not sublinear"
+            "one={one} ten={ten}: this is not sublinear"
         );
         assert!(
             ten < FRECENCY_MAX - 1.0,
@@ -543,7 +543,7 @@ mod tests {
         // Towards 1.0, not towards 0: an action you used a year ago should rank
         // like one you have never used, never *worse* than it. At ten years the
         // boost is smaller than an f64 can hold beside 1.0, so it is exactly
-        // neutral — which is the correct limit, not a rounding accident.
+        // neutral, which is the correct limit, not a rounding accident.
         let ancient = factor(
             Some(&Usage {
                 count: 1_000,
@@ -759,7 +759,7 @@ mod tests {
     #[test]
     fn a_row_with_an_unparseable_timestamp_is_skipped_not_defaulted() {
         // Defaulting a corrupt row to "now" would make it the most recently used
-        // action in the panel — the worst possible response to bad data.
+        // action in the panel, the worst possible response to bad data.
         let store = Arc::new(Store::open_in_memory().unwrap());
         store
             .conn()
@@ -820,7 +820,7 @@ mod tests {
         // `parse_iso8601` is strict about length and separator positions, and the
         // only strings it ever sees come from `store::clips::iso8601`. If that
         // formatter grew fractional seconds or an offset, every row would fail to
-        // parse and frecency would stop working with no error anywhere — so the
+        // parse and frecency would stop working with no error anywhere, so the
         // shape it produces is asserted here rather than assumed.
         for seconds in [0u64, 1, 1_600_000_000, 1_800_000_000, 4_107_542_400] {
             let t = UNIX_EPOCH + Duration::from_secs(seconds);

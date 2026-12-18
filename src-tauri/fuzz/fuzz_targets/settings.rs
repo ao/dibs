@@ -3,7 +3,7 @@
 //! readers that turn their values into behaviour.
 //!
 //! Properties:
-//! - loading never fails and never panics — the app must start whatever is in the file;
+//! - loading never fails and never panics, the app must start whatever is in the file;
 //! - every schema key has an effective value, and a boolean setting is reported as a boolean (what
 //!   Rust honours, which `Settings::effective` promises);
 //! - every reader of a number clamps what it read: the eviction budgets are never negative, the

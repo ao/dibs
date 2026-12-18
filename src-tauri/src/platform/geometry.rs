@@ -6,25 +6,25 @@
 //! the screen bounds itself. this is very important."
 //!
 //! That is a claim about arithmetic, and arithmetic that lives inside a function which
-//! also calls `NSScreen` cannot be tested — you would be asserting the shape of the
+//! also calls `NSScreen` cannot be tested, you would be asserting the shape of the
 //! machine the test happens to run on. Every number below is decided here, where a
 //! test can hand it a 6016×3384 screen, a cursor in the bottom-right corner and a
 //! window bigger than the display, and check the answer.
 //!
 //! It has already gone wrong twice. The panel was reported as "hidden behind the mac
-//! notch", and the cursor path clamped exactly one edge — `y.max(0)` — so a cursor near
+//! notch", and the cursor path clamped exactly one edge, `y.max(0)`, so a cursor near
 //! the right edge put most of the window off the side of the display, and a cursor near
 //! the bottom put it under the Dock.
 //!
 //! ## The coordinate space
 //!
-//! Everything here is in **logical points, top-left origin, y growing downward** — the
+//! Everything here is in **logical points, top-left origin, y growing downward**, the
 //! space Tauri's `LogicalPosition` uses. Callers convert from Cocoa's bottom-left
 //! origin *before* calling in, which keeps the flip in one place next to the `NSScreen`
 //! call that supplies the primary screen's height.
 //!
 //! Logical rather than physical on purpose: physical coordinates need a scale factor,
-//! and on a mixed-DPI desk there is no single correct one — the old code multiplied a
+//! and on a mixed-DPI desk there is no single correct one, the old code multiplied a
 //! *global* coordinate by *one screen's* `backingScaleFactor`, which is wrong for every
 //! screen but the primary. Points have no scale factor to get wrong.
 
@@ -82,7 +82,7 @@ impl Rect {
 ///    alone would leave 50 points under the Dock forever.
 /// 2. **Slide into range.** Push the origin right/down if it is short of the top-left
 ///    edge, then left/up if the far edge overhangs. The second clamp is applied after
-///    the first so the top-left edge wins a conflict — with a window exactly the size
+///    the first so the top-left edge wins a conflict, with a window exactly the size
 ///    of the bounds both clamps are satisfied, and with a *larger* one step 1 has
 ///    already removed the conflict.
 ///
@@ -96,8 +96,8 @@ pub fn clamp_into(desired: Rect, bounds: Rect) -> Rect {
     let max_x = bounds.right() - width;
     let max_y = bounds.bottom() - height;
 
-    // `min` before `max` so that when `max_x < bounds.x` — impossible after the shrink
-    // above, but not if a caller passes a degenerate `bounds` — the origin still lands
+    // `min` before `max` so that when `max_x < bounds.x`, impossible after the shrink
+    // above, but not if a caller passes a degenerate `bounds`, the origin still lands
     // on the visible top-left rather than outside it.
     let x = desired.x.min(max_x).max(bounds.x);
     let y = desired.y.min(max_y).max(bounds.y);
@@ -110,7 +110,7 @@ pub fn clamp_into(desired: Rect, bounds: Rect) -> Rect {
 /// The cursor lands just inside the window's top-left corner rather than at its centre,
 /// which is what Maccy, LaunchBar and every macOS context menu do: the list grows down
 /// and to the right from where you clicked, so the row nearest the pointer is the first
-/// one — and a centred window would put row ten under your hand.
+/// one, and a centred window would put row ten under your hand.
 ///
 /// [`CURSOR_INSET`] is the small offset that keeps the pointer from landing exactly on
 /// the window's edge, where a click would hit the frame rather than the first row.
@@ -134,7 +134,7 @@ pub fn at_cursor(cursor_x: f64, cursor_y: f64, size: (f64, f64), bounds: Rect) -
 /// to notice makes the panel feel detached from the gesture that opened it.
 pub const CURSOR_INSET: f64 = 8.0;
 
-/// Centre horizontally, a third of the way down — the launcher position, clamped.
+/// Centre horizontally, a third of the way down, the launcher position, clamped.
 ///
 /// A third rather than a half because the window grows downward as the list fills, and
 /// because the eye rests above centre. Still clamped: a window taller than the visible
@@ -161,7 +161,7 @@ pub const MIN_PANEL_SIZE: (f64, f64) = (420.0, 400.0);
 /// `false` means a display in the middle of changing, not a small one: no Mac display is that
 /// small, but `visibleFrame` has been seen at 0×0 while one reconfigures (a monitor waking, a
 /// resolution change). [`clamp_into`] fits whatever it is given, so clamping into that made the
-/// panel 0×0 — and a 0×0 panel stays invisible for the rest of the session. A caller that hears
+/// panel 0×0, and a 0×0 panel stays invisible for the rest of the session. A caller that hears
 /// `false` leaves the panel where it is.
 pub fn can_hold_panel(bounds: &Rect) -> bool {
     bounds.width >= MIN_PANEL_SIZE.0 && bounds.height >= MIN_PANEL_SIZE.1
@@ -195,7 +195,7 @@ pub struct ChosenSize {
 
 impl ChosenSize {
     /// The user's size, given what the window measures now: the chosen one while the window is
-    /// still at the size a placement forced, and otherwise what it measures — which is then the
+    /// still at the size a placement forced, and otherwise what it measures, which is then the
     /// user's own, because only they resize it.
     pub fn chosen(&mut self, measured: (f64, f64)) -> (f64, f64) {
         if let (Some(chosen), Some(forced)) = (self.chosen, self.forced) {
@@ -234,12 +234,12 @@ pub fn screen_under(x: f64, y: f64, screens: &[Rect]) -> Option<usize> {
 }
 
 /// Which of `screens` (each display's full frame) holds the largest part of `frame`, as an
-/// index — `None` when it overlaps none of them.
+/// index: `None` when it overlaps none of them.
 ///
 /// The largest part, which is how AppKit picks a window's `screen` too: a panel dragged mostly
 /// onto a second display belongs to that display, whichever one has the keyboard. Placing the
-/// panel "where it was left" used to clamp it into `NSScreen::mainScreen` — the screen with the
-/// *focused* window — so a panel left on display B was pulled to display A's edge whenever the
+/// panel "where it was left" used to clamp it into `NSScreen::mainScreen`, the screen with the
+/// *focused* window, so a panel left on display B was pulled to display A's edge whenever the
 /// app the user was in sat on A (review, 2026-10-26).
 pub fn screen_holding_most_of(frame: Rect, screens: &[Rect]) -> Option<usize> {
     screens
@@ -251,7 +251,7 @@ pub fn screen_holding_most_of(frame: Rect, screens: &[Rect]) -> Option<usize> {
         .map(|(index, _)| index)
 }
 
-/// Where an open panel should go once the displays have changed — `None` to leave it.
+/// Where an open panel should go once the displays have changed: `None` to leave it.
 ///
 /// `screens` pairs each display's full frame with its visible frame, primary first. The panel
 /// belongs to the display holding most of it, or to the primary when a display unplugged under it
@@ -323,7 +323,7 @@ mod tests {
     #[test]
     fn a_window_taller_than_the_screen_is_shrunk_rather_than_pushed_under_the_dock() {
         // Moving cannot fix this, so clamping the position alone would leave part of
-        // the window permanently off screen — which is the requirement, not a nicety.
+        // the window permanently off screen, which is the requirement, not a nicety.
         // The default hub is 860×800 and a small laptop's visible height is less.
         let bounds = Rect::new(0.0, 38.0, 1280.0, 712.0);
         let placed = at_cursor(600.0, 400.0, (860.0, 800.0), bounds);
@@ -346,7 +346,7 @@ mod tests {
     #[test]
     fn the_cursor_sits_just_inside_the_window_not_at_its_centre() {
         // The list grows down and right from the pointer, as every macOS context menu
-        // does — so the row nearest your hand is the first one.
+        // does, so the row nearest your hand is the first one.
         //
         // A window small enough that no clamp fires, deliberately: this test is about
         // the anchor, and the clamping cases have their own tests. A larger one would
@@ -394,7 +394,7 @@ mod tests {
     fn a_panel_left_on_the_second_display_belongs_to_that_display() {
         // "Where it was left" clamped against the screen with the keyboard focus, so a panel on
         // display B was dragged to display A's edge whenever the user's app was on A. Its own
-        // screen is the one holding most of it — here B, though its corner is on A.
+        // screen is the one holding most of it, here B, though its corner is on A.
         let screens = two_full_frames();
         let mostly_on_b = Rect::new(1300.0, 200.0, 860.0, 800.0);
         assert_eq!(screen_holding_most_of(mostly_on_b, &screens), Some(1));
@@ -485,7 +485,7 @@ mod tests {
         // Defensive: `visibleFrame` has been observed as zero-sized during display
         // reconfiguration (a monitor waking, a resolution change). The window must not
         // be flung to a negative coordinate on the way through. `clamp_into` fits what it is
-        // given — a 0×0 panel here — so `can_hold_panel` is what keeps a caller from asking.
+        // given, a 0×0 panel here, so `can_hold_panel` is what keeps a caller from asking.
         let bounds = Rect::new(0.0, 0.0, 0.0, 0.0);
         let placed = clamp_into(Rect::new(500.0, 500.0, 860.0, 800.0), bounds);
 

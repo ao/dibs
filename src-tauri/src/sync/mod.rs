@@ -4,8 +4,8 @@
 //! (`10-product/non-goals-and-refusals.md` §11.1, whose *"What would change our
 //! mind"* field reads **Nothing**), and it is the reason this module exists at
 //! all: two Macs reach the same clipboard history by both reading and writing
-//! one folder that a sync provider the user already pays for — iCloud Drive,
-//! Dropbox, Google Drive, Syncthing — happens to replicate.
+//! one folder that a sync provider the user already pays for, iCloud Drive,
+//! Dropbox, Google Drive, Syncthing, happens to replicate.
 //!
 //! # THE LAYOUT
 //!
@@ -25,8 +25,8 @@
 //! made by the Mac that starts the Nest and never by one that joins
 //! (`backend::local_folder::LocalFolder::as_joiner`). Shared `blobs/` and
 //! `meta/devices/` folders, which every Mac created, were what a provider
-//! duplicates when two Macs create one name before either sees the other's —
-//! iCloud's `blobs 2`, Google Drive's two folders — hiding a Mac's objects from
+//! duplicates when two Macs create one name before either sees the other's,
+//! iCloud's `blobs 2`, Google Drive's two folders, hiding a Mac's objects from
 //! a strict reader; a copy a provider makes now is said (`providers`). An image
 //! is published by a Mac only while no other Mac's copy of it is in the folder,
 //! so a clip copied on two Macs stores it twice only when each sent before it
@@ -40,8 +40,8 @@
 //! stand on. The fix was to stop having a shared file. The registry is read as
 //! the **union over single-author files** ([`devices::read_registry`]), so every
 //! object in the Nest now has exactly one writer and `DIBS-M56` criterion 5's
-//! census — *the number of prefixes at which two devices may write the same key
-//! with different bytes* — is **0** rather than 1.
+//! census, *the number of prefixes at which two devices may write the same key
+//! with different bytes*, is **0** rather than 1.
 //!
 //! Three further invariants that the rest of this module exists to keep:
 //!
@@ -50,7 +50,7 @@
 //!   refuses a key outside [`keys::writable_prefixes`] *before any byte reaches
 //!   the backend* (`DIBS-M56` criterion 2), and publishes a sealed object by an
 //!   EXCLUSIVE publish, which fails `EEXIST`, rather than `rename(2)`, which
-//!   replaces silently (`DIBS-M58` criterion 6) — `renamex_np(RENAME_EXCL)` since
+//!   replaces silently (`DIBS-M58` criterion 6): `renamex_np(RENAME_EXCL)` since
 //!   0.4.0's providers work, not `link(2)`, or the next rung of
 //!   `backend::local_folder::PublishMethod` where a volume lacks it.
 //! * **The SQLite database is never synced.** Each Mac's clip rows are derived by
@@ -58,7 +58,7 @@
 //!   sync is the LATTICE, in migration 10's `sync_*` tables (`persist`), sealed with
 //!   a key derived from the Nest's secret. The engine never writes `clips` itself.
 //! * **The device id is derived and stored nowhere.** See
-//!   [`devices::derive_device_id`] — this is the other P0 and the comment there
+//!   [`devices::derive_device_id`], this is the other P0 and the comment there
 //!   is the one worth reading.
 //!
 //! # PORTABILITY IS A PROPERTY OF THIS DIRECTORY
@@ -67,7 +67,7 @@
 //! bytes and files, with no pasteboard, no AppKit, no Accessibility and no
 //! window. **Nothing under `src/sync/` names a platform API or a
 //! `#[cfg(target_os)]` but the one impure directory, `backend/`**, and that is
-//! deliberate rather than incidental — it is what lets the whole engine be
+//! deliberate rather than incidental, it is what lets the whole engine be
 //! tested in a Linux container, and it is what the product needs if it is ever
 //! to run on Windows or Linux. `backend/local_folder.rs` names four system
 //! calls per OS, macOS and Linux both (providers.md R9–R12): the exclusive
@@ -80,18 +80,18 @@
 //! | Seam | Trait | Fake | Real |
 //! |---|---|---|---|
 //! | the object store | [`backend::Nest`] | [`backend::fake::FakeNest`] | [`backend::local_folder::LocalFolder`] |
-//! | the hardware id | [`HostIdentity`] | [`backend::fake::FakeHostIdentity`] | **not in this module** — see below |
-//! | the secret store | [`SyncSecrets`] | [`backend::fake::MemorySyncSecrets`] | **not in this module** — see below |
+//! | the hardware id | [`HostIdentity`] | [`backend::fake::FakeHostIdentity`] | **not in this module**: see below |
+//! | the secret store | [`SyncSecrets`] | [`backend::fake::MemorySyncSecrets`] | **not in this module**: see below |
 //!
 //! The brief for this wave said two things are not portable. There are three,
-//! and the third — the hardware id — is the least portable thing in the whole
+//! and the third, the hardware id, is the least portable thing in the whole
 //! design: `DIBS-M69:229` reads it from `ioreg -rd1 -c IOPlatformExpertDevice`,
 //! a macOS subprocess with no `std` analogue, where Windows has `MachineGuid`
 //! or `Win32_ComputerSystemProduct.UUID` and Linux has `/etc/machine-id` or
 //! DMI. `DIBS-M69:231` wants it as one additive method on the platform trait in
 //! `src/platform/mod.rs`. That file is orchestrator-owned, so the trait is
 //! declared here and the macOS implementation is **requested rather than
-//! written** — see the handback. The same is true of [`SyncSecrets`]: the real
+//! written**, see the handback. The same is true of [`SyncSecrets`]: the real
 //! implementation belongs with `crate::secrets`, whose `keyring` dependency is
 //! selected with `features = ["apple-native"]` in an orchestrator-owned
 //! `Cargo.toml`, so a Windows or Linux build links no credential store at all.
@@ -112,11 +112,11 @@
 //!
 //! # WHAT IS STILL NOT HERE
 //!
-//! No group rule (boards and snippets arrive as items — [`merge::ItemKey`] — so they need a
+//! No group rule (boards and snippets arrive as items, [`merge::ItemKey`], so they need a
 //! collection name, not a record kind). No tombstone pruning (deferred by the ruling of
 //! 2026-10-28; [`prune`] empties what a tombstone covers, and keeps the tombstone). No Keychain
-//! call — the trait is [`SyncSecrets`] and its macOS half is a proposed edit outside this
-//! directory — and no pasteboard read.
+//! call, the trait is [`SyncSecrets`] and its macOS half is a proposed edit outside this
+//! directory, and no pasteboard read.
 //!
 //! **No segment compaction, and that is a decision (stream S3, 2026-10-29), not an omission.** The
 //! ruling allowed it "only if it's cheap and provably safe", and it is neither yet. Rewriting this
@@ -124,10 +124,10 @@
 //! this design does not have:
 //!
 //! * **An order the folder keeps.** iCloud Drive does not deliver a new file before a deletion, so a
-//!   Mac — above all one joining for the first time — can see the logs gone before the snapshot has
+//!   Mac, above all one joining for the first time, can see the logs gone before the snapshot has
 //!   arrived, and read neither. If the dropped records' tombstone sat in those logs, erased clips that
 //!   another Mac's log still names come back on that Mac until the snapshot lands. Closing it needs
-//!   the snapshot acknowledged by every registered Mac before a log is removed — a per-object
+//!   the snapshot acknowledged by every registered Mac before a log is removed, a per-object
 //!   read receipt the registry (a wall-clock `last_read_at`) cannot be.
 //! * **A horizon.** A record may be dropped only when everything it could change is dominated by a
 //!   tombstone every future reader will see; that tombstone may be in another Mac's log, which that
@@ -137,7 +137,7 @@
 //!
 //! So the encrypted copies stay in the folder until "Erase synced data", and the Erase sheet says
 //! so (`src/surfaces/sync/syncText.ts`'s `eraseSyncText`). What this Mac keeps LOCALLY of an erased
-//! clip is pruned — that half is cheap and is proved ([`prune`]).
+//! clip is pruned, that half is cheap and is proved ([`prune`]).
 
 pub mod apply;
 pub mod backend;
@@ -163,7 +163,7 @@ use std::fmt;
 
 use thiserror::Error;
 
-/// A device's identity *as it appears in a Nest key* — the 36-character,
+/// A device's identity *as it appears in a Nest key*, the 36-character,
 /// lowercase, hyphenated UUID form.
 ///
 /// # Why a third name for the same idea
@@ -171,10 +171,10 @@ use thiserror::Error;
 /// Three types in this module mean "which device", and they are different
 /// things rather than a duplication to be cleaned up:
 ///
-/// * [`record::DeviceId`] is `[u8; 16]` — the raw bytes the segment header
+/// * [`record::DeviceId`] is `[u8; 16]`: the raw bytes the segment header
 ///   carries, because a 36-character string in a fixed-width binary header
 ///   would cost 20 bytes per segment for nothing.
-/// * [`merge::DeviceId`] is a `String` — the merge compares device ids to break
+/// * [`merge::DeviceId`] is a `String`: the merge compares device ids to break
 ///   a tie between two equal field stamps (`DIBS-M65` criterion 4) and needs
 ///   only that an id be stable and comparable.
 /// * `DeviceUuid` is the *key* form: it goes into a path.
@@ -185,7 +185,7 @@ use thiserror::Error;
 /// hyphens at fixed positions is a monotone encoding of the underlying bytes:
 /// byte-order and string-order are the same order. If either side ever switched
 /// to uppercase hex, or to Base64, or to a form without fixed-position
-/// separators, two Macs would start disagreeing about who won a tie — silently,
+/// separators, two Macs would start disagreeing about who won a tie, silently,
 /// on a field the user cannot see. [`DeviceUuid::parse`] rejects uppercase for
 /// exactly this reason, and
 /// `a_device_uuid_orders_the_same_way_as_its_bytes_which_the_tie_break_needs`
@@ -202,7 +202,7 @@ impl DeviceUuid {
     /// lowercase, and the reason is a filesystem property a container gets
     /// backwards: on a case-insensitive volume such as APFS, two names
     /// differing only in case are *one object*, and the first write's bytes are
-    /// gone with no error — while on a case-sensitive CI filesystem they are
+    /// gone with no error, while on a case-sensitive CI filesystem they are
     /// two objects and nothing ever fails. A mixed-case uuid reaching a key is
     /// therefore a bug that cannot be caught in the place it is cheapest to
     /// catch, so it is refused at the type.
@@ -317,7 +317,7 @@ impl fmt::Debug for DeviceUuid {
 /// Nest fills with one-segment ghost devices while the user's real history sits
 /// in a prefix nothing claims. The honest outcome is `DIBS-M72`'s
 /// `DeviceIdentityConflict`, which lists *"this device's own hardware id is
-/// unreadable"* among its causes — not a new device.
+/// unreadable"* among its causes, not a new device.
 ///
 /// There is deliberately **no default implementation**. A default would be the
 /// fallback this doc comment forbids.
@@ -348,7 +348,7 @@ pub const KEYCHAIN_SERVICE: &str = "com.ataiva.dibs.sync";
 ///
 /// The real implementation is the macOS Keychain, outside this directory (it needs Security.framework
 /// and the architecture test keeps native imports in `platform/macos/`). It tries a SYNCHRONIZABLE
-/// iCloud Keychain item first — which reaches the user's other Macs with no typing — and falls back
+/// iCloud Keychain item first, which reaches the user's other Macs with no typing, and falls back
 /// to a login-keychain item on this Mac, telling the caller which one it got: a self-signed build
 /// has no `keychain-access-groups` entitlement, and without one the data-protection keychain refuses
 /// a synchronizable item (`errSecMissingEntitlement`, -34018). The recovery code covers the rest.
@@ -378,7 +378,7 @@ pub enum KeyStorage {
 ///
 /// Flat rather than nested-per-submodule, because the thing a caller does with
 /// one of these is put it on a status surface, and `DIBS-M72`'s ten-variant
-/// `SyncStatus` is the vocabulary for that — not this enum.
+/// `SyncStatus` is the vocabulary for that, not this enum.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum SyncError {
     #[error("{got:?} is not a device uuid: {why}")]
@@ -446,9 +446,9 @@ pub enum NestFolderReason {
     Missing,
     /// Something is there and it is not a directory.
     NotADirectory,
-    /// Inside the app's own support directory — a folder a reinstall deletes.
+    /// Inside the app's own support directory, a folder a reinstall deletes.
     InsideAppSupport,
-    /// The directory holding `settings.json` — a replicating folder writing
+    /// The directory holding `settings.json`: a replicating folder writing
     /// into the file the settings store renames into place.
     HoldsSettingsJson,
     /// There but not writable. Not one of criterion 2's five; criterion 2's
@@ -529,7 +529,7 @@ mod tests {
         // DIBS-M65 criterion 4 breaks an equal field stamp on the device id, and
         // the merge compares the string form while the segment header carries
         // the byte form. If those two orderings ever disagreed, two Macs would
-        // resolve the same tie differently — on a field the user cannot see.
+        // resolve the same tie differently, on a field the user cannot see.
         let mut pairs = Vec::new();
         for seed in 0u8..64 {
             let mut bytes = [0u8; 16];

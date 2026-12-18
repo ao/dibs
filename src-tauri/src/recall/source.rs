@@ -8,7 +8,7 @@
 //! | Chrome, Edge, Brave, Arc | `org.chromium.source-url` | the **main frame's** URL, an `NSString` (`setString:forType:`), so UTF-8 bytes | yes |
 //! | Safari (WebKit) | `com.apple.webarchive` / `Apple Web Archive pasteboard type` | a binary plist; the URL is `WebMainResource → WebResourceURL`, the selection's frame | yes, within [`WEBARCHIVE_READ_MAX`] |
 //! | Safari | `com.apple.WebKit.custom-pasteboard-data` | the **origin** only (`scheme://host`) | no |
-//! | Firefox | — | nothing: `text/x-moz-url-priv` is not exported to the macOS pasteboard, and holds only the origin since Bug 2067254 | — |
+//! | Firefox | - | nothing: `text/x-moz-url-priv` is not exported to the macOS pasteboard, and holds only the origin since Bug 2067254 | - |
 //!
 //! Sources: Chromium `ui/base/clipboard/clipboard_constants_mac.mm` (the type) and
 //! `clipboard_mac.mm`'s `WritePortableAndPlatformRepresentationsInternal` (the write, ~M121);
@@ -35,9 +35,9 @@
 //!   `recall.sourceUrls`, whose tooltip says so, and the ignored-apps list, which the gate applies
 //!   first.
 //! - **Safari's archive can be large**: it inlines the page's images and CSS. It is read only for
-//!   a copy made in a WebKit browser ([`WEBKIT_BROWSERS`]) — `dataForType:` transfers the whole
+//!   a copy made in a WebKit browser ([`WEBKIT_BROWSERS`]), `dataForType:` transfers the whole
 //!   flavour whatever bound `read_at_most` is given, so Mail's or Notes' archives are not fetched
-//!   at all — and one over [`WEBARCHIVE_READ_MAX`] is not copied into Rust. The URL is the frame's
+//!   at all, and one over [`WEBARCHIVE_READ_MAX`] is not copied into Rust. The URL is the frame's
 //!   *response* URL, so a page that changed its address with `pushState` reports the one it loaded
 //!   at.
 //! - **The archive is another application's bytes**, read with a budget ([`bplist`]): the three
@@ -58,7 +58,7 @@ pub const UTI_WEBARCHIVE: &str = "com.apple.webarchive";
 /// The same archive under its pre-UTI name, which WebKit writes beside it (identical bytes).
 pub const UTI_WEBARCHIVE_LEGACY: &str = "Apple Web Archive pasteboard type";
 
-/// The longest URL kept, in bytes — what Memopila keeps too, and longer than any page a person
+/// The longest URL kept, in bytes, what Memopila keeps too, and longer than any page a person
 /// would want back. A longer one is dropped rather than cut: half a URL opens the wrong page.
 pub const SOURCE_URL_MAX_BYTES: usize = 2_048;
 /// The most of Chromium's type read. The URL is the whole flavour, so anything longer than a
@@ -84,7 +84,7 @@ pub fn enabled(settings: &Settings) -> bool {
     settings.get_bool(super::KEY_SOURCE_URLS).unwrap_or(true)
 }
 
-/// What was read off the pasteboard for the page, not yet looked at — [`read_raw`]'s answer, and
+/// What was read off the pasteboard for the page, not yet looked at: [`read_raw`]'s answer, and
 /// [`RawSource::parse`]'s input once the capture's turn is over.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RawSource {
@@ -107,7 +107,7 @@ impl RawSource {
 /// The bytes that name the page this copy came from, read off the pasteboard.
 ///
 /// **Call only once the gate has cleared the copy** (`capture::filter::should_capture`): this is
-/// a data read, and a copy the gate refused — concealed, or from an ignored app — must keep
+/// a data read, and a copy the gate refused, concealed, or from an ignored app, must keep
 /// nothing, its page included. `types` is the list the gate decided on; a type not on it is not
 /// read, so a copy with neither browser's type costs no read at all. `frontmost` is the copying
 /// application's bundle id: the archive is read only from a [`WEBKIT_BROWSERS`] one.
@@ -146,7 +146,7 @@ pub fn read_raw(
     }
 }
 
-/// [`read_raw`] and [`RawSource::parse`] at once — for a caller with no turn to keep short.
+/// [`read_raw`] and [`RawSource::parse`] at once, for a caller with no turn to keep short.
 pub fn read(
     clipboard: &dyn Clipboard,
     types: &[String],
@@ -184,7 +184,7 @@ pub fn from_webarchive(bytes: &[u8]) -> Option<String> {
 ///
 /// A `bplist00` ends with a 32-byte trailer naming the offset table; the table gives each
 /// object's offset; a dictionary is a count, then its keys' references, then its values'. Two
-/// lookups by key and one string — every offset, reference and count checked against the bytes
+/// lookups by key and one string, every offset, reference and count checked against the bytes
 /// before it is used, nothing recursive, nothing allocated but the strings compared. `plist`'s
 /// general reader follows every shared reference, which is how a kilobyte became a million values.
 pub(crate) mod bplist {
@@ -352,14 +352,14 @@ pub fn sanitize(raw: &str) -> Option<String> {
     (out.len() <= SOURCE_URL_MAX_BYTES).then_some(out)
 }
 
-/// The host a row shows for a page — `example.com`, without `www.`.
+/// The host a row shows for a page: `example.com`, without `www.`.
 pub fn host(url: &str) -> Option<String> {
     let parsed = url::Url::parse(url).ok()?;
     let host = parsed.host_str()?;
     Some(host.strip_prefix("www.").unwrap_or(host).to_owned())
 }
 
-/// The page a clip came from, as stored — or `None` for a clip that has none, and **always**
+/// The page a clip came from, as stored, or `None` for a clip that has none, and **always**
 /// `None` for a hidden one, whatever its `meta` holds.
 ///
 /// Re-sanitised on the way out, so a value written by anything other than [`annotate`] (a sync
@@ -570,7 +570,7 @@ mod tests {
         Dict(Vec<(usize, usize)>),
     }
 
-    /// A `bplist00` of `objects`, the first one the top, with two-byte object references — the
+    /// A `bplist00` of `objects`, the first one the top, with two-byte object references, the
     /// format WebKit writes, built byte by byte so a test can shape what `plist` would not write.
     fn bplist(objects: &[Obj]) -> Vec<u8> {
         fn count(out: &mut Vec<u8>, high: u8, n: usize) {
@@ -623,7 +623,7 @@ mod tests {
         out
     }
 
-    /// A web archive whose subresources are a chain of arrays, each holding the next ten times —
+    /// A web archive whose subresources are a chain of arrays, each holding the next ten times,
     /// about a kilobyte that is a million nodes once every shared reference is followed.
     fn shared_reference_bomb(url: &str) -> Vec<u8> {
         const DEPTH: usize = 6;

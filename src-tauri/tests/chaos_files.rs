@@ -1,9 +1,9 @@
 //! Chaos for the field's file rows (`files/`): what `~` and `/` do when the disk misbehaves under
-//! them — a folder of 100 000 entries, symlink loops, FIFOs, a folder deleted mid-browse, a folder
+//! them, a folder of 100 000 entries, symlink loops, FIFOs, a folder deleted mid-browse, a folder
 //! that cannot be read, and a disk too full for `places.db`.
 //!
 //! The promise every test holds them to: **a keystroke costs a bounded number of disk calls,
-//! never blocks, never reads a file the user did not choose, and never panics** — whatever is on
+//! never blocks, never reads a file the user did not choose, and never panics**, whatever is on
 //! the disk. The bounds are counts (`files::disk::counts`), never timings: a count is the same on
 //! a loaded builder and a quiet Mac.
 //!
@@ -122,7 +122,7 @@ fn a_folder_deleted_mid_browse_is_no_rows_and_no_error() {
         }
         let text = format!("~/going{round}/");
         assert!(!files.search(&text, false).is_empty());
-        // Gone between two keystrokes — or while a listing is under way on another thread.
+        // Gone between two keystrokes, or while a listing is under way on another thread.
         let doomed = dir.clone();
         let deleter = std::thread::spawn(move || std::fs::remove_dir_all(&doomed));
         let rows = files.search(&format!("{text}x"), false);

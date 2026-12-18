@@ -2,7 +2,7 @@
 //!
 //! Pure. [`plan`] reads the resolved state, the content cached for each clip, the blobs fetched so
 //! far and the fingerprint of what was last applied for each subject, and says what to do. The
-//! effectful half — writing `clips` rows, notes, settings — is the app's, behind
+//! effectful half, writing `clips` rows, notes, settings, is the app's, behind
 //! [`LocalHistory`], because those writes go through `store/` functions this directory cannot
 //! reach (the reindex and the census triggers live there).
 //!
@@ -14,7 +14,7 @@
 //!
 //! * **An evicted clip stays evicted.** The history limit deletes old rows locally and tells no
 //!   other Mac (`local::LocalChange::Deleted` is for the user's deletes only). Its fingerprint is
-//!   unchanged, so a pull does not bring it back — until something about it really changes, such as
+//!   unchanged, so a pull does not bring it back, until something about it really changes, such as
 //!   a copy on another Mac, which is a new event the user would expect to see.
 //! * **A crash between the apply and the bookkeeping repeats an apply, never skips one**, because
 //!   the fingerprint is written after the write succeeds. Every operation is an upsert or a removal,
@@ -25,7 +25,7 @@
 //! # WHAT IS NOT APPLIED
 //!
 //! The clip's `id`. Ids are local row identities, and rewriting a primary key means rewriting every
-//! `query_latches` row that names it — `latch::retarget`, which is the merge's
+//! `query_latches` row that names it: `latch::retarget`, which is the merge's
 //! `ResolvedClip::superseded_ids` and is still unwritten (plan step 15). So a clip copied on two Macs
 //! keeps each Mac's own id locally and converges on everything else; the resolved id is carried in
 //! [`AppliedClip::id`] for the executor that will one day apply it.
@@ -63,7 +63,7 @@ impl fmt::Debug for AppliedFlavor {
 #[derive(Clone, PartialEq, Eq)]
 pub struct AppliedClip {
     pub hash: String,
-    /// The resolved id. Not written today — see the module comment.
+    /// The resolved id. Not written today, see the module comment.
     pub id: String,
     /// Derived by `merge::derive_preview_text`: the name for a hidden clip, this Mac's own text
     /// when it has it, the peer's preview otherwise.
@@ -82,14 +82,14 @@ pub struct AppliedClip {
     pub flavors: Vec<AppliedFlavor>,
     /// Set by [`plan_with`] only, as [`ResolvedSnippet::shown_again`] is: the last state applied
     /// here was hidden and this one is shown, so another Mac showed the clip again after a hide
-    /// this Mac applied — and the row, hidden here by that apply, is shown again. Without it the
+    /// this Mac applied, and the row, hidden here by that apply, is shown again. Without it the
     /// executor keeps a clip hidden here hidden, with its pin, name and letter
-    /// (`store_history::upsert_clip`): a hide made here and not yet told — or never told, because
-    /// the Nest had not heard of the clip then — is not undone by another Mac's copy of the same
+    /// (`store_history::upsert_clip`): a hide made here and not yet told, or never told, because
+    /// the Nest had not heard of the clip then, is not undone by another Mac's copy of the same
     /// text (F5-1).
     pub shown_again: bool,
     /// Set by [`plan_with`] only: nothing of this clip was applied here before, or what was is a
-    /// removal — so a row this Mac holds for it is its own, and a hide of that row was never told
+    /// removal, so a row this Mac holds for it is its own, and a hide of that row was never told
     /// for the life the Nest holds now. The executor tells that hide, now that the Nest knows the
     /// clip (F5-1).
     pub new_here: bool,
@@ -116,7 +116,7 @@ impl fmt::Debug for AppliedClip {
 pub enum Apply {
     UpsertClip(Box<AppliedClip>),
     /// A large flavour's bytes, now that its blob has been fetched: a separate operation so a clip
-    /// is applied as soon as its record arrives — shown with its preview — and its image follows
+    /// is applied as soon as its record arrives, shown with its preview, and its image follows
     /// when iCloud has downloaded it, without the clip's own fingerprint depending on what this
     /// round happened to fetch.
     AttachFlavor { hash: String, uti: String, bytes: Vec<u8> },
@@ -127,10 +127,10 @@ pub enum Apply {
     /// "History was erased on <device> at <time>": shown once, and the clips are already gone by
     /// their tombstones.
     Notice { device_name: String, erased_at: String },
-    /// A clip another Mac ERASED — its "Erase everything" — erased here at once, live or held in
+    /// A clip another Mac ERASED, its "Erase everything", erased here at once, live or held in
     /// the delete window: an erase is never a delete ⌘Z can take back, here or there.
     EraseClip { hash: String },
-    /// A clip an erase names that this Mac never applied — one it had before it joined the synced
+    /// A clip an erase names that this Mac never applied, one it had before it joined the synced
     /// copy the erase is in, which "A Mac was lost…" carried there (`local::LocalChange::ErasedCarried`):
     /// erased here, live or held, if it was last copied at or before `at`, the erase's time. One
     /// copied since is a copy after the erase, and stays.
@@ -141,7 +141,7 @@ pub enum Apply {
     UpsertSnippet(Box<ResolvedSnippet>),
     RemoveSnippet { id: String },
     /// A note this Mac could not send (`engine::NOT_SENT`, D14) as the Nest has it: its title and
-    /// pin, onto this Mac's own words, which are kept — the Nest's body is the one this Mac's change
+    /// pin, onto this Mac's own words, which are kept, the Nest's body is the one this Mac's change
     /// never replaced, and writing it would lose what was not sent (the final re-check #8).
     UpsertNoteTitle { id: String, title: String, pinned: bool },
 }
@@ -149,7 +149,7 @@ pub enum Apply {
 /// A board as the resolved state has it: its name with the suffix rule applied, its key, and its
 /// members `(hash, key)` in board order, the tombstone rule applied. `mentioned` is every clip the
 /// board's item names, member or not: a membership here that it does not name is one the Nest
-/// never had — an excluded app's — or one still on its way out, and the executor keeps it.
+/// never had, an excluded app's, or one still on its way out, and the executor keeps it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedBoard {
     pub id: String,
@@ -167,7 +167,7 @@ pub struct ResolvedSnippet {
     pub body: String,
     pub secret: bool,
     /// Set by [`plan_with`] only: the last state applied here was hidden and this one is shown, so
-    /// another Mac showed it again after the hide this Mac applied — and the snippet, hidden here
+    /// another Mac showed it again after the hide this Mac applied, and the snippet, hidden here
     /// by that apply, is shown again. Without it the executor keeps a snippet hidden here hidden
     /// (`store::snippets::apply_synced`), which is right for a hide made here and not yet told,
     /// and wrong for one that came from the Nest: the other Mac showed it, this one never would.
@@ -187,7 +187,7 @@ impl fmt::Debug for ResolvedSnippet {
     }
 }
 
-/// How a board's or a snippet's name is cleaned, compared and suffixed — the store's rules
+/// How a board's or a snippet's name is cleaned, compared and suffixed, the store's rules
 /// (`store_history::StoreNames`), behind a trait so the plan stays pure. `collection` is
 /// [`BOARDS`] or [`SNIPPETS`].
 pub trait NameRules {
@@ -223,13 +223,13 @@ impl NameRules for PlainNames {
     }
 }
 
-/// Every live board and snippet the resolved state holds, as this Mac applies them — the same on
+/// Every live board and snippet the resolved state holds, as this Mac applies them, the same on
 /// every Mac, because each rule here is a function of the resolved set:
 ///
 /// * **the tombstone rule** (design §5.2): a member stamped at or below its clip's tombstone is
 ///   not one, so a copy after a delete is not on the board, as a copy after a delete is not
 ///   pinned;
-/// * **the suffix rule**: two live boards (or snippets) whose names fold to one are not merged —
+/// * **the suffix rule**: two live boards (or snippets) whose names fold to one are not merged,
 ///   the smaller id keeps the name, and the next takes the first free `Acme (2)`, `Acme (3)` (or
 ///   `sig-2`), free among every live name.
 pub fn boards_and_snippets(view: &ResolvedState, names: &dyn NameRules) -> (Vec<ResolvedBoard>, Vec<ResolvedSnippet>) {
@@ -312,8 +312,8 @@ pub trait LocalHistory {
     fn apply(&mut self, op: &Apply) -> Result<(), String>;
     /// The bytes of a flavour this Mac holds on disk, for a blob being published.
     fn read_file(&self, path: &str) -> Option<Vec<u8>>;
-    /// The bytes of clip `hash`'s flavour of type `uti`, as this Mac holds them — inline or on disk,
-    /// copied here or attached from another Mac — for a blob another Mac gave up on, or that this
+    /// The bytes of clip `hash`'s flavour of type `uti`, as this Mac holds them, inline or on disk,
+    /// copied here or attached from another Mac, for a blob another Mac gave up on, or that this
     /// Mac finds cut in the folder, SENT AGAIN (`Engine::round`, step 6b). `None` when it holds none.
     fn flavour_bytes(&self, _hash: &str, _uti: &str) -> Option<Vec<u8>> {
         None
@@ -326,7 +326,7 @@ pub trait LocalHistory {
     /// (the boards' index) is read again now, once.
     fn finished(&mut self) {}
     /// Whether a flavour of clip `hash` may still be published: the clip is on this Mac and not
-    /// hidden. Asked just before a blob waiting to be published is read — a clip hidden, deleted or
+    /// hidden. Asked just before a blob waiting to be published is read, a clip hidden, deleted or
     /// evicted since it was stamped is not published, and its bytes leave the queue (security #2,
     /// #12).
     fn may_publish(&self, _hash: &str) -> bool {
@@ -348,8 +348,8 @@ const SHOWN_MARK: u8 = b's';
 /// A clip erased here because another Mac erased it: past the delete window, for good.
 const ERASED: &[u8] = b"erased";
 
-/// The fingerprint of a clip this Mac erased ON ITS OWN — "Clear history on quit", or "Erase
-/// everything" with sync off — and the stamp it was erased at: `erased-here <stamp>`. The other
+/// The fingerprint of a clip this Mac erased ON ITS OWN, "Clear history on quit", or "Erase
+/// everything" with sync off, and the stamp it was erased at: `erased-here <stamp>`. The other
 /// Macs keep the clip; this Mac shows it again only for a copy above that stamp, and prunes its
 /// own sync state of everything at or below it (`sync::prune::prune_hash_below`).
 const ERASED_HERE: &str = "erased-here ";
@@ -364,14 +364,14 @@ pub fn erased_here(print: &[u8]) -> Option<u64> {
     std::str::from_utf8(print).ok()?.strip_prefix(ERASED_HERE)?.parse().ok()
 }
 
-/// Whether a clip's fingerprint says sync took it off this Mac — removed by a tombstone, erased by
-/// another Mac's erase, or erased here on its own — rather than that it was applied here.
+/// Whether a clip's fingerprint says sync took it off this Mac, removed by a tombstone, erased by
+/// another Mac's erase, or erased here on its own, rather than that it was applied here.
 pub fn gone_here(print: &[u8]) -> bool {
     print == REMOVED || print == ERASED || erased_here(print).is_some()
 }
 
-/// Whether a clip's fingerprint says this Mac APPLIED a delete of it — another Mac's delete or erase
-/// took it off this Mac — as opposed to an erase made here on its own. A copy of it live here since
+/// Whether a clip's fingerprint says this Mac APPLIED a delete of it, another Mac's delete or erase
+/// took it off this Mac, as opposed to an erase made here on its own. A copy of it live here since
 /// was made after that delete: what the seed rule asks (`local::to_records`).
 pub fn applied_a_delete(print: &[u8]) -> bool {
     print == REMOVED || print == ERASED
@@ -399,7 +399,7 @@ struct ClipPrint<'a> {
     /// arrives later is an `AttachFlavor` and not a second upsert.
     flavors: Vec<(String, u64, String)>,
     /// A member of a live board (design §5.3): becoming one changes the print, so a clip this Mac
-    /// evicted before the membership arrived is applied again — a board member is kept, and "an
+    /// evicted before the membership arrived is applied again, a board member is kept, and "an
     /// evicted clip stays evicted" would leave it off the board here. Left out when false, so the
     /// print of every clip on no board is what it was.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -434,7 +434,7 @@ fn fingerprint_clip(c: &AppliedClip, content: &ClipContent, board: bool) -> Vec<
     Sha256::digest(serde_json::to_vec(&print).unwrap_or_default()).to_vec()
 }
 
-/// A clip's fingerprint as the plan records it: keyed, and — for a hidden clip only — followed by
+/// A clip's fingerprint as the plan records it: keyed, and, for a hidden clip only, followed by
 /// [`HIDDEN_MARK`], so a show after a hide this Mac applied is known for one
 /// ([`AppliedClip::shown_again`]). A shown clip's fingerprint is what it always was: a changed one
 /// would apply every clip again, and bring back every clip this Mac evicted ("an evicted clip
@@ -454,7 +454,7 @@ fn applied_hidden(before: &[u8], shown_len: usize) -> bool {
     before.len() == shown_len + 1 && before.last() == Some(&HIDDEN_MARK)
 }
 
-/// What a large flavour's subject records once attached: its blob's name — and, for a member of
+/// What a large flavour's subject records once attached: its blob's name, and, for a member of
 /// a live board, that it was attached as one, so a board member applied again after an eviction
 /// gets its image back.
 fn flavor_print(name: &str, board: bool) -> Vec<u8> {
@@ -470,7 +470,7 @@ fn on_live_boards(view: &ResolvedState) -> BTreeSet<String> {
     boards_and_snippets(view, &PlainNames).0.into_iter().flat_map(|b| b.members.into_iter().map(|(hash, _)| hash)).collect()
 }
 
-/// The erases the view's notices say another Mac made: `(stamp, erased_at)` — the tombstones its
+/// The erases the view's notices say another Mac made: `(stamp, erased_at)`, the tombstones its
 /// "Erase everything" wrote carry that stamp and that time (`local::to_records`).
 fn erases(view: &ResolvedState) -> BTreeSet<(u64, String)> {
     view.items
@@ -503,11 +503,11 @@ pub fn plan(
     plan_with(view, content, blob, applied, &PlainNames, &BTreeSet::new(), &|digest| digest.to_vec())
 }
 
-/// A fingerprint as it is recorded: the digest of what was applied, KEYED — `key` is an HMAC under
-/// the Nest's at-rest key in the engine (`Engine::round`) — because `sync_applied` is a table any
+/// A fingerprint as it is recorded: the digest of what was applied, KEYED, `key` is an HMAC under
+/// the Nest's at-rest key in the engine (`Engine::round`), because `sync_applied` is a table any
 /// reader of `dibs.db` can list, and a bare SHA-256 of a short body (a snippet that is a PIN, a
 /// note of four digits) is a brute force away from the body (security #12). The marks a print is
-/// compared by — "removed", "erased", a snippet's hidden mark — are not digests, and stay as they are.
+/// compared by, "removed", "erased", a snippet's hidden mark, are not digests, and stay as they are.
 fn keyed(digest: Vec<u8>, key: &dyn Fn(&[u8]) -> Vec<u8>) -> Vec<u8> {
     key(&digest)
 }
@@ -518,7 +518,7 @@ fn note_print(title: &str, body: &str, pinned: bool, print_key: &dyn Fn(&[u8]) -
 }
 
 /// A board as this Mac applies it: without a member this Mac erased on its own ("Clear history on
-/// quit"), named at or below the stamp it was erased at — the board here came back empty, as it
+/// quit"), named at or below the stamp it was erased at, the board here came back empty, as it
 /// does with any erase of the history here, and only a membership made since puts it back.
 fn board_as_applied(view: &ResolvedState, board: &mut ResolvedBoard, applied: &dyn Fn(&str) -> Option<Vec<u8>>) {
     if let Some(item) = view.items.get(&ItemKey::new(BOARDS, &board.id)) {
@@ -546,7 +546,7 @@ fn snippet_print(snippet: &ResolvedSnippet, print_key: &dyn Fn(&[u8]) -> Vec<u8>
 }
 
 /// What the plan would record for each live note, board and snippet the view holds, by subject
-/// (`note <id>`, `board <id>`, `snippet <id>`) — the one computation [`plan_with`] makes, so a
+/// (`note <id>`, `board <id>`, `snippet <id>`), the one computation [`plan_with`] makes, so a
 /// caller can ask whether an item is still what this Mac last applied (`sync_applied`): the
 /// reconcile tells a delete made while sync could not hear only of one that is (the final re-check
 /// #9), never over a later edit from another Mac.
@@ -573,7 +573,7 @@ pub fn item_prints(
 }
 
 /// The clips new here that may wait (phase 2, item 5): not applied here yet, and copied only on
-/// the Macs in `held_back`, each of which has a later file still in iCloud — which may be the erase
+/// the Macs in `held_back`, each of which has a later file still in iCloud, which may be the erase
 /// of what an earlier one copied. Shown before that file is read, such a clip would be shown whole
 /// and pasteable until its erase arrived. Which of them do wait, and for how long, is the engine's:
 /// it bounds the wait PER CLIP (`Engine::round`, step 7a), because a Mac that goes on writing while
@@ -581,7 +581,7 @@ pub fn item_prints(
 /// clips for as long as it went on writing.
 ///
 /// EVERY CLIP NEW HERE, whoever copied it (re-check f): a Mac's later file may hold an erase of what
-/// ANY Mac copied before it — the copier's own, or a third Mac's that read the copy and then erased
+/// ANY Mac copied before it, the copier's own, or a third Mac's that read the copy and then erased
 /// everything. Holding only the clips the held-back Macs copied let a third Mac's erase, a file
 /// late, arrive after the clip it erased had been shown here whole and pasteable.
 pub fn waiting_clips(
@@ -599,7 +599,7 @@ pub fn waiting_clips(
         .collect()
 }
 
-/// [`plan`] with this Mac's store's [`NameRules`] — what the engine runs — and the clips that wait
+/// [`plan`] with this Mac's store's [`NameRules`], what the engine runs, and the clips that wait
 /// this round (`held`, from [`waiting_clips`], bounded by the engine): each is left as it is here,
 /// not shown and not recorded, and planned again the next round.
 ///
@@ -617,7 +617,7 @@ pub fn plan_with(
     let mut out = Vec::new();
     let (boards, snippets) = boards_and_snippets(view, names);
     let on_board: BTreeSet<&str> = boards.iter().flat_map(|b| b.members.iter().map(|(hash, _)| hash.as_str())).collect();
-    // Clips this Mac removed by a tombstone — held in its delete window — that are live again
+    // Clips this Mac removed by a tombstone, held in its delete window, that are live again
     // because another Mac copied them since: the boards that name one are applied again below.
     let mut revived: BTreeSet<String> = BTreeSet::new();
 
@@ -701,7 +701,7 @@ pub fn plan_with(
         }
     }
     // A tombstone removes what was applied here. One another Mac's "Erase everything" wrote ERASES
-    // it — live or already held in this Mac's delete window — so ⌘Z here cannot read it or bring
+    // it, live or already held in this Mac's delete window, so ⌘Z here cannot read it or bring
     // it back to every Mac; a delete is held for ⌘Z, as a delete made here is.
     let erased = erases(view);
     for (hash, tombstone) in &view.tombstones {
@@ -718,7 +718,7 @@ pub fn plan_with(
                 out.push(Planned { subject, fingerprint: REMOVED.to_vec(), op: Apply::RemoveClip { hash: hash.clone() } });
             }
             // Named by an erase and never applied here: what this Mac had of it before it read the
-            // erase goes too — a Mac that joins a new synced copy keeps none of what was erased
+            // erase goes too, a Mac that joins a new synced copy keeps none of what was erased
             // into it, and seeds none of it back (`local::capture`'s seed rule).
             None if erase => {
                 let op = Apply::EraseCopiedBefore { hash: hash.clone(), at: tombstone.deleted_at.clone() };
@@ -746,7 +746,7 @@ pub fn plan_with(
         let fingerprint = board_print(&board, print_key);
         // A board that names a clip revived this round is applied again, unchanged or not: the
         // executor kept the clip's membership while it was held, for ⌘Z here, and a copy made
-        // since on another Mac is not a ⌘Z — after a delete it is on no board (design §5.2), as
+        // since on another Mac is not a ⌘Z, after a delete it is on no board (design §5.2), as
         // it is not pinned (`upsert_clip` applies the resolved pin).
         let revives_one = board.mentioned.iter().any(|hash| revived.contains(hash));
         if revives_one || applied(&subject).as_deref() != Some(&fingerprint) {

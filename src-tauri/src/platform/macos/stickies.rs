@@ -10,7 +10,7 @@
 //! hub take the keyboard without leaving the app the user is pasting into; a sticky is a place the
 //! user goes to type, and Apple's Stickies are ordinary windows for the same reason. It also keeps
 //! a window that is closed and destroyed many times a day out of `tauri-nspanel`'s class swizzling,
-//! which the hub's two panels — made once and never closed — are the only users of. The cost is
+//! which the hub's two panels, made once and never closed, are the only users of. The cost is
 //! said where it shows: clicking into a sticky makes Dibs the active app until the user clicks
 //! back, and a paste from the hub in that moment is refused as "into Dibs itself"
 //! (`ipc::commands::frontmost_is_ourselves`).
@@ -25,8 +25,8 @@ const ON_TOP_LEVEL: isize = 3;
 /// `NSNormalWindowLevel`.
 const NORMAL_LEVEL: isize = 0;
 
-/// Every sticky's window title (`stickies::commands::build_window`): never drawn — a sticky has no
-/// title bar — and how AppKit's key window is told to be a sticky's rather than the hub's.
+/// Every sticky's window title (`stickies::commands::build_window`): never drawn, a sticky has no
+/// title bar, and how AppKit's key window is told to be a sticky's rather than the hub's.
 pub const STICKY_TITLE: &str = "Dibs sticky";
 
 /// Whether `window` is a sticky's.
@@ -45,14 +45,14 @@ fn ns_window(window: &tauri::WebviewWindow, _mtm: MainThreadMarker) -> Option<&N
     Some(unsafe { &*(raw as *const NSWindow) })
 }
 
-/// The top of the primary display in Cocoa's space — what every frame flips against.
+/// The top of the primary display in Cocoa's space, what every frame flips against.
 fn primary_max_y(mtm: MainThreadMarker) -> Option<f64> {
     let screens = NSScreen::screens(mtm);
     let primary = screens.iter().next()?.frame();
     Some(primary.origin.y + primary.size.height)
 }
 
-/// Every display as `(frame, visibleFrame)` in top-left points, primary first — the shape
+/// Every display as `(frame, visibleFrame)` in top-left points, primary first, the shape
 /// `stickies::place_on_screen` takes. Empty off the main thread.
 pub fn screens() -> Vec<(Rect, Rect)> {
     let Some(mtm) = MainThreadMarker::new() else {
@@ -93,7 +93,7 @@ pub fn frame_of(window: &tauri::WebviewWindow) -> Option<Rect> {
     Some(super::windows::flipped(ns.frame(), primary_max_y(mtm)?))
 }
 
-/// Put the window at `rect` (top-left points) now — not through tao's setters, which queue the
+/// Put the window at `rect` (top-left points) now, not through tao's setters, which queue the
 /// change on the main queue and leave the window at its old frame until it runs
 /// (`panel::MacPanel::reposition` measured it).
 pub fn set_frame(window: &tauri::WebviewWindow, rect: Rect) {
@@ -114,7 +114,7 @@ pub fn set_frame(window: &tauri::WebviewWindow, rect: Rect) {
 ///
 /// **Cleared, then set**, as the hub's panel does on every show (`panel::assert_space_flags`): the
 /// window server was measured losing "every Space" while AppKit still reported it, and AppKit does
-/// not forward a value it thinks is unchanged — so the real value goes in after `Default`, a change
+/// not forward a value it thinks is unchanged, so the real value goes in after `Default`, a change
 /// every time. `FullScreenAuxiliary` lets an every-Space sticky stay over another app's full-screen
 /// window; `Stationary` keeps it still while the Spaces slide. Off, it is an ordinary window on the
 /// Space it is on.
@@ -137,7 +137,7 @@ pub fn apply_flags(window: &tauri::WebviewWindow, on_top: bool, all_spaces: bool
     ns.setCollectionBehavior(behaviour);
 }
 
-/// Bring the window front **without** the keyboard and without activating Dibs — a sticky
+/// Bring the window front **without** the keyboard and without activating Dibs, a sticky
 /// reopened at launch, or shown again from the menu bar, must not take the typing from the app the
 /// user is in. `orderFrontRegardless`, because Dibs is usually not the active app and a plain
 /// `orderFront:` from an inactive app does not move a window in front of the active one's.
@@ -150,7 +150,7 @@ pub fn order_front(window: &tauri::WebviewWindow) {
     }
 }
 
-/// Whether Dibs's key window now is one of its panels — the hub — rather than a window of another
+/// Whether Dibs's key window now is one of its panels, the hub, rather than a window of another
 /// kind (Settings) or none at all (another app in front). A sticky that loses the keyboard to the
 /// hub is still where the user was typing; to anything else, it is not (`commands::paste_target`).
 pub fn key_window_is_panel() -> bool {
@@ -165,7 +165,7 @@ pub fn key_window_is_panel() -> bool {
 }
 
 /// Call `changed` on the main thread whenever the displays change
-/// (`NSApplicationDidChangeScreenParametersNotification`), for the life of the process — as the
+/// (`NSApplicationDidChangeScreenParametersNotification`), for the life of the process, as the
 /// hub's panel follows them (`panel::follow_display_changes`). A sticky left on a display that is
 /// gone would otherwise stay there, on no screen, until the next launch (re-check #10).
 pub fn on_display_change(changed: impl Fn() + 'static) {

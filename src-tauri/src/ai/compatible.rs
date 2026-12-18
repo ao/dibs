@@ -1,7 +1,7 @@
 //! Any OpenAI-shaped endpoint: Ollama, LM Studio, llama.cpp, Groq, OpenRouter,
 //! vLLM, a corporate gateway.
 //!
-//! Spec §8.3 calls this one "four ecosystems for free", and it nearly is — the
+//! Spec §8.3 calls this one "four ecosystems for free", and it nearly is, the
 //! wire format is `openai`'s. What it is not free of is the two ways a
 //! user-supplied endpoint differs from a vendor's:
 //!
@@ -9,14 +9,14 @@
 //! credential. If this provider demanded one, the single configuration that best
 //! embodies "nothing leaves this machine" would be the one configuration Dibs
 //! refused to talk to. So the key is optional here and `MissingKey` is never
-//! raised — the endpoint decides, and a hosted one that wants a key will say 401
+//! raised, the endpoint decides, and a hosted one that wants a key will say 401
 //! in its own words, which spec §10 requires be shown anyway.
 //!
 //! **Locality has to be derived from the URL.** `ModelInfo::local` drives spec
 //! §8.2's badge, and only this provider can know: a loopback base URL means the
 //! model runs here, anything else means the prompt leaves the machine. Getting
 //! that backwards would put a "stays private" badge on a request to Groq, which
-//! is worse than showing no badge at all — so the check errs toward *not* local.
+//! is worse than showing no badge at all, so the check errs toward *not* local.
 
 use super::openai;
 use super::provider::{
@@ -44,7 +44,7 @@ impl Compatible {
     /// Fails rather than defaulting when `base_url` is unusable.
     ///
     /// A silent fallback to localhost would turn "I cleared this field" into
-    /// requests against whatever happens to be listening on port 11434 —
+    /// requests against whatever happens to be listening on port 11434,
     /// possibly nothing, possibly something else entirely. `AiError::Config`
     /// names the setting instead, which is a fixable message. See
     /// [`base_url_objection`] for every reason a URL is refused, including the
@@ -78,22 +78,22 @@ impl Compatible {
     }
 }
 
-/// The host a request to this base URL connects to — as `url` reads it, because `url` is what
+/// The host a request to this base URL connects to, as `url` reads it, because `url` is what
 /// reqwest parses the request URL with, so this is the host the key is actually sent to.
 ///
 /// **Not a hand-written split, and the fuzz target `url_safety` is why.** This feeds two
 /// security decisions (the `local` badge and the plaintext refusal below), and the split it
-/// replaced — authority up to the first `/`, `?` or `#`, host after the last `@` — disagreed
+/// replaced, authority up to the first `/`, `?` or `#`, host after the last `@`, disagreed
 /// with the parser that connects in both directions that matter:
 ///
-/// - `http://127.x.attacker.test/v1` — any name of four labels starting `127.` — was loopback:
+/// - `http://127.x.attacker.test/v1`: any name of four labels starting `127.`, was loopback:
 ///   the 127/8 check counted dots rather than parsing an address, so a DNS name an attacker
 ///   controls got the "local" badge and a plaintext request with the key in it.
 /// - `http://attacker.test\@127.0.0.1/v1` was "127.0.0.1": a URL parser ends the authority at a
 ///   backslash in an `http` URL (WHATWG treats it as `/`), so the request went to
 ///   `attacker.test` while the split read past it to the `@`.
 ///
-/// `None` — nothing parses, or there is no host — matches none of the local or private cases,
+/// `None`: nothing parses, or there is no host, matches none of the local or private cases,
 /// so an input this cannot read is treated as remote, which is the direction both decisions
 /// must fail in. `Url::parse` does not panic.
 fn host_of(url: &str) -> Option<Host<String>> {
@@ -107,7 +107,7 @@ fn host_of(url: &str) -> Option<Host<String>> {
 /// false one. Loopback is decided by host, not by scheme or port, since Ollama,
 /// LM Studio and llama.cpp all pick different ports.
 ///
-/// **The one name is `localhost` itself** — not `*.localhost`. RFC 6761 reserves the zone, but
+/// **The one name is `localhost` itself**: not `*.localhost`. RFC 6761 reserves the zone, but
 /// whether a name under it is answered on the machine is the resolver's choice, and macOS's sends
 /// `anything.localhost` to the configured DNS server like any other name: a resolver that answers
 /// it (a captive portal, a hostile network, a wildcard record) gets the key in plaintext under a
@@ -145,7 +145,7 @@ pub fn address_of(url: &str) -> Option<String> {
 /// "Ollama on the desktop in the next room" is a real configuration, and
 /// refusing `http://192.168.1.20:11434/v1` would push that user to disable a
 /// safeguard rather than fix anything. Plaintext on a network you own is a
-/// materially smaller exposure than plaintext across the internet — an attacker
+/// materially smaller exposure than plaintext across the internet, an attacker
 /// must already be inside.
 ///
 /// Addresses are the parsed host's, never a prefix of the text, because
@@ -180,11 +180,11 @@ fn is_private_network_url(url: &str) -> bool {
 /// user types the URL, rather than leaving the first question of the day to
 /// explain it. Called unconditionally by [`Compatible::new`] as well, because a
 /// check that only runs in the settings UI does not run for a hand-edited
-/// `settings.json` — and this one is load-bearing:
+/// `settings.json`, and this one is load-bearing:
 ///
 /// **A plaintext `http://` endpoint on a remote host is refused.** This provider
-/// sends the stored key in an `Authorization` header and the user's whole prompt
-/// — commonly whatever they just copied — in the request body. Over `http://` to
+/// sends the stored key in an `Authorization` header and the user's whole prompt,
+/// commonly whatever they just copied, in the request body. Over `http://` to
 /// a host on the internet, both cross every hop in the clear, and the endpoint is
 /// a free-text field precisely for the audience most likely to be handed a URL
 /// like that by an internal wiki. Loopback and private-network addresses are
@@ -270,7 +270,7 @@ impl AiProvider for Compatible {
             &self.base_url,
             &req,
             key.as_ref(),
-            // The conservative dialect — see `openai`'s module header for what
+            // The conservative dialect: see `openai`'s module header for what
             // each difference costs.
             openai::COMPATIBLE_WIRE,
             // With tools, and then without for a local model that refuses them.
@@ -359,8 +359,8 @@ mod tests {
     #[test]
     fn a_plaintext_endpoint_on_the_internet_is_refused_rather_than_sent_a_key() {
         // The security review's finding: this provider puts the stored key in an
-        // `Authorization` header and the user's prompt — often whatever they just
-        // copied — in the body. Over http:// to a remote host both are readable by
+        // `Authorization` header and the user's prompt, often whatever they just
+        // copied, in the body. Over http:// to a remote host both are readable by
         // every hop, and the field is free text aimed at exactly the audience that
         // gets handed such a URL by an internal wiki.
         for url in [
@@ -435,7 +435,7 @@ mod tests {
         // Found by the `url_safety` fuzz target. The 127/8 check counted three dots after
         // `127.` instead of parsing an address, so these four were "local": the badge said
         // nothing leaves the Mac and plaintext was allowed, while reqwest resolved each name
-        // through DNS — a name an attacker can register — and sent the key and the prompt there.
+        // through DNS, a name an attacker can register, and sent the key and the prompt there.
         for url in [
             "http://127.x.attacker.test/v1",
             "http://127.0.0.attacker/v1",
@@ -454,7 +454,7 @@ mod tests {
     fn a_name_under_localhost_is_a_dns_name_and_never_local() {
         // `*.localhost` was "local": the badge said nothing leaves the Mac and plaintext carried
         // the key, while macOS's resolver sends such a name to the network's DNS server like any
-        // other — whatever answers it receives the key and the prompt.
+        // other, whatever answers it receives the key and the prompt.
         for url in [
             "http://api.localhost:11434/v1",
             "http://ollama.localhost/v1",
@@ -465,7 +465,7 @@ mod tests {
             assert!(!is_local_base_url(url), "{url} is resolved by DNS, not by this Mac");
             assert!(base_url_objection(url).is_some(), "{url} must not get a key in plaintext");
         }
-        // Over https it may be used — the key is encrypted on the way — just not badged local.
+        // Over https it may be used, the key is encrypted on the way, just not badged local.
         assert!(base_url_objection("https://api.localhost/v1").is_none());
         // The literal name, IPv4 loopback and IPv6 loopback, spelled however the parser reads them.
         for url in ["http://localhost:11434/v1", "http://LocalHost", "http://127.0.0.1", "http://127.9.9.9/v1", "http://[::1]:8080"] {
@@ -479,7 +479,7 @@ mod tests {
         // Found by the `url_safety` fuzz target. In an `http` URL the parser reqwest uses ends
         // the authority at `\` (WHATWG reads it as `/`), so these connect to `attacker.test`
         // and to `user`. The hand-written split read on to the last `@` and saw a loopback
-        // host — a "local" badge and a plaintext key for a request that went elsewhere.
+        // host, a "local" badge and a plaintext key for a request that went elsewhere.
         for url in [
             "http://attacker.test\\@127.0.0.1/v1",
             "http://user\\@:pw@localhost",

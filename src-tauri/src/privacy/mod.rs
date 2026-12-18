@@ -166,7 +166,7 @@ mod tests {
     use crate::sync::local::{tally, Refusal};
 
     /// DIBS-M84 criterion 2, the Rust half: the pane lists exactly the routes the privacy suite
-    /// measures as captured, in their order — a seventh captured row is on screen the moment it is
+    /// measures as captured, in their order, a seventh captured row is on screen the moment it is
     /// in the table, and a refused one never is.
     #[test]
     fn the_facts_name_every_captured_route_and_nothing_else() {
@@ -250,7 +250,7 @@ mod tests {
         assert_eq!(updates.on_by_default, Some(true));
     }
 
-    /// Whether a refusal is of a clip — and so a reason Settings › Sync says a clip stayed here.
+    /// Whether a refusal is of a clip, and so a reason Settings › Sync says a clip stayed here.
     /// Exhaustive on purpose: a new reason is a compile error here until it is decided.
     fn keeps_a_clip_here(refusal: &Refusal) -> bool {
         match refusal {
@@ -295,7 +295,7 @@ mod tests {
         assert_eq!(facts().never_leaves.len(), NEVER_LEAVES.len());
     }
 
-    /// `src/fixtures/privacy-facts.json`, for the browser harness and the webview's tests — the
+    /// `src/fixtures/privacy-facts.json`, for the browser harness and the webview's tests, the
     /// `export_settings_schema_fixture` pattern, compared by the contracts gate.
     #[test]
     fn export_privacy_facts_fixture() {

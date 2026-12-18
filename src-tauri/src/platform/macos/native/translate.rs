@@ -16,7 +16,7 @@ extern "C" {
 /// `ai::presets::MAX_SOURCE_CHARS`, and no language is sixteen times longer than another.
 const LONGEST_RESULT: usize = 16 * 1024 * 1024;
 
-/// How long one translation may take before it is given up — and cancelled at the framework.
+/// How long one translation may take before it is given up, and cancelled at the framework.
 const TIMEOUT_SECONDS: u32 = 30;
 
 /// Apple's Translation framework on this Mac.
@@ -46,8 +46,8 @@ impl Translator for MacTranslator {
             "timeoutSeconds": TIMEOUT_SECONDS,
         })
         .to_string();
-        // A result longer than the buffer is asked for again at its own length — which runs the
-        // whole translation a second time — so the first buffer is made big enough not to need it.
+        // A result longer than the buffer is asked for again at its own length, which runs the
+        // whole translation a second time, so the first buffer is made big enough not to need it.
         let mut buffer = vec![0u8; first_buffer(text.len())];
         for _ in 0..2 {
             // SAFETY: as in `detect`.
@@ -67,7 +67,7 @@ impl Translator for MacTranslator {
 
 /// The first buffer a translation is read into, for a source of `source_bytes`: eight times it.
 /// English into Hindi or Japanese is three bytes a character where the source had one, a longer
-/// text in characters too, and then JSON's escapes — about five times; four, which this was, sent
+/// text in characters too, and then JSON's escapes, about five times; four, which this was, sent
 /// such a text through the translator twice (a nit of the 0.3.0 bug hunt).
 fn first_buffer(source_bytes: usize) -> usize {
     source_bytes.saturating_mul(8).max(16 * 1024)
@@ -145,8 +145,8 @@ mod tests {
     }
 
     /// Ignored in `cargo test` for a measured reason: `LanguageAvailability` and
-    /// `TranslationSession` finish their work on the main queue, which a test binary's main thread
-    /// — parked waiting for the tests — never runs, so every call waits out its deadline (seen
+    /// `TranslationSession` finish their work on the main queue, which a test binary's main thread,
+    /// parked waiting for the tests, never runs, so every call waits out its deadline (seen
     /// 2026-10-28: ten seconds, then "unanswered"). In the app the main thread runs AppKit's loop,
     /// and every caller here is off it (`ask_verb` is an async command, the translation a thread
     /// of its own). `scripts/probes/on-device-bridge.swift` makes the same calls with the main queue

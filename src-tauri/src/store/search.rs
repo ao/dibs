@@ -1,6 +1,6 @@
 //! Clipboard search: what is indexed, the four modes, and how old databases catch up.
 //!
-//! Three defects lived here, and all three had the same shape — a search that
+//! Three defects lived here, and all three had the same shape, a search that
 //! looks like it works.
 //!
 //! 1. **Anything past 4 KiB was unfindable.** `list_clips` filtered on
@@ -23,26 +23,26 @@
 //!
 //! The name comes first, and it is not decoration. It lives in
 //! `meta.`[`clips::META_LABEL_KEY`], not in any column search used to touch, so the
-//! first version of this module indexed the text and nothing else — and naming a
+//! first version of this module indexed the text and nothing else, and naming a
 //! clip "prod deploy token" then typing "prod deploy" returned **zero rows**. That
 //! is worse than the defect this module was written to fix: the renderer used to
 //! catch it (`results.ts` matches `clipLabel` separately), so making this side
 //! authoritative *removed* a working feature while leaving the name on screen,
 //! looking indexed. One field, one separator, and every mode gets it with no second
-//! query path — see [`indexed_body`].
+//! query path, see [`indexed_body`].
 //!
 //! Three choices about the index itself, each with a bill attached:
 //!
 //! | Choice | Why | What it costs |
 //! |---|---|---|
 //! | full text, not the preview | the 5 KiB word is the defect | index grows with the text, not with the row count |
-//! | `trigram`, not `unicode61` | `unicode61` indexes *words*, so `oobar` stops finding `foobar` — a recall regression against the `LIKE` this replaces | a trigram index is ~3–5x the text it indexes; `unicode61` is ~0.5x |
+//! | `trigram`, not `unicode61` | `unicode61` indexes *words*, so `oobar` stops finding `foobar`, a recall regression against the `LIKE` this replaces | a trigram index is ~3–5x the text it indexes; `unicode61` is ~0.5x |
 //! | content stored (not `content=''`) | fuzzy and regex have to *read* the text, and a contentless table cannot give it back | one capped copy of the text per clip |
 //!
 //! Measured on this machine (SQLite 3.51): 4.9 MB of prose over 20,000 rows
 //! indexes in 0.4 s and occupies 23 MB; a single 259 KB document indexes in
-//! ~0.1 s. So the per-clip write cost at the cap is ~10 ms — inside the capture
-//! poller's 200 ms budget — and the storage cost is the reason for the cap: the
+//! ~0.1 s. So the per-clip write cost at the cap is ~10 ms, inside the capture
+//! poller's 200 ms budget, and the storage cost is the reason for the cap: the
 //! design targets a million rows, and an uncapped trigram index over a 50 MB
 //! log paste would be a quarter-gigabyte of index for one clip.
 //!
@@ -56,8 +56,8 @@
 //! **a request describes itself.** The command used to read `clipboard.searchMode`
 //! off the settings store instead, and that out-of-band read made a race available
 //! that neither side's tests could see. The in-panel mode chip writes the setting
-//! *optimistically* — the renderer's own state flips at once and the refetch is
-//! scheduled 60 ms later — so a `set_setting` that had not committed yet meant this
+//! *optimistically*, the renderer's own state flips at once and the refetch is
+//! scheduled 60 ms later, so a `set_setting` that had not committed yet meant this
 //! module answered the new query in the **old** mode; and the `settings:changed`
 //! that followed carried a value the renderer already held, so no state changed and
 //! nothing refetched again. The user was left looking at results from the mode they
@@ -73,10 +73,10 @@
 //!
 //! | Mode | How it runs | Uses the index |
 //! |---|---|---|
-//! | `exact` | trigram `MATCH` — a phrase of trigrams is a substring match | yes |
+//! | `exact` | trigram `MATCH`: a phrase of trigrams is a substring match | yes |
 //! | `mixed` | `exact` via the index, unioned with a bounded subsequence scan | partly |
-//! | `fuzzy` | bounded scan, subsequence matcher | no — see below |
-//! | `regex` | bounded scan, compiled `regex::Regex` | no — see below |
+//! | `fuzzy` | bounded scan, subsequence matcher | no, see below |
+//! | `regex` | bounded scan, compiled `regex::Regex` | no, see below |
 //!
 //! Fuzzy and regex cannot use an inverted index, and no amount of schema fixes
 //! that: a subsequence (`ret fn` in `retry function`) has no contiguous key to
@@ -91,13 +91,13 @@
 //!
 //! `clips::set_secret` hides a clip by replacing `preview_text` with the clip's
 //! name. This module is the second half of that promise: a clip's row in
-//! `clip_search` holds its name and nothing else while it is hidden — which is also
+//! `clip_search` holds its name and nothing else while it is hidden, which is also
 //! why indexing the name costs the secrets story nothing. It is the *body* that is
 //! withheld, and the name was always the part a hidden clip is supposed to be found
 //! by. **A search that can find a hidden clip's contents is a security regression,
 //! not a search feature**, so the *hiding* direction is enforced by a trigger
 //! (`clip_search_secret`, migration 5) rather than by this module remembering to
-//! call something — any write that sets `meta.secret` scrubs the index, whoever
+//! call something, any write that sets `meta.secret` scrubs the index, whoever
 //! made it. Only the *revealing* direction is application code, because it needs
 //! the flavour on disk and SQL cannot read a file.
 //!
@@ -116,7 +116,7 @@ use std::collections::HashSet;
 
 // Rows a read stepped through, for the tests that assert a page costs a page.
 // `EXPLAIN` cannot see this: a plan that reads off an index in order looks the same
-// whether the code stops after `limit` rows or steps to the end of a run of ties —
+// whether the code stops after `limit` rows or steps to the end of a run of ties,
 // which under `numberOfCopies` is the whole history (the verifier measured 3.7 s to
 // open the panel over a million clips).
 #[cfg(test)]
@@ -144,7 +144,7 @@ use std::time::{Duration, Instant};
 ///
 /// 128 KiB: 32x [`crate::contracts::PREVIEW_TEXT_MAX_BYTES`], 2x
 /// [`crate::contracts::INLINE_BLOB_MAX_BYTES`] (so a text flavour that lives in
-/// SQLite is always indexed whole), and about 20,000 words — larger than any
+/// SQLite is always indexed whole), and about 20,000 words, larger than any
 /// document a person copies to paste somewhere else. The cap exists because the
 /// index is ~3–5x the text: without it, one `cat huge.log | pbcopy` decides how
 /// big the database is.
@@ -152,7 +152,7 @@ pub const SEARCH_TEXT_MAX_BYTES: usize = 128 * 1024;
 
 /// Shortest query the trigram index can answer at all. FTS5's trigram tokenizer
 /// produces no tokens for one or two characters, so a shorter query silently
-/// matches nothing — which is why [`search`] routes it to the scan instead.
+/// matches nothing, which is why [`search`] routes it to the scan instead.
 const TRIGRAM_MIN_CHARS: usize = 3;
 
 /// Rows a scanning mode (fuzzy, regex, or a 1–2 character exact query) will
@@ -175,7 +175,7 @@ const BACKFILL_CHUNK: usize = 64;
 /// How much of the backfill a [`search`] call is allowed to do on its way in.
 ///
 /// Deliberately tiny. This is the safety net for a build whose startup never
-/// calls [`backfill_step`] — the index converges by being used — and it rides on
+/// calls [`backfill_step`], the index converges by being used, and it rides on
 /// a keystroke, so 3 ms is the whole budget. See [`BACKFILL_BACKGROUND`] for the
 /// budget a background task should use.
 pub const BACKFILL_NUDGE: BackfillBudget = BackfillBudget {
@@ -196,7 +196,7 @@ pub const BACKFILL_BACKGROUND: BackfillBudget = BackfillBudget {
 /// Compiled-program ceiling for a user-typed regular expression.
 ///
 /// `regex` is a finite-automata engine with no backtracking, so the pattern that
-/// hangs every other search box — `(a+)+$` — is linear here and needs no
+/// hangs every other search box, `(a+)+$`, is linear here and needs no
 /// timeout. What is left to bound is *compilation*: a pattern like `a{1000}{1000}`
 /// expands to an enormous program, and this is the limit that turns that into a
 /// message instead of a memory spike.
@@ -223,13 +223,13 @@ static MODES: &[(&str, SearchMode)] = &[
 /// just been handed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SearchMode {
-    /// Every literal occurrence, case-insensitively. Substring, not word —
+    /// Every literal occurrence, case-insensitively. Substring, not word:
     /// `oobar` finds `foobar`, exactly as the `LIKE` this replaces did.
     Exact,
     /// The letters in order, not necessarily adjacent: `ret fn` finds
     /// `retry function`. Whitespace in the query is ignored.
     Fuzzy,
-    /// A regular expression. Bounded by construction — see [`REGEX_SIZE_LIMIT`].
+    /// A regular expression. Bounded by construction, see [`REGEX_SIZE_LIMIT`].
     Regex,
     /// The phrase if you typed one, otherwise the letters. Maccy's own "mixed".
     Mixed,
@@ -242,7 +242,7 @@ impl SearchMode {
     /// rather than a `match` at the call site. The mode is an argument of
     /// `ipc::commands::list_clips` now (see this module's header), so a value this
     /// build cannot parse means the caller and this build disagree about what the
-    /// four modes *are* — and answering in `fuzzy` anyway would return a page of
+    /// four modes *are*, and answering in `fuzzy` anyway would return a page of
     /// results from a mode nobody asked for, which is §1.1 with an answer attached:
     /// the panel looks like it is searching and is searching for something else.
     /// The predecessor of this function read the setting itself and fell back, and
@@ -275,7 +275,7 @@ static SORT_WIRE_VALUES: &[(&str, SortBy)] = &[
 /// The order the list draws, from `clipboard.sortBy` (spec §7.3).
 ///
 /// An enum rather than the column string, because the same choice has to be
-/// expressed twice — as SQL for the paths SQLite orders, and as a comparator for
+/// expressed twice, as SQL for the paths SQLite orders, and as a comparator for
 /// the paths that merge two sources and therefore sort in Rust. Two spellings of
 /// one setting is how a list ends up ordered differently in two modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -318,7 +318,7 @@ impl SortBy {
     /// Descending order, matching [`Self::column`].
     ///
     /// Timestamps compare as strings, which is only chronological because every
-    /// one of them is written fixed-width by `clips::iso8601` — the same
+    /// one of them is written fixed-width by `clips::iso8601`, the same
     /// invariant every comparison in `clips.rs` rests on.
     fn newest_first(self, a: &Clip, b: &Clip) -> std::cmp::Ordering {
         match self {
@@ -329,7 +329,7 @@ impl SortBy {
     }
 
     /// The whole order the list promises: pins first, then this sort descending,
-    /// then the id descending — uuidv7, so "newest first" and not merely stable.
+    /// then the id descending, uuidv7, so "newest first" and not merely stable.
     /// One definition, because every read that stops early has to know what it is
     /// stopping short of.
     fn display_order(self, a: &Clip, b: &Clip) -> std::cmp::Ordering {
@@ -361,7 +361,7 @@ impl From<rusqlite::Error> for SearchError {
     }
 }
 
-/// Search the history — the whole of `list_clips`.
+/// Search the history: the whole of `list_clips`.
 ///
 /// An empty query lists everything; a non-empty one is interpreted by `mode`.
 /// Either way the order is **pinned first, then `clipboard.sortBy` descending**,
@@ -384,7 +384,7 @@ pub fn search(
 
     // Before the query, and outside the connection lock it takes: rows this step
     // indexes are searchable in this very call. Failure is logged, not
-    // propagated — a stalled backfill must not break the search that noticed it.
+    // propagated, a stalled backfill must not break the search that noticed it.
     if let Err(err) = backfill_step(store, &BACKFILL_NUDGE) {
         tracing::warn!("search index backfill step failed: {err}");
     }
@@ -410,12 +410,12 @@ pub fn search(
     //
     // `index()` writes `for_index(body)`, so the stored text is width-folded and
     // composed. The query was handed to `fts_phrase` RAW, so the fold applied on
-    // the write side only — and a full-width or halfwidth-katakana query stopped
+    // the write side only, and a full-width or halfwidth-katakana query stopped
     // finding its own clip, which it HAD found before this module existed,
     // because the bare trigram index then held the raw body. Measured on a live
     // `trigram remove_diacritics 1`: body `ｍａｒｍａｌａｄｅ jar` stores as
     // `marmalade jar`, and query `ｍａｒｍａｌａｄｅ` returned **0** rows where the
-    // pre-change index returned 1. `exact` answered 0 while `fuzzy` answered 1 —
+    // pre-change index returned 1. `exact` answered 0 while `fuzzy` answered 1,
     // the four modes disagreeing about membership, which is the defect
     // `DIBS-M54` is named after and this task's criterion 4 exists to remove.
     //
@@ -434,7 +434,7 @@ pub fn search(
     let folded = matches!(mode, SearchMode::Exact | SearchMode::Mixed).then(|| normalize::for_index(trimmed));
 
     // **Whether the index can answer is a question about the folded query, as the
-    // index's tokenizer will read it** — not about what was typed. There are three ways
+    // index's tokenizer will read it**, not about what was typed. There are three ways
     // the two differ, and in each `exact`, which reads only the index once a query is
     // long enough, failed a clip that contained exactly what was typed: for the first two,
     // once it was past the rows `ordered_indexed_hits` reads in order (about 2,200 at
@@ -442,11 +442,11 @@ pub fn search(
     // for the third, at once, with a storage error. The `search` fuzz target found the
     // third; measuring the tokenizer to fix it found the other two:
     // - the fold shortens it: halfwidth `ｶﾞｷ` is three characters typed and `ガキ`,
-    //   two, folded — and a trigram tokenizer makes no token from two;
+    //   two, folded, and a trigram tokenizer makes no token from two;
     // - the tokenizer drops a combining mark the fold keeps (`index_can_answer`), so
     //   `q` + U+0301 + `x` is three characters here and two there;
     // - a NUL: FTS5 reads its query as a C string, so the phrase ends at it, unclosed,
-    //   and the statement fails "unterminated string" — a search *error*.
+    //   and the statement fails "unterminated string", a search *error*.
     // Each goes to the scan, which reads the text itself.
     let indexable = folded.as_deref().is_some_and(index_can_answer);
 
@@ -458,8 +458,8 @@ pub fn search(
         //
         // `clip_search`'s tokenizer strips diacritics from the query as well as from
         // the body, so on its own it answers `café` with every row that says `cafe`.
-        // `D14`'s P1 is one-way — type it without accents to find both spellings,
-        // type the accent to find exactly that — so a query that carries an accent
+        // `D14`'s P1 is one-way, type it without accents to find both spellings,
+        // type the accent to find exactly that, so a query that carries an accent
         // gets a second pass over the rows the index chose, matching with the accent
         // intact. An ASCII query gets no second pass, which keeps the recall half.
         //
@@ -469,7 +469,7 @@ pub fn search(
         //
         // Built from `folded`, not from `trimmed`: the rows it narrows are the rows
         // the index chose for the folded needle and their `body` column is folded
-        // text, so a needle folded differently would reject every one of them — a
+        // text, so a needle folded differently would reject every one of them, a
         // narrowing that empties the result instead of narrowing it.
         let narrow = match normalize::accents(trimmed) {
             Accents::Fold => None,
@@ -505,9 +505,9 @@ pub fn search(
 ///
 /// Public so that `EXPLAIN QUERY PLAN` can be run against **these strings** and
 /// not against a copy of them. The plan is the one depth claim that is about
-/// SQLite rather than about one machine — a temp b-tree in `list_all` costs a
+/// SQLite rather than about one machine, a temp b-tree in `list_all` costs a
 /// full sort of the history on every panel open, at any clip count, on any
-/// laptop — so it is the one worth asserting. A harness holding its own
+/// laptop, so it is the one worth asserting. A harness holding its own
 /// transcription would stop describing this module the first time one of these
 /// `ORDER BY`s changed, and would keep passing while it did.
 ///
@@ -527,7 +527,7 @@ pub fn statement_sql(sort: SortBy) -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Everything, newest first, pinned above unpinned — the empty-query list.
+/// Everything, newest first, pinned above unpinned, the empty-query list.
 ///
 /// The whole display order, id included, so the `LIMIT` is a page and the page is
 /// exact. `idx_clips_pinned_copy_count` carries the id and serves it outright; the two
@@ -566,7 +566,7 @@ fn list_all(conn: &Connection, sort: SortBy, limit: usize) -> Result<Vec<Clip>> 
 /// Two ways to read it, and which one is decided by whether display order can come
 /// out of the index itself.
 ///
-/// **Newest first, off the front of the index** — the default `firstCopiedAt` order,
+/// **Newest first, off the front of the index**: the default `firstCopiedAt` order,
 /// for a query with no accent to narrow on. FTS5 hands matches back in rowid order
 /// and a clip's rowid is assigned when it is first copied, so for this one sort the
 /// index's own order is display order: [`newest_indexed_hits`] reads the newest
@@ -579,7 +579,7 @@ fn list_all(conn: &Connection, sort: SortBy, limit: usize) -> Result<Vec<Clip>> 
 /// cheaply the walk hands over to the sorted read below, so that read's cost is the
 /// floor and no query is slower than it was.
 ///
-/// **Sorted** — every other case: `lastCopiedAt` and `numberOfCopies`, whose order a
+/// **Sorted**: every other case: `lastCopiedAt` and `numberOfCopies`, whose order a
 /// rowid says nothing about (a clip copied last year and again today belongs at the
 /// top), and an accented query, whose narrowing pass rejects rows after the index chose
 /// them and so cannot know from the front of the index when it has `limit`. Read in
@@ -640,7 +640,7 @@ fn index_read(sort: SortBy, narrow: Option<&Matcher>) -> IndexRead {
 
 /// The sorted index statement.
 ///
-/// The table is named rather than aliased on purpose — `alias MATCH ?` is not
+/// The table is named rather than aliased on purpose: `alias MATCH ?` is not
 /// valid SQLite, and the `MATCH` operator has to name the table it queries.
 ///
 /// `narrow`, when present, is the second half of the one-way diacritic fold: the
@@ -652,8 +652,8 @@ fn index_read(sort: SortBy, narrow: Option<&Matcher>) -> IndexRead {
 /// `c.id DESC` is the third key here, and only here. DIBS-084 criterion 6 keeps the
 /// tiebreak out of `list_all`'s SQL because there it would cost the index its order;
 /// this statement sorts anyway, and without the key the `LIMIT` chose arbitrarily
-/// among rows tied at the edge of the page — under `numberOfCopies`, where nearly
-/// every clip ties at 1, an arbitrary page — before Rust's tiebreak could see them
+/// among rows tied at the edge of the page, under `numberOfCopies`, where nearly
+/// every clip ties at 1, an arbitrary page, before Rust's tiebreak could see them
 /// (`a_sorted_search_breaks_ties_at_the_edge_of_the_page_the_way_the_list_does`).
 fn indexed_hits_sql(sort: SortBy) -> String {
     format!(
@@ -680,7 +680,7 @@ fn sorted_indexed_hits(
     // A narrowed read counts its own survivors instead of letting SQL stop it: the
     // `LIMIT` came before the narrowing, so it kept the top `limit` of the rows the
     // index chose with the accents thrown away, and narrowing those could leave fewer
-    // than `limit` — none, when the unaccented spelling was copied more recently —
+    // than `limit`, none, when the unaccented spelling was copied more recently,
     // while matching rows sat below the cut. The sort is of every match either way.
     let sql_limit = if narrow.is_some() { -1 } else { limit as i64 };
     let mut rows = stmt.query(params![sql_limit, fts_phrase(query)])?;
@@ -699,17 +699,17 @@ fn sorted_indexed_hits(
     Ok(())
 }
 
-/// [`IndexRead::Sorted`]'s first read: the history in display order — the scan's
+/// [`IndexRead::Sorted`]'s first read: the history in display order, the scan's
 /// statement, one `pinned = ?1` range of `idx_clips_pinned_<sort>` at a time, id
-/// included — with each indexed body matched against the query, until `limit` have
-/// matched or the history ends. `false`, keeping nothing, when its [`Budget`] —
-/// [`ordered_read_rows`], and the scan's bytes — runs out first; the sorted statement
+/// included, with each indexed body matched against the query, until `limit` have
+/// matched or the history ends. `false`, keeping nothing, when its [`Budget`],
+/// [`ordered_read_rows`], and the scan's bytes, runs out first; the sorted statement
 /// answers then.
 ///
 /// Exact, because it asks the sorted statement's question in the sorted statement's
 /// order: the body is the text the index tokenized, `query` arrived folded by
 /// [`normalize::for_index`], and [`Matcher::substring`] folds case and diacritics as the
-/// tokenizer does — the reasoning [`pinned_indexed_hits`] already rests on. `narrow`,
+/// tokenizer does, the reasoning [`pinned_indexed_hits`] already rests on. `narrow`,
 /// for an accented query, is that substring with its accents kept, which only a row the
 /// index matched can pass. A row the backfill has not reached is skipped: the index
 /// does not hold it, and `unindexed_hits` matches it the way it always has.
@@ -765,7 +765,7 @@ fn ordered_indexed_hits(
 ///
 /// Past that many rows without `limit` matches, a query matches fewer than one row in
 /// √(history ÷ `limit`), so the sorted read has fewer than about this many matches to
-/// sort — and a sorted match costs about what a row read in order does (2.3 µs and
+/// sort, and a sorted match costs about what a row read in order does (2.3 µs and
 /// 2.75 µs at a million clips, debug: "the" sorted in 661 ms, and the bound read in
 /// 55 ms). So neither read costs much more than the other: the worst is about twice
 /// this many rows, 14,000 at a million clips and 4,500 at 100,000. Spending the scan's
@@ -773,7 +773,7 @@ fn ordered_indexed_hits(
 /// phrase under `lastCopiedAt` took 67 ms at 100,000 clips, against 6.5 ms sorted.
 ///
 /// The history is the greatest rowid, which counts clips since removed and so errs
-/// long — a `COUNT(*)` reads a whole index, 33 ms at a million clips.
+/// long, a `COUNT(*)` reads a whole index, 33 ms at a million clips.
 fn ordered_read_rows(limit: usize, history: i64) -> usize {
     let rows = ((limit as f64) * (history.max(0) as f64)).sqrt() as usize;
     rows.max(limit).min(SCAN_MAX_ROWS)
@@ -786,11 +786,11 @@ fn ordered_read_rows(limit: usize, history: i64) -> usize {
 /// `CLIP_COLUMNS`: the rowid, for the span and the horizon, and the pin.
 ///
 /// Pinned rows are read too and set aside rather than ranked: a walk that reaches the
-/// end has then seen every pin the query matches, and [`pinned_indexed_hits`] — a read
-/// of every pinned clip's body — is skipped. Filtering them out here instead cost a
+/// end has then seen every pin the query matches, and [`pinned_indexed_hits`], a read
+/// of every pinned clip's body, is skipped. Filtering them out here instead cost a
 /// sparse phrase a third of its time at 100,000 clips and 602 pins.
 ///
-/// A clip in the delete window is not a match (DIBS-M55) — its index entry stays so a
+/// A clip in the delete window is not a match (DIBS-M55), its index entry stays so a
 /// restore is findable at once, so the join refuses it instead, for nothing: the row is
 /// read for its columns anyway. [`NEWEST_HORIZON_SQL`] asks the same of the clips below
 /// the walk.
@@ -811,14 +811,14 @@ enum Walk {
     /// `limit` unpinned matches, proved to be the newest. Pins older than the walk
     /// are unseen, so [`pinned_indexed_hits`] still runs.
     Settled,
-    /// Not proved — the query is too sparse for the proof to be cheap, or the
+    /// Not proved: the query is too sparse for the proof to be cheap, or the
     /// history is out of copy order. Nothing was kept; [`sorted_indexed_hits`]
     /// answers, exactly, at the cost every query paid before the walk existed.
     Unproven,
 }
 
 /// Whether any unpinned clip BELOW the walk's lowest rowid outranks the weakest clip
-/// the walk kept — i.e. whether this history's rowids stop running in display order
+/// the walk kept, i.e. whether this history's rowids stop running in display order
 /// somewhere the walk did not look.
 ///
 /// "Outranks" is the order `search` sorts by: a later `first_copied_at`, or the same
@@ -835,7 +835,7 @@ enum Walk {
 /// no and the walk stands.
 ///
 /// Live clips only, as the walk is (DIBS-M55): the exact question, since a held clip is
-/// never a match. It was left unfiltered at first — a superset, so still sound — but since
+/// never a match. It was left unfiltered at first, a superset, so still sound, but since
 /// migration 9 the index holds live rows only, and a statement that does not state the
 /// predicate cannot read it at all.
 const NEWEST_HORIZON_SQL: &str = "SELECT EXISTS (
@@ -851,7 +851,7 @@ const NEWEST_HORIZON_SQL: &str = "SELECT EXISTS (
 /// panel's first page no path reads more of the history per keystroke than another.
 const NEWEST_SPAN_MIN_ROWS: i64 = SCAN_MAX_ROWS as i64;
 
-/// Rows of span per place on the page — so the walk settles whenever at least one
+/// Rows of span per place on the page, so the walk settles whenever at least one
 /// clip in this many, among the newest, matches.
 const NEWEST_SPAN_ROWS_PER_PLACE: i64 = 100;
 
@@ -866,7 +866,7 @@ const NEWEST_SPAN_ROWS_PER_PLACE: i64 = 100;
 /// It grows with `limit` because a fixed span did not survive the limit the panel
 /// actually asks for. At `MAX_FETCH` (5,000) a 20,000-row span settled only for a
 /// query matching a quarter of the history, so the verifier measured a 3-character
-/// "the" at 1.2 s over a million clips (debug) — the sorted read. A hundred rows per
+/// "the" at 1.2 s over a million clips (debug), the sorted read. A hundred rows per
 /// place keeps the threshold at one clip in a hundred at every page size; what the
 /// wider span costs is a range of the covering index `idx_clips_pinned_first_copied`
 /// (a few bytes an entry) and never more than `limit` matched rows, against the
@@ -875,11 +875,11 @@ fn newest_span(limit: usize) -> i64 {
     NEWEST_SPAN_MIN_ROWS.max(NEWEST_SPAN_ROWS_PER_PLACE.saturating_mul(limit as i64))
 }
 
-/// The newest `limit` unpinned matches, read off the front of the index — when that
+/// The newest `limit` unpinned matches, read off the front of the index, when that
 /// can be proved cheaply.
 ///
 /// The walk takes matches newest-rowid-first until it has `limit`. That is the right
-/// answer when rowid order is copy order past the point it stopped — and that is
+/// answer when rowid order is copy order past the point it stopped, and that is
 /// **checked**, because two things break it: a clock that was wrong when a clip was
 /// copied, and sync, whose merge keeps the earliest `first_copied_at` across Macs
 /// (`sync/merge.rs`). A walk that trusted it would put the newest-*inserted* matches
@@ -887,11 +887,11 @@ fn newest_span(limit: usize) -> i64 {
 ///
 /// It ends in one of the three [`Walk`]s:
 ///
-/// 1. **Complete** — the index ran out. Every match is in hand; nothing can be hidden.
-/// 2. **Settled** — `limit` within [`newest_span`] of the newest clip, and
+/// 1. **Complete**: the index ran out. Every match is in hand; nothing can be hidden.
+/// 2. **Settled**: `limit` within [`newest_span`] of the newest clip, and
 ///    [`NEWEST_HORIZON_SQL`] says nothing below them ranks higher. The common case
 ///    for any query worth typing, and it costs the span, not the history.
-/// 3. **Unproven** — the query is sparse, or the check found a clip out of order.
+/// 3. **Unproven**: the query is sparse, or the check found a clip out of order.
 ///    The walk keeps nothing and the caller asks the sorted statement instead.
 ///
 /// The third case used to keep reading this cursor to the end and let every match
@@ -960,20 +960,20 @@ fn newest_indexed_hits(
 }
 
 /// A clip's place in `firstCopiedAt` order among unpinned clips: the copy time, then
-/// the id, greater meaning newer for both — the two keys `search`'s final sort uses
+/// the id, greater meaning newer for both, the two keys `search`'s final sort uses
 /// after the pin, so the walk and the sort cannot disagree about who is weakest.
 fn rank_of(clip: &Clip) -> (&str, &str) {
     (clip.first_copied_at.as_str(), clip.id.as_str())
 }
 
-/// Every pinned clip the query matches, up to `limit`, in display order — run only
+/// Every pinned clip the query matches, up to `limit`, in display order, run only
 /// when the walk settled early, since a walk that read to the end kept every pin it
 /// passed.
 ///
 /// Needed then because the walk stops after `limit` unpinned matches, and a pin
 /// copied before all of them must still be returned (DIBS-084 criterion 5).
 /// Not asked of the index: FTS5 cannot be constrained by a predicate on `clips`
-/// before it enumerates, so "matches that are also pinned" walks every match —
+/// before it enumerates, so "matches that are also pinned" walks every match:
 /// DIBS-084 measured 34 ms at 200,000. Read instead the way the scan reads, one
 /// `pinned = 1` range of the composite index, with [`Matcher::substring`] over the
 /// same folded body the index tokenized: `query` arrived folded by
@@ -982,8 +982,8 @@ fn rank_of(clip: &Clip) -> (&str, &str) {
 ///
 /// It costs the pin count, unbounded on purpose: a budget here would make a pin
 /// unfindable by being the twenty-thousand-and-first, which is the silent shape this
-/// path exists to avoid. DIBS-084's open question 3 — what a 50,000-pin history should
-/// do — is still open, and this is where its answer goes.
+/// path exists to avoid. DIBS-084's open question 3, what a 50,000-pin history should
+/// do, is still open, and this is where its answer goes.
 fn pinned_indexed_hits(
     conn: &Connection,
     query: &str,
@@ -1010,7 +1010,7 @@ fn pinned_indexed_hits(
 }
 
 /// Rows the backfill has not reached, matched the way they were matched before
-/// this change: `LIKE '%…%'` over the truncated preview — plus the clip's name,
+/// this change: `LIKE '%…%'` over the truncated preview, plus the clip's name,
 /// which the renderer used to match and this side now owns. Without that second
 /// term, naming a clip would make it unfindable for as long as the backfill took,
 /// which is the same regression as never indexing names at all, just with an end
@@ -1055,7 +1055,7 @@ fn unindexed_hits(
 /// Two statements, pinned then unpinned, rather than one `ORDER BY c.pinned DESC,
 /// …`: when this was written that composite order matched no index, so SQLite
 /// would have sorted the entire table into a temp b-tree before returning the
-/// first row — and a scan that has to materialise a million rows before it can
+/// first row, and a scan that has to materialise a million rows before it can
 /// stop early has not been bounded at all. Since migration 8 each execution is
 /// one `pinned = ?1` range of `idx_clips_pinned_<sort>`, so rows arrive lazily in
 /// the order they are drawn and the budget can end the walk whenever it likes.
@@ -1065,7 +1065,7 @@ fn unindexed_hits(
 /// reads the plan with real values bound for that reason.)
 ///
 /// The body comes from the index's own content table, falling back to the preview
-/// for rows the backfill has not reached — which is why a scanning mode also
+/// for rows the backfill has not reached, which is why a scanning mode also
 /// works during the migration, just with less text to look at. The last column
 /// says which it was, for [`ordered_indexed_hits`], which stands in for the index.
 fn scan_hits_sql(sort: SortBy) -> String {
@@ -1101,7 +1101,7 @@ fn scan_hits(
             // The RAW preview as well as the indexed body, and the reason is a
             // regression this repairs rather than a belt-and-braces.
             //
-            // `s.body` is `normalize::for_index(body)` — width-folded and composed.
+            // `s.body` is `normalize::for_index(body)`: width-folded and composed.
             // `Matcher::Pattern` folds nothing, by design and by its own doc: a regex
             // is the mode a user picks when they want the literal characters. So
             // against a folded haystack a literal the fold rewrote stopped matching
@@ -1179,7 +1179,7 @@ impl Budget {
 /// Clips found so far, deduplicated by id.
 ///
 /// Needed because `exact` and `mixed` read from two sources that overlap: a clip
-/// can be both in the index and — after a rowid reuse, or mid-backfill — found by
+/// can be both in the index and, after a rowid reuse, or mid-backfill, found by
 /// the fallback. Without this the same clip renders twice, which reads as
 /// duplicated history rather than as a merge artefact.
 #[derive(Default)]
@@ -1212,7 +1212,7 @@ enum Matcher {
     Substring { needle: String, accents: Accents },
     /// The query's characters in order, whitespace dropped.
     Subsequence { needle: Vec<char>, accents: Accents },
-    /// A compiled pattern. **Folds nothing** — `regex`'s own case folding happens
+    /// A compiled pattern. **Folds nothing**: `regex`'s own case folding happens
     /// inside the DFA at match time, and a pattern's accents are the user's text,
     /// so [`normalize::for_index`] is never called on this path.
     Pattern(Regex),
@@ -1257,7 +1257,7 @@ impl Matcher {
             // Folded by [`normalize`], not by the renderer's length-preserving
             // fold: that one exists to keep highlight spans aligned, and a
             // yes/no answer has no spans. The difference makes this side
-            // *more* permissive, which is the safe direction — the renderer
+            // *more* permissive, which is the safe direction, the renderer
             // filters again before it draws. `DIBS-040` criterion 6 cites this
             // block as the one divergence that is documented and documented as
             // safe because of its direction; what changed under it is only
@@ -1296,7 +1296,7 @@ fn is_subsequence(needle: &[char], body: &str, accents: Accents) -> bool {
 ///
 /// Quoted, with inner quotes doubled, so every character the user typed is data:
 /// unquoted, `AND`, `OR`, `NOT`, `*`, `(` and `:` are FTS5 *syntax*, and a search
-/// for `a OR b` would silently become a boolean query — or a syntax error on
+/// for `a OR b` would silently become a boolean query, or a syntax error on
 /// `100% (net)`. With the trigram tokenizer a quoted phrase of N characters
 /// becomes N-2 consecutive trigrams, and consecutive trigrams are exactly a
 /// substring match.
@@ -1348,12 +1348,12 @@ pub fn index(conn: &Connection, rowid: i64, body: &str) -> rusqlite::Result<()> 
     index_prepared(conn, rowid, &prepare(body))
 }
 
-/// The body as the index stores it — folded, then cut to [`SEARCH_TEXT_MAX_BYTES`] — whose
+/// The body as the index stores it, folded, then cut to [`SEARCH_TEXT_MAX_BYTES`], whose
 /// length is what the clip's cost charges for its index entry.
 ///
 /// **Fold first, truncate second**, and the order is worth more than it looks. Full-width text
 /// is three bytes a character and its width-neutral form is one, so truncating first would
-/// spend the whole 128 KiB cap on a third of the characters that fit — a Japanese user's clip
+/// spend the whole 128 KiB cap on a third of the characters that fit, a Japanese user's clip
 /// would be a third as searchable as an English one of the same length on screen.
 pub(crate) fn prepare(body: &str) -> String {
     let folded = normalize::for_index(body);
@@ -1373,7 +1373,7 @@ pub(super) fn index_prepared(conn: &Connection, rowid: i64, body: &str) -> rusql
 /// One clip's searchable text: **its name, then its content**.
 ///
 /// The name is what the user chose, so it is the string they are most likely to
-/// type — and for a named credential ("prod deploy token") it is very often the
+/// type, and for a named credential ("prod deploy token") it is very often the
 /// *only* string they could type, because the content is a random token. A row that
 /// draws a name it cannot be found by is the shape of bug where the feature still
 /// appears to work.
@@ -1382,7 +1382,7 @@ pub(super) fn index_prepared(conn: &Connection, rowid: i64, body: &str) -> rusql
 /// both choices are about what a query is allowed to match across. A single-line
 /// search box cannot produce a newline, and Rust's `regex` does not let `.` cross
 /// one, so `exact` and `regex` cannot accidentally match a phrase that is half name
-/// and half content. `fuzzy` can, because a subsequence crosses anything — it is
+/// and half content. `fuzzy` can, because a subsequence crosses anything, it is
 /// then more permissive here than in the renderer, which matches the two
 /// separately, and that is the safe direction: this side narrows, the renderer
 /// highlights, and a row it cannot paint a span on still draws its own preview.
@@ -1399,7 +1399,7 @@ pub(super) fn indexed_body(label: Option<&str>, text: &str) -> String {
 /// Re-derive one clip's whole index entry from the row as it now stands.
 ///
 /// For every write that changes what a clip should be findable by without changing
-/// the text itself — [`clips::set_label`], [`clips::set_alias`], revealing a secret.
+/// the text itself: [`clips::set_label`], [`clips::set_alias`], revealing a secret.
 /// Each of those could have patched the index in its own way; a single derivation
 /// is what stops one of them disagreeing about a secret, which is the disagreement
 /// that leaks a token.
@@ -1436,7 +1436,7 @@ pub(super) fn reindex(conn: &Connection, id: &str) -> Result<()> {
 /// What a clip that is already in the database contributes to the index.
 ///
 /// **A hidden clip contributes its name and nothing else.** Not its preview, which
-/// is *usually* the same string — `set_secret` writes the name there — but is stale
+/// is *usually* the same string, `set_secret` writes the name there, but is stale
 /// the moment the clip is renamed while hidden. Taking the name from `meta` instead
 /// means a renamed secret is findable by the name the row actually draws, and the
 /// contents stay out either way.
@@ -1468,7 +1468,7 @@ fn body_for_stored_clip(
             preview_text.to_owned()
         }
     };
-    // The text `recall::ocr` read out of an image, after its description — the same rule
+    // The text `recall::ocr` read out of an image, after its description, the same rule
     // `clips::insert` indexes by, so a backfill and a rename find what a capture found.
     let text = crate::recall::with_ocr_text(text, meta_json);
     indexed_body(label.as_deref(), &text)
@@ -1500,8 +1500,8 @@ pub struct BackfillProgress {
 /// index is ~12 MB of text per second on a warm machine, and a populated history
 /// is tens to hundreds of megabytes of text: a backfill inside migration 5 would
 /// be a launch that hangs for ten seconds after an update, with no window on
-/// screen to explain itself. So migration 5 records a cursor — one row, one
-/// `MAX(rowid)` lookup, microseconds — and the work happens afterwards in slices.
+/// screen to explain itself. So migration 5 records a cursor, one row, one
+/// `MAX(rowid)` lookup, microseconds, and the work happens afterwards in slices.
 ///
 /// **Why newest first.** The clip a user searches for is overwhelmingly one they
 /// copied recently, so walking `rowid` downward makes the visible part of the
@@ -1624,7 +1624,7 @@ fn pending_chunk(conn: &Connection, below: i64, chunk: usize) -> Result<Vec<Pend
     Ok(rows.collect::<rusqlite::Result<Vec<Pending>>>()?)
 }
 
-/// The backfill's body for one clip — the same derivation every other write path
+/// The backfill's body for one clip, the same derivation every other write path
 /// uses, deliberately: a backfill that computed its own would be the one place a
 /// hidden clip's contents could come back, weeks after the user hid it, and nobody
 /// would connect it to hiding.
@@ -1679,7 +1679,7 @@ mod tests {
         clip.id
     }
 
-    /// A document with `needle` buried `at` bytes in — past the preview cap, so
+    /// A document with `needle` buried `at` bytes in, past the preview cap, so
     /// only an index over the full text can find it.
     fn document(needle: &str, at: usize) -> String {
         let mut text = String::with_capacity(at + needle.len() + 32);
@@ -1702,7 +1702,7 @@ mod tests {
     // ── what the index cannot see ────────────────────────────────────────
 
     /// A history in which `text` is the oldest of 201 clips, so a search must read past the
-    /// ~√(limit × history) rows `ordered_indexed_hits` takes in order — here about a hundred —
+    /// ~√(limit × history) rows `ordered_indexed_hits` takes in order, here about a hundred,
     /// before it answers from the index's `MATCH`, as every search in a real history does.
     fn behind_two_hundred_newer_clips(text: &str) -> (Store, String) {
         let s = store();
@@ -1717,7 +1717,7 @@ mod tests {
     fn a_query_the_fold_shortens_below_a_trigram_is_still_found_exactly() {
         // Halfwidth `ｶﾞｷ` is three characters as typed and `ガキ`, two, once folded, and the
         // trigram index matches no row for a phrase of two. `exact` judged the length on what
-        // was typed and asked the index, so past the rows it reads in order it found nothing —
+        // was typed and asked the index, so past the rows it reads in order it found nothing,
         // a one-clip store hides that, because the in-order read reaches every row.
         let (s, id) = behind_two_hundred_newer_clips("ﾃｽﾄ ｶﾞｷ ﾉｰﾄ");
         for mode in [SearchMode::Exact, SearchMode::Mixed, SearchMode::Fuzzy] {
@@ -1754,7 +1754,7 @@ mod tests {
     #[test]
     fn a_word_five_kilobytes_into_a_document_is_found() {
         // The headline defect. `preview_text` stops at 4096 bytes, so the old
-        // `WHERE preview_text LIKE '%…%'` could not reach this word — and the
+        // `WHERE preview_text LIKE '%…%'` could not reach this word, and the
         // failure looked exactly like a lost clip rather than a search limit.
         let s = store();
         let id = add(&s, "deep", &document("marmalade", 5 * 1024));
@@ -1765,7 +1765,7 @@ mod tests {
     #[test]
     fn every_mode_reaches_past_the_preview_cap() {
         // One mode reaching the full text is not the feature; the setting is.
-        // `fuzzy` matters most — it is the shipped default, so a fix that only
+        // `fuzzy` matters most, it is the shipped default, so a fix that only
         // worked in `exact` would be invisible to almost every user.
         let s = store();
         let id = add(&s, "deep", &document("marmalade", 5 * 1024));
@@ -1865,7 +1865,7 @@ mod tests {
     #[test]
     fn renaming_a_long_text_clip_indexes_the_head_its_capture_did_and_not_the_whole_file() {
         // A rename, an unhide and the backfill re-derive a clip's index entry inside their
-        // transaction, and they read the whole file to do it — a 500 MB text clip held the
+        // transaction, and they read the whole file to do it, a 500 MB text clip held the
         // store's one connection, and so the next capture, for the read and the fold of all
         // of it, to keep 128 KiB. What a test can see is the other half: full-width text folds
         // to a third of its bytes, so the whole file's fold fills the cap where the head
@@ -1939,7 +1939,7 @@ mod tests {
     #[test]
     fn the_scan_reads_the_body_column_it_thinks_it_appended() {
         // `CLIP_COLUMN_COUNT` is an offset into a column list written elsewhere.
-        // Get it wrong and the scan silently matches against the preview — the
+        // Get it wrong and the scan silently matches against the preview, the
         // exact bug this change exists to remove, reintroduced invisibly.
         let s = store();
         add(&s, "one", &document("marmalade", 5 * 1024));
@@ -1984,7 +1984,7 @@ mod tests {
     #[test]
     fn exact_matches_inside_a_word_the_way_the_old_filter_did() {
         // The reason the index is a trigram index. `unicode61` tokenizes words,
-        // so `oobar` would stop finding `foobar` — a recall regression against
+        // so `oobar` would stop finding `foobar`, a recall regression against
         // the `LIKE '%…%'` this replaces, in exchange for a smaller index.
         let s = store();
         let id = add(&s, "one", "the foobar identifier");
@@ -2012,7 +2012,7 @@ mod tests {
     #[test]
     fn punctuation_and_wildcards_are_searched_for_literally() {
         // Two escaping bugs in one test. `%` and `_` are `LIKE` wildcards, and
-        // `AND`, `OR`, `*` and `(` are FTS5 *syntax* — unquoted, a search for
+        // `AND`, `OR`, `*` and `(` are FTS5 *syntax*, unquoted, a search for
         // `a OR b` silently becomes a boolean query and `100% (net)` is a syntax
         // error rather than a search.
         let s = store();
@@ -2028,7 +2028,7 @@ mod tests {
     #[test]
     fn a_two_character_query_still_finds_its_clip() {
         // FTS5's trigram tokenizer produces nothing for one or two characters, so
-        // the index answers "no rows" rather than "cannot help" — a query that
+        // the index answers "no rows" rather than "cannot help", a query that
         // silently matched nothing would be the same invisible failure again.
         let s = store();
         let id = add(&s, "one", &document("go", 5 * 1024));
@@ -2066,7 +2066,7 @@ mod tests {
     fn a_clip_is_findable_by_the_name_the_user_gave_it_in_every_mode() {
         // The regression that made this section exist. A name lives in
         // `meta_json.$.label`, not in any column the index used to read, so the first
-        // version of this module returned zero rows for "prod deploy" — while the row
+        // version of this module returned zero rows for "prod deploy", while the row
         // went on drawing "prod deploy token". For a named credential the name is
         // usually the *only* string a user could search for, because the content is a
         // random token; the renderer used to catch this and no longer filters, so this
@@ -2098,7 +2098,7 @@ mod tests {
     fn renaming_a_clip_makes_the_new_name_find_it_and_the_old_one_stop() {
         // Re-derivation rather than "add the new name to the index": a rename that
         // only appended would leave the clip answering to a name it no longer has,
-        // which is worse than not being findable — the user renamed it *because* the
+        // which is worse than not being findable, the user renamed it *because* the
         // old name was wrong.
         let s = store();
         let id = add(&s, "tok", "ghp_0123456789abcdefghij");
@@ -2153,7 +2153,7 @@ mod tests {
     fn a_hidden_clip_is_found_by_its_name_folded_as_every_other_body_is() {
         // Hiding scrubs the index in a trigger (migration 5), and SQL cannot fold: the trigger
         // writes the name as typed. `set_secret` refreshed only the cost after it, so a hidden clip
-        // named in full-width letters — what a Japanese input method types — was found by no
+        // named in full-width letters, what a Japanese input method types, was found by no
         // query, while the same name on a visible clip was. It re-derives the entry now, the way
         // every other write does.
         let s = store();
@@ -2172,7 +2172,7 @@ mod tests {
         // Two rules meeting, and the dangerous corner: renaming a secret re-indexes it,
         // and a re-index is exactly the operation that could put the token back. The
         // name comes from `meta` rather than from the stale preview, so the new name
-        // works immediately — with the body still withheld.
+        // works immediately, with the body still withheld.
         let s = store();
         let id = add(&s, "tok", "ghp_averyrealsecrettoken");
         set_label(&s, &id, Some("staging token")).unwrap();
@@ -2197,7 +2197,7 @@ mod tests {
 
     #[test]
     fn a_name_is_findable_before_the_backfill_reaches_the_clip() {
-        // Names are indexed, so every row indexed by migration 5 needs re-indexing —
+        // Names are indexed, so every row indexed by migration 5 needs re-indexing,
         // and while that runs, the fallback has to match names too. Without it, naming
         // a clip would make it unfindable for as long as the catch-up took, which is
         // the same regression with an end date.
@@ -2295,7 +2295,7 @@ mod tests {
     fn the_three_modes_agree_about_membership_for_each_of_three_queries() {
         // `DIBS-M54`'s accusation, turned into a test: a user cycling the mode chip
         // must not watch rows appear and disappear. The three queries are the
-        // three fold classes — ASCII against accents, ASCII against full width,
+        // three fold classes: ASCII against accents, ASCII against full width,
         // and non-ASCII against itself.
         let s = store();
         let (plain, nfc, nfd) = cafe_fixture(&s);
@@ -2344,7 +2344,7 @@ mod tests {
         assert_eq!(
             sorted(found(&s, SearchMode::Exact, "caf\u{e9}")),
             sorted(vec![nfc.clone(), nfd.clone()]),
-            "an accented query narrows to the accented rows — and reaches BOTH of \
+            "an accented query narrows to the accented rows, and reaches BOTH of \
              them, because the decomposed spelling is the same word"
         );
         assert_eq!(
@@ -2393,7 +2393,7 @@ mod tests {
     #[test]
     fn the_clip_path_folds_info_to_info_and_never_to_the_turkish_dotless_i() {
         // `DIBS-040` criterion 1, which this task inherits and which was
-        // `[needs-a-test]` — *"Holds today by API choice … Nothing asserts it."*
+        // `[needs-a-test]`: *"Holds today by API choice … Nothing asserts it."*
         // This is the assertion, on the clip path, in every mode. The process
         // locale is not settable from a test, so what is asserted is the property
         // the capability rests on: the fold reads no locale, so `INFO` lowercases
@@ -2440,7 +2440,7 @@ mod tests {
     fn a_pattern_that_backtracks_catastrophically_elsewhere_returns_promptly() {
         // `(a+)+$` against a run of `a`s is the pattern that hangs a backtracking
         // engine. `regex` is a finite-automata engine with no backtracking, which
-        // is why the panel needs no timeout — this test is what keeps the
+        // is why the panel needs no timeout, this test is what keeps the
         // dependency choice honest if someone swaps the engine.
         let s = store();
         add(&s, "one", &"a".repeat(50_000));
@@ -2481,7 +2481,7 @@ mod tests {
     #[test]
     fn pinned_clips_come_first_and_then_the_configured_sort() {
         // The guarantee the surface is built on, checked on a *filtered* search
-        // in every mode — the merge of index hits and scanned hits is exactly
+        // in every mode, the merge of index hits and scanned hits is exactly
         // where an ordering rule gets lost.
         let s = store();
         let old = add(&s, "old", "marmalade one");
@@ -2581,7 +2581,7 @@ mod tests {
     #[test]
     fn a_hidden_clip_cannot_be_found_by_its_contents_in_any_mode() {
         // The single most important assertion in this module. Search moved from a
-        // column `set_secret` rewrites to an index it does not — so unless the
+        // column `set_secret` rewrites to an index it does not, so unless the
         // index follows, marking a clip secret leaves its contents reachable by
         // typing them, which is a security regression dressed as a feature.
         let s = store();
@@ -2641,8 +2641,8 @@ mod tests {
     fn the_backfill_does_not_put_a_hidden_clips_contents_back_in_the_index() {
         // The trap this design creates: the backfill re-derives a body from the
         // flavour, and the flavour of a secret still holds the secret. A hidden
-        // clip that became searchable again weeks later — once the backfill
-        // reached its rowid — would be the worst kind of leak, because nobody
+        // clip that became searchable again weeks later, once the backfill
+        // reached its rowid, would be the worst kind of leak, because nobody
         // would connect it to hiding.
         let s = store();
         let id = add(&s, "tok", "ghp_averyrealsecrettoken");
@@ -2665,8 +2665,8 @@ mod tests {
         // row that can be found and cannot be opened.
         //
         // DIBS-M55 split this in two. A delete holds the row for the user's window,
-        // so its index entry stays — a restore must be findable again without a
-        // reindex — and every read of the list has to refuse it instead (each one is
+        // so its index entry stays, a restore must be findable again without a
+        // reindex, and every read of the list has to refuse it instead (each one is
         // held to that by `every_read_of_the_list_refuses_a_held_clip_and_a_held_pin`).
         // The trigger is still what removes the entry, when the window's purge
         // erases the row.
@@ -2693,7 +2693,7 @@ mod tests {
     fn every_read_of_the_list_refuses_a_held_clip_and_a_held_pin() {
         // DIBS-M55 across the reads s-forever added: each is a statement of its own, or a walk
         // over one, and one that forgets `deleted_at IS NULL` puts a deleted clip back on
-        // screen or in a search — and a deleted PIN, which keeps `pinned = 1`, at the top of
+        // screen or in a search, and a deleted PIN, which keeps `pinned = 1`, at the top of
         // both. Each read is called directly, so a search that happened to take another path
         // cannot pass for it; the live clip and the live pin are the controls that prove each
         // read ran and matched.
@@ -2739,7 +2739,7 @@ mod tests {
     #[test]
     fn a_cleared_history_waiting_in_the_window_is_not_walked_by_the_first_page() {
         // A Clear holds every clip in the delete window for a week (DIBS-M55), and every read of
-        // the list filters the window out — but a read off an index that holds the window
+        // the list filters the window out, but a read off an index that holds the window
         // still steps over every held entry to reach the live ones, row lookup and all. At
         // 100,000 clips, measured (debug), the panel's first page went from 1.2 ms to 32 ms,
         // and a fuzzy search from 1.4 to 34 ms, for the week after a Clear, growing with the
@@ -2758,7 +2758,7 @@ mod tests {
         for sort in [SortBy::FirstCopiedAt, SortBy::LastCopiedAt, SortBy::NumberOfCopies] {
             let mut stmt = conn.prepare(&list_all_sql(sort)).unwrap();
             let rows = stmt.query_map([200i64], |_| Ok(())).unwrap().count();
-            assert_eq!(rows, 5, "{sort:?}: the premise — five live clips behind 2,000 held");
+            assert_eq!(rows, 5, "{sort:?}: the premise, five live clips behind 2,000 held");
             let steps = stmt.get_status(rusqlite::StatementStatus::VmStep);
             assert!(steps < 1_000, "{sort:?}: the first page stepped {steps} times past the window");
 
@@ -2865,7 +2865,7 @@ mod tests {
         assert_eq!(total, unindexed, "the backfill moved the total the budget sees");
     }
 
-    /// Whether this clip's text is in the index yet — the difference between a test
+    /// Whether this clip's text is in the index yet, the difference between a test
     /// that exercises the mid-backfill fallback and one that only thinks it does.
     fn is_indexed(s: &Store, id: &str) -> bool {
         let n: i64 = s
@@ -2880,8 +2880,8 @@ mod tests {
         n > 0
     }
 
-    /// 200 clips with the backfill reset, so a single search — whose ride-along
-    /// nudge indexes at most `BACKFILL_NUDGE.max_rows` (64) of them, newest first —
+    /// 200 clips with the backfill reset, so a single search, whose ride-along
+    /// nudge indexes at most `BACKFILL_NUDGE.max_rows` (64) of them, newest first,
     /// leaves the oldest provably un-indexed.
     fn partially_indexed_store() -> (Store, Vec<String>) {
         let s = store();
@@ -2916,8 +2916,8 @@ mod tests {
 
     #[test]
     fn a_search_during_the_backfill_returns_each_clip_exactly_once() {
-        // Two sources answer while the backfill runs — the index and the `LIKE`
-        // fallback over what it has not reached — and a clip that appeared in both
+        // Two sources answer while the backfill runs, the index and the `LIKE`
+        // fallback over what it has not reached, and a clip that appeared in both
         // would render twice. Duplicated rows read as duplicated *history*, which is
         // a bug report about capture rather than about search.
         let (s, ids) = partially_indexed_store();
@@ -2982,7 +2982,7 @@ mod tests {
     #[test]
     fn searching_drives_the_backfill_when_nothing_else_does() {
         // The safety net. If no startup task ever calls `backfill_step`, the index
-        // still converges by being used — because an index that only fills when
+        // still converges by being used, because an index that only fills when
         // someone remembers to fill it is an index that is empty on the machines
         // that matter.
         let s = store();
@@ -3005,7 +3005,7 @@ mod tests {
     fn the_modes_this_file_parses_are_exactly_the_modes_the_schema_offers() {
         // `clipboard.searchMode` used to be declared and never read: the user
         // could pick a mode and nothing happened. This is what stops the two
-        // sides drifting apart again — a mode the settings UI offers and this
+        // sides drifting apart again, a mode the settings UI offers and this
         // file cannot parse would silently fall back to fuzzy.
         let def = crate::settings::SCHEMA
             .iter()
@@ -3031,7 +3031,7 @@ mod tests {
         // settings store here and an unknown value fell back to `fuzzy`, on the grounds
         // that a hand-edited settings file should not blank the panel. The mode is an
         // argument of `list_clips` now, so an unparseable value is no longer a
-        // *user's* typo in a file — it is a caller naming a mode this build does not
+        // *user's* typo in a file, it is a caller naming a mode this build does not
         // have, and answering it in `fuzzy` would hand back a page of results from a
         // mode nobody asked for.
         //
@@ -3085,7 +3085,7 @@ mod tests {
     //
     // The regression these pin: `index()` writes `for_index(body)` and the query was
     // handed to `fts_phrase` raw, so the width fold applied on the write side only. A
-    // full-width or halfwidth-katakana query stopped finding its own clip — and it HAD
+    // full-width or halfwidth-katakana query stopped finding its own clip, and it HAD
     // found it before this module existed, because the bare trigram index then held
     // the raw body. Found by an adversarial verifier measuring the change rather than
     // reading it. No criterion covers a full-width QUERY: criterion 4's three queries
@@ -3134,7 +3134,7 @@ mod tests {
 
     #[test]
     fn the_modes_agree_about_a_full_width_query() {
-        // Criterion 4's property — no path disagrees with another about membership —
+        // Criterion 4's property, no path disagrees with another about membership,
         // over the input class criterion 4 does not test. Before this, `exact`
         // answered 0 and `fuzzy` answered 1, which is the disagreement `DIBS-M54` is
         // named after.
@@ -3154,7 +3154,7 @@ mod tests {
     fn an_accented_query_still_narrows_after_the_fold() {
         // The narrowing matcher is built from the FOLDED needle, because the rows it
         // narrows carry folded text in their `body` column. Built from the raw needle
-        // it would reject every row the index chose — a narrowing that empties the
+        // it would reject every row the index chose, a narrowing that empties the
         // result instead of narrowing it. `D14`'s P1, both halves:
         let s = store();
         let nfc = add(&s, "nfc", "caf\u{e9} order");
@@ -3182,7 +3182,7 @@ mod tests {
     const SORT_VALUES: [SortBy; 3] = [SortBy::FirstCopiedAt, SortBy::LastCopiedAt, SortBy::NumberOfCopies];
 
     /// `EXPLAIN QUERY PLAN` over one of this module's own statements, one step per
-    /// element — the planner's own words, so the assertion is a claim about SQLite
+    /// element, the planner's own words, so the assertion is a claim about SQLite
     /// and not about how fast this laptop is today.
     ///
     /// Real values are bound rather than NULLs on purpose: SQLite re-plans a
@@ -3207,7 +3207,7 @@ mod tests {
     /// Whether a list read sorts more than the run of ties at its page's edge.
     ///
     /// A time sort's index stops at the time, so SQLite sorts each run of clips copied
-    /// in the same second as it reaches it — `LAST TERM OF ORDER BY`, measured lazy and
+    /// in the same second as it reaches it: `LAST TERM OF ORDER BY`, measured lazy and
     /// a burst of copies long (migration 8). That is allowed. A whole-statement sorter
     /// is not, and under `numberOfCopies` no sorter is: there the run of ties is the
     /// history, which is why that index carries the id.
@@ -3223,7 +3223,7 @@ mod tests {
         // DIBS-084 criteria 1 and 2, and the measured reason `clipboard.historySize`
         // could not default to unlimited. `examples/depth_probe.rs` read this plan
         // as `SCAN c` + `USE TEMP B-TREE FOR ORDER BY` at every size: every panel
-        // open sorted the WHOLE history so that one page of it could be drawn —
+        // open sorted the WHOLE history so that one page of it could be drawn:
         // 25 ms at 100,000 clips (debug) and linear past that, so the cost of
         // opening the panel was set by how long the user had been copying.
         //
@@ -3240,7 +3240,7 @@ mod tests {
             );
             // The control: a plan that read no index at all also has no temp
             // b-tree if SQLite decided the table was small enough to scan
-            // unsorted, which it never would for an ORDER BY — but say so.
+            // unsorted, which it never would for an ORDER BY, but say so.
             assert!(
                 steps.iter().any(|step| step.contains("USING INDEX")),
                 "{sort:?}: the list is not read through an index: {steps:?}"
@@ -3253,8 +3253,8 @@ mod tests {
         // A scan's budget is only a bound if rows arrive lazily, newest first. Two
         // statements did not: `scan_hits`'s `pinned = 1` execution chose the partial
         // `idx_clips_pinned` and then sorted the pins (DIBS-084, "which its comment
-        // does not admit"), and `unindexed_hits` — which every exact search runs
-        // until the backfill finishes — was `SCAN c` plus a temp b-tree, so a
+        // does not admit"), and `unindexed_hits`, which every exact search runs
+        // until the backfill finishes, was `SCAN c` plus a temp b-tree, so a
         // search during a backfill sorted the entire history first.
         let s = store();
         add(&s, "a", "one");
@@ -3281,11 +3281,11 @@ mod tests {
         // DIBS-084 criterion 3, and the one an index cannot fix: `clip_search` drives
         // the join, so a sorted statement can only order the matches after every one
         // has arrived. Measured at 100,000 clips (debug), the 3-character query was
-        // 35 ms and linear in the match count — the slowest shape in the harness once
+        // 35 ms and linear in the match count, the slowest shape in the harness once
         // migration 8 had fixed the panel-open list.
         //
         // For the default order the index already hands matches back in display
-        // order — a rowid is assigned when a clip is first copied — so the walk reads
+        // order, a rowid is assigned when a clip is first copied, so the walk reads
         // them newest first and stops. The check that the coincidence held is an
         // index range too.
         let s = store();
@@ -3325,7 +3325,7 @@ mod tests {
     }
 
     /// `n` clips that all contain `marmalade`, inserted oldest first with one
-    /// second between them, so rowid order and copy order agree — the shape every
+    /// second between them, so rowid order and copy order agree, the shape every
     /// capture produces.
     fn marmalade_history(s: &Store, n: usize) -> Vec<String> {
         (0..n)
@@ -3346,7 +3346,7 @@ mod tests {
         // DIBS-084 criterion 5, and the reason the walk is only half of the index
         // path: it stops after `limit` unpinned matches, so a pin copied before all
         // of them is never reached by it. Pins are therefore read separately, in
-        // display order — a pinned clip the user asked to keep must not vanish from
+        // display order, a pinned clip the user asked to keep must not vanish from
         // a search because they kept copying things that match it.
         let s = store();
         let pinned = text_clip("old", "marmalade, the first jar", "2026-09-01T10:00:00Z");
@@ -3368,7 +3368,7 @@ mod tests {
 
     #[test]
     fn a_history_whose_copy_times_disagree_with_insertion_order_is_still_searched_newest_first() {
-        // The walk's premise — rowid order is `first_copied_at` order — holds for
+        // The walk's premise, rowid order is `first_copied_at` order, holds for
         // everything the capture path writes, and fails for anything that inserts a
         // clip with an older time than one already stored: a clock that was wrong,
         // and sync, whose merge keeps the EARLIEST `first_copied_at` across Macs
@@ -3404,7 +3404,7 @@ mod tests {
     fn a_match_far_down_a_long_history_is_still_returned_in_order() {
         // The other way the walk can be the wrong tool: a query that matches rarely.
         // Its `limit` matches are spread across most of the history, so proving the
-        // coincidence would mean reading most of the history — and the sorted
+        // coincidence would mean reading most of the history, and the sorted
         // statement, which only touches the matches, is cheap exactly then. A gap in
         // the rowids stands in for tens of thousands of non-matching clips.
         let s = store();
@@ -3476,7 +3476,7 @@ mod tests {
     fn every_other_sort_still_returns_its_own_top_matches_when_there_are_more_than_the_limit() {
         // The walk is a fact about ONE order. Under `lastCopiedAt` and
         // `numberOfCopies` a clip copied long ago and copied again today belongs at the
-        // top, and its rowid says nothing about that — so these two sorts must not be
+        // top, and its rowid says nothing about that, so these two sorts must not be
         // answered from the front of the index. Bumping the two OLDEST matches is the
         // case a rowid shortcut would get wrong.
         let s = store();
@@ -3501,8 +3501,8 @@ mod tests {
 
     #[test]
     fn the_newest_first_walk_agrees_with_a_full_sort_on_a_shuffled_history() {
-        // The walk's other exit — the horizon finds a clip out of order and hands the
-        // query to the sorted statement — is the one that runs when the history is
+        // The walk's other exit, the horizon finds a clip out of order and hands the
+        // query to the sorted statement, is the one that runs when the history is
         // NOT in copy order, which is exactly when nobody will be looking closely. So
         // every path is checked against the dumbest possible oracle: sort every
         // match and take the top. Copy times are a fixed permutation of rowid order
@@ -3511,14 +3511,14 @@ mod tests {
         // from "one" to "more than exist".
         //
         // Pins too, and tied among themselves: one match in seven is pinned, so the
-        // pins are read beside the walk and stop at `limit` just as it does — which
+        // pins are read beside the walk and stop at `limit` just as it does, which
         // is how a run of pins tied to the second lost its greatest ids at the edge of
         // the page and no test could see it (the verifier's finding, 2026-10-14). And
         // every mode and the empty query, under every sort: the same edge sits in
         // the scan and in the list.
         //
         // Twice: shuffled, and in copy order with the same repeats. Only the second
-        // lets the walk settle, and only a settled walk reads the pins beside it —
+        // lets the walk settle, and only a settled walk reads the pins beside it,
         // so a shuffled history alone never reaches the pins' own edge.
         for in_order in [false, true] {
         let s = store();
@@ -3541,7 +3541,7 @@ mod tests {
             every.push((false, at, other.id, false));
         }
         // Copy counts and copy times all equal their first copy, so under
-        // `numberOfCopies` every clip ties and the id alone decides — the hardest
+        // `numberOfCopies` every clip ties and the id alone decides, the hardest
         // edge there is.
         let oracle = |sort: SortBy, matching_only: bool| -> Vec<String> {
             let mut want: Vec<&(bool, String, String, bool)> =
@@ -3586,7 +3586,7 @@ mod tests {
         // million clips (the verifier). The history is read in display order first,
         // bounded like the scan, and the sorted statement answers only when the bound
         // runs out before `limit` matches. Both are checked against a full sort, and the
-        // counter says which one answered — both are exact, so no result can.
+        // counter says which one answered, both are exact, so no result can.
         //
         // Last-copied times and copy counts are shuffled against first-copied order and
         // tie; one clip in thirteen is pinned; one query matches every clip, so the
@@ -3662,7 +3662,7 @@ mod tests {
 
         // Above them in both orders, clips that match nothing and spend the scan's byte
         // budget (16 MiB at 128 KiB each) before a single match: the bound runs out,
-        // and the sorted statement answers — the same answer.
+        // and the sorted statement answers, the same answer.
         let filler = "z".repeat(SEARCH_TEXT_MAX_BYTES);
         for i in 0..(SCAN_MAX_BYTES / SEARCH_TEXT_MAX_BYTES + 2) {
             let clip = text_clip(&format!("big{i}"), &filler, "2026-09-16T00:00:00Z");
@@ -3696,7 +3696,7 @@ mod tests {
         // other half: which statement the index path hands over. Both reads are
         // exact, so every result test passes whichever one runs; only this notices
         // the walk being unplugged and every keystroke going back to sorting every
-        // match — 35 ms at 100,000 clips and growing with each one that matches.
+        // match: 35 ms at 100,000 clips and growing with each one that matches.
         assert_eq!(index_read(SortBy::FirstCopiedAt, None), IndexRead::NewestFirst);
 
         // A rowid says nothing about when a clip was LAST copied or how often.
@@ -3718,7 +3718,7 @@ mod tests {
     #[test]
     fn a_sorted_search_breaks_ties_at_the_edge_of_the_page_the_way_the_list_does() {
         // The sorted statement ordered by the pin and the sort column and LIMITed,
-        // and the id tiebreak ran in Rust afterwards — after SQLite had already
+        // and the id tiebreak ran in Rust afterwards, after SQLite had already
         // chosen which of the tied rows made the page. Rust cannot restore a clip
         // that was never fetched. Under `numberOfCopies` nearly every clip ties at a
         // count of 1, so a search showed an arbitrary few of them (in practice the
@@ -3742,7 +3742,7 @@ mod tests {
         // Copy times have one-second resolution (`clips::iso8601`), so two clips
         // copied in the same second tie, and the order `search` promises breaks the
         // tie on the id, greater first. The walk's check that nothing below it
-        // belongs above it compared copy times alone, with `>` — so a clip tied with
+        // belongs above it compared copy times alone, with `>`, so a clip tied with
         // the walk's last place, sitting just below the walk, was never considered,
         // even when its id should have taken that place.
         //
@@ -3771,8 +3771,8 @@ mod tests {
     fn clips_tied_to_the_second_at_the_edge_of_the_page_go_to_the_greatest_ids_in_every_path() {
         // The order `search` promises breaks a tie on the id, greater first. Three
         // reads stopped at `limit` while walking an index whose tied entries run in
-        // ROWID order, oldest first — the empty-query list, the scan, and the pins
-        // read beside the index walk — so a page edge falling inside a run of clips
+        // ROWID order, oldest first, the empty-query list, the scan, and the pins
+        // read beside the index walk, so a page edge falling inside a run of clips
         // copied in the same second kept the OLDEST of them, and the final sort
         // could not bring back a clip it was never handed. Ordinary data reaches
         // it: copies a second apart are a burst, not an edge case.

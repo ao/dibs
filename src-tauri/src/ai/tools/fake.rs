@@ -45,7 +45,7 @@ pub struct FakeTool {
     data: Value,
     error: Option<String>,
     refusal: Option<String>,
-    /// A refusal only `preflight` gives — a check that must read something first.
+    /// A refusal only `preflight` gives, a check that must read something first.
     preflight_refusal: Option<String>,
     calls: Arc<Mutex<Vec<Value>>>,
 }
@@ -94,7 +94,7 @@ impl FakeTool {
         self
     }
 
-    /// Every input this tool was run with — not merely asked about.
+    /// Every input this tool was run with, not merely asked about.
     pub fn runs(&self) -> Vec<Value> {
         self.calls.lock().unwrap().clone()
     }

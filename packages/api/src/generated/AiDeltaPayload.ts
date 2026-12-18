@@ -5,13 +5,13 @@ export type AiDeltaPayload = { conversationId: string,
  * Which turn of the conversation this belongs to: the `turn_id` `ask_send` was given,
  * echoed on every event of that turn. Absent when the caller sent none.
  *
- * One conversation has many turns, and a stopped one still ends — with `ai:done`, so a
+ * One conversation has many turns, and a stopped one still ends, with `ai:done`, so a
  * panel left streaming hears the end. Matched on the conversation alone, that late end
  * closed the follow-up the user had already sent, and its answer was dropped.
  */
 turnId?: string, 
 /**
- * The next piece of the answer — or `""`, which says only that the turn is alive: the model
+ * The next piece of the answer, or `""`, which says only that the turn is alive: the model
  * is thinking, or the ask is being sent again (`ai::provider::StreamEvent::Alive`, at most once
  * a second). The panel re-arms its watchdog on it and draws nothing.
  */

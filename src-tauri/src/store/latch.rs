@@ -1,4 +1,4 @@
-//! Query latching — the exact query you typed remembers what you chose.
+//! Query latching: the exact query you typed remembers what you chose.
 //!
 //! ## Why the key is the literal query
 //!
@@ -7,12 +7,12 @@
 //! learned choice to **the exact string the user typed**, and that is the load-bearing
 //! decision rather than an implementation detail: it is what makes the second visit to
 //! a query put the right row first, and it is why two or three selections are enough
-//! to retrain — the evidence for one query is only ever a handful of rows, so a new
+//! to retrain, the evidence for one query is only ever a handful of rows, so a new
 //! habit is not competing with a lifetime of global counts.
 //!
 //! A fuzzy, stemmed or token-based key was rejected. It looks more capable and is
 //! worse: it merges the evidence for `ca` into `cal`, so the one thing a user is
-//! entitled to rely on — *the same keystrokes give the same answer* — stops holding,
+//! entitled to rely on, *the same keystrokes give the same answer*, stops holding,
 //! and there is no way for them to tell which of their habits taught it what. The
 //! escape hatch ([`clear`]) also stops being meaningful once a row is the blurred sum
 //! of a dozen queries.
@@ -29,13 +29,13 @@
 //! | Kunkun #131 | the maintainer's own scoring, self-described as "simplistic". Still open. |
 //!
 //! The lesson is that **naive learning is worse than no learning**, and it is why
-//! Raycast publishes a ladder — exact alias, alias prefix, title fuzzy,
-//! subtitle/keywords, and frecency *last* — rather than one blended number.
+//! Raycast publishes a ladder, exact alias, alias prefix, title fuzzy,
+//! subtitle/keywords, and frecency *last*, rather than one blended number.
 //!
 //! So this module deliberately does not hand the caller anything addable. There is no
 //! float on the wire: a caller decides its match tiers first and then, *within* a
 //! tier, prefers the row with the lower `rank`. A row absent from the list has no
-//! opinion attached to it — it is not a zero to be subtracted, because "unranked"
+//! opinion attached to it, it is not a zero to be subtracted, because "unranked"
 //! must not be arithmetically comparable to "ranked".
 //! `a_single_past_choice_cannot_outrank_a_better_textual_match` is what keeps that
 //! contract from quietly becoming a score again.
@@ -47,7 +47,7 @@
 //! `c` retrains `c`, while `ca` still gives Calendar. Tuna states it as "single-letter
 //! choices stay single-letter".
 //!
-//! Implemented as prefix containment — the eligible keys for query `q` are the
+//! Implemented as prefix containment: the eligible keys for query `q` are the
 //! non-empty prefixes of `q`, and a more specific key always outranks a less specific
 //! one regardless of how heavily the shorter one was used. Substring containment was
 //! rejected: it would let a latch on `c` fire for `xyzc`, which is not the user typing
@@ -60,7 +60,7 @@
 //! answers "what does this user mean by `cal`". They share a decay curve on purpose
 //! (see [`weight`]) and nothing else. Folding them into one table was considered and
 //! dropped: it would need a nullable query column, and every read would have to
-//! remember which rows to ignore — the kind of shared table where one caller's bug
+//! remember which rows to ignore, the kind of shared table where one caller's bug
 //! silently reorders the other's panel.
 
 use super::{Result, Store};
@@ -69,7 +69,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use ts_rs::TS;
 
-/// Timestamps come from SQLite, not from Rust — the convention `conversations`
+/// Timestamps come from SQLite, not from Rust, the convention `conversations`
 /// established and `notes` documents. One clock for every row, so two writes cannot
 /// disagree about "now" because they crossed a process boundary in between.
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
@@ -93,7 +93,7 @@ pub const MAX_AGE_DAYS: u32 = 90;
 
 /// The hard row cap, enforced after the age cutoff.
 ///
-/// A backstop, not the primary bound — the cutoff above is what normally holds the
+/// A backstop, not the primary bound, the cutoff above is what normally holds the
 /// table down. A heavy user latching ten distinct queries a day fills roughly 900
 /// rows inside the 90-day window, so 2,000 is about double the realistic ceiling and
 /// still well under a hundred kilobytes. What it actually protects against is a script
@@ -103,8 +103,8 @@ pub const MAX_ROWS: u32 = 2_000;
 /// What a latched choice points at.
 ///
 /// A target is `(kind, id)` rather than an id alone because the id spaces are not
-/// shared — a clip id is a uuid, an app id is a bundle identifier, an action id is a
-/// dotted name — and the ranker has to compare candidates *across* kinds to decide
+/// shared, a clip id is a uuid, an app id is a bundle identifier, an action id is a
+/// dotted name, and the ranker has to compare candidates *across* kinds to decide
 /// what goes first in a mixed list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
@@ -116,7 +116,7 @@ pub enum LatchTargetKind {
     Action,
     /// A saved AI conversation.
     ///
-    /// "how do i ever get back to that specific Ask AI?" — the answer is that a
+    /// "how do i ever get back to that specific Ask AI?", the answer is that a
     /// conversation is a *thing in the list* like a clip or a note, so it is findable by
     /// typing a word from it, and therefore latchable like anything else the list holds.
     Chat,
@@ -135,7 +135,7 @@ impl LatchTargetKind {
 
     /// The value stored in `query_latches.target_kind`. Must match the serde
     /// representation, which
-    /// `the_wire_name_of_a_kind_is_the_one_stored_in_the_column` asserts — if they
+    /// `the_wire_name_of_a_kind_is_the_one_stored_in_the_column` asserts, if they
     /// diverged, the front end would record under `clip` and read back nothing.
     pub fn as_str(&self) -> &'static str {
         match self {
@@ -160,14 +160,14 @@ impl LatchTargetKind {
 /// One learned preference, in preference order.
 ///
 /// **`rank` is a within-tier tiebreak.** Rank 1 is the row this query has most
-/// recently and most often resolved to. The caller decides its match tiers first —
-/// exact alias, prefix, fuzzy title, and so on — and only then uses `rank` to order
+/// recently and most often resolved to. The caller decides its match tiers first,
+/// exact alias, prefix, fuzzy title, and so on, and only then uses `rank` to order
 /// rows that landed in the *same* tier. Using it across tiers reproduces Sol #315
 /// exactly: one historical pick jumping ahead of a better textual match, forever.
 ///
 /// There is deliberately no score here. The decay arithmetic ([`weight`]) decides the
 /// order and is then discarded, because a float on the wire is an invitation to add it
-/// to a fuzzy score — and that addition is the bug, not the fix. `choiceCount` and
+/// to a fuzzy score, and that addition is the bug, not the fix. `choiceCount` and
 /// `lastChosenAt` are the evidence, for a UI that wants to explain itself or offer
 /// [`clear`]; they are not weights either.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -179,7 +179,7 @@ pub struct LatchedTarget {
     pub rank: u32,
     /// The query this preference was learned under, normalised. Equal to the query
     /// asked about when [`LatchedTarget::exact`] is true, and one of its prefixes
-    /// otherwise — which is what a UI needs to say "learned from `c`" and to point
+    /// otherwise, which is what a UI needs to say "learned from `c`" and to point
     /// [`clear`] at the right key.
     pub latched_query: String,
     pub kind: LatchTargetKind,
@@ -196,7 +196,7 @@ pub struct LatchedTarget {
 /// The stored form of a query: trimmed and lowercased.
 ///
 /// Trimmed because a trailing space is a keystroke the user did not mean as content,
-/// and lowercased because `Cal` and `cal` are the same intent — without this, holding
+/// and lowercased because `Cal` and `cal` are the same intent, without this, holding
 /// shift once would produce a second, empty-history latch and the feature would look
 /// broken exactly when the user typed carefully.
 ///
@@ -217,7 +217,7 @@ pub fn normalise(query: &str) -> String {
 /// These are the keys a query may inherit from, and enumerating them is the whole of
 /// the containment rule: `cal` may read `c`, `ca` and `cal`, and nothing may read
 /// anything longer than itself. Split on char boundaries so a multi-byte character is
-/// never cut in half — a prefix of half a `🧲` is not a string.
+/// never cut in half, a prefix of half a `🧲` is not a string.
 fn prefixes(query: &str) -> Vec<String> {
     query
         .char_indices()
@@ -225,7 +225,7 @@ fn prefixes(query: &str) -> Vec<String> {
         .collect()
 }
 
-/// The decayed weight of one latched choice. Internal to the ordering — see
+/// The decayed weight of one latched choice. Internal to the ordering, see
 /// [`LatchedTarget`] for why it does not reach the wire.
 ///
 /// ```text
@@ -258,7 +258,7 @@ pub fn weight(choice_count: u32, age_days: f64) -> f64 {
 
 /// Record that `query` led to `(kind, target_id)` being chosen.
 ///
-/// `Ok(false)` when there was nothing to learn — an empty query or an empty id — so a
+/// `Ok(false)` when there was nothing to learn, an empty query or an empty id, so a
 /// caller is not told a latch was created where none was. An empty query is
 /// unlatchable on purpose, twice over: it is the state the list opens in, where the
 /// design shows what the user *kept* in recency order, and it is a prefix of every
@@ -294,8 +294,8 @@ pub fn record(store: &Store, query: &str, kind: LatchTargetKind, target_id: &str
     // on the first selection.
 
     // Bounds are enforced on write rather than on a timer or at startup, because a
-    // selection is human-rate — a person choosing a row, not the 200 ms capture poller
-    // — so two indexed statements per selection cost nothing measurable, and there is
+    // selection is human-rate, a person choosing a row, not the 200 ms capture poller,
+    // so two indexed statements per selection cost nothing measurable, and there is
     // no background task to forget to schedule.
     //
     // A prune failure is logged and swallowed. The choice *was* recorded; turning
@@ -311,14 +311,14 @@ pub fn record(store: &Store, query: &str, kind: LatchTargetKind, target_id: &str
 /// The learned preferences relevant to `query`, most preferred first.
 ///
 /// Everything the caller needs to order rows is in the result, so ranking a list costs
-/// one call rather than one per candidate — the same argument `FrecencyStore::usage`
+/// one call rather than one per candidate, the same argument `FrecencyStore::usage`
 /// makes: a lookup per row is a design that only looks fine on an empty database.
 ///
 /// Ordering is **specificity first, then recency-weighted frequency.** That order is
 /// the containment rule: a latch on `ca` beats a latch on `c` for the query `ca` no
 /// matter how often `c` was used, because the longer key is the more precise statement
 /// of what the user meant. Sorting by weight alone would give Calculator for `ca` as
-/// soon as it had been picked once more than Calendar — the exact behaviour Alfred's
+/// soon as it had been picked once more than Calendar, the exact behaviour Alfred's
 /// documented example rules out.
 pub fn latched_for(store: &Store, query: &str, limit: u32) -> Result<Vec<LatchedTarget>> {
     let asked = normalise(query);
@@ -328,7 +328,7 @@ pub fn latched_for(store: &Store, query: &str, limit: u32) -> Result<Vec<Latched
     }
 
     // Eligible keys are enumerated in Rust and bound as parameters rather than matched
-    // with `?1 LIKE query || '%'`. The performance argument is the small one — an `IN`
+    // with `?1 LIKE query || '%'`. The performance argument is the small one, an `IN`
     // list of at most [`MAX_QUERY_CHARS`] entries is that many point lookups on the
     // primary key, where LIKE is a full scan. The correctness argument is the real one:
     // in `LIKE`, the *pattern* is the stored query, so a latch on `50%` would fire for
@@ -360,7 +360,7 @@ pub fn latched_for(store: &Store, query: &str, limit: u32) -> Result<Vec<Latched
 
     // One entry per target, not per row: `cal` may have latched an app that `c` also
     // latched, and returning it twice would make the caller's dedupe decide the
-    // ordering — which is how the same list ends up ordered differently in two
+    // ordering, which is how the same list ends up ordered differently in two
     // surfaces.
     let mut best: HashMap<(LatchTargetKind, String), Scored> = HashMap::new();
 
@@ -369,7 +369,7 @@ pub fn latched_for(store: &Store, query: &str, limit: u32) -> Result<Vec<Latched
 
         // A kind this binary does not know, or a timestamp SQLite cannot read: skip
         // the row rather than substituting a default. Defaulting an unreadable
-        // timestamp to zero age would make a corrupt row the top result — the worst
+        // timestamp to zero age would make a corrupt row the top result, the worst
         // available response to bad data, and the reason `SqliteFrecency::usage` skips
         // too.
         let Some(kind) = LatchTargetKind::from_wire(&kind) else {
@@ -481,14 +481,14 @@ pub fn clear(store: &Store, query: &str) -> Result<u32> {
 
 /// Enforce both bounds. Returns how many rows went.
 ///
-/// Age first, then the row cap — the order clips.rs's eviction uses, for the same
+/// Age first, then the row cap, the order clips.rs's eviction uses, for the same
 /// reason: the age cutoff is a single indexed comparison and usually removes the rows
 /// the cap would have, so running it first leaves the cap the least work.
 pub fn prune(store: &Store) -> Result<u32> {
     let conn = store.conn();
 
     // `MAX_AGE_DAYS` is a constant in this file, not user input, so formatting it into
-    // the modifier is safe — SQLite has no parameter form for a date modifier.
+    // the modifier is safe: SQLite has no parameter form for a date modifier.
     let mut removed = conn.execute(
         &format!(
             "DELETE FROM query_latches
@@ -502,7 +502,7 @@ pub fn prune(store: &Store) -> Result<u32> {
     //
     // Stalest-first rather than lowest-weight-first, and the reason is the curve
     // itself: an exponential decay in age outruns a logarithm in count within days, so
-    // the oldest row is almost always the least valuable one — and ordering by
+    // the oldest row is almost always the least valuable one, and ordering by
     // `chosen_at` is an index scan where ordering by weight would mean computing a
     // logarithm for every row in the table. `rowid DESC` breaks ties so a burst of
     // rows written in one millisecond prunes deterministically.
@@ -544,7 +544,7 @@ mod tests {
     /// fast the machine is.
     ///
     /// Relative to SQLite's own `'now'` rather than to a literal date, because a
-    /// hardcoded date silently changes meaning as the calendar moves — a decay
+    /// hardcoded date silently changes meaning as the calendar moves, a decay
     /// assertion written against `2026-09-01` measures sixteen days this month and
     /// three hundred and eighty next year.
     fn backdate(store: &Store, query: &str, kind: LatchTargetKind, target_id: &str, days: u32) {
@@ -563,7 +563,7 @@ mod tests {
     }
 
     /// Write a latch with a chosen history, so a test can describe a past instead of
-    /// replaying it one call at a time — `InMemoryFrecency::seed`'s argument.
+    /// replaying it one call at a time: `InMemoryFrecency::seed`'s argument.
     fn seed(
         store: &Store,
         query: &str,
@@ -585,7 +585,7 @@ mod tests {
             .unwrap();
     }
 
-    /// The ids in preference order — what a caller would use to reorder a tier.
+    /// The ids in preference order, what a caller would use to reorder a tier.
     fn ids(latched: &[LatchedTarget]) -> Vec<&str> {
         latched.iter().map(|l| l.target_id.as_str()).collect()
     }
@@ -602,7 +602,7 @@ mod tests {
     #[test]
     fn the_same_query_typed_differently_is_one_latch() {
         // Without normalising, holding shift once would create a second latch with no
-        // history — so the feature would look broken exactly when the user typed
+        // history, so the feature would look broken exactly when the user typed
         // carefully.
         let s = store();
         assert!(record(&s, "  Cal ", App, "com.apple.iCal").unwrap());
@@ -675,7 +675,7 @@ mod tests {
     #[test]
     fn a_longer_query_inherits_a_shorter_ones_preference() {
         // The half of containment that has to work, or typing one more character
-        // would throw away everything the query had learned — which reads as the
+        // would throw away everything the query had learned, which reads as the
         // ranking randomly forgetting itself.
         let s = store();
         record(&s, "cal", App, "Calendar").unwrap();
@@ -705,8 +705,8 @@ mod tests {
     #[test]
     fn a_latch_applies_to_a_prefix_extension_not_to_any_query_containing_it() {
         // Containment is prefix containment. Substring containment would let a latch
-        // on `c` fire for `xyzc`, which is not the user typing more of the same thing
-        // — it is a different search with a coincidental character in it.
+        // on `c` fire for `xyzc`, which is not the user typing more of the same thing,
+        // it is a different search with a coincidental character in it.
         let s = store();
         record(&s, "cal", App, "Calendar").unwrap();
 
@@ -747,7 +747,7 @@ mod tests {
     #[test]
     fn a_choice_from_today_outranks_a_choice_from_three_weeks_ago() {
         // The requirement that makes this frecency rather than a counter. Three weeks
-        // is 1.5 half-lives, so four choices then decay to less than two choices now —
+        // is 1.5 half-lives, so four choices then decay to less than two choices now,
         // the arithmetic is in `weight`, and this is the consequence.
         let s = store();
         seed(&s, "dep", Action, "deploy.staging", 4, 21);
@@ -839,7 +839,7 @@ mod tests {
     #[test]
     fn the_wire_name_of_a_kind_is_the_one_stored_in_the_column() {
         // If `as_str` and the serde representation diverged, the front end would
-        // record under `clip` and read back nothing — a feature that silently does not
+        // record under `clip` and read back nothing, a feature that silently does not
         // work, with no error anywhere.
         for kind in LatchTargetKind::ALL {
             let json = serde_json::to_string(kind).unwrap();
@@ -856,12 +856,12 @@ mod tests {
         // The bug this return shape exists to prevent, and it is open in three
         // shipping competitors:
         //
-        //   Sol #315        — typing `cal` puts an app called "Cap" above Calendar,
+        //   Sol #315: typing `cal` puts an app called "Cap" above Calendar,
         //                     because `compareRankedItems` compares "has this ever been
         //                     selected" before match score.
-        //   Cerebro #313    — open since May 2017. `syn` returns Nextcloud above
+        //   Cerebro #313, open since May 2017. `syn` returns Nextcloud above
         //                     Synaptic.
-        //   Kunkun #131     — the maintainer's own scoring, self-described as
+        //   Kunkun #131, the maintainer's own scoring, self-described as
         //                     "simplistic". Still open.
         //
         // Naive learning is worse than no learning, so this module hands the caller
@@ -890,7 +890,7 @@ mod tests {
             if let Some(number) = value.as_number() {
                 assert!(
                     number.is_u64(),
-                    "`{field}` is {number}, a blendable score — rank is a within-tier \
+                    "`{field}` is {number}, a blendable score, rank is a within-tier \
                      tiebreak and the payload must not carry anything addable"
                 );
             }
@@ -903,7 +903,7 @@ mod tests {
 
     #[test]
     fn rank_is_a_dense_ordinal_starting_at_one() {
-        // Dense, so no gap between two ranks can be read as a distance — a gap is the
+        // Dense, so no gap between two ranks can be read as a distance, a gap is the
         // beginning of treating the ordinal as a score.
         let s = store();
         seed(&s, "d", Action, "one", 9, 0);
@@ -1063,7 +1063,7 @@ mod tests {
     #[test]
     fn a_multibyte_query_is_truncated_and_split_without_panicking() {
         // `chars().take()` cannot cut a character in half, and neither can
-        // `prefixes` — the byte-indexed version of either panics on exactly this
+        // `prefixes`: the byte-indexed version of either panics on exactly this
         // input.
         let s = store();
         let query = "🧲".repeat(MAX_QUERY_CHARS * 2);
@@ -1078,7 +1078,7 @@ mod tests {
 
     #[test]
     fn a_row_with_an_unreadable_timestamp_is_skipped_not_treated_as_fresh() {
-        // Defaulting it to zero age would make a corrupt row the top result — the
+        // Defaulting it to zero age would make a corrupt row the top result, the
         // worst available response to bad data. `SqliteFrecency::usage` skips for the
         // same reason.
         let s = store();
@@ -1183,7 +1183,7 @@ mod tests {
 
     #[test]
     fn a_future_timestamp_does_not_amplify_a_latch() {
-        // Clocks go backwards — NTP, a restored backup, a timezone fix — and
+        // Clocks go backwards, NTP, a restored backup, a timezone fix, and
         // `0.5^negative` grows without bound, so one bad row could pin a target to the
         // top of the list permanently.
         assert_eq!(weight(5, -365.0), weight(5, 0.0));

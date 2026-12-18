@@ -1,8 +1,8 @@
 //! The Nest's key namespace: the only module that composes a remote key.
 //!
-//! `DIBS-M56` criterion 6 is a lint over the source — *"every such site is
+//! `DIBS-M56` criterion 6 is a lint over the source, *"every such site is
 //! inside one module, and no other module concatenates a device id into a
-//! path"* — and this is that module. Everything here is a pure function of its
+//! path"*, and this is that module. Everything here is a pure function of its
 //! arguments: no I/O, no clock, no randomness. The layout is the most purely
 //! testable part of the sync engine, which is worth saying because the brief
 //! for this wave listed it among the things that go *behind* the backend seam.
@@ -26,15 +26,15 @@
 //! created, and a blob any Mac could write. When two Macs create one new name before either sees the
 //! other's, iCloud Drive renames the newcomer (`blobs 2`) [A8][A21] and Google Drive keeps two
 //! [G8]: a strict reader then misses everything in the copy, and nothing errors. Now everything a
-//! Mac writes is under its own `devices/<uuid>/`, its blobs too — a Mac publishes an image only
+//! Mac writes is under its own `devices/<uuid>/`, its blobs too, a Mac publishes an image only
 //! while no other Mac's copy of it is in the folder (`engine::Engine::round`, step 6), so a clip
 //! copied on two Macs stores it twice only when each sent before seeing the other's, and a reader
-//! takes either — so the one folder two Macs share is `devices/` itself, which only the Mac that
+//! takes either, so the one folder two Macs share is `devices/` itself, which only the Mac that
 //! starts the Nest makes
 //! (`local_folder::LocalFolder::as_joiner` keeps any other from making it).
 //!
-//! `DIBS-M56` criterion 5's census is then two prefixes, both this device's own — its folder, and
-//! its registry entry inside it, the one key published by `rename(2)` — and no prefix with a second
+//! `DIBS-M56` criterion 5's census is then two prefixes, both this device's own, its folder, and
+//! its registry entry inside it, the one key published by `rename(2)`, and no prefix with a second
 //! writer at all, where before `blobs/` had one and relied on its names being content-derived.
 //!
 //! # Six digits, and why the ceiling is a rejection rather than a format
@@ -67,11 +67,11 @@ pub const TEMP_SUFFIX: &str = ".tmp";
 /// Which of the three sealed series a key belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Series {
-    /// `log-NNNNNN.dibs` — an append-only run of records.
+    /// `log-NNNNNN.dibs`: an append-only run of records.
     Log,
-    /// `snapshot-NNNNNN.dibs` — one per compaction.
+    /// `snapshot-NNNNNN.dibs`: one per compaction.
     Snapshot,
-    /// `keys-NNNNNN.dibs` — one per key epoch.
+    /// `keys-NNNNNN.dibs`: one per key epoch.
     Keys,
 }
 
@@ -173,7 +173,7 @@ pub fn device_prefix(device: &DeviceUuid) -> String {
     format!("devices/{device}/")
 }
 
-/// The folder a publish stages its temporaries in when they cannot be staged outside the Nest — a
+/// The folder a publish stages its temporaries in when they cannot be staged outside the Nest, a
 /// Nest on another volume than this Mac's data folder (providers.md R12). A folder whose name ends
 /// `.tmp` is one iCloud Drive and Box Drive do not upload [A18][B5]; the walk never enters it.
 pub const STAGING_FOLDER: &str = "staging.tmp";
@@ -219,7 +219,7 @@ pub fn object_key(device: &str, series: Series, segment: u32) -> String {
     )
 }
 
-/// The device whose prefix `key` is under — the text between `devices/` and the next `/` — or
+/// The device whose prefix `key` is under, the text between `devices/` and the next `/`, or
 /// `None` for a key outside `devices/`. Not validated: the merge reads the author of a record it
 /// was handed, and a key that does not name a real device was declined by [`recognise`] long before
 /// a record from it could be.
@@ -249,7 +249,7 @@ const REGISTRY_LEAF: &str = "registry";
 /// The leaf of a device's retirement statement in its folder.
 const RETIRED_LEAF: &str = "retired";
 
-/// `devices/<uuid>/registry.dibs` — the device's own self-assertion.
+/// `devices/<uuid>/registry.dibs`: the device's own self-assertion.
 ///
 /// **One file per device.** Not `meta/devices.json.dibs`: a shared key on a
 /// provider with no conditional write is a lost update. And in the device's own
@@ -258,15 +258,15 @@ pub fn registry_key(device: &DeviceUuid) -> String {
     format!("{}{REGISTRY_LEAF}{OBJECT_SUFFIX}", device_prefix(device))
 }
 
-/// `devices/<uuid>/retired.dibs` — this device's statement that the Nest is retired.
+/// `devices/<uuid>/retired.dibs`: this device's statement that the Nest is retired.
 pub fn retired_key(device: &DeviceUuid) -> String {
     format!("{}{RETIRED_LEAF}{OBJECT_SUFFIX}", device_prefix(device))
 }
 
 /// `devices/<uuid>/blobs/<name>.dibs`: `device`'s copy of the blob `name`.
 ///
-/// Validates the name rather than deriving it. The derivation —
-/// `HMAC-SHA256(k_name, content_hash)` per `DIBS-M61` — needs the `hmac` crate,
+/// Validates the name rather than deriving it. The derivation,
+/// `HMAC-SHA256(k_name, content_hash)` per `DIBS-M61`, needs the `hmac` crate,
 /// which is in `Cargo.lock` transitively via `age` but not in
 /// `[dependencies]`, and `Cargo.toml` is orchestrator-owned. So this is the
 /// half that needs no crate: a name is accepted only if it is lowercase hex of
@@ -323,7 +323,7 @@ fn blob_name(name: &str) -> Result<(), SyncError> {
 ///   this mechanism could break the exclusive-path property it exists to
 ///   protect. The device uuid is what makes it unique, and it is a better
 ///   choice than a random suffix because a sweep can then tell its own
-///   leftovers from a peer's — and sweeping a peer's temporary file would be
+///   leftovers from a peer's, and sweeping a peer's temporary file would be
 ///   one device deleting another's object while that device may still be
 ///   mid-write.
 ///
@@ -331,8 +331,8 @@ fn blob_name(name: &str) -> Result<(), SyncError> {
 ///
 /// `DIBS-M58:69` proposes exactly `<key>.<device-uuid>.tmp`. That name is unique
 /// per *writer* and not per *publish*: two publishes of one target key from one
-/// device — a retry after a failure, or a second attempt while the first is
-/// still in flight — collide on it, and the collision is between a live write
+/// device, a retry after a failure, or a second attempt while the first is
+/// still in flight, collide on it, and the collision is between a live write
 /// and a live write rather than against a stale leftover, so neither
 /// `create_new` nor a sweep resolves it. The uuid still carries the attribution
 /// the sweep needs ([`temp_owner`]); the nonce makes the name unique per
@@ -345,13 +345,13 @@ pub fn temp_key(target_key: &str, device: &DeviceUuid, nonce: u64) -> String {
 ///
 /// `DIBS-M58` criterion 5 requires that a leftover temporary be swept **and only
 /// by its owner**, because sweeping a peer's temporary file would be one device
-/// deleting another device's object while that device may still be mid-write —
+/// deleting another device's object while that device may still be mid-write:
 /// `DIBS-M56`'s exclusive-path property broken by a tidy-up. Attribution is the
 /// half of that rule that needs no clock; the 1-hour age floor does, and the
 /// sweep is therefore not in this wave.
 pub fn temp_owner(key: &str) -> Option<DeviceUuid> {
     let body = key.strip_suffix(TEMP_SUFFIX)?;
-    // `<target>.<uuid>.<nonce>` — drop the nonce, then read the uuid.
+    // `<target>.<uuid>.<nonce>`: drop the nonce, then read the uuid.
     let (body, _nonce) = body.rsplit_once('.')?;
     let (_target, uuid) = body.rsplit_once('.')?;
     DeviceUuid::parse(uuid).ok()
@@ -360,19 +360,19 @@ pub fn temp_owner(key: &str) -> Option<DeviceUuid> {
 /// Recognise a key, or decline to.
 ///
 /// `None` means "not one of ours", and `DIBS-M56` criterion 7 requires that such
-/// an object be **ignored** — no error, and a replay that returns exactly what
+/// an object be **ignored**, no error, and a replay that returns exactly what
 /// it would have returned without it. The three cases worth naming, because
 /// they are the ones that actually appear in a synced folder:
 ///
 /// * `.DS_Store`, which the Finder writes into any folder a user opens;
-/// * `log-000042 2.dibs`, an iCloud conflict copy — Alfred's own documentation
+/// * `log-000042 2.dibs`, an iCloud conflict copy: Alfred's own documentation
 ///   warns its folder-sync users that *"you may encounter a file conflict the
 ///   sync service is unable to resolve"*;
 /// * a leftover `.tmp` from a publish that died.
 ///
 /// **Recognition is case-sensitive**, deliberately. A key emitted by Dibs is
 /// always lowercase, so a mixed-case sibling is something a user or a sync
-/// daemon manufactured — and the safe thing to do with it is to let it fall
+/// daemon manufactured, and the safe thing to do with it is to let it fall
 /// into this function's `None` branch rather than to alias it onto a real
 /// object.
 pub fn recognise(key: &str) -> Option<Shape> {
@@ -421,14 +421,14 @@ pub fn recognise(key: &str) -> Option<Shape> {
 /// twelve bytes each.
 const RECOVERY_CODE_TEXT_MAX: usize = 28 + 6 * 12;
 
-/// Whether `text`, as copied, is a Dibs recovery code — what capture refuses to record
+/// Whether `text`, as copied, is a Dibs recovery code, what capture refuses to record
 /// (sync-security #9), however the code reached the pasteboard: the Nest's secret in a clipboard
 /// history would be in `dibs.db` in the clear, and published into the Nest it opens.
 ///
 /// The whole copy, trimmed: seven groups of four, as Settings shows it, separated by any run of
-/// dashes and white space — "7KQ2-…", "7KQ2 - …", a group to a line — whose checksum holds
+/// dashes and white space, "7KQ2-…", "7KQ2 - …", a group to a line, whose checksum holds
 /// (`crypto::RecoveryCode::parse`, which a join reads the same way). So an ordinary token of that
-/// shape is taken for a code once in 4,096, and a sentence containing a code is not refused — only
+/// shape is taken for a code once in 4,096, and a sentence containing a code is not refused, only
 /// the code alone, which is what Copy, a double-click or ⌘A ⌘C on it makes.
 pub fn is_recovery_code_text(text: &str) -> bool {
     let trimmed = text.trim();
@@ -442,7 +442,7 @@ pub fn is_recovery_code_text(text: &str) -> bool {
 }
 
 /// What [`recognise`] makes of `key` with its letters lowered, for a key it does NOT recognise as
-/// it is — an object of Dibs's whose folder was renamed by case on a case-sensitive volume
+/// it is, an object of Dibs's whose folder was renamed by case on a case-sensitive volume
 /// (`Devices/…`; the 0.4.0 security review's item #4). For REPORTING it, never for reading it:
 /// recognition stays case-sensitive, for the reason [`recognise`] gives. (On a case-insensitive
 /// volume the backend lists such a folder under its lowercase name, which is the same folder.)
@@ -458,7 +458,7 @@ pub fn recognise_folded(key: &str) -> Option<Shape> {
 pub const META_MAX_PLAINTEXT: u64 = 16 * 1024;
 
 /// The longest object of this shape a reader reads (review item #1). Anything listed longer is
-/// refused on its listed length — never read, and on iCloud never downloaded.
+/// refused on its listed length, never read, and on iCloud never downloaded.
 pub fn ceiling(shape: &Shape) -> u64 {
     match shape {
         Shape::Registry { .. } | Shape::Retired { .. } => crypto::sealed_len(META_MAX_PLAINTEXT),
@@ -479,18 +479,18 @@ pub struct WritablePrefix {
     pub second_writer_possible: bool,
     /// Whether two devices may write the same key under it with **different
     /// bytes**. This is `DIBS-M56` criterion 5's predicate and it is false for
-    /// every entry — by exclusivity for two of them and by content-addressing
+    /// every entry, by exclusivity for two of them and by content-addressing
     /// for the third.
     pub differing_bytes_possible: bool,
 }
 
-/// The complete set of prefixes this device may write. Exactly two, both its own: its folder —
-/// segments, blobs and its retirement statement, every one published exclusively — and its registry
+/// The complete set of prefixes this device may write. Exactly two, both its own: its folder,
+/// segments, blobs and its retirement statement, every one published exclusively, and its registry
 /// entry inside it, which it replaces by `rename(2)`.
 ///
 /// `DIBS-M56` criterion 5. The count is the assertion, and so is the fact that
 /// no entry names another device's prefix: §16.1's argument that *"no two
-/// devices ever write the same path"* is now true with no exception — no
+/// devices ever write the same path"* is now true with no exception, no
 /// folder either (providers.md R15).
 pub fn writable_prefixes(own: &DeviceUuid) -> Vec<WritablePrefix> {
     vec![
@@ -515,7 +515,7 @@ pub fn writable_prefixes(own: &DeviceUuid) -> Vec<WritablePrefix> {
 /// `DIBS-M56` criterion 2 asserts this as a **guard** rather than a convention,
 /// and the distinction is the point: a convention is something a later caller
 /// can bypass. The same objection is made in the M4 plan about a different
-/// rule — *"a filter is something someone can forget to apply"*.
+/// rule: *"a filter is something someone can forget to apply"*.
 pub fn check_writable(key: &str, own: &DeviceUuid) -> Result<Shape, SyncError> {
     let Some(shape) = recognise(key) else {
         return Err(SyncError::NotOurKey {
@@ -578,7 +578,7 @@ mod tests {
             .ends_with("keys-000000.dibs"));
     }
 
-    /// DIBS-M56 criterion 4, both clauses. The second one — the rejection — is
+    /// DIBS-M56 criterion 4, both clauses. The second one, the rejection, is
     /// the interesting half: a seventh digit appearing in one name inverts the
     /// ordering for every reader at once, and does it silently.
     #[test]
@@ -645,8 +645,8 @@ mod tests {
         assert!(retired_key(&a).starts_with(&prefixes[0].prefix), "its retirement statement is in its own folder");
     }
 
-    /// providers.md R15 (the orchestrator's ruling 5): every path a Mac writes — its segments, its
-    /// registry entry, its retirement statement, its staging folder — is under its own
+    /// providers.md R15 (the orchestrator's ruling 5): every path a Mac writes, its segments, its
+    /// registry entry, its retirement statement, its staging folder, is under its own
     /// `devices/<uuid>/`, and so is every prefix it may write. Two Macs creating one new name is
     /// what makes iCloud Drive rename the newcomer (`blobs 2`) and Google Drive keep two; the only
     /// folder two Macs share is `devices/` itself.
@@ -675,7 +675,7 @@ mod tests {
         }
     }
 
-    /// R6: no key Dibs writes — a temporary staged in the Nest included, at the largest nonce — is
+    /// R6: no key Dibs writes, a temporary staged in the Nest included, at the largest nonce, is
     /// longer than [`LONGEST_KEY`], which a folder's path budget is checked against; and one is it.
     #[test]
     fn no_key_is_longer_than_the_path_budget_assumes() {
@@ -833,7 +833,7 @@ mod tests {
 
     /// Every key Dibs emits round-trips through the recogniser. Written as a
     /// sweep rather than as five examples, because the failure mode is a shape
-    /// the writer can produce and the reader declines — which presents as
+    /// the writer can produce and the reader declines, which presents as
     /// history that silently never arrives.
     #[test]
     fn every_key_this_module_can_write_is_recognised_by_this_module() {
@@ -961,7 +961,7 @@ mod tests {
         assert_ne!(
             registry_key(&a),
             registry_key(&b),
-            "two devices must not share a registry key — a shared key on a provider \
+            "two devices must not share a registry key, a shared key on a provider \
              with no conditional write is a lost update, not a conflict to resolve"
         );
         assert_eq!(registry_key(&a).matches(".dibs").count(), 1);
@@ -989,7 +989,7 @@ mod tests {
         );
     }
 
-    /// providers.md R15: every shape has one owner now, a blob's copy too — the Mac whose folder it
+    /// providers.md R15: every shape has one owner now, a blob's copy too, the Mac whose folder it
     /// is in.
     #[test]
     fn every_shape_has_one_owner() {

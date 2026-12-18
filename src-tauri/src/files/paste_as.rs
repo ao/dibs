@@ -5,7 +5,7 @@
 //! |---|---|
 //! | `path` | `/Users/me/Clients/Q3 final.pdf` |
 //! | `tilde` | `~/Clients/Q3 final.pdf` |
-//! | `quoted` | `'/Users/me/Clients/Q3 final.pdf'` — one shell word, whatever the name holds |
+//! | `quoted` | `'/Users/me/Clients/Q3 final.pdf'`: one shell word, whatever the name holds |
 //! | `file` | the file itself, as Finder copies it (`public.file-url`), for Mail, Slack or Finder |
 //! | `markdown` | `[Q3 final.pdf](file:///Users/me/Clients/Q3%20final.pdf)` |
 //! | `wiki` | `[[Q3 final.pdf]]`, or the note's vault path inside the vault (`[[Clients/Q3]]`) |
@@ -115,7 +115,7 @@ pub fn choices(path: &Path, home: &Path, vault: Option<&Path>) -> Vec<PasteChoic
         .collect()
 }
 
-/// What goes on the pasteboard for `form`: the text as plain text — and for `file`, the file's
+/// What goes on the pasteboard for `form`: the text as plain text, and for `file`, the file's
 /// URL first, so an app that takes files takes the file, and the path as text for one that
 /// does not.
 pub fn flavours(form: PasteForm, path: &Path, home: &Path, vault: Option<&Path>) -> Vec<(String, Vec<u8>)> {

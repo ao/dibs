@@ -3,7 +3,7 @@
 //!
 //! macOS only, and run on the Mac (`scripts/target-budget.sh cargo test --test
 //! settings_panes_this_mac`). Tolerant of OS updates where the design says to be: a row is asked
-//! to be within a few of the top, not at an exact index — except the rows whose place is a safety
+//! to be within a few of the top, not at an exact index, except the rows whose place is a safety
 //! rule (`display` puts Displays first).
 //!
 //! Bounded by counts, never by a clock (COMMON.md's bug class 9): the build is held to the files
@@ -158,8 +158,8 @@ fn the_acceptance_list_finds_the_owners_rows_on_this_mac() {
 
 /// The re-check's clip words (#5): ordinary words people search their clips for, which no
 /// application or command names. None may be named exactly by a pane, or by a page of more than one
-/// word — the only System Settings matches that count as launch intent (`settingsPanes/sections.ts`'s
-/// `panesLookLikeALaunch`) — so ↵ pastes the clip. The rows each one gets are printed: they are the
+/// word, the only System Settings matches that count as launch intent (`settingsPanes/sections.ts`'s
+/// `panesLookLikeALaunch`), so ↵ pastes the clip. The rows each one gets are printed: they are the
 /// corpus `sections.test.ts` holds the rule to.
 #[test]
 fn the_clip_words_are_no_panes_name_on_this_mac() {

@@ -4,7 +4,7 @@
 //!
 //! `src/lib.rs` is orchestrator-owned and does not yet declare `pub mod sync;`.
 //! An undeclared module is **not compiled**, so without this file none of the
-//! sync engine's unit tests run at all — `cargo test` would report success
+//! sync engine's unit tests run at all: `cargo test` would report success
 //! because the files were never built. That is not hypothetical: the comment on
 //! `every_source_file_is_reachable_from_a_module_declaration`
 //! (`tests/architecture.rs:300-305`) records it happening, with *"59 capture
@@ -12,7 +12,7 @@
 //!
 //! So this file reaches the module by path. **When `pub mod sync;` lands in
 //! `lib.rs`, delete the `#[path]` include below and change the `use sync::…`
-//! lines to `use dibs_lib::sync::…`** — the integration tests are worth
+//! lines to `use dibs_lib::sync::…`**, the integration tests are worth
 //! keeping, the include is not.
 //!
 //! One thing the include does **not** fix:
@@ -34,15 +34,15 @@
 //!    corrupt for the whole time their own upload was in flight.
 //! 2. **Tests that must read a Unix mode bit.** `DIBS-M71` criterion 6 requires
 //!    that no file `LocalFolder` writes carry an execute bit. Reading a mode
-//!    needs `std::os::unix`, and a `#[cfg(unix)]` inside `src/sync/` — even in
-//!    a test — is the first crack in the claim that the whole directory
+//!    needs `std::os::unix`, and a `#[cfg(unix)]` inside `src/sync/`, even in
+//!    a test, is the first crack in the claim that the whole directory
 //!    compiles identically on macOS, Windows and Linux. So the assertion lives
 //!    out here, where the platform is allowed to exist.
 
 // THROUGH THE LIBRARY, NOT THROUGH `#[path]`.
 //
-// This was `#[path = "../src/sync/mod.rs"] mod sync;`, which compiles the whole sync module —
-// **including its own `#[cfg(test)] mod tests`** — a second time into this binary. The same include
+// This was `#[path = "../src/sync/mod.rs"] mod sync;`, which compiles the whole sync module,
+// **including its own `#[cfg(test)] mod tests`**, a second time into this binary. The same include
 // sits in `sync_two_device_container.rs`, so the module's unit tests were being compiled and run
 // THREE times: once in the lib target and once in each of these two. Measured before the change:
 // the suite reported 1392 lib passes plus 183 here plus 172 there, and ~344 of those were the same
@@ -50,7 +50,7 @@
 //
 // Everything this file imports is `pub` on the library path. The one `pub(crate)` item under
 // `sync/` that a caller could want is `TempKey::new` (`src/sync/backend/mod.rs:90`), deliberately
-// crate-private so that only a backend can mint a temp name — and nothing in this file constructs
+// crate-private so that only a backend can mint a temp name, and nothing in this file constructs
 // one, so the narrower path costs this test nothing.
 //
 // The module docs above still hold: this file exists to compose two modules that may not import
@@ -237,7 +237,7 @@ fn a_small_segment_recovers_nothing_from_a_sixty_percent_cut_which_the_criterion
 
     assert!(
         prefix.is_empty(),
-        "the envelope recovered {} bytes from a partial chunk — if that ever happens the \
+        "the envelope recovered {} bytes from a partial chunk, if that ever happens the \
          criterion becomes satisfiable and this test should be replaced",
         prefix.len()
     );
@@ -278,7 +278,7 @@ fn no_file_local_folder_writes_carries_an_execute_bit() {
         publish::publish(&nest, &device, &key, &object, b"x").expect("publishes");
     }
     // And a temporary that has not been published yet, because a file in flight
-    // is itself replicated by the provider while it exists — in the staging
+    // is itself replicated by the provider while it exists, in the staging
     // directory, which `list` does not show, so the walk below is of the disk.
     nest.put_temp(&keys::log_key(&device, 2).expect("formats"), b"x")
         .expect("writes");
@@ -334,7 +334,7 @@ fn a_published_object_has_one_directory_entry() {
 // ---------------------------------------------------------------------------
 
 /// A blob path comes from a record, and a folder writer can put a link there: to a file outside
-/// the Nest, or to `/dev/zero`. Neither is followed — reading either would hand up bytes nobody
+/// the Nest, or to `/dev/zero`. Neither is followed, reading either would hand up bytes nobody
 /// sealed, or never finish.
 #[test]
 #[cfg(unix)]
@@ -363,7 +363,7 @@ fn a_link_at_a_recognised_key_is_never_followed() {
     assert_eq!(nest.get(&blob).expect("reads"), b"a regular file");
 }
 
-/// A FIFO at a recognised key would block the first `open` of it until something wrote to it — a
+/// A FIFO at a recognised key would block the first `open` of it until something wrote to it, a
 /// round, or `start()`, hung under the service's lock. It is neither listed nor opened.
 #[test]
 #[cfg(unix)]
@@ -457,7 +457,7 @@ fn entry_for(device: &DeviceUuid, name: &str) -> devices::DeviceEntry {
 /// author against the directory.
 ///
 /// This is the test that catches a mismatch between the key the writer composes
-/// and the key the reader recognises — a class of bug whose symptom is history
+/// and the key the reader recognises, a class of bug whose symptom is history
 /// that silently never arrives.
 #[test]
 fn two_devices_publish_into_one_nest_and_each_reads_the_others_history() {
@@ -562,7 +562,7 @@ fn two_devices_publish_into_one_nest_and_each_reads_the_others_history() {
 }
 
 /// A segment found under the wrong device's prefix is detected rather than
-/// merged — now twice over: the cipher binds the key, and the header names the author.
+/// merged, now twice over: the cipher binds the key, and the header names the author.
 #[test]
 fn a_segment_found_under_a_prefix_its_author_does_not_claim_is_detected() {
     let key = nest_key();
@@ -600,7 +600,7 @@ fn a_segment_found_under_a_prefix_its_author_does_not_claim_is_detected() {
 
 /// The conflict-matrix scenarios, over the real merge engine rather than over
 /// the model: identical bytes, renamed on both, pinned versus deleted, and a
-/// stale rejoin — each read in both orders, as two Macs polling independently
+/// stale rejoin, each read in both orders, as two Macs polling independently
 /// would read them.
 #[test]
 fn the_diverge_and_converge_scenarios_resolve_the_same_on_both_macs() {

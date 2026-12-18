@@ -1,10 +1,10 @@
 //! The store's timestamps: `store::clips::iso8601` writes them and `actions::frecency::parse_iso8601`
-//! reads `action_usage.used_at` back, and eviction compares them as strings — which is only
+//! reads `action_usage.used_at` back, and eviction compares them as strings, which is only
 //! chronological because every one is written in exactly one fixed-width shape.
 //!
 //! Properties:
 //! - every instant the store can write (years 1970–9999, whole seconds) reads back as itself;
-//! - the reader accepts only what the writer can produce — its own doc says it is strict, because a
+//! - the reader accepts only what the writer can produce, its own doc says it is strict, because a
 //!   string in any other shape did not come from Dibs. The one stated exception is a leap second
 //!   (`:60`), which the writer never emits and the reader tolerates.
 #![no_main]

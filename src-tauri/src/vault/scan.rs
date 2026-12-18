@@ -2,11 +2,11 @@
 //!
 //! ## Never indexed
 //!
-//! - **Dot folders and dot files** — `.obsidian` (Obsidian's settings), `.trash` (its own
+//! - **Dot folders and dot files**: `.obsidian` (Obsidian's settings), `.trash` (its own
 //!   trash), `.stfolder` and `.stversions` (Syncthing's marker and its version history, which
 //!   holds an old copy of every note), `.git`. Obsidian itself shows none of them.
 //! - **The user's excluded files** (`userIgnoreFilters`).
-//! - **Anything that is not `*.md`**, and **any `.md` over [`MAX_NOTE_BYTES`]** — a 1 MiB
+//! - **Anything that is not `*.md`**, and **any `.md` over [`MAX_NOTE_BYTES`]**, a 1 MiB
 //!   "note" is an export or a log, and indexing it would cost more than every real note.
 //! - **Symlinks**, followed nowhere: a link out of the vault is not the vault.
 //!
@@ -17,7 +17,7 @@
 //! So they are counted and listed, and never offered as notes:
 //!
 //! - Syncthing: `name.sync-conflict-20261027-101500-ABCDEFG.md`.
-//! - Dropbox and others: `name (Ann's conflicted copy 2026-10-27).md` — matched without case.
+//! - Dropbox and others: `name (Ann's conflicted copy 2026-10-27).md`, matched without case.
 //! - iCloud: `name 2.md` beside `name.md`. **Only with that sibling, and only when `name 1.md`
 //!   does not exist:** Obsidian names its own duplicates `Untitled 1`, `Untitled 2`, … and a
 //!   real note called `Chapter 2` must not vanish from search because `Chapter.md` exists.

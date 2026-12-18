@@ -36,7 +36,7 @@ impl Taken {
         Self::default()
     }
 
-    /// `stem.ext`, or `stem 2.ext`, `stem 3.ext`… — the first nobody in this folder has.
+    /// `stem.ext`, or `stem 2.ext`, `stem 3.ext`…, the first nobody in this folder has.
     pub fn claim(&mut self, stem: &str, ext: &str) -> String {
         let mut n = 1u32;
         loop {

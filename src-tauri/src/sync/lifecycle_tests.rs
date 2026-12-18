@@ -22,7 +22,7 @@ impl crate::platform::FolderDialog for NoDialog {
     }
 }
 
-/// A host whose hardware id is read through the test: counted, and — on the `hold_on`th read —
+/// A host whose hardware id is read through the test: counted, and, on the `hold_on`th read,
 /// held until the test lets it go, which holds a start in the middle.
 struct Host {
     calls: AtomicUsize,
@@ -65,7 +65,7 @@ impl crate::sync::HostIdentity for Host {
     }
 }
 
-/// A Keychain that already holds a key: a Mac set up before (the key is made lazily otherwise —
+/// A Keychain that already holds a key: a Mac set up before (the key is made lazily otherwise:
 /// "Show recovery code", the backup switch, a join).
 fn keyed() -> Arc<MemorySyncSecrets> {
     Arc::new(MemorySyncSecrets::holding(NestKey::generate().expect("random")))
@@ -81,7 +81,7 @@ fn deps(home: &Path, secrets: Arc<MemorySyncSecrets>, hw: &str) -> (Deps, Arc<St
     let support = support(home, hw);
     let db_path = support.join("dibs.db");
     // A Keychain that holds a key is a Mac set up before: a launch reads the Keychain only then
-    // (`SyncService::ever_set_up`, the final round's L3) — and it made that key, not a Mac iCloud
+    // (`SyncService::ever_set_up`, the final round's L3), and it made that key, not a Mac iCloud
     // Keychain gave it to, which joins (the providers re-check's #7).
     if let Ok(Some(key)) = secrets.load_key() {
         let nests = format!("{{\"set_up\":true,\"made\":[\"{}\"]}}", key.key_id().to_hex());
@@ -179,8 +179,8 @@ fn files_named(dir: &Path, prefix: &str) -> usize {
 // Owner ruling 1: nothing leaves a Mac until a second Mac joins
 // ---------------------------------------------------------------------------------------------
 
-/// The owner's ruling of 2026-10-29: sync is ready by default, and NOTHING is uploaded — no
-/// segment, no blob, no seed — until a second Mac joins this Nest. When one does, the first Mac
+/// The owner's ruling of 2026-10-29: sync is ready by default, and NOTHING is uploaded, no
+/// segment, no blob, no seed, until a second Mac joins this Nest. When one does, the first Mac
 /// starts publishing its history.
 #[test]
 fn a_mac_alone_uploads_nothing_until_a_second_mac_joins() {
@@ -210,8 +210,8 @@ fn a_mac_alone_uploads_nothing_until_a_second_mac_joins() {
 // Upgrade #3: what a start, a failed start and sync off may drop
 // ---------------------------------------------------------------------------------------------
 
-/// Upgrade #3(a): a change made while a start is under way — here a relaunch, held in the middle of
-/// its start — is queued, not dropped. A hide then takes back the copy queued before the relaunch,
+/// Upgrade #3(a): a change made while a start is under way, here a relaunch, held in the middle of
+/// its start, is queued, not dropped. A hide then takes back the copy queued before the relaunch,
 /// so the hidden clip's text never reaches the other Mac.
 #[test]
 fn a_hide_during_a_start_never_publishes_the_clips_text() {
@@ -254,7 +254,7 @@ fn a_hide_during_a_start_never_publishes_the_clips_text() {
     }
 }
 
-/// Upgrade #3(b): a start that could not run — the chosen folder's drive is not connected — tries
+/// Upgrade #3(b): a start that could not run, the chosen folder's drive is not connected, tries
 /// again at the next round, and sync resumes when the folder is back, without a relaunch.
 #[test]
 fn a_start_that_found_its_folder_missing_tries_again_and_resumes() {
@@ -272,7 +272,7 @@ fn a_start_that_found_its_folder_missing_tries_again_and_resumes() {
     assert!(lock(&a.inner).running.is_some(), "sync is not running");
 }
 
-/// Upgrade #3(c): sync turned off, then edits, then on again — the delete, the hide and the pin
+/// Upgrade #3(c): sync turned off, then edits, then on again, the delete, the hide and the pin
 /// made while it was off reach the other Mac. Turning it on reconciles with the history.
 #[test]
 fn turning_sync_off_and_on_again_sends_what_changed_meanwhile() {
@@ -314,8 +314,8 @@ fn turning_sync_off_and_on_again_sends_what_changed_meanwhile() {
 // Upgrade #6: the seed
 // ---------------------------------------------------------------------------------------------
 
-/// Upgrade #6: a seed that cannot be saved — here the sync database refuses the write, as a full
-/// disk does — is a Problem, never "Synced" over a Nest that holds none of the history; and it is
+/// Upgrade #6: a seed that cannot be saved, here the sync database refuses the write, as a full
+/// disk does, is a Problem, never "Synced" over a Nest that holds none of the history; and it is
 /// done once it can be.
 #[test]
 fn a_seed_that_cannot_be_saved_is_a_problem_and_is_done_once_it_can() {
@@ -341,8 +341,8 @@ fn a_seed_that_cannot_be_saved_is_a_problem_and_is_done_once_it_can() {
     assert_eq!(b.view().state, SyncState::Synced, "{:?}", b.view());
 }
 
-/// Upgrade #6: a large history is seeded a page at a time — no one transaction holds the whole of
-/// it, so the store's own writes go on between pages — and all of it arrives.
+/// Upgrade #6: a large history is seeded a page at a time, no one transaction holds the whole of
+/// it, so the store's own writes go on between pages, and all of it arrives.
 #[test]
 fn a_large_seed_is_queued_a_page_at_a_time_and_all_of_it_arrives() {
     let home = tempfile::tempdir().expect("scratch");
@@ -420,7 +420,7 @@ fn a_clear_of_more_than_a_page_put_back_with_undo_reaches_the_other_mac() {
     assert_eq!(count_like(&store_b, "sha-c%"), 300, "⌘Z of a Clear of more than a page did not reach the other Mac");
 }
 
-/// Upgrade #17: a Clear's deletes are queued in a bounded number of transactions — not one commit
+/// Upgrade #17: a Clear's deletes are queued in a bounded number of transactions, not one commit
 /// per clip, which a long history's Clear made a hundred thousand of.
 #[test]
 fn a_clear_queues_its_deletes_in_a_bounded_number_of_commits() {
@@ -449,7 +449,7 @@ fn a_clear_queues_its_deletes_in_a_bounded_number_of_commits() {
 // Upgrades #10, #14, #15, #16, #22 and the nits
 // ---------------------------------------------------------------------------------------------
 
-/// Upgrade #10: an unreadable `settings.json` — the safe mode — fails sync CLOSED: the defaults
+/// Upgrade #10: an unreadable `settings.json`, the safe mode, fails sync CLOSED: the defaults
 /// it stands on would sync to iCloud with no exclusions, so nothing is written there.
 #[test]
 fn an_unreadable_settings_file_starts_no_sync() {
@@ -467,8 +467,8 @@ fn an_unreadable_settings_file_starts_no_sync() {
     assert_eq!(a.view().state, SyncState::Off, "{:?}", a.view());
 }
 
-/// Upgrade #14: a folder the user chose inside iCloud Drive is read with iCloud's provider — its
-/// placeholders asked for, its writes coordinated — not as a plain folder.
+/// Upgrade #14: a folder the user chose inside iCloud Drive is read with iCloud's provider, its
+/// placeholders asked for, its writes coordinated, not as a plain folder.
 #[test]
 fn a_chosen_folder_inside_icloud_drive_is_read_as_icloud() {
     let home = tempfile::tempdir().expect("scratch");
@@ -484,7 +484,7 @@ fn a_chosen_folder_inside_icloud_drive_is_read_as_icloud() {
     assert!(!cloud.coordinated().is_empty(), "a folder inside iCloud Drive was written as a plain folder");
 }
 
-/// Upgrade #15: the status view — asked for after every round and by every `sync_status` call —
+/// Upgrade #15: the status view, asked for after every round and by every `sync_status` call,
 /// reads nothing in proportion to the history.
 #[test]
 fn the_status_view_costs_the_same_at_any_size_of_history() {
@@ -518,7 +518,7 @@ fn the_status_view_costs_the_same_at_any_size_of_history() {
 }
 
 /// Upgrade #22: "Clear history when Dibs quits" leaves its mark for the next start BEFORE it waits
-/// for a round in flight — a kill during the wait must not leave sync's copy of the history here.
+/// for a round in flight, a kill during the wait must not leave sync's copy of the history here.
 #[test]
 fn clearing_on_quit_leaves_its_mark_before_it_waits_for_a_round() {
     let home = tempfile::tempdir().expect("scratch");
@@ -560,8 +560,8 @@ fn a_pause_outlives_a_relaunch() {
     assert_eq!(view.paused, Some(PauseReason::User), "the pause was forgotten at the relaunch: {view:?}");
 }
 
-/// A nit: a second start with nothing changed — "Choose folder…" sets the folder and then asks for a
-/// start, which the setting's own arm had already asked for — does not open sync again.
+/// A nit: a second start with nothing changed, "Choose folder…" sets the folder and then asks for a
+/// start, which the setting's own arm had already asked for, does not open sync again.
 #[test]
 fn a_second_start_with_nothing_changed_opens_nothing_again() {
     let home = tempfile::tempdir().expect("scratch");
@@ -580,8 +580,8 @@ fn a_second_start_with_nothing_changed_opens_nothing_again() {
 // The s4 re-check's suspected (a), (b), (h), and the retention ruling
 // ---------------------------------------------------------------------------------------------
 
-/// Recheck (a): a board at its cap here — 1,000 members from the other Mac, and one hidden clip of
-/// this Mac's own, so the last member is left off here — loses nothing on the other Mac when it is
+/// Recheck (a): a board at its cap here, 1,000 members from the other Mac, and one hidden clip of
+/// this Mac's own, so the last member is left off here, loses nothing on the other Mac when it is
 /// edited here: the member the cap left off is kept as the Nest has it, never taken off.
 #[test]
 fn a_board_cut_at_its_cap_here_loses_nothing_elsewhere_when_it_is_edited() {
@@ -615,8 +615,8 @@ fn a_board_cut_at_its_cap_here_loses_nothing_elsewhere_when_it_is_edited() {
     );
 }
 
-/// Recheck (b): a board from another Mac that waits here — for a name another board here still
-/// holds — is not a failure: the footer never says "Sync problem" for it.
+/// Recheck (b): a board from another Mac that waits here, for a name another board here still
+/// holds, is not a failure: the footer never says "Sync problem" for it.
 #[test]
 fn a_board_waiting_for_a_name_here_is_not_a_sync_problem() {
     let home = tempfile::tempdir().expect("scratch");
@@ -645,7 +645,7 @@ fn a_board_waiting_for_a_name_here_is_not_a_sync_problem() {
 }
 
 /// Recheck (h), ruled: follow the design (§5.2). A clip deleted while on a board and then copied
-/// again here comes back to the history — and onto no board, here or on the other Mac: "a re-copy
+/// again here comes back to the history, and onto no board, here or on the other Mac: "a re-copy
 /// after a delete is not on the board". Only ⌘Z puts it back on its boards.
 #[test]
 fn a_clip_copied_again_after_its_delete_is_on_no_board_anywhere() {
@@ -674,8 +674,8 @@ fn a_clip_copied_again_after_its_delete_is_on_no_board_anywhere() {
     );
 }
 
-/// The orchestrator's ruling: a clip `clipboard.purgeAfterDays` removes here — the privacy
-/// retention — is deleted on the other Macs too; one the size budgets evict stays there.
+/// The orchestrator's ruling: a clip `clipboard.purgeAfterDays` removes here, the privacy
+/// retention, is deleted on the other Macs too; one the size budgets evict stays there.
 #[test]
 fn a_clip_the_retention_removes_here_is_deleted_elsewhere_and_one_a_size_budget_evicts_is_not() {
     let home = tempfile::tempdir().expect("scratch");
@@ -715,7 +715,7 @@ fn a_clip_the_retention_removes_here_is_deleted_elsewhere_and_one_a_size_budget_
 // Handed over by FX-S2's re-check
 // ---------------------------------------------------------------------------------------------
 
-/// Item 1: with the backup on, a Mac alone publishes — `publishing.allowed` says so, with the
+/// Item 1: with the backup on, a Mac alone publishes: `publishing.allowed` says so, with the
 /// backup as why, and its history reaches the folder. Off again, alone, it says it does not.
 #[test]
 fn with_the_backup_on_a_mac_alone_publishes_and_says_why() {
@@ -743,7 +743,7 @@ fn with_the_backup_on_a_mac_alone_publishes_and_says_why() {
 }
 
 /// A long history, written straight into the store: `n` clips, each with its text, each copied a
-/// second after the one before — as a history is, so a page of it in copy order reads its own rows
+/// second after the one before, as a history is, so a page of it in copy order reads its own rows
 /// and no more.
 fn long_history(store: &Store, n: usize) {
     let template = capture(store, "sha-template", "one clip of a long history");
@@ -783,7 +783,7 @@ fn long_history(store: &Store, n: usize) {
 }
 
 /// What a store's connection runs, counted: SQLite's virtual-machine steps, through the progress
-/// handler — the store's reads of the history, which a seed of the whole of it would multiply.
+/// handler, the store's reads of the history, which a seed of the whole of it would multiply.
 fn count_steps(store: &Store) -> Arc<AtomicUsize> {
     let steps = Arc::new(AtomicUsize::new(0));
     let counter = steps.clone();
@@ -798,14 +798,14 @@ fn count_steps(store: &Store) -> Arc<AtomicUsize> {
 }
 
 /// Item 3: "Show recovery code" on a Mac with no key and a long history made the key, then seeded
-/// the whole history holding the service's lock — 21 s at 10,000 clips, 27 s at 50,000 — and the
+/// the whole history holding the service's lock, 21 s at 10,000 clips, 27 s at 50,000, and the
 /// status waited on it. Now the code comes after at most one round that queues at most a page of
 /// the history: alone, nothing is seeded (ruling 1); with the backup on, a page a round on the sync
 /// thread. BOUNDED IN COUNTS, never in time (COMMON.md rule 4; the 1 s bound this test had failed
-/// once on a loaded Mac, and twice on the EC2 pool's older tree — the final round's L16): at 2,000
+/// once on a loaded Mac, and twice on the EC2 pool's older tree, the final round's L16): at 2,000
 /// clips and at 10,000, the start, the code and a round queue at most two pages, and what they read
 /// on the store's connection grows with the history less than half as fast as ONE count of the
-/// hidden clips would there — which they no longer make there at all (the final round's L6: the
+/// hidden clips would there, which they no longer make there at all (the final round's L6: the
 /// count is on a connection of its own). And the status, asked from another thread while a round
 /// holds the engine, answers at once with the view composed last: it reads nothing of the store
 /// and waits for no lock the round holds (a barrier, not a clock: the holder lets go only after the
@@ -845,14 +845,14 @@ fn show_recovery_code_with_a_long_history_is_bounded_and_never_blocks_the_status
         let counts_grown = large_count.saturating_sub(small_count);
         assert!(counts_grown > 0, "the premise: a count of the hidden clips reads more of a longer history");
         // Alone, nothing in proportion to the history is read on the store's connection. With the
-        // backup on, the reconcile's first page orders the live clips to find itself — no index
-        // holds them by time alone, so that is one reading of the history (`reconcile_page`) — and
+        // backup on, the reconcile's first page orders the live clips to find itself, no index
+        // holds them by time alone, so that is one reading of the history (`reconcile_page`), and
         // nothing more: a count of the hidden clips there as well would be a second.
         let bound = if backup { counts_grown + counts_grown / 2 } else { counts_grown / 2 };
         assert!(
             grown <= bound,
             "backup {backup}: the start, the code and a round read {small} steps of a 2,000-clip history and {large} of a \
-             10,000-clip one on the store's connection — {grown} more, where one count of the hidden clips there reads \
+             10,000-clip one on the store's connection: {grown} more, where one count of the hidden clips there reads \
              {counts_grown} more"
         );
     }
@@ -872,7 +872,7 @@ fn show_recovery_code_with_a_long_history_is_bounded_and_never_blocks_the_status
         let round = s.spawn(move || {
             let _round = lock(&held_by.inner);
             held_tx.send(()).expect("held");
-            // Let go once the status has answered — or, if it waits for this lock, after a minute,
+            // Let go once the status has answered, or, if it waits for this lock, after a minute,
             // and say so.
             answered_rx.recv_timeout(std::time::Duration::from_secs(60)).is_err()
         });
@@ -889,7 +889,7 @@ fn show_recovery_code_with_a_long_history_is_bounded_and_never_blocks_the_status
 
 /// Item 5: "A Mac was lost…" with an erase the other Macs were never told of standing. The erase
 /// goes into the new synced copy FIRST, so the Mac that remains, joining it with the erased clip,
-/// erases its own copy and seeds none of it back — neither to the Mac that erased nor to itself.
+/// erases its own copy and seeds none of it back, neither to the Mac that erased nor to itself.
 /// A clip copied there since the erase stays.
 #[test]
 fn a_lost_mac_carries_an_unsent_erase_into_the_new_copy_first() {
@@ -1002,7 +1002,7 @@ fn a_clip_hidden_in_safe_mode_is_hidden_on_the_other_mac_once_the_settings_are_r
 }
 
 /// Security #2 and upgrade #3(c), together: a copy queued, then sync turned off before a round
-/// stamped it, then the clip hidden — off, the hide is not queued. The reconcile that turning sync
+/// stamped it, then the clip hidden, off, the hide is not queued. The reconcile that turning sync
 /// on runs seeds the clip hidden, and must take back the copy still queued from before: the text of
 /// a clip hidden before it ever synced never reaches the folder.
 #[test]
@@ -1028,12 +1028,12 @@ fn a_clip_hidden_while_sync_was_off_never_leaves_with_the_copy_queued_before() {
     }
 }
 
-/// F5-1: a clip hidden here before it ever synced — so its hide, its name and its letter were told
-/// to nobody — and then copied on the other Mac too (by hand, or by Universal Clipboard, which puts
+/// F5-1: a clip hidden here before it ever synced, so its hide, its name and its letter were told
+/// to nobody, and then copied on the other Mac too (by hand, or by Universal Clipboard, which puts
 /// this Mac's copy on the other Mac's pasteboard). The other Mac's record lands on this Mac's row:
 /// it stays hidden here, pinned, named and lettered as it was, and its hide is told now that the
-/// Nest knows the clip, so the other Mac's copy is hidden too. Before, the record showed it here —
-/// its text back in the list and the search index, where Ask's look-ups read — and took off its
+/// Nest knows the clip, so the other Mac's copy is hidden too. Before, the record showed it here,
+/// its text back in the list and the search index, where Ask's look-ups read, and took off its
 /// pin, name and letter, so eviction could delete it.
 #[test]
 fn a_clip_hidden_here_before_it_synced_stays_hidden_when_the_other_mac_copies_the_same_text() {
@@ -1065,8 +1065,8 @@ fn a_clip_hidden_here_before_it_synced_stays_hidden_when_the_other_mac_copies_th
     assert_ne!(there.pin_alias.as_deref(), Some("k"), "the letter given here left");
 }
 
-/// F5-1's other half: a clip hidden here and told, then shown again on the other Mac — after the
-/// hide this Mac applied — is shown here too, as a snippet is. What keeps a hide made here is a
+/// F5-1's other half: a clip hidden here and told, then shown again on the other Mac, after the
+/// hide this Mac applied, is shown here too, as a snippet is. What keeps a hide made here is a
 /// hide this Mac never applied, never one the Nest has since undone.
 #[test]
 fn a_clip_shown_again_on_the_other_mac_after_its_hide_is_shown_here_too() {
@@ -1110,8 +1110,8 @@ fn imported_row(store: &Store, hash: &str, text: &str, batch: &str) -> String {
     id
 }
 
-/// F5-2: an import is an old history, never a copy made now. A clip the other Mac deleted — or
-/// erased with Erase everything — and since gone from this Mac's delete window too, which S-IMP's
+/// F5-2: an import is an old history, never a copy made now. A clip the other Mac deleted, or
+/// erased with Erase everything, and since gone from this Mac's delete window too, which S-IMP's
 /// rule (d) alone would keep out, comes back here with an import of Maccy's history: it must not
 /// come back on the other Mac. Told as a copy, it was stamped above the tombstone and shown there
 /// again; told as a plain seed it would be too, since this Mac applied that delete.
@@ -1147,7 +1147,7 @@ fn an_imported_clip_the_other_mac_deleted_or_erased_stays_gone_there() {
 /// F5-2's mirror: "Undo this import" takes off the other Mac only what the import brought it. A
 /// clip the other Mac copied itself, and this Mac had let go (evicted, which tells nothing), comes
 /// back with the import; undone, it stays on the other Mac. So does one the import brought that the
-/// other Mac then copied again — its row there took the import's id, so only its count of copies
+/// other Mac then copied again, its row there took the import's id, so only its count of copies
 /// says it is the other Mac's too. A clip only the import brought goes from both, and one imported
 /// and undone before any round never reaches the other Mac at all.
 #[test]
@@ -1209,8 +1209,8 @@ fn a_clip_deleted_while_sync_was_off_never_reaches_the_other_mac_with_the_copy_q
 }
 
 /// Upgrade #6, a stop half-way: the reconcile's cursor is saved with each page, so a quit between
-/// pages resumes where it stopped — the next launch reads on from the last page saved, not from the
-/// start of the history — and all of it arrives.
+/// pages resumes where it stopped, the next launch reads on from the last page saved, not from the
+/// start of the history, and all of it arrives.
 #[test]
 fn a_seed_stopped_half_way_resumes_where_it_stopped() {
     let home = tempfile::tempdir().expect("scratch");
@@ -1251,7 +1251,7 @@ fn a_seed_stopped_half_way_resumes_where_it_stopped() {
 
 /// The orchestrator's ruling 6, from rc-s1's evidence (b31ffe85, ignored until the final round's L1):
 /// with `sync.backup` on, a Mac alone put its history in the folder. Turned off again, the Mac is
-/// alone — but its copy is still there, so what it erases is still told there, and a Mac that joins
+/// alone, but its copy is still there, so what it erases is still told there, and a Mac that joins
 /// later never shows a clip erased here since. Before, it told the folder nothing, and the Erase
 /// sheet said "nothing from your history has left it: the erase is this Mac's alone".
 #[test]
@@ -1282,7 +1282,7 @@ fn evidence_a_clip_erased_after_the_backup_was_turned_off_reaches_a_mac_that_joi
     assert!(shown(&store_b, "sha-backed-up").is_none(), "a clip erased here after the backup was turned off is shown on a Mac that joined later");
 }
 
-/// Upgrade #3(c), boards and snippets: one made — its change queued — and deleted before a round
+/// Upgrade #3(c), boards and snippets: one made, its change queued, and deleted before a round
 /// stamped it, with sync turned off in between. The reconcile that turning sync on runs must take
 /// back what is still queued for it: published, it puts a board or a snippet deleted here on the
 /// other Mac, and back on this one.
@@ -1306,7 +1306,7 @@ fn a_board_and_a_snippet_deleted_while_sync_was_off_never_reach_the_other_mac_fr
 }
 
 /// Owner ruling 1, after "A Mac was lost…": the new synced copy has this Mac alone in it, so from the
-/// moment the old copy is retired this Mac does not listen as if another Mac were in the new one —
+/// moment the old copy is retired this Mac does not listen as if another Mac were in the new one,
 /// not even while the new copy cannot start yet (here another Nest's file is in the folder). Before,
 /// it went on queueing every copy for the new copy, where the carried erase's round, which publishes
 /// alone, would take them out with it.
@@ -1315,7 +1315,7 @@ fn after_a_mac_was_lost_this_mac_is_alone_in_the_new_copy_even_before_it_starts(
     let home = tempfile::tempdir().expect("scratch");
     let (a, _store_a, _b, _store_b) = pair(home.path());
     assert!(a.listening(), "the premise: two Macs, so this one publishes");
-    // A plausible registry of another key — exactly as long as its header says — which the new
+    // A plausible registry of another key, exactly as long as its header says, which the new
     // copy's start stops at.
     let folder = a.folder().0.expect("a folder");
     let other = NestKey::generate().expect("random");
@@ -1336,10 +1336,10 @@ fn after_a_mac_was_lost_this_mac_is_alone_in_the_new_copy_even_before_it_starts(
 }
 
 /// Security #6 under a long history: a seed waits while another Mac's later file is still in
-/// iCloud — it may hold the delete of a clip this history still has — and the wait is bounded by
+/// iCloud, it may hold the delete of a clip this history still has, and the wait is bounded by
 /// how many rounds the file is asked for (`engine::Config::download_polls`). A round that leaves the
-/// seed waiting must not ask for the next one at once: the loop then ran rounds back to back — the
-/// reconcile's pages and the waiting seed each asking for more — and the file's asks were used up
+/// seed waiting must not ask for the next one at once: the loop then ran rounds back to back, the
+/// reconcile's pages and the waiting seed each asking for more, and the file's asks were used up
 /// in seconds, so the seed was stamped above a delete still on its way.
 #[test]
 fn a_seed_that_waits_for_another_macs_late_file_does_not_run_the_rounds_back_to_back() {
@@ -1383,7 +1383,7 @@ fn a_seed_that_waits_for_another_macs_late_file_does_not_run_the_rounds_back_to_
 
 /// Upgrade #7 with re-check h: ⌘Z of a Clear puts each clip back on the boards that kept its
 /// membership, and tells each such board ONCE. It was told once for every clip of it that came
-/// back, each time read whole again — a full board's ⌘Z read a thousand boards' worth. Bounded as a
+/// back, each time read whole again, a full board's ⌘Z read a thousand boards' worth. Bounded as a
 /// ratio: four times the clips back on one board cost about four times as much, not sixteen.
 #[test]
 fn an_undo_of_a_clear_tells_each_board_once_however_many_of_its_clips_came_back() {
@@ -1457,7 +1457,7 @@ fn movable_clock() -> (Arc<std::sync::atomic::AtomicU64>, Arc<dyn Fn() -> std::t
     (at, clock)
 }
 
-/// Hard-deletes a clip as an eviction does — no row held for ⌘Z, so no reconcile can tell it — and
+/// Hard-deletes a clip as an eviction does, no row held for ⌘Z, so no reconcile can tell it, and
 /// tells sync the user's delete, as the delete hook does.
 fn deleted_for_good(mac: &SyncService, store: &Store, hash: &str) {
     store.conn().execute("DELETE FROM clips WHERE hash = ?1", [hash]).expect("deletes");
@@ -1465,7 +1465,7 @@ fn deleted_for_good(mac: &SyncService, store: &Store, hash: &str) {
 }
 
 /// L1, the orchestrator's ruling 6: a Mac alone whose backup put its history in the folder, the
-/// backup then turned off, keeps telling the folder what it REMOVES — a delete, a hide — and
+/// backup then turned off, keeps telling the folder what it REMOVES, a delete, a hide, and
 /// nothing new: a clip copied after the backup was turned off, even one queued just before, never
 /// reaches the folder, while a Mac that joins later never shows what was deleted or hidden here.
 #[test]
@@ -1516,8 +1516,8 @@ fn with_the_backup_turned_off_removals_still_reach_the_folder_and_nothing_new_do
     assert!(shown(&store_b, "sha-hid").is_none_or(|c| clips::is_secret(&c)), "a clip hidden here after the backup was turned off is shown on a Mac that joined later");
 }
 
-/// L1, ruling 6's sheet: "Remove the copy" retires the backup's copy in the folder — its files, and
-/// the key that unlocks them — and leaves sync on and Ready, the history untouched. The old code
+/// L1, ruling 6's sheet: "Remove the copy" retires the backup's copy in the folder, its files, and
+/// the key that unlocks them, and leaves sync on and Ready, the history untouched. The old code
 /// opens nothing any more; nothing of the history is left to read in the folder.
 #[test]
 fn removing_the_backups_copy_leaves_sync_ready_and_nothing_to_read_in_the_folder() {
@@ -1549,7 +1549,7 @@ fn removing_the_backups_copy_leaves_sync_ready_and_nothing_to_read_in_the_folder
     assert!(b.join(&old_code).is_err(), "the removed copy's code still opens something");
 }
 
-/// L1: the copy is refused where another Mac syncs with this one — it is theirs too.
+/// L1: the copy is refused where another Mac syncs with this one, it is theirs too.
 #[test]
 fn removing_the_copy_is_refused_where_another_mac_syncs() {
     let home = tempfile::tempdir().expect("scratch");
@@ -1558,8 +1558,8 @@ fn removing_the_copy_is_refused_where_another_mac_syncs() {
     assert!(refused.contains("Erase synced data"), "{refused}");
 }
 
-/// L2: a Keychain that refuses the key — a locked one asks the user for its password each time it
-/// is read — is not read every round: after a minute, then two, four…; "Sync now" asks at once.
+/// L2: a Keychain that refuses the key, a locked one asks the user for its password each time it
+/// is read, is not read every round: after a minute, then two, four…; "Sync now" asks at once.
 /// Counted, on the process's clock (moved on by the test), never the wall clock: one set back an
 /// hour does not make the wait an hour longer (the re-check's #26, L10).
 #[test]
@@ -1600,7 +1600,7 @@ fn a_keychain_that_refuses_is_asked_again_after_a_wait_not_every_round() {
     assert_ne!(view.notice_kind, Some(NoticeKind::Keychain), "{view:?}");
 }
 
-/// L3: a Mac that has never set sync up — an upgrader — asks neither the Keychain (a locked login
+/// L3: a Mac that has never set sync up, an upgrader, asks neither the Keychain (a locked login
 /// keychain asks the user for its password) nor iCloud Drive (whose first look may ask too, and a
 /// "no" there read as "iCloud Drive is off") at a launch: Ready, until the user sets sync up. Then,
 /// and at every launch after, it does.
@@ -1640,7 +1640,7 @@ fn a_mac_that_never_set_sync_up_asks_neither_the_keychain_nor_icloud_drive_at_la
 }
 
 /// L4: "A Mac was lost…" with an unsent erase, whose new copy refuses it: what the erase names was
-/// read from the old copy, which is retired by then. Kept sealed — across a relaunch too — "Try
+/// read from the old copy, which is retired by then. Kept sealed, across a relaunch too, "Try
 /// again" carries the same erase into the new copy, and the Mac that joins it erases its own copy
 /// and seeds none of it back. It used to keep only a time, and "Try again" on a Mac alone told
 /// nobody: the remaining Mac joined with the erased clip and seeded it back to every Mac.
@@ -1693,7 +1693,7 @@ fn a_carried_erase_the_new_copy_refused_is_carried_by_try_again() {
     assert!(shown(&store_a, "sha-erased").is_none(), "the remaining Mac seeded the erased clip back");
 }
 
-/// L5: "Try again" on an unsent erase queues what was copied since again — a page at a time, never
+/// L5: "Try again" on an unsent erase queues what was copied since again, a page at a time, never
 /// the whole history in memory at once.
 #[test]
 fn try_again_queues_the_history_again_a_page_at_a_time() {
@@ -1710,7 +1710,7 @@ fn try_again_queues_the_history_again_a_page_at_a_time() {
     assert!(largest <= SEED_PAGE, "Try again held {largest} changes of a 1,200-clip history at once");
 }
 
-/// L6: a launch's count of the hidden clips reads the whole history — never under the store's lock,
+/// L6: a launch's count of the hidden clips reads the whole history, never under the store's lock,
 /// which every copy waits on. A start of a Mac that syncs finishes while another thread holds that
 /// lock (a barrier: the holder lets go once the start has finished, or after a minute and says so).
 #[test]
@@ -1737,7 +1737,7 @@ fn a_start_never_waits_for_the_stores_lock() {
     assert!(a.running.load(Ordering::SeqCst), "the premise: sync runs");
 }
 
-/// L6: on a Mac alone (sync set up, waiting for a second Mac) a hide is not told — but it is one
+/// L6: on a Mac alone (sync set up, waiting for a second Mac) a hide is not told, but it is one
 /// hidden clip more that Settings › Sync says stays here. The count went stale: the hook returned
 /// before anything marked it.
 #[test]
@@ -1756,7 +1756,7 @@ fn a_hide_on_a_mac_alone_is_counted_by_the_next_round() {
     assert_eq!(view.kept_here.get("hidden"), Some(&1), "{view:?}");
 }
 
-/// L7: every sync command answers the clipboard panel only — the Ask window has the same
+/// L7: every sync command answers the clipboard panel only, the Ask window has the same
 /// capabilities and must not ask for the recovery code, erase or move the synced copy.
 #[test]
 fn the_sync_commands_answer_only_the_clipboard_panel() {
@@ -1766,7 +1766,7 @@ fn the_sync_commands_answer_only_the_clipboard_panel() {
     }
 }
 
-/// L8: in the safe mode — settings.json unreadable — sync says why it is off, the switch says off
+/// L8: in the safe mode, settings.json unreadable, sync says why it is off, the switch says off
 /// (for the session, and in the new file a change starts), and no verb acts on the default folder in
 /// place of the one the user chose.
 #[test]
@@ -1798,7 +1798,7 @@ fn in_the_safe_mode_sync_says_so_and_its_verbs_wait() {
 }
 
 /// L9: before a join, Settings › Sync says about how much of this Mac's history it sends: every live
-/// clip's flavours that sync — not a hidden clip's, nor an image over `sync.maxBlobBytes`.
+/// clip's flavours that sync, not a hidden clip's, nor an image over `sync.maxBlobBytes`.
 #[test]
 fn the_size_a_join_sends_counts_what_syncs() {
     let home = tempfile::tempdir().expect("scratch");
@@ -1814,7 +1814,7 @@ fn the_size_a_join_sends_counts_what_syncs() {
     assert_eq!(a.upload_size().expect("a size"), 12 + 10);
 }
 
-/// L9: a provider that stops taking this Mac's files — a full iCloud storage plan — is said as a
+/// L9: a provider that stops taking this Mac's files, a full iCloud storage plan, is said as a
 /// problem, in its words, never "Synced".
 #[test]
 fn a_provider_that_refuses_the_upload_is_a_problem() {
@@ -1838,8 +1838,8 @@ fn a_provider_that_refuses_the_upload_is_a_problem() {
     assert_eq!(view.state, SyncState::Problem, "{view:?}");
 }
 
-/// L10 and the re-check's #13: Settings' switch — `set_setting` stores `sync.enabled` and asks for
-/// a start, which the next round runs — is the path `set_enabled` takes too. Turning sync off that
+/// L10 and the re-check's #13: Settings' switch, `set_setting` stores `sync.enabled` and asks for
+/// a start, which the next round runs, is the path `set_enabled` takes too. Turning sync off that
 /// way KEEPS an erase the other Macs were not told of: they were promised it, and the banner's
 /// remedy invites an off and on, which used to drop it without a word while the other Mac kept the
 /// clip. Off, Try again says to turn sync on; on again, the start sends it.
@@ -1871,8 +1871,8 @@ fn turning_sync_off_keeps_an_unsent_erase_and_turning_it_on_sends_it() {
     assert!(shown(&store_b, "sha-erased").is_none(), "the other Mac kept the erased clip");
 }
 
-/// L11: "Another copy of Dibs also set up sync in this folder…" goes once the two sync — here
-/// the other Mac joins this one — rather than standing until the next launch.
+/// L11: "Another copy of Dibs also set up sync in this folder…" goes once the two sync, here
+/// the other Mac joins this one, rather than standing until the next launch.
 #[test]
 fn the_also_here_notice_goes_once_the_two_macs_sync() {
     let home = tempfile::tempdir().expect("scratch");
@@ -1898,7 +1898,7 @@ fn the_also_here_notice_goes_once_the_two_macs_sync() {
     assert_eq!(view.devices.len(), 2, "{view:?}");
 }
 
-/// L12: after a join the status says who this Mac syncs with — never "Ready… until another Mac
+/// L12: after a join the status says who this Mac syncs with, never "Ready… until another Mac
 /// joins" until the next round.
 #[test]
 fn after_a_join_the_status_says_who_this_mac_syncs_with() {
@@ -1916,7 +1916,7 @@ fn after_a_join_the_status_says_who_this_mac_syncs_with() {
 }
 
 /// L12: a Mac stopped by another's "A Mac was lost…" says which Mac, and that its new code is the
-/// one to type here — the banner's words — rather than stopping without a word.
+/// one to type here, the banner's words, rather than stopping without a word.
 #[test]
 fn a_mac_stopped_by_a_lost_mac_says_which_mac_and_what_to_type() {
     let home = tempfile::tempdir().expect("scratch");
@@ -1927,7 +1927,7 @@ fn a_mac_stopped_by_a_lost_mac_says_which_mac_and_what_to_type() {
     assert_eq!(view.retirement, Some(RetirementView { by: "HW-A".into(), lost: true }), "{view:?}");
 }
 
-/// L13: a folder tidied by hand — every file of a Mac taken away — has this Mac wait, sending
+/// L13: a folder tidied by hand, every file of a Mac taken away, has this Mac wait, sending
 /// nothing, for that Mac's files: the status names it, rather than "Syncing…" for half an hour.
 #[test]
 fn a_folder_tidied_by_hand_says_whose_files_it_waits_for() {
@@ -1942,7 +1942,7 @@ fn a_folder_tidied_by_hand_says_whose_files_it_waits_for() {
     assert_eq!(view.state, SyncState::Syncing, "{view:?}");
 }
 
-/// L14: an evicting copy — every copy past the budget — does not ask for a round, which reads the
+/// L14: an evicting copy, every copy past the budget, does not ask for a round, which reads the
 /// whole folder; the next round looks at the retention's removals.
 #[test]
 fn an_evicting_copy_does_not_ask_for_a_round() {
@@ -1978,8 +1978,8 @@ fn a_quit_never_waits_for_a_round_in_flight() {
     assert_eq!(marked, "1", "the forgetting was not left for the next start");
 }
 
-/// L15: moving to another folder while other Macs sync with this one asks first — typed into the
-/// setting too — and once confirmed, the Macs that stay say this one left rather than list it as
+/// L15: moving to another folder while other Macs sync with this one asks first, typed into the
+/// setting too, and once confirmed, the Macs that stay say this one left rather than list it as
 /// "last synced" for ever; the Mac that moved is alone in the new folder and sends nothing there
 /// until one of them joins it (ruling 1).
 #[test]
@@ -2010,8 +2010,8 @@ fn moving_folder_while_other_macs_sync_asks_first_and_the_others_say_it_left() {
     assert!(!b.round("t11").problems.iter().any(|p| matches!(p, Problem::LeftFolder { .. })), "said again after OK");
 }
 
-/// L15: a Mac that moved away and comes back to the folder is followed again — listed, and what it
-/// copies there read by the Macs that stayed — and its leaving is no longer said.
+/// L15: a Mac that moved away and comes back to the folder is followed again, listed, and what it
+/// copies there read by the Macs that stayed, and its leaving is no longer said.
 #[test]
 fn a_mac_that_moved_away_and_came_back_syncs_again() {
     let home = tempfile::tempdir().expect("scratch");
@@ -2042,7 +2042,7 @@ fn unsent_why(view: &SyncStatusView) -> Option<String> {
 }
 
 /// L18 (the UI re-check's #4): Erase everything after a launch whose Keychain refused the key. With
-/// no key read, whether this Mac publishes is not known — it was taken for "alone", so nothing was
+/// no key read, whether this Mac publishes is not known, it was taken for "alone", so nothing was
 /// queued, nothing said, and the other Mac kept the clip for good, though the Erase sheet had said
 /// it would erase too. Now it is an erase not sent, said with the Keychain's reason, and sent once
 /// the Keychain gives the key up.
@@ -2080,7 +2080,7 @@ fn an_erase_after_a_launch_whose_keychain_refused_is_said_and_sent_later() {
 }
 
 /// L17 and L19 (the UI re-check's #3, #7): Try again with the Keychain still refusing, after a
-/// relaunch. The start failed, the erase was taken for this Mac's alone and dropped — the banner
+/// relaunch. The start failed, the erase was taken for this Mac's alone and dropped, the banner
 /// went, and the other Mac kept the clip. Now it stays, and Try again answers why it is still not
 /// sent; once the Keychain gives the key up, it is sent.
 #[test]
@@ -2153,7 +2153,7 @@ fn hide_and_delete(a: &SyncService, store_a: &Store) {
     a.tell_with(|| Some(LocalChange::Deleted { hash: "sha-gone".into(), at: "2026-10-28T12:30:00Z".into() }));
 }
 
-/// A Mac that joins later, as its own join's round left it — before the first Mac's next round.
+/// A Mac that joins later, as its own join's round left it, before the first Mac's next round.
 fn joiner_after_its_join(home: &Path, a: &SyncService) -> Arc<Store> {
     let (deps_b, store_b) = deps(home, Arc::new(MemorySyncSecrets::new()), "HW-B");
     let b = SyncService::new(deps_b);
@@ -2167,7 +2167,7 @@ fn shows_neither(store_b: &Store, when: &str) {
 }
 
 /// #1 (HIGH, L1): alone with its copy in the folder, a hide and a delete made while sync was OFF
-/// reach that copy when it is on again — removals mode reconciles its removals. It never did: a
+/// reach that copy when it is on again, removals mode reconciles its removals. It never did: a
 /// Mac that joined read the backup's copy and showed the hidden clip's text and the deleted clip
 /// until the first Mac's next round.
 #[test]
@@ -2209,7 +2209,7 @@ fn removals_made_while_the_keychain_refused_reach_the_copy_before_a_mac_joins() 
     shows_neither(&store_b, "after its join");
 }
 
-/// #3 (MED-HIGH, L2): a move while this Mac's copy is in the folder — alone — asks first, typed
+/// #3 (MED-HIGH, L2): a move while this Mac's copy is in the folder, alone, asks first, typed
 /// into the setting too. "Remove it and move" retires the old copy: the old code opens nothing
 /// there. Without the question the copy stayed behind, deaf to every removal, and a Mac that later
 /// joined there got the hidden clip's text and the deleted clip.
@@ -2262,8 +2262,8 @@ fn a_folder_every_mac_left_does_not_open_for_a_join() {
     assert!(refused.contains("has left this folder"), "{refused}");
 }
 
-/// #12 (L4): "Remove the copy" asks the folder, not memory: a Mac that joined a moment ago — before
-/// this Mac's next round saw it — makes it refuse, and that Mac goes on syncing. Remove is the
+/// #12 (L4): "Remove the copy" asks the folder, not memory: a Mac that joined a moment ago, before
+/// this Mac's next round saw it, makes it refuse, and that Mac goes on syncing. Remove is the
 /// default answer, so it retired the copy the other Mac had just joined.
 #[test]
 fn removing_the_copy_is_refused_once_a_mac_has_joined_unseen() {
@@ -2278,8 +2278,8 @@ fn removing_the_copy_is_refused_once_a_mac_has_joined_unseen() {
     assert!(vb.enabled && !vb.problems.contains(&Problem::Retired), "{vb:?}");
 }
 
-/// #17 (L6): what the backup had stamped and not yet sent — the folder refused this Mac's writes for
-/// a while — does not leave with its text once the backup is off. It leaves as a stub, and a Mac
+/// #17 (L6): what the backup had stamped and not yet sent, the folder refused this Mac's writes for
+/// a while, does not leave with its text once the backup is off. It leaves as a stub, and a Mac
 /// that joins later gets the clip whole, from the reconcile that seeds it again.
 #[test]
 fn what_the_backup_stamped_and_had_not_sent_leaves_as_a_stub() {
@@ -2351,7 +2351,7 @@ fn the_safe_mode_keeps_the_chosen_folder_for_the_next_launch() {
 }
 
 /// #26 (L9): a move asks first before the first round of a launch has read who syncs here, and
-/// after a launch whose Keychain refused — what the database says without the key is enough.
+/// after a launch whose Keychain refused, what the database says without the key is enough.
 #[test]
 fn a_move_asks_first_before_a_start_has_read_who_syncs_here() {
     let home = tempfile::tempdir().expect("scratch");

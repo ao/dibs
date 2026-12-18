@@ -1,11 +1,11 @@
 //! Chaos for Apple's on-device model: a model that never says a word, one that will not stop, one
-//! that fails part-way, one that goes away mid-answer — and turns stopped at random points —
+//! that fails part-way, one that goes away mid-answer, and turns stopped at random points,
 //! driven through the whole of Ask's path (`AiService`, the Apple provider, the snapshot differ,
 //! the budget) with the scripted model in place of the Swift bridge (`ai::apple::fake`).
 //!
 //! The promises are the ones the hosted providers' chaos suite (`chaos_network.rs`) makes, held
-//! for a model with no socket: **every turn ends** — with an answer, a stop, or a sentence saying
-//! what happened — **what arrived is kept**, the process stays up, and **nothing is left
+//! for a model with no socket: **every turn ends**, with an answer, a stop, or a sentence saying
+//! what happened, **what arrived is kept**, the process stays up, and **nothing is left
 //! generating**: every stream the bridge started is cancelled at it by the time the turn is over,
 //! which is a count here because "not left running" cannot be read off a return value.
 
@@ -79,7 +79,7 @@ async fn a_model_that_never_answers_keeps_the_turn_alive_until_it_is_stopped() {
         let (service, sink, cancel) = (service.clone(), sink.clone(), cancel.clone());
         tokio::spawn(async move { service.stream(turn("silent", "hello?"), sink, cancel).await })
     };
-    // Heard from at least twice — the panel's watchdog would otherwise give up on it.
+    // Heard from at least twice, the panel's watchdog would otherwise give up on it.
     assert!(eventually(|| sink.alive.load(Ordering::SeqCst) >= 2).await, "no heartbeat from a silent model");
     cancel.cancel();
     let outcome = running.await.unwrap().unwrap();
@@ -243,7 +243,7 @@ async fn turns_stopped_at_random_points_leave_nothing_generating() {
     }
     assert!(
         eventually(|| model.cancels() == model.starts()).await,
-        "{} generations started and {} stopped — some are still running",
+        "{} generations started and {} stopped, some are still running",
         model.starts(),
         model.cancels()
     );

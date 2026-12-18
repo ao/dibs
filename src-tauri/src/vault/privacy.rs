@@ -7,10 +7,10 @@
 //!   `dibs: private`, or the tag `#private` (in the frontmatter's `tags` or in the text).
 //!   The key 0.4.1 documented still marks a note private ([`OLD_PRIVATE_LINE`]): users' notes
 //!   already carry it, and dropping it would send each of those notes to a provider.
-//!   Such a note is still found in Dibs's own field — that never leaves the Mac — but an explicit
+//!   Such a note is still found in Dibs's own field, that never leaves the Mac, but an explicit
 //!   Ask attachment is refused before the provider sees it.
 //! - **A passage that looks like a credential**: an access key, a token, a private key block,
-//!   a `password: …` line — the patterns below — or anything matching the user's own
+//!   a `password: …` line, the patterns below, or anything matching the user's own
 //!   `clipboard.ignoredRegexps`, the list capture already uses to keep secrets out of the
 //!   history. Only that passage is left out; the rest of the note still answers.
 
@@ -29,7 +29,7 @@ const PRIVATE_KEY: &str = "dibs";
 /// Spelled as bytes only, as the capture hash domains are, because the key is the product's earlier
 /// name, which the name check refuses in readable text everywhere else (`scripts/check-name.mjs`,
 /// `FROZEN_CONSTANTS`, which reads these bytes). And the whole line, in the form [`is_private`]
-/// compares it in — the key lower-cased, then `: private` — not the bare key: the bundle check cuts
+/// compares it in, the key lower-cased, then `: private`, not the bare key: the bundle check cuts
 /// each frozen constant out of every string it reads, and a bare name cut from every string would
 /// blind it to every stray of that name.
 const OLD_PRIVATE_LINE: [u8; 15] = [0x6d, 0x61, 0x67, 0x70, 0x69, 0x65, 0x3a, 0x20, 0x70, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65];

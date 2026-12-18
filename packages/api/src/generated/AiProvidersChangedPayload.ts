@@ -4,7 +4,7 @@
  * `ai:providers-changed`: which provider's key was stored or removed.
  *
  * Only the id. Whether a key is now stored is the catalogue's to say (`list_ai_providers`),
- * so a listener re-reads it rather than trusting a second copy of the fact — and nothing
+ * so a listener re-reads it rather than trusting a second copy of the fact, and nothing
  * about the key itself ever travels to a webview (AGENTS.md §1.4).
  */
 export type AiProvidersChangedPayload = { provider: string, };

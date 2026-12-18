@@ -5,10 +5,10 @@
 //! - whatever decode accepts, it accepts consistently: encoding its output and decoding again
 //!   returns the same bytes, and the byte count is what the significant characters can carry;
 //! - decode accepts only what an encoder could have produced, give or take the leniencies the
-//!   module names (whitespace, the URL-safe alphabet, missing padding, stray low bits) — and for a
+//!   module names (whitespace, the URL-safe alphabet, missing padding, stray low bits), and for a
 //!   canonical input, re-encoding reproduces it exactly;
-//! - the two percent-decoders in the app — `codec::decode_percent` (the verb) and the one
-//!   `capture::classify::file_paths` uses on a `file://` clip — decode the same escapes the same way.
+//! - the two percent-decoders in the app, `codec::decode_percent` (the verb) and the one
+//!   `capture::classify::file_paths` uses on a `file://` clip, decode the same escapes the same way.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;

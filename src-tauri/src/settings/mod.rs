@@ -1,4 +1,4 @@
-//! Settings — schema-driven persistence for Dibs's ~60 preferences.
+//! Settings: schema-driven persistence for Dibs's ~60 preferences.
 //!
 //! `schema` is data, not code: adding a preference is one `SettingDef` entry
 //! plus a label string, not a bespoke UI component. `store` is the runtime

@@ -22,8 +22,8 @@ fn deps(home: &Path, secrets: Arc<MemorySyncSecrets>, hw: &str) -> (Deps, Arc<St
     let support = home.join(format!("support-{hw}"));
     std::fs::create_dir_all(&support).expect("support");
     let db_path = support.join("dibs.db");
-    // A Keychain that already holds a key is a Mac that made it — not one iCloud Keychain gave it
-    // to, which joins (FX-P2, the providers re-check's #7) — unless the test has said otherwise.
+    // A Keychain that already holds a key is a Mac that made it, not one iCloud Keychain gave it
+    // to, which joins (FX-P2, the providers re-check's #7), unless the test has said otherwise.
     let nests = support.join(NESTS_FILE);
     if let (Ok(Some(key)), false) = (secrets.load_key(), nests.exists()) {
         std::fs::write(&nests, format!("{{\"made\":[\"{}\"]}}", key.key_id().to_hex())).expect("the Mac made its key");
@@ -147,7 +147,7 @@ fn queue_first(door: &mut Option<Intake>, change: &LocalChange) {
 // ---------------------------------------------------------------------------------------------
 
 /// Final-regressions #4 (D9): hide, show and hide again, quickly, with sync on. Each command writes
-/// the row, then tells sync; the show's tell — its change built from the row it wrote — reached the
+/// the row, then tells sync; the show's tell, its change built from the row it wrote, reached the
 /// queue's lock after the second hide's, and was queued last: the clip's row, text and all, went to
 /// the folder as a capture while this Mac showed it hidden. The interleaving is forced here by
 /// holding the queue's lock while the second hide is written and queued.
@@ -192,7 +192,7 @@ fn hide_show_and_hide_again_quickly_never_publishes_the_clips_text() {
 }
 
 /// Final-regressions #4, the other way round: hide then show, and the hide's tell lands last. What
-/// the Nest says is what this Mac's history says after both writes — shown — and not the order the
+/// the Nest says is what this Mac's history says after both writes, shown, and not the order the
 /// two tells reached the queue in: the other Mac hid a clip shown on this one, for good (a show is
 /// never guessed by a reconcile).
 #[test]
@@ -228,7 +228,7 @@ fn a_hide_whose_tell_lands_after_the_show_that_followed_it_leaves_the_clip_shown
 }
 
 /// Final-regressions #1's sync half (D7): a note's autosave and its delete, at once. The save's
-/// tell — its note as it was saved — reached the queue after the delete's, and was published above
+/// tell, its note as it was saved, reached the queue after the delete's, and was published above
 /// it: the note came back on every Mac, this one included.
 #[test]
 fn a_notes_save_whose_tell_lands_after_its_delete_never_brings_it_back() {
@@ -265,7 +265,7 @@ fn a_notes_save_whose_tell_lands_after_its_delete_never_brings_it_back() {
     assert!(notes::get(&store_b, &note.id).expect("reads").is_none(), "the deleted note is still on the other Mac");
 }
 
-/// D7 (rc-s1): a note made — its save queued — and deleted while sync is off. The delete is not
+/// D7 (rc-s1): a note made, its save queued, and deleted while sync is off. The delete is not
 /// queued (off, nothing is), and the reconcile that turning sync on runs must take back the save
 /// still queued from before: published, the note's words went to the folder, and the note came back
 /// on the other Mac and on this one.
@@ -291,7 +291,7 @@ fn a_note_made_and_deleted_while_sync_was_off_never_leaves_this_mac() {
 
 /// Final-upgrade-firstrun #3 (D10): a note, a board and a snippet the other Mac has, deleted here
 /// while sync was off. The reconcile walked only what is still here, so the deletes never reached
-/// the other Mac; now each is told — the note gone from this Mac, the board and the snippet held in
+/// the other Mac; now each is told, the note gone from this Mac, the board and the snippet held in
 /// their delete windows.
 #[test]
 fn a_note_a_board_and_a_snippet_deleted_while_sync_was_off_are_deleted_on_the_other_mac() {
@@ -327,9 +327,9 @@ fn a_note_a_board_and_a_snippet_deleted_while_sync_was_off_are_deleted_on_the_ot
 // ---------------------------------------------------------------------------------------------
 
 /// D6: capture told sync of each copy synchronously, and the queue's write waits up to the 30 s
-/// busy timeout for a long commit — capture stalled meanwhile. Now the capture path's tell notes the
-/// copy in memory and returns; the sync thread queues it before the next round. Here a long commit —
-/// another connection holding the database's write lock — is in progress when the copy is told.
+/// busy timeout for a long commit, capture stalled meanwhile. Now the capture path's tell notes the
+/// copy in memory and returns; the sync thread queues it before the next round. Here a long commit,
+/// another connection holding the database's write lock, is in progress when the copy is told.
 #[test]
 fn a_copy_told_during_a_long_commit_is_noted_at_once_and_reaches_the_other_mac_after() {
     let home = tempfile::tempdir().expect("scratch");
@@ -388,8 +388,8 @@ fn sync_content_rows(store: &Store) -> i64 {
     store.conn().query_row("SELECT COUNT(*) FROM sync_content", [], |r| r.get(0)).expect("counts")
 }
 
-/// D12: sync's state keeps every clip's inline content for the Nest — this Mac's and the other
-/// Macs' — and when the count or byte budget evicted a clip here, nothing pruned it, so the
+/// D12: sync's state keeps every clip's inline content for the Nest, this Mac's and the other
+/// Macs', and when the count or byte budget evicted a clip here, nothing pruned it, so the
 /// database grew past what the budget let the history keep. Now the round after an eviction
 /// forgets it from sync's copy too. The other Mac keeps the clip (a size eviction is this Mac's
 /// alone), and a copy made later anywhere brings it back here.
@@ -446,7 +446,7 @@ fn a_clip_the_count_budget_evicts_here_leaves_syncs_copy_and_stays_on_the_other_
 // ---------------------------------------------------------------------------------------------
 
 /// Re-check #8 (D14): a note too large to send keeps this Mac's words when another Mac edits it.
-/// The other Mac's edit — a new title — carries the body the Nest holds, the one this Mac's unsent
+/// The other Mac's edit, a new title, carries the body the Nest holds, the one this Mac's unsent
 /// change never replaced, and the apply wrote it over this Mac's note: the words that could not be
 /// sent were lost here too. Now this Mac takes the title and keeps its words.
 #[test]
@@ -472,7 +472,7 @@ fn a_note_too_large_to_send_keeps_this_macs_words_when_another_mac_renames_it() 
     assert_eq!(here.title, "Big (renamed on B)", "the other Mac's new title was not taken");
 }
 
-/// Re-check #9 (D10): a note deleted here while sync was off, and edited on the other Mac after —
+/// Re-check #9 (D10): a note deleted here while sync was off, and edited on the other Mac after,
 /// words this Mac never saw. The removal the reconcile told was stamped above the edit, and the
 /// note went from every Mac with those words. Now a delete is told only of a note the Nest still
 /// holds as this Mac last applied it; edited since, the edit wins, and the note comes back here
@@ -498,8 +498,8 @@ fn a_note_deleted_while_sync_was_off_and_edited_on_the_other_mac_since_keeps_the
     assert_eq!(words(&store_a).as_deref(), Some("words B added after A's delete"), "the edited note did not come back here");
 }
 
-/// Re-check #10 (D6): a copy noted in memory and not queued when Dibs dies — a crash, a force-quit
-/// in a long round — was lost: the relaunch had nothing to reconcile from. The first copy noted
+/// Re-check #10 (D6): a copy noted in memory and not queued when Dibs dies, a crash, a force-quit
+/// in a long round, was lost: the relaunch had nothing to reconcile from. The first copy noted
 /// leaves a mark beside `dibs.db`; the next start finds it and reconciles, which seeds the copy.
 #[test]
 fn a_copy_noted_and_never_queued_before_a_crash_reaches_the_other_mac_after_the_relaunch() {
@@ -557,7 +557,7 @@ fn a_quit_during_a_long_commit_leaves_the_copies_noted_for_the_next_start() {
 }
 
 /// Re-check #9, where the fingerprint decides: a board deleted here while sync was off, renamed on
-/// the other Mac since, and this Mac at the board cap — so the round's apply cannot bring the
+/// the other Mac since, and this Mac at the board cap, so the round's apply cannot bring the
 /// renamed board back here (it waits for room), and it is still held in this Mac's delete window
 /// when the reconcile looks. Its Nest fingerprint is not what this Mac last applied: the delete is
 /// not told, and the other Mac keeps the board it renamed.
@@ -584,7 +584,7 @@ fn a_board_deleted_while_off_and_renamed_elsewhere_since_is_not_deleted_there_ev
 }
 
 /// Re-check #9 meets ff2-life2's removals pass (#1): a Mac alone whose backup put a note in the
-/// folder, the backup turned off since — removals mode. The note deleted while sync was off still
+/// folder, the backup turned off since, removals mode. The note deleted while sync was off still
 /// reaches that copy when sync is on again: the removals pass runs the Deletes phase too, after a
 /// pull, and nobody edited the note since, so the Nest holds it as this Mac last applied it. A Mac
 /// that joins later does not get the note.

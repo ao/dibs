@@ -1,12 +1,12 @@
 //! The record PAYLOAD reader: `sync::codec::decode`, over whatever a framed record carries.
 //!
 //! The frame is authenticated before a payload reaches this reader, so in the product its input is
-//! what a holder of the Nest's secret wrote — another Mac, possibly running a newer or a buggier
+//! what a holder of the Nest's secret wrote, another Mac, possibly running a newer or a buggier
 //! build. That is still input from outside this process, and the reader's contract is about it:
 //!
 //! - nothing panics, whatever the kind, the flags or the bytes;
-//! - nothing is dropped: what this build cannot read — an unknown kind, a known kind at a future
-//!   payload version, a payload that does not parse, a field name it does not know — comes back as
+//! - nothing is dropped: what this build cannot read, an unknown kind, a known kind at a future
+//!   payload version, a payload that does not parse, a field name it does not know, comes back as
 //!   `Record::Unknown` carrying exactly the kind, the flags and the bytes it arrived with;
 //! - what it can read re-encodes: `decode(encode(decode(x)))` is `decode(x)`, content included, so
 //!   two Macs reading one payload cannot come away with two records.

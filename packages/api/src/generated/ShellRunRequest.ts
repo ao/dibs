@@ -12,7 +12,7 @@ cwd: string | null, stdin: ShellStdin, provenance: ShellProvenance,
  */
 token: string | null, 
 /**
- * A saved command's filled placeholders — the script's `$1`, `$2`… ([`Shell::expand`]).
+ * A saved command's filled placeholders, the script's `$1`, `$2`… ([`Shell::expand`]).
  */
 args: Array<string>, 
 /**

@@ -1,14 +1,14 @@
 //! The ⌘K text transforms (`actions::text`): lines, case, identifiers.
 //!
 //! Properties:
-//! - a clip with plain LF endings splits into lines and joins back to itself — the module promises
+//! - a clip with plain LF endings splits into lines and joins back to itself, the module promises
 //!   line endings and the final newline are preserved;
 //! - sorting and deduplicating are idempotent, sorting keeps every line (as a multiset), and
 //!   deduplicating keeps exactly the first occurrence of each;
 //! - reversing gives the lines in reverse, as far as a joined clip can say them;
 //! - title case changes letters only: every whitespace character stays, in order;
 //! - an identifier transform (`snake_case`, `kebab_case`, `camel_case`) never drops a combining
-//!   mark that belongs to a letter — `e` + U+0301 is `é`, and a word that loses it is another word —
+//!   mark that belongs to a letter, `e` + U+0301 is `é`, and a word that loses it is another word,
 //!   as the Unicode the app implements knows marks (`a_mark_to_the_app`).
 #![no_main]
 
@@ -38,8 +38,8 @@ fn as_joined(mut lines: Vec<String>, trailing: bool) -> Vec<String> {
 ///
 /// `is_combining_mark` alone asks unicode-normalization, whose tables can be newer than the app's:
 /// at 0.1.26 they are Unicode 18.0, while unicode-segmentation 1.13.3 and Rust's `char` are 17.0.
-/// U+0B53 is a mark in 18.0 and unassigned in 17.0 — to the app a code point it knows nothing
-/// about, which belongs to no letter — and the oracle counted it as a letter's, a crash that was
+/// U+0B53 is a mark in 18.0 and unassigned in 17.0, to the app a code point it knows nothing
+/// about, which belongs to no letter, and the oracle counted it as a letter's, a crash that was
 /// the version gap, not the code (`actions::text`'s
 /// `a_mark_stays_with_its_letter_exactly_when_this_builds_unicode_knows_it`).
 fn a_mark_to_the_app(c: char) -> bool {

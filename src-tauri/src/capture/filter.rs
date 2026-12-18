@@ -1,4 +1,4 @@
-//! The privacy gate — spec §7.1 steps 2–4, and the reason this stream exists.
+//! The privacy gate: spec §7.1 steps 2–4, and the reason this stream exists.
 //!
 //! [`should_capture`] answers "may this clipboard change be recorded at all?"
 //! from the **type list and the frontmost application only**. It never receives
@@ -14,7 +14,7 @@
 //!
 //! [`passes_content_filters`] is the one filter that *must* see text, because
 //! `clipboard.ignoredRegexps` matches against it. It therefore runs at step 7,
-//! after the bytes have already been read — which is safe only because
+//! after the bytes have already been read, which is safe only because
 //! everything at steps 2–4 has already agreed that reading them was allowed.
 
 use crate::capture::secrecy::{password_manager, KEY_IGNORE_PASSWORD_MANAGERS};
@@ -24,7 +24,7 @@ use std::fmt;
 
 /// Settings keys this module reads. Named constants rather than inline literals
 /// so a typo is a compile error in one place instead of a silently-disabled
-/// privacy rule — a misspelled key makes `Settings::get` return `None`, and a
+/// privacy rule, a misspelled key makes `Settings::get` return `None`, and a
 /// `None` denylist denies nothing.
 /// Bundle ids allowed to bypass the concealed-type rule (spec §15.5.5). The one
 /// setting in the product that can turn the privacy guarantee off, which is why
@@ -33,7 +33,7 @@ pub const KEY_CONCEALED_EXCEPTIONS: &str = "clipboard.concealedTypeExceptions";
 /// The one marker the app exception can bypass. Transient, generated, vendor and platform
 /// sensitivity markers describe the item itself and remain absolute whatever app is frontmost.
 const EXCEPTABLE_CONCEALED_UTI: &str = "org.nspasteboard.ConcealedType";
-/// Bundle ids never captured from — or, with [`KEY_IGNORED_APPS_INVERTED`], the
+/// Bundle ids never captured from, or, with [`KEY_IGNORED_APPS_INVERTED`], the
 /// only ones ever captured from.
 pub const KEY_IGNORED_APPS: &str = "clipboard.ignoredApps";
 /// Flips [`KEY_IGNORED_APPS`] from a denylist to an allowlist, which is Maccy's
@@ -41,7 +41,7 @@ pub const KEY_IGNORED_APPS: &str = "clipboard.ignoredApps";
 pub const KEY_IGNORED_APPS_INVERTED: &str = "clipboard.ignoredAppsInverted";
 
 /// The ignored apps and whether they are an allowlist, read TOGETHER (`Settings::get_many`): a
-/// list read before a change and its switch read after it is a list with the other polarity —
+/// list read before a change and its switch read after it is a list with the other polarity,
 /// exactly the apps the user meant never to record. Capture's step 3 and the selection read
 /// (`ai::selection::app_refused`) both read the pair here.
 pub fn ignored_apps(settings: &Settings) -> (Vec<String>, bool) {
@@ -79,7 +79,7 @@ pub enum RejectReason {
     /// cannot be on an allowlist.
     AppNotAllowed { bundle_id: Option<String> },
     /// Nothing on the pasteboard is in `clipboard.enabledPasteboardTypes`.
-    /// Ordinary, not exceptional — most apps put private, app-specific UTIs on
+    /// Ordinary, not exceptional, most apps put private, app-specific UTIs on
     /// the pasteboard alongside the public ones.
     NoEnabledType,
     /// The text matched a `clipboard.ignoredRegexps` pattern (step 7).
@@ -124,7 +124,7 @@ impl fmt::Display for RejectReason {
 
 /// The gate's verdict.
 ///
-/// `Capture` carries the UTIs the pipeline is permitted to read — so the
+/// `Capture` carries the UTIs the pipeline is permitted to read, so the
 /// permission and the read list are the same value, and there is no way to read
 /// a flavor the gate did not clear.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -139,7 +139,7 @@ impl CaptureDecision {
         matches!(self, CaptureDecision::Reject(_))
     }
 
-    /// The cleared UTIs, or empty for a rejection — so a caller that forgets to
+    /// The cleared UTIs, or empty for a rejection, so a caller that forgets to
     /// check `is_rejected` reads nothing rather than everything.
     pub fn utis(&self) -> &[String] {
         match self {
@@ -193,7 +193,7 @@ fn list_contains(list: &[String], bundle_id: &str) -> bool {
     })
 }
 
-/// Decide whether a clipboard change may be recorded — spec §7.1 steps 2–4.
+/// Decide whether a clipboard change may be recorded, spec §7.1 steps 2–4.
 ///
 /// Takes the type list and the source app; **never** clip data. Call this
 /// before `Clipboard::read_at_most`, and read only [`CaptureDecision::utis`].
@@ -216,7 +216,7 @@ pub fn should_capture(
     // side effect and do not intend them kept), plus the legacy per-vendor
     // markers of managers and text expanders that predate the convention.
     // Compared case-insensitively. Pasteboard type strings are identifiers and
-    // every implementation of the convention spells them exactly as documented —
+    // every implementation of the convention spells them exactly as documented,
     // but the cost of being lenient is nothing, and the cost of an app that
     // spelled one differently is a recorded password.
     if let Some(uti) = types.iter().find(|t| {
@@ -244,7 +244,7 @@ pub fn should_capture(
     // After step 2, so a marked copy is still refused as concealed; BEFORE the user's lists, and
     // that order is the point: an allowlist (`clipboard.ignoredAppsInverted`) cannot invert this
     // rule, a user's own list cannot replace it, and a list synced from another Mac cannot
-    // overwrite it — the three reasons it is not a default for `clipboard.ignoredApps`
+    // overwrite it, the three reasons it is not a default for `clipboard.ignoredApps`
     // (`capture::secrecy`). Apple's Passwords app marks nothing it copies (FB16674754), so without
     // this its passwords were recorded, and synced.
     if settings.get_bool(KEY_IGNORE_PASSWORD_MANAGERS).unwrap_or(true) {
@@ -303,7 +303,7 @@ pub(crate) fn unparseable_pattern_warning(position: usize) -> String {
     format!("ignoring clipboard.ignoredRegexps entry {position}: it is not a valid regular expression")
 }
 
-/// Apply `clipboard.ignoredRegexps` — spec §7.1 step 7.
+/// Apply `clipboard.ignoredRegexps`: spec §7.1 step 7.
 ///
 /// Separate from [`should_capture`] because it is the one filter that cannot be
 /// answered from the type list: it matches the text, so it necessarily runs
@@ -313,7 +313,7 @@ pub(crate) fn unparseable_pattern_warning(position: usize) -> String {
 /// An unparseable pattern is skipped with a warning rather than rejecting the
 /// clip or aborting capture. Both alternatives are worse: a typo in one pattern
 /// would otherwise either silently stop all capture, or silently stop all
-/// *filtering* — and the user's other patterns are still valid.
+/// *filtering*, and the user's other patterns are still valid.
 pub fn passes_content_filters(text: &str, settings: &Settings) -> ContentDecision {
     // First, and whatever the settings say: Dibs's own recovery code is the key to the synced
     // history, and a history that kept it would publish it into the Nest it opens (sync-security #9).
@@ -340,7 +340,7 @@ pub fn passes_content_filters(text: &str, settings: &Settings) -> ContentDecisio
             }
             // By position, and without `regex::Error`: its Display reprints the whole pattern,
             // and a pattern written to keep one password out of the history may be that
-            // password — which this line would then keep on disk in the log (AGENTS.md §1.4).
+            // password, which this line would then keep on disk in the log (AGENTS.md §1.4).
             Err(_) => {
                 tracing::warn!("{}", unparseable_pattern_warning(index + 1));
             }
@@ -356,7 +356,7 @@ mod tests {
     use serde_json::json;
 
     /// A `Settings` on a throwaway directory. The `TempDir` is returned so the
-    /// caller keeps it alive — dropping it deletes the settings file mid-test.
+    /// caller keeps it alive, dropping it deletes the settings file mid-test.
     fn settings(pairs: &[(&str, serde_json::Value)]) -> (tempfile::TempDir, Settings) {
         let dir = tempfile::tempdir().unwrap();
         let s = Settings::load(dir.path());
@@ -565,7 +565,7 @@ mod tests {
         // Symmetric to the test above: in the default (denylist) mode, an
         // unknown app matches nothing, so there is nothing to reject. Dropping
         // these would silently lose every copy from a process without a bundle
-        // id — plenty of CLI tools.
+        // id, plenty of CLI tools.
         let (_d, s) = settings(&[(KEY_IGNORED_APPS, json!(["com.apple.Safari"]))]);
 
         let decision = should_capture(&utis(&[TEXT]), None, &s);
@@ -578,7 +578,7 @@ mod tests {
     #[test]
     fn a_password_manager_is_refused_without_any_marker_by_default() {
         // FB16674754: a password copied from Apple's Passwords app arrives as plain text and nothing
-        // else, so the concealed-type rule never sees it. Until 0.5.0 it was recorded — and synced.
+        // else, so the concealed-type rule never sees it. Until 0.5.0 it was recorded, and synced.
         let (_d, s) = settings(&[]);
 
         let decision = should_capture(&utis(&[TEXT]), Some(&app(PASSWORDS)), &s);
@@ -594,7 +594,7 @@ mod tests {
     fn the_password_manager_rule_holds_whatever_the_ignore_lists_say() {
         // The reason this is a rule and not a default for `clipboard.ignoredApps`: a user's own list
         // (or one synced from a 0.4.1 Mac) replaces a default, and the allowlist switch inverts it.
-        // Each of these is refused as a password manager — never as "not on the allowlist", which
+        // Each of these is refused as a password manager, never as "not on the allowlist", which
         // would mean the allowlist had decided, and a list with Passwords on it would let it in.
         let cases = [
             ("a list of the user's own", json!(["com.work.vpn"]), false),
@@ -617,7 +617,7 @@ mod tests {
     #[test]
     fn turning_the_switch_off_lets_a_password_managers_copy_through_the_gate() {
         // Off is the user's choice to keep the usernames and notes they copy from the window on
-        // purpose. The copy is recorded — and sync's own rule still keeps it on this Mac
+        // purpose. The copy is recorded, and sync's own rule still keeps it on this Mac
         // (`sync::local::admit`).
         let (_d, s) = settings(&[(crate::capture::secrecy::KEY_IGNORE_PASSWORD_MANAGERS, json!(false))]);
 
@@ -742,8 +742,8 @@ mod tests {
         );
     }
 
-    /// sync-security #9: Dibs's own recovery code — copied from Settings, typed out and copied,
-    /// with dashes or spaces — is never recorded, with no pattern set; a near miss (one character
+    /// sync-security #9: Dibs's own recovery code, copied from Settings, typed out and copied,
+    /// with dashes or spaces, is never recorded, with no pattern set; a near miss (one character
     /// changed, so its checksum fails) and a sentence holding a code are ordinary text.
     #[test]
     fn a_sync_recovery_code_is_never_recorded() {
@@ -760,8 +760,8 @@ mod tests {
         assert!(!RejectReason::RecoveryCode.to_string().contains(&code));
     }
 
-    /// The FX-S2 re-check: a code written out with roomier separators — " - " between the groups,
-    /// a group to a paragraph — is still the whole copy and still the code `RecoveryCode::parse`
+    /// The FX-S2 re-check: a code written out with roomier separators, " - " between the groups,
+    /// a group to a paragraph, is still the whole copy and still the code `RecoveryCode::parse`
     /// accepts, so it is never recorded either.
     #[test]
     fn a_sync_recovery_code_written_out_with_wider_separators_is_never_recorded() {
@@ -803,14 +803,14 @@ mod tests {
     }
 
     /// Someone who wants one password never recorded may type that password in as the
-    /// pattern — and a password is just the kind of string that is not a valid regex, since
+    /// pattern, and a password is just the kind of string that is not a valid regex, since
     /// `(` and `[` are common in them. The warning for an unparseable entry printed regex's
     /// error, which reprints the whole pattern, and since diagnostics.rs that warning is kept
     /// on disk for weeks in `~/Library/Logs/Dibs/dibs.log` (AGENTS.md §1.4). It names the
     /// entry by its position in the list instead.
     ///
     /// The one test that the line is emitted, and emitted as that text, captured through
-    /// `diagnostics::test_logs` — before which this test was flaky in a full suite (that module
+    /// `diagnostics::test_logs`: before which this test was flaky in a full suite (that module
     /// says why: `an_unparseable_pattern_is_skipped_…` reaches the same warning on another
     /// thread).
     #[test]

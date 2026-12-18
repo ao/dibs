@@ -1,4 +1,4 @@
-//! The TIFF AppKit makes of a PNG — the one encoder behind `Clipboard::tiff_from_png`.
+//! The TIFF AppKit makes of a PNG, the one encoder behind `Clipboard::tiff_from_png`.
 //!
 //! `NSBitmapImageRep` reads the PNG through ImageIO, which takes the resolution from its `pHYs`,
 //! and `TIFFRepresentation` writes it back out as `XResolution`/`YResolution`/`ResolutionUnit`.
@@ -6,10 +6,10 @@
 //! **The colour space is set here, not taken from the read.** Since macOS 26 ImageIO's PNG writer
 //! puts a `cICP` chunk beside `iCCP`, and its reader prefers `cICP`: a PNG whose `iCCP` holds the
 //! display's own profile is read back as the system's Display P3, and a TIFF written from that
-//! carries the system profile — another colour profile from the one the copy's own TIFF carried
+//! carries the system profile, another colour profile from the one the copy's own TIFF carried
 //! (the verifier, 2026-10-15: this display's 4,064-byte profile came back as Display P3's 536).
-//! So the rep is retagged with the PNG's own `iCCP` profile — `bitmapImageRepByRetaggingWithColorSpace:`,
-//! which changes the tag and not one sample — before the TIFF is written. Measured by the verifier
+//! So the rep is retagged with the PNG's own `iCCP` profile, `bitmapImageRepByRetaggingWithColorSpace:`,
+//! which changes the tag and not one sample, before the TIFF is written. Measured by the verifier
 //! and in this module's tests: with the retag, the TIFF of an ImageIO-written screenshot and the
 //! rebuild of its PNG are byte-identical, for the system profile and for a display's.
 //!
@@ -63,14 +63,14 @@ pub(crate) struct Screenshot {
 pub(crate) enum Space<'a> {
     DisplayP3,
     Srgb,
-    /// An ICC profile's bytes — a display's own, as `screencapture` tags a capture.
+    /// An ICC profile's bytes: a display's own, as `screencapture` tags a capture.
     Icc(&'a [u8]),
 }
 
 /// One bitmap in memory, tagged with `space` and a resolution, as an `NSBitmapImageRep`.
 ///
-/// `pixels` is `width × height × spp` samples. With `spp == 4` they are premultiplied — AppKit's
-/// default bitmap format, and the window server's — so a TIFF written of it tags its alpha
+/// `pixels` is `width × height × spp` samples. With `spp == 4` they are premultiplied, AppKit's
+/// default bitmap format, and the window server's, so a TIFF written of it tags its alpha
 /// associated, and the PNG's, which is straight, is what the encoder un-premultiplies.
 #[cfg(test)]
 fn bitmap(
@@ -108,7 +108,7 @@ fn bitmap(
                 .expect("AppKit would not read the profile"),
         };
         let rep = rep.bitmapImageRepByRetaggingWithColorSpace(&space).expect("AppKit would not retag");
-        // Points, not pixels: `size` is what a resolution *is* to AppKit — 144 dpi is a bitmap
+        // Points, not pixels: `size` is what a resolution *is* to AppKit: 144 dpi is a bitmap
         // half as many points wide as it has pixels.
         rep.setSize(NSSize::new(width as f64 * 72.0 / dpi, height as f64 * 72.0 / dpi));
         rep
@@ -141,7 +141,7 @@ pub(crate) fn screenshot(
 }
 
 /// The pair as `/usr/sbin/screencapture` writes it: one `CGImage`, written by ImageIO as a TIFF
-/// and as a PNG with the properties that binary imports — `kCGImagePropertyDPIWidth`/`Height`
+/// and as a PNG with the properties that binary imports: `kCGImagePropertyDPIWidth`/`Height`
 /// and, with `exif`, `kCGImagePropertyExifDictionary` holding `ExifUserComment` "Screenshot" and
 /// `ExifPixelXDimension`/`YDimension` (read off its symbol imports by the verifier, 2026-10-15).
 ///

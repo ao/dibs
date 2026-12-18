@@ -1,10 +1,10 @@
 //! Which panes and pages the field's text names, best first (design §3).
 //!
-//! **By prefix, never by subsequence** — the Shortcuts precedent (`shortcuts/matching.rs`): over
+//! **By prefix, never by subsequence**: the Shortcuts precedent (`shortcuts/matching.rs`): over
 //! 3,500 keyword words a fuzzy matcher claims everything.
 //!
-//! - **Fold**: `store::normalize::fold` (the one fold, `DIBS-M54`), then every dash — the U+2011 in
-//!   `Wi‑Fi` among them — dropped, so `wifi`, `wi-fi` and `Wi‑Fi` are one word. Words are runs of
+//! - **Fold**: `store::normalize::fold` (the one fold, `DIBS-M54`), then every dash, the U+2011 in
+//!   `Wi‑Fi` among them, dropped, so `wifi`, `wi-fi` and `Wi‑Fi` are one word. Words are runs of
 //!   letters and digits.
 //! - **A typed word `q` matches a word `h`** when `h` starts with `q`; or they are one word but
 //!   for a plural `s` (or `es` after s, x, z, ch, sh); or `h` is at most three letters shorter than `q` and at least four long
@@ -15,7 +15,7 @@
 //!   pane) by its pages' keywords.
 //! - **Ties**: pane before page, then a literal match before a plural-folded one, then fewer
 //!   words, then System Settings' own sidebar order.
-//! - **Caps in All**: two characters at least, [`ALL_ROWS`] rows, [`PER_PANE`] from one pane —
+//! - **Caps in All**: two characters at least, [`ALL_ROWS`] rows, [`PER_PANE`] from one pane:
 //!   Accessibility alone has 342 pages. `@settings` has neither cap, up to [`SCOPED_ROWS`].
 
 use super::catalogue::{Catalogue, Pane};
@@ -65,7 +65,7 @@ fn is_dash(c: char) -> bool {
 }
 
 /// A plural's singular: `es` off after s, x, z, ch or sh (`boxes`, `switches`), else the `s`
-/// (`notes` → `note`, never `not`, which found "Do Not Disturb" — re-check #14).
+/// (`notes` → `note`, never `not`, which found "Do Not Disturb", re-check #14).
 fn singular(w: &str) -> &str {
     let n = w.chars().count();
     if n > 4 && w.ends_with("es") {
@@ -167,7 +167,7 @@ struct PaneIndex {
     pages: Vec<Named>,
 }
 
-/// The catalogue's words, folded once when it is built — never on a keystroke.
+/// The catalogue's words, folded once when it is built, never on a keystroke.
 #[derive(Debug, Clone, Default)]
 pub struct Index {
     panes: Vec<PaneIndex>,
@@ -261,7 +261,7 @@ pub fn search(catalogue: &Catalogue, index: &Index, query: &str, scope: Scope) -
     out
 }
 
-/// One pane opened with → and nothing typed: the pane itself, then its pages by title — or, for
+/// One pane opened with → and nothing typed: the pane itself, then its pages by title, or, for
 /// General, the panes it holds, in its own order.
 fn listed(catalogue: &Catalogue, i: usize) -> Vec<Hit> {
     let Some(pane) = catalogue.panes.get(i) else { return Vec::new() };
@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(w("Wi‑Fi"), ["wifi"]);
         assert_eq!(w("wi-fi"), ["wifi"]);
         assert_eq!(w("WIFI"), ["wifi"]);
-        assert_eq!(w("Écran — Résolution"), ["ecran", "resolution"]);
+        assert_eq!(w("Écran \u{2014} Résolution"), ["ecran", "resolution"]);
     }
 
     #[test]

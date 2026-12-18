@@ -3,7 +3,7 @@
 //! Append-only by design: once a migration has shipped, users' databases have
 //! already run it, so editing it in place would desync `PRAGMA user_version`
 //! from what a given database actually contains. New schema needs (M2's
-//! conversations table, M3's frecency tweaks) become migration 2, 3, ... —
+//! conversations table, M3's frecency tweaks) become migration 2, 3, ...
 //! never an edit to migration 1.
 
 use super::{Result, StoreError};
@@ -100,7 +100,7 @@ const MIGRATIONS: &[(u32, &str)] = &[(
 ),
 (
     // Ask (P2). Added as its own migration rather than folded into 1, because 1
-    // has already run on this machine's database — that is exactly the
+    // has already run on this machine's database, that is exactly the
     // append-only rule this file's header describes.
     2,
     r#"
@@ -689,9 +689,9 @@ const MIGRATIONS: &[(u32, &str)] = &[(
     END;
     "#,
 ), (
-    // ── 10: sync (0.4.0) — the SYNC HALF, then the BOARDS AND SNIPPETS HALF (stream BS) ──
+    // ── 10: sync (0.4.0), the SYNC HALF, then the BOARDS AND SNIPPETS HALF (stream BS) ──
     //
-    // The sync engine's own state: the merged lattice (never the clip rows — `sync/persist.rs`
+    // The sync engine's own state: the merged lattice (never the clip rows: `sync/persist.rs`
     // says why), the counter, queued changes, read progress, cached content and the apply's
     // bookkeeping. Every table is `sync_`-prefixed and nothing outside `src/sync/` reads one, so
     // the boards and snippets tables can be appended to this same entry in any order. Every row
@@ -862,7 +862,7 @@ const MIGRATIONS: &[(u32, &str)] = &[(
     // `user_version = 10` ([`PRERELEASE_10`], then 10's own): the sync half alone (`da000c3`), then
     // boards and snippets without `board_census` (`01b4e98`), then all of it (`6eb9a8e`). A build at
     // 10 runs no migration on a history at 10, so a history an earlier build left there never got the
-    // rest, and its first copy met no `board_census` — a plain error, on a schema that build did not
+    // rest, and its first copy met no `board_census`, a plain error, on a schema that build did not
     // know, which `integrity::notice` calls damage; the next launch moved the whole history aside.
     // Editing 10 again could not reach those histories. A new number does.
     //
@@ -1137,7 +1137,7 @@ const MIGRATIONS: &[(u32, &str)] = &[(
     // and reads no other spelling but in the provider gate (`bridge_0_5_0`, for the clip text this
     // leaves alone); 0.5.0 wrote them in the scheme below. So every stored text Dibs writes a link
     // into, or carries one into, is rewritten once, here:
-    // - `messages.content`: a question's quoted context and @-chips, and an answer's citations —
+    // - `messages.content`: a question's quoted context and @-chips, and an answer's citations,
     //   what the hide's sweep finds a hidden clip by (`conversations::redact_clip_on`);
     // - `conversations.title`, made from a thread's first question;
     // - `notes.title` and `notes.body`, and `snippets.body`: an answer kept as a note or a snippet;
@@ -1177,7 +1177,7 @@ const MIGRATIONS: &[(u32, &str)] = &[(
     "#,
 )];
 
-/// **Migration 10 as pre-release builds ran it**, before it reached the text in [`MIGRATIONS`] —
+/// **Migration 10 as pre-release builds ran it**, before it reached the text in [`MIGRATIONS`],
 /// every one stamped `user_version = 10`. Each is that commit's text to the byte (`git show
 /// <commit>:src-tauri/src/store/migrations.rs`), never edited, because what it describes is what
 /// such a build left on a Mac.
@@ -1186,8 +1186,8 @@ const MIGRATIONS: &[(u32, &str)] = &[(
 /// ([`earlier_texts`], [`migrate_to_as`]): a plain error met on it is a repair that could not finish,
 /// never damage, and moving the history aside for it is the loss 11 exists to prevent.
 pub(super) const PRERELEASE_10: [(&str, &str); 2] = [
-    // The sync half alone (S2, `feat(sync): SHARED FILES — migration 10's sync half…`), which the
-    // sync streams' builds ran — s2-sync and s3-sync still have it.
+    // The sync half alone (S2, `feat(sync): SHARED FILES, migration 10's sync half…`), which the
+    // sync streams' builds ran, s2-sync and s3-sync still have it.
     ("da000c3", r#"
     CREATE TABLE sync_lattice (
         name   BLOB PRIMARY KEY,
@@ -1341,13 +1341,13 @@ pub(crate) fn rewritten_by_13(new: &str) -> String {
 
 /// Reads the schema version SQLite already thinks it's at, so callers can
 /// tell "freshly created" (0) apart from "already migrated" without a schema
-/// lookup — this is what makes `run_migrations` idempotent.
+/// lookup, this is what makes `run_migrations` idempotent.
 pub fn current_version(conn: &Connection) -> Result<u32> {
     let v: u32 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     Ok(v)
 }
 
-/// `Err(StoreError::NewerSchema)` when the database is at a version past `supported` — written
+/// `Err(StoreError::NewerSchema)` when the database is at a version past `supported`, written
 /// by a newer version of Dibs. A read of `PRAGMA user_version` and nothing else, so
 /// `Store::open` can ask it before any pragma that writes.
 pub(super) fn refuse_newer(conn: &Connection, supported: u32) -> Result<()> {
@@ -1391,7 +1391,7 @@ pub fn backups(db: &Path) -> Vec<(u32, PathBuf)> {
     found
 }
 
-/// Copy the history aside before any pending migration runs — and only then.
+/// Copy the history aside before any pending migration runs, and only then.
 ///
 /// **Why:** an update's first launch migrates the file, and if that build then fails to start
 /// the handover's waiter brings the previous version back (`instance`), which now refuses the
@@ -1399,11 +1399,11 @@ pub fn backups(db: &Path) -> Vec<(u32, PathBuf)> {
 /// migration, the only way out was the build that had just failed. The copy is what
 /// `usable_backup` finds for that older build, and what its alert tells the user to restore.
 ///
-/// `VACUUM INTO`, SQLite's online, transactionally consistent copy — the backup API's result,
-/// without a new rusqlite feature — and one that leaves out free pages, so clips erased before
+/// `VACUUM INTO`, SQLite's online, transactionally consistent copy, the backup API's result,
+/// without a new rusqlite feature, and one that leaves out free pages, so clips erased before
 /// it are not in it. Into a 0600 file made first (`private_files::create_file`), renamed into
 /// place only once whole. **A copy that cannot be made stops the migration**
-/// (`StoreError::Sqlite` — a full disk is `SQLITE_FULL`, and its alert says so): migrating
+/// (`StoreError::Sqlite`, a full disk is `SQLITE_FULL`, and its alert says so): migrating
 /// without it is the lockout this exists to prevent, and refusing leaves the file at a version
 /// the previous build still opens.
 ///
@@ -1447,11 +1447,11 @@ pub(super) fn back_up_before_migrating(conn: &Connection, db: &Path) -> Result<O
     Ok(Some(target))
 }
 
-/// What a database file's header says, read as bytes before anything opens it — so asking writes
+/// What a database file's header says, read as bytes before anything opens it, so asking writes
 /// nothing, not even the `-shm` a read-only connection to a WAL file would make.
 struct Header {
     /// File format bytes 18 and 19 both 2: the file is in WAL mode, as every history Dibs has
-    /// opened is (`Store::apply_pragmas`). 1 is a rollback-journal file — which is what `VACUUM
+    /// opened is (`Store::apply_pragmas`). 1 is a rollback-journal file, which is what `VACUUM
     /// INTO` writes, so a copy taken before a migration is one until something opens it.
     wal: bool,
     /// `PRAGMA user_version`, at offset 60, as of the last checkpoint.
@@ -1472,14 +1472,14 @@ fn header(db: &Path) -> Option<Header> {
 }
 
 /// Whether `db` is a copy [`back_up_before_migrating`] took, put back in the history's place by
-/// hand — the newer-version alert's way back (`startup::for_database`) — and not yet opened: an
+/// hand, the newer-version alert's way back (`startup::for_database`), and not yet opened: an
 /// Dibs history in rollback-journal mode. Asked by `Store::open` before it switches the file to
 /// WAL, which is what makes the answer `false` from then on.
 pub(super) fn is_a_copy_put_back(db: &Path) -> bool {
     header(db).is_some_and(|h| !h.wal && h.user_version >= 1)
 }
 
-/// Whether opening `db` will migrate it — and so copy it aside first ([`back_up_before_migrating`]),
+/// Whether opening `db` will migrate it, and so copy it aside first ([`back_up_before_migrating`]),
 /// which on a large history takes longer than a handover waits for a successor
 /// (`instance::report_opening_if_migrating`). Read from the header alone, before anything opens
 /// the file.
@@ -1488,7 +1488,7 @@ pub fn will_migrate(db: &Path) -> bool {
 }
 
 /// The newest copy beside `db` that a build knowing versions up to `supported` can open: its
-/// own `user_version` (read-only — the copy is a rollback-journal file, so nothing is created
+/// own `user_version` (read-only, the copy is a rollback-journal file, so nothing is created
 /// beside it) is at least 1 and at most `supported`.
 pub fn usable_backup(db: &Path, supported: u32) -> Option<PathBuf> {
     backups(db).into_iter().map(|(_, path)| path).find(|path| {
@@ -1502,7 +1502,7 @@ pub fn usable_backup(db: &Path, supported: u32) -> Option<PathBuf> {
 /// Never whole, so never one of [`backups`] and never offered as a way back.
 const PARTIAL_SUFFIX: &str = ".partial";
 
-/// The copies beside `db` that were never finished — a launch killed mid-`VACUUM INTO` (the
+/// The copies beside `db` that were never finished, a launch killed mid-`VACUUM INTO` (the
 /// handover's SIGTERM is the likely one) leaves one, and [`backups`], which reads a version where
 /// the name ends, never matched it.
 fn partial_backups(db: &Path) -> Vec<PathBuf> {
@@ -1523,12 +1523,12 @@ fn partial_backups(db: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Remove the copies beside `db` — all of them, or those last written before `before`. Logged,
+/// Remove the copies beside `db`, all of them, or those last written before `before`. Logged,
 /// never fatal.
 ///
 /// **And every unfinished one, whatever `before` says** ([`partial_backups`]). It holds as much of
-/// the history as the copy had reached when it was killed — so an erase of everything that left
-/// it left those clips on disk — and it is of no use as a way back. Nothing is making one when
+/// the history as the copy had reached when it was killed, so an erase of everything that left
+/// it left those clips on disk, and it is of no use as a way back. Nothing is making one when
 /// this runs: copies are made only while the store opens, before the purge's first tick and
 /// before any erase.
 pub fn forget_backups(db: &Path, before: Option<std::time::SystemTime>) {
@@ -1552,21 +1552,21 @@ pub fn forget_backups(db: &Path, before: Option<std::time::SystemTime>) {
 }
 
 /// Applies every migration newer than the database's current version, in
-/// order. Safe to call on every startup — including ones where nothing has
-/// changed — which is what lets `Store::open` call this unconditionally
+/// order. Safe to call on every startup, including ones where nothing has
+/// changed, which is what lets `Store::open` call this unconditionally
 /// instead of the caller having to know whether this is a first run.
 pub fn run_migrations(conn: &Connection) -> Result<()> {
     apply(conn, MIGRATIONS)
 }
 
-/// Applies the migrations up to and including `version` to `conn`, a database with no schema yet —
+/// Applies the migrations up to and including `version` to `conn`, a database with no schema yet,
 /// on a scratch one, the schema Dibs writes at that version, from the migrations themselves
 /// rather than a copy of them (`recovery`, which compares a history that will not open against
 /// it). `false`, and nothing applied, for a version no migration ends at, which no build has
 /// written.
 ///
 /// Exact because this file is append-only: a shipped migration is never edited, so every history
-/// at `user_version = N` holds the schema the first `N` migrations make, whichever builds ran them —
+/// at `user_version = N` holds the schema the first `N` migrations make, whichever builds ran them:
 /// **except at 10**, which pre-release builds also stamped on the texts in [`PRERELEASE_10`]
 /// ([`migrate_to_as`]). Not through [`apply`], whose "applied migration N" lines would put migrations
 /// in the log of a launch that ran none on the user's history.
@@ -1614,7 +1614,7 @@ fn migrate_with(conn: &Connection, version: u32, last_text: Option<&str>) -> Res
 ///
 /// One transaction for all of them, not one each (fx-mig's re-check, 2026-10-30): a 0.3.0
 /// history's first launch of 0.4.0 runs two, 10 and 11, and one that stopped between them left
-/// the history at 10 — which 0.3.0, the build the handover's waiter falls back to, refuses — and
+/// the history at 10, which 0.3.0, the build the handover's waiter falls back to, refuses, and
 /// the next launch, finding it at 10, copied it again over the copy at 9
 /// ([`back_up_before_migrating`]), so 0.3.0's alert had nothing left to offer. Whole, a stopped
 /// launch leaves the history at the version it started from: the previous release opens it as
@@ -1691,7 +1691,7 @@ mod tests {
     fn the_index_nothing_queried_is_gone_rather_than_still_being_written_to() {
         // Migration 1 built `clips_fts` and three triggers to keep it current, and no
         // query in the app ever said `MATCH` against it. Every capture paid for it.
-        // Migration 5 replaces it, so its absence is the assertion — a leftover table
+        // Migration 5 replaces it, so its absence is the assertion, a leftover table
         // would be a write on every insert for an index with no reader.
         let store = Store::open_in_memory().unwrap();
         let conn = store.conn();
@@ -1710,7 +1710,7 @@ mod tests {
     #[test]
     fn migrations_are_idempotent() {
         let store = Store::open_in_memory().unwrap();
-        // Running again must be a no-op, not an error — this is what makes
+        // Running again must be a no-op, not an error, this is what makes
         // app restart safe.
         run_migrations(&store.conn()).unwrap();
         run_migrations(&store.conn()).unwrap();
@@ -1931,7 +1931,7 @@ mod tests {
         // `unicode61`'s defaults, and one of those defaults removes diacritics.
         // That spec could only measure it against a near-neighbour `sqlite3` on
         // `PATH`. This measures it against the SQLite this binary links, which is
-        // the gap that spec names — and it matters to the task that just gave the
+        // the gap that spec names, and it matters to the task that just gave the
         // *clip* index a diacritic fold, because the note path is the one row type
         // that was already folding and must not be discovered by being broken.
         let store = Store::open_in_memory().unwrap();
@@ -1958,7 +1958,7 @@ mod tests {
         assert_eq!(hits("\u{e9}lys\u{e9}e"), 1, "and the accented spelling still reaches it");
         assert_eq!(hits("MARMALADE"), 1, "and it folds case");
         // The two controls. `foobar` -> 1 beside `oobar` -> 0 is what shows the row
-        // is reachable and that a *word* tokenizer is what refuses the fragment —
+        // is reachable and that a *word* tokenizer is what refuses the fragment,
         // which is the asymmetry with the clip index that `DIBS-M54` records, and the
         // reason this migration's tokenizer is not the one the clip index uses.
         assert_eq!(hits("foobar"), 1);
@@ -2038,8 +2038,8 @@ mod tests {
     }
 
     /// The update waiter's fallback met a history the update had just migrated and could not
-    /// open it, with nothing to go back to. The launch that migrates now copies the file first —
-    /// the copy is at the old version, holding the old rows, owner-only — and only a launch with
+    /// open it, with nothing to go back to. The launch that migrates now copies the file first,
+    /// the copy is at the old version, holding the old rows, owner-only, and only a launch with
     /// a migration to run does: a current file or a new one makes no copy.
     #[test]
     fn the_history_is_copied_aside_before_a_pending_migration_and_only_then() {
@@ -2122,7 +2122,7 @@ mod tests {
 
     /// A database a newer build has migrated, opened by this one. The runner skipped every
     /// migration "already applied" and returned `Ok`, so the older build went on writing into a
-    /// schema it does not know — through the update waiter's fallback, an older
+    /// schema it does not know, through the update waiter's fallback, an older
     /// `DIBS_VERSION`, a lagging tap, or any worktree build sharing the data directory.
     #[test]
     fn the_runner_refuses_a_database_past_its_last_migration_and_runs_nothing() {
@@ -2136,7 +2136,7 @@ mod tests {
         let tables: i64 = conn.query_row("SELECT COUNT(*) FROM sqlite_master", [], |r| r.get(0)).unwrap();
         assert_eq!(tables, 0, "a migration ran against a newer schema");
         assert_eq!(current_version(&conn).unwrap(), 3, "and the version is the newer build's still");
-        // At the list's own last version it is simply up to date — the boundary is "past", not "at".
+        // At the list's own last version it is simply up to date, the boundary is "past", not "at".
         conn.pragma_update(None, "user_version", 2).unwrap();
         apply(&conn, known).unwrap();
     }
@@ -2157,7 +2157,7 @@ mod tests {
     #[test]
     fn a_populated_database_gains_the_composite_orders_and_loses_the_four_they_replace() {
         // DIBS-084 criterion 9, against a database that has already run 1-7 and holds
-        // a row — the shape every user's file is in — rather than a fresh one, where
+        // a row, the shape every user's file is in, rather than a fresh one, where
         // `CREATE INDEX` over an empty table would prove nothing about the upgrade.
         let conn = Connection::open_in_memory().unwrap();
         for (version, sql) in MIGRATIONS.iter().take_while(|(v, _)| *v <= 7) {
@@ -2231,7 +2231,7 @@ mod tests {
     #[test]
     fn upgrading_to_the_delete_window_leaves_every_existing_clip_in_the_list() {
         // DIBS-M55's column, applied to a history that predates it. A default of
-        // anything but NULL — or a migration that stamped existing rows — would make
+        // anything but NULL, or a migration that stamped existing rows, would make
         // an upgrade look like the user had deleted their whole history, and the
         // purge would then erase it a week later.
         //
@@ -2271,7 +2271,7 @@ mod tests {
         // update. Seeded at zero, the byte budget would see an empty history and evict nothing
         // until the new copies alone filled it, and `clips::count` would say it was empty.
         // Each upgraded clip costs exactly what `clips::insert` would have stored for it
-        // (`store::cost`): its row, its flavours — one inline, one in a file — and its index.
+        // (`store::cost`): its row, its flavours, one inline, one in a file, and its index.
         let conn = Connection::open_in_memory().unwrap();
         for (version, sql) in MIGRATIONS.iter().take_while(|(v, _)| *v < 9) {
             conn.execute_batch(sql).unwrap();
@@ -2328,7 +2328,7 @@ mod tests {
     fn an_upgraded_history_mid_backfill_is_costed_as_the_backfill_will_cost_it() {
         // An upgrade from before migration 7 reaches 9 with its search index empty and its
         // backfill re-armed over the whole history. Charged no index for those rows, the total
-        // rose by the index's share as the backfill caught up — up to doubling — and the budget
+        // rose by the index's share as the backfill caught up, up to doubling, and the budget
         // then trimmed what the upgrade had let the history hold (the verifier, round 4). Each is
         // charged the body the backfill will write instead: for ASCII text, which folding does
         // not change, the total the budget sees does not move when the backfill arrives.
@@ -2389,7 +2389,7 @@ mod tests {
     #[test]
     fn the_cost_backfill_is_the_costs_one_formula() {
         // Migration 9 costs the clips it finds with its own, frozen copy of `store::cost`'s SQL
-        // spelling — a migration may not change once shipped, and the live spelling may. Until
+        // spelling, a migration may not change once shipped, and the live spelling may. Until
         // it ships they are the same expression, character for character but for whitespace,
         // so an upgraded clip and a new one are costed alike.
         let migration = MIGRATIONS
@@ -2407,8 +2407,8 @@ mod tests {
     fn the_cost_backfill_of_an_upgraded_history_is_fast() {
         // Migration 9 runs at the first launch after the update, before a window is on screen,
         // over the whole history: one pass that reads each clip's flavours off their key and its
-        // index body off FTS5's content table. Measured against what filling the history cost —
-        // the inserts and their trigram index — so the bound is about the work, not this
+        // index body off FTS5's content table. Measured against what filling the history cost,
+        // the inserts and their trigram index, so the bound is about the work, not this
         // machine. 100,000 clips are measured by `examples/cost_calibration.rs`.
         let n = 20_000;
         let conn = Connection::open_in_memory().unwrap();
@@ -2460,7 +2460,7 @@ mod tests {
     // `MIGRATIONS`), every build that ran one stamped `user_version = 10`, and a build at 10 runs no
     // migration on a history at 10. So a history an earlier build left there never got the rest:
     // the first copy met no `board_census`, a plain error on a schema the build did not know, which
-    // `integrity::notice` calls damage — and the next launch moved the whole history aside. Each test
+    // `integrity::notice` calls damage, and the next launch moved the whole history aside. Each test
     // builds the history exactly as its build left it, and opens it the way the launch does.
 
     use crate::contracts::{ClipKind, ClipSource};
@@ -2496,7 +2496,7 @@ mod tests {
         sqlite_master(&conn)
     }
 
-    /// A clip as `clips::insert` writes one — its row, its flavour, its search entry — on a bare
+    /// A clip as `clips::insert` writes one, its row, its flavour, its search entry, on a bare
     /// connection: an earlier build's copy, with no store of this build's in the way.
     fn raw_clip(conn: &Connection, id: &str, hash: &str, text: &str, pinned: bool) {
         let body = search::prepare(text);
@@ -2592,7 +2592,7 @@ mod tests {
     /// Open the history a pre-release build left at 10 by `text` the way the launch does, and hold
     /// what a person would notice: nothing moved aside; every clip, board, snippet and sync row it
     /// held; a copy, its eviction, a board, a snippet and a sync write that work, with no damage
-    /// found; the schema a new history gets, and the census counted from the boards as they stand —
+    /// found; the schema a new history gets, and the census counted from the boards as they stand,
     /// and a next launch that is an ordinary one.
     fn upgrades_whole(commit: &str, text: &str) {
         let dir = tempfile::tempdir().unwrap();
@@ -2630,8 +2630,8 @@ mod tests {
             assert_eq!(sync.object(OBJECT).unwrap(), object(), "{commit}: the read progress");
         }
 
-        // What the first copy after the upgrade does — the write and the eviction pass, which reads
-        // `board_census`, where the bug met the missing table — and what the boards, snippets and
+        // What the first copy after the upgrade does, the write and the eviction pass, which reads
+        // `board_census`, where the bug met the missing table, and what the boards, snippets and
         // sync UIs write.
         let new = clips::insert(
             &store,
@@ -2662,8 +2662,8 @@ mod tests {
         SyncDb::new(&store.conn(), key.at_rest()).set_state("after", "written after the upgrade").unwrap();
 
         assert_eq!(sqlite_master(&store.conn()), fresh_schema(), "{commit}: not the schema a new history gets");
-        // Counted from the boards as they stand: the live unpinned clips on a board — the old one and
-        // the new — and neither the pinned one nor the membership whose clip has not arrived.
+        // Counted from the boards as they stand: the live unpinned clips on a board, the old one and
+        // the new, and neither the pinned one nor the membership whose clip has not arrived.
         let cost_of = |id: &str| -> i64 { store.conn().query_row("SELECT cost FROM clips WHERE id = ?1", [id], |r| r.get(0)).unwrap() };
         let expected = if had_boards { (2, cost_of("c2") + cost_of(&new.id)) } else { (1, cost_of(&new.id)) };
         assert_eq!(board_census(&store), expected, "{commit}");
@@ -2720,7 +2720,7 @@ mod tests {
         upgrades_whole(commit, text);
     }
 
-    /// A 0.3.0 history — schema 9, which every release before 0.4.0 left — upgrades as it always has:
+    /// A 0.3.0 history, schema 9, which every release before 0.4.0 left, upgrades as it always has:
     /// copied aside first, at 9, where 0.3.0's own alert finds the copy; then brought to the schema a
     /// new history gets, every clip kept, the census counted; and the next launch is an ordinary one.
     #[test]
@@ -2764,7 +2764,7 @@ mod tests {
     }
 
     /// 11 is 10's boards and snippets half again, for histories a pre-release build left at 10 with
-    /// less of it — so on the schema 10's final text makes it changes nothing: the same objects, the
+    /// less of it, so on the schema 10's final text makes it changes nothing: the same objects, the
     /// same text. A change to 10's half that 11 does not repeat would leave those histories with a
     /// schema no new one has. And over every text 10 had, run twice, it ends at the same schema.
     #[test]
@@ -2829,9 +2829,9 @@ mod tests {
 
     /// Fill `db`, at schema 9, with `n` clips as `clips::insert` stores them, in one transaction.
     /// `depth_probe`'s "real" mix: the fixture's text lengths, a pin in every 166, and one clip in
-    /// 100 a screenshot whose two 7.6 MB flavours are files — rows that name them, never bytes in the
+    /// 100 a screenshot whose two 7.6 MB flavours are files, rows that name them, never bytes in the
     /// database, so the copy does not carry them. `heavy` makes one clip in 50 a 4–64 KiB text
-    /// besides — logs, code, a document — inline, as everything under 64 KiB is.
+    /// besides, logs, code, a document, inline, as everything under 64 KiB is.
     fn fill_at_9(db: &Path, n: u64, heavy: bool) {
         let conn = Connection::open(db).unwrap();
         conn.pragma_update(None, "journal_mode", "WAL").unwrap();
@@ -2886,7 +2886,7 @@ mod tests {
         let _: (i64, i64, i64) = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap();
     }
 
-    /// Ask the kernel to forget the file's cached pages, so the next read of it is from the disk —
+    /// Ask the kernel to forget the file's cached pages, so the next read of it is from the disk,
     /// what the first launch after an update meets when the history has not been read since boot.
     /// Linux only (`posix_fadvise`); elsewhere the measurement is of a warm cache, and says so.
     fn uncache(path: &Path) -> bool {
@@ -2905,8 +2905,8 @@ mod tests {
         }
     }
 
-    /// What the copy before migrating costs on a 0.3.0 history (schema 9) — the one launch that pays
-    /// for it, on the main thread, before any window — and what the whole open costs around it, at
+    /// What the copy before migrating costs on a 0.3.0 history (schema 9), the one launch that pays
+    /// for it, on the main thread, before any window, and what the whole open costs around it, at
     /// `DIBS_MIGRATE_CLIPS` clips (default 100,000) of `fill_at_9`'s mix (`DIBS_MIGRATE_MIX=heavy`
     /// for the heavier one), in a directory under `DIBS_MIGRATE_DIR` (default the system's temp
     /// directory). Each measured twice: once with the file's pages dropped from the page cache, once
@@ -2951,8 +2951,8 @@ mod tests {
             std::fs::remove_file(&copy).unwrap();
         }
 
-        // The whole open, as the launch does it — the check (skipped past 64 MiB), the copy, 10 and
-        // 11 — cold, once: it migrates the file.
+        // The whole open, as the launch does it, the check (skipped past 64 MiB), the copy, 10 and
+        // 11, cold, once: it migrates the file.
         let cold = uncache(&db);
         let t = std::time::Instant::now();
         let store = recovery::open_or_recover(&db).unwrap();
@@ -2991,10 +2991,10 @@ mod tests {
         child
     }
 
-    /// The child half of the copy tests: open the history the parent names, as the launch does —
+    /// The child half of the copy tests: open the history the parent names, as the launch does,
     /// under a limit on the size of any file it writes, when the parent sets one (a disk that fills
     /// while the copy is written: `write` fails, as on a full disk, instead of the signal that would
-    /// end the process) — and say how it went.
+    /// end the process), and say how it went.
     #[test]
     #[ignore = "the child half of the copy tests, which run it as a process of their own"]
     fn copy_child_process() {
@@ -3028,7 +3028,7 @@ mod tests {
         assert!(backups(db).is_empty(), "{what}: a copy that was never finished is offered: {:?}", backups(db));
     }
 
-    /// And the next launch, with room and time, makes the copy and migrates — leaving no unfinished
+    /// And the next launch, with room and time, makes the copy and migrates, leaving no unfinished
     /// copy behind.
     fn the_next_launch_copies_and_migrates(db: &Path, n: i64, what: &str) {
         let store = Store::open(db).unwrap_or_else(|e| panic!("{what}: the next launch: {e}"));
@@ -3059,7 +3059,7 @@ mod tests {
         assert!(said.contains("child: refused"), "the launch went on without its copy: {said}");
         assert!(
             said.contains("child: refused: disk full") || said.contains("child: refused: io error"),
-            "refused as something other than a disk problem — what the alert says depends on it: {said}"
+            "refused as something other than a disk problem, what the alert says depends on it: {said}"
         );
 
         assert_eq!(std::fs::read(&db).unwrap(), before, "the history was written to");
@@ -3068,7 +3068,7 @@ mod tests {
         the_next_launch_copies_and_migrates(&db, 3_000, "a full disk");
     }
 
-    /// The launch is killed while the copy is written — the handover's SIGTERM, a force-quit, a
+    /// The launch is killed while the copy is written, the handover's SIGTERM, a force-quit, a
     /// crash: the history is the 0.3.0 one, whole, the copy is never offered half-made, and the
     /// next launch makes it whole. Killed when the copy has begun to be written, which is an event,
     /// not a time; a round whose copy finished first proves nothing and is run again from a fresh
@@ -3095,7 +3095,7 @@ mod tests {
                 .stdout(std::process::Stdio::null())
                 .spawn()
                 .unwrap();
-            // Begun: bytes in the copy, wherever it is being written — the `.partial` this build
+            // Begun: bytes in the copy, wherever it is being written, the `.partial` this build
             // writes it to, or the copy's own name, where one written in place would be.
             let finished = backup_path(&db, LATEST_VERSION);
             let killed = loop {
@@ -3110,7 +3110,7 @@ mod tests {
             };
             let _ = child.wait();
             // A copy under its own name is one offered as the way back (`usable_backup`): whatever
-            // the kill interrupted, it is a whole one, at 9 — never half of one.
+            // the kill interrupted, it is a whole one, at 9, never half of one.
             if finished.exists() {
                 let whole = rusqlite::Connection::open_with_flags(&finished, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
                     .and_then(|old| {
@@ -3140,8 +3140,8 @@ mod tests {
     // ── The re-check of fx-mig ───────────────────────────────────────────────────────────────────
 
     /// A 0.3.0 history's first launch of this build runs two migrations after its copy, 10 and 11.
-    /// One whose upgrade stopped between them — 11 failing (a full disk, a lock), or the launch
-    /// killed — left the history at 10, which 0.3.0 does not open; and the next launch, finding a
+    /// One whose upgrade stopped between them, 11 failing (a full disk, a lock), or the launch
+    /// killed, left the history at 10, which 0.3.0 does not open; and the next launch, finding a
     /// history at 10, copied it again, at 10, over the copy at 9. 0.3.0's alert then had no copy to
     /// offer: the lockout the copy exists to prevent. Whatever stops a launch's upgrade, the copy the
     /// previous release opens is still there when the next launch has finished it.
@@ -3151,7 +3151,7 @@ mod tests {
         let db = dir.path().join("dibs.db");
         database_at(&db, 9);
         let stopped_at = {
-            // The first launch, as `Store::open` runs it: the copy, then the migrations — 11 failing.
+            // The first launch, as `Store::open` runs it: the copy, then the migrations: 11 failing.
             let conn = Connection::open(&db).unwrap();
             conn.pragma_update(None, "journal_mode", "WAL").unwrap();
             back_up_before_migrating(&conn, &db).unwrap().expect("the premise: a history at 9 is copied");
@@ -3180,7 +3180,7 @@ mod tests {
     /// An r040 tester's history: 0.3.0's at 9, copied to `pre-v10` and taken to 10 by an r040 build;
     /// then this build copies it, at 10, to the latest migration backup and takes it through 12.
     /// Both copies are kept, and each build the update waiter may fall back to finds the one it
-    /// opens — 0.3.0 the copy at 9, an r040 build the one at 10.
+    /// opens: 0.3.0 the copy at 9, an r040 build the one at 10.
     #[test]
     fn a_history_an_r040_build_upgraded_keeps_a_way_back_for_0_3_0_and_for_r040() {
         let dir = tempfile::tempdir().unwrap();
@@ -3205,8 +3205,8 @@ mod tests {
     }
 
     /// 11 replaces `01b4e98`'s two triggers, which moved memberships and counted nothing, and adds the
-    /// census's five. So on a history that text left — with a held clip on a board, a clip on two
-    /// boards, and a membership on a board in its undo window besides — every kind of write after the
+    /// census's five. So on a history that text left, with a held clip on a board, a clip on two
+    /// boards, and a membership on a board in its undo window besides, every kind of write after the
     /// upgrade keeps `board_census` what the boards hold: a boarded clip pinned and unpinned, held and
     /// put back, re-costed, re-keyed and erased; a membership added on a second board and removed from
     /// its last; and the clip a membership was waiting for, arriving.
@@ -3460,8 +3460,8 @@ mod tests {
 
     /// Migration 13 (0.5.1) moves the links Dibs stored in 0.5.0's scheme to `crate::links`'s, in
     /// every text it writes one into or carries one into, and never in a clip's (Review Focus 4).
-    /// Catches a rewrite that misses a column — a kept answer whose citations would draw as blocked
-    /// links, and whose hidden clip's link the hide's sweep could no longer find — and one that
+    /// Catches a rewrite that misses a column, a kept answer whose citations would draw as blocked
+    /// links, and whose hidden clip's link the hide's sweep could no longer find, and one that
     /// reaches a clip, whose text is its identity: rewritten, it would no longer be the clip its hash
     /// and its board name. And catches a rewrite that moves a note in recency order, or leaves its
     /// search on the words it no longer holds.

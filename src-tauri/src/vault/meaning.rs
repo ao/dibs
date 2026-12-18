@@ -5,8 +5,8 @@
 //! conflict copy, nothing under a dot folder, Obsidian's excluded files, a note over 1 MiB or one
 //! in iCloud and not on this Mac. On top of that, the two privacy rules for explicit Ask
 //! attachments (`privacy.rs`) apply before vectors are made: a note marked private (`dibs: private`,
-//! `#private`) offers no passage, and a passage that looks like a credential — or matches the
-//! user's `clipboard.ignoredRegexps` — is withheld, so no vector is made of it. Only vectors leave
+//! `#private`) offers no passage, and a passage that looks like a credential, or matches the
+//! user's `clipboard.ignoredRegexps`, is withheld, so no vector is made of it. Only vectors leave
 //! here, keyed `<path>#<n>`: recall keeps no vault text.
 
 use super::{lock, sync, Vault};
@@ -76,7 +76,7 @@ impl VaultSource for Vault {
 }
 
 impl Vault {
-    /// The notes `chunk ids` (`<path>#<n>`, best first) belong to, as the field's rows — one per
+    /// The notes `chunk ids` (`<path>#<n>`, best first) belong to, as the field's rows, one per
     /// note, at its best passage, never a note marked private, at most `limit`. Empty without a
     /// searchable vault.
     pub fn hits_for_chunks(&self, ids: &[String], limit: usize) -> Vec<super::index::VaultHit> {
@@ -188,7 +188,7 @@ mod tests {
     #[test]
     fn a_match_by_meaning_is_a_vault_row_at_its_passage_once_per_note() {
         let (_d, _h, v) = vault(&[("Projects/Plan.md", PLAN), ("Safe.md", "---\ndibs: private\n---\nsecret words\n")]);
-        // Chunk 0 is the text before the first heading — empty here; #1 is under "Lighthouse".
+        // Chunk 0 is the text before the first heading, empty here; #1 is under "Lighthouse".
         let hits = v.hits_for_chunks(&["Projects/Plan.md#1".into(), "Projects/Plan.md#2".into(), "Safe.md#0".into()], 5);
         assert_eq!(hits.len(), 1, "{hits:?}");
         assert_eq!((hits[0].path.as_str(), hits[0].title.as_str(), hits[0].folder.as_str()), ("Projects/Plan.md", "Plan", "Projects"));

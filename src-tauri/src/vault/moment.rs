@@ -1,7 +1,7 @@
 //! The subset of Moment.js's `format` that daily-note names are written in.
 //!
 //! Obsidian names a daily note by formatting today's date with a Moment pattern from
-//! `daily-notes.json` — `YYYY-MM-DD` by default, `YYYY/MM/YYYY-MM-DD` or `dddd, MMMM Do YYYY`
+//! `daily-notes.json`: `YYYY-MM-DD` by default, `YYYY/MM/YYYY-MM-DD` or `dddd, MMMM Do YYYY`
 //! in the wild. Dibs has to arrive at **the same file name Obsidian would**, or "append to
 //! today's note" creates a second daily note beside the real one, which the user then has to
 //! find and merge by hand. So this is strict in one direction on purpose:
@@ -58,7 +58,7 @@ impl LocalTime {
         )
     }
 
-    /// A Unix time in the local zone — `localtime_r`, the same call `actions::save` names
+    /// A Unix time in the local zone: `localtime_r`, the same call `actions::save` names
     /// files with, so the two never disagree about what day it is.
     #[cfg(unix)]
     pub fn from_unix(secs: i64) -> Self {
@@ -286,7 +286,7 @@ pub fn pattern(fmt: &str) -> Result<regex::Regex, MomentError> {
     regex::Regex::new(&re).map_err(|_| MomentError::Unsupported { token: fmt.to_owned() })
 }
 
-/// Whether `fmt` can be used at all — `format` against a fixed date.
+/// Whether `fmt` can be used at all: `format` against a fixed date.
 pub fn validate(fmt: &str) -> Result<(), MomentError> {
     format(fmt, &LocalTime::ymd(2026, 1, 1)).map(|_| ())
 }

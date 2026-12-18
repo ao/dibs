@@ -1,11 +1,11 @@
-//! The field's file paths — `~/s/di/rea`, places by name — over a small fixed tree
+//! The field's file paths, `~/s/di/rea`, places by name, over a small fixed tree
 //! (`files::matcher`, `files::complete`, `files::parse`).
 //!
 //! Properties:
 //! - the matcher is sound: whatever matches has the typed letters in it, in order, case aside;
 //!   a prefix is always found as one; a score never points outside the name;
-//! - a path completes within its budget of folders listed — whatever it holds: `..`, `//`, NULs,
-//!   bidi marks, a name ten thousand characters long — and never panics;
+//! - a path completes within its budget of folders listed, whatever it holds: `..`, `//`, NULs,
+//!   bidi marks, a name ten thousand characters long, and never panics;
 //! - every row it returns is inside the tree unless the path itself climbs with `..` (a guess never
 //!   climbs out of it, and `~//etc` is `~/etc`, not `/etc`).
 #![no_main]
@@ -85,7 +85,7 @@ fuzz_target!(|input: Input| {
             let rows = complete::path(&dir, &partial, home, 12, &mut budget);
             assert!(disk::counts().read_dirs <= listings, "{text:?}: {:?}", disk::counts());
             assert!(rows.len() <= 12);
-            // The path as `parse` reads it — a trailing newline trimmed — climbing with `..` is the
+            // The path as `parse` reads it, a trailing newline trimmed, climbing with `..` is the
             // user's own way up (`~/..` lists the folder above home), so only a path that does not
             // climb is held to the tree. Found by this target: `..\n`.
             if text.trim_end_matches(['\n', '\r']).split('/').any(|part| part == "..") {

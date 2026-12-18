@@ -268,7 +268,7 @@ fn a_page_that_repeats_its_panes_name_is_not_a_second_row_and_its_words_still_fi
     let wifi = pane(&c, "com.apple.wifi-settings-extension").unwrap();
     assert!(!wifi.pages.iter().any(|p| p.title == "Wi\u{2011}Fi"), "{:?}", wifi.pages);
     assert!(wifi.pages.iter().any(|p| p.title == "Ask to join networks"));
-    // The "Wi‑Fi" page's own words — `802.11`, `wireless` — find the pane's row.
+    // The "Wi‑Fi" page's own words, `802.11`, `wireless`, find the pane's row.
     assert!(wifi.keywords.iter().any(|k| k == "802.11"), "{:?}", wifi.keywords);
     assert_eq!(search(&c, "802.11").first().map(String::as_str), Some("Wi\u{2011}Fi"));
 }
@@ -441,7 +441,7 @@ fn a_panel_open_rebuilds_only_when_what_it_was_built_against_changed() {
     // Before STALE_AFTER a panel open starts nothing.
     assert!(!panes.warm());
     *clock.lock().unwrap() += dibs_lib::settings_panes::STALE_AFTER;
-    assert!(panes.warm(), "after it, a panel open checks again — on a thread of its own");
+    assert!(panes.warm(), "after it, a panel open checks again, on a thread of its own");
 }
 
 #[test]
@@ -566,7 +566,7 @@ fn never_a_subsequence() {
 // ── The main thread ──────────────────────────────────────────────────────────
 
 /// A synchronous Tauri command runs on the main thread (`tests/architecture.rs`), and these read
-/// a catalogue, open System Settings and rasterise icons: every one is `async` — the attribute's
+/// a catalogue, open System Settings and rasterise icons: every one is `async`, the attribute's
 /// own `(async)`, or an `async fn`. Read from the source, so an edit back fails here.
 #[test]
 fn every_system_settings_command_runs_off_the_main_thread() {

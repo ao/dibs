@@ -37,7 +37,7 @@ impl ImportSource {
 }
 
 /// Where each source keeps its history, in the order they are tried. Maccy's and Clipy's are one
-/// each — the file, and Clipy's folder (which holds `sqlite.db`, or 1.2's `default.realm`);
+/// each, the file, and Clipy's folder (which holds `sqlite.db`, or 1.2's `default.realm`);
 /// Flycut's are its own build's preferences, then the App Store build's, inside its container.
 pub fn locations(home: &Path, source: ImportSource) -> Vec<PathBuf> {
     let library = home.join("Library");
@@ -52,7 +52,7 @@ pub fn locations(home: &Path, source: ImportSource) -> Vec<PathBuf> {
     }
 }
 
-/// The file a source's history is in, inside `folder` — the folder [`locations`]'s file is in,
+/// The file a source's history is in, inside `folder`, the folder [`locations`]'s file is in,
 /// which is the one the folder chooser offers when macOS refused the read.
 pub fn in_folder(folder: &Path, source: ImportSource) -> PathBuf {
     match source {
@@ -62,7 +62,7 @@ pub fn in_folder(folder: &Path, source: ImportSource) -> PathBuf {
     }
 }
 
-/// Whether `path` is inside some app's container — never asked about before the user clicks.
+/// Whether `path` is inside some app's container, never asked about before the user clicks.
 pub fn in_a_container(home: &Path, path: &Path) -> bool {
     path.starts_with(home.join("Library/Containers"))
 }

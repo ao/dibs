@@ -2,7 +2,7 @@
 //! it came from, whether that commit was the whole truth, and when.
 //!
 //! And, for a macOS target only, the Swift bridge (`swift/DibsNative/`), compiled per
-//! architecture and linked weakly — see `compile_swift_bridge`, which is independent of
+//! architecture and linked weakly, see `compile_swift_bridge`, which is independent of
 //! everything below.
 //!
 //! ## Why this file is not three lines
@@ -16,7 +16,7 @@
 //!
 //! | fact | answers |
 //! |---|---|
-//! | `DIBS_BUILD_NUMBER` | *did my rebuild actually land?* — it moves whenever changed inputs produce a new binary; rebundling an unchanged binary keeps its truthful number |
+//! | `DIBS_BUILD_NUMBER` | *did my rebuild actually land?*, it moves whenever changed inputs produce a new binary; rebundling an unchanged binary keeps its truthful number |
 //! | `DIBS_BUILD_COMMIT` | *which code is this?* |
 //! | `DIBS_BUILD_DIRTY` | *…and was that commit the whole truth?* Most builds here are made over uncommitted work, so a sha on its own is a confident lie |
 //! | `DIBS_BUILT_AT` | the one a human actually compares against "I pressed build a minute ago" |
@@ -29,7 +29,7 @@
 //!
 //! **Cargo does not re-run a build script just because you ran cargo.** A script that
 //! emits no `rerun-if-*` directive at all is re-run when any file in the package
-//! changes; a script that emits one is re-run *only* on what it names — and
+//! changes; a script that emits one is re-run *only* on what it names, and
 //! `tauri_build::build()` emits several. So a script that named nothing of its own
 //! would run once, bake build 1 into the binary, and then stay silent while the
 //! binary was rebuilt for ever. The app would display a stale identity **with total
@@ -91,7 +91,7 @@
 //!   an identical one (`scripts/build-frontend-fast.mjs`).
 //!
 //! **Whether the tree is dirty is not an input, deliberately.** An edit outside the
-//! inputs — a doc, a test, the frontend under a plain `cargo` build — dirties the tree
+//! inputs, a doc, a test, the frontend under a plain `cargo` build, dirties the tree
 //! without changing the binary, and `DIBS_BUILD_DIRTY` goes on saying what was true
 //! when this binary was built, which is the question it answers. Naming `.git/index`
 //! to follow it would re-run the script, and recompile the crate, after every
@@ -99,11 +99,11 @@
 //!
 //! ## Where the build number lives, and why it is shared
 //!
-//! `target/.dibs-build-number` — untracked by construction, because `.gitignore`
+//! `target/.dibs-build-number`: untracked by construction, because `.gitignore`
 //! holds a bare `src-tauri/target` (no trailing slash, so it matches the *symlink*
 //! this worktree has there). A tracked file would put a one-line diff in every commit
 //! and make every commit ambiguous about what it changed; an untracked file anywhere
-//! else under `src-tauri/` would need a `.gitignore` entry this lease does not own —
+//! else under `src-tauri/` would need a `.gitignore` entry this lease does not own,
 //! and a build script that dirties its own tree would corrupt `DIBS_BUILD_DIRTY`,
 //! which is one of the four facts above.
 //!
@@ -127,14 +127,14 @@
 //! Two costs, stated rather than discovered later:
 //!
 //! 1. The sequence has **gaps where another checkout built**. That is already true of
-//!    one checkout — see below — so it is a difference of degree, not of kind.
+//!    one checkout, see below, so it is a difference of degree, not of kind.
 //! 2. The number does not say *which* tree a binary came from. It is not asked to: the
 //!    sha and the dirty flag are the two facts that identify the tree, and what is
 //!    still missing there is `DIBS-M87` criterion 8.
 //!
 //! ## Why claiming a number is a lock and a rename, not a read and a write
 //!
-//! The obvious implementation — read, add one, `fs::write` — is a **non-atomic
+//! The obvious implementation, read, add one, `fs::write`, is a **non-atomic
 //! read-modify-write on a file two processes can reach**, and it fails in the one way
 //! that matters here: two builds are handed the same number and bake it into two
 //! different binaries. That is the original defect wearing this file's clothes.
@@ -148,7 +148,7 @@
 //! leaves an empty file, which parses as 0 and silently restarts numbering at 1 with
 //! no `cargo clean` anywhere in sight.
 //!
-//! So the whole read-modify-write is serialised and the publish is atomic — the
+//! So the whole read-modify-write is serialised and the publish is atomic, the
 //! pattern this repository already uses for `settings.json` and `window-state.json`
 //! (`DIBS-M50`): an exclusive-create lock file beside the number, then a temporary file
 //! renamed over it. `create_new` is `O_CREAT|O_EXCL`, so exactly one caller wins and
@@ -236,7 +236,7 @@ const SWIFTC_FLAGS: &[&str] = &[
     "DibsNative",
 ];
 
-/// Compile `swift/DibsNative/` into `libdibs_native.a` and link it — **only for a macOS
+/// Compile `swift/DibsNative/` into `libdibs_native.a` and link it: **only for a macOS
 /// target**, so the Linux gates never need a Swift toolchain.
 ///
 /// Why this shape, each of which was a decision:
@@ -248,8 +248,8 @@ const SWIFTC_FLAGS: &[&str] = &[
 /// - **Per arch, from cargo's own answer** (`CARGO_CFG_TARGET_ARCH`). `release.sh` builds
 ///   `aarch64-apple-darwin` and `x86_64-apple-darwin` separately and `lipo`s them, and this
 ///   script runs once for each.
-/// - **Cached by a hash of every input** — the sources, `swiftc --version`, the target, the SDK
-///   and the flags — because this script re-runs whenever any input of the binary changes, a
+/// - **Cached by a hash of every input**: the sources, `swiftc --version`, the target, the SDK
+///   and the flags, because this script re-runs whenever any input of the binary changes, a
 ///   Rust source included, and a Rust edit should not cost a Swift compile. A cold x86_64
 ///   compile measured 46 s on this Mac; a hit is a `stat`. The cache is in `OUT_DIR`, per profile
 ///   and target, and a miss writes under a temporary name and renames, so an interrupted compile
@@ -263,8 +263,8 @@ const SWIFTC_FLAGS: &[&str] = &[
 ///   is behind `if #available`; the flag makes that a guarantee rather than a consequence. The
 ///   release's `otool -l` check holds the built binary to it: `scripts/release.sh`'s weak-link
 ///   step and `scripts/lib/weak-links.mjs`, over the same two names as [`WEAK_FRAMEWORKS`].
-///   Only this crate's own binaries, tests and examples get the flag — `rustc-link-arg` does not
-///   reach a dependent such as `fuzz/` — which is one more reason autolinking is left on.
+///   Only this crate's own binaries, tests and examples get the flag, `rustc-link-arg` does not
+///   reach a dependent such as `fuzz/`, which is one more reason autolinking is left on.
 /// - **The toolchain's `lib/swift/macosx`** is on the search path for the static
 ///   `libswiftCompatibility*.a` a 13.0 deployment target may need, and **`-rpath
 ///   /usr/lib/swift`** is where the OS keeps the Swift runtime from macOS 12 on.
@@ -299,7 +299,7 @@ fn compile_swift_bridge() {
         .ok()
         .filter(|out| out.status.success())
         .map(|out| out.stdout)
-        .unwrap_or_else(|| panic!("`xcrun swiftc --version` failed — are the Command Line Tools installed?"));
+        .unwrap_or_else(|| panic!("`xcrun swiftc --version` failed: are the Command Line Tools installed?"));
 
     let key = {
         use std::hash::{Hash, Hasher};
@@ -364,12 +364,12 @@ fn compile_swift_bridge() {
     }
 }
 
-/// The frameworks the bridge uses that are newer than macOS 13 — the set `scripts/release.sh`'s
+/// The frameworks the bridge uses that are newer than macOS 13, the set `scripts/release.sh`'s
 /// `otool` check (`WEAK_FRAMEWORKS` there, read by `scripts/lib/weak-links.mjs`) expects to find
 /// as `LC_LOAD_WEAK_DYLIB` on both slices.
 const WEAK_FRAMEWORKS: &[&str] = &["FoundationModels", "Translation"];
 
-/// The `.swift` files under `dir`, at any depth — the set `tests/architecture.rs` reads — sorted,
+/// The `.swift` files under `dir`, at any depth, the set `tests/architecture.rs` reads, sorted,
 /// so the cache key does not depend on `read_dir`'s order.
 fn swift_sources(dir: &Path) -> Vec<PathBuf> {
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -397,7 +397,7 @@ fn xcrun(args: &[&str]) -> String {
         .filter(|out| out.status.success())
         .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
         .filter(|line| !line.is_empty())
-        .unwrap_or_else(|| panic!("`xcrun {}` failed — are the Command Line Tools installed?", args.join(" ")))
+        .unwrap_or_else(|| panic!("`xcrun {}` failed: are the Command Line Tools installed?", args.join(" ")))
 }
 
 // ─── What the binary is made of ───────────────────────────────────────────────────────────
@@ -456,7 +456,7 @@ fn frontend_is_embedded() -> bool {
 /// there is none, or it is a URL: then nothing is embedded.
 ///
 /// Read as text, because tauri-build is this script's only dependency and the value is one string
-/// on one key. A value that is not one string — tauri also takes a list of files — is a failed
+/// on one key. A value that is not one string, tauri also takes a list of files, is a failed
 /// build that says so, rather than an embedded frontend nothing re-runs this script for.
 fn frontend_dist(manifest: &Path) -> Option<PathBuf> {
     let conf = fs::read_to_string(manifest.join("tauri.conf.json")).ok()?;
@@ -517,7 +517,7 @@ fn git_head_files(repo: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// The published number's file name. Read by this file only — see the header on why.
+/// The published number's file name. Read by this file only, see the header on why.
 const NUMBER_FILE: &str = ".dibs-build-number";
 
 /// Held while the number is read and rewritten, by exactly one build at a time.
@@ -541,7 +541,7 @@ fn number_dir() -> Option<PathBuf> {
 
 /// This build's number, having published it, and nobody else's.
 ///
-/// `0` means *no number* — a read-only target directory, no `CARGO_MANIFEST_DIR`, or
+/// `0` means *no number*: a read-only target directory, no `CARGO_MANIFEST_DIR`, or
 /// another build holding the claim for longer than this one will wait. It is returned
 /// rather than defaulted to 1, or to a number read without the claim, so that
 /// `app_info` says "unnumbered" instead of printing a number that may already be baked
@@ -583,7 +583,7 @@ fn next_build_number() -> u64 {
 ///
 /// A `Mutex` cannot do this job: the builds that race here are separate processes, and
 /// one of them may be cargo running in another checkout through the `target` symlink.
-/// The primitive that works across processes is `create_new` — `O_CREAT|O_EXCL`, one
+/// The primitive that works across processes is `create_new`: `O_CREAT|O_EXCL`, one
 /// winner, `AlreadyExists` for everybody else.
 struct Claim {
     path: PathBuf,
@@ -636,7 +636,7 @@ fn claim_is_abandoned(path: &Path) -> bool {
 ///
 /// An empty sha and `unknown` travel together: if git could not answer, the working
 /// tree's state is not known either, and reporting `clean` there would be the one
-/// wrong answer — it would assert that the build matches a commit nobody can name.
+/// wrong answer, it would assert that the build matches a commit nobody can name.
 ///
 /// `--no-optional-locks` so a build never touches `.git/index`: builds run
 /// concurrently with the user's own git commands here, and a build script is not a
@@ -659,7 +659,7 @@ fn git_identity() -> (String, &'static str) {
         return (String::new(), "unknown");
     }
 
-    // Any line at all means the tree differs from the commit — including an untracked
+    // Any line at all means the tree differs from the commit, including an untracked
     // file, which is the common case here and is still a reason the sha is not the
     // whole story.
     let status = Command::new("git")
@@ -689,7 +689,7 @@ fn git_identity() -> (String, &'static str) {
 /// `date` is as present as `git`.
 ///
 /// On failure this returns the empty string, and `app_info` says the time is
-/// unknown. It does not substitute the epoch or "now" from some other source — a
+/// unknown. It does not substitute the epoch or "now" from some other source, a
 /// timestamp that is wrong is the same defect as a build number that is stale.
 fn built_at() -> String {
     Command::new("date")

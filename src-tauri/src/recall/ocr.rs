@@ -13,7 +13,7 @@
 //!
 //! ## What is never recognised
 //!
-//! A hidden clip — not asked for, and refused again at the write if it was hidden meanwhile. Its
+//! A hidden clip, not asked for, and refused again at the write if it was hidden meanwhile. Its
 //! picture is read through `ipc::commands::clip_image_bytes`, the one gated read of an image's
 //! bytes, which returns nothing for a hidden clip. And an image over [`OCR_MAX_IMAGE_BYTES`],
 //! which is marked done with no text rather than decoded on a background thread.
@@ -28,12 +28,12 @@ use serde_json::Value;
 /// row costs every keystroke; a page's first 4 KiB is what search needs to find it.
 pub const OCR_TEXT_MAX_BYTES: usize = crate::contracts::PREVIEW_TEXT_MAX_BYTES;
 /// The largest image recognised. A screenshot of a 6K display is about 30 MB as TIFF and a few
-/// as PNG — which `clip_image_bytes` prefers — so this skips only what is not a screen. In decimal
+/// as PNG, which `clip_image_bytes` prefers, so this skips only what is not a screen. In decimal
 /// megabytes, the unit Finder shows a file's size in, so the refusal's "40 MB"
 /// (`image_text::too_large`) is exactly this bound.
 pub const OCR_MAX_IMAGE_BYTES: usize = 40 * 1000 * 1000;
 
-/// Something that reads the text in an image — Vision on macOS.
+/// Something that reads the text in an image: Vision on macOS.
 pub trait Recognizer: Send + Sync {
     /// Whether this can recognise anything at all; `false` for [`NoRecognizer`].
     fn available(&self) -> bool {
@@ -41,10 +41,10 @@ pub trait Recognizer: Send + Sync {
     }
 
     /// The text in `image` (PNG, JPEG, TIFF, HEIC or GIF bytes), one line per recognised line,
-    /// or `Ok(None)` for an image with none — for search, with Vision's language correction.
+    /// or `Ok(None)` for an image with none, for search, with Vision's language correction.
     fn recognize(&self, image: &[u8]) -> Result<Option<String>, String>;
 
-    /// The same text **as written**, with no language correction — for text the user takes out of
+    /// The same text **as written**, with no language correction, for text the user takes out of
     /// a picture (`image_text`). Correction "fixes" codes, IDs and part numbers towards dictionary
     /// words, which search can live with and a copied order number cannot (`platform/macos/vision.rs`).
     /// [`Recognizer::recognize`] for a reader that has no correction to turn off.
@@ -191,7 +191,7 @@ pub fn ocr_step(
             Ok(Some((_, bytes))) => bytes,
             Ok(None) => {
                 // No image to show, or hidden meanwhile. Marked done only when it is still a
-                // live, unhidden clip with no picture to read — `set_derived_meta` refuses the rest.
+                // live, unhidden clip with no picture to read: `set_derived_meta` refuses the rest.
                 let _ = clips::set_derived_meta(store, &id, super::META_OCR_TEXT, Value::String(String::new()));
                 continue;
             }

@@ -1,7 +1,7 @@
 //! Snapshots in, deltas out: the one place FoundationModels' way of streaming becomes Ask's.
 //!
-//! `LanguageModelSession.streamResponse` yields **snapshots** — each element is the whole answer
-//! so far — while everything downstream of a provider (`StreamEvent::Delta`, the panel, the
+//! `LanguageModelSession.streamResponse` yields **snapshots**, each element is the whole answer
+//! so far, while everything downstream of a provider (`StreamEvent::Delta`, the panel, the
 //! `answered` ledger) appends **deltas**. Sending the whole snapshot each time would make an
 //! answer of n characters cost n²/2 to move across the bridge and redraw, so the bridge hands
 //! over each snapshot as an edit of the one before it ([`encode`]): keep the first `base` bytes,
@@ -11,7 +11,7 @@
 //! rewrites something already shown (Apple documents no such thing for a `String` response, and
 //! none has been seen; the differ does not assume it away), nothing more is shown until a later
 //! snapshot again begins with everything shown so far. [`SnapshotDiffer::all_shown`] then says,
-//! at the end, whether the screen holds the model's final text — the provider reports a turn
+//! at the end, whether the screen holds the model's final text, the provider reports a turn
 //! whose final text it could not show rather than ending it as if it had.
 //!
 //! Pure, and property-tested below: the encoding round-trips any sequence of snapshots, an
@@ -66,7 +66,7 @@ pub struct SnapshotDiffer {
     snapshot: String,
     /// Everything handed out as deltas so far, in order.
     shown: String,
-    /// `snapshot` starts with `shown`. Tracked so the common case — an edit that only appends —
+    /// `snapshot` starts with `shown`. Tracked so the common case, an edit that only appends,
     /// costs nothing beyond the append, rather than a comparison over the whole answer.
     rewritten: bool,
 }
@@ -76,7 +76,7 @@ impl SnapshotDiffer {
         Self::default()
     }
 
-    /// Apply one edit and return the text that is new to show — empty when there is none, which
+    /// Apply one edit and return the text that is new to show, empty when there is none, which
     /// includes a snapshot that rewrote text already shown.
     pub fn push(&mut self, base: usize, text: &str) -> Result<String, DiffError> {
         if base > self.snapshot.len() {
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn an_answer_that_only_grows_is_shown_as_exactly_its_new_parts() {
         // The real stream: each snapshot extends the last. Each delta is what was added, and
-        // nothing is shown twice — a doubled word on screen is what a snapshot passed through
+        // nothing is shown twice, a doubled word on screen is what a snapshot passed through
         // as a delta would look like.
         let (differ, deltas) = feed(&["The", "The cap", "The capital", "The capital of France is Paris."]);
         assert_eq!(deltas, ["The", " cap", "ital", " of France is Paris."]);
@@ -153,7 +153,7 @@ mod tests {
     #[test]
     fn text_already_shown_is_never_taken_back_and_the_end_says_so() {
         // A rewrite of shown text: nothing more is shown until a snapshot again starts with all
-        // of it — and if none does, the turn knows its screen is not the model's final answer.
+        // of it, and if none does, the turn knows its screen is not the model's final answer.
         let (differ, deltas) = feed(&["The answer is 4", "The answer is four"]);
         assert_eq!(deltas, ["The answer is 4", ""]);
         assert_eq!(differ.shown(), "The answer is 4");
@@ -203,7 +203,7 @@ mod tests {
     fn a_long_append_only_answer_is_assembled_without_rescanning_it() {
         // 10,000 small pieces: the shown text is exactly the answer. (The comparison the
         // differ skips on an append is what keeps this linear; a quadratic version still passes
-        // this test, which is about correctness — the chaos test bounds the cost.)
+        // this test, which is about correctness, the chaos test bounds the cost.)
         let mut differ = SnapshotDiffer::new();
         let mut whole = String::new();
         for i in 0..10_000 {

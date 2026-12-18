@@ -4,7 +4,7 @@
 //! signature*. See the P0 plan's Task 16 for why development needs a stable
 //! signing identity.
 //!
-//! The `V` in that ⌘V is **derived from the active keyboard layout**, never assumed —
+//! The `V` in that ⌘V is **derived from the active keyboard layout**, never assumed:
 //! [`super::keylayout`] holds the mechanism and the evidence. This file used to carry
 //! `const KEY_V: u16 = 9` with a comment claiming a physical keycode made it
 //! layout-independent; it is the opposite, and on Dvorak that constant made the product's
@@ -16,7 +16,7 @@ use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation};
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
 /// The character whose key we press with ⌘ held. Paste is ⌘V in every application that
-/// implements Cocoa's `paste:`, and it is the *character* that is fixed — which key types it
+/// implements Cocoa's `paste:`, and it is the *character* that is fixed, which key types it
 /// is the layout's business.
 const PASTE_CHARACTER: char = 'v';
 
@@ -25,13 +25,13 @@ extern "C" {
     fn AXIsProcessTrusted() -> bool;
 }
 
-// `IsSecureEventInputEnabled` lives in HIToolbox, reached through the Carbon umbrella — a
+// `IsSecureEventInputEnabled` lives in HIToolbox, reached through the Carbon umbrella, a
 // different framework from `AXIsProcessTrusted` above, which is why it is a second `#[link]`
 // block rather than another line in the first.
 //
 // It takes no arguments and returns whether *any* application on the system has turned secure
 // keyboard entry on. That hides key events from observers (the double-tap monitor), and it does
-// NOT stop a synthetic ⌘V reaching the focused app — measured 2026-10-26, see
+// NOT stop a synthetic ⌘V reaching the focused app, measured 2026-10-26, see
 // `MacPaster::post_command_v`. (A plain comment, not a doc comment: rustdoc does not document
 // extern blocks and `-D warnings` refuses one.)
 #[link(name = "Carbon", kind = "framework")]
@@ -39,7 +39,7 @@ extern "C" {
     fn IsSecureEventInputEnabled() -> bool;
 }
 
-// The modifier keys the keyboard is holding now, from the HID system — the hardware's state, not
+// The modifier keys the keyboard is holding now, from the HID system, the hardware's state, not
 // any application's view of it. `core-graphics` 0.24 does not bind it. `CGEventSourceStateID` is
 // the crate's own `#[repr(C)]` enum, the type its `CGEventSourceCreate` binding passes; the
 // answer is `CGEventFlags`, a `uint64_t`, taken as one and wrapped on the Rust side.
@@ -48,7 +48,7 @@ extern "C" {
     fn CGEventSourceFlagsState(state_id: CGEventSourceStateID) -> u64;
 }
 
-/// `NX_DEVICELCMDKEYMASK` (`IOLLEvent.h`): *which* ⌘ is down — the left one. A ⌘V typed on a
+/// `NX_DEVICELCMDKEYMASK` (`IOLLEvent.h`): *which* ⌘ is down, the left one. A ⌘V typed on a
 /// keyboard carries it beside the device-independent `CGEventFlagCommand`; some applications read
 /// the device bits and do not take a ⌘V without them for one, and other clipboard managers set this
 /// bit on their own paste for that reason. `CGEventFlags` names only the device-independent bits.
@@ -80,7 +80,7 @@ impl MacPaster {
         }
     }
 
-    /// Whether the system has turned secure keyboard entry on, **now** — read once while a
+    /// Whether the system has turned secure keyboard entry on, **now**, read once while a
     /// keystroke is being posted, so a paste that goes missing in the field can be matched
     /// against it.
     pub fn secure_input_enabled(&self) -> bool {
@@ -98,7 +98,7 @@ impl MacPaster {
         // Secure keyboard entry (a password field, a terminal's "Secure Keyboard Entry",
         // Ghostty's automatic one at a password prompt) is NOT a reason to refuse. It stops
         // other processes *observing* keystrokes; it does not stop a synthetic ⌘V reaching the
-        // focused app. Measured 2026-10-26 with two processes — a key panel holding
+        // focused app. Measured 2026-10-26 with two processes, a key panel holding
         // `EnableSecureEventInput` and a second process posting ⌘V exactly as below: the
         // key-down and key-up both arrived. Until 0.1.8 this returned a refusal here and told
         // the user to press ⌘V themselves, which protected nothing: the user had chosen the
@@ -109,7 +109,7 @@ impl MacPaster {
         }
 
         // Resolved before any event exists, because a layout with no `v` means there is no
-        // keystroke to send. Refusing here — visibly, by name — is the point: the caller
+        // keystroke to send. Refusing here, visibly, by name, is the point: the caller
         // turns this into the toast the user reads (§1.1).
         let key = self.paste_key()?;
 
@@ -184,7 +184,7 @@ mod tests {
     fn reports_permission_state_without_panicking() {
         // The value depends on whether the test runner has been granted
         // Accessibility, so it cannot be asserted. What regresses in practice is
-        // the FFI declaration itself — this catches that.
+        // the FFI declaration itself, this catches that.
         let p = MacPaster::new();
         let _ = p.is_permitted();
     }
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn reports_held_modifiers_without_panicking() {
-        // Whatever the keyboard is doing while the tests run, the read must be safe — and a
+        // Whatever the keyboard is doing while the tests run, the read must be safe, and a
         // symbol CoreGraphics does not export fails here, at link time, rather than on a paste.
         let _ = MacPaster::new().held_modifiers();
     }
@@ -218,7 +218,7 @@ mod tests {
     fn reports_secure_input_state_without_panicking() {
         // Same shape and same reason as the grant test above: the value depends on whether
         // anything on this machine has secure keyboard entry on, so it cannot be asserted.
-        // What regresses in practice is the FFI declaration — a symbol that is not exported
+        // What regresses in practice is the FFI declaration, a symbol that is not exported
         // by the framework it is linked against fails at link time, which is what this
         // catches. Measured: renaming the extern to `IsSecureEventInputEnabledXX` makes
         // `rustc` refuse with "Undefined symbol".
@@ -250,7 +250,7 @@ mod tests {
         // The wiring, asserted as a relationship rather than as a number: whatever this
         // machine's layout says about `v`, that is what the paster would post. The
         // derivation itself is pinned by `keylayout`'s two-layout tests, because on a QWERTY
-        // machine `9 == 9` is also what the old constant produced — this one would go red
+        // machine `9 == 9` is also what the old constant produced, this one would go red
         // the moment the paster stopped asking.
         let expected = TisLayouts.read().ok().and_then(|l| l.keycode_for('v'));
         let got = MacPaster::new().paste_key().ok().map(|k| k.keycode);

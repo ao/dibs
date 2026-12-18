@@ -283,7 +283,7 @@ fn product_is_dibs_and_feed_is_dibs_homebrew_tap() {
     );
 }
 
-/// The bundle is `<productName>.app` — the bundler names it so. The executable inside is the
+/// The bundle is `<productName>.app`: the bundler names it so. The executable inside is the
 /// product's name too, `Contents/MacOS/Dibs`, through `mainBinaryName`: `tauri build` renames cargo's
 /// `dibs` to it, and the name is what `ps`, Console's crash reports, spindumps and the Login Items
 /// "Allow in the Background" row show a user. 0.4.1's bundle held cargo's binary, under the name
@@ -317,8 +317,8 @@ fn data_folder_names_never_change() {
 
 /// "Launch at login" is `~/Library/LaunchAgents/com.ataiva.dibs.plist`, labelled
 /// `com.ataiva.dibs`: fixed, rather than the plugin's default of the product name, so it is a
-/// reverse-DNS label, one no other vendor's agent is called, and one a later rename cannot orphan
-/// — as 0.4.1's, under its product name, was orphaned by the rename at 0.5.0. The plugin is told
+/// reverse-DNS label, one no other vendor's agent is called, and one a later rename cannot orphan,
+/// as 0.4.1's, under its product name, was orphaned by the rename at 0.5.0. The plugin is told
 /// it in `lib.rs`; the cask unloads and zaps it by the same constant (`login_item.rs`'s tests).
 #[test]
 fn the_login_item_is_com_ataiva_dibs() {

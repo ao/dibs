@@ -1,4 +1,4 @@
-//! Finder's own lists of places: the sidebar's Favourites and its recent folders. Best effort —
+//! Finder's own lists of places: the sidebar's Favourites and its recent folders. Best effort,
 //! both are another program's private files, and when either is missing, unreadable or in a
 //! shape this does not know, the answer is "no favourites", never an error.
 //!
@@ -38,7 +38,7 @@ pub fn finder_preferences(home: &Path) -> PathBuf {
     home.join("Library/Preferences/com.apple.finder.plist")
 }
 
-/// A file's bytes, if it is a regular file of at most `MAX_FILE_BYTES` — read through the
+/// A file's bytes, if it is a regular file of at most `MAX_FILE_BYTES`, read through the
 /// counted, non-blocking door.
 pub fn read_small(path: &Path) -> Option<Vec<u8>> {
     use std::io::Read;

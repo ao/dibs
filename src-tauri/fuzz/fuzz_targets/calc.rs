@@ -1,5 +1,5 @@
 //! The launcher's calculator (`actions::calc::evaluate`), which reads every query typed into the
-//! panel — including whatever a user pastes there.
+//! panel, including whatever a user pastes there.
 //!
 //! Properties:
 //! - it never panics and always returns promptly (the fuzzer's timeout is the bound);

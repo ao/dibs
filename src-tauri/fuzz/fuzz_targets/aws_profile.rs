@@ -5,11 +5,11 @@
 //!
 //! Property: for any file the SDK accepts, the two agree about whether the profile exists and what
 //! its `region` is. A disagreement is a status line that says one thing while the request does
-//! another — "profile found" for a profile the SDK cannot see, or a request sent to a Region the
+//! another: "profile found" for a profile the SDK cannot see, or a request sent to a Region the
 //! AWS CLI would not use for that profile.
 //!
-//! The files are built from a small grammar of the shapes real config files have — and of the
-//! edge cases the SDK's own `profile-parser-tests.json` enumerates — because arbitrary bytes almost
+//! The files are built from a small grammar of the shapes real config files have, and of the
+//! edge cases the SDK's own `profile-parser-tests.json` enumerates, because arbitrary bytes almost
 //! never spell `[profile x]`.
 #![no_main]
 
@@ -60,7 +60,7 @@ fn file(u: &mut Unstructured<'_>) -> arbitrary::Result<String> {
 }
 
 /// What the SDK makes of one file of `kind` for `profile`: whether it exists and its region, or
-/// `None` when it refuses the file — where the two readers are allowed to differ, because the
+/// `None` when it refuses the file, where the two readers are allowed to differ, because the
 /// request then fails with the SDK's own parse error rather than going anywhere.
 ///
 /// Also `None` when the SDK's own answer is not stable: it merges two spellings of one section
@@ -75,7 +75,7 @@ fn sdk(kind: EnvConfigFileKind, text: &str, profile: &str) -> Option<(bool, Opti
     (0..15).all(|_| sdk_once(kind, text, profile).as_ref() == Some(&first)).then_some(first)
 }
 
-/// Whether `profile`'s header appears in two spellings — the files the SDK reads in hash order.
+/// Whether `profile`'s header appears in two spellings, the files the SDK reads in hash order.
 /// Sixteen agreeing reads still let one in 2^15 through, and millions of executions find it.
 fn spelled_twice(text: &str, profile: &str) -> bool {
     let mut spellings = std::collections::HashSet::new();

@@ -10,10 +10,10 @@
 //    nothing here is weak-linked; the full-access calls are the only macOS 14 ones.
 // 2. **Every function here blocks**, and is called from one thread only: the Rust side's EventKit
 //    worker (`agenda/worker.rs`). The permission request waits on a semaphore for the user's
-//    answer — fine there, a deadlock on the main thread, which is why nothing calls it there.
+//    answer, fine there, a deadlock on the main thread, which is why nothing calls it there.
 // 3. The C boundary carries bytes the caller owns: a buffer and its capacity in, the length of the
-//    JSON written out. **Nothing is ever called twice to learn a length** — a second call to add a
-//    reminder would add a second reminder — so an events list that will not fit is cut until it
+//    JSON written out. **Nothing is ever called twice to learn a length**, a second call to add a
+//    reminder would add a second reminder, so an events list that will not fit is cut until it
 //    does and says so (`"truncated": true`), and a short answer that does not fit is an error.
 
 import EventKit
@@ -23,7 +23,7 @@ import Foundation
 /// calendar database when it is made, and making one per call is what Apple's docs say not to do.
 nonisolated(unsafe) private let store = EKEventStore()
 
-/// The calendar a reminder's parts are counted on: Gregorian, in the Mac's zone — the calendar the
+/// The calendar a reminder's parts are counted on: Gregorian, in the Mac's zone, the calendar the
 /// Rust side worked them out on (`jiff`, ISO; `agenda::store::DueParts`). Never `Calendar.current`,
 /// which is whatever calendar the Mac is set to: the Buddhist one by default in Thailand, where
 /// `2026` is 1483 in the Gregorian count and an alarm read on it would be five centuries gone.
@@ -66,7 +66,7 @@ public func dibsEventKitAccess(_ entity: Int32) -> Int32 {
     Int32(EKEventStore.authorizationStatus(for: entityType(entity)).rawValue)
 }
 
-/// Ask the user — macOS's own prompt — and wait for the answer: `{"granted":true}`, or
+/// Ask the user, macOS's own prompt, and wait for the answer: `{"granted":true}`, or
 /// `{"granted":false,"error":"…"}`. Full access on macOS 14+, the single older grant on macOS 13.
 @_cdecl("dibs_eventkit_request")
 public func dibsEventKitRequest(_ entity: Int32, _ buffer: UnsafeMutablePointer<UInt8>?, _ capacity: Int) -> Int {
@@ -101,7 +101,7 @@ public func dibsEventKitRequest(_ entity: Int32, _ buffer: UnsafeMutablePointer<
 }
 
 /// Look again at what macOS allows. A store made before a grant does not see the calendars it was
-/// given — granted in System Settings while Dibs runs, say — until it is told to; the Rust side
+/// given, granted in System Settings while Dibs runs, say, until it is told to; the Rust side
 /// calls this when the status it reads has changed since it last read it (`agenda::Agenda`).
 @_cdecl("dibs_eventkit_reset")
 public func dibsEventKitReset() {
@@ -130,8 +130,8 @@ public func dibsEventKitEvents(_ from: Double, _ to: Double, _ limit: Int, _ buf
         end: Date(timeIntervalSince1970: to),
         calendars: nil
     )
-    // `startDate` and `endDate` are implicitly unwrapped: an event without one — a malformed
-    // subscription, a store mid-sync — would trap reading it, and a trap here takes Dibs with it
+    // `startDate` and `endDate` are implicitly unwrapped: an event without one, a malformed
+    // subscription, a store mid-sync, would trap reading it, and a trap here takes Dibs with it
     // (nothing catches it across the bridge). So each is read as an optional, and an event without
     // both is left out.
     let found: [(event: EKEvent, start: Date, end: Date)] = store.events(matching: predicate)
@@ -164,7 +164,7 @@ public func dibsEventKitEvents(_ from: Double, _ to: Double, _ limit: Int, _ buf
 
 /// Add a reminder to the default list: `{"id":"…"}`, or `{"error":"…","code":"…"}`. `year` is 0 for
 /// one with no due date; `timed` is 0 for an all-day one, which is due on `year`-`month`-`day`.
-/// A timed one is due at the instant `at` (seconds since 1970) — its day and time read off it in
+/// A timed one is due at the instant `at` (seconds since 1970), its day and time read off it in
 /// the Mac's zone, and its alarm set at it, because a due time without one is a reminder that never
 /// reminds. **The instant, never a wall clock's hour and minute**: in the hour the clocks go back
 /// those name two moments, and the alarm went to the first, up to an hour early.

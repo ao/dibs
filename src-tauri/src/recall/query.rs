@@ -8,8 +8,8 @@
 //!
 //! - **Dates** are a closed list: `today`, `yesterday`, `this/last week`, `this/last month`, a
 //!   weekday after `on`, `last`, `this` or `copied` (`on tuesday`, `copied tuesday`), `N days
-//!   ago`, `past/last N days|weeks`. A bare weekday is the subject — "sunday roast recipe",
-//!   "friday deploy checklist" — and stays text. Full names only: `sat`, `sun` and `wed` are words.
+//!   ago`, `past/last N days|weeks`. A bare weekday is the subject, "sunday roast recipe",
+//!   "friday deploy checklist", and stays text. Full names only: `sat`, `sun` and `wed` are words.
 //! - **Apps** need a connector *and* an application that is really in the history ([`parse`]'s
 //!   `apps`), so `from scratch` and `via email` stay text unless something called Scratch or
 //!   Email has been copied from. `from` and `via` take a word of an app's name (`from chrome`);
@@ -135,7 +135,7 @@ impl Calendar for LocalCalendar {
     }
 }
 
-/// A zone a fixed number of seconds east of UTC — for tests, and the fallback when the C
+/// A zone a fixed number of seconds east of UTC, for tests, and the fallback when the C
 /// library cannot answer.
 pub struct FixedOffset(pub i64);
 
@@ -322,7 +322,7 @@ pub fn parse(query: &str, apps: &[String], now: Epoch, calendar: &dyn Calendar) 
 }
 
 /// The applications `words` (1–3 of them, from the start) name: an app whose whole name they are
-/// (`google chrome`), or — when `partial`, for one word of at least three letters — an app with
+/// (`google chrome`), or, when `partial`, for one word of at least three letters, an app with
 /// that word in its name (`chrome` → Google Chrome, `code` → Visual Studio Code). Longest match
 /// first. Without `partial` (after `in`), a whole name that is a common word is not one.
 fn match_app(words: &[String], apps: &[String], partial: bool) -> Option<(usize, Vec<String>)> {

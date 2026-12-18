@@ -3,7 +3,7 @@
 //!
 //! Storing overrides instead of a full snapshot is what lets Dibs change a
 //! shipped default in a later release and have every existing install pick
-//! it up automatically — an install that never touched
+//! it up automatically, an install that never touched
 //! `clipboard.historySize` keeps tracking the new default forever, rather
 //! than being frozen on whatever value happened to be on disk at install
 //! time.
@@ -15,7 +15,7 @@ use std::sync::{Mutex, RwLock};
 use thiserror::Error;
 
 /// Every way a settings read or write can fail. Kept as data (not just a
-/// string) so callers — in particular the IPC layer — can render a precise
+/// string) so callers, in particular the IPC layer, can render a precise
 /// message instead of "invalid settings".
 #[derive(Debug, Error)]
 pub enum SettingsError {
@@ -40,7 +40,7 @@ pub enum SettingsError {
         value: String,
         allowed: Vec<String>,
     },
-    /// The value is in effect — [`Settings::set`] publishes before it persists — and
+    /// The value is in effect, [`Settings::set`] publishes before it persists, and
     /// `settings.json` does not hold it, so it lasts until Dibs quits. Said as that,
     /// not as "failed to write settings": the second reads as if nothing happened, and
     /// for a privacy key the difference is whether capture is paused right now.
@@ -59,18 +59,18 @@ pub type Result<T> = std::result::Result<T, SettingsError>;
 /// Only user overrides are held in memory and on disk (`overrides`); anything
 /// absent falls back to `SCHEMA`'s default. This is what makes upgrading
 /// Dibs able to change a default without stranding existing users on the
-/// old value — there is nothing on disk to strand them on.
+/// old value, there is nothing on disk to strand them on.
 pub struct Settings {
     path: PathBuf,
     /// Set for the whole session when `settings.json` could not be read at launch
-    /// ([`Self::load`]) — the safe mode every destructive path asks about.
+    /// ([`Self::load`]), the safe mode every destructive path asks about.
     unreadable: Option<Unreadable>,
     /// What the safe mode puts in place of the user's unknown settings ([`fail_safe`], and what
     /// [`Self::hold_in_safe_mode`] adds): consulted after `overrides` and before the schema's
     /// defaults, and empty on an ordinary launch. Written only into the new `settings.json` the
     /// safe mode's first change starts, beside what the user changed ([`Self::set`]).
     fail_safe: RwLock<Map<String, Value>>,
-    /// Whether this safe-mode session has started a new `settings.json` — the first `set()`
+    /// Whether this safe-mode session has started a new `settings.json`, the first `set()`
     /// does, and says so once ([`Saved::StartedFresh`]).
     started_fresh: std::sync::atomic::AtomicBool,
     overrides: RwLock<Map<String, Value>>,
@@ -86,7 +86,7 @@ pub struct Settings {
 }
 
 /// A `settings.json` that was there at launch and could not be read: invalid JSON (a trailing
-/// comma from a hand edit is enough), not UTF-8, not an object, or refused by the OS — or one an
+/// comma from a hand edit is enough), not UTF-8, not an object, or refused by the OS, or one an
 /// earlier launch moved aside for that reason, with nothing saved in its place since.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unreadable {
@@ -99,7 +99,7 @@ pub struct Unreadable {
     pub moved_to: Option<PathBuf>,
 }
 
-/// The infix of a `settings.json` moved aside because it could not be read — the database's
+/// The infix of a `settings.json` moved aside because it could not be read, the database's
 /// quarantine convention (`store::recovery`), so both kinds of casualty read alike in `ls`.
 const UNREADABLE_INFIX: &str = ".unreadable-";
 
@@ -123,8 +123,8 @@ const UNREADABLE_INFIX: &str = ".unreadable-";
 /// the user changed, each one the user has not set ([`Settings::set`]), with the pane told which
 /// and why ([`Saved::StartedFresh`]). They were once left out, so the new file held only the
 /// user's change and the next launch ran on every default: it evicted the history down to 2 GiB,
-/// erased deleted items past 7 days and deleted the login item — after any change at all,
-/// resuming capture from the menu bar included — while the alert had said nothing is removed.
+/// erased deleted items past 7 days and deleted the login item, after any change at all,
+/// resuming capture from the menu bar included, while the alert had said nothing is removed.
 /// Written down, they are settings like any other, which the user can change in the pane; what
 /// the user had excluded from capture cannot be recovered from a file that cannot be read, which
 /// is why the pause is kept until they resume it.
@@ -138,7 +138,7 @@ fn fail_safe() -> Map<String, Value> {
     let mut values = Map::new();
     values.insert(crate::tray::KEY_CAPTURE_PAUSED.to_string(), Value::Bool(true));
     // Sync fails CLOSED (upgrade #10 of the 0.4.0 bug hunt): the defaults would sync this Mac's
-    // history to iCloud Drive, through no exclusions, under settings that are not the user's — and
+    // history to iCloud Drive, through no exclusions, under settings that are not the user's, and
     // apply another Mac's settings into a new file. Off until the user turns it on again, which
     // reconciles with the history (`sync::service`).
     values.insert(crate::sync::service::ENABLED_KEY.to_string(), Value::Bool(false));
@@ -228,14 +228,14 @@ pub enum Saved {
     NotFlushed(std::io::Error),
     /// The first change of a session whose `settings.json` could not be read: written to a new
     /// `settings.json`, which holds what the user changes from now on and the safe mode's values
-    /// that keep the next launch from removing anything ([`fail_safe`]) — `carried`, as the pane
+    /// that keep the next launch from removing anything ([`fail_safe`]): `carried`, as the pane
     /// says them. The unreadable one is still where it was moved, at `aside`.
     StartedFresh { aside: PathBuf, carried: Vec<String> },
 }
 
 impl Saved {
     /// What the settings pane should say, if anything. Only [`Saved::NotFlushed`] has
-    /// something to say, and it is not that the write failed — it did not.
+    /// something to say, and it is not that the write failed, it did not.
     pub fn warning(&self) -> Option<String> {
         match self {
             Saved::NotFlushed(e) => Some(format!(
@@ -257,7 +257,7 @@ impl Saved {
 impl Settings {
     /// Loads overrides from `<dir>/settings.json`, or starts empty (meaning "every setting is at
     /// its default") if there is no file. A settings file that cannot be read must never prevent
-    /// Dibs from starting — and must never be lost, nor quietly read as "every setting at its
+    /// Dibs from starting, and must never be lost, nor quietly read as "every setting at its
     /// default".
     ///
     /// It used to be read as exactly that, and the next `set()` wrote the defaults over the
@@ -268,7 +268,7 @@ impl Settings {
     /// [`Self::unreadable`] says so for the alert. If it cannot be moved, it stays where it is
     /// and is never written over. Nothing is written at launch; a launch that finds no
     /// `settings.json` but a moved-aside one, with nothing saved since, is in the same safe mode
-    /// again — a write that failed, or a user who never changed anything, must not quietly turn
+    /// again, a write that failed, or a user who never changed anything, must not quietly turn
     /// into "every setting at its default" one launch later.
     pub fn load(dir: &Path) -> Self {
         Self::load_at(dir, std::time::SystemTime::now())
@@ -333,7 +333,7 @@ impl Settings {
         self.unreadable.as_ref()
     }
 
-    /// In the safe mode, stand `value` in for `key`'s unknown setting — for the session, and in
+    /// In the safe mode, stand `value` in for `key`'s unknown setting, for the session, and in
     /// the new file the first change writes ([`fail_safe`]). For what only the caller can know:
     /// `login_item::hold_in_safe_mode`, in `setup` as the settings load, holds
     /// `general.launchAtLogin` at whether a login item is registered, so the next launch leaves it
@@ -365,8 +365,8 @@ impl Settings {
     }
 
     /// [`Self::get`] for several keys AT ONCE: one read of the overrides and the safe mode, so a
-    /// [`Self::set_many`] is seen whole or not at all. Two `get`s can fall either side of a write
-    /// — the ignored apps from one write with the allowlist switch from another.
+    /// [`Self::set_many`] is seen whole or not at all. Two `get`s can fall either side of a write,
+    /// the ignored apps from one write with the allowlist switch from another.
     pub fn get_many(&self, keys: &[&str]) -> Vec<Option<Value>> {
         let overrides = self.overrides.read().unwrap();
         let fail_safe = self.fail_safe.read().unwrap();
@@ -426,13 +426,13 @@ impl Settings {
     /// for is honoured now, and the message says it will not survive a quit.
     ///
     /// A value the stored override already equals is not written at all
-    /// ([`Saved::Unchanged`]) — provided the file is known to hold the current overrides.
+    /// ([`Saved::Unchanged`]), provided the file is known to hold the current overrides.
     /// After a write the disk refused or did not confirm, the same value again is a
     /// retry, and it is written. An arrow held on a segmented control's last segment, or
-    /// a colour picked again, would otherwise pay a flush — and hold every write queued
-    /// behind it (`settingsIpc.ts`) — for a file that comes out byte-for-byte the same. Here rather than in the webview because
-    /// this is the one path every writer takes — the settings pane, the clipboard
-    /// surface, Ask, the tray, the tour — and because the comparison is against what is
+    /// a colour picked again, would otherwise pay a flush, and hold every write queued
+    /// behind it (`settingsIpc.ts`), for a file that comes out byte-for-byte the same. Here rather than in the webview because
+    /// this is the one path every writer takes, the settings pane, the clipboard
+    /// surface, Ask, the tray, the tour, and because the comparison is against what is
     /// stored, not against a second idea of it in TypeScript. Only the write is
     /// skipped: `set_setting` still re-registers a hotkey set to the chord it already
     /// holds, which is how a user retries one the OS refused. A value equal to the
@@ -443,7 +443,7 @@ impl Settings {
     }
 
     /// [`Self::set`] for several keys AT ONCE: every value is validated before any is published,
-    /// all are published in one write of the overrides — so [`Self::get_many`] sees all or none —
+    /// all are published in one write of the overrides, so [`Self::get_many`] sees all or none,
     /// and the file is written once. For keys that only mean something together: the ignored apps
     /// and the switch that makes them an allowlist (`sync::local::IGNORED_APPS_PAIR`).
     pub fn set_many(&self, entries: &[(&str, Value)]) -> Result<Saved> {
@@ -475,7 +475,7 @@ impl Settings {
         }
 
         // In the safe mode the file written is a new one: what the user has changed this session
-        // (`next`), and every value of the safe mode they have not set ([`fail_safe`]) — the
+        // (`next`), and every value of the safe mode they have not set ([`fail_safe`]), the
         // pause, so the next launch does not record on an empty exclusion list, and the values
         // that keep it from removing anything. The first time, the pane is told which.
         let mut carried = Vec::new();
@@ -589,7 +589,7 @@ impl Settings {
         Ok(())
     }
 
-    /// A rule beyond a key's kind, by key — one row each, and each row's reason is its own.
+    /// A rule beyond a key's kind, by key, one row each, and each row's reason is its own.
     ///
     /// `ai.bedrockProfile`: a name that cannot be an AWS profile is refused at the field, because
     /// Dibs prints it into "Run `aws configure --profile X` in Terminal", and
@@ -611,8 +611,8 @@ impl Settings {
 
     /// Write-then-rename, flushed to stable storage: once this returns `Ok`, the new
     /// file survives a crash or power loss, and at every moment before that the old one
-    /// does — never a truncated one. That holds on a filesystem that implements
-    /// `F_FULLFSYNC`, as APFS — where `~/Library` lives on a standard install — does; on
+    /// does, never a truncated one. That holds on a filesystem that implements
+    /// `F_FULLFSYNC`, as APFS, where `~/Library` lives on a standard install, does; on
     /// one that refuses it the write is crash-safe only, and says so once in the log
     /// (`private_files::Flush::ToStableStorage`). Owner-only (0600), like everything in
     /// the directory.
@@ -652,7 +652,7 @@ impl Settings {
     }
 
     /// Every schema key paired with its effective value. The settings UI
-    /// renders from this plus `SCHEMA` — one pass gives it both the shape
+    /// renders from this plus `SCHEMA`, one pass gives it both the shape
     /// (label, kind, section) and the current value for every control.
     pub fn effective(&self) -> Map<String, Value> {
         let mut out = Map::new();
@@ -690,7 +690,7 @@ mod tests {
         let key = crate::ai::system_prompt::ABOUT_ME_KEY;
         assert!(settings.set(key, json!("I work in Leeds.\nMetric units, please.\n")).is_ok());
         assert_eq!(settings.get(key), Some(json!("I work in Leeds.\nMetric units, please.\n")));
-        // Characters, as the counter counts them — not bytes, not UTF-16 units.
+        // Characters, as the counter counts them, not bytes, not UTF-16 units.
         let at_limit: String = "é".repeat(crate::ai::system_prompt::ABOUT_ME_MAX_CHARS - 1) + "🐦";
         assert!(settings.set(key, json!(at_limit)).is_ok());
         let over = at_limit + "🐦";
@@ -700,8 +700,8 @@ mod tests {
 
     #[test]
     fn a_bool_written_as_a_string_is_reported_as_what_rust_honours() {
-        // `get_bool` is `as_bool()`, so a hand-edited `"ai.enabled": "true"` is off in Rust —
-        // `ai::enabled` falls back to the schema's `false` — while `effective()` handed the
+        // `get_bool` is `as_bool()`, so a hand-edited `"ai.enabled": "true"` is off in Rust,
+        // `ai::enabled` falls back to the schema's `false`, while `effective()` handed the
         // raw string to the webview, where every reader takes `"true"` as on. Settings drew
         // the switch on and the hub drew ⌘⇧A over a backend that refused every request.
         // The webview has to be told what Rust does, which for a bool that is not a bool is
@@ -763,7 +763,7 @@ mod tests {
     /// file as "every setting at its default": the vault app was recorded again, the budget fell
     /// to 2 GiB for the next capture to evict down to, and the next `set` wrote the defaults over
     /// the user's file. Now the file is moved aside byte for byte and the session is paused with
-    /// no budget — in memory only, so nothing is written at launch.
+    /// no budget, in memory only, so nothing is written at launch.
     #[test]
     fn an_unreadable_settings_file_is_moved_aside_whole_and_the_session_fails_safe() {
         let dir = tempfile::tempdir().unwrap();
@@ -791,7 +791,7 @@ mod tests {
 
     /// Any change in the safe mode starts a new `settings.json`, and it used to hold only that
     /// change (and the pause): the next launch read every other setting at its default, so it
-    /// evicted the history to 2 GiB, erased deleted items past 7 days and deleted the login item —
+    /// evicted the history to 2 GiB, erased deleted items past 7 days and deleted the login item,
     /// while the alert had said nothing is removed. The new file now holds the safe mode's values
     /// the user has not set, and the pane is told which and why.
     #[test]
@@ -882,7 +882,7 @@ mod tests {
         assert_eq!(safe.get_bool(crate::login_item::KEY), Some(false), "held over the user's own switch");
     }
 
-    /// Moved aside, and then nothing written — the user changed nothing, or the write failed.
+    /// Moved aside, and then nothing written, the user changed nothing, or the write failed.
     /// The next launch found no file and came up at the defaults, capture on, with no alert.
     /// The moved-aside file's presence keeps the safe mode until a new file exists.
     #[test]
@@ -927,7 +927,7 @@ mod tests {
     }
 
     /// When the file cannot be moved aside it is the user's only copy, so no `set` may write
-    /// over it — even after the directory becomes writable again later in the session. The
+    /// over it, even after the directory becomes writable again later in the session. The
     /// value is in effect, and the error says it was not saved. The fixture makes the directory
     /// unwritable (0500) for the launch alone.
     #[cfg(unix)]
@@ -1001,8 +1001,8 @@ mod tests {
     fn unset_keys_fall_back_to_the_schema_default() {
         let dir = tempfile::tempdir().unwrap();
         let s = Settings::load(dir.path());
-        // An unset key reads as the schema's default. `historySize`'s was 999 —
-        // the user's Maccy value, spec §7.4 — and is 0, unlimited, since the history
+        // An unset key reads as the schema's default. `historySize`'s was 999,
+        // the user's Maccy value, spec §7.4, and is 0, unlimited, since the history
         // was measured holding a million clips (`settings/schema.rs`). Asserted as a
         // number and not as "whatever the schema says", because the point is that
         // the store does not substitute a value of its own.
@@ -1048,7 +1048,7 @@ mod tests {
         let s = Settings::load(dir.path());
         // clipboard.historySize's range is 0..=1_000_000 (spec §15.5.1; 0
         // means unlimited), so the out-of-range probe must be negative, not
-        // 0 — the plan's original sketch predates that widened range.
+        // 0, the plan's original sketch predates that widened range.
         assert!(matches!(
             s.set("clipboard.historySize", serde_json::json!(-1)),
             Err(SettingsError::OutOfRange { .. })
@@ -1059,7 +1059,7 @@ mod tests {
     fn every_surface_id_hotkey_key_resolves_to_a_schema_entry() {
         // contracts.rs is frozen and defines SurfaceId::hotkey_setting_key()
         // independently of this schema. If a surface is added there with no
-        // matching SettingDef here, it would exist with no bindable hotkey —
+        // matching SettingDef here, it would exist with no bindable hotkey,
         // this guards against that class of bug.
         for surface in [SurfaceId::Clipboard, SurfaceId::Ask, SurfaceId::Settings] {
             let key = surface.hotkey_setting_key();
@@ -1070,8 +1070,8 @@ mod tests {
         }
     }
 
-    /// `settings.json` holds `clipboard.ignoredApps` — the user's own list of the
-    /// apps they do not trust Dibs with — and the `ai.*` keys. Measured 0644 on
+    /// `settings.json` holds `clipboard.ignoredApps`, the user's own list of the
+    /// apps they do not trust Dibs with, and the `ai.*` keys. Measured 0644 on
     /// the user's disk before this. The write is a temp file renamed into place, so
     /// it is the temp file's mode that ends up on `settings.json`.
     #[cfg(unix)]
@@ -1153,7 +1153,7 @@ mod tests {
 
     /// The `Unchanged` short-circuit compares against memory, and after a refused
     /// write memory is ahead of the file. Without knowing that, the user's retry of
-    /// the same value — the obvious thing to do once the disk has room — would be
+    /// the same value, the obvious thing to do once the disk has room, would be
     /// skipped as unchanged and never reach the disk.
     #[cfg(unix)]
     #[test]
@@ -1175,7 +1175,7 @@ mod tests {
 
     /// After the rename the new file is in place, and only the flush that makes the
     /// rename survive a power loss failed. So the value is in effect, and what the user
-    /// is told is that — not "failed to write settings", which would be false, and not
+    /// is told is that, not "failed to write settings", which would be false, and not
     /// an `Err`, which would also stop `set_setting` re-registering a hotkey it has just
     /// stored. The fixture is a directory its owner can write and enter but not read
     /// (0300): the rename succeeds, and opening the directory for its flush does not.

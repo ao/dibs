@@ -2,7 +2,7 @@
 //! `scripts/chaos.sh` turns, and the audit every damaged-and-reopened database must pass.
 //!
 //! Each suite declares `mod chaos;`, so this file is compiled once per suite and anything a
-//! suite does not call would warn — hence the module-wide `dead_code` allowance.
+//! suite does not call would warn, hence the module-wide `dead_code` allowance.
 #![allow(dead_code)]
 
 use dibs_lib::store::Store;
@@ -20,7 +20,7 @@ impl Rng {
         Self(seed ^ 0x9E37_79B9_7F4A_7C15)
     }
 
-    /// `DIBS_CHAOS_SEED` when set, otherwise the clock — and either way the seed is printed,
+    /// `DIBS_CHAOS_SEED` when set, otherwise the clock, and either way the seed is printed,
     /// because a chaos failure that cannot be replayed is a rumour.
     pub fn from_env(label: &str) -> Self {
         let seed = std::env::var("DIBS_CHAOS_SEED")
@@ -59,7 +59,7 @@ pub fn rounds(var: &str, default: usize) -> usize {
     std::env::var(var).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
 }
 
-/// The small filesystem the disk-full tests fill, from `DIBS_CHAOS_TINY` — on the EC2
+/// The small filesystem the disk-full tests fill, from `DIBS_CHAOS_TINY`, on the EC2
 /// builder a 16 MB tmpfs at `/mnt/tiny`. `None` skips them with a line saying so, which is
 /// why they are also `#[ignore]`d: a test that silently passes because its disk was large
 /// would be the worst kind.
@@ -75,7 +75,7 @@ pub fn tiny_dir(test: &str) -> Option<PathBuf> {
 }
 
 /// Everything that must be true of a history after anything at all has happened to it, as a
-/// list of the ways it is not — empty when the database is sound.
+/// list of the ways it is not, empty when the database is sound.
 ///
 /// Read with plain SQL rather than through `store::` functions, because the point is to
 /// check the store's own bookkeeping from outside it: the b-trees, the search index both ways
@@ -105,8 +105,8 @@ pub fn audit(store: &Store) -> Vec<String> {
     }
 
     // The backfill walks `rowid` downward from its cursor (`store::search::backfill_step`), and
-    // every insert indexes itself, so every row at or above the cursor — all of them, once it
-    // is done — must have its entry.
+    // every insert indexes itself, so every row at or above the cursor, all of them, once it
+    // is done, must have its entry.
     let unindexed: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM clips c

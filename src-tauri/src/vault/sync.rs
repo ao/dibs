@@ -11,7 +11,7 @@
 //!
 //! **Targeted for the common case.** The watcher hands over the paths that changed; a handful
 //! of notes saved in Obsidian is a handful of stats and re-parses, not a walk. Anything less
-//! certain — a folder renamed, a delete, an overflow — is a full pass, which is always correct.
+//! certain, a folder renamed, a delete, an overflow, is a full pass, which is always correct.
 
 use super::index::{Change, Index, Result};
 use super::parse::{self, ParsedNote};
@@ -183,12 +183,12 @@ pub enum Targeted {
 /// More notes than this touched by one batch (a folder of thousands renamed) is a full pass.
 pub const TARGETED_NOTES_MAX: usize = 2_000;
 
-/// Update just these paths — vault-relative, as the watcher saw them change — by looking at
+/// Update just these paths, vault-relative, as the watcher saw them change, by looking at
 /// each one again, never by walking the vault:
 ///
 /// - a `.md` that is there is read and indexed (or counted as a conflict copy), unless it is
 ///   in iCloud;
-/// - a `.md` that is gone is removed — which is how a rename is handled, as the old path gone
+/// - a `.md` that is gone is removed, which is how a rename is handled, as the old path gone
 ///   and the new one there;
 /// - a folder that is there is walked, and one that is gone has everything under it removed;
 /// - and the `name N.md` beside any `name.md` that came or went is looked at again, since

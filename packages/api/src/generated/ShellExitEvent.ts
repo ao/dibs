@@ -3,7 +3,7 @@ import type { ShellExit } from "./ShellExit";
 
 export type ShellExitEvent = { runId: string, exit: ShellExit, outputBytes: number, 
 /**
- * The held output is not all of it — "Show all" shows the first and last 256 KB.
+ * The held output is not all of it: "Show all" shows the first and last 256 KB.
  */
 outputCut: boolean, 
 /**

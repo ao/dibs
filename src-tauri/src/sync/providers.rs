@@ -1,5 +1,5 @@
-//! The services that carry the sync folder — iCloud Drive, Dropbox, Google Drive, OneDrive, Box,
-//! Syncthing, Resilio Sync, a share on a NAS, a drive — and every one of them first-class (the
+//! The services that carry the sync folder, iCloud Drive, Dropbox, Google Drive, OneDrive, Box,
+//! Syncthing, Resilio Sync, a share on a NAS, a drive, and every one of them first-class (the
 //! owner's ruling 4 of 2026-10-30). What each leaves in the folder, recognised and never read as
 //! data.
 //!
@@ -23,7 +23,7 @@ use super::DeviceUuid;
 /// What a provider made of one of Dibs's folder names when two Macs created it at about the same
 /// time (R17): iCloud Drive renames the newcomer `devices 2` [A8][A21]; Dropbox's add-mode and Google
 /// Drive's desktop app give a second item of one name `devices (1)` [D7][G8]. The name it is a copy
-/// of, if `name` is one — `None` for every name Dibs writes.
+/// of, if `name` is one: `None` for every name Dibs writes.
 pub fn duplicate_of(name: &str) -> Option<&str> {
     let (base, tail) = name.rsplit_once(' ')?;
     if base.is_empty() || base.ends_with(' ') {
@@ -39,8 +39,8 @@ pub fn duplicate_of(name: &str) -> Option<&str> {
     digits(inner).then_some(base)
 }
 
-/// The folder of `key` that is a provider's copy of one of Dibs's — `devices 2`,
-/// `devices/<uuid> 2`, `devices/<uuid>/blobs (1)` — as a path in the sync folder, if one is.
+/// The folder of `key` that is a provider's copy of one of Dibs's, `devices 2`,
+/// `devices/<uuid> 2`, `devices/<uuid>/blobs (1)`, as a path in the sync folder, if one is.
 pub fn duplicate_folder(key: &str) -> Option<String> {
     let parts: Vec<&str> = key.split('/').collect();
     let dirs = &parts[..parts.len().saturating_sub(1)];
@@ -80,14 +80,14 @@ pub enum Spelling {
 /// What a name in the folder that `keys::recognise` declines is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Declined {
-    /// The system's or a provider's own file, or a temporary — `.DS_Store`, `._log-000001.dibs`
+    /// The system's or a provider's own file, or a temporary: `.DS_Store`, `._log-000001.dibs`
     /// (every file macOS writes on FAT gets one, measured), `Icon\r`, `desktop.ini`, `~$…`,
     /// `.syncthing.….tmp`, `….!sync`, a macOS 13 `.….icloud` stub (R24). Ignored, never counted.
     Litter,
     /// A conflict copy a provider made of one of Dibs's objects (R25): which spelling, and the
     /// object it is a copy of, where that is one of Dibs's shapes.
     Conflict { spelling: Spelling, of: Option<Shape> },
-    /// A Resilio Sync placeholder — `….rsls`, `.rsl`, `.bts` — of a file Selective Sync keeps off this
+    /// A Resilio Sync placeholder, `….rsls`, `.rsl`, `.bts`, of a file Selective Sync keeps off this
     /// Mac (R22). Never deleted: that deletes the file on every Mac [RS5].
     Placeholder,
     /// Inside a folder a provider made a copy of (R17).
@@ -190,12 +190,12 @@ pub enum ProviderKind {
 
 impl ProviderView {
     /// The view of `kind`, named `name`: its pin hint and what it keeps after an erase follow from
-    /// the kind — OneDrive's work-or-school retention for any account but Personal.
+    /// the kind: OneDrive's work-or-school retention for any account but Personal.
     pub fn new(kind: ProviderKind, name: String, warning: Option<String>) -> Self {
         Self::of_folder(kind, name, warning, super::service::ICLOUD_FOLDER_NAME)
     }
 
-    /// [`Self::new`] for a sync folder called `folder` — an empty one, or one already named, keeps
+    /// [`Self::new`] for a sync folder called `folder`, an empty one, or one already named, keeps
     /// its own name, and the pin instruction says it (the providers re-check's #13 a). Google
     /// Drive's Mirror mode (`…, mirrored)`) keeps every file on this Mac: no pin instruction (#13 b).
     pub fn of_folder(kind: ProviderKind, name: String, warning: Option<String>, folder: &str) -> Self {
@@ -249,7 +249,7 @@ pub struct ProviderView {
     pub after_erase: String,
 }
 
-/// R37: what each provider keeps after Dibs deletes its files from the folder — shown after
+/// R37: what each provider keeps after Dibs deletes its files from the folder, shown after
 /// "This Mac removes its own files there now, and deletes the key that unlocks them." Never a
 /// promise that the files are gone: those copies are encrypted, and unreadable once the key and the
 /// recovery code are gone.
@@ -291,8 +291,8 @@ pub fn after_erase(kind: ProviderKind, work_or_school: bool) -> &'static str {
     }
 }
 
-/// What detection asks of the disk — a few `lstat`s, a `readlink`, one listing of
-/// `~/Library/CloudStorage`, the volume — and never a read inside a cloud folder. A trait so every
+/// What detection asks of the disk, a few `lstat`s, a `readlink`, one listing of
+/// `~/Library/CloudStorage`, the volume, and never a read inside a cloud folder. A trait so every
 /// case is a fixture test.
 pub trait Look {
     fn is_dir(&self, path: &Path) -> bool;
@@ -339,7 +339,7 @@ impl Look for Disk {
     }
 }
 
-/// R21: how to keep the sync folder downloaded, in each provider's own words — for one whose files
+/// R21: how to keep the sync folder downloaded, in each provider's own words, for one whose files
 /// can be online-only placeholders.
 pub fn pin_hint(kind: ProviderKind, folder: &str) -> Option<String> {
     let choose = |what: &str| format!("To keep it on this Mac: in Finder, Control-click the {folder} folder and choose {what}.");
@@ -418,7 +418,7 @@ const BOX_MACOS: &str = "Box Drive supports only the two newest versions of macO
 /// R1 step 8.
 const NOTHING_COPIES_IT: &str = "Nothing copies this folder to your other Macs unless you set up a sync app for it.";
 
-/// The folder as it really is: links followed, so `~/Dropbox` is Dropbox's — or, for a folder not
+/// The folder as it really is: links followed, so `~/Dropbox` is Dropbox's, or, for a folder not
 /// made yet, its parent's real path and its own name.
 fn resolved(folder: &Path, look: &dyn Look) -> PathBuf {
     if let Some(real) = look.canonical(folder) {
@@ -430,7 +430,7 @@ fn resolved(folder: &Path, look: &dyn Look) -> PathBuf {
     }
 }
 
-/// R1: which service carries `folder`, for `home`, in R1's order — iCloud Drive (Desktop & Documents
+/// R1: which service carries `folder`, for `home`, in R1's order, iCloud Drive (Desktop & Documents
 /// included), a `~/Library/CloudStorage` provider, Google Drive's mirrored folder, Dropbox's legacy
 /// folder, a Syncthing or Resilio Sync folder, a network share, a drive, and otherwise this Mac.
 pub fn detect(folder: &Path, home: &Path, look: &dyn Look) -> ProviderView {
@@ -527,7 +527,7 @@ const DRIVE_ONE_AT_A_TIME: &str = "A drive syncs your Macs only when you move it
 
 /// The cloud folders on this Mac a user may sync through, each by name (item 6 of FX-P, the
 /// owner's ruling 4): iCloud Drive first where it is on, then each `~/Library/CloudStorage`
-/// provider — the folder sync would use being a `Dibs Sync` inside its own (inside Google Drive's
+/// provider, the folder sync would use being a `Dibs Sync` inside its own (inside Google Drive's
 /// `My Drive`), never a provider's root itself. Read from one listing of `~/Library/CloudStorage`
 /// and an `lstat` each; nothing inside a cloud folder is read. SharePoint libraries are not offered
 /// (other people can read them); "Other folder…" can still choose one, and says so.
@@ -557,8 +557,8 @@ pub fn choices(home: &Path, look: &dyn Look) -> Vec<(PathBuf, ProviderView)> {
     out
 }
 
-/// Every service that would carry `folder` — iCloud Drive, a CloudStorage provider, Dropbox's legacy
-/// folder, Syncthing, Resilio Sync — by name: more than one is two engines fighting over one set of
+/// Every service that would carry `folder`, iCloud Drive, a CloudStorage provider, Dropbox's legacy
+/// folder, Syncthing, Resilio Sync, by name: more than one is two engines fighting over one set of
 /// files (R4 c).
 fn carriers(folder: &Path, home: &Path, look: &dyn Look) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -581,7 +581,7 @@ fn carriers(folder: &Path, home: &Path, look: &dyn Look) -> Vec<String> {
     out
 }
 
-/// Why `folder` — the folder sync would use — cannot be one, said for a person, if it cannot
+/// Why `folder`, the folder sync would use, cannot be one, said for a person, if it cannot
 /// (providers.md R4, R6). Nothing is written to find out.
 pub fn refusal(folder: &Path, home: &Path, look: &dyn Look) -> Option<String> {
     let storage = home.join("Library/CloudStorage");
@@ -628,8 +628,8 @@ pub fn refusal(folder: &Path, home: &Path, look: &dyn Look) -> Option<String> {
     if matches!(provider.kind, ProviderKind::OneDrive | ProviderKind::SharePoint) && look.volume(existing).case_sensitive == Some(true) {
         return Some("OneDrive does not sync a case-sensitive volume, and this folder is on one.".into());
     }
-    // R6: the path budget — Box's 255 characters and OneDrive's 400 inside the service's own folder
-    // [B8][O6], 1024 for the whole path elsewhere — against the longest key Dibs writes.
+    // R6: the path budget, Box's 255 characters and OneDrive's 400 inside the service's own folder
+    // [B8][O6], 1024 for the whole path elsewhere, against the longest key Dibs writes.
     let inside = |root: &str| -> Option<usize> {
         let root = storage.join(root);
         folder.strip_prefix(&root).ok().map(|rest| rest.as_os_str().len())
@@ -658,7 +658,7 @@ pub struct Findings {
     /// Folders a provider made a copy of (R17), by their path in the sync folder.
     pub duplicate_folders: BTreeSet<String>,
     /// Conflict copies of THIS Mac's own sealed segments, by the segment's key: two writers used
-    /// its uuid — a cloned Mac, a restored backup (R25).
+    /// its uuid, a cloned Mac, a restored backup (R25).
     pub own_segment_copies: BTreeSet<String>,
     /// Conflict copies of other Macs' sealed segments.
     pub segment_copies: usize,
@@ -677,7 +677,7 @@ pub struct Findings {
 pub enum CopyVerdict {
     /// Opens, and says something else than the original: a second writer under one uuid.
     Differs,
-    /// Opens, and is the original again — or the original cannot be read to say otherwise: a
+    /// Opens, and is the original again, or the original cannot be read to say otherwise: a
     /// duplicate the provider made, harmless.
     Same,
     /// Does not open under the key: litter anyone could write. Says nothing.
@@ -694,8 +694,8 @@ pub type CopyVerdicts = BTreeMap<String, (u64, Option<u64>, CopyVerdict)>;
 /// for the next round, unjudged and unsaid.
 pub const COPIES_PER_ROUND: usize = 4;
 
-/// Open `copy` as the object `original` — a provider's copy keeps the bytes, and the bytes are
-/// sealed to the original's name — and compare it with the original. Read in steps, each refusing
+/// Open `copy` as the object `original`, a provider's copy keeps the bytes, and the bytes are
+/// sealed to the original's name, and compare it with the original. Read in steps, each refusing
 /// what is not this Nest's before the next (the final re-check's P4): the header (its magic, this
 /// key's id, a length a segment of its kind can have), then the first chunk, authenticated, and
 /// only then the whole, bounded by `ceiling`. Junk costs a header.
@@ -732,7 +732,7 @@ fn copy_verdict(nest: &dyn Nest, key: &NestKey, copy: &str, original: &str, ceil
         }
         _ => return CopyVerdict::Litter,
     };
-    // The original unreadable — evicted, still arriving, damaged — says nothing yet; never "the
+    // The original unreadable, evicted, still arriving, damaged, says nothing yet; never "the
     // same" (P5). Gone, there is nothing a copy could be a second writer beside.
     match nest.get_bounded(original, ceiling) {
         Ok(bytes) => match crypto::open(key, original, &bytes) {
@@ -758,7 +758,7 @@ impl Findings {
         let mut fresh = 0usize;
         for (copy, original, own) in std::mem::take(&mut self.unverified) {
             let Some(object) = listed.get(&copy) else { continue };
-            // A copy of a Mac this Nest does not know — no registry entry of its in the folder — is
+            // A copy of a Mac this Nest does not know, no registry entry of its in the folder, is
             // nobody's second writer: not read at all (P4).
             let Some(shape) = keys::recognise(&original) else { continue };
             let Shape::Sealed { device, .. } = &shape else { continue };
@@ -807,7 +807,7 @@ impl Findings {
     }
 }
 
-/// What `listing` — a round's keys — holds that Dibs did not write, for the round to say. A key
+/// What `listing`, a round's keys, holds that Dibs did not write, for the round to say. A key
 /// `keys::recognise` accepts is Dibs's and is not looked at here; nothing here is read.
 pub fn findings<'a>(listing: impl IntoIterator<Item = &'a String>, own: &DeviceUuid) -> Findings {
     let mut out = Findings::default();
@@ -859,7 +859,7 @@ mod tests {
     }
 
     /// R17: a key under a provider's copy of `devices/`, of a device's folder or of its `blobs/`
-    /// names that copy — and no key Dibs writes names any.
+    /// names that copy, and no key Dibs writes names any.
     #[test]
     fn a_key_under_a_copied_folder_names_the_copy() {
         for (key, folder) in [
@@ -887,7 +887,7 @@ mod tests {
     }
 
     /// R25: every provider's spelling of a conflict copy, of every shape Dibs writes, is recognised
-    /// as one — with the object it is a copy of — and is never taken for the object itself.
+    /// as one, with the object it is a copy of, and is never taken for the object itself.
     #[test]
     fn every_providers_conflict_copy_of_every_shape_is_recognised_as_one() {
         let device = DeviceUuid::parse(UUID).expect("a uuid");
@@ -931,7 +931,7 @@ mod tests {
         assert_eq!(classify("devices/not-a-uuid/log-000001 2.dibs"), Declined::Conflict { spelling: Spelling::ICloud, of: None });
     }
 
-    /// R24: what macOS and every provider leave in a folder — and Dibs's own temporaries — is
+    /// R24: what macOS and every provider leave in a folder, and Dibs's own temporaries, is
     /// litter: never read, never counted, never a conflict.
     #[test]
     fn the_litter_macos_and_the_providers_leave_is_never_counted() {
@@ -961,7 +961,7 @@ mod tests {
         assert_eq!(classify(".DS_Store"), Declined::Litter);
     }
 
-    /// R22: Resilio Sync's Selective Sync placeholders are recognised — and so refused, never read
+    /// R22: Resilio Sync's Selective Sync placeholders are recognised, and so refused, never read
     /// and never deleted (that deletes the file on every Mac).
     #[test]
     fn resilio_placeholders_are_recognised() {
@@ -1040,7 +1040,7 @@ mod tests {
     }
 
     /// R1, R3: the provider of a folder, by its path and what is beside it, named as a person
-    /// would — every service the owner's ruling 4 names, and a generic File Provider — with its
+    /// would, every service the owner's ruling 4 names, and a generic File Provider, with its
     /// pin instructions where its files can be placeholders (R21) and its warnings (R34).
     #[test]
     fn every_providers_folder_is_named_as_a_person_would_say_it() {
@@ -1091,8 +1091,8 @@ mod tests {
         assert!(!ProviderKind::Box.hard_links_allowed() && ProviderKind::Dropbox.hard_links_allowed());
     }
 
-    /// The providers re-check's #13: the pin instruction names the folder as it is called — an empty
-    /// folder or one already named keeps its own name — and Google Drive's only where its files can
+    /// The providers re-check's #13: the pin instruction names the folder as it is called, an empty
+    /// folder or one already named keeps its own name, and Google Drive's only where its files can
     /// be online-only; OneDrive's work or school erase says what to answer its question.
     #[test]
     fn provider_words_are_true_of_the_folder_they_are_said_of() {
@@ -1107,8 +1107,8 @@ mod tests {
         assert!(after_erase(ProviderKind::OneDrive, true).contains("If OneDrive asks whether to remove many files, choose Remove."));
     }
 
-    /// R1 step 1: Desktop & Documents in iCloud — `~/Documents` is iCloud Drive's when iCloud Drive
-    /// keeps its link to it [A36] — and not otherwise.
+    /// R1 step 1: Desktop & Documents in iCloud, `~/Documents` is iCloud Drive's when iCloud Drive
+    /// keeps its link to it [A36], and not otherwise.
     #[test]
     fn documents_is_icloud_drives_only_while_desktop_and_documents_is_on() {
         let home = PathBuf::from("/Users/me");
@@ -1178,8 +1178,8 @@ mod tests {
         }
     }
 
-    /// R37: what each provider keeps after Dibs deletes its files — for how long, and how to remove
-    /// it — never a promise that they are gone, and never that they cannot be read.
+    /// R37: what each provider keeps after Dibs deletes its files, for how long, and how to remove
+    /// it, never a promise that they are gone, and never that they cannot be read.
     #[test]
     fn every_provider_says_what_it_keeps_after_an_erase() {
         let home = PathBuf::from("/Users/me");
@@ -1213,7 +1213,7 @@ mod tests {
         assert!(ProviderView::icloud_drive().after_erase.contains("Recently Deleted"));
     }
 
-    /// R5: no name Dibs writes is one some provider skips or forbids — a leading `.` or `~` (Box,
+    /// R5: no name Dibs writes is one some provider skips or forbids, a leading `.` or `~` (Box,
     /// OneDrive), a trailing `.tmp` on an object, `.nosync`/`.tmp` on a folder others must see
     /// (iCloud), leading or trailing spaces or dots, eight upper-case hex digits alone (Box),
     /// `" * : < > ? \\ |` (OneDrive, exFAT), Windows' reserved names. Over every key Dibs writes;

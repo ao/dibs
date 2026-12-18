@@ -1,39 +1,39 @@
 //! A TIFF that the PNG beside it rebuilds exactly is not stored; paste rebuilds it.
 //!
-//! macOS puts an uncompressed TIFF beside the PNG of a screenshot, and the app kept both — on
+//! macOS puts an uncompressed TIFF beside the PNG of a screenshot, and the app kept both, on
 //! purpose: macOS often declares the TIFF first, and an app that reads only TIFF must still get
 //! one. Measured on a backup of the user's history (the orchestrator, 2026-10-15): 95 TIFFs held
 //! 1,636 MiB, about 17 MiB each, beside 84 PNGs holding 76 MiB. The second encoding of the same
 //! picture was 95% of what the images cost, and with unlimited history and a 2 GiB budget about a
 //! hundred more screenshots fill it. The user's decision that day: **store only the PNG and
-//! rebuild the TIFF when pasting — only where the rebuild is provably identical; otherwise keep
+//! rebuild the TIFF when pasting, only where the rebuild is provably identical; otherwise keep
 //! both, exactly as before.**
 //!
 //! ## What "identical" is checked against
 //!
-//! Not the bytes. A TIFF of a picture can be laid out a hundred ways — strips of any height, any
-//! lossless compression — and two TIFFs that differ only in that paste the same picture. Not the
+//! Not the bytes. A TIFF of a picture can be laid out a hundred ways, strips of any height, any
+//! lossless compression, and two TIFFs that differ only in that paste the same picture. Not the
 //! samples alone either: a TIFF that drops the profile pastes in other colours, and one that drops
 //! the resolution pastes at another size, with every sample identical. Raycast ships exactly that
 //! (`20-competition/complaints.md` PF-37: its rebuilt TIFF loses the dpi).
 //!
-//! So the rebuild is made the way paste will make it — [`Clipboard::tiff_from_png`], AppKit's
+//! So the rebuild is made the way paste will make it, [`Clipboard::tiff_from_png`], AppKit's
 //! `NSBitmapImageRep` → `TIFFRepresentation`, tagged with the PNG's own `iCCP` profile
-//! ([`png_profile`]; `platform/macos/image.rs` says why the tag is needed) — and **what it decodes
+//! ([`png_profile`]; `platform/macos/image.rs` says why the tag is needed), and **what it decodes
 //! to** is compared with what the copy's own TIFF decodes to ([`meaning`]). Both are read by the
 //! `tiff` crate (0.11.3), the same decoder for both sides:
 //!
 //! | Read | From | Must |
 //! |---|---|---|
 //! | width, height | tags 256, 257 | be equal |
-//! | colour model | 262, 277, 258, 339 | be 8-bit RGB or RGBA, unsigned — else kept (CMYK, 16-bit, grey, palette, float) |
+//! | colour model | 262, 277, 258, 339 | be 8-bit RGB or RGBA, unsigned, else kept (CMYK, 16-bit, grey, palette, float) |
 //! | the profile | 34675, `ICCProfile`, its bytes | be equal, both present or both absent |
 //! | the size it pastes at | 282, 283, 296 (`XResolution`, `YResolution`, `ResolutionUnit`, as reduced fractions) | be equal |
-//! | alpha | 338, `ExtraSamples` | be equal — or differ only where no pixel's colour depends on it (below) |
-//! | every other tag — orientation, descriptions, anything private | its value, by number | be equal |
+//! | alpha | 338, `ExtraSamples` | be equal, or differ only where no pixel's colour depends on it (below) |
+//! | every other tag, orientation, descriptions, anything private | its value, by number | be equal |
 //! | the Exif directory | 34665, followed | hold nothing but macOS's screenshot comment and the pixel size (below) |
 //! | the pixels | the decoded samples, interleaved, by sha256 | be equal |
-//! | pages | the IFD chain | be one — a multi-page TIFF, or one with a thumbnail, is kept |
+//! | pages | the IFD chain | be one: a multi-page TIFF, or one with a thumbnail, is kept |
 //!
 //! Only how the samples are laid out is ignored: strip and tile offsets, counts and sizes
 //! (273, 278, 279, 322–325), the compression (259) where it is lossless (none, LZW, Deflate,
@@ -57,14 +57,14 @@
 //! `TIFFRepresentation` writes no Exif directory at all (`platform/macos/image.rs`). The pixel size
 //! repeats tags 256 and 257, so it is accepted when it equals them; the comment is a word of text
 //! no reader draws, so it is accepted when it is that word, and the clip says its rebuilt TIFF
-//! pastes without it ([`RebuiltFlavor::drops_comment`]). Any other Exif entry — a colour space, a
-//! gamma, a comment that says anything else — keeps the TIFF.
+//! pastes without it ([`RebuiltFlavor::drops_comment`]). Any other Exif entry, a colour space, a
+//! gamma, a comment that says anything else, keeps the TIFF.
 //!
 //! Measured, AppKit on macOS 26.7.1, 2026-10-15: an opaque Display P3 144 dpi image's own TIFF and
 //! the TIFF rebuilt from its PNG were byte-identical, 1440×900 and 2940×1912; with the profile tag,
 //! so were a screenshot-shaped pair tagged with this display's 4,064-byte profile (the verifier).
-//! The tests in `tests::appkit` hold AppKit to the claim this check needs — that its rebuild
-//! decodes to the screenshot's own TIFF — on every macOS run of the suite, against pairs written
+//! The tests in `tests::appkit` hold AppKit to the claim this check needs, that its rebuild
+//! decodes to the screenshot's own TIFF, on every macOS run of the suite, against pairs written
 //! the way `screencapture` writes them.
 //!
 //! **Every reason is recorded**, not only the first: a TIFF refused for its Exif directory is still
@@ -74,13 +74,13 @@
 //!
 //! [`RebuiltFlavor::digest`] is the sha256 of every tag and sample the check compared in the
 //! accepted rebuild, and [`RebuiltFlavor::rendering`] of the same less the tags that only describe
-//! the file (its name, description, software, date, artist, host, copyright — an explicit list,
+//! the file (its name, description, software, date, artist, host, copyright, an explicit list,
 //! so a tag nobody considered, an XMP packet carrying an orientation say, still counts). Paste
 //! rebuilds and asks both, and first that the rebuild carries no directory or Exif entry the check
-//! would refuse — neither digest holds the Exif directory. A match of the first is the TIFF the
+//! would refuse, neither digest holds the Exif directory. A match of the first is the TIFF the
 //! check accepted. A match of the second alone is a macOS update that changed only a description,
-//! and the TIFF is pasted. Anything else is a TIFF nobody checked: the paste goes out without it —
-//! every reader of the PNG still gets the exact picture — the user is told so on screen, and the
+//! and the TIFF is pasted. Anything else is a TIFF nobody checked: the paste goes out without it,
+//! every reader of the PNG still gets the exact picture, the user is told so on screen, and the
 //! clip keeps saying it.
 //!
 //! ## What is recorded on the clip
@@ -110,16 +110,16 @@ use ts_rs::TS;
 pub const UTI_PNG: &str = "public.png";
 pub const UTI_TIFF: &str = "public.tiff";
 
-/// `meta.rebuiltFlavors` — a [`RebuiltFlavor`] list.
+/// `meta.rebuiltFlavors`: a [`RebuiltFlavor`] list.
 pub const KEY_REBUILT: &str = "rebuiltFlavors";
-/// `meta.rebuildRefused` — a [`RebuildRefused`].
+/// `meta.rebuildRefused`: a [`RebuildRefused`].
 pub const KEY_REFUSED: &str = "rebuildRefused";
 
 /// Which check refused a clip. Raised whenever the check starts accepting something it refused
 /// before, so the clips it refused become candidates for Settings' reclaim again.
 ///
 /// 2: the rebuild carries the PNG's own profile, and macOS's Exif screenshot comment no longer
-/// refuses — which together were most screenshots, refused under 1.
+/// refuses, which together were most screenshots, refused under 1.
 pub const CHECK_VERSION: u32 = 2;
 
 /// A flavour a clip pastes and does not store, because it is rebuilt from another at paste time.
@@ -141,8 +141,8 @@ pub struct RebuiltFlavor {
     /// paste refuses a rebuild carrying any directory or Exif entry the check would not accept,
     /// whatever its digests say.
     pub digest: String,
-    /// The same, less the tags that only describe the file — its name, description, software,
-    /// date, artist, host and copyright — so a macOS update that changes one of those does not
+    /// The same, less the tags that only describe the file, its name, description, software,
+    /// date, artist, host and copyright, so a macOS update that changes one of those does not
     /// cost the paste its TIFF, while any tag nobody considered still counts as a change.
     #[serde(default)]
     pub rendering: String,
@@ -154,7 +154,7 @@ pub struct RebuiltFlavor {
     pub stale: bool,
 }
 
-/// Why a copy's TIFF was kept rather than rebuilt — on the clip as `meta.rebuildRefused`.
+/// Why a copy's TIFF was kept rather than rebuilt, on the clip as `meta.rebuildRefused`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RebuildRefused {
@@ -175,7 +175,7 @@ pub enum Mismatch {
     Undecodable,
     /// More than one image: a multi-page TIFF, or one carrying a thumbnail.
     Pages,
-    /// Not 8-bit unsigned RGB or RGBA — CMYK, 16-bit, grey, a palette, floating point.
+    /// Not 8-bit unsigned RGB or RGBA: CMYK, 16-bit, grey, a palette, floating point.
     Colour,
     /// Laid out in a way this check does not read: planar samples, bit-reversed bytes or a lossy
     /// compression.
@@ -191,7 +191,7 @@ pub enum Mismatch {
     Resolution,
     /// Alpha premultiplied in one and straight in the other, over a pixel whose colour that changes.
     Alpha,
-    /// Another tag differs — the orientation, a description, a private tag.
+    /// Another tag differs: the orientation, a description, a private tag.
     Metadata,
     Pixels,
 }
@@ -235,7 +235,7 @@ impl fmt::Display for Reasons<'_> {
 
 /// Tags that say how the samples are laid out in the file, and nothing about the picture.
 const LAYOUT: &[u16] = &[
-    259, // Compression — checked lossless before it is set aside
+    259, // Compression: checked lossless before it is set aside
     273, // StripOffsets
     278, // RowsPerStrip
     279, // StripByteCounts
@@ -263,7 +263,7 @@ const RESOLUTION: &[u16] = &[282, 283, 296];
 const COMPARED_BY_NAME: &[u16] = &[256, 257, 258, 277, 339, 282, 283, 296, ICC_PROFILE];
 /// Tags that describe the file and are drawn by no reader: DocumentName, ImageDescription,
 /// PageName, Software, DateTime, Artist, HostComputer, Copyright. The rendering digest leaves
-/// these out and nothing else — an XMP packet (700) can carry `tiff:Orientation`, which ImageIO
+/// these out and nothing else, an XMP packet (700) can carry `tiff:Orientation`, which ImageIO
 /// draws, so a list of what *is* drawn would have missed it (the verifier, 2026-10-15).
 const DESCRIPTIVE: &[u16] = &[269, 270, 285, 305, 306, 315, 316, 33432];
 
@@ -294,7 +294,7 @@ pub(crate) struct Meaning {
     alpha_neutral: bool,
     /// Whether its Exif directory held macOS's comment "Screenshot".
     comment: bool,
-    /// What keeps it however the comparison goes — a directory this check does not read — found
+    /// What keeps it however the comparison goes, a directory this check does not read, found
     /// with the picture still decoded, so a refusal can say whether the picture matched too.
     problems: Vec<Mismatch>,
 }
@@ -561,7 +561,7 @@ pub(crate) fn meaning(tiff: &[u8]) -> Result<Meaning, Vec<Mismatch>> {
     })
 }
 
-/// sha256 of a picture's samples — 17 MB for a Retina screenshot, hashed twice per capture and once
+/// sha256 of a picture's samples: 17 MB for a Retina screenshot, hashed twice per capture and once
 /// per paste, so through `aws-lc-rs` and the CPU's SHA instructions (`Cargo.toml` says why not
 /// `sha2`): 51 ms through `sha2` in a debug build, which was most of the paste's cost.
 fn sample_digest(samples: &[u8]) -> [u8; 32] {
@@ -571,7 +571,7 @@ fn sample_digest(samples: &[u8]) -> [u8; 32] {
     out
 }
 
-/// Every way the rebuild does not paste as the copy's own TIFF does — the table in the module docs,
+/// Every way the rebuild does not paste as the copy's own TIFF does, the table in the module docs,
 /// in the order that names the most useful reason first.
 fn same(original: &Meaning, rebuilt: &Meaning) -> Vec<Mismatch> {
     let mut found = Vec::new();
@@ -608,7 +608,7 @@ fn same(original: &Meaning, rebuilt: &Meaning) -> Vec<Mismatch> {
     found
 }
 
-/// The profile a PNG carries in its `iCCP` chunk, decompressed, if it has one — what the rebuild
+/// The profile a PNG carries in its `iCCP` chunk, decompressed, if it has one, what the rebuild
 /// is tagged with ([`Clipboard::tiff_from_png`]). Read by `image`'s PNG decoder (the `png` crate),
 /// which stops at the first image data, so it costs the header chunks and the profile's inflate.
 pub fn png_profile(png: &[u8]) -> Option<Vec<u8>> {
@@ -629,8 +629,8 @@ pub struct Accepted {
 /// Whether `clipboard` rebuilds this TIFF from this PNG exactly; what paste checks against if it
 /// does, and every reason found if it does not.
 ///
-/// The copy's own TIFF is read first, so one this check could never accept — several pages, CMYK,
-/// 16-bit — costs no rebuild. One kept only for a directory it carries is still compared.
+/// The copy's own TIFF is read first, so one this check could never accept, several pages, CMYK,
+/// 16-bit, costs no rebuild. One kept only for a directory it carries is still compared.
 pub fn check(png: &[u8], tiff: &[u8], clipboard: &dyn Clipboard) -> Result<Accepted, Vec<Mismatch>> {
     let original = meaning(tiff)?;
     let mut refused = original.problems.clone();
@@ -713,7 +713,7 @@ pub(crate) enum Verdict {
 /// its length, and its bytes unless it was over the per-type ceiling.
 ///
 /// **A TIFF over the ceiling stays dropped, unread** (`NoPair`). The ceiling bounds what a copy may
-/// put on Dibs's heap (`capture::limits`), and checking the TIFF would mean reading all of it —
+/// put on Dibs's heap (`capture::limits`), and checking the TIFF would mean reading all of it,
 /// so it is shed exactly as it was, and the clip pastes the PNG, as it did.
 pub(crate) fn judge(read: &[(String, u64, Option<Vec<u8>>)], clipboard: &dyn Clipboard) -> Verdict {
     let whole = |uti: &str| {
@@ -733,7 +733,7 @@ pub(crate) fn judge(read: &[(String, u64, Option<Vec<u8>>)], clipboard: &dyn Cli
     }
 }
 
-/// The plan again, with the TIFF costing nothing — what a rebuilt TIFF costs the history.
+/// The plan again, with the TIFF costing nothing, what a rebuilt TIFF costs the history.
 ///
 /// So a screenshot that fits only without its TIFF is kept with it, as a rebuild, rather than
 /// shedding it to the room (`limits::plan`). Unless that plan sheds the PNG the TIFF would be
@@ -748,7 +748,7 @@ pub(crate) fn replan(
         return plan;
     };
     // Planned without the TIFF at all, rather than as a TIFF of length 0: a flavour of no bytes
-    // still costs its row (`store::cost::flavor`), and a rebuilt TIFF has none — what it costs is
+    // still costs its row (`store::cost::flavor`), and a rebuilt TIFF has none, what it costs is
     // its entry in the metadata, which the plan's overhead bounds and step 8 charges exactly.
     let measured: Vec<(&str, u64)> = read
         .iter()
@@ -798,7 +798,7 @@ pub(crate) fn refused_entry(reasons: &[Mismatch]) -> RebuildRefused {
 ///
 /// After `extract_meta`, which has seen the TIFF: a clip's description, dimensions and thumbnail
 /// are what the copy's first image says, and a screenshot whose TIFF came first is a "TIFF image"
-/// still — it pastes one.
+/// still, it pastes one.
 pub(crate) fn settle(
     verdict: &Verdict,
     meta: &mut Value,
@@ -830,8 +830,8 @@ pub(crate) fn settle(
 /// The image flavour the preview pane paints: the copy's first that `is_image` accepts, except that
 /// a TIFF gives way to any other image of the same copy.
 ///
-/// macOS declares a screenshot's TIFF ahead of its PNG, and they are one picture — the TIFF
-/// uncompressed, about 17 MB where the PNG is one — and the pane is sent the image as base64.
+/// macOS declares a screenshot's TIFF ahead of its PNG, and they are one picture, the TIFF
+/// uncompressed, about 17 MB where the PNG is one, and the pane is sent the image as base64.
 /// `extract_meta` drew the row's thumbnail from the first, so row and pane show one picture through
 /// two encodings; a copy that kept both because the check refused them differs, at most, in a
 /// translucent edge's rounding or in metadata no pane draws.
@@ -845,7 +845,7 @@ pub fn image_to_show(
 }
 
 /// The rebuilt flavours a clip's meta lists; empty for an ordinary clip, and for one whose entry
-/// does not parse — which then pastes what it stores, rather than not at all.
+/// does not parse, which then pastes what it stores, rather than not at all.
 pub fn rebuilt_flavors(meta: &Value) -> Vec<RebuiltFlavor> {
     meta.get(KEY_REBUILT)
         .cloned()
@@ -869,7 +869,7 @@ pub struct Pasted {
 /// it rebuilds nothing.
 ///
 /// A rebuild that matches neither digest is left out, and said: in [`Pasted::warning`], for the
-/// toast, and on the clip (`stale`), for the preview pane — so the user who pastes into an app
+/// toast, and on the clip (`stale`), for the preview pane, so the user who pastes into an app
 /// that reads only TIFF and gets nothing has been told why, and is told again where they look.
 ///
 /// The messages of an `Err` are the ones `paste_clip` returned before it called this.
@@ -971,7 +971,7 @@ pub(crate) mod fixtures {
     pub struct Spec {
         pub width: u32,
         pub height: u32,
-        /// `ExtraSamples` for an RGBA TIFF — 1 premultiplied, 2 straight — or `None` for RGB.
+        /// `ExtraSamples` for an RGBA TIFF, 1 premultiplied, 2 straight, or `None` for RGB.
         pub alpha: Option<u16>,
         pub profile: Option<Vec<u8>>,
         /// The resolution as the fraction written, per inch; `None` leaves the crate's default.
@@ -980,7 +980,7 @@ pub(crate) mod fixtures {
         pub orientation: Option<u16>,
         /// An `ImageDescription`, a tag no reader draws.
         pub description: Option<&'static str>,
-        /// An XMP packet (tag 700) — which ImageIO does read, for `tiff:Orientation` among others.
+        /// An XMP packet (tag 700), which ImageIO does read, for `tiff:Orientation` among others.
         pub xmp: Option<&'static [u8]>,
         /// An Exif directory of these entries, `(tag, bytes)`, written before the image.
         pub exif: Vec<(u16, ExifValue)>,
@@ -1118,7 +1118,7 @@ pub(crate) mod fixtures {
         out.into_inner()
     }
 
-    /// Two pages — what a multi-page TIFF or one carrying a thumbnail looks like to a reader.
+    /// Two pages: what a multi-page TIFF or one carrying a thumbnail looks like to a reader.
     pub fn two_pages(spec: &Spec) -> Vec<u8> {
         let mut out = Cursor::new(Vec::new());
         {
@@ -1155,8 +1155,8 @@ pub(crate) mod fixtures {
         out.into_inner()
     }
 
-    /// A real PNG of the same samples. The fake clipboard does not read it — it answers with the
-    /// TIFF a test declared — but `extract_meta` does, so it is a picture.
+    /// A real PNG of the same samples. The fake clipboard does not read it, it answers with the
+    /// TIFF a test declared, but `extract_meta` does, so it is a picture.
     pub fn png(spec: &Spec) -> Vec<u8> {
         png_with(spec, None)
     }
@@ -1240,7 +1240,7 @@ mod tests {
 
     #[test]
     fn a_rebuild_at_another_resolution_is_kept_and_the_same_resolution_spelled_otherwise_is_not() {
-        // 144 dpi pastes a Retina screenshot at its size on screen; 72 pastes it twice as large —
+        // 144 dpi pastes a Retina screenshot at its size on screen; 72 pastes it twice as large,
         // what Raycast's rebuilt TIFF does (PF-37). 1440/10 is 144.
         let spec = Spec::screenshot();
         let at_72 = Spec { dpi: Some((72, 1)), ..spec.clone() };
@@ -1332,7 +1332,7 @@ mod tests {
 
     /// Every rebuilt clip stored this digest in `meta.rebuiltFlavors[].digest`, and paste checks
     /// today's rebuild against it. A renamed domain would match no stored digest, so every rebuilt
-    /// TIFF would paste as its PNG alone — and that TIFF was never stored, so it cannot come back.
+    /// TIFF would paste as its PNG alone, and that TIFF was never stored, so it cannot come back.
     #[test]
     fn a_rebuilt_tiffs_digest_is_the_one_its_clip_stored() {
         assert_eq!(fixed_meaning().digest(), "3f46e1d6a767c43b7059bcfd52443edb7ce21c54397b287f825872057f8d4034");
@@ -1387,7 +1387,7 @@ mod tests {
 
     #[test]
     fn a_refusal_names_every_reason_and_not_only_the_first() {
-        // Kept for its Exif, the TIFF is still compared — so the record says the profile would not
+        // Kept for its Exif, the TIFF is still compared, so the record says the profile would not
         // have matched either, which an early return hid (the verifier's finding 2 masked 1).
         let mut exif = screencapture_exif(200, 120);
         exif.push((40961, ExifValue::Short(1)));
@@ -1489,7 +1489,7 @@ mod tests {
         assert_eq!((rebuilt[0].uti.as_str(), rebuilt[0].from.as_str()), (UTI_TIFF, UTI_PNG));
         assert_eq!((rebuilt[0].at, rebuilt[0].bytes), (0, tiff.len() as u64));
         assert_eq!(rebuilt[0].digest, meaning(&tiff).unwrap().digest());
-        // Described as the copy it was — a TIFF first — and the note survives SQLite.
+        // Described as the copy it was, a TIFF first, and the note survives SQLite.
         assert_eq!(clip.preview_text, "TIFF image 200×120");
         let read_back = clips::get(&c.store, &clip.id).unwrap().unwrap();
         assert_eq!(rebuilt_flavors(&read_back.meta), rebuilt);
@@ -1500,8 +1500,8 @@ mod tests {
     fn the_byte_budget_charges_a_rebuilt_screenshot_its_png_and_never_the_tiff() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // The budget is a sum of stored costs (`store::cost`), and a rebuilt screenshot's must be
-        // computed from what it stores after `settle` — its PNG, and its metadata with the entry
-        // that says how to rebuild the TIFF — never from the TIFF it dropped. Stored both ways
+        // computed from what it stores after `settle`, its PNG, and its metadata with the entry
+        // that says how to rebuild the TIFF, never from the TIFF it dropped. Stored both ways
         // from the same copy, the difference is exactly the TIFF's flavour charge, less the
         // difference in metadata, to the byte.
         let spec = Spec::screenshot();
@@ -1583,7 +1583,7 @@ mod tests {
     fn a_recopy_of_a_rebuilt_screenshot_is_deduped_and_not_checked_again() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // The dedupe identity is the PNG's hash whether or not the TIFF is stored, and step 5b
-        // runs after the dedupe — so the second copy bumps the first and costs no rebuild.
+        // runs after the dedupe, so the second copy bumps the first and costs no rebuild.
         let c = Copier::new();
         let spec = Spec::screenshot();
         let (png, tiff) = (png(&spec), tiff(&spec));
@@ -1625,7 +1625,7 @@ mod tests {
     fn a_screenshot_the_user_asked_never_to_record_leaves_nothing_in_the_log() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // Step 5b runs before the ignore patterns, so what it found must not reach the log for a
-        // copy step 7 then drops — the rule `pipeline`'s probes C and C2 hold for size refusals.
+        // copy step 7 then drops, the rule `pipeline`'s probes C and C2 hold for size refusals.
         // The control is the test above, where the same verdict on a stored copy is logged.
         let c = Copier::new();
         c.settings.set("clipboard.ignoredRegexps", json!(["^internal-only"])).unwrap();
@@ -1665,7 +1665,7 @@ mod tests {
         let _capture_turns = crate::self_write::share_capture_turns();
         // Decided: the ceiling bounds what a copy may put on Dibs's heap, and checking the TIFF
         // means reading all of it. So it is shed, unread, exactly as before, and the clip pastes
-        // its PNG as it did — rather than read past the user's limit to be rebuilt.
+        // its PNG as it did, rather than read past the user's limit to be rebuilt.
         let c = Copier::new();
         let spec = Spec::screenshot();
         let (png, tiff) = (png(&spec), tiff(&spec));
@@ -1686,10 +1686,10 @@ mod tests {
     fn a_screenshot_that_fits_only_without_its_tiff_keeps_it_as_a_rebuild() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // The room the budget leaves holds the PNG and not the TIFF. Before, the plan shed the
-        // TIFF to fit — the control, with a TIFF AppKit does not rebuild. Now the TIFF costs
+        // TIFF to fit, the control, with a TIFF AppKit does not rebuild. Now the TIFF costs
         // nothing but its entry in the metadata, so the copy keeps it, rebuilt, and pastes it.
         // The budget is the room's own arithmetic (`limits`): the pins, the copy's overhead and
-        // its PNG's charge, and 10 bytes — far less than the TIFF's.
+        // its PNG's charge, and 10 bytes, far less than the TIFF's.
         let spec = Spec::screenshot();
         let (png, tiff) = (png(&spec), tiff(&spec));
         let budget = |c: &Copier| {
@@ -1734,7 +1734,7 @@ mod tests {
     fn a_rebuild_that_no_longer_decodes_to_the_one_checked_is_left_out_of_the_paste() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // AppKit after an update, writing another picture for the same PNG: the paste carries the
-        // PNG — the exact picture, for every app that reads it — and not a TIFF nobody checked.
+        // PNG, the exact picture, for every app that reads it, and not a TIFF nobody checked.
         let c = Copier::new();
         let spec = Spec::screenshot();
         let (png, tiff) = (png(&spec), tiff(&spec));
@@ -1773,7 +1773,7 @@ mod tests {
     fn a_rebuild_that_draws_another_picture_is_left_out_and_the_user_is_told_where_they_look() {
         let _capture_turns = crate::self_write::share_capture_turns();
         // §1.1: an app that reads only TIFF gets nothing from this paste, so the toast says so,
-        // and the clip goes on saying so in the preview pane — and stops once AppKit matches again.
+        // and the clip goes on saying so in the preview pane, and stops once AppKit matches again.
         let c = Copier::new();
         let spec = Spec::screenshot();
         let (png, tiff) = (png(&spec), tiff(&spec));
@@ -1837,8 +1837,8 @@ mod tests {
     #[test]
     fn a_clip_lists_its_flavours_in_the_order_it_was_copied_with() {
         let _capture_turns = crate::self_write::share_capture_turns();
-        // `load_flavors` read them by UTI, so `Clip.flavors` — the preview's types row, and the
-        // order `get_clip_image` said was "the pasteboard's own preference order" — was alphabetical.
+        // `load_flavors` read them by UTI, so `Clip.flavors`, the preview's types row, and the
+        // order `get_clip_image` said was "the pasteboard's own preference order", was alphabetical.
         let c = Copier::new();
         c.clipboard.set_contents(&[
             ("public.utf8-plain-text", b"styled".to_vec()),
@@ -1912,7 +1912,7 @@ mod tests {
         use crate::platform::{FlavorRead, Result as PlatformResult};
 
         /// The fake pasteboard with AppKit's own encoder: nothing here touches the real
-        /// pasteboard — the user's copy of Dibs is watching it — and the rebuild is the real
+        /// pasteboard, the user's copy of Dibs is watching it, and the rebuild is the real
         /// one.
         struct AppKit(FakeClipboard);
 
@@ -1985,7 +1985,7 @@ mod tests {
             assert_ne!(srgb_rebuilt.tags.get(&ICC_PROFILE), p3_rebuilt.tags.get(&ICC_PROFILE));
             assert_eq!(p3_rebuilt.tags[&282], [Canon::Ratio(144, 1)]);
             assert_eq!(p3_rebuilt.tags[&296], [Canon::Int(2)], "inches");
-            // 72 dpi is the resolution a TIFF reader assumes, and AppKit leaves it unwritten — in
+            // 72 dpi is the resolution a TIFF reader assumes, and AppKit leaves it unwritten, in
             // its own TIFF and in the rebuild alike, so the two still agree.
             assert_eq!(srgb_rebuilt.tags.get(&282), None);
             assert_eq!(meaning(&srgb.tiff).unwrap().tags.get(&282), None);
@@ -2008,7 +2008,7 @@ mod tests {
         #[test]
         fn appkit_rebuilds_rgba_that_is_opaque_or_shadowed_black_and_keeps_translucent_colour() {
             // AppKit's TIFF of a premultiplied bitmap is tagged associated (1) and its rebuild from
-            // the straight PNG unassociated (2) — measured, and asserted so the tolerance below is
+            // the straight PNG unassociated (2), measured, and asserted so the tolerance below is
             // known to be what makes these pass.
             let opaque = shot(4, true, 144.0);
             let rebuilt = meaning(&appkit_rebuild(&opaque.png)).unwrap();
@@ -2081,7 +2081,7 @@ mod tests {
             assert!(appkit_check(&png, &tiff(&spec)).is_ok(), "{:?}", appkit_check(&png, &tiff(&spec)));
         }
 
-        /// Display P3 with its description changed and its profile ID cleared — the system
+        /// Display P3 with its description changed and its profile ID cleared, the system
         /// profile's colours under another name, as a display's own profile is.
         fn renamed_display_p3() -> Vec<u8> {
             let mut icc = std::fs::read("/System/Library/ColorSync/Profiles/Display P3.icc")
@@ -2095,10 +2095,10 @@ mod tests {
         }
 
         /// A display-style profile of about 4 KB: Display P3's tags, and a private one of 3.5 KB
-        /// standing for the calibration data a display's profile carries. Built by hand — header,
-        /// tag table, tag data — so it is nobody's display, and then written once by ColorSync,
+        /// standing for the calibration data a display's profile carries. Built by hand, header,
+        /// tag table, tag data, so it is nobody's display, and then written once by ColorSync,
         /// as a display's own profile is: a profile ColorSync did not write is re-serialised by
-        /// ImageIO's PNG writer — a new date, its tags reordered — and not by its TIFF writer, so
+        /// ImageIO's PNG writer, a new date, its tags reordered, and not by its TIFF writer, so
         /// the two halves of the pair would carry different bytes. Measured, 2026-10-15: written
         /// once, a profile is kept byte for byte from then on, and so is this display's.
         fn display_style_profile() -> Vec<u8> {
@@ -2147,7 +2147,7 @@ mod tests {
         #[test]
         fn appkit_rebuilds_a_screenshot_in_a_displays_own_profile_once_tagged_with_it() {
             // The verifier's finding 1. A screenshot is tagged with the display's profile; ImageIO
-            // writes `cICP` beside `iCCP`, and AppKit's reader prefers `cICP` — so untagged, the
+            // writes `cICP` beside `iCCP`, and AppKit's reader prefers `cICP`, so untagged, the
             // rebuild comes back in the system's Display P3 and is refused. Both fixtures are
             // refused that way, and accepted with the PNG's own profile.
             for icc in [renamed_display_p3(), display_style_profile()] {
@@ -2169,7 +2169,7 @@ mod tests {
         fn appkit_rebuilds_a_screenshot_written_with_screencaptures_exif() {
             // The verifier's finding 2: the properties `screencapture` imports give ImageIO's TIFF
             // an Exif directory AppKit's rebuild does not have. Accepted, and the clip is told the
-            // comment goes — for the system profile and for a display's.
+            // comment goes, for the system profile and for a display's.
             for space in [Space::DisplayP3, Space::Icc(&display_style_profile())] {
                 let s = imageio_screenshot(W, H, 3, &pixels(3), space, 144.0, true);
                 assert!(meaning(&s.tiff).unwrap().comment, "the fixture has no screenshot comment");
@@ -2181,7 +2181,7 @@ mod tests {
         #[test]
         fn a_screenshot_captured_and_pasted_through_appkit_pastes_the_tiff_it_was_copied_with() {
             // End to end, the claim the user decided on: stored as the PNG alone, pasted with a
-            // TIFF that decodes to the copy's own — samples, profile and size — in its slot.
+            // TIFF that decodes to the copy's own, samples, profile and size, in its slot.
             let s = imageio_screenshot(W, H, 3, &pixels(3), Space::Icc(&display_style_profile()), 144.0, true);
             let dir = tempfile::tempdir().unwrap();
             let clipboard = AppKit(FakeClipboard::new());
@@ -2209,7 +2209,7 @@ mod tests {
         /// MacBook Pro (2940×1912, 16.9 MB of TIFF). A measurement, not a check: `cargo test` runs
         /// it only when asked, `-- --ignored --nocapture measure_`. It reads no pasteboard.
         ///
-        /// "Before" is not run — the code it would need is gone — but derived: a capture that
+        /// "Before" is not run, the code it would need is gone, but derived: a capture that
         /// stores both, as before, less the decode of the TIFF that the check now adds to it.
         #[test]
         #[ignore = "a measurement: run on purpose with --ignored --nocapture"]

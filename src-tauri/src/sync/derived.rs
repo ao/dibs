@@ -21,7 +21,7 @@ use crate::store::{clips, Store};
 pub const META_DERIVED_FROM: &str = "derivedFrom";
 pub const META_DERIVED_APPS: &str = "derivedFromApps";
 pub const META_KEPT_HERE: &str = "syncKeptHere";
-/// Made from a clip whose secrecy is uncertain — a password manager's, or one its app marked
+/// Made from a clip whose secrecy is uncertain, a password manager's, or one its app marked
 /// concealed (`capture::secrecy::clip_is_uncertain`), or one made from such a clip. Ask never
 /// reads it, as it never reads its source. Absent on every other row.
 pub const META_DERIVED_UNCERTAIN: &str = "derivedFromUncertain";
@@ -31,7 +31,7 @@ pub const TURNS_KEPT: usize = 32;
 /// Conversations whose sources are remembered, so a follow-up inherits what its thread began with.
 pub const CONVERSATIONS_KEPT: usize = 32;
 
-/// Where a text Dibs made came from: the clips it was made from, or — when that cannot be told —
+/// Where a text Dibs made came from: the clips it was made from, or, when that cannot be told,
 /// UNKNOWN, which keeps what is made from it on this Mac. FAIL CLOSED, by the ruling of round 2:
 /// a thread resumed after a relaunch, or one older than this registry keeps, has sources this run
 /// never saw, and an answer that no noted turn wrote may have been made from anything.
@@ -112,7 +112,7 @@ impl Registry {
     }
 
     /// An Ask turn in `conversation` begins, made from `sources`. It is noted with them AND with
-    /// everything its conversation was noted with before, and the conversation keeps them all — so
+    /// everything its conversation was noted with before, and the conversation keeps them all, so
     /// a follow-up ("make it shorter" after ⌘⇧S on a clip, whose own message cites nothing) is made
     /// from that clip too. `resumed` is a thread with earlier turns: if this run never saw its
     /// beginning (a relaunch since, or more than [`CONVERSATIONS_KEPT`] threads ago), its sources
@@ -137,8 +137,8 @@ impl Registry {
         all
     }
 
-    /// More sources for a turn under way — the clips an Ask look-up (`ai.tools`) found and handed
-    /// to the model — added to the turn and to its conversation.
+    /// More sources for a turn under way, the clips an Ask look-up (`ai.tools`) found and handed
+    /// to the model, added to the turn and to its conversation.
     pub fn note_found(&self, conversation: &str, turn: &str, found: &[String]) {
         if found.is_empty() {
             return;
@@ -158,7 +158,7 @@ impl Registry {
     }
 
     /// The provenance of `push_clip`'s text: the newest noted turn whose answer Ask's ledger says
-    /// the text is (`ai::answered::Ledger::check`, so the answer as the card drew it matches) —
+    /// the text is (`ai::answered::Ledger::check`, so the answer as the card drew it matches),
     /// or UNKNOWN when no noted turn's is: `push_clip` only ever files text Dibs made, so a text
     /// nothing here accounts for was made from something this run cannot name.
     pub fn provenance_of_answer(&self, is_answer_of: &dyn Fn(&str) -> bool) -> Provenance {
@@ -167,7 +167,7 @@ impl Registry {
     }
 }
 
-/// Every clip id `texts` cite as `dibs://clip/<id>` (`crate::links::CLIP`) — what an Ask look-up's
+/// Every clip id `texts` cite as `dibs://clip/<id>` (`crate::links::CLIP`), what an Ask look-up's
 /// items cite (`ipc::commands::NotingTool`), and, in `ask_send`, every clip a kept turn was sent with
 /// (`ai::kept`), read as the hide reads a link. Not how a question's sources are read: a note
 /// attached to one cites clips the question never handed over (`ipc::commands::asked_about_clips`).
@@ -217,7 +217,7 @@ pub fn inherited(store: &Store, sources: &[String]) -> Inherited {
     let mut out = Inherited { from: sources.to_vec(), ..Inherited::default() };
     for id in sources {
         let Ok(Some(source)) = clips::get(store, id) else {
-            // Gone already — deleted, evicted — so what it was cannot be read: kept here, the
+            // Gone already, deleted, evicted, so what it was cannot be read: kept here, the
             // direction that never sends a clip the user may have meant to keep to one Mac.
             out.kept_here = true;
             continue;
@@ -227,7 +227,7 @@ pub fn inherited(store: &Store, sources: &[String]) -> Inherited {
             out.kept_here = true;
         }
         // A password manager's clip, one its app marked concealed, or one made from either: not
-        // hidden, so nothing else here keeps what is made of it — and Ask must not read it either.
+        // hidden, so nothing else here keeps what is made of it, and Ask must not read it either.
         if crate::capture::secrecy::clip_is_uncertain(&source) {
             out.kept_here = true;
             out.uncertain = true;
@@ -320,7 +320,7 @@ mod tests {
     #[test]
     fn a_clip_made_from_a_marked_or_password_manager_clip_is_kept_here() {
         // A summary of a password copied from Passwords, or a rewrite of a private window's copy,
-        // is made of something Dibs cannot judge to be anything but a secret — so it stays on
+        // is made of something Dibs cannot judge to be anything but a secret, so it stays on
         // this Mac as its source does (`capture::secrecy::uncertain`). Neither source is hidden,
         // so nothing else here would keep it.
         let store = Store::open_in_memory().expect("store");
@@ -356,7 +356,7 @@ mod tests {
     }
 
     /// The parser, alone: each id once, in order, and a note's link is not a clip's. Which texts it
-    /// is given decides what is a source — a look-up's item cites; a question's sources are its
+    /// is given decides what is a source, a look-up's item cites; a question's sources are its
     /// headers' clips, read by `ipc::commands::asked_about_clips` (fix round 4). The name is older
     /// than that, and kept: the release gate's baselines list tests by name.
     #[test]
@@ -366,8 +366,8 @@ mod tests {
         assert!(cited_clips(["no citations here", CLIP]).is_empty());
     }
 
-    /// The bug hunt (0.5.0): a link cut off by a character outside ASCII — a model's
-    /// `dibs://clip/…`, a quote's `dibs://clip/”` — names no clip, and is read past rather than
+    /// The bug hunt (0.5.0): a link cut off by a character outside ASCII, a model's
+    /// `dibs://clip/…`, a quote's `dibs://clip/”`, names no clip, and is read past rather than
     /// sliced through; and a doubled link names the id at its end, as the hide's scrub reads it
     /// (`store::conversations`), so the two cannot disagree about what a turn sent.
     #[test]
@@ -379,7 +379,7 @@ mod tests {
     }
 
     /// Phase 2, item 4: "Ask AI about this" hands a clip over as the question's context, and
-    /// `composeUserContent` (`surfaces/ask/context.ts`) cites it by its link in that header — so it
+    /// `composeUserContent` (`surfaces/ask/context.ts`) cites it by its link in that header, so it
     /// is the turn's source, and an answer kept as a clip inherits where it came from: an excluded
     /// app's clip, asked about, makes an answer that stays on this Mac too.
     #[test]
@@ -416,8 +416,8 @@ mod tests {
         assert_eq!(registry.note_ask("conv-2", "next", &[], true), clip(&["found-by-search"]));
     }
 
-    /// FAIL CLOSED: a thread this run never saw begin — Dibs was relaunched since, or it is
-    /// older than [`CONVERSATIONS_KEPT`] threads — has sources this run cannot name, and an answer
+    /// FAIL CLOSED: a thread this run never saw begin, Dibs was relaunched since, or it is
+    /// older than [`CONVERSATIONS_KEPT`] threads, has sources this run cannot name, and an answer
     /// no noted turn wrote may have been made from anything. Both are kept here.
     #[test]
     fn what_this_run_cannot_trace_is_kept_here() {

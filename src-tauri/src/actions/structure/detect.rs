@@ -1,4 +1,4 @@
-//! Is this text a table, and what kind? — a score per reader, and the best one wins.
+//! Is this text a table, and what kind? a score per reader, and the best one wins.
 //!
 //! ## The failure that matters
 //!
@@ -7,7 +7,7 @@
 //! on prose puts five "Paste as …" rows at the top of the → panel for an email, and
 //! teaches the user that the panel's first rows are noise. So, as there, `None` is the
 //! default, every reader has gates that refuse cheaply, and the evidence is a committed
-//! pair of corpora — [`tests::NEVER_A_TABLE`] (prose, code, logs, lists, single lines)
+//! pair of corpora: [`tests::NEVER_A_TABLE`] (prose, code, logs, lists, single lines)
 //! and [`tests::ALWAYS_A_TABLE`] (what Excel, Sheets, Numbers, psql, kubectl, ps, df and
 //! a Markdown answer actually put on the pasteboard), each with the shape it must read
 //! as.
@@ -19,9 +19,9 @@
 //!   is still two records).
 //! - **Every row agrees on the column count.** Exactly for fewer than five rows, nine in
 //!   ten beyond.
-//! - **Code is refused** — a cell with unbalanced brackets (`foo(a, b)` split at the
+//! - **Code is refused**: a cell with unbalanced brackets (`foo(a, b)` split at the
 //!   comma), lines ending in `;` `{` `}`, a column of `=`.
-//! - **Prose is refused** — cells that read as sentences, a comma that splits a number
+//! - **Prose is refused**: cells that read as sentences, a comma that splits a number
 //!   (`1,000 dollars`, the `,123` of a log timestamp), and a single space after every
 //!   comma counts against.
 //!
@@ -47,7 +47,7 @@ fn confidence(points: i32) -> f32 {
     points as f32 / 100.0
 }
 
-/// Whether a confidence clears [`OFFER`] — the one comparison every caller makes, so the
+/// Whether a confidence clears [`OFFER`], the one comparison every caller makes, so the
 /// palette, the preview and the image verb cannot disagree at the threshold.
 pub fn offered(confidence: f32) -> bool {
     (confidence * 100.0).round() as i32 >= OFFER_POINTS
@@ -64,16 +64,16 @@ pub const SAMPLE_BYTES: usize = 64 * 1024;
 /// How many records a delimited sample is read to.
 const SAMPLE_RECORDS: usize = 2_000;
 
-/// Where a table came from — which reader found it.
+/// Where a table came from, which reader found it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Source {
     Tsv,
     Csv,
-    /// CSV with `;` — what Excel writes where the decimal separator is a comma.
+    /// CSV with `;`: what Excel writes where the decimal separator is a comma.
     Semicolon,
     /// A GitHub-flavoured Markdown table.
     Markdown,
-    /// Pipes with borders: psql, mysql, a box drawing — or framed rows.
+    /// Pipes with borders: psql, mysql, a box drawing, or framed rows.
     Pipe,
     /// Columns of spaces: terminal output.
     Aligned,
@@ -110,7 +110,7 @@ pub struct Detection {
 
 /// The best table in `text` scoring at least [`OFFER`], or `None`.
 ///
-/// `partial` says the text is the start of something longer — a clip's 4 KiB preview —
+/// `partial` says the text is the start of something longer, a clip's 4 KiB preview,
 /// so its last line may be cut mid-row and is not held against it.
 pub fn detect(text: &str, partial: bool) -> Option<Detection> {
     best(text, partial).filter(|d| offered(d.confidence))
@@ -127,8 +127,8 @@ pub fn best(text: &str, partial: bool) -> Option<Detection> {
     let lines = sample.lines().filter(|l| !l.trim().is_empty()).count();
 
     // Explicit rows first: these may be one line.
-    // HTML source as text: only a real data table — `html::best_table` refuses layout,
-    // template source (`{user.name}`) and rows that disagree on their width — and a little
+    // HTML source as text: only a real data table, `html::best_table` refuses layout,
+    // template source (`{user.name}`) and rows that disagree on their width, and a little
     // less sure of it than of the HTML flavour a browser wrote.
     if html::mentions_table(sample) {
         if let Some((table, score)) = html::best_table(sample) {
@@ -177,14 +177,14 @@ pub fn best(text: &str, partial: bool) -> Option<Detection> {
     best
 }
 
-/// How strongly `text` suggests a table that no reader could settle — the input to
+/// How strongly `text` suggests a table that no reader could settle, the input to
 /// offering "Ask AI to structure this". Zero for prose and code.
 pub fn hint(text: &str, partial: bool) -> f32 {
     let best = best(text, partial).map_or(0.0, |d| d.confidence);
     best.max(repeated_separator(text))
 }
 
-/// Read `text` in full as `source` — the conversion half, after detection chose.
+/// Read `text` in full as `source`, the conversion half, after detection chose.
 pub fn parse_as(text: &str, source: Source) -> Option<Table> {
     match source {
         Source::Tsv => tsv_records(text, usize::MAX).and_then(|p| table_of(p.records)),
@@ -248,7 +248,7 @@ fn agrees(records: &[Vec<String>]) -> bool {
 }
 
 /// Columns with something in them. A first column that is empty in every row is a
-/// leading delimiter — tab-indented code — rather than data.
+/// leading delimiter, tab-indented code, rather than data.
 fn content_columns(table: &Table) -> usize {
     (0..table.width())
         .filter(|&c| table.rows().iter().any(|row| !row[c].trim().is_empty()))
@@ -263,7 +263,7 @@ fn has_numeric_column(table: &Table) -> bool {
     })
 }
 
-/// TSV, reading quotes as Excel writes them — or, when a quote is left open, reading
+/// TSV, reading quotes as Excel writes them, or, when a quote is left open, reading
 /// them as literal text, which is what a stray `"` in a tab-separated note is.
 fn tsv_records(text: &str, max: usize) -> Option<Parsed> {
     let parsed = delimited::parse(text, '\t', max);
@@ -307,7 +307,7 @@ fn tsv(text: &str) -> Option<Detection> {
     Some(Detection { table, source: Source::Tsv, confidence: confidence(points.min(98)) })
 }
 
-/// CSV records, or `None` when a quote is left open — prose with an inch mark, or a
+/// CSV records, or `None` when a quote is left open, prose with an inch mark, or a
 /// fragment. When most fields after the first start with a space and nothing is quoted
 /// (`Apples, 3`), the spaces are the writer's habit rather than data, and every field is
 /// trimmed; the flag says so, because detection holds it against prose.
@@ -411,7 +411,7 @@ fn looks_like_prose(records: &[Vec<String>]) -> bool {
 }
 
 /// A comma inside a number rather than between fields: `1,000 dollars`, or a log line's
-/// `10:00:01,123 INFO` — a cell ending in a digit, then one that starts with exactly
+/// `10:00:01,123 INFO`: a cell ending in a digit, then one that starts with exactly
 /// three digits and goes on as something other than a number.
 fn splits_numbers(records: &[Vec<String>]) -> bool {
     let split = records
@@ -484,8 +484,8 @@ fn spaces(text: &str) -> Option<Detection> {
 }
 
 /// Code that lines up: statements ending in `;` `{` `}`, a column of comments (`//`, `/*`,
-/// `#`, `--`), or the same word down the whole first column, header line included — `import`,
-/// `let`, `SELECT`'s siblings — which a column of data never is.
+/// `#`, `--`), or the same word down the whole first column, header line included, `import`,
+/// `let`, `SELECT`'s siblings, which a column of data never is.
 fn aligned_code(text: &str, table: &Table) -> bool {
     let lines: Vec<&str> = text.lines().map(str::trim_end).filter(|l| !l.is_empty()).collect();
     let statement_ends = lines
@@ -509,7 +509,7 @@ fn aligned_code(text: &str, table: &Table) -> bool {
 }
 
 /// `ls` in columns: three or more columns of single words with no header to say what they
-/// are — not SHOUTING, no column of numbers, sizes or dates, and a first row that does not
+/// are, not SHOUTING, no column of numbers, sizes or dates, and a first row that does not
 /// stand out from the rest. A grid of names, laid out to fit a terminal's width.
 fn name_grid(table: &Table, shouting_header: bool) -> bool {
     if shouting_header || table.width() < 3 {
@@ -528,15 +528,15 @@ fn name_grid(table: &Table, shouting_header: bool) -> bool {
     single_words && !data_column && header_votes(table.rows()) <= 0
 }
 
-/// Lines that share a separator a reader has no rule for — `Ann - 30 - Oslo`,
-/// `Name: Ann` — the same number of times in nearly every line. Structure, but not one
+/// Lines that share a separator a reader has no rule for, `Ann - 30 - Oslo`,
+/// `Name: Ann`, the same number of times in nearly every line. Structure, but not one
 /// any format settles.
 fn repeated_separator(text: &str) -> f32 {
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).take(200).collect();
     if lines.len() < 3 {
         return 0.0;
     }
-    for separator in [" - ", " – ", " — ", ": ", " / ", " · ", " | ", " = ", " -> "] {
+    for separator in [" - ", " \u{2013} ", " \u{2014} ", ": ", " / ", " · ", " | ", " = ", " -> "] {
         let counts: Vec<usize> = lines.iter().map(|l| l.matches(separator).count()).collect();
         let (mode, share) = {
             let as_rows: Vec<Vec<String>> = counts.iter().map(|n| vec![String::new(); *n]).collect();
@@ -596,7 +596,7 @@ mod tests {
         "\"a, b\"\n\"c, d\"",
         // Logs.
         "2026-10-27 10:00:01,123 INFO Started server\n2026-10-27 10:00:02,456 INFO Listening on 8080\n2026-10-27 10:00:03,789 WARN Slow start",
-        "6a1a42b docs: the next design\n0b9bbba release: 0.1.10 — the stability round\ne0673e0 test: keep the seed",
+        "6a1a42b docs: the next design\n0b9bbba release: 0.1.10 \u{2014} the stability round\ne0673e0 test: keep the seed",
         "Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\n    foo()\nNameError: name 'foo' is not defined",
         // Code.
         "function add(a, b) {\n  return a + b;\n}",

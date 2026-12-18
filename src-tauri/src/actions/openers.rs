@@ -12,20 +12,20 @@
 //! The deferral note for `file.open` and `file.reveal` gave a real reason, not a shrug: a
 //! clip's path is **arbitrary user content**, unlike a bundle `apps::AppCatalog` discovered by
 //! scanning known directories, so it wanted the `Fs` permission prompt that still does not
-//! exist. That reasoning survives contact — but it does not apply equally to both verbs:
+//! exist. That reasoning survives contact, but it does not apply equally to both verbs:
 //!
 //! | verb | ships | why |
 //! |---|---|---|
 //! | `file.reveal` | **yes** | Shows a location in Finder. Reads no content, runs nothing, and is what the user asked for by copying the path. |
 //! | `url.open` | **yes** | Allowlisted to `http`/`https`/`mailto` in the platform layer, so a hostile scheme cannot reach Launch Services. |
-//! | `file.open` | **no** | Hands the file to whatever application claims it — for a `.app`, a script or an installer that is *execution*, from a string that arrived on the pasteboard from another program. That is the one that genuinely wants a prompt, and it stays in `DEFERRED` with its reason rewritten rather than quietly widened. |
+//! | `file.open` | **no** | Hands the file to whatever application claims it, for a `.app`, a script or an installer that is *execution*, from a string that arrived on the pasteboard from another program. That is the one that genuinely wants a prompt, and it stays in `DEFERRED` with its reason rewritten rather than quietly widened. |
 //!
 //! ## Why these hold a platform handle
 //!
 //! Same shape as [`super::appverbs`]: a `Transform` is `fn(&str) -> Result<ActionResult>` and
 //! cannot reach the OS, so each verb carries an `Arc<dyn Bundles>` and is testable against
 //! `FakeBundles`, which *records* what it was asked to open. For `url.open` that recording is
-//! the security assertion — `a_hostile_scheme_is_refused_before_it_reaches_the_os` asserts the
+//! the security assertion: `a_hostile_scheme_is_refused_before_it_reaches_the_os` asserts the
 //! call never happened, which a fake returning `Ok(())` could not show.
 
 use super::{Action, ActionContext, ActionError, Result};
@@ -151,7 +151,7 @@ static OPENERS: &[Spec] = &[
             bundles
                 .open_url(&target)
                 // The platform layer's allowlist rejection arrives here as an ordinary
-                // failure, and it says which schemes are allowed — a refusal the user cannot
+                // failure, and it says which schemes are allowed, a refusal the user cannot
                 // read is the same as a verb that does nothing.
                 .map_err(|err| ActionError::Failed(err.to_string()))?;
             Ok(ActionResult::Close)
@@ -165,7 +165,7 @@ fn is_file(clip: &Clip) -> bool {
 
 /// A link, which is a `Url` clip or an `Email` one.
 ///
-/// Email is included because "go to this address" is the same gesture — `mailto:` is on the
+/// Email is included because "go to this address" is the same gesture: `mailto:` is on the
 /// platform allowlist precisely so it can be.
 fn is_link(clip: &Clip) -> bool {
     matches!(clip.kind, ClipKind::Url | ClipKind::Email)
@@ -201,7 +201,7 @@ fn first_path(clip: &Clip, text: &str, bundles: &dyn Bundles) -> Option<PathBuf>
 
 /// What `url.open` should hand to the OS.
 ///
-/// An `Email` clip carries a bare address, so it gets the `mailto:` scheme added — otherwise
+/// An `Email` clip carries a bare address, so it gets the `mailto:` scheme added, otherwise
 /// the platform allowlist would refuse the very clips this verb declares itself for. A `Url`
 /// clip is passed through untouched: guessing a scheme for it would mean deciding that
 /// `example.com/../..` is `https://`, which is inventing a target the user did not copy.
@@ -407,7 +407,7 @@ mod tests {
         // The security assertion, and the reason `FakeBundles` records rather than returning
         // `Ok(())`: what matters is that the call **never happened**.
         // `x-apple.systempreferences:` reaches every pane on the machine, which is why
-        // `PrivacyPane` exists as an enum — the same rule has to hold for clip content.
+        // `PrivacyPane` exists as an enum, the same rule has to hold for clip content.
         let bundles = Arc::new(FakeBundles::new());
         let registry = registry(bundles.clone());
 

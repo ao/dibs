@@ -1,21 +1,21 @@
-//! ⌘↵ on a file row: the file as an attachment to a question — `ask_attachment` kind `file`.
+//! ⌘↵ on a file row: the file as an attachment to a question: `ask_attachment` kind `file`.
 //!
 //! Nothing is sent by attaching: this reads the file **on this Mac** so the chip can say what
 //! will go and how much, and the question goes only on ↵, with this text as its context. The
 //! read follows every rule a verb's does, and Ask's own:
 //!
-//! - **Refused outright** for anything that holds keys or passwords — `~/.ssh`, `~/.aws`, `.env`
-//!   files, keychains, private keys ([`super::guard::holds_credentials`]) — and for Dibs's own files
+//! - **Refused outright** for anything that holds keys or passwords, `~/.ssh`, `~/.aws`, `.env`
+//!   files, keychains, private keys ([`super::guard::holds_credentials`]), and for Dibs's own files
 //!   (the noun check).
 //! - **A placeholder is not read** without the user's OK ([`super::read::Download`]): attached
 //!   with `download: false`, a OneDrive file not on this Mac answers "not on this Mac", and the
 //!   chip asks.
-//! - **A passage that looks like a credential is left out** — `vault::privacy::Secrets`, the
-//!   detector the vault's attachments use, with the user's `clipboard.ignoredRegexps` — and the
+//! - **A passage that looks like a credential is left out**: `vault::privacy::Secrets`, the
+//!   detector the vault's attachments use, with the user's `clipboard.ignoredRegexps`, and the
 //!   chip says how many were.
 //! - **Capped**: [`MAX_CHARS`] of text, from at most [`MAX_BYTES`] of file; a PDF's text through
 //!   PDFKit (`FileShell::pdf_text`); a folder as its offline summary (names and counts, never a
-//!   file's bytes); a package — a Keynote deck, an RTF with pictures — as the document it is
+//!   file's bytes); a package, a Keynote deck, an RTF with pictures, as the document it is
 //!   ([`package`]), never as the folder it is made of.
 
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use super::read::{self, Download, ReadError};
 use super::system::FileShell;
 
-/// The most text one file attaches — the same ceiling as a clip's attachment.
+/// The most text one file attaches, the same ceiling as a clip's attachment.
 pub const MAX_CHARS: usize = 64 * 1024;
 /// The most of a text file read to find it.
 pub const MAX_BYTES: usize = 256 * 1024;
@@ -144,8 +144,8 @@ pub fn attach(
 /// Where some apps keep a PDF of the document inside its package (Quick Look reads it too).
 const PACKAGE_PREVIEW: &str = "QuickLook/Preview.pdf";
 
-/// A package attached as the document it is: what Get info says of it — its name, kind and size
-/// (`ops::info`) — and its text where Dibs has a reader: the PDF preview some apps keep inside
+/// A package attached as the document it is: what Get info says of it, its name, kind and size
+/// (`ops::info`), and its text where Dibs has a reader: the PDF preview some apps keep inside
 /// ([`PACKAGE_PREVIEW`]), read under the placeholder rule as a PDF is. Never a summary of its
 /// insides: `Data/`, `Index/`, `preview.jpg` are how the app stores the document, not what it says.
 fn package(path: &Path, own: &[PathBuf], fence: &super::fence::Fence, shell: &dyn FileShell, download: Download) -> Result<(String, &'static str, bool), AttachError> {
@@ -231,7 +231,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 8: a package is a document everywhere else, and ⌘↵ attached a
-    /// Keynote deck as a folder — a summary of `Data/` and `Index/`, how Keynote stores a deck, not
+    /// Keynote deck as a folder, a summary of `Data/` and `Index/`, how Keynote stores a deck, not
     /// what it says. Attached as a file: its name, kind and size, and its text where a reader exists
     /// (the preview PDF some apps keep inside); never its insides.
     #[test]
@@ -258,7 +258,7 @@ mod tests {
     }
 
     /// The re-check of the re-check: the package was told by the path's own name, so a link to a
-    /// deck — a row the field shows as the deck it is (`files::hit` judges both names) — was
+    /// deck, a row the field shows as the deck it is (`files::hit` judges both names), was
     /// attached as a folder, a summary of the deck's `Data/` and `Index/`. Through the link it is
     /// the deck, attached as the deck is.
     #[test]

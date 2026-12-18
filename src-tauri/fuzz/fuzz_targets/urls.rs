@@ -3,7 +3,7 @@
 //!
 //! Properties:
 //! - stripping twice is stripping once, and the second pass removes nothing;
-//! - the result is the input with whole `&`-separated segments taken out of the query — the part
+//! - the result is the input with whole `&`-separated segments taken out of the query, the part
 //!   before `?`, the surviving segments in order, and the fragment are untouched;
 //! - nothing is removed that has no name, and the list of removed names matches what went.
 //!

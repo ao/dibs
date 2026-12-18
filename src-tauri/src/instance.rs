@@ -1,4 +1,4 @@
-//! One copy of Dibs per login — and the one that runs is the build you asked for.
+//! One copy of Dibs per login, and the one that runs is the build you asked for.
 //!
 //! ## Why single-instance alone would have made the reported bug worse
 //!
@@ -9,7 +9,7 @@
 //! is the same thing caught with `ps`.
 //!
 //! `tauri-plugin-single-instance` stops the second process from running a second capture loop
-//! against the same SQLite file — which is the data-loss half. But it does that by making the
+//! against the same SQLite file, which is the data-loss half. But it does that by making the
 //! second launch exit and telling the *first*. Wired naively, the stale process now wins every
 //! time and the new build never runs at all: the same symptom with the one remaining clue (a
 //! second pid in `ps`) removed.
@@ -19,7 +19,7 @@
 //!
 //! | the launch was for | verdict |
 //! |---|---|
-//! | the very file this process is running (same inode, size and mtime — even if moved) | [`Verdict::Current`]: show the hub |
+//! | the very file this process is running (same inode, size and mtime, even if moved) | [`Verdict::Current`]: show the hub |
 //! | a file that has **replaced** this one at the same path | [`Verdict::HandOver`]: relaunch into it |
 //! | **another copy** of Dibs at another path, at least as new as this one | [`Verdict::HandOver`]: relaunch into it |
 //! | another copy that is **older** than this one | [`Verdict::KeepNewer`]: keep running, say so, offer *Switch anyway* |
@@ -29,7 +29,7 @@
 //!
 //! The trigger is the user launching Dibs. That *is* the instruction: they asked for the
 //! build on disk, so starting it fulfils the request instead of asking them to make it twice.
-//! A banner would leave the stale process holding the chord until someone noticed it — and
+//! A banner would leave the stale process holding the chord until someone noticed it, and
 //! the incident is precisely nine hours of nobody noticing, with the user actively looking.
 //!
 //! ## …except for an older copy
@@ -37,7 +37,7 @@
 //! The instruction is ambiguous when the copy launched is *older*. This machine has about
 //! nine worktree bundles that Spotlight indexes, six registered copies and a DMG on the
 //! Desktop; picking the wrong "Dibs" from Spotlight is easy and is not a request for an old
-//! build. And an older build runs blind against a newer database — after an undo stream lands,
+//! build. And an older build runs blind against a newer database, after an undo stream lands,
 //! for one, it would show deleted clips as live. So an older copy does not take over silently:
 //! this build keeps running, the hub says which copy was opened, and *Switch anyway* hands over
 //! if that really was the intent ([`switch_anyway`]).
@@ -48,13 +48,13 @@
 //! *into* the other binary, where reading it would mean executing or scanning 27 MB of someone
 //! else's code; `Info.plist` carries the constant `0.1.0`. The mtime is written by the linker
 //! and `codesign` when the build is made, Finder copies and DMG mounts preserve it, and it is
-//! already in the [`Fingerprint`] this module takes. Its known failure — a `cp -R` without `-p`
-//! makes an old copy look new — degrades to the behaviour before this check, a handover.
+//! already in the [`Fingerprint`] this module takes. Its known failure, a `cp -R` without `-p`
+//! makes an old copy look new, degrades to the behaviour before this check, a handover.
 //!
 //! ## Why the relaunch is not `AppHandle::restart`
 //!
 //! Read from tauri 2.11.5 (`app.rs:588-625`, `app.rs:1431-1436`, `process.rs:74-131`).
-//! `restart` spawns *our own* binary, directly, as our child, and exits — it cannot start a
+//! `restart` spawns *our own* binary, directly, as our child, and exits, it cannot start a
 //! different bundle at all, which is most of what this module needs. Even for a restart in
 //! place it is the wrong tool:
 //!
@@ -62,14 +62,14 @@
 //!   single-instance plugin has removed its socket (that happens on `RunEvent::Exit`), while our
 //!   listener is still alive. A child that connects in that window hands its launch to us and
 //!   exits, and then we exit: **no copy running at all**. Off the main thread it spawns only after
-//!   `RunEvent::Exit`, so the socket is gone and that race does not happen — the hazard is
+//!   `RunEvent::Exit`, so the socket is gone and that race does not happen, the hazard is
 //!   which thread happens to call it.
 //! - Either way it stops no capture and passes no baseline (a copy made in the gap is lost),
 //!   has no once-only guard, no fallback if the child fails, and re-passes our own argv.
 //!
-//! So [`hand_over`] is **the only way Dibs restarts itself** — for a newer build, for
+//! So [`hand_over`] is **the only way Dibs restarts itself**: for a newer build, for
 //! *Switch anyway*, and for an updater. It spawns a small waiter ([`waiter_command`]) that waits
-//! for our pid to be gone and only then asks LaunchServices for the successor — LaunchServices
+//! for our pid to be gone and only then asks LaunchServices for the successor: LaunchServices
 //! rather than a direct spawn, because that is how the user launched it and it makes the
 //! successor its own app rather than our child.
 //!
@@ -77,23 +77,23 @@
 //!
 //! Stopping capture and exiting is irreversible from here, and a successor can fail: a build
 //! that panics in `setup`, a bundle deleted in the second between launch and handover, a
-//! Gatekeeper refusal. Fire-and-forget would then leave **no copy running at all, silently** — the
+//! Gatekeeper refusal. Fire-and-forget would then leave **no copy running at all, silently**, the
 //! one outcome a clipboard manager must not have. So the handover is a handshake:
 //!
 //! 1. The successor is started with `--dibs-ready=<file>`. Once its capture loop is running
 //!    ([`started`]), it puts the ready file in place, whole, with its pid in it.
 //! 2. The waiter gives it [`READY_TIMEOUT`], and then [`GRACE`] more to be sure the pid in the
-//!    report is still alive and is that bundle's — a build that reported and crashed counts as one
+//!    report is still alive and is that bundle's, a build that reported and crashed counts as one
 //!    that did not start, and a reused pid as no report.
 //! 3. A successor still running without a report is stuck (or slower than the timeout): every
 //!    launch after that, the fallback's included, would be handed to it and exit. So it is asked
-//!    to quit (SIGTERM, never SIGKILL — the run.sh rule), and if it will not, the alert names its
+//!    to quit (SIGTERM, never SIGKILL, the run.sh rule), and if it will not, the alert names its
 //!    pid instead of giving advice that cannot work. Only this user's processes, at that exact
-//!    path, are ever asked. A successor stopped here may be **mid-migration** — SIGTERM ends it
-//!    without a destructor — which is why each migration must run in one transaction.
-//! 4. Then, when there is a build to come back to — this one's bundle, still on disk exactly as
+//!    path, are ever asked. A successor stopped here may be **mid-migration**, SIGTERM ends it
+//!    without a destructor, which is why each migration must run in one transaction.
+//! 4. Then, when there is a build to come back to, this one's bundle, still on disk exactly as
 //!    it started ([`fallback_bundle`]), or one the caller moved aside ([`HandOverRequest`]), or
-//!    the successor once more when the caller names it as its own fallback — the waiter
+//!    the successor once more when the caller names it as its own fallback, the waiter
 //!    starts *it* with `--dibs-handover-failed=<successor>`, and the hub says which build did
 //!    not start and where the log is (not for a second try of itself, which has no other build to
 //!    name). The fallback has its own report file, so a slow
@@ -103,7 +103,7 @@
 //! 5. With nothing to come back to it puts up an `osascript` alert worded for the case
 //!    ([`alerts`]): never "open Dibs again" when the build that failed is the one on disk.
 //!
-//! Not covered by the handshake: a successor that reports and then *hangs* — it is alive, so it
+//! Not covered by the handshake: a successor that reports and then *hangs*, it is alive, so it
 //! passes. The user's next launch finds it out instead: it asks the running copy to answer, gets
 //! nothing, and names the pid to quit ("A running copy that does not answer", below).
 //!
@@ -111,7 +111,7 @@
 //!
 //! ## What must never happen on the way out
 //!
-//! A handover leaves through `app.exit(0)` — the same `RunEvent::Exit` as any quit. So
+//! A handover leaves through `app.exit(0)`, the same `RunEvent::Exit` as any quit. So
 //! **quit-time clearing (`clipboard.clearHistoryOnQuit`, DIBS-115) runs on `RunEvent::Exit` only
 //! when [`is_handing_over`] is false** (`lib.rs::on_exit`), and on the user's Quit doors
 //! (`ipc::commands::quit_by_user`), and never in a `Drop`: unguarded it would delete the
@@ -120,7 +120,7 @@
 //!
 //! ## One login, not one machine
 //!
-//! The plugin's socket is `/tmp/<identifier>_si.sock` — one path for the whole machine, created
+//! The plugin's socket is `/tmp/<identifier>_si.sock`, one path for the whole machine, created
 //! with the umask's permissions. A second macOS user's copy cannot connect to the first user's
 //! socket, so the plugin lets it run normally, unguarded: two users each get one copy, against
 //! their own databases, and neither is protected from running twice within their own login
@@ -138,26 +138,26 @@
 //!
 //! So before the plugin runs, a launch asks the running copy to answer ([`ask_running_copy`]): it
 //! sends `--dibs-answer=<file>` down the same socket, and the running copy creates that file
-//! **from its main thread** ([`answer_from_the_main_thread`]) — the thread the real launch, sent
+//! **from its main thread** ([`answer_from_the_main_thread`]), the thread the real launch, sent
 //! straight after, needs. An acknowledgement of the app's own rather than anything the plugin offers,
 //! because the plugin offers none.
 //!
-//! **Busy is not stuck, and gone is neither.** Dibs's own sync commands run on the main thread —
-//! erasing the history, the quit that erases it first — so a copy can be silent for seconds and
+//! **Busy is not stuck, and gone is neither.** Dibs's own sync commands run on the main thread,
+//! erasing the history, the quit that erases it first, so a copy can be silent for seconds and
 //! fine. While it is silent the launch keeps looking: a copy that has gone (its process ended, or
 //! its socket did) means the plugin will find no one, and this launch becomes the copy that runs;
 //! one that answers late is answered. Only after [`ASK_TIMING`]'s `stuck_after` does it put up an
-//! alert naming the pid ([`stuck_copy_alert`]) — and even then it **forwards the launch**, so a
+//! alert naming the pid ([`stuck_copy_alert`]), and even then it **forwards the launch**, so a
 //! copy that recovers still shows its hub. Nothing here exits in the plugin's place.
 //!
 //! **A copy that is quitting says so**: the quit doors rewrite its marker as `quitting <pid>`
 //! ([`begin_quitting`]) before the erase-on-quit work starts. A launch that finds that waits for
 //! the copy to be gone and then goes ahead, instead of handing its launch to a process on its way
-//! out — which left no copy running at all.
+//! out, which left no copy running at all.
 //!
 //! **Only a copy that has said it answers is asked.** [`started`] writes the running copy's pid to
 //! a marker ([`answering_marker`]) once capture is running, and removes it on the way out. With no
-//! marker — a build from before this, or a copy still in `setup` — the launch goes ahead exactly
+//! marker, a build from before this, or a copy still in `setup`, the launch goes ahead exactly
 //! as before. Asking an older build would be worse than not asking: it takes the question for a
 //! launch and never answers. And a marker is only believed about the process actually listening:
 //! the socket's peer pid (`LOCAL_PEERPID`) must be the marker's, because a marker outlives a crash,
@@ -168,7 +168,7 @@
 //! The poller deliberately ignores whatever is on the pasteboard at launch (`poller::start`
 //! takes its baseline then), which is right for a cold start and wrong for a handover: a copy
 //! made in the second it takes the successor to start would be skipped. So the predecessor
-//! stops its poller — waiting for an in-flight capture to *finish*, never killing it — and
+//! stops its poller, waiting for an in-flight capture to *finish*, never killing it, and
 //! passes the last pasteboard state it processed as `--dibs-handoff=<changeCount>`. The
 //! successor starts from that baseline instead of "now", and captures the newest copy made in
 //! the gap on its first tick. A capture still running at the deadline is handed over as
@@ -177,7 +177,7 @@
 //! ## Why a bare executable is never relaunched into
 //!
 //! A bare `target/debug/dibs` is almost always `tauri dev`'s child, and `tauri dev` exits when
-//! its child does — taking the Vite server with it. Relaunching into that binary would give a
+//! its child does, taking the Vite server with it. Relaunching into that binary would give a
 //! webview pointed at a dead dev server, after this process had already given up capture. So
 //! that case keeps the running build, shows its hub, and says at `warn` what to do instead.
 
@@ -204,7 +204,7 @@ pub const HANDOVER_FAILED_FLAG: &str = "--dibs-handover-failed=";
 /// first tick.
 ///
 /// Sent when the predecessor's last capture was still running at the deadline. That capture may
-/// never land — blobs are written before the row, and the process is about to exit — and an
+/// never land, blobs are written before the row, and the process is about to exit, and an
 /// ordinary baseline would make the successor ignore the pasteboard, so the copy would be in
 /// neither process. Recording it twice costs a copy count, which dedupe absorbs; losing it is
 /// the one thing a clipboard manager must not do. Zero works because `changeCount` only rises
@@ -252,7 +252,7 @@ impl Fingerprint {
     }
 }
 
-/// What this process is running, captured once at startup — before anything can replace it.
+/// What this process is running, captured once at startup, before anything can replace it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunningBuild {
     /// Canonical, so a symlinked `target/` and its real path compare equal.
@@ -309,7 +309,7 @@ pub enum Verdict {
 /// `requested` is the canonical path of the executable the launch was for and `on_disk` is
 /// what is at that path *now*. Pure, so every row of the module table is a test.
 pub fn decide(running: &RunningBuild, requested: &Path, on_disk: Option<Fingerprint>) -> Verdict {
-    // Nothing launchable there now — the file went away between the launch and this check.
+    // Nothing launchable there now: the file went away between the launch and this check.
     // There is nothing better to run than what is running, so keep it.
     let Some(on_disk) = on_disk else {
         return Verdict::Current;
@@ -370,7 +370,7 @@ pub fn bundle_of(exe: &Path) -> Option<PathBuf> {
 /// The executable a second launch was for, from the argv and cwd it sent.
 ///
 /// `argv[0]` is absolute when LaunchServices or a LaunchAgent starts the app, relative when a
-/// shell does (`./dibs`), and a bare name when it was found on `PATH` — which cannot be
+/// shell does (`./dibs`), and a bare name when it was found on `PATH`, which cannot be
 /// resolved honestly from here, so that is `None` and the caller checks its own path instead.
 pub fn requested_exe(argv: &[String], cwd: &str) -> Option<PathBuf> {
     let first = argv.first().map(String::as_str).filter(|a| !a.is_empty())?;
@@ -388,7 +388,7 @@ pub fn requested_exe(argv: &[String], cwd: &str) -> Option<PathBuf> {
 /// What the waiter brings back when the successor never reports capturing: this build's own
 /// bundle, if it is still on disk exactly as this process started from it.
 ///
-/// `None` when there is nothing to come back to — the successor replaced this build at its own
+/// `None` when there is nothing to come back to, the successor replaced this build at its own
 /// path, the file changed or vanished, this process never knew its fingerprint, it is a bare
 /// executable with no bundle to open, or the successor *is* this bundle (bringing back the
 /// thing that just failed to start would only fail again).
@@ -429,13 +429,13 @@ pub fn handover_failed_from_args<I: IntoIterator<Item = String>>(args: I) -> Opt
 }
 
 /// Whether [`started`] should draw the hub for this launch: whenever a predecessor handed over to
-/// it, an update's included. The user asked for this build — opened it, chose *Switch anyway*, or
-/// asked for the update — so the hub appears, and its footer names the build that answered.
+/// it, an update's included. The user asked for this build, opened it, chose *Switch anyway*, or
+/// asked for the update, so the hub appears, and its footer names the build that answered.
 pub fn show_hub_in_started(args: &[String]) -> bool {
     handoff_from_args(args.iter().cloned()).is_some()
 }
 
-/// The file to create once capture is running — only ever one this module names.
+/// The file to create once capture is running, only ever one this module names.
 ///
 /// The path arrives in argv, which anyone can write, and creating a file is a side effect. So
 /// it must be absolute and named like [`ready_file_for`]'s output; anything else is ignored.
@@ -466,7 +466,7 @@ pub const READY_TIMEOUT: Duration = Duration::from_secs(20);
 /// alive and running from the bundle.
 ///
 /// The copy is `VACUUM INTO` (`store::migrations::back_up_before_migrating`), which runs inside
-/// `setup` before capture starts, so before the ready report — and on a history of a gigabyte or
+/// `setup` before capture starts, so before the ready report, and on a history of a gigabyte or
 /// more it alone outlasts twenty seconds. Without a word the waiter took the successor for stuck,
 /// SIGTERMed it mid-copy and brought the previous build back, at every update. Bounded, so a
 /// successor that hangs while it opens is still found out; ten minutes is several times the copy
@@ -509,7 +509,7 @@ pub struct HandOverRequest<'a> {
     pub purpose: Purpose,
     /// What the waiter starts again if the successor never reports capturing. `None` means
     /// this build's own bundle, when it is still on disk exactly as it started from it
-    /// ([`fallback_bundle`]) — which an in-place update has just destroyed. So an updater moves
+    /// ([`fallback_bundle`]), which an in-place update has just destroyed. So an updater moves
     /// the old bundle aside before installing and passes that copy here. The successor itself
     /// means "start it once more" ([`chosen_fallback`]).
     pub fallback: Option<&'a Path>,
@@ -535,7 +535,7 @@ pub fn check_bundle(path: &Path) -> Result<(), String> {
 }
 
 /// The fallback for one handover: the caller's if it named one, else this build's own
-/// ([`fallback_bundle`]), but never as the successor — an in-place rebuild that failed to start
+/// ([`fallback_bundle`]), but never as the successor, an in-place rebuild that failed to start
 /// would only fail again.
 ///
 /// The caller's is kept even when it is the successor: a caller names the successor when it has
@@ -568,8 +568,8 @@ pub fn is_second_try(failed: &Path, exe: Option<&Path>) -> bool {
     translocation && bundle.file_name() == failed.file_name()
 }
 
-/// A launch the handover's own waiter made — the previous build started again because this one
-/// had not reported capturing in time — rather than one the user made.
+/// A launch the handover's own waiter made, the previous build started again because this one
+/// had not reported capturing in time, rather than one the user made.
 ///
 /// It reaches a successor that was merely slow: the waiter's fallback finds this build's socket
 /// and hands its argv here. Treated as a user's launch it would read as "an older copy was
@@ -594,7 +594,7 @@ pub struct Alerts {
 }
 
 /// The alerts for one handover, worded for what will actually work. "Open Dibs again" is
-/// never the advice when the build that failed is the one on disk — after an in-place rebuild
+/// never the advice when the build that failed is the one on disk, after an in-place rebuild
 /// or update it is the only one there, and opening it would fail the same way. Except once: a
 /// successor that is its own fallback, stuck before the waiter could make its second try
 /// ([`chosen_fallback`]), is told to open it again, and what to do if it sticks again.
@@ -608,7 +608,7 @@ pub fn alerts(
     let log = log.map_or_else(String::new, |log| format!(" The log is at {}.", log.display()));
     let s = successor.display();
     // For an update, not "install Dibs again": the latest release *is* the update that did not
-    // start. The version to go back to is the one composing this alert — the predecessor's own —
+    // start. The version to go back to is the one composing this alert, the predecessor's own,
     // named, with install.sh's documented `DIBS_VERSION` setting (docs/distribution.md).
     let remedy = match purpose {
         Purpose::Update => {
@@ -698,7 +698,7 @@ pub struct WaiterPlan<'a> {
     pub alerts: &'a Alerts,
 }
 
-/// The waiter. **A constant: every input is a positional argument**, never text in the script —
+/// The waiter. **A constant: every input is a positional argument**, never text in the script,
 /// the successor's path came from another process's argv, and a quote in it must stay a quote
 /// in a filename. `$1`…`${16}`: predecessor pid, successor, report files, fallback, timeouts,
 /// tools and alerts. The baseline arrives on stdin, so the waiter can be spawned before capture
@@ -718,7 +718,7 @@ alert() { "$osascript" -e 'on run argv' -e 'display alert (item 1 of argv) messa
 # no database, and `kill -0` succeeds on one, so a loop built on it can wait for ever (run.sh's
 # wait_for_exit says the same).
 alive() { case "$(/bin/ps -o state= -p "$1" 2>/dev/null | /usr/bin/tr -d ' ')" in ''|Z*) return 1 ;; esac; }
-# This user's live processes running from a bundle's executable directory — the only ones the
+# This user's live processes running from a bundle's executable directory, the only ones the
 # waiter may ask to quit. This user's, by real uid (POSIX `-U`, as `ps -x` is on macOS): with
 # `-A`, a second user's copy running from a shared /Applications matched too, the kill failed
 # with EPERM, and the alert named someone else's pid and started no fallback.
@@ -729,7 +729,7 @@ running_from() {
   done
 }
 # runs_from <bundle> <command line>: at the bundle's own path, or where Gatekeeper's App
-# Translocation runs a quarantined copy of it (…/AppTranslocation/<id>/d/<name>.app) — which is
+# Translocation runs a quarantined copy of it (…/AppTranslocation/<id>/d/<name>.app), which is
 # what opening a new copy straight from its downloaded DMG does, and that build is healthy.
 runs_from() {
   case "$2" in
@@ -739,8 +739,8 @@ runs_from() {
   return 1
 }
 # confirm <file> <bundle>: the report is a pid, and it counts only if that process is still
-# alive after the grace period — one that reported and then crashed would otherwise leave
-# nothing running and no alert — and is that bundle's, so a reused pid is not mistaken for it. Reports
+# alive after the grace period, one that reported and then crashed would otherwise leave
+# nothing running and no alert, and is that bundle's, so a reused pid is not mistaken for it. Reports
 # are written whole (report_ready links a finished file into place), so an empty one is not a
 # report in progress; it is not a report.
 confirm() {
@@ -769,7 +769,7 @@ launch() {
   while :; do
     if [ -e "$2" ]; then confirm "$2" "$1"; return; fi
     if [ -n "$4" ] && [ -e "$4" ] && confirm "$4" "$successor"; then return 0; fi
-    # A build copying its history aside before it migrates it says so, and is given longer — once,
+    # A build copying its history aside before it migrates it says so, and is given longer, once,
     # and only while that process is alive and running from the bundle (OPENING_TIMEOUT).
     if [ -z "$opening" ] && [ -e "$2.opening" ]; then
       opening=$(/usr/bin/tr -cd '0-9' 2>/dev/null < "$2.opening")
@@ -883,8 +883,8 @@ pub fn waiter_command(plan: &WaiterPlan<'_>, tools: &WaiterTools<'_>) -> (&'stat
     )
 }
 
-/// Start a waiter: stdin piped for the baseline, its stderr — its own lines and `open`'s
-/// complaints — appended to the log, in a process group of its own so that nothing aimed at
+/// Start a waiter: stdin piped for the baseline, its stderr, its own lines and `open`'s
+/// complaints, appended to the log, in a process group of its own so that nothing aimed at
 /// ours (a terminal's ^C under `run.sh dev`) takes the successor's launcher down with us.
 pub fn spawn_waiter(
     plan: &WaiterPlan<'_>,
@@ -972,7 +972,7 @@ fn handle_forwarded_handover(argv: &[String]) -> bool {
     report_forwarded_ready(argv)
 }
 
-/// Report capturing: put the ready file in place with this process's pid in it — the waiter
+/// Report capturing: put the ready file in place with this process's pid in it, the waiter
 /// checks that pid is alive, and is this bundle's, a moment later.
 ///
 /// Written whole under another name, then **linked** into place. Creating the file and then
@@ -1004,8 +1004,8 @@ pub fn report_opening_if_migrating(db: &Path) {
     report_opening();
 }
 
-/// Before a step on the way to capturing that can take a while — the history copied aside before
-/// a migration — say so beside the ready file, so the waiter gives this launch [`OPENING_TIMEOUT`].
+/// Before a step on the way to capturing that can take a while, the history copied aside before
+/// a migration, say so beside the ready file, so the waiter gives this launch [`OPENING_TIMEOUT`].
 /// Nothing when no waiter is waiting.
 pub fn report_opening() {
     let Some(ready) = ready_file_from_args(std::env::args()) else {
@@ -1022,14 +1022,14 @@ pub fn report_opening() {
 /// How long the predecessor waits for an in-flight capture to finish before handing over.
 ///
 /// A capture is a SQLite insert and perhaps a thumbnail; it is milliseconds. Two seconds is
-/// generous enough that only a wedged capture misses it — and one that does is handed over as
+/// generous enough that only a wedged capture misses it, and one that does is handed over as
 /// [`CAPTURE_WHAT_IS_THERE`], so the successor records what the predecessor may not have.
 pub const CAPTURE_STOP_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// How long `app.exit` gets before the process ends itself.
 ///
-/// The waiter starts the successor only when this pid is gone, so a shutdown that hung — a
-/// busy main thread, a webview that will not close — would otherwise leave the user with a
+/// The waiter starts the successor only when this pid is gone, so a shutdown that hung, a
+/// busy main thread, a webview that will not close, would otherwise leave the user with a
 /// process that has already stopped capturing and never leaves.
 pub const EXIT_WATCHDOG: Duration = Duration::from_secs(5);
 
@@ -1060,21 +1060,21 @@ fn canonical(path: &Path) -> PathBuf {
 // ── A running copy that does not answer (module docs) ────────────────────────────────────
 
 /// `--dibs-answer=<file>`: "create this file from your main thread". A launch's question to the
-/// running copy, never a launch — [`plugin`]'s callback answers it and does nothing else.
+/// running copy, never a launch: [`plugin`]'s callback answers it and does nothing else.
 pub const ANSWER_FLAG: &str = "--dibs-answer=";
 
 /// How a launch waits on the running copy ([`ask_running_copy`]). A parameter so the tests wait
 /// milliseconds rather than the real seconds.
 #[derive(Debug, Clone, Copy)]
 pub struct AskTiming {
-    /// How long a copy may be silent — or keep quitting — before the launch says it is stuck.
+    /// How long a copy may be silent, or keep quitting, before the launch says it is stuck.
     pub stuck_after: Duration,
     /// How often the launch looks again whether a silent or quitting copy is still there.
     pub recheck: Duration,
 }
 
 /// Fifteen seconds before calling a copy stuck: an answer is a socket accept and one turn of the
-/// main run loop — milliseconds — but Dibs's own sync commands run on the main thread, and
+/// main run loop, milliseconds, but Dibs's own sync commands run on the main thread, and
 /// erasing a large history there (or quitting with "Clear history when Dibs quits" on, which
 /// settles capture for up to two seconds first) can keep it busy for several.
 pub const ASK_TIMING: AskTiming = AskTiming {
@@ -1090,7 +1090,7 @@ const ANSWER_POLL: Duration = Duration::from_millis(20);
 /// Mirrors tauri-plugin-single-instance 2.4.5 (`src/platform_impl/macos.rs`, `socket_path`, with
 /// its `semver` feature off, as here): `.` and `-` become `_`, under `/tmp`. Pinned by a test; if
 /// the plugin ever moves it, [`ask_running_copy`] finds nothing to connect to and every launch goes
-/// ahead as it did before this existed — unprotected, not broken.
+/// ahead as it did before this existed, unprotected, not broken.
 pub fn socket_path(identifier: &str) -> PathBuf {
     PathBuf::from(format!("/tmp/{}_si.sock", identifier.replace(['.', '-'], "_")))
 }
@@ -1105,7 +1105,7 @@ pub fn answer_file_for(dir: &Path, pid: u32, attempt: u128) -> PathBuf {
     dir.join(format!("dibs-answer-{pid}-{attempt}.answer"))
 }
 
-/// The file a launch asked this copy to create — only ever one [`answer_file_for`] names.
+/// The file a launch asked this copy to create, only ever one [`answer_file_for`] names.
 ///
 /// The path arrives over a socket any process of this user can write to, and creating a file is a
 /// side effect, so it is held to [`ready_file_from_args`]'s rule: absolute, named by us, and
@@ -1119,7 +1119,7 @@ pub fn answer_file_from_args<I: IntoIterator<Item = String>>(args: I) -> Option<
     (path.is_absolute() && named_by_us).then_some(path)
 }
 
-/// Answer: create the file. Nothing is written into it — that it exists is the answer.
+/// Answer: create the file. Nothing is written into it, that it exists is the answer.
 pub fn write_answer(path: &Path) -> std::io::Result<()> {
     std::fs::OpenOptions::new()
         .write(true)
@@ -1168,7 +1168,7 @@ pub fn read_marker(path: &Path) -> Option<Marker> {
 /// What asking the running copy found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunningCopy {
-    /// Nothing to wait for — no copy has said it answers (none running, an older build, one still
+    /// Nothing to wait for: no copy has said it answers (none running, an older build, one still
     /// starting), its marker is not about the process listening, or the copy is gone or went while
     /// the launch waited. The launch goes ahead as before, and the plugin decides.
     Unasked,
@@ -1178,7 +1178,7 @@ pub enum RunningCopy {
     Silent { pid: u32 },
 }
 
-/// The bytes the plugin's own notify sends — `cwd`, a double NUL, then argv joined by NUL — so
+/// The bytes the plugin's own notify sends, `cwd`, a double NUL, then argv joined by NUL, so
 /// the running copy's listener reads a question exactly as it reads a launch.
 pub fn plugin_message(cwd: &str, argv: &[String]) -> String {
     format!("{cwd}\0\0{}", argv.join("\0"))
@@ -1209,7 +1209,7 @@ pub fn ask_running_copy(
     }
     let started = Instant::now();
 
-    // On its way out: not asked — waited out. Once it is gone the plugin finds no one, and this
+    // On its way out: not asked, waited out. Once it is gone the plugin finds no one, and this
     // launch is the copy that runs. A quit that was refused turns the marker back, and then it
     // is asked like any other.
     while found.quitting {
@@ -1228,7 +1228,7 @@ pub fn ask_running_copy(
         return RunningCopy::Unasked;
     };
     // The marker is only believed about the process that is listening. Closed unasked, the
-    // listener reads an empty launch, which shows its hub — what the real launch, forwarded
+    // listener reads an empty launch, which shows its hub, what the real launch, forwarded
     // next, does anyway.
     let peer = peer_pid(&stream);
     if peer != Some(found.pid) {
@@ -1270,7 +1270,7 @@ pub fn ask_running_copy(
     }
 }
 
-/// The pid of the process at the other end of a Unix socket — for a connection the listener has
+/// The pid of the process at the other end of a Unix socket, for a connection the listener has
 /// not accepted yet, the one that is listening. `LOCAL_PEERPID` on macOS, `SO_PEERCRED` on Linux.
 #[cfg(unix)]
 pub fn peer_pid(stream: &std::os::unix::net::UnixStream) -> Option<u32> {
@@ -1320,11 +1320,11 @@ pub fn peer_pid(stream: &std::os::unix::net::UnixStream) -> Option<u32> {
 }
 
 /// What the alert says when the running copy did not answer. Names the pid, because "Dibs is
-/// not responding" with no way to find which process is advice nobody can follow — Dibs has no
+/// not responding" with no way to find which process is advice nobody can follow: Dibs has no
 /// Dock icon, and is not in the Force Quit window.
 ///
 /// It does not tell the user to force anything: the launch has been passed on, and a copy that is
-/// only busy will answer it — a force-quit in the middle of erasing the history is the one thing
+/// only busy will answer it, a force-quit in the middle of erasing the history is the one thing
 /// that could make that worse.
 pub fn stuck_copy_alert(pid: u32, waited: Duration, log: Option<&Path>) -> String {
     let log = log.map_or_else(String::new, |log| format!(" The log is at {}.", log.display()));
@@ -1339,14 +1339,14 @@ pub fn stuck_copy_alert(pid: u32, waited: Duration, log: Option<&Path>) -> Strin
 /// The identifier this build is configured with, which the plugin names its socket after.
 ///
 /// Read from the same `tauri.conf.json` the build's config comes from, at compile time, because
-/// the question has to be asked before the Tauri app — and its `config()` — exists. A test holds
+/// the question has to be asked before the Tauri app, and its `config()`, exists. A test holds
 /// the release overlay to not overriding it.
 pub fn config_identifier() -> Option<String> {
     let config: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).ok()?;
     config.get("identifier")?.as_str().map(str::to_owned)
 }
 
-/// Whether `pid` is a running process — alive and not a zombie.
+/// Whether `pid` is a running process, alive and not a zombie.
 ///
 /// Not `kill(pid, 0)`, for the waiter's reason above: it succeeds on a zombie, which holds no
 /// socket and no history, so a launch built on it waits out a copy that has already died.
@@ -1355,8 +1355,8 @@ pub fn process_is_running(pid: u32) -> bool {
     process_owner(pid).is_some()
 }
 
-/// The user (`pbi_uid`) of `pid` if it is a running process — alive and not a zombie, as
-/// [`process_is_running`] means it — or `None`. The one `PROC_PIDTBSDINFO` read.
+/// The user (`pbi_uid`) of `pid` if it is a running process, alive and not a zombie, as
+/// [`process_is_running`] means it, or `None`. The one `PROC_PIDTBSDINFO` read.
 #[cfg(target_os = "macos")]
 fn process_owner(pid: u32) -> Option<u32> {
     let pid = libc::c_int::try_from(pid).ok().filter(|&pid| pid > 0)?;
@@ -1402,7 +1402,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use tauri::{AppHandle, Manager};
 
-/// Which build is running, when it is not the one the user last asked for — carried to a
+/// Which build is running, when it is not the one the user last asked for, carried to a
 /// banner in the hub (`InstanceNoticeBanner.tsx`), the `HotkeyConflict` pattern (AGENTS.md
 /// §1.1: a failure the user can act on reaches the screen, not the log).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
@@ -1412,12 +1412,12 @@ pub struct InstanceNotice {
     pub kind: InstanceNoticeKind,
     /// The other build's bundle path: the one that failed to start, or the older copy opened.
     pub other: String,
-    /// This build's log file, or empty when it has none — then the banner offers no reveal.
+    /// This build's log file, or empty when it has none, then the banner offers no reveal.
     pub log_path: String,
     /// Set when the build that came back is the previous version, running from the copy an
     /// update moved aside (`updates::is_previous_version_copy`), to that version: the failed
     /// successor is the update, which is now what Applications holds, and the fix is to reinstall
-    /// *this* version — so the banner names it.
+    /// *this* version, so the banner names it.
     pub previous_version: Option<String>,
 }
 
@@ -1440,7 +1440,7 @@ struct Pending {
 
 /// Set by the first handover and never cleared once one is under way.
 ///
-/// Two launches close together — a double-click, or a launch and a reopen — would otherwise
+/// Two launches close together, a double-click, or a launch and a reopen, would otherwise
 /// each spawn a waiter, and two waiters watching one pid start two successors at the same
 /// instant: both find no singleton yet, both claim it, and the user has the two copies this
 /// module exists to prevent.
@@ -1472,7 +1472,7 @@ static RUNNING: OnceLock<RunningBuild> = OnceLock::new();
 static NOTICE: Mutex<Option<Pending>> = Mutex::new(None);
 
 /// Whether this process has begun handing over to a successor. Anything that would restart,
-/// quit or relaunch Dibs checks this first — and should be calling [`hand_over`] instead.
+/// quit or relaunch Dibs checks this first, and should be calling [`hand_over`] instead.
 pub fn is_handing_over() -> bool {
     HANDING_OVER.load(Ordering::SeqCst)
 }
@@ -1528,7 +1528,7 @@ pub fn switch_anyway(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// The single-instance plugin, wired to [`decide`]. Register it **first** — the plugin's own
+/// The single-instance plugin, wired to [`decide`]. Register it **first**, the plugin's own
 /// README: plugins initialise in registration order, and a second instance must exit before
 /// any other plugin has done work on its behalf.
 pub fn plugin(running: RunningBuild) -> tauri::plugin::TauriPlugin<tauri::Wry> {
@@ -1536,7 +1536,7 @@ pub fn plugin(running: RunningBuild) -> tauri::plugin::TauriPlugin<tauri::Wry> {
     say_so_if_the_running_copy_is_stuck();
     tauri_plugin_single_instance::init(move |app, argv, cwd| {
         if let Some(answer) = answer_file_from_args(argv.iter().cloned()) {
-            // A launch asking whether this copy is alive — not a launch. Answered and nothing more.
+            // A launch asking whether this copy is alive, not a launch. Answered and nothing more.
             answer_from_the_main_thread(app, answer);
             return;
         }
@@ -1552,8 +1552,8 @@ pub fn plugin(running: RunningBuild) -> tauri::plugin::TauriPlugin<tauri::Wry> {
 
 /// `RunEvent::Reopen`: LaunchServices re-opening the running app instead of starting another.
 ///
-/// This is the other thing `open` does — when it still recognises the running process as the
-/// app at that path, it sends a reopen rather than starting a process — so it is the same
+/// This is the other thing `open` does, when it still recognises the running process as the
+/// app at that path, it sends a reopen rather than starting a process, so it is the same
 /// question asked about our own path.
 pub fn on_run_event(app: &AppHandle, event: &tauri::RunEvent, running: &RunningBuild) {
     if let tauri::RunEvent::Exit = event {
@@ -1568,7 +1568,7 @@ pub fn on_run_event(app: &AppHandle, event: &tauri::RunEvent, running: &RunningB
 }
 
 /// Before the plugin sees this launch: if a running copy has said it answers and stays silent, say
-/// so on screen — then return, so the plugin forwards the launch to it all the same (module docs,
+/// so on screen, then return, so the plugin forwards the launch to it all the same (module docs,
 /// "A running copy that does not answer").
 fn say_so_if_the_running_copy_is_stuck() {
     #[cfg(unix)]
@@ -1597,7 +1597,7 @@ fn say_so_if_the_running_copy_is_stuck() {
     }
 }
 
-/// A critical alert from a process that has no window yet — `osascript`, as the waiter's are, with
+/// A critical alert from a process that has no window yet: `osascript`, as the waiter's are, with
 /// the text passed as arguments rather than spliced into the script. Started and not waited for:
 /// this launch goes on to the plugin, which forwards it and exits, and the alert stays up.
 fn show_alert(title: &str, message: &str) {
@@ -1618,7 +1618,7 @@ fn show_alert(title: &str, message: &str) {
     }
 }
 
-/// Answer a launch's question from the main thread — the thread it is really asking about.
+/// Answer a launch's question from the main thread, the thread it is really asking about.
 fn answer_from_the_main_thread(app: &AppHandle, answer: PathBuf) {
     let queued = app.run_on_main_thread(move || {
         if let Err(e) = write_answer(&answer) {
@@ -1630,7 +1630,7 @@ fn answer_from_the_main_thread(app: &AppHandle, answer: PathBuf) {
     }
 }
 
-/// From here on, this copy answers launches that ask — once capture runs (`started`), and again
+/// From here on, this copy answers launches that ask, once capture runs (`started`), and again
 /// after a quit that was refused (`ipc::commands::quit_by_user`).
 pub fn start_answering() {
     set_marker(false);
@@ -1687,7 +1687,7 @@ fn stop_answering() {
 fn act(app: &AppHandle, running: &RunningBuild, requested: &Path, trigger: &str) {
     match decide(running, requested, Fingerprint::of(requested)) {
         Verdict::Current => {
-            tracing::info!("{trigger} asked for the running build — showing the hub");
+            tracing::info!("{trigger} asked for the running build, showing the hub");
             show_hub(app);
         }
         Verdict::HandOver { bundle, why } => {
@@ -1777,7 +1777,7 @@ impl std::fmt::Display for HandOverError {
 /// A newer build, *Switch anyway* and an updater all come through here, because it is the one
 /// path that holds the once-only flag ([`is_handing_over`]), stops capture and passes the
 /// baseline, starts the successor through LaunchServices with `-n` only once this process is
-/// gone, and — if the successor never reports capturing, or reports and dies, or hangs — brings
+/// gone, and, if the successor never reports capturing, or reports and dies, or hangs, brings
 /// a working build back or says so on screen. A hand-rolled `open` has none of that, and
 /// `AppHandle::restart` has the race in the module docs.
 ///
@@ -1800,7 +1800,7 @@ pub fn hand_over(app: &AppHandle, request: HandOverRequest<'_>) -> Result<(), Ha
     if HANDING_OVER.swap(true, Ordering::SeqCst) {
         return Err(HandOverError::AlreadyUnderWay);
     }
-    tracing::info!("{} — handing over to {}", request.reason, successor.display());
+    tracing::info!("{}: handing over to {}", request.reason, successor.display());
 
     // The waiter is spawned on the handover thread and its result sent back, so a spawn
     // failure is the caller's to hear about, and nothing has been stopped when it happens.
@@ -1907,7 +1907,7 @@ fn stop_capture(app: &AppHandle) -> Option<u64> {
 
 /// Once capture is running: tell a waiting predecessor so, and say whatever this launch has to.
 ///
-/// Called at the end of `setup`, after the poller has started — the ready file is the claim
+/// Called at the end of `setup`, after the poller has started, the ready file is the claim
 /// "this build is capturing", and a successor that fails before here is one the waiter must
 /// treat as never having started.
 pub fn started(app: &AppHandle) {
@@ -2010,7 +2010,7 @@ mod tests {
         );
     }
 
-    /// What replaced this build at its own path is what is installed now — even an older build,
+    /// What replaced this build at its own path is what is installed now, even an older build,
     /// put there deliberately. The running build no longer exists on disk to be kept, so keeping
     /// it would only postpone the older one to the next launch.
     #[test]
@@ -2047,7 +2047,7 @@ mod tests {
 
     /// The verifier's case: about nine worktree bundles indexed by Spotlight, six registered
     /// copies and a DMG on the Desktop. Picking an older "Dibs" from Spotlight is easy and is
-    /// not a request to run old code against a newer database — so the newer build stays, and
+    /// not a request to run old code against a newer database, so the newer build stays, and
     /// says so (the banner offers *Switch anyway*).
     #[test]
     fn an_older_copy_launched_while_a_newer_build_runs_keeps_the_newer_one() {
@@ -2084,7 +2084,7 @@ mod tests {
         );
     }
 
-    /// `tauri dev`'s child is a bare binary, and `tauri dev` exits when it does — so a
+    /// `tauri dev`'s child is a bare binary, and `tauri dev` exits when it does, so a
     /// relaunch into it would open a webview on a dead dev server after capture had stopped.
     #[test]
     fn a_bare_executable_is_never_relaunched_into() {
@@ -2162,7 +2162,7 @@ mod tests {
     }
 
     /// The fallback is the difference between "the new build failed, here is the old one" and
-    /// nothing running at all — but only a build still on disk exactly as it started can be brought
+    /// nothing running at all, but only a build still on disk exactly as it started can be brought
     /// back, and bringing back the very bundle that just failed would only fail again.
     #[test]
     fn a_failed_handover_comes_back_to_this_build_only_when_it_is_still_on_disk_unchanged() {
@@ -2209,8 +2209,8 @@ mod tests {
         assert_eq!(handoff_from_args(args(&["--dibs-handoff=3"])), None);
     }
 
-    /// The hub is drawn for every launch a predecessor handed over to — one that could not say where
-    /// capture stopped too — and for no other. An update's successor is one of them: it used to be
+    /// The hub is drawn for every launch a predecessor handed over to, one that could not say where
+    /// capture stopped too, and for no other. An update's successor is one of them: it used to be
     /// held back while a one-time bundle rename was still ahead of it, and that rename is gone.
     #[test]
     fn a_launch_that_was_handed_over_to_shows_the_hub_and_no_other_does() {
@@ -2445,8 +2445,8 @@ mod tests {
         assert_eq!(chosen_fallback(Some(successor), own.clone(), successor), Some(successor.to_path_buf()));
     }
 
-    /// A second try of the successor is one build, so the alerts name it once — never as "the build it
-    /// was replacing" — and the banner is not put up for it: saying the other copy did not start
+    /// A second try of the successor is one build, so the alerts name it once, never as "the build it
+    /// was replacing", and the banner is not put up for it: saying the other copy did not start
     /// would name this build as another.
     #[test]
     fn a_build_tried_once_more_is_named_once() {
@@ -2472,7 +2472,7 @@ mod tests {
     }
 
     /// The second try knows itself by its own bundle, canonical as the waiter's path is, whatever
-    /// path its executable was started by — a link here.
+    /// path its executable was started by, a link here.
     #[cfg(unix)]
     #[test]
     fn a_second_try_knows_itself_by_its_canonical_bundle() {
@@ -2500,7 +2500,7 @@ mod tests {
 
     /// The waiter's fallback can reach a successor that was only slow, carrying
     /// `--dibs-handover-failed`. Taken for a user's launch, it read as "you opened an older
-    /// copy of Dibs" — a false banner — or as a newer build to hand over to.
+    /// copy of Dibs", a false banner, or as a newer build to hand over to.
     #[test]
     fn a_launch_the_waiter_made_is_never_taken_for_the_users() {
         let argv = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
@@ -2601,7 +2601,7 @@ mod tests {
     }
 
     /// The verifier's case: a capture still running at the deadline. Its blobs may be on disk
-    /// with no row, and the process is about to exit — an ordinary baseline would make the
+    /// with no row, and the process is about to exit, an ordinary baseline would make the
     /// successor skip the pasteboard too, and the copy would be in neither. So the baseline
     /// says "capture what is there", and dedupe absorbs a double.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -2645,7 +2645,7 @@ mod tests {
     /// | name ends | the successor |
     /// |---|---|
     /// | `Starts.app` | comes up and reports, with its pid |
-    /// | `Late.app` | comes up only after 4 s — after the waiter has looked for it — and reports |
+    /// | `Late.app` | comes up only after 4 s, after the waiter has looked for it, and reports |
     /// | `Translocated.app` | runs from an App Translocation copy of itself, and reports |
     /// | `Imposter.app` | reports the pid of a process that is not running from it |
     /// | `Empty.app` | leaves an empty report |
@@ -2770,7 +2770,7 @@ mod tests {
         run_waiter_for(f, Purpose::Relaunch, predecessor, successor, fallback, ready_secs)
     }
 
-    /// [`run_waiter`] for a handover with another purpose — the updater's, so its tests drive
+    /// [`run_waiter`] for a handover with another purpose, the updater's, so its tests drive
     /// the same real script and the same fakes.
     #[cfg(unix)]
     fn run_waiter_for(
@@ -2849,10 +2849,10 @@ mod tests {
     }
 
     /// The new build never came up and this build's bundle is still there: it is started
-    /// again, told why, given the baseline so a copy made in the gap is still captured — and
+    /// again, told why, given the baseline so a copy made in the gap is still captured, and
     /// given a report file of its own.
     /// An update's first launch copies the history aside before migrating it (`VACUUM INTO`),
-    /// inside `setup`, before it can report capturing — and on a large history that alone outlasts
+    /// inside `setup`, before it can report capturing, and on a large history that alone outlasts
     /// the ready timeout. The waiter took it for stuck, SIGTERMed it mid-copy and brought the old
     /// build back, at every update. A successor that says it is copying is waited for.
     #[test]
@@ -2885,7 +2885,7 @@ mod tests {
     #[cfg(unix)]
     const APP: &str = "Dibs.app";
 
-    /// Review M2: a caller may name the successor as its own fallback — the build that is the only
+    /// Review M2: a caller may name the successor as its own fallback, the build that is the only
     /// one left to come back to. `chosen_fallback` used to drop it, so a successor that did not come
     /// up the first time left nothing running and an alert. Now the waiter starts it once more, told
     /// why, and that second try is the end of it: the waiter starts that exact path both times and
@@ -2967,8 +2967,8 @@ mod tests {
         assert!(ran.calls[2].contains(&format!("[{}]", ran.alerts.neither_started)), "{:?}", ran.calls);
     }
 
-    /// The verifier's slow successor. Its report, late, is the successor's — credited to it and
-    /// accepted — never taken as the fallback's, which a shared report file did. Its process
+    /// The verifier's slow successor. Its report, late, is the successor's, credited to it and
+    /// accepted, never taken as the fallback's, which a shared report file did. Its process
     /// appears only after the waiter has looked for one to stop, so the fallback is started.
     #[test]
     #[cfg(unix)]
@@ -2996,7 +2996,7 @@ mod tests {
         assert!(ran.log.contains(&format!("{old} is capturing")), "{}", ran.log);
     }
 
-    /// Reports are linked into place whole, so an empty one is not a report being written — and
+    /// Reports are linked into place whole, so an empty one is not a report being written, and
     /// accepting it skipped the check that the reporter is alive and is that build.
     #[test]
     #[cfg(unix)]
@@ -3023,8 +3023,8 @@ mod tests {
         assert_eq!(ran.calls.len(), 1, "{:?}", ran.calls);
     }
 
-    /// A successor that hangs before reporting would receive every later launch — the
-    /// fallback's too — and swallow it. It is asked to quit, and only then is the fallback
+    /// A successor that hangs before reporting would receive every later launch, the
+    /// fallback's too, and swallow it. It is asked to quit, and only then is the fallback
     /// started.
     #[test]
     #[cfg(unix)]
@@ -3038,7 +3038,7 @@ mod tests {
         assert!(ran.calls[1].starts_with(&format!("open [-n] [{old}]")), "{:?}", ran.calls);
     }
 
-    /// One that will not quit is named, by pid, instead of advice that cannot work — and no
+    /// One that will not quit is named, by pid, instead of advice that cannot work, and no
     /// fallback is started for it to swallow.
     #[test]
     #[cfg(unix)]
@@ -3072,7 +3072,7 @@ mod tests {
     }
 
     /// `kill -0` succeeds on a zombie, so a waiter built on it waited for ever on a predecessor
-    /// that had already finished — a process this test makes for real by never reaping it.
+    /// that had already finished, a process this test makes for real by never reaping it.
     #[test]
     #[cfg(unix)]
     fn a_zombie_predecessor_counts_as_gone() {
@@ -3112,7 +3112,7 @@ mod tests {
     }
 
     /// The successor's path came from another process's argv. It must reach `open` as one
-    /// argument whatever it contains — the script is a constant, and the path is never in it.
+    /// argument whatever it contains, the script is a constant, and the path is never in it.
     #[test]
     fn the_successors_path_is_an_argument_to_the_waiter_never_part_of_its_script() {
         let hostile = Path::new("/tmp/a'; touch /tmp/pwned; '.app");
@@ -3163,7 +3163,7 @@ mod tests {
     // ── An update's handover, through the same waiter (`updates::update_handover`) ──────
 
     /// The request the updater builds, for a new version installed at `successor` with the old
-    /// one moved aside to `previous` — run through the real waiter with the fakes.
+    /// one moved aside to `previous`, run through the real waiter with the fakes.
     #[cfg(unix)]
     fn run_update(f: &Fakes, successor: &str, previous: Option<&str>) -> Ran {
         let installed = crate::updates::Installed {
@@ -3232,8 +3232,8 @@ mod tests {
     // ── A running copy that does not answer ──────────────────────────────────────────────
 
     /// A stand-in for the running copy's single-instance socket, in a temp dir of its own. It is
-    /// this test process that listens, so the socket's peer pid — what a marker must name to be
-    /// believed — is this process's.
+    /// this test process that listens, so the socket's peer pid, what a marker must name to be
+    /// believed, is this process's.
     #[cfg(unix)]
     struct RunningCopyDouble {
         dir: tempfile::TempDir,
@@ -3278,7 +3278,7 @@ mod tests {
             write_marker(&self.marker(), Marker { pid, quitting: true }).unwrap();
         }
         /// Accept one connection on another thread and read it the plugin's way, answering the
-        /// question after `answers_after` — a main thread that is busy that long — or never.
+        /// question after `answers_after`, a main thread that is busy that long, or never.
         fn serve_one(
             &self,
             answers_after: Option<Duration>,
@@ -3331,7 +3331,7 @@ mod tests {
         assert!(!copy.answer().exists(), "the answer is cleaned up once read");
     }
 
-    /// Busy is not stuck: Dibs's sync commands — erasing the history — run on the main thread,
+    /// Busy is not stuck: Dibs's sync commands, erasing the history, run on the main thread,
     /// and a copy that answers late answers. It used to be called stuck at five seconds and the
     /// launch thrown away.
     #[test]
@@ -3402,7 +3402,7 @@ mod tests {
         served.join().unwrap();
     }
 
-    /// A quitting copy is waited out, never asked — asking it would hand the launch to a process
+    /// A quitting copy is waited out, never asked, asking it would hand the launch to a process
     /// on its way out.
     #[test]
     #[cfg(unix)]
@@ -3434,8 +3434,8 @@ mod tests {
         served.join().unwrap();
     }
 
-    /// An older build has no marker. Asking it would cost the real launch — it would take the
-    /// question for one and never answer — so it is not asked at all.
+    /// An older build has no marker. Asking it would cost the real launch, it would take the
+    /// question for one and never answer, so it is not asked at all.
     #[test]
     #[cfg(unix)]
     fn a_copy_that_never_said_it_answers_is_not_asked() {
@@ -3455,7 +3455,7 @@ mod tests {
         assert!(!copy.was_asked());
     }
 
-    /// A marker outlives a crash, a SIGTERM and the exit watchdog, and its pid can be reused —
+    /// A marker outlives a crash, a SIGTERM and the exit watchdog, and its pid can be reused,
     /// so it is only believed about the process that is actually listening.
     #[test]
     #[cfg(unix)]
@@ -3553,7 +3553,7 @@ mod tests {
     #[test]
     fn the_socket_is_where_the_plugin_puts_it() {
         // tauri-plugin-single-instance 2.4.5, `platform_impl/macos.rs::socket_path`. If this
-        // moves, the question goes nowhere and launches are unprotected again — say so here.
+        // moves, the question goes nowhere and launches are unprotected again, say so here.
         assert_eq!(socket_path("com.ataiva.dibs"), Path::new("/tmp/com_ataiva_dibs_si.sock"));
         assert_eq!(socket_path("a-b.c"), Path::new("/tmp/a_b_c_si.sock"));
     }
@@ -3591,7 +3591,7 @@ mod tests {
     }
 
     /// Busy is the common case and stuck the rare one: the wait has to cover the main thread's
-    /// longest ordinary work — a quit that settles capture for two seconds and then erases.
+    /// longest ordinary work, a quit that settles capture for two seconds and then erases.
     #[test]
     fn a_launch_waits_well_past_a_quit_that_erases_before_calling_a_copy_stuck() {
         assert!(ASK_TIMING.stuck_after >= Duration::from_secs(10));

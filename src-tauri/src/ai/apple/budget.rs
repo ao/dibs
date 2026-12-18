@@ -1,4 +1,4 @@
-//! Fitting a question into Apple's on-device model, which reads about 4,096 tokens at once —
+//! Fitting a question into Apple's on-device model, which reads about 4,096 tokens at once,
 //! instructions, prompt and answer together (`SystemLanguageModel.contextSize`, which is 4,096
 //! on every macOS before 26.4 and the value Apple documents).
 //!
@@ -8,24 +8,24 @@
 //!
 //! 1. **The answer's room first** ([`response_tokens`]): a question with no room left to answer
 //!    in is not worth sending.
-//! 2. **The instructions** — Dibs's compact prompt (`system_prompt::build_compact`) or a verb's
-//!    — capped at [`MAX_INSTRUCTION_TOKENS`], so an About me cannot crowd out the question.
+//! 2. **The instructions**: Dibs's compact prompt (`system_prompt::build_compact`) or a verb's,
+//! capped at [`MAX_INSTRUCTION_TOKENS`], so an About me cannot crowd out the question.
 //! 3. **The latest turn**: the question whole if it can be, then as much of what is attached to
 //!    it as fits, cut at the end with a marker the model can read.
 //! 4. **Earlier turns**, newest first, each capped, while they fit.
 //!
 //! Tokens are *estimated* ([`estimate_tokens`]): the real count needs macOS 26.4's
-//! `tokenCount(for:)` and a round trip into the model. The estimate leans high for every script —
+//! `tokenCount(for:)` and a round trip into the model. The estimate leans high for every script,
 //! three ASCII characters a token where English averages about four, a CJK character two, and any
 //! other character by its UTF-8 length: one for Latin, Greek, Cyrillic, Arabic and Hebrew, two for
-//! Devanagari, Thai and the other three-byte scripts, three for an emoji — so the fit is
+//! Devanagari, Thai and the other three-byte scripts, three for an emoji, so the fit is
 //! conservative, and [`SAFETY_TOKENS`] covers the chat template the framework adds. The property
 //! tests below hold the one promise that matters: whatever goes in, what comes out is within
 //! [`CONTEXT_TOKENS`] by this estimate.
 //!
 //! A one-key verb's request (`CompletionRequest::bare`) is fitted by [`fit_bare`]: its answer is
 //! as long as its text, so it may take more of the window ([`MAX_BARE_RESPONSE_TOKENS`]), and a
-//! cut is made *inside* the text's markers with no marker of its own — a rewrite would copy
+//! cut is made *inside* the text's markers with no marker of its own, a rewrite would copy
 //! "[… cut to fit …]" into the text ↵ pastes.
 
 use crate::ai::provider::{Message, Role};
@@ -33,7 +33,7 @@ use crate::ai::provider::{Message, Role};
 /// Apple's documented context size for the on-device model.
 pub const CONTEXT_TOKENS: usize = 4096;
 
-/// Kept free for what the framework wraps around the text — role markers, the template — and for
+/// Kept free for what the framework wraps around the text, role markers, the template, and for
 /// the estimate being a little low on text it has never seen.
 pub const SAFETY_TOKENS: usize = 192;
 
@@ -69,7 +69,7 @@ fn weigh(chars: impl Iterator<Item = char>) -> (usize, usize) {
 }
 
 /// What a character that is not ASCII is taken to cost: two for a CJK one, and otherwise one less
-/// than its UTF-8 length — one for Latin, Greek, Cyrillic, Arabic or Hebrew, two for Devanagari,
+/// than its UTF-8 length, one for Latin, Greek, Cyrillic, Arabic or Hebrew, two for Devanagari,
 /// Thai and the other three-byte scripts, three for an emoji. A tokenizer that has not learnt a
 /// script falls back to its bytes, so the length is the honest upper side to lean on.
 fn weight(c: char) -> usize {
@@ -80,7 +80,7 @@ fn weight(c: char) -> usize {
     }
 }
 
-/// Han, kana, Hangul and the CJK punctuation and compatibility blocks — scripts whose characters
+/// Han, kana, Hangul and the CJK punctuation and compatibility blocks, scripts whose characters
 /// are a token each or more.
 fn is_wide(c: char) -> bool {
     matches!(c as u32, 0x1100..=0x11FF | 0x2E80..=0x9FFF | 0xA960..=0xA97F | 0xAC00..=0xD7FF | 0xF900..=0xFAFF | 0xFE30..=0xFE4F | 0xFF00..=0xFFEF | 0x20000..=0x3FFFF)
@@ -92,7 +92,7 @@ pub fn response_tokens(requested: u32) -> usize {
 }
 
 /// The longest prefix of `text` that, with `marker` after it when it is cut, is within `max`
-/// tokens — and whether it was cut. Never splits a character. `None` when not even the marker fits.
+/// tokens, and whether it was cut. Never splits a character. `None` when not even the marker fits.
 fn clip_to(text: &str, max: usize, marker: &str) -> (String, bool) {
     if estimate_tokens(text) <= max {
         return (text.to_owned(), false);
@@ -122,7 +122,7 @@ fn clip_to(text: &str, max: usize, marker: &str) -> (String, bool) {
 }
 
 /// The longest prefix of `text` within `max` tokens, at a character boundary, and whether it is
-/// less than the whole — for a caller that caps its own text before it is fitted (a verb, whose
+/// less than the whole, for a caller that caps its own text before it is fitted (a verb, whose
 /// model must not see a cut marker it would then rewrite).
 pub fn prefix_within(text: &str, max: usize) -> (&str, bool) {
     if estimate_tokens(text) <= max {
@@ -154,7 +154,7 @@ pub struct Fitted {
     pub response_tokens: usize,
     /// Earlier turns left out because they did not fit.
     pub dropped_turns: usize,
-    /// Something was cut short — the instructions, the latest turn or an earlier one.
+    /// Something was cut short: the instructions, the latest turn or an earlier one.
     pub cut: bool,
     /// What of it, for the card that says so (`apple::fit_card`).
     pub cuts: Cuts,
@@ -164,7 +164,7 @@ pub struct Fitted {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Cuts {
     pub instructions: bool,
-    /// The question itself — or, for a verb, its text.
+    /// The question itself, or, for a verb, its text.
     pub question: bool,
     /// What rides along with the question: `Context…`, `Attached …`.
     pub attached: bool,
@@ -178,7 +178,7 @@ impl Fitted {
 }
 
 /// Fit `system` and `dialogue` (oldest first, the last being the question) into the window.
-/// `scale` below 1 fits into that fraction of the room — the provider's one retry after the model
+/// `scale` below 1 fits into that fraction of the room, the provider's one retry after the model
 /// says the estimate was still too low.
 pub fn fit(system: Option<&str>, dialogue: &[Message], requested_max_tokens: u32, scale: f64) -> Fitted {
     fit_with(system, dialogue, requested_max_tokens, scale, false)
@@ -238,7 +238,7 @@ fn fit_with(system: Option<&str>, dialogue: &[Message], requested_max_tokens: u3
         format!("{question}{rest}")
     };
 
-    // Earlier turns, newest first, while they fit — each capped so one long answer cannot take
+    // Earlier turns, newest first, while they fit, each capped so one long answer cannot take
     // the room of the turns after it.
     const EARLIER: &str = "Earlier in this conversation:\n";
     const NOW: &str = "\n\nNow:\n";
@@ -285,7 +285,7 @@ fn assemble(kept: Vec<String>, latest_text: String) -> String {
 /// The request held to the window as a whole.
 fn finish(mut fitted: Fitted, bare: bool) -> Fitted {
     // A net under the arithmetic above: parts are estimated apart, and a whole is never estimated
-    // higher than its parts, but the promise is about the whole — so the whole is what is checked.
+    // higher than its parts, but the promise is about the whole, so the whole is what is checked.
     while fitted.total_tokens() > CONTEXT_TOKENS {
         let over = fitted.total_tokens() - CONTEXT_TOKENS;
         let target = estimate_tokens(&fitted.prompt).saturating_sub(over + 1);
@@ -354,7 +354,7 @@ mod tests {
     #[test]
     fn scripts_whose_characters_cost_more_than_a_token_are_estimated_high_too() {
         // The bug hunt's #12: Devanagari, Thai and emoji were counted one a code point, which a
-        // tokenizer often exceeds — the estimate is promised to lean high, for every script.
+        // tokenizer often exceeds, the estimate is promised to lean high, for every script.
         for text in ["नमस्ते दुनिया", "สวัสดีครับ", "ممنون"] {
             let points = text.chars().filter(|c| !c.is_ascii()).count();
             assert!(estimate_tokens(text) >= points, "{text}: {} for {points} code points", estimate_tokens(text));

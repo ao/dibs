@@ -1,10 +1,10 @@
-//! `places.db` — the folders you go to, so `~` can offer them: a zoxide-style frecency
+//! `places.db`: the folders you go to, so `~` can offer them: a zoxide-style frecency
 //! sidecar beside `dibs.db`, and the places you pinned.
 //!
 //! **It is a map of where you have been**, so it is treated as history is:
 //!
 //! - 0600 from the moment it exists (`private_files::create_file`), no journal file ever (the
-//!   journal in memory, temporary tables in memory, `secure_delete` on), as `commands.db` is —
+//!   journal in memory, temporary tables in memory, `secure_delete` on), as `commands.db` is,
 //!   so the database file is the only place a path is written, and an erase frees nothing an
 //!   undelete could read.
 //! - **Erase everything takes it** ([`erase_with_history`], called from
@@ -18,7 +18,7 @@
 //! begun again. `tests/chaos_files.rs` fills the disk under it.
 //!
 //! Frecency, as zoxide counts it: each visit adds one, and a score is the count weighted by how
-//! long ago the last one was — ×4 within the hour, ×2 within the day, ×½ within the week, ×¼
+//! long ago the last one was: ×4 within the hour, ×2 within the day, ×½ within the week, ×¼
 //! after. Past [`MAX_ROWS`] the lowest-scoring are forgotten.
 
 use std::path::{Path, PathBuf};
@@ -40,7 +40,7 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS places (
     name TEXT
 ) WITHOUT ROWID;";
 
-/// Why a write did not happen. Never shown to the user — logged, and the field goes on.
+/// Why a write did not happen. Never shown to the user, logged, and the field goes on.
 #[derive(Debug, thiserror::Error)]
 pub enum PlacesError {
     #[error("places.db: {0}")]
@@ -68,7 +68,7 @@ pub struct PlacesDb {
     dir: Option<PathBuf>,
 }
 
-/// Every sidecar open in this process, by folder — so an erase empties the one in use rather
+/// Every sidecar open in this process, by folder, so an erase empties the one in use rather
 /// than deleting a file out from under its connection.
 static LIVE: Mutex<Vec<(PathBuf, Weak<PlacesDb>)>> = Mutex::new(Vec::new());
 
@@ -94,7 +94,7 @@ fn key(path: &Path) -> Option<String> {
 }
 
 impl PlacesDb {
-    /// Open — or create, 0600 — `places.db` in `dir`. One that will not open is moved aside as
+    /// Open, or create, 0600, `places.db` in `dir`. One that will not open is moved aside as
     /// `places.db.damaged-<time>` and begun again; one that still will not is an error, and the
     /// caller goes on without it.
     pub fn open(dir: &Path) -> Result<Arc<Self>> {
@@ -133,7 +133,7 @@ impl PlacesDb {
     fn prepare(conn: &Connection) -> Result<()> {
         conn.busy_timeout(std::time::Duration::from_secs(2))?;
         conn.pragma_update(None, "secure_delete", true)?;
-        // No journal file, ever — `commands.db`'s reasoning (`shell::store`): a journal is a
+        // No journal file, ever: `commands.db`'s reasoning (`shell::store`): a journal is a
         // second file holding copies of the pages, here paths.
         conn.pragma_update(None, "journal_mode", "MEMORY")?;
         conn.pragma_update(None, "temp_store", "MEMORY")?;
@@ -237,7 +237,7 @@ impl PlacesDb {
             .is_some_and(|p| p != 0)
     }
 
-    /// Empty it, in place — the erase of everything, while it is open.
+    /// Empty it, in place, the erase of everything, while it is open.
     pub fn erase(&self) -> Result<()> {
         let conn = lock(&self.conn);
         conn.execute("DELETE FROM places", [])?;
@@ -253,7 +253,7 @@ impl PlacesDb {
 }
 
 /// The erase of everything (`store::trash::forget_what_outlives_the_rows`): `places.db` in `dir`
-/// is emptied where it is open, and its files removed where it is not — damaged copies too.
+/// is emptied where it is open, and its files removed where it is not, damaged copies too.
 pub fn erase_with_history(dir: &Path) {
     let open: Vec<Arc<PlacesDb>> = {
         let live = lock(&LIVE);
@@ -264,7 +264,7 @@ pub fn erase_with_history(dir: &Path) {
             tracing::error!("places.db was not emptied with the history: {e}");
         }
     }
-    // The files go whether or not one is open — all but the open database itself, which was just
+    // The files go whether or not one is open, all but the open database itself, which was just
     // emptied in place: a damaged copy moved aside earlier in this process holds paths too.
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {

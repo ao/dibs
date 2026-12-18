@@ -1,5 +1,5 @@
 //! The field's System Settings commands. Each is accepted from the clipboard panel's page alone
-//! (`ipc::commands::require_panel`), and each is `async` — off the main thread, as the
+//! (`ipc::commands::require_panel`), and each is `async`, off the main thread, as the
 //! architecture lint asks of anything that reads files or loops (COMMON.md's bug class 6).
 //!
 //! **Each takes an opaque id and nothing else.** No command here accepts a URL, a bundle id or a
@@ -34,7 +34,7 @@ pub fn settings_panes_search(
     Ok(panes.inner().search(&query, scoped, pane.as_deref()))
 }
 
-/// ↵ on a row: System Settings at that pane or page — or, with `whole_pane`, at the page's pane.
+/// ↵ on a row: System Settings at that pane or page, or, with `whole_pane`, at the page's pane.
 #[tauri::command(async)]
 pub fn settings_panes_open(webview: tauri::Webview, panes: State<'_, Arc<SettingsPanes>>, id: String, whole_pane: Option<bool>) -> Result<(), String> {
     require_panel(webview.label())?;
@@ -45,7 +45,7 @@ pub fn settings_panes_open(webview: tauri::Webview, panes: State<'_, Arc<Setting
     }
 }
 
-/// ⌘C on a row: its `x-apple.systempreferences:` link on the clipboard, written here — the page
+/// ⌘C on a row: its `x-apple.systempreferences:` link on the clipboard, written here, the page
 /// never holds it.
 #[tauri::command(async)]
 pub fn settings_panes_copy_link(webview: tauri::Webview, state: State<'_, AppState>, panes: State<'_, Arc<SettingsPanes>>, id: String) -> Result<(), String> {

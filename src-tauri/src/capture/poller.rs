@@ -1,9 +1,9 @@
-//! The `changeCount` poller — spec §7.1, §15.5.12.
+//! The `changeCount` poller: spec §7.1, §15.5.12.
 //!
 //! macOS exposes no notification for pasteboard changes, so the only way to
 //! notice a copy is to ask. `NSPasteboard.changeCount` is a monotonic counter
 //! that is cheap enough to read five times a second, and reading it touches no
-//! pasteboard *data* — which is what makes polling compatible with the privacy
+//! pasteboard *data*, which is what makes polling compatible with the privacy
 //! gate rather than a way around it.
 //!
 //! Three requirements shape this loop, and each one is a real bug report:
@@ -11,7 +11,7 @@
 //! - **Idle cost is a budget** (§15.5.12, Maccy #993/#934). A fixed 200 ms tick
 //!   forever is a laptop battery complaint. The interval doubles once the
 //!   clipboard has been still for a while, up to [`DEFAULT_IDLE_INTERVAL`], and
-//!   snaps back to 200 ms the moment anything happens — including the user
+//!   snaps back to 200 ms the moment anything happens, including the user
 //!   merely switching apps, which is the best available signal that a copy is
 //!   about to arrive. The ceiling is low on purpose: two copies inside one tick
 //!   are one copy to a poller, so the slowest tick is the shortest gap between
@@ -48,8 +48,8 @@ pub const DEFAULT_INTERVAL: Duration = Duration::from_millis(200);
 /// to prevent, so that outranks the idle budget the backoff was for. What twice a
 /// second costs on battery has not been measured here; a `changeCount` read touches
 /// no pasteboard data, and the backoff from 200 ms still exists. Copies closer
-/// together than this can still collapse into the later one — polling has no
-/// better floor, because macOS has no change notification — so the ceiling is held
+/// together than this can still collapse into the later one, polling has no
+/// better floor, because macOS has no change notification, so the ceiling is held
 /// to the gap a person leaves between two deliberate copies.
 pub const DEFAULT_IDLE_INTERVAL: Duration = Duration::from_millis(500);
 
@@ -59,7 +59,7 @@ pub const DEFAULT_IDLE_INTERVAL: Duration = Duration::from_millis(500);
 /// A paused loop reads no pasteboard, so the ceiling's reason does not apply to it,
 /// and it is the state a user leaves capture in for hours. It wakes at all only to
 /// ask the external pause (the tray's and Settings' switch, `pause_when`), so a
-/// resume made there is seen within this — as it was. [`PollerHandle::resume`] and
+/// resume made there is seen within this, as it was. [`PollerHandle::resume`] and
 /// [`PollerHandle::stop`] wake it at once.
 pub const DEFAULT_PAUSED_INTERVAL: Duration = Duration::from_secs(2);
 
@@ -71,7 +71,7 @@ pub const DEFAULT_BACKOFF_AFTER: u32 = 50;
 /// How the loop is timed, and how it can be paused from outside.
 ///
 /// Intervals are injected rather than read from settings so the backoff is
-/// testable in milliseconds instead of minutes — the behaviour under test is the
+/// testable in milliseconds instead of minutes, the behaviour under test is the
 /// *shape* of the curve, not the constants.
 #[derive(Clone)]
 pub struct PollerConfig {
@@ -136,7 +136,7 @@ impl PollerConfig {
         }
     }
 
-    /// Consult `f` before every poll — e.g. `|| crate::tray::is_paused()`.
+    /// Consult `f` before every poll, e.g. `|| crate::tray::is_paused()`.
     ///
     /// Composes with [`PollerHandle::pause`]: either being true pauses capture,
     /// which is what lets the tray, the CLI and a caller-held handle all have a
@@ -151,7 +151,7 @@ impl PollerConfig {
     ///
     /// Only ever set when `instance.rs` relaunched into this build. The predecessor stopped
     /// capturing, so a copy made between its last tick and this process's first is already on
-    /// the pasteboard — and an ordinary start ignores what is there at launch (see [`start`]).
+    /// the pasteboard, and an ordinary start ignores what is there at launch (see [`start`]).
     /// With this, the first tick sees any different count, above or below, and captures it through
     /// the normal privacy and dedup path. `None` is the ordinary cold start.
     #[must_use]
@@ -235,7 +235,7 @@ impl PollObservations {
 /// caller must never block on the loop.
 struct Shared {
     paused: AtomicBool,
-    /// Set from the moment the loop wakes until it goes back to sleep — so while it is
+    /// Set from the moment the loop wakes until it goes back to sleep, so while it is
     /// deciding whether to poll and while a capture runs. Set *before* the loop reads
     /// `paused`, which is what lets [`PollerHandle::pause_and_settle`] promise that no
     /// capture starts after it returns: either the loop saw the pause, or the settle sees
@@ -246,7 +246,7 @@ struct Shared {
     polls: AtomicU64,
     captures: AtomicU64,
     interval_ms: AtomicU64,
-    /// The last `changeCount` the loop *processed* — captured, skipped as our own write, or
+    /// The last `changeCount` the loop *processed*, captured, skipped as our own write, or
     /// adopted as a baseline. What a predecessor hands its successor (`instance.rs`).
     last_change: AtomicU64,
     /// Wakes the loop out of its sleep so `resume` and `stop` take effect
@@ -256,7 +256,7 @@ struct Shared {
 
 /// A running poller.
 ///
-/// Dropping this does **not** stop the loop — a `let _ = start(...)` that
+/// Dropping this does **not** stop the loop, a `let _ = start(...)` that
 /// silently disabled clipboard capture would be a much nastier bug than a task
 /// that outlives its handle. Keep it (`app.manage(handle)`) so pause, resume and
 /// stop remain reachable.
@@ -287,7 +287,7 @@ impl PollerHandle {
         self.shared.wake.notify_one();
     }
 
-    /// Pause, then wait until no capture is running — so that when this returns, nothing
+    /// Pause, then wait until no capture is running, so that when this returns, nothing
     /// will be recorded until [`Self::resume`]. `false` if `timeout` passed first.
     ///
     /// [`Self::pause`] alone only stops the *next* poll: a capture already past its pause
@@ -330,7 +330,7 @@ impl PollerHandle {
         self.shared.polls.load(Ordering::SeqCst)
     }
 
-    /// Times the callback has been invoked — i.e. clipboard changes seen.
+    /// Times the callback has been invoked, i.e. clipboard changes seen.
     pub fn captures(&self) -> u64 {
         self.shared.captures.load(Ordering::SeqCst)
     }
@@ -351,7 +351,7 @@ impl PollerHandle {
 
 /// Start polling. Returns immediately; the loop runs on its own tokio task.
 ///
-/// `on_change` is called once per observed `change_count` change, with that count — in practice [`capture_change`](crate::capture::capture_change) or
+/// `on_change` is called once per observed `change_count` change, with that count, in practice [`capture_change`](crate::capture::capture_change) or
 /// [`capture_observed_change`](crate::capture::capture_observed_change) plus the event emit. It
 /// runs inline on the poller's task, so it should stay short (a SQLite insert is
 /// fine); the poller has its own task precisely so that a few milliseconds of
@@ -360,11 +360,11 @@ impl PollerHandle {
 /// And with the capture's turn with Dibs's own writes, already begun
 /// ([`self_write::begin_capture`](crate::self_write::begin_capture)): the poll takes it
 /// before it reads the count, so no paste can begin between this poll seeing a copy and
-/// the capture reading it — a paste there would overwrite the copy unread, and the next
+/// the capture reading it, a paste there would overwrite the copy unread, and the next
 /// poll would skip its count as Dibs's, so the copy would be lost for good. One guard,
 /// handed on rather than a second taken inside the callback: between two, a waiting
-/// paste could win. The callback ends it — `capture_change` drops it once its re-check
-/// has passed, before any store work, so a paste never waits on SQLite — and a callback
+/// paste could win. The callback ends it, `capture_change` drops it once its re-check
+/// has passed, before any store work, so a paste never waits on SQLite, and a callback
 /// that does not, ends it when it returns.
 ///
 /// The count is passed because the pasteboard can move again while the capture runs,
@@ -513,8 +513,8 @@ pub fn start(
     PollerHandle { shared }
 }
 
-/// The interval lives in two places — a local for the sleep and an atomic for
-/// the handle — so it is changed in one function to keep them from drifting.
+/// The interval lives in two places, a local for the sleep and an atomic for
+/// the handle, so it is changed in one function to keep them from drifting.
 fn set_interval(shared: &Shared, current: &mut Duration, next: Duration) {
     *current = next;
     shared
@@ -671,7 +671,7 @@ mod tests {
     }
 
     /// The reported loss: after a quiet spell the interval had climbed to two seconds, and
-    /// two copies a second apart in one app — no app switch to reset it — were one change
+    /// two copies a second apart in one app, no app switch to reset it, were one change
     /// to the poller, so the first was never captured. About half the time in use; every
     /// time here, because the first copy lands just after a poll.
     ///
@@ -777,7 +777,7 @@ mod tests {
         let _capture_turns = crate::self_write::share_capture_turns();
         // §15.5.12 names both signals: `changeCount` static *and* no
         // frontmost-app change. An app switch means the user is active and a
-        // copy is plausibly imminent — but it is not itself a copy.
+        // copy is plausibly imminent, but it is not itself a copy.
         let clipboard = Arc::new(FakeClipboard::new());
         let app = Arc::new(FakeFocusedApp::with_app("com.apple.Safari", "Safari"));
         let (calls, on_change) = counter();
@@ -884,7 +884,7 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(10)).await;
         clipboard.set_text("a password, say");
         // A paused poller does not poll, so this is a stable baseline to wait
-        // past — the next poll to be counted is the re-baselining one.
+        // past, the next poll to be counted is the re-baselining one.
         let polls_while_paused = poller.polls();
         poller.resume();
         wait_for("the re-baselining poll", || {
@@ -1064,7 +1064,7 @@ mod tests {
 
     /// `instance.rs` relaunches into a newer build. The copy made in the second that takes is
     /// already on the pasteboard when the successor starts, so a successor that took "now" as
-    /// its baseline would skip it — a clipboard manager losing a copy because it upgraded.
+    /// its baseline would skip it, a clipboard manager losing a copy because it upgraded.
     #[tokio::test]
     async fn a_copy_made_during_a_handover_is_captured_by_the_successor() {
         let _capture_turns = crate::self_write::share_capture_turns();
@@ -1170,7 +1170,7 @@ mod tests {
 
     /// When the predecessor's last capture was still running at its deadline, it hands over
     /// `CAPTURE_WHAT_IS_THERE` (instance.rs): the copy it may never have finished storing is
-    /// captured by the successor rather than by neither. Exactly once — dedupe absorbs a
+    /// captured by the successor rather than by neither. Exactly once, dedupe absorbs a
     /// double in the store, and the poller must not add one of its own.
     #[tokio::test]
     async fn a_handover_that_says_capture_what_is_there_captures_the_pasteboard_once() {

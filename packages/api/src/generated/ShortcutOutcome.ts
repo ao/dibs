@@ -7,7 +7,7 @@ import type { ShortcutRunState } from "./ShortcutRunState";
 export type ShortcutOutcome = { runId: string, name: string, state: ShortcutRunState, 
 /**
  * What it printed, at most `run::OUTPUT_CAP` bytes. What ↵ pastes, through
- * [`Shortcuts::output`] — the webview never sends this back.
+ * [`Shortcuts::output`], the webview never sends this back.
  */
 text: string, 
 /**

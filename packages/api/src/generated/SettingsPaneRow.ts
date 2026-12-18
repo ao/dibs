@@ -29,6 +29,6 @@ isPane: boolean,
  */
 hasPages: boolean, 
 /**
- * ⌘C copies its link — every system pane and page; never a third-party `.prefPane`.
+ * ⌘C copies its link: every system pane and page; never a third-party `.prefPane`.
  */
 copyable: boolean, };

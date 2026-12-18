@@ -1,5 +1,5 @@
-//! Paste as structure (`actions::structure`): every table reader over whatever a clip holds — its
-//! text, and an HTML flavour beside it — then every writer over whatever they read.
+//! Paste as structure (`actions::structure`): every table reader over whatever a clip holds, its
+//! text, and an HTML flavour beside it, then every writer over whatever they read.
 //!
 //! The readers take another application's bytes on a ⌥↵ or a → panel (and `list_actions` asks
 //! `applies_to` on every selection), so the re-check's quadratic nesting and the rowspan bomb are

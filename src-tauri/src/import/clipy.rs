@@ -5,7 +5,7 @@
 //! - `pasteboardHistories(id, title, pasteboardTypes, deviceID, updateAt, createdAt (V3), ocrText (V4))`,
 //!   times in unix seconds, `pasteboardTypes` a JSON array of the pasteboard's types;
 //! - `pasteboardHistoryAssets(pasteboardHistoryID, "index", pasteboardType, data)`, one per type and
-//!   per pasteboard item — a copy of three files is three `public.file-url` assets;
+//!   per pasteboard item, a copy of three files is three `public.file-url` assets;
 //! - `snippetFolders(id, title, "index", isEnabled)` and `snippets(folderID, title, content, "index", isEnabled)`.
 //!
 //! **Clipy keeps passwords by default** (`ignoresConcealedPasteboardTypes` defaults to `false`) and
@@ -130,7 +130,7 @@ impl Clipy {
                 flavors.push((rowid, SourceFlavor { uti, len, bytes: None }));
             }
         }
-        // A type Clipy listed with no asset behind it — the concealed marker is one — is still on
+        // A type Clipy listed with no asset behind it, the concealed marker is one, is still on
         // the list the gate reads.
         let declared: Vec<String> = listed
             .iter()
@@ -190,7 +190,7 @@ impl Clipy {
             .map(Option::flatten)
     }
 
-    /// Every snippet, by folder and then by its place in the folder — disabled ones too, which are
+    /// Every snippet, by folder and then by its place in the folder, disabled ones too, which are
     /// still the user's text. Each body read to one character past the longest Dibs keeps.
     pub fn snippets(&self) -> Result<Vec<SourceSnippet>, ImportError> {
         if columns(&self.conn, "snippets").is_err() {

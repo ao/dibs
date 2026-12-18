@@ -4,8 +4,8 @@
 //!
 //! Properties:
 //! - it never panics, and it is a function of its input;
-//! - every shortcut kept has a canonical UUID for an identifier, upper-case — the only thing ever
-//!   put on an argv (`run.rs`) — and a name that is not blank, has no control character and is
+//! - every shortcut kept has a canonical UUID for an identifier, upper-case, the only thing ever
+//!   put on an argv (`run.rs`), and a name that is not blank, has no control character and is
 //!   within the bound;
 //! - no more than the bound are kept, and what was read plus what was counted is at most the lines;
 //! - the matcher, over what was read and with the same bytes as the query, stays within its caps

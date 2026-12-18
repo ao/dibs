@@ -1,7 +1,7 @@
 //! A command the panel sends in turn answers, even when its body panics.
 //!
-//! The panel sends each family's commands one at a time — notes, a clip's pin, name and hide,
-//! setting writes, boards, snippets (`src/surfaces/clipboard/inTurn.ts`) — each waiting for the one
+//! The panel sends each family's commands one at a time, notes, a clip's pin, name and hide,
+//! setting writes, boards, snippets (`src/surfaces/clipboard/inTurn.ts`), each waiting for the one
 //! before it to answer. Tauri never answers a command whose body panicked: an async command's body
 //! runs inside the task `InvokeResolver::respond_async_serialized` spawns (tauri 2.11), which
 //! awaits it with no `catch_unwind`, and release builds unwind (`[profile.release] panic =
@@ -12,7 +12,7 @@
 //! callback, and is wrapped as well.
 //!
 //! [`answered`] turns the panic into an error answer, which is what the queue waits for. What the
-//! body was doing when it panicked is not undone — a store write it made stays made, and a store
+//! body was doing when it panicked is not undone, a store write it made stays made, and a store
 //! lock it held stays poisoned (`Store::conn` refuses a poisoned lock by design), so the commands
 //! after it answer with this error too rather than act on a connection nobody has audited. That
 //! is the honest end: every one answers, and says to reopen Dibs.
@@ -27,8 +27,8 @@ pub const PANICKED: &str =
 
 /// `body`'s answer, or [`PANICKED`] if it panicked.
 ///
-/// Logged by the command's name and nothing else. A panic's message can quote a clip — an
-/// `unwrap()` on an error carrying its text, a slice at a byte inside a character — and the panic
+/// Logged by the command's name and nothing else. A panic's message can quote a clip, an
+/// `unwrap()` on an error carrying its text, a slice at a byte inside a character, and the panic
 /// hook has already written its place, with the message redacted (`diagnostics`).
 ///
 /// `AssertUnwindSafe`, because nothing the body borrowed is read again as if the panic had not
@@ -51,8 +51,8 @@ mod tests {
     use crate::store::Store;
 
     /// ff1's re-check: a panicking command never answered, so the queue its family is sent through
-    /// waited for it until Dibs was quit. Run as Tauri runs an async command — the body in a task
-    /// on the runtime, the answer what the task returns — the panic is an answer, not a dead task.
+    /// waited for it until Dibs was quit. Run as Tauri runs an async command, the body in a task
+    /// on the runtime, the answer what the task returns, the panic is an answer, not a dead task.
     #[test]
     fn a_command_that_panics_still_answers_with_an_error() {
         fn body() -> Result<u32, String> {
@@ -75,7 +75,7 @@ mod tests {
 
     /// A panic while the store's lock is held poisons it, and `Store::conn` refuses a poisoned lock
     /// rather than hand on a connection a panicked holder left (`store/mod.rs`). Every command after
-    /// it panics there too — and each of them still answers, so nothing waits on them.
+    /// it panics there too, and each of them still answers, so nothing waits on them.
     #[test]
     fn the_commands_after_a_panic_that_held_the_store_answer_too() {
         let store = Store::open_in_memory().expect("store");

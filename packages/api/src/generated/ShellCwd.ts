@@ -6,6 +6,6 @@ import type { ShellCwdOrigin } from "./ShellCwdOrigin";
  */
 export type ShellCwd = { path: string, 
 /**
- * `~/src/dibs` — what the chip shows.
+ * `~/src/dibs`: what the chip shows.
  */
 display: string, origin: ShellCwdOrigin, };

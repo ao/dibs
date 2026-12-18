@@ -7,7 +7,7 @@ import type { ImportSource } from "./ImportSource";
  */
 export type ImportReport = { source: ImportSource, 
 /**
- * `meta.imported.batch` on everything this import added — what Undo this import removes.
+ * `meta.imported.batch` on everything this import added, what Undo this import removes.
  */
 batch: string, 
 /**

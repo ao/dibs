@@ -165,16 +165,16 @@ impl SyncSecrets for MacSyncSecrets {
 }
 
 /// `IOPlatformUUID`, read with `ioreg`. Stable across reinstalls on one Mac and different on every
-/// other — which is what the derived device id needs (`sync::devices::derive_device_id`). A failed
+/// other, which is what the derived device id needs (`sync::devices::derive_device_id`). A failed
 /// read is an error, never a random id (`sync::HostIdentity`'s doc says why).
 #[derive(Debug, Default)]
 pub struct MacHostIdentity;
 
 impl HostIdentity for MacHostIdentity {
-    /// This user account, by its GeneratedUID — the UUID Directory Services gives each account
+    /// This user account, by its GeneratedUID, the UUID Directory Services gives each account
     /// (the providers re-check's #10): two accounts on one Mac are two devices (the final hunt's
     /// item 6); renaming the account or moving its home folder keeps it the same device; an account
-    /// deleted and made again — even with the same uid — is a new one. Where Directory Services
+    /// deleted and made again, even with the same uid, is a new one. Where Directory Services
     /// cannot say, the uid alone. Never written anywhere in clear: it goes into the Nest's keyed
     /// device digest.
     fn account_id(&self) -> String {
@@ -221,16 +221,16 @@ pub fn computer_name() -> String {
         .unwrap_or_else(|| "This Mac".to_owned())
 }
 
-/// `SF_DATALESS`, from `<sys/stat.h>` — the same flag `vault::scan::is_dataless` reads.
+/// `SF_DATALESS`, from `<sys/stat.h>`, the same flag `vault::scan::is_dataless` reads.
 const SF_DATALESS: u32 = 0x4000_0000;
 
-/// A cloud folder — iCloud Drive, or any File Provider service in `~/Library/CloudStorage` — for a
+/// A cloud folder, iCloud Drive, or any File Provider service in `~/Library/CloudStorage`, for a
 /// Nest in it: placeholders seen before they are read (`SF_DATALESS`), downloads asked for the way
 /// each provider allows (providers.md R18–R19).
 ///
-/// Coordinated writes: `coordinate_write` runs the write directly. A publish never writes in place
-/// — a whole temporary staged outside the Nest, then one exclusive rename into it
-/// (`sync::backend::local_folder`) — so the sync daemon never sees a half-written object;
+/// Coordinated writes: `coordinate_write` runs the write directly. A publish never writes in place,
+/// a whole temporary staged outside the Nest, then one exclusive rename into it
+/// (`sync::backend::local_folder`), so the sync daemon never sees a half-written object;
 /// `NSFileCoordinator` would add the formal coordination Apple recommends, and needs the
 /// `NSFileCoordinator` feature of `objc2-foundation` added to `Cargo.toml` (proposed, not done: the
 /// manifest is shared).
@@ -266,8 +266,8 @@ impl FolderProvider for ICloudFolder {
         Ok(())
     }
 
-    /// What macOS says of the file's upload (the final round's L9): its uploading error first —
-    /// iCloud Drive's "storage is full", a File Provider's refusal — then whether it is uploaded.
+    /// What macOS says of the file's upload (the final round's L9): its uploading error first,
+    /// iCloud Drive's "storage is full", a File Provider's refusal, then whether it is uploaded.
     /// `NSURLUbiquitousItemUploadingErrorKey` and `NSURLUbiquitousItemIsUploadedKey`, which iCloud
     /// Drive and the File Provider services answer for their files; a file they do not carry has
     /// neither, and is `Unknown`.
@@ -407,7 +407,7 @@ mod tests {
     }
 
     /// The final hunt's item 6, and the providers re-check's #10: the account id is this user
-    /// account's GeneratedUID — what Directory Services says for it, the same every time — so
+    /// account's GeneratedUID, what Directory Services says for it, the same every time, so
     /// renaming the account or moving its home folder keeps the device, and an account deleted and
     /// made again with the same uid is a new one. No path is in it.
     #[test]
@@ -430,7 +430,7 @@ mod tests {
         assert_eq!(a.len(), 36, "{a}");
     }
 
-    /// The final round's L9: a file no provider carries says nothing of an upload — never a
+    /// The final round's L9: a file no provider carries says nothing of an upload, never a
     /// refusal, so a folder on this Mac is never "not uploading".
     #[test]
     fn a_file_no_provider_carries_has_no_upload_state() {
@@ -451,7 +451,7 @@ mod tests {
     }
 
     /// R19: a download by a read is started at most once per file at a time, and at most eight at
-    /// once — the round that asks never waits on it, and a thousand placeholders are not a thousand
+    /// once, the round that asks never waits on it, and a thousand placeholders are not a thousand
     /// threads.
     #[test]
     fn downloads_by_a_read_are_bounded_and_one_per_file() {

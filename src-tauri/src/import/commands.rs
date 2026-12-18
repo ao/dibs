@@ -42,7 +42,7 @@ impl Transfers {
         Self { busy: AtomicBool::new(false), cancel: AtomicBool::new(false), dialog }
     }
 
-    /// Take the one transfer, or [`ImportError::Busy`] while another holds it — a second click,
+    /// Take the one transfer, or [`ImportError::Busy`] while another holds it, a second click,
     /// or an export started during an import.
     pub fn begin(&self) -> Result<InFlight<'_>, ImportError> {
         if self.busy.swap(true, Ordering::SeqCst) {
@@ -63,15 +63,15 @@ impl Transfers {
 
 /// A failure the row says in a sentence of its own (`transferCopy`), logged first with what it was
 /// (review N2): the screen never shows the detail, so the log is the one place left to say why.
-/// `detail` is the system's or the store's own complaint — an error's kind, SQLite's message, the
-/// folder Dibs itself keeps — never a clip's content.
+/// `detail` is the system's or the store's own complaint, an error's kind, SQLite's message, the
+/// folder Dibs itself keeps, never a clip's content.
 pub(crate) fn logged(what: &str, detail: impl std::fmt::Display) -> String {
     let detail = detail.to_string();
     tracing::warn!("{what}: {detail}");
     detail
 }
 
-/// A blocking task that ended without an answer, logged as having panicked or been cancelled —
+/// A blocking task that ended without an answer, logged as having panicked or been cancelled,
 /// never with the panic's message, which can quote what it was working on (a `str` slice's panic
 /// prints the string), and here that is someone's clipboard history (COMMON rule 8). The panic
 /// hook writes the message itself, redacted (`diagnostics::panic_report`). The row is told only
@@ -87,7 +87,7 @@ pub(crate) fn unjoined(what: &str, e: &tauri::Error) -> String {
 }
 
 /// Dibs's own folder (`data_dir::current`), checked as `shortcuts::deliver::history_folder`
-/// checks it — whose message speaks of a shortcut, which is not what failed here — and logged
+/// checks it, whose message speaks of a shortcut, which is not what failed here, and logged
 /// under `what` when it is not there.
 pub(crate) fn own_folder(app: &AppHandle, what: &str) -> Result<PathBuf, String> {
     match crate::data_dir::current(app) {
@@ -118,7 +118,7 @@ pub struct UndoneImport {
     pub keep_days: u32,
 }
 
-/// Read `source` — from `file`, or from where it keeps its history — and import it. The Flycut and
+/// Read `source`, from `file`, or from where it keeps its history, and import it. The Flycut and
 /// Maccy files, and Clipy's folder, are opened only here, after the click.
 pub fn read_and_import(
     source: ImportSource,
@@ -165,8 +165,8 @@ pub fn read_and_import(
 }
 
 /// An import records what it brings as a copy would, so it is refused while capture is paused
-/// (`tray::paused_in`), as Ask's `{selection}` read is (ruling 150). The pause is the user's —
-/// whose tooltip says nothing new is recorded while it is on — or the settings safe mode's, which
+/// (`tray::paused_in`), as Ask's `{selection}` read is (ruling 150). The pause is the user's,
+/// whose tooltip says nothing new is recorded while it is on, or the settings safe mode's, which
 /// pauses because `clipboard.ignoredApps` and `clipboard.ignoredRegexps` read as empty defaults
 /// there: an import then brought in every item from the apps and patterns the user had excluded,
 /// and counted none as ignored (finding F4-2). Asked before [`Transfers::begin`], so a refusal
@@ -178,8 +178,8 @@ pub(crate) fn refuse_while_paused(settings: &crate::settings::Settings) -> Resul
     Ok(())
 }
 
-/// Tell sync of each snippet in `ids` as it is now — published while it is there, taken off once it
-/// is not (`sync::service::snippet_changed` reads a deleted one as gone) — as the panel's own create
+/// Tell sync of each snippet in `ids` as it is now, published while it is there, taken off once it
+/// is not (`sync::service::snippet_changed` reads a deleted one as gone), as the panel's own create
 /// and delete do (`snippets::commands::tell_sync`). An import and its undo make and remove snippets
 /// in the store, which tells sync nothing: imported snippets reached no other Mac until a full
 /// reconcile, and an undo left a published one on every other Mac (finding F3-3).
@@ -290,8 +290,8 @@ pub async fn import_choose_folder(
     Ok(answer.map_err(|e| logged(&failed, e))?.map(|p| p.to_string_lossy().into_owned()))
 }
 
-/// Undo this import: its clips into the delete window — one batch, so ⌘Z in the panel puts them
-/// back — and its snippets into theirs, each removal told to sync. Clips that were here before it,
+/// Undo this import: its clips into the delete window, one batch, so ⌘Z in the panel puts them
+/// back, and its snippets into theirs, each removal told to sync. Clips that were here before it,
 /// and hidden ones, stay.
 #[tauri::command]
 pub async fn undo_import(
@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn a_task_that_panicked_is_logged_as_one_and_its_message_reaches_neither_the_log_nor_the_row() {
-        // A panic's message can quote what it was working on — a `str` slice's names the string —
+        // A panic's message can quote what it was working on, a `str` slice's names the string,
         // and here that is an imported clip. It was the row's error text, sent to the webview.
         let task = tauri::async_runtime::spawn_blocking(|| -> u32 { panic!("byte index 3 is not a char boundary of `hunter2`") });
         let e = tauri::async_runtime::block_on(task).unwrap_err();
@@ -378,7 +378,7 @@ mod tests {
     }
 
     /// A command's body in this file above its tests, whitespace folded, up to the next ` fn ` after
-    /// its own signature — so the literals in the test asking cannot satisfy it (as
+    /// its own signature, so the literals in the test asking cannot satisfy it (as
     /// `ipc::commands`' tests read `ask_send`).
     fn command_body(signature: &str) -> String {
         let src = include_str!("commands.rs");
@@ -437,8 +437,8 @@ mod tests {
 
     #[test]
     fn what_sync_hears_of_an_imported_snippet_is_it_and_after_undo_its_removal() {
-        // What `tell_snippets` builds for each id: the snippet as imported, then — once Undo this
-        // import has deleted it — nothing, which `sync::local` publishes as the removal.
+        // What `tell_snippets` builds for each id: the snippet as imported, then, once Undo this
+        // import has deleted it, nothing, which `sync::local` publishes as the removal.
         let w = World::new();
         let home = tempfile::tempdir().unwrap();
         let dir = sources::locations(home.path(), ImportSource::Clipy).remove(0);

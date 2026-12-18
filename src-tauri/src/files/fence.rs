@@ -4,7 +4,7 @@
 //! Each is a folder whose listing costs the user something they did not ask for:
 //!
 //! - **Desktop, Documents, Downloads.** macOS asks before an app reads one (TCC), and three
-//!   prompts at once for `~/d/` — a guess at a folder the user never named — is three questions
+//!   prompts at once for `~/d/`, a guess at a folder the user never named, is three questions
 //!   about nothing they did.
 //! - **A disk in `/Volumes`.** A removable or a network volume is asked about too, and a network
 //!   one can wait on its server.
@@ -18,13 +18,13 @@
 //!   and Home, which only Full Disk Access opens (System Settings › Privacy & Security), with
 //!   Safari's cookies and Siri's suggestions. A walk from `~/Library` read every one.
 //!
-//! Typed whole, each is the user's own path, and listed — that is the prompt the Info.plist
+//! Typed whole, each is the user's own path, and listed, that is the prompt the Info.plist
 //! strings promise ("when you type a path to it"). A fuzzy segment that lands on one offers it as
 //! a row and stops there (`complete.rs`), → then makes it exact; and a walk from a folder above
-//! one — Get info or Summarise on Home, `~/Library`, `/` — steps around it and counts it
+//! one, Get info or Summarise on Home, `~/Library`, `/`, steps around it and counts it
 //! (`ops::walk`).
 //!
-//! Judged by name — no disk access — and, where a path may be a link, by where it really is too
+//! Judged by name, no disk access, and, where a path may be a link, by where it really is too
 //! ([`Fence::stands_at_real`]): a link on the Desktop to `~/Library/Containers/…` is still apps' data.
 
 use std::cell::OnceCell;
@@ -38,7 +38,7 @@ const DATA_VOLUME: &str = "/System/Volumes/Data";
 
 /// The folders in home that macOS guards (TCC).
 const PRIVATE: &[&str] = &["Desktop", "Documents", "Downloads"];
-/// The folders in `~/Library` that hold other apps' data or iCloud's — fenced themselves, and each
+/// The folders in `~/Library` that hold other apps' data or iCloud's, fenced themselves, and each
 /// folder in them.
 const SEALED: &[&str] = &["Containers", "Group Containers", "Mobile Documents"];
 /// The folder in `~/Library` whose every folder is a cloud's root.
@@ -57,7 +57,7 @@ const GUARDED_DATA: &[&[&str]] = &[
     &["Library", "Suggestions"],
     &["Library", "Cookies"],
 ];
-/// A Photos library's extension: one is fenced wherever it is — `~/Pictures/Photos
+/// A Photos library's extension: one is fenced wherever it is: `~/Pictures/Photos
 /// Library.photoslibrary`, or one the user keeps on another disk.
 const PHOTOS_LIBRARY: &str = "photoslibrary";
 
@@ -70,7 +70,7 @@ pub struct Fence<'a> {
     real_home: OnceCell<Option<PathBuf>>,
 }
 
-/// Whether two names are one on a case-insensitive disk — which a Mac's start-up disk is.
+/// Whether two names are one on a case-insensitive disk, which a Mac's start-up disk is.
 fn same(a: &OsStr, b: &str) -> bool {
     a.to_string_lossy().eq_ignore_ascii_case(b)
 }
@@ -192,7 +192,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 3: a walk from `~/Library` read Contacts', Calendars' and
-    /// Reminders' data — each a privacy prompt — and Mail, Messages, Safari and Home, and a Photos
+    /// Reminders' data, each a privacy prompt, and Mail, Messages, Safari and Home, and a Photos
     /// library. Fenced, and only those: the folders beside them are not.
     #[test]
     fn the_fence_stands_at_the_data_a_privacy_setting_keeps() {
@@ -225,8 +225,8 @@ mod tests {
     }
 
     /// The re-check of the hunt's 2 and 3: the start-up disk's data has a second name. `/Users` and
-    /// `/Volumes` are firmlinks into `/System/Volumes/Data` — not symlinks, so `realpath` keeps
-    /// whichever name it was given — and Get info on `/System` walked
+    /// `/Volumes` are firmlinks into `/System/Volumes/Data`, not symlinks, so `realpath` keeps
+    /// whichever name it was given, and Get info on `/System` walked
     /// `/System/Volumes/Data/Volumes/<a network disk>`, Desktop and every cloud by that name.
     #[test]
     fn the_fence_stands_at_the_same_folders_by_the_data_volumes_name() {

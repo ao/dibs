@@ -1,4 +1,4 @@
-//! Frozen shared contracts — spec §5.
+//! Frozen shared contracts: spec §5.
 //!
 //! Rust is the source of truth. The TypeScript in `packages/api/src/generated/`
 //! is produced from these types by `ts-rs` when `cargo test` runs. Do not
@@ -111,7 +111,7 @@ pub struct ClipSource {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct Clip {
-    /// uuidv7 — time-sortable, so id order matches insertion order.
+    /// uuidv7: time-sortable, so id order matches insertion order.
     pub id: String,
     pub kind: ClipKind,
     /// sha256 of the primary flavor's bytes. Dedupe key; unique in the database.
@@ -140,7 +140,7 @@ pub const PREVIEW_TEXT_MAX_BYTES: usize = 4096;
 
 /// Blobs at or above this size go to a file on disk rather than into SQLite.
 /// Keeping large blobs out of the database is half the answer to Maccy's
-/// second-biggest complaint (spec §15.1) — 10 GB databases and 1 GB of RSS.
+/// second-biggest complaint (spec §15.1): 10 GB databases and 1 GB of RSS.
 pub const INLINE_BLOB_MAX_BYTES: u64 = 64 * 1024;
 
 /// What an action operates on.
@@ -178,7 +178,7 @@ pub enum ActionKind {
 }
 
 impl ActionKind {
-    /// Every variant, so a test can hold the wire to all of them — the reason
+    /// Every variant, so a test can hold the wire to all of them, the reason
     /// `ClipKind::ALL` exists, one noun along.
     pub const ALL: &'static [ActionKind] = &[
         ActionKind::Clip,
@@ -228,7 +228,7 @@ pub enum ActionResult {
     /// Get out of the way: hide **the window**, not merely whatever overlay is on top of
     /// it.
     ///
-    /// Returned by the verbs that finish by sending the user somewhere else — `app.reveal`
+    /// Returned by the verbs that finish by sending the user somewhere else: `app.reveal`
     /// activates Finder, `app.<bundle>` launches an application. The window is a
     /// non-activating panel above the normal window level, so a `Close` that only unmounted
     /// the ⌘K overlay left Dibs floating on top of the destination and the verb read as
@@ -241,10 +241,10 @@ pub enum ActionResult {
     /// This is what lets a verb be about presentation without the registry growing a
     /// dependency on the front end. Two ship with it:
     ///
-    /// - `"image"` — the clip's picture, full size. "for images, another Action they
+    /// - `"image"`: the clip's picture, full size. "for images, another Action they
     ///   should have by default is being able to preview them Full Screen quickly. as the
     ///   current small previews are too small in most cases."
-    /// - `"ask"` — the clip as the subject of a question. This is the first step of Ask
+    /// - `"ask"`: the clip as the subject of a question. This is the first step of Ask
     ///   ceasing to be a mode and becoming a *verb*: a thing you do to a noun, reachable
     ///   from the same `→` as every other verb.
     ///

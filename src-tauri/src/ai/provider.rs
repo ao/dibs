@@ -14,13 +14,13 @@
 //!
 //! **HTTP is a seam, not a dependency.** Providers take an `Arc<dyn
 //! HttpTransport>` rather than owning an HTTP client. Everything that makes a
-//! provider a provider — how it shapes a request, how it frames a stream, how
-//! it reports an error — is then reachable in a unit test with recorded
+//! provider a provider, how it shapes a request, how it frames a stream, how
+//! it reports an error, is then reachable in a unit test with recorded
 //! fixtures and no network, no key, and no keychain prompt. The socket itself
 //! is one small adapter (see `ai::mod`'s header for its status).
 //!
 //! **Framing is a pure function over bytes.** A streaming parser is exactly the
-//! kind of code that breaks on input no test thought to produce — a chunk
+//! kind of code that breaks on input no test thought to produce, a chunk
 //! boundary mid-JSON, a `[DONE]` with no trailing newline, an error object
 //! where a delta was expected. Keeping the framers pure means those cases are
 //! three-line tests rather than an afternoon with a proxy.
@@ -36,7 +36,7 @@ use tokio::sync::mpsc;
 
 /// Anthropic's Messages API requires `max_tokens`, and every other provider
 /// accepts a cap, so Dibs always sends one rather than leaving the ceiling to
-/// whatever a provider defaults to — an unbounded answer in a 300ms-budget
+/// whatever a provider defaults to, an unbounded answer in a 300ms-budget
 /// panel is a worse failure than a truncated one.
 pub const DEFAULT_MAX_TOKENS: u32 = 4096;
 
@@ -47,7 +47,7 @@ pub const DEFAULT_MAX_TOKENS: u32 = 4096;
 /// Capping the read means a wrong URL produces a message, not unbounded memory.
 const MAX_ERROR_BODY_BYTES: usize = 8 * 1024;
 
-/// How much of a JSON body to keep on the *success* path — the `models()` calls.
+/// How much of a JSON body to keep on the *success* path, the `models()` calls.
 ///
 /// A separate constant because the two limits answer different questions, and
 /// sharing one silently broke `models()`. 8 KiB is right for an error body, and
@@ -66,8 +66,8 @@ const MAX_JSON_BODY_BYTES: usize = 4 * 1024 * 1024;
 const ERROR_SNIPPET_CHARS: usize = 200;
 
 /// How much of a provider's own error message to show. Longer than a snippet, because these
-/// are words meant for a person — OpenAI's context-length refusal is ~150 characters and names
-/// both numbers — and still bounded, because an error body is a peer's bytes and up to
+/// are words meant for a person, OpenAI's context-length refusal is ~150 characters and names
+/// both numbers, and still bounded, because an error body is a peer's bytes and up to
 /// [`MAX_ERROR_BODY_BYTES`] of them would otherwise reach the panel.
 const ERROR_MESSAGE_CHARS: usize = 500;
 
@@ -83,14 +83,14 @@ const ERROR_MESSAGE_CHARS: usize = 500;
 const ERROR_BODY_DEADLINE: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// [`ERROR_BODY_DEADLINE`] for a model list, which is a real answer of up to tens of
-/// kilobytes and gets longer — still finite, for the same trickling server.
+/// kilobytes and gets longer, still finite, for the same trickling server.
 const JSON_BODY_DEADLINE: std::time::Duration = std::time::Duration::from_secs(15);
 
 /// The most answer text one turn may stream before Dibs stops reading.
 ///
 /// [`MAX_FRAME_BYTES`] bounds one frame, and nothing bounded their sum: a local model caught
 /// in a repetition loop, or an endpoint that ignores `max_tokens`, can stream well-formed
-/// frames forever, and the answer grew in memory — Dibs's, and the panel's — until something
+/// frames forever, and the answer grew in memory, Dibs's, and the panel's, until something
 /// killed the process, clipboard capture with it (`tests/chaos_network.rs`). 4 MiB is about a
 /// thousand times the largest answer Dibs asks for ([`DEFAULT_MAX_TOKENS`] tokens), so no
 /// real answer comes near it, and what arrived is kept on screen.
@@ -98,8 +98,8 @@ pub(crate) const MAX_ANSWER_BYTES: usize = 4 * 1024 * 1024;
 
 /// How many bytes either framer may hold while waiting for a delimiter.
 ///
-/// Both framers buffer until they can see a boundary — a blank line for SSE, a
-/// balanced closing brace for the JSON scanner — and a peer that never sends one
+/// Both framers buffer until they can see a boundary, a blank line for SSE, a
+/// balanced closing brace for the JSON scanner, and a peer that never sends one
 /// would otherwise make them grow until the process dies. That is not a
 /// hypothetical: `ai.compatibleBaseUrl` is typed by a human and can point at
 /// anything, and a hostile or broken endpoint answering `200` with an endless
@@ -117,8 +117,8 @@ pub(crate) const MAX_FRAME_BYTES: usize = 1024 * 1024;
 // ─── Keys ────────────────────────────────────────────────────────────────────
 
 /// The redacting API-key wrapper, defined in `crate::secrets` beside the store
-/// that hands it out and re-exported here so that `ai::provider::ApiKey` — the
-/// name every provider already uses — keeps working.
+/// that hands it out and re-exported here so that `ai::provider::ApiKey`, the
+/// name every provider already uses, keeps working.
 ///
 /// It lives there rather than here on purpose: `Secrets::get` returns this type,
 /// so "a keychain read cannot produce a bare `String`" is a property of the
@@ -153,8 +153,8 @@ impl ApiKey {
 /// Spec §10 requires the provider's real status and message to survive to the
 /// UI: a 401 needs "check your key", a 429 needs "wait", a 400 needs "shorten
 /// the prompt". Collapsing those into one "AI failed" is the failure mode this
-/// enum exists to prevent. `MissingKey` is its own variant for the same reason
-/// — it is the one error with an inline remedy, so the UI must be able to
+/// enum exists to prevent. `MissingKey` is its own variant for the same reason,
+/// it is the one error with an inline remedy, so the UI must be able to
 /// recognise it without string-matching a message.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum AiError {
@@ -172,7 +172,7 @@ pub enum AiError {
         message: String,
     },
 
-    /// The request never got an answer — DNS, TLS, connection refused, or a
+    /// The request never got an answer: DNS, TLS, connection refused, or a
     /// stream that died mid-body. Distinguished from `Provider` because a local
     /// Ollama that is not running is a completely different fix from a rejected
     /// key.
@@ -184,7 +184,7 @@ pub enum AiError {
     #[error("{provider} sent a response Dibs could not read: {message}")]
     Decode { provider: String, message: String },
 
-    /// Dibs's own configuration is wrong — an unknown provider id, an empty
+    /// Dibs's own configuration is wrong, an unknown provider id, an empty
     /// `ai.compatibleBaseUrl`, a key that could not be a header value. Separate
     /// from `Provider` because no amount of retrying fixes it.
     #[error("{0}")]
@@ -211,19 +211,19 @@ pub enum AiError {
 
     /// The user has not turned Ask AI on (`ai.enabled`), so no provider is built
     /// and nothing is sent. The message says where the switch is, because every
-    /// surface that could have led here is hidden while it is off — reaching this
+    /// surface that could have led here is hidden while it is off, reaching this
     /// at all means something is stale, and the person reading it needs the way
     /// out rather than a reason.
     #[error("Ask AI is turned off (ai.enabled). Turn it on in Settings → Ask.")]
     Disabled,
 
     /// A provider that runs on this Mac cannot answer here: Apple's on-device model with Apple
-    /// Intelligence off, still downloading, on a Mac or a macOS that cannot run it — or a
+    /// Intelligence off, still downloading, on a Mac or a macOS that cannot run it, or a
     /// generation the framework stopped. `message` is the whole sentence, with its fix
     /// (`ai::apple::Reason::objection`, `ai::apple::Failure::sentence`).
     ///
     /// Its own variant: no key, endpoint or setting of Dibs's is wrong, and the remedy is often
-    /// a switch in System Settings — or a wait.
+    /// a switch in System Settings, or a wait.
     #[error("{message}")]
     Unavailable { provider: String, message: String },
 }
@@ -277,7 +277,7 @@ pub struct Usage {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelInfo {
-    /// The id the provider expects in a request — what goes into
+    /// The id the provider expects in a request, what goes into
     /// `CompletionRequest::model`.
     pub id: String,
     /// What to show a human. Falls back to `id` when a provider offers nothing
@@ -313,7 +313,7 @@ impl Role {
 
     /// The value stored in `messages.role` and sent on the wire to OpenAI and
     /// Anthropic. Must agree with the serde representation, which
-    /// `role_db_and_wire_representations_agree` asserts — a disagreement would
+    /// `role_db_and_wire_representations_agree` asserts, a disagreement would
     /// make a conversation reload with the turns attributed to the wrong side.
     pub fn as_str(&self) -> &'static str {
         match self {
@@ -363,7 +363,7 @@ impl Message {
 
 /// Everything a provider needs to produce one answer.
 ///
-/// Holds no key and no transport — only what the user asked. That is what makes
+/// Holds no key and no transport, only what the user asked. That is what makes
 /// it safe to `Debug`-log a whole request while debugging a provider, and it is
 /// asserted by `debug_on_a_request_cannot_leak_a_key`.
 ///
@@ -387,7 +387,7 @@ pub struct CompletionRequest {
     pub max_tokens: u32,
     /// `f64`, not `f32`, because this value's only destination is a JSON number.
     /// A `0.2f32` widened for serialisation becomes `0.20000000298023224` on the
-    /// wire — harmless to most providers, but it turns up verbatim in error
+    /// wire, harmless to most providers, but it turns up verbatim in error
     /// messages and request logs, and there is no precision argument for `f32`
     /// on a value the user typed as one decimal place.
     pub temperature: Option<f64>,
@@ -399,7 +399,7 @@ pub struct CompletionRequest {
     /// `gemini::thinking_ladder` for what that means per model generation.
     pub think_harder: bool,
     /// The system prompt for a stage that leaves the tools out (`provider::Stage::drops_tools`):
-    /// the same prompt, without the tool list — a model told it can search the history, and then
+    /// the same prompt, without the tool list, a model told it can search the history, and then
     /// handed no tool to do it with, says it searched. `None` uses `system` either way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub system_without_tools: Option<String>,
@@ -500,7 +500,7 @@ impl CompletionRequest {
         clips
     }
 
-    /// Whether this request carries tools or tool history — what decides that a provider must
+    /// Whether this request carries tools or tool history, what decides that a provider must
     /// describe them on its wire.
     pub fn uses_tools(&self) -> bool {
         !self.tools.is_empty() || !self.tool_rounds.is_empty()
@@ -509,8 +509,8 @@ impl CompletionRequest {
     /// The system prompt, drawn from the explicit field or from a leading
     /// `Role::System` turn.
     ///
-    /// Callers build message lists both ways — a saved prompt supplies a system
-    /// string, a reloaded conversation has it as row zero — and three providers
+    /// Callers build message lists both ways, a saved prompt supplies a system
+    /// string, a reloaded conversation has it as row zero, and three providers
     /// need it hoisted out of the list. Resolving that in one place keeps the
     /// three request builders from each inventing their own answer.
     pub fn effective_system(&self) -> Option<String> {
@@ -571,36 +571,36 @@ pub enum StreamEvent {
         status: Option<u16>,
     },
     /// The turn is alive and has no text to show: the provider sent something that is not answer
-    /// text — a reasoning model's thinking (`delta.reasoning_content`, `delta.reasoning`), a
-    /// keep-alive — or the ask is being sent again (a busy retry, a Gemini step down). At most
+    /// text, a reasoning model's thinking (`delta.reasoning_content`, `delta.reasoning`), a
+    /// keep-alive, or the ask is being sent again (a busy retry, a Gemini step down). At most
     /// one per [`HEARTBEAT_EVERY`], and none while text is arriving.
     ///
     /// The panel gives up on a turn that hears nothing for three minutes (`useAsk.ts`,
-    /// `STALLED_AFTER_MS`) and only text re-armed it, so a model that thought for longer — LM
-    /// Studio, Ollama, DeepSeek and OpenRouter all stream the thinking as frames of their own —
+    /// `STALLED_AFTER_MS`) and only text re-armed it, so a model that thought for longer, LM
+    /// Studio, Ollama, DeepSeek and OpenRouter all stream the thinking as frames of their own,
     /// had a live answer cancelled under it.
     Alive,
     /// The model asked for a tool (`ai::tools`), its arguments complete. Not terminal: the
     /// provider's own end follows, and `AiService::run` decides whether to go round again.
     /// Never reaches the panel as text.
     ToolCall(ToolCall),
-    /// The assistant turn's content blocks as the provider must be sent them back, verbatim —
+    /// The assistant turn's content blocks as the provider must be sent them back, verbatim,
     /// thinking and its signatures included (`tools::Replay`). Sent before the turn's end by a
     /// provider whose tool rounds need it; kept by `AiService::converse`, never shown.
     Replay(serde_json::Value),
-    /// A card for the panel about how the question was sent — Apple's provider saying what it cut
+    /// A card for the panel about how the question was sent: Apple's provider saying what it cut
     /// when the model asked for less (`apple::fit_card`). `AiService::converse` hands it on as a
     /// tool card; never text, never an ending.
     Card(super::tools::ToolCard),
 }
 
 /// What an answer the provider stopped at its output cap ends with: never `Done`, which `ai::
-/// answered` would record as finished for ↵ to paste — half a rewrite over the text it was made
+/// answered` would record as finished for ↵ to paste, half a rewrite over the text it was made
 /// from. `wrote`: some of the answer is on screen, and stays.
 ///
 /// Read by each parser from the provider's own word for it: Anthropic's and Bedrock's
-/// `max_tokens` (and `model_context_window_exceeded`), OpenAI's `finish_reason: "length"` — which
-/// every OpenAI-compatible server sends too — and Gemini's `MAX_TOKENS`.
+/// `max_tokens` (and `model_context_window_exceeded`), OpenAI's `finish_reason: "length"`, which
+/// every OpenAI-compatible server sends too, and Gemini's `MAX_TOKENS`.
 pub(crate) fn cut_short(wrote: bool) -> StreamEvent {
     StreamEvent::Error { message: if wrote { CUT_SHORT } else { CUT_BEFORE_ANY_ANSWER }.to_owned(), status: None }
 }
@@ -610,7 +610,7 @@ pub const CUT_SHORT: &str =
     "The model reached the most it may write at once, so this answer is cut short. Copy what is here, or ask for \
      less to get the rest.";
 
-/// [`cut_short`]'s sentence when none did — a model that thinks before it answers can spend all of it thinking.
+/// [`cut_short`]'s sentence when none did, a model that thinks before it answers can spend all of it thinking.
 pub const CUT_BEFORE_ANY_ANSWER: &str =
     "The model reached the most it may write before it wrote any answer: a model that thinks first can spend all \
      of it thinking. Try again, or choose another model in Settings › Ask.";
@@ -632,7 +632,7 @@ impl StreamEvent {
 ///
 /// `id` returns `&'static str` rather than spec §5.5's `&str` so the id can be
 /// copied into an event payload or an error without borrowing the provider or
-/// allocating — provider ids are compile-time constants in every
+/// allocating, provider ids are compile-time constants in every
 /// implementation.
 #[async_trait]
 pub trait AiProvider: Send + Sync {
@@ -647,7 +647,7 @@ pub trait AiProvider: Send + Sync {
     /// Asked over the network rather than hardcoded: a shipped model list is
     /// stale the day a provider renames something, and for the OpenAI-compatible
     /// provider the list is whatever the user has pulled locally, which Dibs
-    /// cannot know. The `⌘M` picker is expected to cache the result — spec
+    /// cannot know. The `⌘M` picker is expected to cache the result, spec
     /// §8.1's 300ms budget is about showing the panel, not about listing models.
     async fn models(&self) -> Result<Vec<ModelInfo>>;
 
@@ -758,8 +758,8 @@ impl HttpRequestSpec {
 /// URL is actually logged for.
 ///
 /// Both halves matter, and neither is hypothetical. `ai.compatibleBaseUrl` is a
-/// free-text setting aimed at exactly the audience — corporate gateways, local
-/// proxies — that gets handed URLs shaped like
+/// free-text setting aimed at exactly the audience, corporate gateways, local
+/// proxies, that gets handed URLs shaped like
 /// `https://svc:sk-live-abc@gateway.corp/v1` or `…/v1?api-key=…`. Redacting the
 /// `authorization` header while printing the URL verbatim protects the key the
 /// user put in the right place and leaks the one they did not.
@@ -767,11 +767,11 @@ impl HttpRequestSpec {
 /// Read by `url`, the parser reqwest sends the request with, so what is left out is exactly
 /// what the request carries as userinfo and as a query. The hand-written split this replaced
 /// disagreed with it, and leaked: `https:////svc:key@gateway/v1` was an empty host and a path to
-/// that split, and printed whole — while reqwest reads userinfo there and sends it as the
+/// that split, and printed whole, while reqwest reads userinfo there and sends it as the
 /// request's credentials. Found by the `url_safety` fuzz target, which holds this to `url`.
 ///
 /// Must never panic, and must degrade to "print less" rather than "print the original":
-/// `Url::parse` does not panic, and a URL it cannot read — which reqwest cannot send either —
+/// `Url::parse` does not panic, and a URL it cannot read, which reqwest cannot send either,
 /// or one with no host prints as `<unparseable url>`.
 pub(crate) fn redacted_url(url: &str) -> String {
     let unparseable = || "<unparseable url>".to_owned();
@@ -799,7 +799,7 @@ pub(crate) fn redacted_url(url: &str) -> String {
 
 impl fmt::Debug for HttpRequestSpec {
     /// Hand-written for three reasons. Secret header values must render as
-    /// `<redacted>` — that is the whole point of `HeaderValue`. The body is
+    /// `<redacted>`, that is the whole point of `HeaderValue`. The body is
     /// summarised by length rather than dumped: it holds the user's prompt and
     /// any attached clip, and spilling that into a log would undercut the
     /// concealed-type work in spec §7.1 as surely as leaking a key would. And
@@ -822,7 +822,7 @@ impl fmt::Debug for HttpRequestSpec {
 /// A response body, as it arrives.
 ///
 /// Chunk errors are `String` rather than `AiError` so the transport stays
-/// ignorant of which provider it is talking to — the caller, which knows, wraps
+/// ignorant of which provider it is talking to, the caller, which knows, wraps
 /// them.
 pub type ByteStream =
     Pin<Box<dyn futures_util::Stream<Item = std::result::Result<Vec<u8>, String>> + Send>>;
@@ -841,7 +841,7 @@ pub struct HttpResponse {
 
 impl fmt::Debug for HttpResponse {
     /// Hand-written because `body` is a trait object, so there is no derive to
-    /// reach for — and because there should not be. The stream is unread by
+    /// reach for, and because there should not be. The stream is unread by
     /// contract (see `HttpTransport::send_http_request`), so a `Debug` that described its
     /// contents would have to consume the thing it was describing, and what it
     /// printed would be model output framed for nobody: the user's answer, on
@@ -861,8 +861,8 @@ impl fmt::Debug for HttpResponse {
 /// The one thing the AI layer needs from the network.
 ///
 /// Narrow on purpose: a trait this small has an obvious fake, which is what
-/// lets every provider be tested end-to-end — request built, response
-/// framed, events emitted — with recorded fixtures and no socket.
+/// lets every provider be tested end-to-end, request built, response
+/// framed, events emitted, with recorded fixtures and no socket.
 #[async_trait]
 pub trait HttpTransport: Send + Sync {
     /// Send `req` and return the status plus an unread body. Returning before
@@ -900,7 +900,7 @@ pub struct SseBuffer {
     ///
     /// Without it every `push` searched the whole unframed tail again, so a frame that arrived in
     /// many small reads cost the square of its length: a megabyte without a blank line, a byte per
-    /// read, is half a trillion comparisons before the ceiling ends it — minutes of CPU on a
+    /// read, is half a trillion comparisons before the ceiling ends it, minutes of CPU on a
     /// stream a slow proxy, or a hostile `compatible` endpoint, can drip. Found reading the framer
     /// to write the `ai_stream` fuzz target; `a_frame_arriving_in_small_reads_is_searched_once_not_once_per_read`
     /// measures it.
@@ -1017,7 +1017,7 @@ impl SseBuffer {
     }
 }
 
-/// Parse one frame's worth of lines. `None` when the block carries nothing —
+/// Parse one frame's worth of lines. `None` when the block carries nothing,
 /// a comment-only keep-alive, or trailing whitespace.
 fn parse_sse_block(block: &str) -> Option<SseFrame> {
     let mut event = None;
@@ -1026,7 +1026,7 @@ fn parse_sse_block(block: &str) -> Option<SseFrame> {
 
     for line in block.split('\n') {
         // Blank lines are frame separators, and a line starting with ':' is a
-        // comment — providers use those as keep-alives.
+        // comment, providers use those as keep-alives.
         if line.is_empty() || line.starts_with(':') {
             continue;
         }
@@ -1070,7 +1070,7 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 ///
 /// Gemini's `streamGenerateContent` does not speak SSE: it streams a JSON array,
 /// so the wire carries `[`, then an object, then `,`, then an object, and
-/// finally `]` — with chunk boundaries anywhere, including inside a string.
+/// finally `]`, with chunk boundaries anywhere, including inside a string.
 /// Brace-counting with string and escape awareness is what turns that into a
 /// sequence of parseable objects; counting braces without tracking strings
 /// breaks on the first `}` inside a quoted answer, which is to say almost
@@ -1097,8 +1097,8 @@ impl JsonObjectScanner {
     /// Feed bytes; get back the text of every top-level object they completed.
     ///
     /// Bounded: the buffer is released between objects, but an object that never
-    /// closes — an unterminated string, a missing brace, a peer streaming
-    /// garbage — keeps `depth > 0` forever and would otherwise retain every byte
+    /// closes, an unterminated string, a missing brace, a peer streaming
+    /// garbage, keeps `depth > 0` forever and would otherwise retain every byte
     /// that followed. Past `MAX_FRAME_BYTES` the scanner gives up and
     /// [`Self::overflow_message`] says so.
     pub fn push(&mut self, chunk: &[u8]) -> Vec<String> {
@@ -1211,8 +1211,8 @@ pub trait ChunkParser: Send {
     /// of the user beside whatever text already arrived, while this makes
     /// `stream_completion` return `AiError::Decode` so the *caller* knows the
     /// turn is dead and must not be persisted as a complete answer. A parser
-    /// that can always resynchronise — the test doubles, and any future
-    /// line-oriented format — inherits the default and reports nothing.
+    /// that can always resynchronise, the test doubles, and any future
+    /// line-oriented format, inherits the default and reports nothing.
     fn decode_failure(&self) -> Option<String> {
         None
     }
@@ -1242,12 +1242,12 @@ pub fn extract_error_message(body: &[u8]) -> Option<String> {
 }
 
 /// A short, human-readable stand-in when an error body is not the JSON the
-/// provider's own documentation promises — typically an HTML page from a proxy
+/// provider's own documentation promises, typically an HTML page from a proxy
 /// or a load balancer. Quoting it beats reporting nothing, because it is the
 /// only clue that the request never reached the provider at all.
 ///
-/// A body that is not text at all — a compressed page a proxy sent without saying so, or
-/// garbage — is described by its size instead: quoted, it put a line of replacement
+/// A body that is not text at all, a compressed page a proxy sent without saying so, or
+/// garbage, is described by its size instead: quoted, it put a line of replacement
 /// characters and terminal escapes in the panel (`tests/chaos_network.rs`).
 pub fn body_snippet(body: &[u8]) -> String {
     let text = String::from_utf8_lossy(body);
@@ -1266,8 +1266,8 @@ pub fn body_snippet(body: &[u8]) -> String {
     readable(trimmed, ERROR_SNIPPET_CHARS)
 }
 
-/// A peer's words, fit for the panel: control characters out — an error body is bytes from
-/// the network, and ESC or BEL would otherwise reach the screen as they are — each run of
+/// A peer's words, fit for the panel: control characters out, an error body is bytes from
+/// the network, and ESC or BEL would otherwise reach the screen as they are, each run of
 /// whitespace as one space, and at most `max` characters, the cut marked with `…`.
 pub fn readable(text: &str, max: usize) -> String {
     let mut out = String::new();
@@ -1311,7 +1311,7 @@ pub fn error_message(body: &[u8]) -> String {
 /// The cap is a parameter rather than a constant because the two callers want
 /// different answers: an error body wants to be small enough to quote back, a
 /// model list wants to arrive intact. Sharing one limit is what broke
-/// `models()` — see `MAX_JSON_BODY_BYTES`.
+/// `models()`: see `MAX_JSON_BODY_BYTES`.
 ///
 /// And by time: whatever had arrived by `within` is the body.
 pub(crate) async fn collect_body(
@@ -1386,7 +1386,7 @@ pub fn is_success(status: u16) -> bool {
 /// Whether sending the identical request again could plausibly succeed.
 ///
 /// Observed, not theorised: Gemini answered `503` twice in one session for a model
-/// that had worked minutes earlier —
+/// that had worked minutes earlier:
 /// `provider rejected request provider="gemini" status=503`. Google's own answer to
 /// that status is "the model is overloaded, try again later", so the request was
 /// fine and the user had nothing to fix. Reporting it as a failure makes Dibs look
@@ -1414,20 +1414,20 @@ const RETRY_AFTER: std::time::Duration = std::time::Duration::from_millis(600);
 /// across model generations; a model that does not take the one it was sent answers 400,
 /// a refusal of the setting rather than of the user's question. So such an ask carries its
 /// stages, most wanted first, and a 400 sends the next one. Every stage but the last asks
-/// for something, and the last is the request Dibs sent before any of this — so a step
+/// for something, and the last is the request Dibs sent before any of this, so a step
 /// down can only ever end where every ask used to be.
 pub(crate) struct Stage {
     /// What this stage's request asks for, for the log: `thinkingLevel LOW`.
     pub name: &'static str,
     pub spec: HttpRequestSpec,
-    /// This stage leaves the request's tools out — for a model that refuses tools. It is
+    /// This stage leaves the request's tools out, for a model that refuses tools. It is
     /// stepped to only when a refusal says tools are what was refused ([`tools_unsupported`]),
     /// and a refusal of anything else never lands on it.
     pub drops_tools: bool,
 }
 
-/// Whether a refusal says the request's tools are what was refused — a model or a server that
-/// does not do tool calls — rather than anything else about the request.
+/// Whether a refusal says the request's tools are what was refused, a model or a server that
+/// does not do tool calls, rather than anything else about the request.
 ///
 /// Read from the provider's own words, because there is no status for it: Ollama answers
 /// "… does not support tools", Bedrock "This model doesn't support tool use.", Gemini "Function
@@ -1457,8 +1457,8 @@ pub(crate) fn tools_unsupported(message: &str) -> bool {
 ///
 /// Where that model's next ask starts: a model that refused a stage once refuses it every
 /// time, and paying a rejected round trip on every question would hand back the latency
-/// the setting exists to save. Only a success is recorded — a stage is remembered because
-/// the provider answered it, never because the one above it failed — so a 400 that every
+/// the setting exists to save. Only a success is recorded, a stage is remembered because
+/// the provider answered it, never because the one above it failed, so a 400 that every
 /// stage gets, such as a bad key, leaves nothing behind. For the life of the process
 /// rather than on disk: a provider can start accepting a stage on any day, and the next
 /// launch is a cheap time to find out.
@@ -1480,30 +1480,30 @@ fn remember_accepted(provider: &'static str, model: &str, stage: &'static str) {
         .insert((provider, model.to_owned()), stage);
 }
 
-/// One ask of one provider, and the `info` line it ends in — however it ends.
+/// One ask of one provider, and the `info` line it ends in, however it ends.
 ///
 /// Written for the report "the responses are extremely slow", and shaped to say where the
 /// time went. Every time is measured from [`Ask::start`], which each provider calls first
 /// thing in `complete`, before its keychain read:
 ///
-/// - `total_ms` — until the ask ended: its terminal event handed on, its error returned,
+/// - `total_ms`, until the ask ended: its terminal event handed on, its error returned,
 ///   or, for a cancel, its future dropped. What `AiService` does before calling `complete`
 ///   (building the provider, checking a key is stored) is not in it.
-/// - `headers_ms` — until the response headers of the request the provider accepted, so
+/// - `headers_ms`, until the response headers of the request the provider accepted, so
 ///   it includes every rejected attempt before that one, the busy-retry wait and any step
 ///   down. Absent when no request was accepted.
-/// - `first_text_ms` — until the first answer text was handed to the panel's channel; for
+/// - `first_text_ms`, until the first answer text was handed to the panel's channel; for
 ///   a thinking model, that is after its thinking. Absent when no text arrived.
-/// - `chunks` — how many pieces of answer text were handed on. A `first_text_ms` close to
-///   `total_ms` on a many-chunk answer means the text arrived in one lump — something
-///   buffered the stream — rather than the model being slow to start.
-/// - `stage` — for an ask with [`Stage`]s, what the last request sent asked for.
-/// - `step_downs` — how many 400s moved this ask down a stage.
-/// - `outcome` — `done`, `error` or `cancelled`.
+/// - `chunks`: how many pieces of answer text were handed on. A `first_text_ms` close to
+///   `total_ms` on a many-chunk answer means the text arrived in one lump, something
+///   buffered the stream, rather than the model being slow to start.
+/// - `stage`: for an ask with [`Stage`]s, what the last request sent asked for.
+/// - `step_downs`: how many 400s moved this ask down a stage.
+/// - `outcome`: `done`, `error` or `cancelled`.
 ///
 /// The line is written from `Drop` because a cancel never returns: `AiService` drops the
 /// provider's future to abort the request. Every other ending records its outcome first,
-/// so an outcome still unset at the drop is a cancel — which is why a failure before the
+/// so an outcome still unset at the drop is a cancel, which is why a failure before the
 /// first request goes through [`Ask::check`].
 ///
 /// Counts and times only. Never the prompt, the answer or a header (AGENTS.md §1.4).
@@ -1517,7 +1517,7 @@ pub(crate) struct Ask<'a> {
     stage: Option<&'static str>,
     step_downs: usize,
     outcome: Option<&'static str>,
-    /// When anything last went to the panel's channel, text or [`StreamEvent::Alive`] — what
+    /// When anything last went to the panel's channel, text or [`StreamEvent::Alive`], what
     /// [`Ask::heartbeat`] measures [`HEARTBEAT_EVERY`] from.
     last_sent: Option<std::time::Instant>,
     /// How many tool calls were handed on: an answer that is all tool calls and no text is a
@@ -1559,14 +1559,14 @@ impl<'a> Ask<'a> {
         self.forward(tx, StreamEvent::Alive).await
     }
 
-    /// The provider accepted the ask — response headers, or a generation started on this Mac —
+    /// The provider accepted the ask, response headers, or a generation started on this Mac,
     /// for `headers_ms`.
     pub(crate) fn accepted(&mut self) {
         self.headers = Some(self.started.elapsed());
     }
 
     /// Pass `result` through, noting a failure, so an ask that ends before its first
-    /// request — at the keychain — is logged as the error it is rather than as a cancel.
+    /// request, at the keychain, is logged as the error it is rather than as a cancel.
     pub(crate) fn check<T>(&mut self, result: Result<T>) -> Result<T> {
         if result.is_err() {
             self.outcome = Some("error");
@@ -1608,7 +1608,7 @@ impl<'a> Ask<'a> {
     }
 }
 
-/// Whether a heartbeat may go now: the last thing the panel heard — or the ask's start — was at
+/// Whether a heartbeat may go now: the last thing the panel heard, or the ask's start, was at
 /// least [`HEARTBEAT_EVERY`] ago. Pure, so the rate is a table rather than a timing test.
 fn heartbeat_due(last: std::time::Instant, now: std::time::Instant) -> bool {
     now.saturating_duration_since(last) >= HEARTBEAT_EVERY
@@ -1616,8 +1616,8 @@ fn heartbeat_due(last: std::time::Instant, now: std::time::Instant) -> bool {
 
 /// `model` fit for the shipped log: an ARN with its account segment replaced by `…`.
 ///
-/// A Bedrock application inference profile is invoked by its ARN —
-/// `arn:aws:bedrock:us-east-1:111122223333:application-inference-profile/abc123` — and the ask's
+/// A Bedrock application inference profile is invoked by its ARN,
+/// `arn:aws:bedrock:us-east-1:111122223333:application-inference-profile/abc123`, and the ask's
 /// lines are written at `info`, to the file a user attaches to a bug report. The account is the
 /// part of that string that identifies someone; the Region and the profile id stay, because
 /// they are what the line is read for. Anything that is not an ARN is logged as it is.
@@ -1658,7 +1658,7 @@ impl Drop for Ask<'_> {
 /// forward every event to `tx`.
 ///
 /// This is the only place the providers share behaviour, and deliberately
-/// so — it is where the rules from spec §10 live, and a rule implemented four
+/// so, it is where the rules from spec §10 live, and a rule implemented four
 /// times is a rule that holds in three places. Specifically: a non-2xx status
 /// becomes an `AiError::Provider` carrying the provider's own status and
 /// message; a dropped receiver is a successful cancel, not an error; and a
@@ -1692,7 +1692,7 @@ pub(crate) async fn stream_completion_in_stages(
         Ok(resp) => read(resp, parser, tx, &mut ask).await,
         Err(err) => Err(err),
     };
-    // A failure returned rather than streamed — a 401, a refused connection — is an error
+    // A failure returned rather than streamed, a 401, a refused connection, is an error
     // even though no `Error` event went to the panel.
     ask.check(result)
 }
@@ -1702,7 +1702,7 @@ pub(crate) async fn stream_completion_in_stages(
 /// Two kinds of re-send, each bounded. A busy provider (429, 5xx) is sent the same
 /// request again, once per ask. A 400 sends the next stage, if there is one. So an ask
 /// is never more than its stages plus one request: two for one stage, three for a
-/// versioned Gemini model (its setting, then none), and four — the ceiling — for a
+/// versioned Gemini model (its setting, then none), and four, the ceiling, for a
 /// version-less Gemini id: the first request, one busy retry and two step-downs.
 ///
 /// Safe to repeat here and nowhere else: every status is checked *before* any of the body
@@ -1769,7 +1769,7 @@ async fn open(
             tracing::info!(
                 provider,
                 status = resp.status,
-                "retrying once — the provider said it was busy, not that the request was wrong"
+                "retrying once: the provider said it was busy, not that the request was wrong"
             );
             // A turn being asked again is alive: each request can wait a minute for its
             // headers, and the panel hears nothing else until one is accepted.
@@ -1892,7 +1892,7 @@ async fn read(
             return Err(decode_failed(message, tx, log).await);
         }
 
-        // Any bytes at all are the provider talking, whether or not they framed into text — a
+        // Any bytes at all are the provider talking, whether or not they framed into text, a
         // thinking model's reasoning frames are the long silence this exists for. Rate-limited,
         // and skipped when this chunk's own text has just gone out.
         if !log.heartbeat(tx).await {
@@ -1936,7 +1936,7 @@ async fn read(
         }
     };
     // `warn` when nothing arrived, because that is the case a user reports as "nothing
-    // happens" — and `bytes_read` is what separates "the provider said nothing" from
+    // happens", and `bytes_read` is what separates "the provider said nothing" from
     // "it said something in a shape the parser did not recognise", which are different
     // bugs with the same symptom.
     if saw_delta {
@@ -1950,7 +1950,7 @@ async fn read(
         tracing::warn!(
             provider,
             bytes_read,
-            "the stream produced no content at all — the user sees an empty answer"
+            "the stream produced no content at all, the user sees an empty answer"
         );
     }
     log.forward(tx, closing).await;
@@ -1961,7 +1961,7 @@ async fn read(
 ///
 /// The end-of-body rule below already said so for a stream that stopped without a terminator;
 /// one that sent its terminator after nothing it could read ended as a *success* with an empty
-/// answer — an empty bubble, and nothing to say why. That is what a provider whose wire format
+/// answer, an empty bubble, and nothing to say why. That is what a provider whose wire format
 /// moved under Dibs (a renamed `delta.content`) would look like on every question, which is
 /// how a server answering in a shape the parser does not know showed it
 /// (`tests/chaos_network.rs`).
@@ -2018,7 +2018,7 @@ mod tests {
     #[test]
     fn a_url_is_logged_without_its_credentials() {
         // Userinfo. This is the shape a corporate gateway gets handed, and the
-        // reason this function exists — the `authorization` header is redacted
+        // reason this function exists, the `authorization` header is redacted
         // while this was printed verbatim.
         let out = redacted_url("https://svc:sk-live-abc@gateway.corp/v1/chat");
         assert!(!out.contains("sk-live-abc"), "{out}");
@@ -2039,13 +2039,13 @@ mod tests {
 
         // A query with no path at all: there is no '/' to split the authority
         // on, so a naive implementation carries the query into the host and
-        // prints the secret. Printed as the request is made — to the path `/`.
+        // prints the secret. Printed as the request is made, to the path `/`.
         let out = redacted_url("https://host.test?api-key=sk-nope");
         assert!(!out.contains("sk-nope"), "{out}");
         assert_eq!(out, "https://host.test/?<redacted>");
 
         // Found by the `url_safety` fuzz target: extra slashes are nothing to the parser
-        // reqwest uses, so this request carries `svc:sk-live-abc` as its credentials — and the
+        // reqwest uses, so this request carries `svc:sk-live-abc` as its credentials, and the
         // hand-written split read an empty host and printed the rest, key and all, as a path.
         let out = redacted_url("https:////svc:sk-live-abc@gateway.corp/v1");
         assert_eq!(out, "https://<redacted>@gateway.corp/v1");
@@ -2151,7 +2151,7 @@ mod tests {
 
     #[test]
     fn debug_on_a_request_cannot_leak_a_key() {
-        // CompletionRequest holds no credential by construction — this asserts
+        // CompletionRequest holds no credential by construction, this asserts
         // that stays true if someone adds a field.
         let req = CompletionRequest::new(
             "conv-1",
@@ -2216,7 +2216,7 @@ mod tests {
             !captured.contains(SECRET) && !captured.contains("SUPERSECRET"),
             "a key reached tracing output:\n{captured}"
         );
-        // And the header really did go out — otherwise this test would pass by
+        // And the header really did go out, otherwise this test would pass by
         // the key simply never being attached.
         let sent = transport.sent();
         assert_eq!(sent[0].header("authorization").unwrap().expose(), SECRET);
@@ -2405,7 +2405,7 @@ mod tests {
         // The attack, and it needs no attacker: `ai.compatibleBaseUrl` is a text
         // field, so a 200 from anything at all reaches this framer. Without a
         // ceiling, a peer that streams bytes containing no blank line grows this
-        // buffer until Dibs is OOM-killed — taking clipboard capture with it,
+        // buffer until Dibs is OOM-killed, taking clipboard capture with it,
         // which is the part the user would actually notice.
         let mut sse = SseBuffer::new();
         let chunk = vec![b'x'; 64 * 1024];
@@ -2437,11 +2437,11 @@ mod tests {
 
     #[test]
     fn a_frame_arriving_in_small_reads_is_searched_once_not_once_per_read() {
-        // Every push searched the whole unframed tail again, so this — just under the ceiling,
-        // in 64-byte reads — was 16,000 searches of up to a megabyte each, billions of
+        // Every push searched the whole unframed tail again, so this, just under the ceiling,
+        // in 64-byte reads, was 16,000 searches of up to a megabyte each, billions of
         // comparisons; a byte per read would have been minutes. A smoke test in the shape of
         // `codec`'s megabyte one: the regression shows as a test that takes seconds instead of
-        // milliseconds — measured on the EC2 builder's debug build, 12.1 s before the fix and
+        // milliseconds, measured on the EC2 builder's debug build, 12.1 s before the fix and
         // 9 ms after. It must still be one frame.
         let payload = "x".repeat(MAX_FRAME_BYTES - 64);
         let stream = format!("event: big\ndata: {payload}\n\n");
@@ -2476,8 +2476,8 @@ mod tests {
     #[test]
     fn a_json_object_that_never_closes_is_bounded_rather_than_unbounded() {
         // `JsonObjectScanner` releases its buffer only while `depth == 0`, so a
-        // single unterminated object — a missing brace, or a peer streaming
-        // something that merely starts like JSON — was the one input for which the
+        // single unterminated object, a missing brace, or a peer streaming
+        // something that merely starts like JSON, was the one input for which the
         // release could never fire.
         let mut scanner = JsonObjectScanner::new();
         assert!(scanner.push(b"[{\"text\":\"").is_empty());
@@ -2494,7 +2494,7 @@ mod tests {
         let message = scanner.overflow_message().unwrap();
         assert!(message.contains("without closing"), "{message}");
 
-        // Terminal, and the truncation flag is not the reason to report — the
+        // Terminal, and the truncation flag is not the reason to report, the
         // overflow is more specific and the state it read has been reset.
         assert!(scanner.push(b"more\"}]").is_empty());
         assert!(!scanner.has_incomplete_object());
@@ -2702,7 +2702,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_stream_that_ends_without_a_terminator_still_completes_the_turn() {
-        // Text already on screen is real, so the turn is done — reporting a
+        // Text already on screen is real, so the turn is done, reporting a
         // failure after a visible answer would be the worse lie.
         let transport = FakeTransport::new();
         transport.push(FakeHttpResponse::ok(vec!["hello"]));
@@ -2942,7 +2942,7 @@ mod tests {
     #[tokio::test]
     async fn an_arn_in_the_logs_keeps_its_account_out() {
         // Review finding 6. A Bedrock application inference profile is invoked by its ARN, and
-        // `model=` is logged at info — the shipped log, the one a user attaches to a report —
+        // `model=` is logged at info, the shipped log, the one a user attaches to a report,
         // in the timing line and in the step-down lines. The account segment is the part that
         // identifies someone.
         const ARN: &str = "arn:aws:bedrock:us-east-1:111122223333:application-inference-profile/abc123";
@@ -2977,7 +2977,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_refused_ask_is_timed_as_an_error_with_no_header_time() {
-        // A rejection is returned, not streamed, so no `Error` event says how it ended —
+        // A rejection is returned, not streamed, so no `Error` event says how it ended,
         // and the provider never accepted it, so a header time would be invented.
         let (logs, _guard) =
             crate::diagnostics::test_logs::capture_until_dropped(tracing::Level::INFO);
@@ -3030,7 +3030,7 @@ mod tests {
 
     /// LM Studio, Ollama, DeepSeek and OpenRouter stream a reasoning model's thinking as
     /// `delta.reasoning_content` / `delta.reasoning` frames, which this surface does not draw, so
-    /// nothing reached the panel while the model thought — and the panel cancels a turn it hears
+    /// nothing reached the panel while the model thought, and the panel cancels a turn it hears
     /// nothing from for three minutes. Any frame now says the turn is alive, at most once a second,
     /// and none of it is text.
     #[tokio::test]
@@ -3082,7 +3082,7 @@ mod tests {
     }
 
     /// A request refused for being busy is sent again, and a 400 sends the next stage down (Gemini's
-    /// `thinkingConfig`) — each request waiting up to a minute for its headers, with the panel
+    /// `thinkingConfig`), each request waiting up to a minute for its headers, with the panel
     /// hearing nothing until one was accepted. A turn being asked again says so.
     #[tokio::test]
     async fn a_turn_being_asked_again_is_heard_from_before_its_answer() {

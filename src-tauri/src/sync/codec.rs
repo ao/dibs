@@ -1,6 +1,6 @@
 //! Record payloads: the bytes inside a framed record, to [`merge::Record`] and back.
 //!
-//! `record.rs` owns the frame — kind, flags, length, checksums — and `merge.rs` owns the values.
+//! `record.rs` owns the frame, kind, flags, length, checksums, and `merge.rs` owns the values.
 //! The step between them was "unimplemented and unassigned" (`merge.rs`'s own words); this is it.
 //!
 //! # THE FORMAT, AND ITS VERSIONING
@@ -14,20 +14,20 @@
 //! `DIBS-M57` criterion 6 states for an unknown KIND, applied one level down:
 //!
 //! * an unknown kind is carried, with its bytes ([`merge::Record::Unknown`]);
-//! * a known kind at a `v` this build does not know is carried the same way — a Mac from the
+//! * a known kind at a `v` this build does not know is carried the same way, a Mac from the
 //!   future wrote it, and a later build of this one will read it from the stored lattice;
 //! * a known kind whose payload does not parse is carried too, and not dropped: dropping it would
 //!   make two builds disagree about whether a record exists, and carrying it costs its bytes.
 //!
-//! Unknown FIELDS in a known `v` are ignored, deliberately — that is what lets `v` stay 1 while
+//! Unknown FIELDS in a known `v` are ignored, deliberately, that is what lets `v` stay 1 while
 //! fields are added.
 //!
 //! # CONTENT RIDES ON THE CLIP RECORD, AND THE MERGE NEVER SEES IT
 //!
 //! A clip's bytes are not a convergence subject (`DIBS-M62` criterion 8: one hash covers only the
 //! primary flavour, and two Macs may legitimately hold two different `public.html` bodies for it),
-//! so [`merge::Insert`] has no content. The payload carries it beside the insert — small flavours
-//! inline, larger ones as references to blobs — and [`decode`] hands it back separately, for the
+//! so [`merge::Insert`] has no content. The payload carries it beside the insert, small flavours
+//! inline, larger ones as references to blobs, and [`decode`] hands it back separately, for the
 //! apply step. See [`ClipContent`].
 
 use std::collections::BTreeSet;
@@ -48,7 +48,7 @@ use super::record::{
 pub const PAYLOAD_VERSION: u32 = 1;
 
 /// A flavour at or under this many bytes rides inline in the clip record; a larger one is a blob.
-/// Text clips — nearly all of them — fit, so a copy costs one record and no extra file in the folder.
+/// Text clips, nearly all of them, fit, so a copy costs one record and no extra file in the folder.
 pub const INLINE_FLAVOR_MAX_BYTES: usize = 32 * 1024;
 
 /// The most inline bytes one clip record may carry, so a clip with many small flavours still frames
@@ -82,7 +82,7 @@ impl fmt::Debug for Flavor {
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "how", rename_all = "snake_case")]
 pub enum FlavorBody {
-    /// Inline and valid UTF-8 — the plain text, the HTML, the RTF of nearly every clip.
+    /// Inline and valid UTF-8: the plain text, the HTML, the RTF of nearly every clip.
     Text { text: String },
     /// Inline and not UTF-8, as lowercase hex.
     Hex { hex: String },
@@ -249,7 +249,7 @@ fn field_from(name: &str) -> Option<Field> {
 // Encoding
 // ---------------------------------------------------------------------------
 
-/// Encode one record — and, for a clip, its content — as the framed record's kind and payload.
+/// Encode one record, and, for a clip, its content, as the framed record's kind and payload.
 pub fn encode(record: &Record, content: Option<&ClipContent>) -> Result<Write1, CodecError> {
     let (kind, json) = match record {
         Record::Insert(insert) => (

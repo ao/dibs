@@ -1,12 +1,12 @@
-//! "Turn on shell commands?" — an `NSAlert` of Dibs's own, in front of the panel and with the
+//! "Turn on shell commands?", an `NSAlert` of Dibs's own, in front of the panel and with the
 //! keyboard, for `shell::Shell::enable` (`MacAlertConfirmer`).
 //!
 //! The steps and why they come in that order are `platform::in_front`'s, which tests them; this
 //! is only AppKit doing each one. The alert is outside the webview, so nothing the panel's page
-//! does can answer it, and `set_setting` refuses `shell.enabled` (`shell::refuses_setting`) — so
+//! does can answer it, and `set_setting` refuses `shell.enabled` (`shell::refuses_setting`), so
 //! the page can neither fake the yes nor skip the question.
 //!
-//! **One dialog at a time, with *Save image as…* and the vault's folder chooser** — the same
+//! **One dialog at a time, with *Save image as…* and the vault's folder chooser**, the same
 //! guard (`save_dialog::claim`), held until the panel has the keyboard back; a second request
 //! while one is open is a no.
 //!
@@ -66,7 +66,7 @@ struct AppKitHost {
     mtm: MainThreadMarker,
     /// The app that was frontmost, to hand activation back to.
     previous: RefCell<Option<Retained<NSRunningApplication>>>,
-    /// The window that had the keyboard — the panel, when `!` asked.
+    /// The window that had the keyboard, the panel, when `!` asked.
     panel: RefCell<Option<Retained<NSWindow>>>,
     /// The one-dialog-at-a-time guard, let go when the keyboard is back.
     release: Cell<Option<super::save_dialog::Release>>,

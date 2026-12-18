@@ -14,7 +14,7 @@
 /// The most of a text that is embedded, in characters.
 ///
 /// Apple does not publish `NLEmbedding`'s input window. A thousand characters is a few
-/// paragraphs — past what one sentence vector can summarise — and bounds the cost of the one
+/// paragraphs, past what one sentence vector can summarise, and bounds the cost of the one
 /// call per clip on the indexer's thread.
 pub const MAX_EMBED_CHARS: usize = 1_000;
 
@@ -22,7 +22,7 @@ pub const MAX_EMBED_CHARS: usize = 1_000;
 /// meaning to find it by, and a vector for it would come back as a near neighbour of anything.
 pub const MIN_EMBED_LETTERS: usize = 3;
 
-/// Something that turns text into a unit vector — `NLEmbedding` on macOS, [`FakeEmbedder`] in tests.
+/// Something that turns text into a unit vector: `NLEmbedding` on macOS, [`FakeEmbedder`] in tests.
 pub trait Embedder: Send + Sync {
     /// Which model wrote a vector. Vectors from two models are not comparable, so it is stored
     /// with each one, and a vector from another model is embedded again.
@@ -100,8 +100,8 @@ impl Embedder for Unavailable {
 }
 
 /// A deterministic embedder for tests and for Linux: feature hashing of words and character
-/// trigrams into [`FakeEmbedder::DIM`] signed buckets, plus an optional table of *concepts* —
-/// words that share a bucket on purpose — so a test can show a match by meaning that shares no
+/// trigrams into [`FakeEmbedder::DIM`] signed buckets, plus an optional table of *concepts*,
+/// words that share a bucket on purpose, so a test can show a match by meaning that shares no
 /// letters with the query (`car` ~ `automobile`).
 ///
 /// Not a model of meaning. Its job is to make the indexer, the store, the quantisation and the
@@ -146,7 +146,7 @@ impl Default for FakeEmbedder {
 }
 
 /// FNV-1a, 64-bit, then SplitMix64's finaliser: stable across runs and platforms, unlike `std`'s
-/// randomised hasher. The finaliser is not decoration — FNV's low bits, which pick the bucket,
+/// randomised hasher. The finaliser is not decoration: FNV's low bits, which pick the bucket,
 /// are poorly mixed for three-byte inputs, and without it two unrelated sentences shared enough
 /// buckets to score 0.27.
 fn fnv1a(bytes: &[u8]) -> u64 {
@@ -194,7 +194,7 @@ impl Embedder for FakeEmbedder {
     }
 }
 
-/// A short, stable digest of the text a vector was made of — the version a vector is stored
+/// A short, stable digest of the text a vector was made of, the version a vector is stored
 /// under, so a clip whose name or text changed is embedded again and one whose did not is not.
 pub fn digest(text: &str) -> String {
     format!("{:016x}", fnv1a(text.as_bytes()))

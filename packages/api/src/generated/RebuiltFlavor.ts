@@ -28,8 +28,8 @@ bytes: number,
  */
 digest: string, 
 /**
- * The same, less the tags that only describe the file — its name, description, software,
- * date, artist, host and copyright — so a macOS update that changes one of those does not
+ * The same, less the tags that only describe the file, its name, description, software,
+ * date, artist, host and copyright, so a macOS update that changes one of those does not
  * cost the paste its TIFF, while any tag nobody considered still counts as a change.
  */
 rendering: string, 

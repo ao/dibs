@@ -1,6 +1,6 @@
 //! The Mac's half of System Settings from the field (`settings_panes/`): the user's language,
 //! the facts a pane's predicates name, an administrator's list, opening a pane, a declared
-//! type's icon — and the three verbs of `settings_panes::extras`.
+//! type's icon, and the three verbs of `settings_panes::extras`.
 //!
 //! **Nothing here prompts, spawns or scripts.** Each call and what it costs:
 //!
@@ -8,7 +8,7 @@
 //! |---|---|---|
 //! | the language a pane is named in | `+[NSBundle preferredLocalizationsFromArray:forPreferences:]` with `NSLocale.preferredLanguages` | nothing |
 //! | `powersource.battery` | IOKit power sources (`IOPSCopyPowerSourcesInfo`) | nothing |
-//! | `device.trackpad`, `device.mouse` | IOKit registry **properties** of `IOHIDDevice` services — no device is opened, so no Input Monitoring | nothing (measured on macOS 26.7.1, as `ioreg` reads them) |
+//! | `device.trackpad`, `device.mouse` | IOKit registry **properties** of `IOHIDDevice` services, no device is opened, so no Input Monitoring | nothing (measured on macOS 26.7.1, as `ioreg` reads them) |
 //! | `user.isguest` | `getpwuid_r` | nothing |
 //! | a pane's own preference, `DisabledSystemSettings` | `NSUserDefaults` on the domain the plist names | nothing (cfprefsd, not a container) |
 //! | an Apple Account | `NSFileManager.ubiquityIdentityToken` | nothing; measured `nil` for an app without iCloud entitlements, which is read as *unknown* |
@@ -66,7 +66,7 @@ impl SettingsHost for MacSettingsHost {
             let offered: Vec<_> = available.iter().map(|a| NSString::from_str(a)).collect();
             let offered = NSArray::from_retained_slice(&offered);
             // The user's languages, passed in, rather than `nil`: with `nil` a bundle is matched to
-            // *Dibs's* own localization (English only) — the "mixed localizations" rule — and a
+            // *Dibs's* own localization (English only), the "mixed localizations" rule, and a
             // German user's panes would be named in English.
             let preferred = NSLocale::preferredLanguages();
             let chosen = NSBundle::preferredLocalizationsFromArray_forPreferences(&offered, Some(&preferred));
@@ -87,7 +87,7 @@ impl SettingsHost for MacSettingsHost {
         autoreleasepool(|_| {
             let defaults = suite(domain)?;
             let key = NSString::from_str(key);
-            // Unset is NO — what an `== YES` predicate reads it as.
+            // Unset is NO: what an `== YES` predicate reads it as.
             Some(defaults.objectForKey(&key).is_some() && defaults.boolForKey(&key))
         })
     }
@@ -156,7 +156,7 @@ fn open_in_pool(target: &OpenTarget) -> Result<(), String> {
             let files = NSArray::from_retained_slice(&[file]);
             // The open's own answer, so a pane System Settings refuses is said where the user is
             // looking rather than dropped (re-check #16): the handler runs on a queue of AppKit's,
-            // and is waited for here a while — a launch that is slow but working is not an error.
+            // and is waited for here a while, a launch that is slow but working is not an error.
             let (said, heard) = std::sync::mpsc::channel::<Option<String>>();
             let handler = RcBlock::new(move |_app: *mut NSRunningApplication, error: *mut NSError| {
                 // SAFETY: AppKit hands a valid NSError or null, alive for the handler's call.
@@ -292,7 +292,7 @@ fn has_internal_battery() -> Option<bool> {
 /// `(trackpad, mouse)` from the HID devices' registry properties: a trackpad is a device whose
 /// usages include Digitizer › Touch Pad (13, 5); a mouse is one with Generic Desktop › Mouse
 /// (1, 2) that is neither built in nor a touch pad. Measured on macOS 26.7.1, a MacBook with a
-/// Bluetooth mouse: (true, true) — the built-in trackpad reports (1, 2) too, and is excluded as
+/// Bluetooth mouse: (true, true), the built-in trackpad reports (1, 2) too, and is excluded as
 /// built in and as a touch pad.
 fn pointing_devices() -> (Option<bool>, Option<bool>) {
     let mut trackpad = false;
@@ -390,7 +390,7 @@ mod tests {
     use super::*;
 
     /// The readers answer, and the FFI declarations are right: a wrong signature regresses as a
-    /// crash or a permanent `None`. Values depend on the Mac, so only the shape is asserted —
+    /// crash or a permanent `None`. Values depend on the Mac, so only the shape is asserted:
     /// `tests/settings_panes_this_mac.rs` checks what they mean on the measuring Mac.
     #[test]
     fn every_fact_reader_answers_without_a_prompt() {

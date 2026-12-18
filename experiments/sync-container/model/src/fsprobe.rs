@@ -9,7 +9,7 @@
 //!   * whether a SIGKILL mid-write can publish a partial object under its final name
 //!   * whether two devices writing one shared mutable object can lose each other's work
 //!
-//! WHAT THEY CANNOT ANSWER, for iCloud Drive or any other sync daemon — NONE OF IT:
+//! WHAT THEY CANNOT ANSWER, for iCloud Drive or any other sync daemon: NONE OF IT:
 //!   * whether a peer sees a partially DOWNLOADED file, a zero-byte stub, a `.icloud` placeholder,
 //!     or nothing at all
 //!   * whether visibility reorders between files
@@ -40,7 +40,7 @@ pub fn rename_writer(nest: &Path, device: &str, delay_ms: u64) -> Result<(), Str
     let key = format!("devices/{device}/snapshot-000001.age");
     let bytes = vec![0xA5u8; 4 * 1024 * 1024];
     // Deliberately not `publish`: the point is to hold the temporary file open for a while, which a
-    // one-shot publish does not do. The sequence is the same — temp, fsync, rename.
+    // one-shot publish does not do. The sequence is the same, temp, fsync, rename.
     let target = nest.join(&key);
     fs::create_dir_all(target.parent().unwrap()).map_err(|e| e.to_string())?;
     let tmp = nest.join(temp_name(&key, device));
@@ -108,7 +108,7 @@ pub fn rename_watcher(nest: &Path, device: &str, seconds: u64, expect_bytes: u64
     0
 }
 
-/// Appends one whole record, then HALF of a second, then the rest — with pauses, so a reader in
+/// Appends one whole record, then HALF of a second, then the rest, with pauses, so a reader in
 /// another container observes the middle state through a real filesystem. `DIBS-496` criterion 9.
 pub fn midwrite_writer(nest: &Path, device: &str, pause_ms: u64) -> Result<(), String> {
     let first = frame(KIND_CLIP, b"hash=h1\x1fid=i1\x1fcopy_count=1");
@@ -219,7 +219,7 @@ pub fn kill_check(nest: &Path, device: &str, expected_records: usize) -> i32 {
     }
     if temps.len() == 1 && temps[0].1 > 0 {
         println!(
-            "ASSERT PASS  fs.kill.one-temp  exactly 1 temporary file remains, {} bytes — and >0 proves the bytes really went there ({})",
+            "ASSERT PASS  fs.kill.one-temp  exactly 1 temporary file remains, {} bytes, and >0 proves the bytes really went there ({})",
             temps[0].1, temps[0].0
         );
     } else {
@@ -238,7 +238,7 @@ pub fn kill_check(nest: &Path, device: &str, expected_records: usize) -> i32 {
 /// Case sensitivity. The Nest lives on whatever filesystem the user's sync folder is on: on macOS
 /// that is APFS, which is case-INSENSITIVE by default, and in a Linux container it is ext4/overlayfs,
 /// which is case-SENSITIVE. A name scheme that can produce two names differing only in case is
-/// therefore safe in CI and lossy on the user's Mac — the one class of bug a container run will
+/// therefore safe in CI and lossy on the user's Mac, the one class of bug a container run will
 /// never show you.
 pub fn case_probe(nest: &Path) -> i32 {
     let dir = nest.join("case-probe");
@@ -261,7 +261,7 @@ pub fn case_probe(nest: &Path) -> i32 {
         println!("    and a lowercase-only naming rule has to be a LINT over the source rather than a test over a volume.");
     } else {
         println!("MEASURED this filesystem is case-INSENSITIVE: the second write replaced the first object's bytes.");
-        println!("    One object, two names, and the loser is gone with no error — which is what a mixed-case");
+        println!("    One object, two names, and the loser is gone with no error, which is what a mixed-case");
         println!("    device id or an uppercase-hex blob name would do on a user's Mac.");
     }
     let _ = fs::remove_dir_all(&dir);
@@ -293,7 +293,7 @@ fn write_list(nest: &Path, device: &str, list: &[String]) -> Result<(), String> 
     publish(nest, device, "meta/devices.json.age", body.as_bytes())
 }
 
-/// `naive`: read, modify, write — the obvious implementation, and the one every rival's lost-data
+/// `naive`: read, modify, write, the obvious implementation, and the one every rival's lost-data
 /// review is about. `cap`: compare-and-publish, `DIBS-M69`'s PROPOSED mitigation, bounded at 3
 /// attempts. `per-device`: one file per device under `meta/devices/<id>.age`, which makes the
 /// registry single-writer by construction and is this harness's recommendation.
@@ -337,7 +337,7 @@ pub fn registry_race(nest: &Path, device: &str, mode: &str, rounds: u32, window_
             }
             "per-device" => {
                 // One object per device. Nothing to compare, nothing to lose, and the set is the
-                // union of the files — which is a join semilattice and so needs no rule at all.
+                // union of the files, which is a join semilattice and so needs no rule at all.
                 let key = format!("meta/devices/{device}-{round}.age");
                 publish(nest, device, &key, own.as_bytes())?;
             }
@@ -367,14 +367,14 @@ pub fn registry_check(nest: &Path, mode: &str, expected: usize) -> i32 {
         0
     } else {
         println!("ASSERT FAIL  registry.{mode}.no-lost-writes  {lost} registration(s) were overwritten by another device");
-        println!("    THIS IS THE USER'S QUESTION, MEASURED. Clips cannot be overwritten — their paths are");
+        println!("    THIS IS THE USER'S QUESTION, MEASURED. Clips cannot be overwritten, their paths are");
         println!("    exclusive. The DEVICE LIST can be, because it is the one object two devices write.");
         1
     }
 }
 
 // ---------------------------------------------------------------------------------------------
-// REORDERED VISIBILITY — the one iCloud behaviour the plan names that a container CAN model.
+// REORDERED VISIBILITY, the one iCloud behaviour the plan names that a container CAN model.
 // ---------------------------------------------------------------------------------------------
 //
 // `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:33-36` lists three daemon behaviours the
@@ -384,12 +384,12 @@ pub fn registry_check(nest: &Path, mode: &str, expected: usize) -> i32 {
 // reproduces it exactly, because "segment 3 is visible before segment 1" is just a rename order.
 //
 // WHAT THIS MEASURES, and no criterion in the 21 specs covers it: `DIBS-M67`'s resume point is
-// specified entirely WITHIN one peer log — criteria 1 to 3 are record counts inside a log and
+// specified entirely WITHIN one peer log, criteria 1 to 3 are record counts inside a log and
 // criterion 4 is a compacted prefix. Nothing says whether the resume point is per SEGMENT or a
 // high-water segment NUMBER. Under reordering those two differ by a silent, permanent record loss.
 
 /// Publishes three segments in `order`, reading after each publish with two resume strategies: the
-/// per-segment map this model uses, and a high-water segment number — which is the cheaper
+/// per-segment map this model uses, and a high-water segment number, which is the cheaper
 /// implementation and the one an author would reach for.
 pub fn reorder_probe(nest: &Path, device: &str, order: &[u32]) -> i32 {
     let staging = nest.join(".staging");
@@ -415,7 +415,7 @@ pub fn reorder_probe(nest: &Path, device: &str, order: &[u32]) -> i32 {
     let mut high_water: u32 = 0;
     let mut high_water_total = 0usize;
 
-    println!("REORDER publishing segments in the order {order:?} — a daemon's visibility order, not a write order");
+    println!("REORDER publishing segments in the order {order:?}, a daemon's visibility order, not a write order");
     for counter in order {
         fs::rename(
             staging.join(format!("log-{counter:06}.age")),
@@ -428,7 +428,7 @@ pub fn reorder_probe(nest: &Path, device: &str, order: &[u32]) -> i32 {
         per_segment_total += p.records.len();
 
         // Strategy 2: a high-water SEGMENT NUMBER. Reads only segments above the highest it has
-        // seen — which silently skips a segment that becomes visible late.
+        // seen, which silently skips a segment that becomes visible late.
         let mut visible: Vec<u32> = Vec::new();
         if let Ok(rd) = fs::read_dir(&device_dir) {
             for e in rd.flatten() {
@@ -466,7 +466,7 @@ pub fn reorder_probe(nest: &Path, device: &str, order: &[u32]) -> i32 {
         println!("    names reordered visibility as normal daemon behaviour (plan:33-36). The cheaper reading");
         println!("    loses a whole segment, silently and permanently.");
     } else {
-        println!("MEASURED     fs.reorder.high-water  read all 6 — the chosen order did not expose the hazard");
+        println!("MEASURED     fs.reorder.high-water  read all 6, the chosen order did not expose the hazard");
     }
     fail
 }
@@ -498,7 +498,7 @@ mod tests {
     }
 
     /// And the shared-file shape loses them even in ONE process, as soon as a stale read is used to
-    /// compute the next version — which is all a provider's propagation delay is.
+    /// compute the next version, which is all a provider's propagation delay is.
     #[test]
     fn a_shared_registry_file_loses_a_write_to_a_stale_read() {
         let root = std::env::temp_dir().join(format!("dibs-sync-model-reg2-{}", std::process::id()));

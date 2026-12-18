@@ -3,17 +3,17 @@
 //! ## What leaves the Mac
 //!
 //! The coordinates of a city from the bundled table ([`super::geo`]), rounded to two decimals,
-//! in one GET to Open-Meteo's forecast API — no geocoding call, so the city's *name* (let alone
+//! in one GET to Open-Meteo's forecast API, no geocoding call, so the city's *name* (let alone
 //! the query) is never sent. At most once every fifteen minutes per city, and only while
 //! `answers.live` is on. [`request_url`] is the only place a request is built, and
 //! `live::tests::a_weather_request_carries_only_the_city_s_rounded_coordinates` holds it.
 //!
-//! ## Open-Meteo's terms — for the owner to decide
+//! ## Open-Meteo's terms: for the owner to decide
 //!
 //! Open-Meteo is free and keyless **for non-commercial use**; commercial use needs a paid plan
 //! (<https://open-meteo.com/en/terms>, read 2026-10-27). Dibs has no paywall today, but the
 //! design names a possible paid "Pro" tier. If that happens, this needs a subscription, a
-//! different provider, or Open-Meteo's written agreement — the research note suggests emailing
+//! different provider, or Open-Meteo's written agreement, the research note suggests emailing
 //! them. Until the owner decides, this is the one network dependency whose terms could change
 //! what the product may do.
 //!
@@ -21,7 +21,7 @@
 //!
 //! `weather [in|for|at] <city>`, `forecast [for|in] <city>`, `temperature in <city>`, and
 //! `what's the weather in <city>`. The word comes first, always: `nice weather`, `london
-//! weather` and `weather app` are searches. A city is a bundled city — not a country, and not
+//! weather` and `weather app` are searches. A city is a bundled city, not a country, and not
 //! a guess: `weather in narnia` has no answer.
 
 use super::geo::{self, City};
@@ -130,7 +130,7 @@ impl Forecast {
         })
     }
 
-    /// Fifteen minutes old at most — and not from the future, which a clock that ran ahead and
+    /// Fifteen minutes old at most, and not from the future, which a clock that ran ahead and
     /// came back would leave looking fresh.
     pub fn is_fresh(&self, now: Timestamp) -> bool {
         (0..FRESH_FOR_SECONDS).contains(&(now.as_second() - self.fetched_at.as_second()))

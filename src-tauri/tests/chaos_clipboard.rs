@@ -1,7 +1,7 @@
 //! Chaos for capture: the pasteboard as a hostile peer.
 //!
 //! macOS gives Dibs a counter and a pasteboard any process can write at any moment, and every
-//! test here is a way that peer misbehaves — a storm of thousands of changes a second, a 100 MB
+//! test here is a way that peer misbehaves, a storm of thousands of changes a second, a 100 MB
 //! image, a 10 MB string, flavours that are empty, not UTF-8, declared and then absent, or that
 //! panic on read, a counter that wraps or runs backwards, and a pasteboard that changes between
 //! Dibs reading its type list and reading its bytes. What must hold throughout: nothing is
@@ -36,8 +36,8 @@ type Flavors = Vec<(String, Vec<u8>)>;
 /// A pasteboard that misbehaves on request, over the ordinary fake.
 ///
 /// Each knob is one way a real peer can behave that the ordinary fake never does: a counter set
-/// to any value, a flavour that panics or is gone by the time it is read, and — the one that
-/// matters for privacy — another application writing between Dibs's type list and its read.
+/// to any value, a flavour that panics or is gone by the time it is read, and, the one that
+/// matters for privacy, another application writing between Dibs's type list and its read.
 #[derive(Default)]
 struct Hostile {
     inner: FakeClipboard,
@@ -50,7 +50,7 @@ struct Hostile {
     /// Written over the pasteboard at the first read after it is set, as another application
     /// copying in the gap between the type list and the bytes.
     write_before_read: Mutex<Option<Flavors>>,
-    /// The change count `types()` was asked at, once per call — one call per capture.
+    /// The change count `types()` was asked at, once per call, one call per capture.
     seen: Mutex<Vec<u64>>,
     /// Every read takes this long: a capture waiting on the store's lock or a slow source app,
     /// so a paste asked for meanwhile lands inside the capture rather than after it.
@@ -128,7 +128,7 @@ fn wait_for(what: &str, within: Duration, mut cond: impl FnMut() -> bool) {
 
 // ── The gap between the type list and the bytes ───────────────────────────────────────────────
 
-/// The privacy gate decides from the type list, and the bytes are read after it — so a
+/// The privacy gate decides from the type list, and the bytes are read after it, so a
 /// pasteboard that changes in between hands the pipeline the bytes of a copy the gate never saw.
 /// The case that matters: the user copies a note, and before Dibs reads it a password manager
 /// copies a password marked `ConcealedType`. The gate cleared a plain-text copy; the read returns
@@ -209,7 +209,7 @@ fn varied_case(value: &str, bits: u64) -> String {
 
 // ── Storms ─────────────────────────────────────────────────────────────────────────────────────
 
-/// Thousands of changes a second, of every kind — what a clipboard-syncing tool caught in a
+/// Thousands of changes a second, of every kind, what a clipboard-syncing tool caught in a
 /// loop, or a script, does to the pasteboard. The poller can only see the state at each tick, so
 /// most states are never seen; what must hold is that no state is captured twice, that the
 /// poller is still polling when the storm ends, that the state the storm leaves behind is
@@ -300,8 +300,8 @@ fn a_storm_of_changes_never_captures_a_state_twice_or_stalls_the_poller() {
 /// mid-capture moved the count under the re-check, which dropped the user's copy.
 ///
 /// Each round waits for the poll to have taken the user's copy before Dibs writes, because a
-/// copy overwritten before any poll has seen it is lost whatever the design — the poll is the
-/// only way to see one — and every read is slowed, so the write is asked for while that copy's
+/// copy overwritten before any poll has seen it is lost whatever the design, the poll is the
+/// only way to see one, and every read is slowed, so the write is asked for while that copy's
 /// capture is still reading: the case the turn exists for, every round.
 #[test]
 fn dibs_own_writes_beside_the_users_copies_are_never_recorded_and_the_users_always_are() {
@@ -496,8 +496,8 @@ fn a_counter_reset_still_refuses_concealed_and_auto_generated_types_before_readi
 
 // ── Sizes ──────────────────────────────────────────────────────────────────────────────────────
 
-/// A 100 MB image is within the default per-type ceiling (256 MiB), so it is read — once, never
-/// twice — and stored as a file; one past the ceiling is measured and never copied out of the
+/// A 100 MB image is within the default per-type ceiling (256 MiB), so it is read, once, never
+/// twice, and stored as a file; one past the ceiling is measured and never copied out of the
 /// pasteboard at all, which is the only bound on memory a 1 GB copy has.
 #[test]
 fn a_huge_image_is_read_once_within_the_ceiling_and_never_copied_past_it() {
@@ -521,7 +521,7 @@ fn a_huge_image_is_read_once_within_the_ceiling_and_never_copied_past_it() {
     assert!(chaos::audit(&store).is_empty(), "{:?}", chaos::audit(&store));
 }
 
-/// A 10 MB string — a log file, a minified bundle — is kept whole (DIBS-065: plain text is never
+/// A 10 MB string, a log file, a minified bundle, is kept whole (DIBS-065: plain text is never
 /// cut), while what the list renders and what search indexes stay capped, and no cap cuts a
 /// character in half.
 #[test]
@@ -553,7 +553,7 @@ fn a_ten_megabyte_string_is_kept_whole_and_its_preview_and_index_stay_capped() {
 
 /// Bytes that are not UTF-8 under the plain-text type, an empty flavour beside a real one, and
 /// a flavour on the type list that is gone by the time it is read. None of these may cost the
-/// copy its other flavours, and what is stored must be what was copied, byte for byte — a
+/// copy its other flavours, and what is stored must be what was copied, byte for byte, a
 /// paste of "almost the same bytes" is a corrupted paste.
 #[test]
 fn flavours_that_are_empty_not_utf8_or_gone_on_read_cost_the_copy_nothing_else() {
@@ -603,7 +603,7 @@ fn a_type_list_that_names_a_type_twice_still_records_the_copy() {
     assert!(matches!(outcome, Ok(Some(CaptureOutcome::Inserted { .. }))), "{outcome:?}");
 }
 
-/// A read that panics — a bug in the bridge, a decoder — is caught by the poller, which goes
+/// A read that panics, a bug in the bridge, a decoder, is caught by the poller, which goes
 /// on to capture the next copy; the panic costs that one copy and nothing else.
 #[test]
 fn a_flavour_that_panics_on_read_costs_that_copy_and_not_the_poller() {
@@ -647,7 +647,7 @@ fn a_flavour_that_panics_on_read_costs_that_copy_and_not_the_poller() {
 
 /// Memory, measured: a few hundred large copies in a row must not leave the process holding
 /// them. Linux-only, because it reads `/proc/self/status`; the bound is generous, and the point
-/// is the shape — resident memory that follows the history is the Maccy #384 complaint.
+/// is the shape, resident memory that follows the history is the Maccy #384 complaint.
 #[cfg(target_os = "linux")]
 #[test]
 #[ignore = "measures resident memory, which other tests in the same process disturb; run alone by scripts/chaos.sh"]

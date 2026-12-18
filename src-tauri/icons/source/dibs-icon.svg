@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Dibs's app icon: the menu bar's D tile (src-tauri/src/tray_icon.rs) in colour — the owner's pick of
+  <!-- Dibs's app icon: the menu bar's D tile (src-tauri/src/tray_icon.rs) in colour, the owner's pick of
        2026-12-07, so Finder and the menu bar show one mark. The D is the menu bar icon's geometry scaled
        from its 22-unit grid (tile 17 units = 1024 here, so 1 unit = 60.24): stem, bars and bowl as the
-       centre line of one stroke with round joins. The tile is placed on the macOS icon grid — an
-       824-pixel rounded square centred on a 1024 canvas, the system corner radius rather than the menu bar glyph's rounder one, with a soft shadow — so it sits at the same
+       centre line of one stroke with round joins. The tile is placed on the macOS icon grid, an
+       824-pixel rounded square centred on a 1024 canvas, the system corner radius rather than the menu bar glyph's rounder one, with a soft shadow, so it sits at the same
        size as the icons around it. Regenerate the bundle's icons from this file
        (src-tauri/icons/source/README.md). -->
   <defs>

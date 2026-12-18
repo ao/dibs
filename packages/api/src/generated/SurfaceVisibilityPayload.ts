@@ -5,7 +5,7 @@ export type SurfaceVisibilityPayload = { surface: string,
  * Which mode the hub should show, when the caller has an opinion.
  *
  * The clipboard window is the hub, and Ask and the launcher are modes inside
- * it rather than windows of their own — so `⌥Space` is not "show the Ask
+ * it rather than windows of their own, so `⌥Space` is not "show the Ask
  * window", it is "show the hub, in Ask mode". Two doors into one room.
  *
  * `None` means "leave the mode alone", which is what an ordinary re-show of
@@ -14,7 +14,7 @@ export type SurfaceVisibilityPayload = { surface: string,
  */
 mode?: string, 
 /**
- * Which application pane the hub should raise over its modes — `"settings"`,
+ * Which application pane the hub should raise over its modes: `"settings"`,
  * `"permissions"`, `"tour"`, or a settings section name.
  *
  * Separate from `mode` rather than a fifth mode value, because the two mean
@@ -23,7 +23,7 @@ mode?: string,
  * mode you were in. Folding them together would mean leaving Settings had to
  * guess which mode to restore.
  *
- * `None` means "no pane", which is what every ordinary show wants — including a
+ * `None` means "no pane", which is what every ordinary show wants, including a
  * re-show, since coming back to the hub must not reopen a pane the user closed.
  */
 pane?: string, };

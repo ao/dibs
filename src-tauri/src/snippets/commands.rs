@@ -2,7 +2,7 @@
 //! (`require_panel`).
 //!
 //! **The text that is pasted never comes from the webview.** `snippet_paste` and `snippet_copy`
-//! take a snippet's id and the answers to its questions, read the body here and expand it here — so
+//! take a snippet's id and the answers to its questions, read the body here and expand it here, so
 //! a page cannot type arbitrary text into the app in front through this door, as `paste_text`
 //! holds for Ask's answers. And a hidden snippet's body is read only by those two and by nothing
 //! that returns to a surface (`store::snippets`).
@@ -26,7 +26,7 @@ pub const DATE_FORMAT_KEY: &str = "snippets.dateFormat";
 /// The setting `{time}` is drawn in; empty follows the Mac's clock.
 pub const TIME_FORMAT_KEY: &str = "snippets.timeFormat";
 
-/// The marker password managers set — on a hidden snippet's paste, so no other manager keeps it.
+/// The marker password managers set, on a hidden snippet's paste, so no other manager keeps it.
 pub const CONCEALED_UTI: &str = "org.nspasteboard.ConcealedType";
 
 /// One answer, as the input sheet sends it.
@@ -45,7 +45,7 @@ impl std::fmt::Debug for SnippetAnswer {
     }
 }
 
-/// Where in the body, in UTF-16 code units — what the editor's `String.slice` takes.
+/// Where in the body, in UTF-16 code units, what the editor's `String.slice` takes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -159,7 +159,7 @@ fn expanded_for_write(
 }
 
 /// [`expanded`] at the moment given. **Every paste and every copy expands again**, at the moment it
-/// is made: the webview sends a snippet's id and the answers, never the text a preview showed — so
+/// is made: the webview sends a snippet's id and the answers, never the text a preview showed, so
 /// a sheet left open across midnight pastes the new day's `{date}`, and `{clipboard}` is what is
 /// newest when the paste lands.
 pub fn expanded_at(
@@ -184,7 +184,7 @@ fn expanded_at_for_write(
 ) -> Result<(String, bool, Vec<String>), String> {
     let (body, secret) = snippets::body_for_paste(store, id).map_err(said)?.ok_or("That snippet is gone")?;
     let template = template::parse(&body);
-    // A body's problem quotes the body — a pattern's letters, a placeholder's name — and this
+    // A body's problem quotes the body, a pattern's letters, a placeholder's name, and this
     // error reaches the webview through the preview and the paste's toast. A hidden snippet's body
     // is never sent there (census row S3), so its problem is said without it; ⌥S shows the body
     // in the editor, which marks the problem where it is.
@@ -251,7 +251,7 @@ fn fill_in_with_sources(
     Ok((text, source_clips))
 }
 
-/// What goes on the pasteboard for a snippet: its text, marked as Dibs's own writing — and as
+/// What goes on the pasteboard for a snippet: its text, marked as Dibs's own writing, and as
 /// concealed when the snippet is hidden. Nothing to paste is refused before the clipboard is
 /// touched, as `paste_text` refuses a blank answer.
 pub fn flavours(text: String, secret: bool) -> Result<Vec<(String, Vec<u8>)>, String> {
@@ -318,12 +318,12 @@ pub fn snippet_from_clip(webview: tauri::Webview, state: State<'_, AppState>, cl
 /// [`snippet_from_clip`]'s body, without the webview.
 ///
 /// **The snippet pastes the clip's text as it was** (bug hunt 040 #21): the text is written
-/// through [`template::escape`], so a placeholder that happens to be in it — `const {date} =
-/// props;`, a log line's `{time}` — is kept as text rather than filled in. The user adds
+/// through [`template::escape`], so a placeholder that happens to be in it, `const {date} =
+/// props;`, a log line's `{time}`, is kept as text rather than filled in. The user adds
 /// placeholders in the editor that opens on it.
 ///
 /// **Not a clip sync keeps on this Mac** (`stickies::from_clip::kept_here`): a snippet syncs, so
-/// one made of an excluded app's text would carry it to every other Mac — refused, saying why, as
+/// one made of an excluded app's text would carry it to every other Mac, refused, saying why, as
 /// "Make a note" refuses it.
 pub fn from_clip(store: &Store, settings: &crate::settings::Settings, clip_id: &str) -> Result<Snippet, String> {
     let clip = clips::get(store, clip_id).map_err(said)?.ok_or("That clip is gone")?;
@@ -343,7 +343,7 @@ pub fn from_clip(store: &Store, settings: &crate::settings::Settings, clip_id: &
         return Err("That clip has no text to keep".into());
     }
     let text = clips::plain_text(store, clip_id).map_err(said)?.ok_or("That clip has no text to keep")?;
-    // The cap is the clip's own length, said in its numbers — never the escape's backslashes,
+    // The cap is the clip's own length, said in its numbers, never the escape's backslashes,
     // which `store::snippets::body_chars` does not count (re-check of #21).
     let length = text.chars().count();
     if length > snippets::MAX_BODY_CHARS {
@@ -444,8 +444,8 @@ pub fn snippet_preview(
     })
 }
 
-/// What the preview shows of an expansion: the text — **never a hidden snippet's** (census row
-/// S3) — or why there is none.
+/// What the preview shows of an expansion: the text, **never a hidden snippet's** (census row
+/// S3), or why there is none.
 fn preview_of(expanded: Result<(String, bool), String>) -> SnippetPreview {
     match expanded {
         Ok((text, secret)) => SnippetPreview { text: (!secret).then_some(text), error: None },
@@ -473,11 +473,11 @@ pub async fn snippet_paste(
     after_paste(&state.store, &id, delivered)
 }
 
-/// What a paste's outcome means for the snippet's frecency. Pasted: used. **Copied but not pressed**
-/// — Accessibility not granted, a layout with no `v`, Dibs still holding the keyboard, or the
-/// intended application no longer in front — is used
+/// What a paste's outcome means for the snippet's frecency. Pasted: used. **Copied but not pressed**,
+/// Accessibility not granted, a layout with no `v`, Dibs still holding the keyboard, or the
+/// intended application no longer in front, is used
 /// too: the expansion is on the clipboard, which is what `used_at` waits for (design §4.5), and the
-/// user's ⌘V is all that is left. The refusal still goes back to the panel, which says "Copied —
+/// user's ⌘V is all that is left. The refusal still goes back to the panel, which says "Copied,
 /// press ⌘V" (`refusedPasteBack`) rather than a red failure (bug hunt 040 #10). Anything else
 /// failed before the clipboard was written, and moves nothing.
 fn after_paste(store: &Store, id: &str, delivered: Result<(), String>) -> Result<(), String> {
@@ -511,7 +511,7 @@ pub fn snippet_copy(
     })
 }
 
-/// Snippet `id`, filled in at `now`, written to `clipboard` as Dibs's own writing — and only once
+/// Snippet `id`, filled in at `now`, written to `clipboard` as Dibs's own writing, and only once
 /// the write has succeeded, recorded as used. A write that fails, whole or half-way, says so and
 /// moves no frecency; what it left on the pasteboard is marked as Dibs's (`self_write::write`
 /// marks a partial write's counts), so no capture records it as a copy.
@@ -535,7 +535,7 @@ pub fn copy_into(
     snippets::mark_used(store, id).map_err(said)
 }
 
-/// What the preview shows at `now` — the preview's door for a test that fixes the clock.
+/// What the preview shows at `now`, the preview's door for a test that fixes the clock.
 pub fn preview_at(store: &Store, formats: Formats, id: &str, answers: Vec<SnippetAnswer>, now: jiff::Zoned, hour12: bool) -> SnippetPreview {
     preview_of(expanded_at(store, formats, id, answers, now, hour12))
 }
@@ -629,7 +629,7 @@ mod tests {
     }
 
     /// A hidden snippet's questions reach the sheet without their defaults (census row S1), so a
-    /// question left empty there pastes its default — and one with no default stays an answer.
+    /// question left empty there pastes its default, and one with no default stays an answer.
     #[test]
     fn a_hidden_snippets_question_left_empty_pastes_its_default() {
         let store = Store::open_in_memory().unwrap();
@@ -648,7 +648,7 @@ mod tests {
         assert_eq!(fill("", "").unwrap().0, "PIN  .", "shown, the sheet held the default, so an empty answer is the user's");
     }
 
-    /// Bug hunt 040 #21: a clip's text with a placeholder in it pastes as it was copied — the
+    /// Bug hunt 040 #21: a clip's text with a placeholder in it pastes as it was copied, the
     /// snippet made from it does not fill in `{date}` with today.
     #[test]
     fn a_snippet_from_a_clip_pastes_the_clips_text_as_it_was() {
@@ -664,7 +664,7 @@ mod tests {
     }
 
     /// Bug hunt 040 (nit): a clip whose metadata cannot be read is read as hidden here, as the
-    /// `{clipboard}` read and the search index read it — not as shown, which `clips::get`'s `{}`
+    /// `{clipboard}` read and the search index read it, not as shown, which `clips::get`'s `{}`
     /// fallback would say.
     #[test]
     fn from_clip_refuses_a_clip_whose_hidden_flag_cannot_be_read() {
@@ -675,7 +675,7 @@ mod tests {
         assert!(snippets::list(&store).unwrap().is_empty());
     }
 
-    /// Bug hunt 040 #10: a paste refused after the copy — the expansion is on the clipboard — is a
+    /// Bug hunt 040 #10: a paste refused after the copy, the expansion is on the clipboard, is a
     /// use, and the refusal still reaches the panel; a failure before the copy is neither.
     #[test]
     fn a_paste_refused_after_the_copy_still_counts_as_a_use() {
@@ -727,8 +727,8 @@ mod tests {
     proptest::proptest! {
         #![proptest_config(proptest::prelude::ProptestConfig::with_cases(96))]
 
-        /// Re-check of #21, through the whole road — the clip, `from_clip`, the store, the paste's
-        /// own expansion — over every placeholder shape the parser knows (offsets, patterns,
+        /// Re-check of #21, through the whole road, the clip, `from_clip`, the store, the paste's
+        /// own expansion, over every placeholder shape the parser knows (offsets, patterns,
         /// defaults, `datetime`, the reserved names, the wrong case, unclosed ones) behind runs of
         /// backslashes: the snippet pastes the clip's text exactly as it was copied.
         #[test]
@@ -744,8 +744,8 @@ mod tests {
         }
     }
 
-    /// Re-check of #21: escaping a clip's text never makes it too long to become a snippet — a
-    /// clip of exactly the cap with a `{date}` in it is one, and pastes as it was — and a clip that
+    /// Re-check of #21: escaping a clip's text never makes it too long to become a snippet, a
+    /// clip of exactly the cap with a `{date}` in it is one, and pastes as it was, and a clip that
     /// is longer than a snippet can be is refused with a sentence that says so, in its own numbers.
     #[test]
     fn a_clip_at_the_cap_becomes_a_snippet_and_a_longer_one_is_refused_in_so_many_words() {
@@ -763,13 +763,13 @@ mod tests {
         assert!(refused.contains("65,537") && refused.contains("65,536"), "{refused}");
     }
 
-    /// The settings as shipped — no app kept out of sync — read from nowhere, never written.
+    /// The settings as shipped, no app kept out of sync, read from nowhere, never written.
     fn shipped() -> crate::settings::Settings {
         crate::settings::Settings::load(std::path::Path::new("/nonexistent/dibs-snippet-commands"))
     }
 
     /// The re-check of img-text (#1): "New snippet from clip…" on a clip sync keeps on this Mac makes
-    /// no snippet, whatever asked — a snippet syncs, and would carry the text of an app the user keeps
+    /// no snippet, whatever asked, a snippet syncs, and would carry the text of an app the user keeps
     /// out of sync, or of a clip made from one, to every other Mac. Refused saying why, quoting
     /// nothing of the clip; another app's clip is the control.
     #[test]
@@ -816,7 +816,7 @@ mod tests {
         .unwrap()
     }
 
-    /// What the user typed into a question is never printed by `Debug` — a log line of the
+    /// What the user typed into a question is never printed by `Debug`, a log line of the
     /// answers carries their lengths (design §4.5; the census's S5, held here).
     #[test]
     fn an_answer_is_printed_by_its_length_never_its_text() {

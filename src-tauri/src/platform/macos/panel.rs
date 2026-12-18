@@ -1,4 +1,4 @@
-//! The non-activating overlay panel — the project's gating capability.
+//! The non-activating overlay panel: the project's gating capability.
 //!
 //! A plain `NSWindow` cannot take keyboard input without activating its
 //! application, and activating steals focus from whatever the user was typing
@@ -7,7 +7,7 @@
 //! key input without deactivating the frontmost app.
 //!
 //! API verified against tauri-nspanel 2.1.0 at rev c9ec213 (read from the
-//! vendored source, not from docs — the non-activating surface is undocumented).
+//! vendored source, not from docs, the non-activating surface is undocumented).
 
 use crate::platform::{Panel, PanelPosition, PlatformError, Result};
 use tauri::{Manager, WebviewWindow};
@@ -24,7 +24,7 @@ mod class {
     tauri_panel! {
         panel!(DibsNsPanel {
             config: {
-                // We DO want key input — that is the point of a *non-activating*
+                // We DO want key input, that is the point of a *non-activating*
                 // panel: it becomes key without activating the application, so
                 // typing goes to us while the user's app stays frontmost.
                 can_become_key_window: true,
@@ -43,19 +43,19 @@ use class::DibsNsPanel;
 /// clear of it"*. Both halves of that were wrong. Compiled against AppKit on this
 /// machine: `NSMainMenuWindowLevel` 24, **`NSStatusWindowLevel` 25**,
 /// `NSPopUpMenuWindowLevel` 101, `NSScreenSaverWindowLevel` 1000. So 25 is not "one
-/// above the menu bar", it is exactly the level the menu-bar extras occupy — and the
+/// above the menu bar", it is exactly the level the menu-bar extras occupy, and the
 /// user reported the symptom that follows: **press the chord while something is
 /// full-screen and the panel does not come to the front.**
 ///
 /// The collection behaviour was never the problem and is unchanged: `CanJoinAllSpaces`
 /// is what carries the panel into whatever Space is active, including another app's
-/// full-screen Space. (`FullScreenAuxiliary` does nothing for this case — it lets a
+/// full-screen Space. (`FullScreenAuxiliary` does nothing for this case, it lets a
 /// window join its OWN app's full-screen space, and Dibs is not the full-screen app.
 /// It is kept because it is correct for the case where Dibs itself is.)
 ///
 /// The cause is the interaction with `NonactivatingPanel` in the style mask below. That
-/// bit is load-bearing — it is what preserves the previously-focused application, which
-/// is the whole point of a paste-back tool — but it means Dibs never becomes frontmost
+/// bit is load-bearing, it is what preserves the previously-focused application, which
+/// is the whole point of a paste-back tool, but it means Dibs never becomes frontmost
 /// to claim the front. In an ordinary Space there is no full-screen window competing; in
 /// a full-screen Space there is, and a non-activating window at 25 loses. Raising the
 /// level is the fix that keeps the non-activating behaviour.
@@ -68,7 +68,7 @@ pub(super) const PANEL_LEVEL: i64 = 101;
 /// at any level, hidden or not (`native::eventkit::AppKitLevel`). `0` before the first show.
 pub(super) static PANEL_WINDOW: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 
-/// The level a show sets: [`PANEL_LEVEL`] — or, while another process's dialog may be up (a
+/// The level a show sets: [`PANEL_LEVEL`], or, while another process's dialog may be up (a
 /// shortcut's question, macOS's permission prompt), below it. A show used to put the panel back at
 /// 101 over a dialog that was still open; a hide and a show mid-run did exactly that, and the next
 /// run's question opened behind the panel (bug hunt 030, mini #4 and I8).
@@ -120,10 +120,10 @@ fn lock_size(
     size.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-// Send + Sync so a panel can live in Tauri's managed state — and *only* that. Nothing here is
+// Send + Sync so a panel can live in Tauri's managed state, and *only* that. Nothing here is
 // marshalled to the main thread: tauri-nspanel's own `Send`/`Sync` impls (c9ec213,
-// src/panel.rs:214) say so — "Users must ensure actual panel operations happen on the main
-// thread" — and its methods are bare `msg_send!`s. Every caller of `Panel` runs on the main
+// src/panel.rs:214) say so, "Users must ensure actual panel operations happen on the main
+// thread", and its methods are bare `msg_send!`s. Every caller of `Panel` runs on the main
 // thread (the hotkey and tray handlers, `run_on_main_thread`, sync commands); a new one that
 // does not must hop there first.
 unsafe impl Send for MacPanel {}
@@ -147,8 +147,8 @@ impl MacPanel {
 
     /// Keep an open panel on a live display when the displays change.
     ///
-    /// Nothing watched for this (review, 2026-10-26). A display unplugged — or rearranged, or
-    /// dropped to a lower resolution — while the panel was open could leave it off every screen
+    /// Nothing watched for this (review, 2026-10-26). A display unplugged, or rearranged, or
+    /// dropped to a lower resolution, while the panel was open could leave it off every screen
     /// or hanging off one, and still key: a borderless window holding the keyboard where nobody
     /// can see it or click it away. `NSApplicationDidChangeScreenParametersNotification` is
     /// AppKit's word that the displays changed, and on it a visible panel goes back inside the
@@ -171,7 +171,7 @@ impl MacPanel {
             Self::back_onto_a_display(&ns, &size);
         });
         // SAFETY: the name is AppKit's own constant and there is no object to match. The block is
-        // not `Send` — it holds the panel — and needs no sending: the main queue runs it, on the
+        // not `Send`, it holds the panel, and needs no sending: the main queue runs it, on the
         // main thread, where the panel was made and where everything else touches it.
         let observer = unsafe {
             NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(
@@ -253,7 +253,7 @@ impl MacPanel {
     }
 
     /// The two properties that decide whether the panel can appear over another
-    /// application's full-screen window — **re-applied on every show, not only at
+    /// application's full-screen window: **re-applied on every show, not only at
     /// construction.**
     ///
     /// # WHY THIS IS CALLED TWICE
@@ -262,7 +262,7 @@ impl MacPanel {
     /// user report that survived the fix that was supposed to close it. `PANEL_LEVEL` was
     /// raised from 25 to 101 in `bddc3ee` on the theory that a non-activating window at
     /// `NSStatusWindowLevel` loses to a full-screen window. **That build was verified
-    /// running — binary built 19:57, commit 19:54:34, process up 18 hours — and the symptom
+    /// running, binary built 19:57, commit 19:54:34, process up 18 hours, and the symptom
     /// did not change.** So the level was not the binding constraint, and the remaining
     /// candidate is that one of these two properties is not still in force at the moment
     /// the chord is pressed: `tauri-nspanel` and Tauri both touch the window after
@@ -272,11 +272,11 @@ impl MacPanel {
     /// Re-applying is idempotent and costs two message sends per show, against a hotkey
     /// that fires at human speed.
     ///
-    /// # CONFIRMED FIXED — 2026-10-09, by the user, on this machine
+    /// # CONFIRMED FIXED: 2026-10-09, by the user, on this machine
     ///
     /// **This is the change that worked.** The user tested a full-screen app against build
     /// `205ea44` and the panel appeared. So the cause was never the window level and never
-    /// the collection behaviour's *value* — it was that both were applied **only once at
+    /// the collection behaviour's *value*, it was that both were applied **only once at
     /// construction** and did not survive to the moment the chord fired.
     ///
     /// **Do not delete this call as redundant.** It looks redundant: `configure` already
@@ -284,21 +284,21 @@ impl MacPanel {
     /// them correct. They are not correct later, and the only way to see that is to observe
     /// the panel in a foreign full-screen Space, which no automated test on this machine
     /// can do. Two earlier rounds reasoned from the construction-time state and shipped two
-    /// wrong fixes — raising the level from 25 to 101, and before that a comment claiming
+    /// wrong fixes, raising the level from 25 to 101, and before that a comment claiming
     /// 25 was "one above the menu bar".
     ///
     /// **Specified since 2026-10-22 as `DIBS-M90`** in the spec suite ("the panel appears over
     /// another application's full-screen window"), marked partial: none of its criteria has an
     /// automated test, because only a foreign full-screen Space shows the behaviour.
     ///
-    /// # IT REGRESSED — 2026-10-20 — and re-applying the same value was never a repair
+    /// # IT REGRESSED, 2026-10-20, and re-applying the same value was never a repair
     ///
     /// The user reported it again on 0.1.2, over a full-screen Ghostty. Measured on their Mac
     /// with the window server's own records (`CGSCopySpacesForWindows`, sampled every 200 ms
     /// by `scripts/probes/space-sampler.swift` while they pressed the chord): the panel
     /// belonged to **one** Space, the desktop's, and showing it switched the user *out* of
     /// the full-screen Space to that desktop. A window that can join all Spaces is listed in
-    /// every one — another app's overlay on the same Mac read `[1,3]`, desktop and full
+    /// every one, another app's overlay on the same Mac read `[1,3]`, desktop and full
     /// screen; Dibs's read `[1]`.
     ///
     /// So the window server had lost the "every Space" state while AppKit's
@@ -308,9 +308,9 @@ impl MacPanel {
     /// sticky-drift.swift`): a sticky panel read `[1,3]`; with the window server's sticky tag
     /// cleared behind AppKit's back it read `[3]`; setting the identical behaviour again left
     /// it at `[3]`; setting `Default` and then the behaviour restored `[1,3]`. What cleared
-    /// the state in Dibs's process is not known — the panel code and its dependencies are
+    /// the state in Dibs's process is not known, the panel code and its dependencies are
     /// unchanged since `205ea44`; the log does show a second display in use earlier that day
-    /// and gone by the report — which is exactly why the repair must not depend on knowing.
+    /// and gone by the report, which is exactly why the repair must not depend on knowing.
     ///
     /// Hence **`Default` first, then the real value**, on every show: a genuine change each
     /// time, so AppKit always tells the window server. Two message sends at human speed.
@@ -326,7 +326,7 @@ impl MacPanel {
 
         panel.set_level(show_level() as i64);
 
-        // Not redundant — see "IT REGRESSED" above. Without this the next line is a no-op
+        // Not redundant: see "IT REGRESSED" above. Without this the next line is a no-op
         // whenever AppKit already holds the value, which is every show after the first.
         panel.set_collection_behavior(NSWindowCollectionBehavior::Default);
         panel.set_collection_behavior(
@@ -341,7 +341,7 @@ impl MacPanel {
     }
 
     /// Put a shown panel on the Space the user is looking at, when the window server has left it
-    /// out — and leave it joining every Space again afterwards.
+    /// out, and leave it joining every Space again afterwards.
     ///
     /// # Why the every-Space state is not enough on its own (measured 2026-10-23)
     ///
@@ -350,7 +350,7 @@ impl MacPanel {
     /// (`scripts/probes/spacewatch.swift`) caught it twice on the user's Mac: at the moment
     /// Ghostty left full screen, the panel's Spaces went from `[1, 1288, 3]` to `[1]`, though
     /// Space 1288 still existed, and every chord pressed there after it showed the panel on a
-    /// Space nobody was looking at — "the hotkeys stop working, a restart fixes it". A *visible*
+    /// Space nobody was looking at: "the hotkeys stop working, a restart fixes it". A *visible*
     /// test panel with the same flags, on screen through the same transition, was not dropped.
     /// `assert_space_flags`' clear-then-set, which runs before every show, did not put it back:
     /// the log shows the warning on every press after the drop.
@@ -358,12 +358,12 @@ impl MacPanel {
     /// So the repair works on the panel as shown: one order-front with `MoveToActiveSpace`
     /// (AppKit's own "move this window to the active Space when it comes front", with
     /// `FullScreenAuxiliary` so a full-screen Space accepts it), then back to every Space once it
-    /// is there, which re-adds it to every Space — the dropped ones included.
+    /// is there, which re-adds it to every Space, the dropped ones included.
     ///
     /// # The wait is the fix (measured 2026-10-26)
     ///
-    /// 0.1.8 did the same three steps **in one turn of the run loop** — order front, read
-    /// `isOnActiveSpace`, put the every-Space flags back — and the user's log showed it failing
+    /// 0.1.8 did the same three steps **in one turn of the run loop**, order front, read
+    /// `isOnActiveSpace`, put the every-Space flags back, and the user's log showed it failing
     /// on every show ("still outside the active Space after the move"). The window server
     /// applies the move asynchronously: read at once, the answer is still `false`, and flags set
     /// back at once cancel the move before it happens. A probe (a hidden every-Space panel
@@ -375,12 +375,12 @@ impl MacPanel {
     ///
     /// # Who owns the flags while it waits (review, 2026-10-26)
     ///
-    /// The wait means a repair can still be pending when the next show starts — show, ⎋, show
+    /// The wait means a repair can still be pending when the next show starts, show, ⎋, show
     /// again inside a second. Two chains putting flags back on their own clocks would recreate
     /// 0.1.8's failure: the older one, timing out, would restore the every-Space flags in the
     /// middle of the newer one's move and cancel it. So each repair takes a generation from
     /// `REPAIR_GENERATION`, every `show` bumps it, and a chain whose generation is no longer
-    /// current stops without touching the flags or logging — the newer show owns them.
+    /// current stops without touching the flags or logging, the newer show owns them.
     ///
     /// # Without the keyboard, for `show_without_key` (2026-10-27)
     ///
@@ -436,7 +436,7 @@ impl MacPanel {
         }
 
         // Visible first. For a hidden window `isOnActiveSpace` answers whether ordering it in
-        // *would* put it on the active Space — always yes with `MoveToActiveSpace` set — so a
+        // *would* put it on the active Space, always yes with `MoveToActiveSpace` set, so a
         // panel dismissed while this waited would read as arrived.
         if !repair.ns.isVisible() {
             Self::put_back_every_space_flags(&repair.ns);
@@ -461,8 +461,8 @@ impl MacPanel {
             return;
         }
 
-        // Out of time. The flags go back regardless — a panel left with `MoveToActiveSpace`
-        // would follow the user from Space to Space — and the verdict is read a moment after,
+        // Out of time. The flags go back regardless, a panel left with `MoveToActiveSpace`
+        // would follow the user from Space to Space, and the verdict is read a moment after,
         // because putting them back on a visible panel can itself re-add every Space (the
         // 2026-10-26 probe), so a warning decided now could be false.
         Self::put_back_every_space_flags(&repair.ns);
@@ -499,7 +499,7 @@ impl MacPanel {
         );
     }
 
-    /// Move the panel before showing it, per the `appearance.popupAt` setting —
+    /// Move the panel before showing it, per the `appearance.popupAt` setting,
     /// and leave no part of it off screen, whatever that setting says.
     ///
     /// ## The rule that outranks the setting
@@ -515,7 +515,7 @@ impl MacPanel {
     /// does not extend to leaving it somewhere they cannot see.
     ///
     /// Clamping can also *resize*, because a window taller than the visible area cannot
-    /// be moved into it — see `geometry::clamp_into`. It starts from the size the user chose,
+    /// be moved into it, see `geometry::clamp_into`. It starts from the size the user chose,
     /// not the last one a screen forced, so a panel shrunk on a small display grows back on a
     /// large one (`geometry::ChosenSize`). And a screen that cannot hold the panel at its
     /// minimum is a display mid-change, not a target: the primary display stands in, and with
@@ -530,17 +530,17 @@ impl MacPanel {
     /// pointer. Points have no scale factor to get wrong.
     ///
     /// `visibleFrame` rather than `frame` is what keeps the panel clear of the menu bar,
-    /// the notch and the Dock — the fix for "i think it's being hidden behind the mac
+    /// the notch and the Dock, the fix for "i think it's being hidden behind the mac
     /// notch".
     ///
-    /// ## On the `NSPanel`, at once — not through tao (review, 2026-10-26)
+    /// ## On the `NSPanel`, at once, not through tao (review, 2026-10-26)
     ///
     /// This used to move the window with Tauri's size and position setters, and tao 0.35.3 does
     /// not apply those when asked: it queues `setContentSize:` and `setFrameTopLeftPoint:` on the
     /// main queue with `dispatch_async` (`platform_impl/macos/util/async.rs`, `window.rs:728-760`),
     /// even from the main thread. `show` orders the panel front synchronously a few lines later, so
-    /// the panel came up at its *old* frame and jumped when the queue ran — onto the other display,
-    /// with two — and everything `show` reads after ordering it front read the frame it was
+    /// the panel came up at its *old* frame and jumped when the queue ran, onto the other display,
+    /// with two, and everything `show` reads after ordering it front read the frame it was
     /// leaving: the `isOnActiveSpace` answer that decides the Space repair, and the `panel shown`
     /// line's numbers. So the frame is set here with `setFrame:display:`, in Cocoa's space, and it
     /// is the panel's frame when this returns.
@@ -556,14 +556,14 @@ impl MacPanel {
             .ok_or_else(|| PlatformError::Failed("no screen to position against".into()))?;
         let ns = self.panel.as_panel();
         let frame = screens.top_left_of(ns.frame());
-        // From the size the user chose, not one a smaller screen forced last time — so the panel
+        // From the size the user chose, not one a smaller screen forced last time, so the panel
         // grows back on a screen with room (`geometry::ChosenSize`).
         let size = self.size_memory().chosen((frame.width, frame.height));
 
         let cursor = Self::cursor_point(&screens);
 
         // The screen the panel should end up on, by the setting: at the cursor, the one under
-        // the pointer; where it was left, the one holding most of it — its own, not the focused
+        // the pointer; where it was left, the one holding most of it, its own, not the focused
         // one (`geometry::screen_holding_most_of` says what that cost); centred, the one with the
         // keyboard focus, where the user is working. Asking for the cursor's screen in the
         // centred cases would move a centred panel to whichever display the mouse happened to be
@@ -581,13 +581,13 @@ impl MacPanel {
             .or_else(|| screens.focused(mtm))
             .or_else(|| screens.visible(0))
             .ok_or_else(|| PlatformError::Failed("no screen to position against".into()))?;
-        // A display mid-change cannot hold the panel — clamping into one made it 0×0 for the
-        // session — so the primary's visible frame stands in (`geometry::bounds_for_panel`). With
+        // A display mid-change cannot hold the panel, clamping into one made it 0×0 for the
+        // session, so the primary's visible frame stands in (`geometry::bounds_for_panel`). With
         // neither, the panel stays put, and the display observer moves it once the change settles.
         let bounds = geometry::bounds_for_panel(bounds, screens.visible(0)).ok_or_else(|| {
             PlatformError::Failed(format!(
                 "the screen's usable area reads {:.0}×{:.0}, too small for the panel, and so does \
-                 the primary's — displays mid-change; leaving the panel where it was",
+                 the primary's, displays mid-change; leaving the panel where it was",
                 bounds.width, bounds.height
             ))
         })?;
@@ -595,7 +595,7 @@ impl MacPanel {
         let desired = match at {
             PanelPosition::AtCursor => match cursor {
                 Some((x, y)) => geometry::at_cursor(x, y, size, bounds),
-                // No pointer to read — a hotkey pressed on a machine with no mouse
+                // No pointer to read: a hotkey pressed on a machine with no mouse
                 // events yet. Centred is the honest fallback, not the origin.
                 None => geometry::centred(size, bounds),
             },
@@ -604,7 +604,7 @@ impl MacPanel {
             PanelPosition::MenuBarIcon
             | PanelPosition::ScreenCenter
             | PanelPosition::WindowCenter => geometry::centred(size, bounds),
-            // "Leave it where the user dragged it" — but inside the screen. The window's own
+            // "Leave it where the user dragged it", but inside the screen. The window's own
             // origin rather than an invented one, at the user's size, clamped.
             PanelPosition::LastPosition => geometry::clamp_into(
                 geometry::Rect::new(frame.x, frame.y, size.0, size.1),
@@ -622,7 +622,7 @@ impl MacPanel {
             );
         }
         // Size and origin in one call, so there is no frame in between that has one and not the
-        // other — the old resize-then-move could overhang for a frame.
+        // other, the old resize-then-move could overhang for a frame.
         ns.setFrame_display(screens.cocoa_of(desired), true);
         self.size_memory().applied((desired.width, desired.height));
         Ok(())
@@ -632,7 +632,7 @@ impl MacPanel {
     /// and `size` in points when one was saved.
     ///
     /// Synchronous for the reason [`Self::reposition`] gives. A launch that is a handover, and a
-    /// first run's tour, show the hub inside `setup`, before tao's queue has run — so a restore
+    /// first run's tour, show the hub inside `setup`, before tao's queue has run, so a restore
     /// queued there was not in force when that show placed the panel.
     pub fn restore(&self, origin: (f64, f64), size: Option<(f64, f64)>) -> Result<()> {
         use crate::platform::geometry::Rect;
@@ -658,7 +658,7 @@ impl MacPanel {
     ///
     /// `NSEvent::mouseLocation` is in Cocoa's bottom-left-origin points, global across
     /// every display, with the origin at the *primary* screen's bottom-left. The flip is
-    /// therefore against the primary screen's height, not the containing screen's —
+    /// therefore against the primary screen's height, not the containing screen's,
     /// getting that wrong is what puts the panel on the wrong display.
     fn cursor_point(screens: &Screens) -> Option<(f64, f64)> {
         use objc2_app_kit::NSEvent;
@@ -675,7 +675,7 @@ impl MacPanel {
 /// come from the same moment of a display reconfiguration.
 struct Screens {
     /// The primary display's top edge in Cocoa's space. `screens()[0]` is the screen carrying the
-    /// menu bar, whose frame origin is (0, 0) — the anchor of the global coordinate space, and so
+    /// menu bar, whose frame origin is (0, 0), the anchor of the global coordinate space, and so
     /// the height every frame flips against.
     primary_max_y: f64,
     /// Each display's `(frame, visibleFrame)`, primary first.
@@ -716,14 +716,14 @@ impl Screens {
         )
     }
 
-    /// Each display's full frame — what a point or a window is *on*.
+    /// Each display's full frame: what a point or a window is *on*.
     fn frames(&self) -> Vec<crate::platform::geometry::Rect> {
         self.all.iter().map(|(frame, _)| *frame).collect()
     }
 
     /// The usable area of display `index`.
     ///
-    /// `visibleFrame` excludes the menu bar and the Dock — and on a notched display the
+    /// `visibleFrame` excludes the menu bar and the Dock, and on a notched display the
     /// menu bar is what the notch lives in, so excluding one excludes the other. `frame`
     /// includes both, which is how the panel ended up under the notch.
     fn visible(&self, index: usize) -> Option<crate::platform::geometry::Rect> {
@@ -745,7 +745,7 @@ impl Panel for MacPanel {
         use tauri_nspanel::Panel as _;
 
         // **Already up where the user is looking: only the keyboard.** `Surfaces` shows a visible
-        // panel that is not in use — the user clicked into another app — and everything below was
+        // panel that is not in use, the user clicked into another app, and everything below was
         // measured on a panel going from hidden to shown: the clear-then-set of the Space flags,
         // `makeFirstResponder:contentView` (which would pull focus out of a field the user was in,
         // a rename say), and a placement that would move the panel out from under them. A panel
@@ -768,7 +768,7 @@ impl Panel for MacPanel {
         }
 
         if let Err(e) = self.reposition(at) {
-            // A repositioning failure must not stop the panel appearing —
+            // A repositioning failure must not stop the panel appearing,
             // showing in the wrong place beats not showing.
             tracing::warn!("panel reposition failed, showing anyway: {e}");
         }
@@ -797,12 +797,12 @@ impl Panel for MacPanel {
         // in stays frontmost with its caret untouched. That is how Spotlight and
         // Raycast behave.
         //
-        // `makeFirstResponder:contentView` is the half that matters for a webview
-        // — without it the panel could be key while the WKWebView still saw
+        // `makeFirstResponder:contentView` is the half that matters for a webview,
+        // without it the panel could be key while the WKWebView still saw
         // nothing.
         //
         // The automated gate could not catch this. It asserted the panel was
-        // visible and that the frontmost app had not changed — both true of a
+        // visible and that the frontmost app had not changed, both true of a
         // panel that ignores the keyboard. Proving the panel *accepts* keys needs
         // a human at a real keyboard, which is why STATUS.md's "what needs you"
         // asked for it and why the gate should not have been called retired.
@@ -830,13 +830,13 @@ impl Panel for MacPanel {
         //     window. That is z-order or Space membership, and since the level is 101 and
         //     the behaviour is re-asserted one line above, it means `CanJoinAllSpaces` does
         //     not reach a foreign full-screen Space at all. The fix then is not a window
-        //     property — it is asking the window server for the Space, or accepting that a
+        //     property, it is asking the window server for the Space, or accepting that a
         //     non-activating accessory window cannot enter one and activating briefly.
         //
         //   * `visible=false`, or a frame outside the active screen → the panel never
         //     appeared, or appeared somewhere invisible. Then the cause is upstream of
         //     z-order entirely: the hotkey, or `reposition` choosing a screen that is not
-        //     the one hosting the full-screen app. Multi-display makes the second real —
+        //     the one hosting the full-screen app. Multi-display makes the second real:
         //     `reposition` picks the cursor's screen for `AtCursor`, and the pointer can
         //     easily be on a different display from the full-screen window.
         //
@@ -857,7 +857,7 @@ impl Panel for MacPanel {
         //
         // **The frame is the one it was shown at, since 2026-10-26.** Until then `reposition` went
         // through tao, which applies a move a moment *after* this line (see `reposition`), so the
-        // numbers here — `on_active_space` included — described the frame the panel was leaving.
+        // numbers here, `on_active_space` included, described the frame the panel was leaving.
         // Read the 2026-10-22 report's (invisible on two 1× screens) with that in mind. Now in
         // points, top-left origin, beside the visible frame of the screen AppKit puts it on.
         let visible = ns.isVisible();
@@ -869,7 +869,7 @@ impl Panel for MacPanel {
         let scale = ns.backingScaleFactor();
         if !on_active_space {
             tracing::warn!(
-                "panel shown outside the active Space — moving it to the active Space \
+                "panel shown outside the active Space, moving it to the active Space \
                  (see `bring_to_active_space`)"
             );
             // The outcome is logged when the window server answers, a moment later.
@@ -930,7 +930,7 @@ impl Panel for MacPanel {
     }
 
     /// `NSApp.keyWindow` is one of Dibs's: the panel, or the save dialog or colour panel it
-    /// opened. Not `isKeyWindow` on the panel alone — with either of those up, the chord then
+    /// opened. Not `isKeyWindow` on the panel alone, with either of those up, the chord then
     /// re-showed the panel instead of closing it.
     fn has_keyboard(&self) -> bool {
         objc2_foundation::MainThreadMarker::new().is_some_and(|mtm| {
@@ -962,8 +962,8 @@ impl Panel for MacPanel {
         self.panel.as_panel().isKeyWindow()
     }
 
-    /// `orderFrontRegardless` — `show` without its `makeKeyWindow` and without the reposition,
-    /// which the panel kept from the show it is coming back from — **but with `show`'s Space flags
+    /// `orderFrontRegardless`: `show` without its `makeKeyWindow` and without the reposition,
+    /// which the panel kept from the show it is coming back from: **but with `show`'s Space flags
     /// and its Space repair.** Kept open over a full-screen app, the bare order-front brought the
     /// panel back on the desktop's Space: a hidden every-Space panel is the one macOS drops from
     /// full-screen Spaces (`bring_to_active_space`), and the clear-then-set that keeps it in them
@@ -979,7 +979,7 @@ impl Panel for MacPanel {
         PANEL_WINDOW.store(self.panel.as_panel().windowNumber(), std::sync::atomic::Ordering::SeqCst);
         if !self.panel.as_panel().isOnActiveSpace() {
             tracing::warn!(
-                "panel brought back without the keyboard outside the active Space — moving it to \
+                "panel brought back without the keyboard outside the active Space, moving it to \
                  the active Space (see `bring_to_active_space`)"
             );
             Self::bring_to_active_space(&self.panel, false);
@@ -1010,4 +1010,4 @@ pub fn build(app: &tauri::AppHandle, label: &str) -> Result<MacPanel> {
 // Deliberately no unit tests: every method here requires a live NSApplication
 // and a main thread, so a `cargo test` process cannot exercise them. This
 // module's correctness is established by the manual acceptance gate in the P0
-// plan (Task 4 Step 5) — the one that checks TextEdit's caret survives.
+// plan (Task 4 Step 5), the one that checks TextEdit's caret survives.

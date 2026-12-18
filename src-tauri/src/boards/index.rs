@@ -3,14 +3,14 @@
 //! For "Remove from board…": an action's `applies_to` must do no I/O (`actions::Action`), and
 //! asking the database on every rank would put the store's lock on the palette's path. The set is
 //! the **ids** of the clips on a live board, read whole after every board write
-//! ([`BoardIndex::refresh`]) — at most `MAX_BOARDS × MAX_CLIPS_PER_BOARD` strings, and in practice a
+//! ([`BoardIndex::refresh`]), at most `MAX_BOARDS × MAX_CLIPS_PER_BOARD` strings, and in practice a
 //! few hundred.
 //!
 //! Keyed by id rather than by the hash a membership is keyed by, so the three writes that move
 //! memberships without a board command cannot make it stale (`store::boards::boarded_clip_ids`):
 //! a re-key keeps the clip's id, and after Erase everything or the delete window's purge the same
 //! text copied again is a new id on no board. What still needs a refresh is a membership made
-//! outside this panel — sync's, in phase 2 — which `store::boards::apply_synced`'s caller does —
+//! outside this panel, sync's, in phase 2, which `store::boards::apply_synced`'s caller does,
 //! and a re-copy of a held clip, which comes back with its id and on no board ([`BoardIndex::after_copy`]).
 
 use std::collections::HashSet;
@@ -72,7 +72,7 @@ mod tests {
     fn a_re_copy_of_a_deleted_board_clip_is_on_no_board_and_the_index_says_so() {
         // Final hunt 040 #13: a clip deleted from the history keeps its board membership while it
         // waits in the window (⌘Z puts it back on the board). Copied again instead, it comes back
-        // with the same id and on no board (`trash::revive`, by SQL) — and the index, read at the
+        // with the same id and on no board (`trash::revive`, by SQL), and the index, read at the
         // last board write, still named it: ⌘K offered "Remove from board…" and "Delete from
         // history" on a clip no board holds.
         let s = Store::open_in_memory().unwrap();

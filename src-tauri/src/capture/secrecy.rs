@@ -1,4 +1,4 @@
-//! Which copies Dibs cannot judge to be anything but a secret — the password managers, by
+//! Which copies Dibs cannot judge to be anything but a secret, the password managers, by
 //! bundle identifier.
 //!
 //! The concealed-type rule (`capture::filter`'s step 2) is the first line, and it reaches only an
@@ -27,7 +27,7 @@
 pub struct PasswordManager {
     /// The bundle identifier, as the platform reports the frontmost app.
     pub bundle_id: &'static str,
-    /// The name the user knows it by — what Settings › Privacy lists.
+    /// The name the user knows it by, what Settings › Privacy lists.
     pub name: &'static str,
     /// Where `bundle_id` was read. A row whose id nobody read at source is a guess, and a guess here
     /// is a password manager the rule silently misses.
@@ -95,12 +95,12 @@ pub fn password_manager(bundle_id: &str) -> Option<&'static PasswordManager> {
 }
 
 /// The key in a clip's `meta` that says an app marked the copy concealed and an exception
-/// (`clipboard.concealedTypeExceptions`) let it in anyway — a Firefox private window's copy. The
+/// (`clipboard.concealedTypeExceptions`) let it in anyway, a Firefox private window's copy. The
 /// marker type itself is never stored (it is not an enabled flavour), so this is the only record.
 /// Absent on every other row, and on every row captured before 0.5.0: no database format change.
 pub const META_MARKED_CONCEALED: &str = "markedConcealed";
 
-/// Why Dibs cannot judge a clip to be anything but a secret — so it is kept on this Mac only:
+/// Why Dibs cannot judge a clip to be anything but a secret, so it is kept on this Mac only:
 /// never synced, and never made a note, a sticky or a snippet, which sync would carry off.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Uncertain {
@@ -116,7 +116,7 @@ pub enum Uncertain {
 ///
 /// **"No source app" is deliberately not uncertain.** On macOS the frontmost app is known for every
 /// real copy, so the rule would add nothing at capture; what it would catch is a clip written with
-/// no source — an import from another clipboard manager — which would then never sync, with no
+/// no source, an import from another clipboard manager, which would then never sync, with no
 /// reason the user could see.
 pub fn uncertain(source_bundle_id: Option<&str>, marked_concealed: bool) -> Option<Uncertain> {
     if let Some(manager) = source_bundle_id.and_then(password_manager) {
@@ -162,7 +162,7 @@ pub fn clip_is_uncertain(clip: &crate::contracts::Clip) -> bool {
     )
 }
 
-/// Whether a type list carries a concealed marker — compared as the gate's step 2 compares it. Once
+/// Whether a type list carries a concealed marker, compared as the gate's step 2 compares it. Once
 /// the gate has cleared such a list, an exception let it in: the copy is [`Uncertain::MarkedConcealed`].
 pub fn carries_concealed_marker(types: &[String]) -> bool {
     types.iter().any(|t| crate::platform::CONCEALED_UTIS.iter().any(|c| c.eq_ignore_ascii_case(t)))
@@ -176,7 +176,7 @@ mod tests {
     fn every_password_manager_is_matched_whatever_its_case_and_spacing() {
         // The platform reports the bundle id as the app declares it, and a user who types one types
         // it as they like. A rule that matched only the exact spelling would let `com.apple.passwords`
-        // through — the case this whole module exists for.
+        // through, the case this whole module exists for.
         let found = password_manager(" COM.APPLE.PASSWORDS ").expect("Passwords, in another case and spaced");
         assert_eq!(found.name, "Passwords");
         assert!(password_manager("com.apple.Passwordsx").is_none(), "a prefix is not a match");

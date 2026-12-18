@@ -7,10 +7,10 @@
 //! |---|---|
 //! | 4 | total length, big-endian, counting every byte of the message including these four |
 //! | 4 | headers length |
-//! | 4 | CRC32 of the eight bytes above — the *prelude* checksum |
+//! | 4 | CRC32 of the eight bytes above, the *prelude* checksum |
 //! | headers length | headers, each: name length (1), name, value type (1), value |
 //! | the rest | payload |
-//! | 4 | CRC32 of every byte before it — the *message* checksum |
+//! | 4 | CRC32 of every byte before it, the *message* checksum |
 //!
 //! Hand-rolled rather than taken from `aws-smithy-eventstream`, which the brief allowed. The
 //! format is that table and this file is the table; what Dibs needs from a decoder is narrower
@@ -19,7 +19,7 @@
 //! - **It gives up rather than resynchronising.** A checksum that fails means the length fields
 //!   cannot be trusted either, so there is no next message boundary to find. The decoder stops
 //!   for good and says why (`failure`), which `ChunkParser::decode_failure` turns into an
-//!   `AiError::Decode` — the same contract as `SseBuffer`'s ceiling.
+//!   `AiError::Decode`: the same contract as `SseBuffer`'s ceiling.
 //! - **The ceiling is the one every framer here has.** `provider::MAX_FRAME_BYTES` (1 MiB) rather
 //!   than the SDK's 16 MiB, checked against the *announced* length as soon as the prelude's own
 //!   checksum has vouched for it, so a hostile or broken peer cannot make Dibs buffer towards
@@ -28,8 +28,8 @@
 //!   the length fields are what the peer meant; a decoder that waited for the announced length
 //!   first would sit on a corrupted "4 GB" message forever.
 //!
-//! Pure over bytes, like `SseBuffer` and `JsonObjectScanner`: the cases that break a framer — a
-//! chunk boundary inside a header, two messages in one read, a flipped bit — are three-line tests.
+//! Pure over bytes, like `SseBuffer` and `JsonObjectScanner`: the cases that break a framer, a
+//! chunk boundary inside a header, two messages in one read, a flipped bit, are three-line tests.
 
 use super::provider::MAX_FRAME_BYTES;
 
@@ -110,7 +110,7 @@ impl EventStreamDecoder {
         self.failure.as_deref()
     }
 
-    /// Whether bytes of an unfinished message are waiting — at the end of a body, a truncation.
+    /// Whether bytes of an unfinished message are waiting, at the end of a body, a truncation.
     pub fn has_partial(&self) -> bool {
         !self.buf.is_empty()
     }
@@ -155,7 +155,7 @@ fn be_u32(bytes: &[u8]) -> u32 {
     u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
-/// Parse a headers block whose bytes the message checksum has already vouched for — so a
+/// Parse a headers block whose bytes the message checksum has already vouched for, so a
 /// malformed one is a peer that framed it wrongly, not a damaged transfer.
 fn parse_headers(mut block: &[u8]) -> Result<Vec<(String, HeaderValue)>, String> {
     fn take<'a>(block: &mut &'a [u8], n: usize) -> Result<&'a [u8], String> {
@@ -367,7 +367,7 @@ mod tests {
     #[test]
     fn headers_of_every_type_are_stepped_over_by_their_own_widths() {
         // Bedrock's events carry only strings today. A decoder that assumed so would misread
-        // the first message that carried anything else — and misread it silently, because the
+        // the first message that carried anything else, and misread it silently, because the
         // checksum covers the bytes, not the decoder's idea of them.
         let mut block = Vec::new();
         let mut header = |name: &str, value_type: u8, value: &[u8]| {

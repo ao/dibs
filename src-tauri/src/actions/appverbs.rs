@@ -1,4 +1,4 @@
-//! Verbs about an application — spec §5.2's grammar, applied to the launcher.
+//! Verbs about an application: spec §5.2's grammar, applied to the launcher.
 //!
 //! "for the applications in the list that appear, it would be great to have Actions for
 //! them as well.. you could 'open in Finder', 'Delete them', 'view their filesize', etc"
@@ -7,7 +7,7 @@
 //!
 //! Every built-in in `builtin.rs` is `fn(&str) -> Result<ActionResult>`: a pure function
 //! of a clip's text. An application has no text. It has a path, a version, a size, and a
-//! place in Finder — so these four verbs take [`AppNoun`] instead, and `ActionKind::App`
+//! place in Finder, so these four verbs take [`AppNoun`] instead, and `ActionKind::App`
 //! is what stops them being offered on a clip (and stops *Pretty-print JSON* being
 //! offered on Safari).
 //!
@@ -15,7 +15,7 @@
 //!
 //! Three of the four make an AppKit call, so unlike a `Transform` they cannot be a
 //! `static` table: each carries an `Arc<dyn Bundles>`. That is also what makes them
-//! testable — `FakeBundles` records the calls, so
+//! testable: `FakeBundles` records the calls, so
 //! `trash_moves_the_bundle_the_verb_was_given_and_nothing_else` can assert *which* path
 //! a destructive verb touched rather than only that it returned `Ok`.
 //!
@@ -27,7 +27,7 @@
 //!
 //! More importantly, a permission here could not be honest. `needs()` returns a
 //! `&'static [Permission]`, so an `Fs` grant would have to name a path before knowing
-//! which bundle it was about — and `Grants::none()` is what `resolve` hands every
+//! which bundle it was about, and `Grants::none()` is what `resolve` hands every
 //! registry action, so declaring one would ship four verbs that always refuse
 //! themselves. What actually bounds these verbs is the noun: the only paths reachable
 //! are bundles [`apps::AppCatalog`] found under the configured search paths, resolved
@@ -89,7 +89,7 @@ impl Action for AppVerb {
 
     async fn run(&self, ctx: &ActionContext) -> Result<ActionResult> {
         // `run_checked` has already refused a context with no application, so this is
-        // unreachable rather than a case to handle — but it is an error and not an
+        // unreachable rather than a case to handle, but it is an error and not an
         // `expect`, because "unreachable" here depends on a caller two modules away.
         let app = ctx.app().ok_or(ActionError::MissingNoun {
             id: self.id.to_owned(),
@@ -184,7 +184,7 @@ static VERBS: &[Spec] = &[
                 .map_err(|err| ActionError::Failed(err.to_string()))?;
             Ok(ActionResult::Toast {
                 // Names what happened *and where it went*, because "Moved to Trash" alone
-                // leaves the user wondering whether it is recoverable. It is — by Put Back, and
+                // leaves the user wondering whether it is recoverable. It is, by Put Back, and
                 // not by ⌘Z in Finder, whose Undo does not undo what another app put in the Trash.
                 message: format!("{} is in the Trash. To get it back, open the Trash in Finder and choose Put Back.", app.name),
                 variant: ToastVariant::Info,
@@ -198,7 +198,7 @@ static VERBS: &[Spec] = &[
 /// One line describing an application: name, size on disk, version.
 ///
 /// Separate from the verb so it is assertable without a registry. The order is what a
-/// user asked for first — "view their filesize" — then the version, which is the thing
+/// user asked for first, "view their filesize", then the version, which is the thing
 /// you want when you are deciding whether to trash it.
 pub fn describe(app: &AppNoun, bundles: &dyn Bundles) -> String {
     let mut parts = vec![app.name.clone()];
@@ -225,7 +225,7 @@ pub enum Size {
     Exact(u64),
     /// The walk hit [`MAX_ENTRIES`] or [`MAX_DEPTH`] and stopped.
     AtLeast(u64),
-    /// The path could not be read at all — it was moved or unmounted since the
+    /// The path could not be read at all, it was moved or unmounted since the
     /// catalogue last scanned.
     Unknown,
 }
@@ -244,7 +244,7 @@ pub const MAX_DEPTH: usize = 32;
 
 /// Bytes on disk under `path`.
 ///
-/// Iterative rather than recursive, so a pathological tree cannot overflow the stack —
+/// Iterative rather than recursive, so a pathological tree cannot overflow the stack,
 /// which matters because the depth cap is a *policy* and the stack is not.
 ///
 /// **Symlinks are counted but never followed.** A bundle containing a symlink to `/` must
@@ -265,7 +265,7 @@ pub fn bundle_size(path: &Path) -> Size {
 
     while let Some((dir, depth)) = pending.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
-            // An unreadable subdirectory is ordinary — some bundles ship
+            // An unreadable subdirectory is ordinary, some bundles ship
             // root-owned helpers. Skip it and keep counting rather than
             // reporting nothing.
             continue;
@@ -421,7 +421,7 @@ mod tests {
     fn a_tree_deeper_than_the_cap_reports_at_least_rather_than_walking_forever() {
         // The depth cap is the half of the termination guarantee that a symlink loop
         // would otherwise defeat. What matters is not that the constant exists but that
-        // exceeding it *changes the answer* — an over-deep tree must come back as
+        // exceeding it *changes the answer*, an over-deep tree must come back as
         // `AtLeast`, so `describe` says "over 3.0 KB" instead of a confident wrong total.
         let tree = Tree::new("deep");
         let mut rel = String::new();
@@ -595,7 +595,7 @@ mod tests {
     #[test]
     fn an_app_verb_is_never_offered_on_a_clip() {
         // The reason `ActionKind::App` exists. A clip context carries no application, so
-        // `supports` refuses every one of these — which is what keeps "Move to Trash"
+        // `supports` refuses every one of these, which is what keeps "Move to Trash"
         // out of the verb list for a copied paragraph.
         let registry = registry(Arc::new(FakeBundles::new()));
         let clip_ctx = crate::actions::test_support::ctx(ClipKind::Text, "hello");
@@ -675,7 +675,7 @@ mod tests {
     #[test]
     fn no_app_verb_declares_a_permission_it_would_be_refused() {
         // `resolve` hands every registry action `Grants::none()`, so a declared
-        // permission here is not a safety measure — it is a verb that always fails. The
+        // permission here is not a safety measure, it is a verb that always fails. The
         // bound on these verbs is the noun, not a grant. See the module docs.
         for verb in all(Arc::new(FakeBundles::new())) {
             assert!(

@@ -5,7 +5,7 @@
 //!   devices/<uuid>/log-NNNNNN.age      appended to by exactly one device, ever
 //!   devices/<uuid>/snapshot-NNNNNN.age published by exactly one device, ever
 //!   blobs/<name>.age                   written by ANY device, write-once, content-addressed
-//!   meta/devices.json.age              written by ANY device — the one mutable object in the Nest
+//!   meta/devices.json.age              written by ANY device, the one mutable object in the Nest
 //!
 //! TWO DELIBERATE DIFFERENCES FROM THE REAL THING, both of which a reader must hold on to:
 //!
@@ -16,7 +16,7 @@
 //!      that changes an acceptance criterion, and nothing else.
 //!   2. THE BLOB NAME IS NOT AN HMAC. `DIBS-M61` resolves the design's own contradiction three
 //!      statements to one IN FAVOUR OF an HMAC of the content hash under the sync key, not a raw
-//!      SHA-256 — "otherwise an observer could confirm whether you copied a known file by hashing
+//!      SHA-256: "otherwise an observer could confirm whether you copied a known file by hashing
 //!      it themselves". This model has no key, so it writes `blobs/<opaque>.age` with a
 //!      caller-supplied opaque name and refuses to compute one, so that nobody can copy a raw-hash
 //!      filename out of this file.
@@ -80,7 +80,7 @@ pub fn guard(device: &str, key: &str) -> Result<(), String> {
 }
 
 /// `DIBS-M58` criterion 1: the temporary name carries the DEVICE id, because one fixed temporary
-/// name in a folder two Macs write would put two writers on one path — the exact thing `DIBS-M56`
+/// name in a folder two Macs write would put two writers on one path, the exact thing `DIBS-M56`
 /// exists to forbid, reintroduced by the mechanism meant to protect it.
 pub fn temp_name(key: &str, device: &str) -> String {
     format!("{key}.{device}.tmp")
@@ -135,7 +135,7 @@ pub fn publish_blob(root: &Path, device: &str, key: &str, bytes: &[u8]) -> Resul
 }
 
 /// Append to this device's own live segment. An APPEND rather than a publish, because an active log
-/// is the one object in the Nest that is written to more than once — which is what creates the
+/// is the one object in the Nest that is written to more than once, which is what creates the
 /// truncated tail the format exists to survive. `half_a_record` exists so the harness can leave the
 /// file in exactly that state from a real process.
 pub fn append(root: &Path, device: &str, counter: u32, bytes: &[u8], truncate_to: Option<usize>) -> Result<usize, String> {
@@ -167,7 +167,7 @@ pub fn append(root: &Path, device: &str, counter: u32, bytes: &[u8], truncate_to
 
 /// Seal a segment: append the 8-byte trailer that says "this device is finished with this file".
 /// PROPOSED BY THIS HARNESS AND BY NO SPEC. It is what lets a reader classify a shortfall as damage
-/// rather than as an unarrived tail — see `framing.rs`'s module comment and the byte-identity proof
+/// rather than as an unarrived tail, see `framing.rs`'s module comment and the byte-identity proof
 /// in its tests. A device seals a segment when it rolls to the next one.
 pub fn seal_segment(root: &Path, device: &str, counter: u32) -> Result<(), String> {
     let key = log_key(device, counter)?;
@@ -242,7 +242,7 @@ pub struct Pull {
 }
 
 /// Read every device's log. `resume` maps `"<device>/<segment>"` to the number of records already
-/// consumed from it, which is `DIBS-M67`'s resume point — taken from the record COUNT and not from a
+/// consumed from it, which is `DIBS-M67`'s resume point, taken from the record COUNT and not from a
 /// byte offset, which is criterion 2's whole assertion.
 pub fn pull(root: &Path, resume: &mut BTreeMap<String, u32>) -> Pull {
     let mut out = Pull::default();
@@ -294,7 +294,7 @@ pub fn pull(root: &Path, resume: &mut BTreeMap<String, u32>) -> Pull {
                 out.records.push((id, decode_record(raw.kind, &raw.payload)));
             }
             // The resume point is the number of WHOLE VERIFIED records, so the record the reader
-            // attempted and the file's byte length are both excluded — `DIBS-M67` criterion 2 names
+            // attempted and the file's byte length are both excluded: `DIBS-M67` criterion 2 names
             // both of those as the answers that lose a record permanently.
             resume.insert(key.clone(), r.records.len() as u32);
             out.notes.push(match &r.stop {

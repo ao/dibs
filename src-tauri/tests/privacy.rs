@@ -2,7 +2,7 @@
 //!
 //! If anything in this file fails, Dibs does not ship. Every other test in the
 //! project is about whether a feature works; these are about whether the product
-//! is safe to run, and the failure they guard against is silent — a clipboard
+//! is safe to run, and the failure they guard against is silent, a clipboard
 //! manager that has quietly started recording password vaults looks and behaves
 //! exactly like one that has not.
 //!
@@ -11,7 +11,7 @@
 //! and the second assertion is the one that matters:
 //!
 //! 1. Nothing was recorded.
-//! 2. **`FakeClipboard::read_call_count() == 0`** — not one byte was read.
+//! 2. **`FakeClipboard::read_call_count() == 0`**: not one byte was read.
 //!
 //! Assertion 1 alone is satisfied by a pipeline that reads a password into
 //! memory, classifies it, and *then* decides to discard it. That pipeline has
@@ -21,7 +21,7 @@
 //! the code still honours it.
 //!
 //! Everything runs against `platform::fake`, so this suite needs no macOS
-//! permissions, no installed password manager, and no system pasteboard — it
+//! permissions, no installed password manager, and no system pasteboard, it
 //! runs in CI on any host, which is the whole reason the platform traits exist.
 
 use dibs_lib::capture::filter::{
@@ -75,7 +75,7 @@ enum Shape {
     /// A vendor's own bug report says this application does **not** put this
     /// marker on the pasteboard. The row stays, because the convention it
     /// exercises is still the convention and every manager that implements it is
-    /// still covered — but the shape that *does* arrive is a row of
+    /// still covered, but the shape that *does* arrive is a row of
     /// [`NO_MARKER_REACHES`], the radar is named here, and that is what a reader
     /// has to meet next.
     ContradictedBy(&'static str),
@@ -86,7 +86,7 @@ struct Fixture {
     /// Human name, so a failure message says which product regressed.
     app: &'static str,
     /// The real bundle identifier, because it is also what a user would type
-    /// into `clipboard.ignoredApps` — and because the concealed-type exception
+    /// into `clipboard.ignoredApps`, and because the concealed-type exception
     /// list is keyed by it, so these strings are load-bearing.
     bundle_id: &'static str,
     /// The flavor set, in pasteboard order.
@@ -104,7 +104,7 @@ struct Fixture {
 /// The flavor sets model the `nspasteboard.org` convention these applications
 /// implement: a marker type alongside the real content, so that clipboard
 /// managers can skip it. The private, app-specific UTIs are included because
-/// they are what a real pasteboard looks like — a gate that only handles the
+/// they are what a real pasteboard looks like, a gate that only handles the
 /// two-element case is not the gate we need.
 ///
 /// Where an application's exact set could not be verified against a running
@@ -124,7 +124,7 @@ const MUST_BE_DROPPED: &[Fixture] = &[
         app: "1Password 7",
         bundle_id: "com.agilebits.onepassword7",
         types: &[CONCEALED, TEXT],
-        why: "still widely installed, and a different bundle id from 8 — a \
+        why: "still widely installed, and a different bundle id from 8, a \
               denylist written for one does not cover the other",
         shape: Shape::Convention,
     },
@@ -133,7 +133,7 @@ const MUST_BE_DROPPED: &[Fixture] = &[
         bundle_id: "com.bitwarden.desktop",
         types: &[CONCEALED, TEXT],
         why: "Electron, so the marker comes from a native shim rather than \
-              AppKit — the same convention through a different code path",
+              AppKit, the same convention through a different code path",
         shape: Shape::Convention,
     },
     Fixture {
@@ -162,7 +162,7 @@ const MUST_BE_DROPPED: &[Fixture] = &[
         app: "Apple Passwords / Keychain Access",
         bundle_id: "com.apple.Passwords",
         types: &[CONCEALED, TEXT],
-        why: "the one every macOS user has without installing anything — and \
+        why: "the one every macOS user has without installing anything, and \
               this flavor set is the documented convention, NOT Apple's \
               observed shape. FB16674754 (open, macOS 15.2) reports that when \
               you copy a password from the Passwords app \"the only thing on \
@@ -261,8 +261,8 @@ const MUST_BE_DROPPED: &[Fixture] = &[
         bundle_id: "com.example.keeweb",
         types: &[KEEWEB, TEXT],
         why: "KeeWeb marks a copied password with its own type rather than \
-              ConcealedType. Sourced from Maccy's README alone — nspasteboard.org \
-              does not list it — which is one direct reading rather than two",
+              ConcealedType. Sourced from Maccy's README alone, nspasteboard.org \
+              does not list it, which is one direct reading rather than two",
         shape: Shape::Convention,
     },
     Fixture {
@@ -306,7 +306,7 @@ impl Harness {
     fn load(&self, fixture: &Fixture) {
         self.app.set_frontmost(fixture.bundle_id, fixture.app);
         // Every flavor carries plausible secret bytes. If any of them ever
-        // reaches the database, the assertions below say so — and the value is
+        // reaches the database, the assertions below say so, and the value is
         // recognisable in a failure message.
         let contents: Vec<(&str, Vec<u8>)> = fixture
             .types
@@ -418,7 +418,7 @@ fn the_gate_itself_refuses_every_fixture() {
             fixture.app
         );
         // Refused *for the right reason*. Every row above carries a marker, so
-        // anything else means the concealed check no longer runs first — and a
+        // anything else means the concealed check no longer runs first, and a
         // gate that happens to drop these for some other reason today would
         // start recording them the moment that other reason stopped applying.
         assert!(
@@ -437,7 +437,7 @@ fn the_gate_itself_refuses_every_fixture() {
 }
 
 /// A suite that rejected *everything* would pass every test above while making
-/// the product useless — and "Dibs stopped recording" is a bug a user notices
+/// the product useless, and "Dibs stopped recording" is a bug a user notices
 /// hours later. This is the control.
 #[test]
 fn an_ordinary_copy_is_still_captured() {
@@ -625,7 +625,7 @@ fn case_variant(value: &str, bits: u64) -> String {
 fn enabling_a_concealed_type_as_a_capturable_flavor_does_not_defeat_the_gate() {
     // A user (or a bad settings migration) could put a marker UTI into
     // clipboard.enabledPasteboardTypes. Step 2 runs before step 4, so it makes
-    // no difference — and if the steps were ever reordered, this test is what
+    // no difference, and if the steps were ever reordered, this test is what
     // notices.
     let h = Harness::new();
     h.settings
@@ -673,7 +673,7 @@ fn a_denylisted_manager_is_dropped_even_with_no_concealed_marker() {
 #[test]
 fn the_concealed_type_exception_list_is_empty_by_default() {
     // The shipped default has to be "filter everything". A non-empty default
-    // would ship a privacy hole to every user who never opens settings — and
+    // would ship a privacy hole to every user who never opens settings, and
     // this setting is the only one in the product that can turn the guarantee
     // off.
     let (_dir, settings) = settings(&[]);
@@ -689,7 +689,7 @@ fn the_concealed_type_exception_list_is_empty_by_default() {
 fn the_password_manager_switch_ships_on() {
     // The owner's decision of 2026-11-03: a copy from a password manager is refused
     // out of the box. Off by default would leave every Passwords copy recorded for
-    // every user who never opens Settings — which is what 0.4 did.
+    // every user who never opens Settings, which is what 0.4 did.
     let (_dir, settings) = settings(&[]);
 
     assert_eq!(
@@ -785,7 +785,7 @@ fn an_exception_covers_only_the_app_it_names() {
 #[test]
 fn an_exception_cannot_be_claimed_by_an_app_the_platform_cannot_name() {
     // Fail closed. An unidentifiable process must not inherit someone else's
-    // exception — on a platform that cannot report the frontmost app at all
+    // exception, on a platform that cannot report the frontmost app at all
     // (Wayland), an exception list would otherwise disable the rule globally.
     let h = Harness::new();
     h.settings
@@ -903,7 +903,7 @@ fn text_matching_an_ignored_pattern_never_reaches_the_database() {
 #[test]
 fn a_reject_reason_never_carries_the_content_it_rejected() {
     // Reject reasons are logged. If one embedded the matched text, the privacy
-    // gate would be exfiltrating exactly what it refused to store — into a log
+    // gate would be exfiltrating exactly what it refused to store, into a log
     // file, in plaintext, where it survives a database wipe.
     let (_dir, settings) = settings(&[(
         "clipboard.ignoredRegexps",
@@ -923,7 +923,7 @@ fn a_reject_reason_never_carries_the_content_it_rejected() {
 fn a_refusal_is_not_reported_as_an_error() {
     // Declining to record a password is the pipeline working. If it came back as
     // an `Err`, the caller would log a warning every time the user touched their
-    // password manager — training them to ignore Dibs's log, and telling
+    // password manager, training them to ignore Dibs's log, and telling
     // anyone reading it when they used their vault.
     let h = Harness::new();
     h.app.set_frontmost("com.1password.1password", "1Password");
@@ -948,7 +948,7 @@ fn a_concealed_copy_over_every_size_limit_is_still_refused_silently_and_unread()
     // to find out how long it is.
     //
     // And the refusal must be the privacy one, `Ok(None)`, not the size one. A size refusal
-    // reaches the screen with an app name and a time — for a password manager that would be a
+    // reaches the screen with an app name and a time, for a password manager that would be a
     // banner announcing when the user opened their vault, which is exactly what
     // `a_refusal_is_not_reported_as_an_error` keeps out of the log.
     let h = Harness::new();
@@ -1011,7 +1011,7 @@ fn the_fixture_table_still_covers_every_manager_and_every_marker() {
 
     // Iterate CONCEALED_UTIS rather than naming the markers. The previous
     // version named three literals, so a fourth entry in the list could go
-    // unexercised while this test stayed green — which is exactly what happened
+    // unexercised while this test stayed green, which is exactly what happened
     // when the list grew to five. Its neighbour
     // `each_concealed_uti_independently_drops_a_clip` was written over the array
     // and needed no edit at all; two tests, one file, opposite robustness
@@ -1071,7 +1071,7 @@ fn no_fixture_presents_a_shape_its_own_vendor_contradicts() {
             .unwrap_or_else(|| {
                 panic!(
                     "{}: marked as contradicted, but the shape that DOES arrive \
-                     is not in NO_MARKER_REACHES — and that is the half of \
+                     is not in NO_MARKER_REACHES, and that is the half of \
                      TKT-045 that matters",
                     fixture.app
                 )
@@ -1110,7 +1110,7 @@ fn every_route_no_marker_reaches_is_measured_rather_than_assumed() {
                 assert!(
                     outcome.is_some(),
                     "{} ({}): recorded here as captured, and it was not. If a \
-                     rule has grown to reach this route, delete the row — but \
+                     rule has grown to reach this route, delete the row, but \
                      deleting it silently is how a stated gap becomes an \
                      unstated one. {}",
                     route.route,
@@ -1236,7 +1236,7 @@ fn the_routes_table_covers_every_unkeyed_route_and_cites_its_evidence() {
     }
 }
 
-/// A row id from `20-competition/complaints.md` — one of its five prefixes and two digits
+/// A row id from `20-competition/complaints.md`, one of its five prefixes and two digits
 /// (DIBS-M84 criterion 5), not the bare prefix: a `why` that said "see the PV- rows" would
 /// otherwise pass. The register's `SP-`, `HK-` and `MO-` rows are evidence too; a helper that knew
 /// only `PV-` and `PL-` would refuse a route resting on one of those.
@@ -1258,7 +1258,7 @@ fn the_complaint_ids_are_five_prefixes_and_two_digits() {
 }
 
 /// DIBS-M84 criteria 1 and 6: Settings › Privacy names, in one plain sentence each, the routes on
-/// which a copied password is still recorded — each of the four once, and no vendor's product by
+/// which a copied password is still recorded, each of the four once, and no vendor's product by
 /// name, because a list that names one extension reads as covering the others.
 #[test]
 fn every_captured_route_says_what_happens_in_one_plain_sentence() {
@@ -1289,8 +1289,8 @@ fn every_captured_route_says_what_happens_in_one_plain_sentence() {
 //
 // A floor and not a total, deliberately. The temptation a count invites is to make
 // the number come out right by adding guards, which buys nothing and adds places to
-// forget; so what is asserted here is the *enumeration* — one row per surface,
-// naming the gate text and what a user would see without it — and the count falls
+// forget; so what is asserted here is the *enumeration*, one row per surface,
+// naming the gate text and what a user would see without it, and the count falls
 // out of it.
 
 /// How a read is kept off the surface it would otherwise reach.
@@ -1300,13 +1300,13 @@ enum Gate {
     /// `clips::may_index_contents` for a raw `meta_json` column.
     Rust,
     /// SQLite. A trigger holds for *any* write that sets the flag, including one made
-    /// by code that never heard of it — which is the difference that matters for the
+    /// by code that never heard of it, which is the difference that matters for the
     /// index, and why `migrations.rs` recreates this one by name.
     Trigger,
     /// Rust, at **write** time rather than read time: the column a surface later reads
     /// never holds the contents, so there is no read to gate. Keyed on `set_secret`'s
     /// own `secret` argument rather than on `is_secret`, and what makes that sound is
-    /// that one `UPDATE` writes the flag, the preview and the pin together — a
+    /// that one `UPDATE` writes the flag, the preview and the pin together, a
     /// two-statement version would leave a window in which the row is marked and still
     /// holds its plaintext. Asserted as part of the row.
     Write,
@@ -1314,7 +1314,7 @@ enum Gate {
     /// census listing only the gates it found is a count, and criterion 10 asks for an
     /// enumeration. The assertion on such a row is that the gap is still a gap, for
     /// the reason `every_route_no_marker_reaches_is_measured_rather_than_assumed`
-    /// already gives above — deleting a stated gap silently is how it becomes an
+    /// already gives above, deleting a stated gap silently is how it becomes an
     /// unstated one.
     ///
     /// **No row carries this today**, and the `allow` is the point rather than an
@@ -1345,7 +1345,7 @@ struct ContentRead {
     /// a census of expressions is a lint, and a census of observables is a threat
     /// model.
     observable: &'static str,
-    /// The test that fails when the gate goes — or, on an `Ungated` row, what is
+    /// The test that fails when the gate goes, or, on an `Ungated` row, what is
     /// missing. A gate nothing asserts is the defect `T-02.2` exists for.
     held_by: &'static str,
 }
@@ -1365,13 +1365,13 @@ struct ContentRead {
 /// It was six
 /// and one gap until `T-02.5` gated `get_clip_image`; the gap is not deleted, it is the last
 /// row, moved to [`Gate::Rust`] and still carrying what it was. One leak remains and no row
-/// here can hold it — it is TypeScript, and this census's corpus is `src-tauri/src/`.
+/// here can hold it, it is TypeScript, and this census's corpus is `src-tauri/src/`.
 ///
 /// The order is the order a leak would matter in, not the order the files sit in.
 const HIDDEN_CLIP_READS: &[ContentRead] = &[
     ContentRead {
         surface: "the ⌘K verb list, and the new clip a transform writes to the top of \
-                  the history — the 25-entry table, `ai.ask` among it",
+                  the history, the 25-entry table, `ai.ask` among it",
         file: "src/actions/builtin.rs",
         anchor: "!crate::store::clips::is_secret(clip) && (self.applies)(clip)",
         until: None,
@@ -1381,11 +1381,11 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                      to a model, which is the one thing marking it was for",
         held_by: "actions::builtin::tests::no_transform_including_ai_ask_is_offered_on_a_hidden_clip, \
                   with actions::builtin::tests::an_unhidden_clip_is_still_offered_its_verbs \
-                  as its control — written for T-02.2, because until then deleting this \
+                  as its control, written for T-02.2, because until then deleting this \
                   line failed no test in the tree",
     },
     ContentRead {
-        surface: "the ⌘K verb list for the opener family — a revealed path in a Finder \
+        surface: "the ⌘K verb list for the opener family, a revealed path in a Finder \
                   window title",
         file: "src/actions/openers.rs",
         anchor: "!crate::store::clips::is_secret(clip) && (self.applies)(clip)",
@@ -1397,7 +1397,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   the whole opener registry",
     },
     ContentRead {
-        surface: "*Save image as…* — the full-resolution picture, written to a file \
+        surface: "*Save image as…*: the full-resolution picture, written to a file \
                   anywhere the user points the save dialog",
         file: "src/actions/save.rs",
         anchor: "!crate::store::clips::is_secret(clip)\n            && clip.kind == ClipKind::Image",
@@ -1410,11 +1410,11 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                      hidden clip as well",
         held_by: "actions::save::tests::it_is_not_offered_on_a_hidden_image, with its own \
                   control in the same test; the run path's gate is `clip_image_bytes`, the \
-                  row below, read once before the dialog and again after it — \
+                  row below, read once before the dialog and again after it, \
                   actions::save::tests::an_image_hidden_while_the_dialog_is_open_is_not_written",
     },
     ContentRead {
-        surface: "the row's and the preview pane's text — `preview_text`, which every \
+        surface: "the row's and the preview pane's text: `preview_text`, which every \
                   `list_clips` carries",
         file: "src/store/clips.rs",
         anchor: "meta.insert(META_SECRET_KEY.to_owned(), Value::Bool(true));",
@@ -1425,11 +1425,11 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "store::clips::tests::marking_a_clip_secret_replaces_its_preview_with_its_name",
     },
     ContentRead {
-        surface: "the search index, on INSERT — the one door the trigger does not \
+        surface: "the search index, on INSERT, the one door the trigger does not \
                   cover, for a clip that arrives already hidden",
         file: "src/store/clips.rs",
         // In `searchable_text_of`, which both `insert` and the capture pipeline's cost
-        // prediction (`predicted_cost`) index through — and which now reads the text only past
+        // prediction (`predicted_cost`) index through, and which now reads the text only past
         // this gate, so a clip that arrives hidden does not have its file opened either.
         anchor: "if !may_index_contents(meta_json) {",
         until: None,
@@ -1439,7 +1439,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "store::clips::tests::a_clip_that_arrives_already_hidden_is_never_indexed_by_its_contents",
     },
     ContentRead {
-        surface: "the search index, on re-derivation from the flavour — the backfill, \
+        surface: "the search index, on re-derivation from the flavour, the backfill, \
                   which walks rows rather than `Clip`s",
         file: "src/store/search.rs",
         anchor: "if !clips::may_index_contents(meta_json) {",
@@ -1450,7 +1450,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "store::search::tests::a_hidden_clip_cannot_be_found_by_its_contents_in_any_mode",
     },
     ContentRead {
-        surface: "the search index, on any UPDATE that sets the flag — whoever made \
+        surface: "the search index, on any UPDATE that sets the flag, whoever made \
                   the write",
         file: "src/store/migrations.rs",
         anchor: "json_extract(new.meta_json, '$.secret') = 1",
@@ -1462,13 +1462,13 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   and the trigger is recreated by name in migration 6",
     },
     ContentRead {
-        surface: "the preview pane's image — the FULL-RESOLUTION original, fetched for \
+        surface: "the preview pane's image: the FULL-RESOLUTION original, fetched for \
                   one clip, not the 48px thumbnail that rides along in `meta_json`",
         file: "src/ipc/commands.rs",
         anchor: "if crate::store::clips::is_secret(&clip) {",
         until: None,
         gate: Gate::Rust,
-        observable: "mark a screenshot of a password vault and the row shows a lock — \
+        observable: "mark a screenshot of a password vault and the row shows a lock: \
                      `ClipRow.tsx`'s leading slot returns the lock branch first, ahead \
                      of the thumbnail, and says in a comment that a thumbnail is a \
                      picture of the content. The PANE did not: ClipPreview.tsx's \
@@ -1478,7 +1478,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                      through this command. `meta.thumbnail` survives marking by design \
                      (DIBS-111 criterion 9), so there is nothing upstream to save it",
         held_by: "a_hidden_clips_full_resolution_image_never_leaves_the_store, with \
-                  an_unhidden_image_clip_still_gets_its_preview as its control — a gate \
+                  an_unhidden_image_clip_still_gets_its_preview as its control, a gate \
                   that refused every clip would satisfy the first and ship a broken \
                   preview. CLOSED by T-02.5 and the row MOVED rather than deleted, \
                   because `every_gate_on_a_hidden_clip_is_where_the_census_says_it_is` \
@@ -1488,22 +1488,22 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   PANE paints from `meta_json` without asking this command at all. That \
                   is two render sites in src/surfaces/clipboard/ClipPreview.tsx and \
                   ClipThumbnail.tsx, outside src-tauri/src/, which this census's own \
-                  corpus assertion excludes — so it is REPORTED and not censused",
+                  corpus assertion excludes, so it is REPORTED and not censused",
     },
     ContentRead {
-        surface: "Ask's look-up tools — `search_clips` and `recent_clips`, whose results go \
+        surface: "Ask's look-up tools: `search_clips` and `recent_clips`, whose results go \
                   to the user's AI provider",
         file: "src/ai/tools/retrieval.rs",
         anchor: "if clips::is_secret(&clip) || !in_window(&clip, &window)",
         until: None,
         gate: Gate::Rust,
         observable: "asked \"what was my bank PIN?\", the model searches the history and a \
-                     hidden clip's text — or only its name, which the index keeps — goes to \
+                     hidden clip's text, or only its name, which the index keeps, goes to \
                      a third party in a tool result",
         held_by: "ai::tools::retrieval::tests::a_secret_clip_is_never_a_hit_by_its_text_or_its_name",
     },
     ContentRead {
-        surface: "every Ask search tool, whoever wrote its retriever — the recall stream's \
+        surface: "every Ask search tool, whoever wrote its retriever, the recall stream's \
                   by-meaning, OCR and source-URL indexes among them",
         file: "src/ai/tools/builtin.rs",
         anchor: "if clip.is_some_and(|clip| !crate::store::clips::is_secret(&clip)) {",
@@ -1514,7 +1514,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "ai::tools::builtin::tests::no_retriever_can_hand_the_model_a_hidden_clip_or_one_that_is_gone",
     },
     ContentRead {
-        surface: "Ask's `@clip` chip — a clip attached to a question by id",
+        surface: "Ask's `@clip` chip: a clip attached to a question by id",
         file: "src/ipc/commands.rs",
         anchor: "let hidden = crate::store::clips::is_secret(&clip);",
         until: None,
@@ -1524,7 +1524,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "ipc::commands::tests::a_hidden_clip_cannot_be_attached_by_id_or_by_recent",
     },
     ContentRead {
-        surface: "Ask's `@recent` chip — the last clips, attached together",
+        surface: "Ask's `@recent` chip: the last clips, attached together",
         file: "src/ipc/commands.rs",
         anchor: ".filter(|recent_clip| !crate::store::clips::is_secret(recent_clip))",
         until: None,
@@ -1536,7 +1536,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
     // ── Recall (`src/recall/`, `next`'s G5) ─────────────────────────────────────────────
     ContentRead {
         surface: "the All list's \"by meaning\" group and Ask's `semantic_search` tool \
-                  (`recall::ask`, over `hybrid::retrieve`) — a clip found by its vector rather \
+                  (`recall::ask`, over `hybrid::retrieve`), a clip found by its vector rather \
                   than the search index",
         file: "src/recall/hybrid.rs",
         anchor: "if clips::is_secret(&clip) || !passes(&clip, &parsed) {",
@@ -1549,21 +1549,21 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "recall::hybrid::tests::a_hidden_clip_is_never_in_the_answer_whatever_the_vectors_hold",
     },
     ContentRead {
-        surface: "the preview pane's \"Text in image\" row and the search index — the words \
+        surface: "the preview pane's \"Text in image\" row and the search index, the words \
                   Vision reads out of an image clip",
         file: "src/store/clips.rs",
         anchor: "if !may_index_contents(&existing) {",
         until: None,
         gate: Gate::Rust,
         observable: "a screenshot hidden while it was being read gets its words back in \
-                     `meta.ocrText` and in the index — the hide scrubbed both, and a \
+                     `meta.ocrText` and in the index, the hide scrubbed both, and a \
                      background write that landed after it would undo the scrub",
         held_by: "recall::ocr::tests::a_write_after_the_clip_was_hidden_is_refused and \
                   recall::ocr::tests::a_hidden_image_is_never_read_and_hiding_takes_its_text_out_of_meta_and_the_index",
     },
     ContentRead {
         surface: "the row's page host, the preview pane's Page row, \u{2318}O and *Paste as quote \
-                  with link* — the page a clip was copied from",
+                  with link*, the page a clip was copied from",
         file: "src/recall/source.rs",
         anchor: "if crate::store::clips::is_secret(clip) {",
         until: None,
@@ -1577,7 +1577,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   writes the row hidden with its page still in meta, as 0.1.10 leaves it",
     },
     ContentRead {
-        surface: "a table converted for \"Paste table as…\" — the preview pane's \
+        surface: "a table converted for \"Paste table as…\", the preview pane's \
                   converted text and the paste, `structure_preview` and `paste_structure`",
         file: "src/ipc/commands.rs",
         // The function's own line too: the shell's stdin gate (`shell_clip_text`) opens with the
@@ -1585,14 +1585,14 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         anchor: "fn refuse_a_hidden_table(clip: &Clip) -> Result<(), String> {\n    if crate::store::clips::is_secret(clip) {",
         until: None,
         gate: Gate::Rust,
-        observable: "a hidden clip that holds a table — a sheet of logins — is drawn \
+        observable: "a hidden clip that holds a table, a sheet of logins, is drawn \
                      in the panel as Markdown, and ↵ types it into the app behind; the \
                      verbs are never offered on one, and this holds against a stale panel \
                      or a hand-typed command",
         held_by: "ipc::commands::tests::a_hidden_clip_is_never_converted_and_its_html_is_never_read",
     },
     ContentRead {
-        surface: "a clip's HTML flavour, read for the table verbs (`clip_html`) — the \
+        surface: "a clip's HTML flavour, read for the table verbs (`clip_html`), the \
                   verb list's `structure.copy*`, which write a new, capture-bound clip",
         file: "src/ipc/commands.rs",
         anchor: ".filter(|clip| !crate::store::clips::is_secret(clip))",
@@ -1604,7 +1604,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
     },
     ContentRead {
         surface: "the one-key AI verbs ⌘⇧R / ⌘⇧S / ⌘⇧T (`ask_verb`), which send the clip's \
-                  text to the user's model — or translate it — and paste or copy the result",
+                  text to the user's model, or translate it, and paste or copy the result",
         file: "src/ipc/commands.rs",
         // Its own binding's name: the preview pane's and `@clip`'s gates in the same file read the
         // same flag, and an anchor that matched another would point at neither.
@@ -1617,8 +1617,8 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   the control",
     },
     ContentRead {
-        surface: "Ask's kept conversations — ⌘Y, All's chat rows, a resumed thread and what its \
-                  follow-up resends — where a question and its answer that used a clip are kept",
+        surface: "Ask's kept conversations, ⌘Y, All's chat rows, a resumed thread and what its \
+                  follow-up resends, where a question and its answer that used a clip are kept",
         file: "src/store/conversations.rs",
         // The archive's one read of the flag, at write time (`keep_turn`); the hide's own half,
         // `redact_clip_on` in `clips::set_secret`'s transaction, is keyed on the hide itself.
@@ -1641,28 +1641,28 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         until: None,
         gate: Gate::Rust,
         observable: "a hidden clip's contents leave the Mac in a request to an AI \
-                     provider — the one thing marking a clip secret most promises not to do",
+                     provider, the one thing marking a clip secret most promises not to do",
         held_by: "actions::structure::verbs::tests::ask_ai_is_offered_only_where_parsing_left_a_doubt \
                   (its hidden case), with `run_checked` consulting `applies_to` on every run",
     },
     ContentRead {
-        surface: "the → verb list's Shortcuts — \"Run “Translate” on this clip\" — which hands \
+        surface: "the → verb list's Shortcuts, \"Run “Translate” on this clip\", which hands \
                   the clip's text to a shortcut and writes what it returns as a new clip",
         file: "src/shortcuts/catalog.rs",
         anchor: "!crate::store::clips::is_secret(clip) && actions::carries_text(clip.kind)",
         until: None,
         gate: Gate::Rust,
-        observable: "a hidden password is handed to a shortcut — which can send it anywhere a \
-                     shortcut can, a message or a web request among them — and whatever it \
+        observable: "a hidden password is handed to a shortcut, which can send it anywhere a \
+                     shortcut can, a message or a web request among them, and whatever it \
                      returns lands at the top of the history, unmarked",
         held_by: "shortcuts::catalog::tests::a_shortcut_is_a_verb_on_a_text_clip_and_never_on_a_hidden_one, \
                   with shortcuts::catalog::tests::a_hidden_clip_is_refused_by_the_run_path_too_and_nothing_runs \
-                  — `run_checked` consults `applies_to` on every run, so a stale panel or a \
+`run_checked` consults `applies_to` on every run, so a stale panel or a \
                   hand-typed `run_action` is refused too",
     },
     // ── Sync across your Macs (0.4.0): hidden clips never leave the Mac ──────────────────
     ContentRead {
-        surface: "sync's publish gate — a capture, re-copy or revival of a hidden clip, which \
+        surface: "sync's publish gate: a capture, re-copy or revival of a hidden clip, which \
                   would become an insert record, a preview and a blob in the synced folder",
         file: "src/sync/service.rs",
         // `local_clip` reports the row's hidden flag, and `sync::local::admit` refuses a hidden
@@ -1670,12 +1670,12 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         anchor: "secret: clips::is_secret(&clip),",
         until: None,
         gate: Gate::Rust,
-        observable: "a clip the user hid is in iCloud Drive — encrypted, but on every Mac \
+        observable: "a clip the user hid is in iCloud Drive, encrypted, but on every Mac \
                      that holds the key, and in iCloud's own version history for 30 days",
         held_by: "sync_engine::a_hidden_clip_never_reaches_the_nest_in_any_form",
     },
     ContentRead {
-        surface: "sync's publish gate for an edit — pinning, naming or giving an ⌥-letter to a \
+        surface: "sync's publish gate for an edit, pinning, naming or giving an ⌥-letter to a \
                   hidden clip, which would send its hash and its name to the other Macs",
         file: "src/sync/service.rs",
         anchor: "LocalChange::Pinned { hash: clip.hash.clone(), pinned: clip.pinned, secret: clips::is_secret(clip) }",
@@ -1686,7 +1686,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   and letter it refuses)",
     },
     ContentRead {
-        surface: "a clip hidden on another Mac, arriving through the sync merge — its preview \
+        surface: "a clip hidden on another Mac, arriving through the sync merge, its preview \
                   re-derived on this Mac",
         file: "src/sync/merge.rs",
         // `derive_preview_text`: `secret` resolves FIRST, so an unfetched hidden clip shows its
@@ -1698,7 +1698,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "sync_engine::hiding_a_synced_clip_tells_the_other_macs_to_hide_it_and_nothing_more",
     },
     ContentRead {
-        surface: "a hidden clip's large flavours — an image, a file — fetched from the synced \
+        surface: "a hidden clip's large flavours, an image, a file, fetched from the synced \
                   folder to be attached on this Mac",
         file: "src/sync/apply.rs",
         anchor: "if clip.is_secret() {",
@@ -1722,7 +1722,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   ordinary clip as the control",
     },
     ContentRead {
-        surface: "`snippet_from_clip`, which reads the clip's whole text by id — what the verb \
+        surface: "`snippet_from_clip`, which reads the clip's whole text by id, what the verb \
                   above opens, and what a stale panel or a hand-typed command reaches",
         file: "src/snippets/commands.rs",
         anchor: "if clips::is_secret(&clip) {",
@@ -1732,7 +1732,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "snippets::commands::tests::from_clip_refuses_a_hidden_clip_by_id",
     },
     ContentRead {
-        surface: "`{clipboard}` and `{clipboard:N}` in a snippet — the clip's text, drawn in the \
+        surface: "`{clipboard}` and `{clipboard:N}` in a snippet, the clip's text, drawn in the \
                   snippet's preview and pasted into the app in front",
         file: "src/store/snippets.rs",
         anchor: ".filter(|c| clips::may_index_contents(&c.meta) && carries_text(&c.kind))",
@@ -1744,7 +1744,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                   clip whose metadata cannot be read treated as hidden",
     },
     ContentRead {
-        surface: "a board's row in `@boards` and the board's own clip list — its first clip's \
+        surface: "a board's row in `@boards` and the board's own clip list, its first clip's \
                   preview line, and every clip's",
         file: "src/store/clips.rs",
         // The board reads `preview_text` and never a flavour (`store::boards::SUMMARY_SQL`),
@@ -1756,7 +1756,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "store::boards::tests::a_board_led_by_a_hidden_clip_shows_its_name",
     },
     ContentRead {
-        surface: "`snippet_from_clip` on a clip whose metadata cannot be read — `clips::get` reads \
+        surface: "`snippet_from_clip` on a clip whose metadata cannot be read: `clips::get` reads \
                   damaged `meta_json` as `{}`, which says \"shown\", so its `is_secret` row lets it by",
         file: "src/store/snippets.rs",
         // `snippets::metadata_says_shown`, which `from_clip` asks after `is_secret` and before it
@@ -1764,7 +1764,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         anchor: "Ok(meta.is_some_and(|m| clips::may_index_contents(&m)))",
         until: None,
         gate: Gate::Rust,
-        observable: "a hidden clip whose metadata was damaged becomes a snippet — its token in \
+        observable: "a hidden clip whose metadata was damaged becomes a snippet, its token in \
                      `;`'s rows and preview, found by `;` search, and synced as an ordinary snippet",
         held_by: "snippets::commands::tests::from_clip_refuses_a_clip_whose_hidden_flag_cannot_be_read",
     },
@@ -1777,12 +1777,12 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         until: None,
         gate: Gate::Rust,
         observable: "a hidden token becomes a note: its text in Notes' rows and editor, found by \
-                     search, synced to the other Macs — and, as a sticky, on screen for good",
+                     search, synced to the other Macs, and, as a sticky, on screen for good",
         held_by: "stickies::from_clip::tests::neither_verb_is_offered_on_a_hidden_clip, with its \
                   ordinary clip as the control",
     },
     ContentRead {
-        surface: "`note_from_clip`, which reads the clip's whole text by id — what the two verbs \
+        surface: "`note_from_clip`, which reads the clip's whole text by id, what the two verbs \
                   above open, and what a stale panel or a hand-typed command reaches",
         file: "src/stickies/from_clip.rs",
         anchor: "if clips::is_secret(&clip) {",
@@ -1792,13 +1792,13 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "stickies::from_clip::tests::a_hidden_clip_is_refused_by_id_and_nothing_is_made",
     },
     ContentRead {
-        surface: "`note_from_clip` on a clip whose metadata cannot be read — `clips::get` reads \
+        surface: "`note_from_clip` on a clip whose metadata cannot be read: `clips::get` reads \
                   damaged `meta_json` as `{}`, which says \"shown\", so its `is_secret` row lets it by",
         file: "src/stickies/from_clip.rs",
         anchor: ".is_some_and(|meta| clips::may_index_contents(&meta));",
         until: None,
         gate: Gate::Rust,
-        observable: "a hidden clip whose metadata was damaged becomes a note — its token in Notes, \
+        observable: "a hidden clip whose metadata was damaged becomes a note, its token in Notes, \
                      found by search, synced, and on screen in a sticky",
         held_by: "stickies::from_clip::tests::a_clip_whose_hidden_flag_cannot_be_read_is_refused",
     },
@@ -1815,7 +1815,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
     },
     ContentRead {
         surface: "the clip \"Ask AI about this\" handed over, refused at the send when it is hidden \
-                  (`refuse_handed_clips` in `ask_send`; S-PRIV fix round 3) — the webview writes the \
+                  (`refuse_handed_clips` in `ask_send`; S-PRIV fix round 3), the webview writes the \
                   clip's text into the question, so this is Rust's one gate on it",
         file: "src/ipc/commands.rs",
         anchor: "let handed_though_hidden = flags.hidden;",
@@ -1827,7 +1827,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
     },
     ContentRead {
         surface: "the thread an open Ask panel resends from its memory with every follow-up \
-                  (`resendable` in `ask_send`; the 0.5.0 bug hunt) — hiding a clip scrubs the kept \
+                  (`resendable` in `ask_send`; the 0.5.0 bug hunt), hiding a clip scrubs the kept \
                   archive, and the panel still holds what the archive no longer does",
         file: "src/ipc/commands.rs",
         anchor: "let resent_though_hidden = flags.hidden;",
@@ -1844,12 +1844,12 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         anchor: "let kept_hidden = existing.as_ref().is_some_and(clips::is_secret) && !c.shown_again;",
         until: None,
         gate: Gate::Rust,
-        observable: "a clip the user hid is shown again, unpinned and unnamed, the moment another Mac — \
-                     Universal Clipboard, say — copies the same text: back in the list, the index and Ask",
+        observable: "a clip the user hid is shown again, unpinned and unnamed, the moment another Mac, \
+                     Universal Clipboard, say, copies the same text: back in the list, the index and Ask",
         held_by: "sync::service::lifecycle_tests::a_clip_hidden_here_before_it_synced_stays_hidden_when_the_other_mac_copies_the_same_text",
     },
     ContentRead {
-        surface: "a clip handed to a shell command — `!|`, \"Pipe into command…\" and `{clipboard}` \
+        surface: "a clip handed to a shell command: `!|`, \"Pipe into command…\" and `{clipboard}` \
                   (`shell_clip_text`, which `ShellClips::text` and `newest` read through)",
         file: "src/ipc/commands.rs",
         anchor: "fn shell_clip_text(store: &Store, clip: &Clip) -> Result<String, String> {\n    if crate::store::clips::is_secret(clip) {",
@@ -1860,7 +1860,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "ipc::commands::tests::a_hidden_clip_is_never_handed_to_a_command",
     },
     ContentRead {
-        surface: "a clip written to the Obsidian vault by ⌘K's verbs — \"Append to today's note\", \
+        surface: "a clip written to the Obsidian vault by ⌘K's verbs: \"Append to today's note\", \
                   \"Append to a note…\", \"New note from clip\" (`vault::commands::kept_from_the_vault`)",
         file: "src/vault/commands.rs",
         anchor: "fn kept_from_the_vault(clip: &crate::contracts::Clip) -> Option<&'static str> {\n    if crate::store::clips::is_secret(clip) {",
@@ -1873,7 +1873,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
     ContentRead {
         surface: "a paste from the hub into the sticky it was summoned from (`paste_clip` → \
                   `stickies::commands::paste_into_sticky`), which puts the clip's whole text into \
-                  that sticky's note — the flag as read and as stored, the text under the same hold",
+                  that sticky's note, the flag as read and as stored, the text under the same hold",
         file: "src/stickies/from_clip.rs",
         anchor: "if clips::is_secret(&clip) || !stored_shown(&conn, clip_id)? {",
         until: None,
@@ -1892,28 +1892,28 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         until: None,
         gate: Gate::Rust,
         observable: "a screenshot of a password vault, marked hidden, is read by Vision and its words become an \
-                     UNMARKED clip at the top of the history, or a note — in Notes, found by search, synced, on \
+                     UNMARKED clip at the top of the history, or a note, in Notes, found by search, synced, on \
                      screen in a sticky",
         held_by: "recall::image_text::tests::none_of_the_three_is_offered_on_a_hidden_picture, with its shown \
                   picture as the control",
     },
     ContentRead {
-        surface: "`copy_image_text` and `note_from_image`, which read a picture's text by id — what the three \
-                  verbs above open, and what a stale panel or a hand-typed command reaches — before Vision is \
+        surface: "`copy_image_text` and `note_from_image`, which read a picture's text by id, what the three \
+                  verbs above open, and what a stale panel or a hand-typed command reaches, before Vision is \
                   asked, after it answers, and before the clipboard: the flag as stored, so a picture whose \
                   metadata cannot be read (`clips::get` reads it as `{}`, \"shown\") is hidden too",
         file: "src/recall/image_text.rs",
         anchor: "if !stored.is_some_and(|meta| clips::may_index_contents(&meta)) {",
         until: None,
         gate: Gate::Rust,
-        observable: "a hidden picture's words read by Vision and put on the clipboard or into a note — including \
+        observable: "a hidden picture's words read by Vision and put on the clipboard or into a note, including \
                      one hidden while Vision was reading it, and one whose metadata was damaged",
         held_by: "recall::image_text::tests::a_hidden_picture_is_never_read (Vision's call count 0, both halves), \
                   recall::image_text::tests::a_picture_hidden_while_vision_reads_it_gives_nothing and \
                   recall::image_text::tests::copy_refuses_a_picture_hidden_since_it_was_read",
     },
     ContentRead {
-        surface: "`note_from_image`'s write — the picture's text made a note by Make a note's rules \
+        surface: "`note_from_image`'s write: the picture's text made a note by Make a note's rules \
                   (`from_clip::make_note_from_image`), asked again after the text was read",
         file: "src/stickies/from_clip.rs",
         anchor: "if clips::is_secret(&image) {",
@@ -1924,19 +1924,19 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "stickies::from_clip::tests::a_hidden_images_text_is_refused_by_id_and_nothing_is_made",
     },
     ContentRead {
-        surface: "Settings › Storage › Export — the files written, and their names",
+        surface: "Settings › Storage › Export, the files written, and their names",
         file: "src/export/mod.rs",
         anchor: "let left_out_as_hidden = !clips::may_index_contents(&meta_json);",
         until: None,
         gate: Gate::Rust,
         observable: "a hidden clip's text or picture in a file anyone with the Mac can open, or a sync \
-                     service uploads, named by its first words — and one whose metadata cannot be read, \
+                     service uploads, named by its first words, and one whose metadata cannot be read, \
                      which `clips::get` reads as `{}`",
         held_by: "export::tests::a_hidden_clip_is_counted_and_its_text_is_in_no_exported_file and \
                   export::tests::a_clip_whose_metadata_cannot_be_read_is_left_out_as_hidden",
     },
     ContentRead {
-        surface: "Settings › Storage › Export — a clip's files, asked again after its contents were \
+        surface: "Settings › Storage › Export, a clip's files, asked again after its contents were \
                   read and before they are written (the page's check is up to 500 clips old)",
         file: "src/export/mod.rs",
         anchor: "Some(meta) if !clips::may_index_contents(&meta) => return Ok(Wrote::HiddenSince),",
@@ -1947,8 +1947,8 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
         held_by: "export::tests::a_clip_hidden_after_its_page_was_read_is_left_out_as_hidden",
     },
     ContentRead {
-        surface: "what a shell command printed from a clip hidden since — given it on stdin, in \
-                  `{clipboard}` or through a `|` — in commands.db, the shell's memory and the panel's \
+        surface: "what a shell command printed from a clip hidden since, given it on stdin, in \
+                  `{clipboard}` or through a `|`, in commands.db, the shell's memory and the panel's \
                   blocks (`shell::forget_output_given`, from every hide's `clips::set_secret`; this \
                   anchor is the record step's own question, for a hide that came before the run was \
                   listed)",
@@ -1973,7 +1973,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
 /// and pasting it still works. Sync's refusals join in phase 2.
 const HIDDEN_SNIPPET_READS: &[ContentRead] = &[
     ContentRead {
-        surface: "a snippet's row in `;` — its second line, and what `;` filters on",
+        surface: "a snippet's row in `;`, its second line, and what `;` filters on",
         file: "src/store/snippets.rs",
         anchor: "preview: if secret { String::new() } else { preview_of(&body) },",
         until: None,
@@ -2011,7 +2011,7 @@ const HIDDEN_SNIPPET_READS: &[ContentRead] = &[
         held_by: "snippets::commands::tests::a_hidden_snippets_preview_never_carries_its_text",
     },
     ContentRead {
-        surface: "the pasteboard a hidden snippet's paste leaves behind — what any other \
+        surface: "the pasteboard a hidden snippet's paste leaves behind, what any other \
                   clipboard manager reads",
         file: "src/snippets/commands.rs",
         anchor: "if secret {\n        out.push((CONCEALED_UTI.to_owned(), Vec::new()));",
@@ -2030,7 +2030,7 @@ const HIDDEN_SNIPPET_READS: &[ContentRead] = &[
         held_by: "store::snippets::tests::deleting_waits_in_the_window_and_a_hidden_snippet_is_erased_at_once",
     },
     ContentRead {
-        surface: "Settings › Storage › Export — a snippet's file",
+        surface: "Settings › Storage › Export, a snippet's file",
         file: "src/export/mod.rs",
         anchor: "if snippet.secret {",
         until: None,
@@ -2105,7 +2105,7 @@ fn every_gate_on_a_hidden_clip_is_where_the_census_says_it_is() {
                     // multi-line Rust string literal, so an exact match on a
                     // whitespace-bearing fragment turns a reindent or a rewrap into a
                     // failure that reads "there is now a window in which the row is
-                    // marked and still holds its plaintext" — a false privacy alarm
+                    // marked and still holds its plaintext", a false privacy alarm
                     // raised by a formatter. What this assertion is about is the SQL,
                     // and the SQL does not care how it is laid out.
                     let flat = src.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -2151,7 +2151,7 @@ fn every_gate_on_a_hidden_clip_is_where_the_census_says_it_is() {
                      secret flag, so this row is no longer a gap. Move it to \
                      Gate::Rust, point `anchor` at the gate expression, drop `until`, \
                      and name the test that holds it. Fixing it silently is how a \
-                     stated gap becomes an unstated one — the same argument \
+                     stated gap becomes an unstated one, the same argument \
                      `every_route_no_marker_reaches_is_measured_rather_than_assumed` \
                      makes two hundred lines up. The gap was: {}",
                     read.file,
@@ -2182,7 +2182,7 @@ fn every_gate_on_a_hidden_clip_is_where_the_census_says_it_is() {
     // `DIBS-111`'s Mechanism table says the quiet part: *"no two of them are the same
     // kind of thing. That is the design: a single gate would be one place to forget."*
     // Five guards of one kind on one surface would satisfy the count above and not
-    // that sentence, so the kinds are counted too — a floor, like the gates.
+    // that sentence, so the kinds are counted too, a floor, like the gates.
     let kinds = [Gate::Rust, Gate::Trigger, Gate::Write]
         .iter()
         .filter(|kind| HIDDEN_CLIP_READS.iter().any(|r| &r.gate == *kind))
@@ -2195,19 +2195,19 @@ fn every_gate_on_a_hidden_clip_is_where_the_census_says_it_is() {
 }
 
 /// The census has to cover every surface family, and it has to keep stating exactly which
-/// reads are not gated — which is the empty set since `T-02.5`, and was `get_clip_image`
+/// reads are not gated, which is the empty set since `T-02.5`, and was `get_clip_image`
 /// before it.
 ///
 /// **The name still says `names_what_is_not_gated` and is not being changed.** Two documents
-/// cite it by name — `DIBS-111`'s *"which criteria are held today"* row 10 and `T-02.2`'s
-/// hand-back — and a test renamed to match today's answer makes both citations resolve to
+/// cite it by name, `DIBS-111`'s *"which criteria are held today"* row 10 and `T-02.2`'s
+/// hand-back, and a test renamed to match today's answer makes both citations resolve to
 /// nothing, which costs more than a name that reads oddly while the set is empty. The name is
 /// also still accurate: naming the empty set is what the assertion at the bottom does, and
 /// the day a seventh read appears it will name that instead.
 ///
 /// **Three families**, which is what the loop below checks: the verb list, the preview
 /// pane and the search index. The point is that "five gates" is satisfiable by five
-/// guards on one surface, and that is the shape criterion 10 guards against —
+/// guards on one surface, and that is the shape criterion 10 guards against:
 /// `DIBS-111`'s Mechanism table says it outright: *"no two of them are the same kind of
 /// thing."*
 ///
@@ -2216,7 +2216,7 @@ fn every_gate_on_a_hidden_clip_is_where_the_census_says_it_is() {
 /// test's own name, so the count being wrong made the name unfalsifiable.
 ///
 /// Three and not six, and the reason is worth keeping: `DIBS-111`'s table has six rows,
-/// and the first two — the chord and the command — have `—` in its *What it stops*
+/// and the first two, the chord and the command, have `\u{2014}` in its *What it stops*
 /// column. They are the route by which a clip becomes secret, not places a secret
 /// clip's contents could reach a user. The store is the fourth non-surface: it holds
 /// the predicate. What is left is the three surfaces, and those are what a census of
@@ -2259,7 +2259,7 @@ fn the_gate_census_covers_every_surface_family_and_names_what_is_not_gated() {
     //
     // **An exact set and not a floor, deliberately, and it cuts the unusual way.** The
     // project's rule is that a test must not assert the absence of something correct work
-    // can create — and a sibling finding a seventh ungated read is exactly that. This
+    // can create, and a sibling finding a seventh ungated read is exactly that. This
     // assertion is kept in that shape anyway, because the thing it defends against is a row
     // being *dropped*: a `<= 1` would pass for a census that quietly stopped mentioning a
     // leak, which is the failure this whole section exists to prevent. The cost is that
@@ -2274,9 +2274,9 @@ fn the_gate_census_covers_every_surface_family_and_names_what_is_not_gated() {
         Vec::<&str>::new(),
         "the set of reads nothing gates has changed. If one was closed, the row moves \
          to Gate::Rust; if one was FOUND, add it here with `until` bounding the region \
-         and `held_by: \"NOTHING\"` — that is not a failure of this test, it is the use \
+         and `held_by: \"NOTHING\"`, that is not a failure of this test, it is the use \
          it has. Either way the census is the thing to update, because DIBS-111 \
-         criterion 10's second clause — 'each one is gated' — is read off this list"
+         criterion 10's second clause, 'each one is gated', is read off this list"
     );
 }
 
@@ -2284,15 +2284,15 @@ fn the_gate_census_covers_every_surface_family_and_names_what_is_not_gated() {
 /// enforcement at the call sites rather than hidden in the store.**
 ///
 /// Qualified on purpose. A bare `rg -n 'is_secret' src-tauri/src` returns **16** lines
-/// at this commit, and `src/ai/provider.rs` holds a **second, unrelated definition** —
+/// at this commit, and `src/ai/provider.rs` holds a **second, unrelated definition**:
 /// `HeaderValue::is_secret`, about an HTTP header, read by `src/ai/transport.rs` and
 /// asserted in four provider tests. Unqualified, this assertion would fail for a
 /// reason that has nothing to do with clips, so every one of those lines is accounted
 /// for here rather than filtered out of sight.
 ///
 /// **✱ The number was `fourteen` and was false in the commit that introduced it.** That
-/// same commit added two more — `actions/builtin.rs:818`, a comment, and `:958`, this
-/// suite's own fixture assertion — so a count measured before the change was written
+/// same commit added two more, `actions/builtin.rs:818`, a comment, and `:958`, this
+/// suite's own fixture assertion, so a count measured before the change was written
 /// shipped beside the change. It is quoted with its commit now, for the reason this
 /// project keeps relearning: a count in prose is a measurement with a date, and the
 /// date is the commit it is read back at. The assertion below does not depend on it.
@@ -2326,7 +2326,7 @@ fn clips_is_secret_is_defined_once_and_gated_at_the_call_sites() {
         // Everything after this file's own `#[cfg(test)]` is that module's tests. Two
         // things turn on the distinction: the criterion allows a bare call inside the
         // store's own tests, and the floor at the bottom is a floor on *production*
-        // gates — a test's own `clips::is_secret` must not be able to stand in for one
+        // gates, a test's own `clips::is_secret` must not be able to stand in for one
         // (which it did, in the first version of this test: `builtin.rs`'s hidden-clip
         // fixture asserts the flag it sets, so deleting the production guard left the
         // count at two and this test green).
@@ -2360,7 +2360,7 @@ fn clips_is_secret_is_defined_once_and_gated_at_the_call_sites() {
                 assert!(
                     !rel.starts_with("store/"),
                     "{at}: a gate inside the store is the shape AGENTS.md §1.4 rules \
-                     out — the enforcement belongs at the call sites, where a reader \
+                     out, the enforcement belongs at the call sites, where a reader \
                      of the call can see it"
                 );
                 if !in_tests {
@@ -2469,7 +2469,7 @@ fn a_hidden_clips_full_resolution_image_never_leaves_the_store() {
 /// The control the gate above is worthless without.
 ///
 /// A gate that refused every clip satisfies the test above and ships a preview pane that is
-/// blank for every image anybody ever copied — which is the shape of regression this project
+/// blank for every image anybody ever copied, which is the shape of regression this project
 /// keeps finding: the guard works, and it guards everything.
 #[test]
 fn an_unhidden_image_clip_still_gets_its_preview() {
@@ -2510,7 +2510,7 @@ fn dibs_never_types_into_itself() {
 
     // Three controls, and the second two are the ones that matter: a guard that refused
     // whenever it could not tell would break paste-back on every machine that cannot report
-    // the frontmost application — Wayland reports none at all — which is the reverse of this
+    // the frontmost application, Wayland reports none at all, which is the reverse of this
     // guard's purpose.
     focused.set_frontmost("com.apple.TextEdit", "TextEdit");
     assert!(
@@ -2533,7 +2533,7 @@ fn dibs_never_types_into_itself() {
 /// Where the two refusals sit on the paste path, which is the half a behavioural test cannot
 /// reach.
 ///
-/// `paste_clip` takes `State<'_, AppState>`, so no test in this repository can call it — the
+/// `paste_clip` takes `State<'_, AppState>`, so no test in this repository can call it, the
 /// only available proof that the refusal is upstream of the clipboard write is that the source
 /// says so, in that order. Read out of a file this test is not written in, which is the trap
 /// `tests/architecture.rs` records at the bottom of itself: an in-file `contains` is satisfied
@@ -2552,7 +2552,7 @@ fn the_paste_path_refuses_before_it_writes_the_users_clipboard() {
     //
     // The write is `write_and_release`'s and the keystroke `press_when_released`'s, which
     // `paste_clip` hands to `deliver` once the refusal has passed and the flavours are read (a
-    // screenshot's TIFF is rebuilt on the blocking pool first, `capture::rebuild`) — so the order is
+    // screenshot's TIFF is rebuilt on the blocking pool first, `capture::rebuild`), so the order is
     // refusal, the hand-off, then the write and the keystroke in the steps it sends.
     let refusal = "refuse_if_target_is_ourselves(state.focused_app.as_ref()";
     let handoff = "deliver( &main,";
@@ -2579,7 +2579,7 @@ fn the_paste_path_refuses_before_it_writes_the_users_clipboard() {
     assert!(
         at_refusal < at_write,
         "the self-target refusal runs AFTER the clipboard write, so a paste Dibs refuses \
-         still overwrites what the user had copied — the recoverable state is the one where \
+         still overwrites what the user had copied, the recoverable state is the one where \
          the clip is still in the history and nothing of theirs was touched"
     );
     assert!(
@@ -2589,14 +2589,14 @@ fn the_paste_path_refuses_before_it_writes_the_users_clipboard() {
     );
 }
 
-/// The real paster does **not** refuse under secure keyboard entry — the user's decision of
+/// The real paster does **not** refuse under secure keyboard entry, the user's decision of
 /// 2026-10-26, on a measurement: a second process posting ⌘V the way `post_command_v` does
 /// reached a key panel holding `EnableSecureEventInput` (key-down and key-up both arrived).
 /// Secure keyboard entry stops other processes *observing* keys; it does not stop a paste the
 /// user chose, and the old refusal only told them to press ⌘V themselves.
 ///
-/// **Why it is a source-text assertion.** The shield is `IsSecureEventInputEnabled()` — a read
-/// of machine state that no test can set — so the behavioural version is `#[ignore]`d, and
+/// **Why it is a source-text assertion.** The shield is `IsSecureEventInputEnabled()`, a read
+/// of machine state that no test can set, so the behavioural version is `#[ignore]`d, and
 /// without this test the secure-input read could vanish from the paste path (and with it the
 /// log line a missing paste is matched against), or a refusal could come back, and nothing
 /// `cargo test` runs would notice.
@@ -2614,7 +2614,7 @@ fn the_real_paster_reads_secure_input_and_still_posts_the_keystroke() {
     let start = flat
         .find("fn post_command_v(&self) -> Result<()> {")
         .unwrap_or_else(|| {
-            panic!("the probe cannot read {} — the absences below would be its own", path.display())
+            panic!("the probe cannot read {}, the absences below would be its own", path.display())
         });
     let at_post = flat[start..]
         .find("down.post(CGEventTapLocation::HID)")
@@ -2635,7 +2635,7 @@ fn the_real_paster_reads_secure_input_and_still_posts_the_keystroke() {
     let block = &block[..block.find('}').expect("the secure-input block has a closing brace")];
     assert!(
         !block.contains("return") && !block.contains("Err("),
-        "`MacPaster::post_command_v` refuses under secure keyboard entry again — reversed on \
+        "`MacPaster::post_command_v` refuses under secure keyboard entry again, reversed on \
          2026-10-26: the refusal protected nothing, because the clip was already on the \
          clipboard: {block}"
     );
@@ -2655,13 +2655,13 @@ fn the_real_paster_reads_secure_input_and_still_posts_the_keystroke() {
 /// **`DIBS-089` criterion 5.**
 ///
 /// The combination, which is why `FakePaster`'s secure-input state is a modifier rather than a
-/// sixth constructor — the file says so at `with_permission_denied` and the same argument holds
+/// sixth constructor, the file says so at `with_permission_denied` and the same argument holds
 /// with one more fact in it.
 ///
 /// **Read off the paster and not off `PasteReadiness`,** which is where it belongs: that struct
 /// is the thing the banner is assembled from and it has two fields where it needs three. Adding
 /// the third is a `ts_rs` contract change, so the generated TypeScript and the hook that reads
-/// it move with it — all outside this change's reach. Reported, not worked around.
+/// it move with it, all outside this change's reach. Reported, not worked around.
 #[test]
 fn a_denied_grant_and_secure_input_are_two_facts_and_neither_hides_the_other() {
     use dibs_lib::platform::fake::FakePaster;
@@ -2701,7 +2701,7 @@ fn a_denied_grant_and_secure_input_are_two_facts_and_neither_hides_the_other() {
     ));
 }
 
-/// Every `.rs` under `dir`, recursively — the same hand-rolled walk
+/// Every `.rs` under `dir`, recursively, the same hand-rolled walk
 /// `tests/architecture.rs` uses, and for the same reason: one `read_dir` is cheaper
 /// than a dev-dependency.
 fn rust_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
@@ -2721,7 +2721,7 @@ fn rust_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
 // 0.3.0 gave the app three readers of the user's data that are not the clipboard: the Selection row
 // (another application's selected text, over Accessibility), a file's contents (attached to a
 // question, or copied out as a clip), and the calendar (EventKit). Each is gated in its own module,
-// and until now none was enumerated here — so a gate that moved or went would have tripped no
+// and until now none was enumerated here, so a gate that moved or went would have tripped no
 // census diff (bug hunt 030, I10). The census above is about one flag on a clip; this one names,
 // for each reader, the gate it relies on, the line that is that gate, and the tests that fail when
 // it goes. Moving a gate breaks its row: the anchor must be found exactly once, in its file.
@@ -2734,7 +2734,7 @@ struct Reader {
     file: &'static str,
     /// The gate's own source text, asserted present exactly once in `file`.
     anchor: &'static str,
-    /// The gate, by the word that names it — which `anchor` must contain, so a row cannot be
+    /// The gate, by the word that names it, which `anchor` must contain, so a row cannot be
     /// repointed at a line that is not that gate.
     gate: &'static str,
     /// What the user would see if the gate went.
@@ -2748,12 +2748,12 @@ struct Reader {
 const OTHER_READS: &[Reader] = &[
     // ── The Selection row (`ai/selection.rs`) ──
     Reader {
-        surface: "the Selection row — another app's selected text, read over Accessibility",
+        surface: "the Selection row: another app's selected text, read over Accessibility",
         file: "src/ai/selection.rs",
         anchor: "if !super::enabled(settings) {\n        return Err(Refusal::AskOff);",
         gate: "enabled",
         observable: "with Ask switched off, every panel open reads whatever is selected in the app in \
-                     front — a read for nobody, of another application's content",
+                     front, a read for nobody, of another application's content",
         held_by: &[("src/ai/selection.rs", "with_ask_off_nothing_is_read"), ("src/ipc/commands.rs", "the_frontmost_selection_is_not_read_while_ai_is_off")],
     },
     Reader {
@@ -2761,8 +2761,8 @@ const OTHER_READS: &[Reader] = &[
         file: "src/ai/selection.rs",
         anchor: "let refuse = |app: &AppInfo| ours(app) || app_refused(Some(app), settings);",
         gate: "app_refused",
-        observable: "the selection in an app on `clipboard.ignoredApps` — a password manager's \
-                     window — is read and offered to a model",
+        observable: "the selection in an app on `clipboard.ignoredApps`, a password manager's \
+                     window, is read and offered to a model",
         held_by: &[("src/ai/selection.rs", "an_ignored_app_is_refused_before_its_selection_is_read")],
     },
     Reader {
@@ -2783,7 +2783,7 @@ const OTHER_READS: &[Reader] = &[
     },
     // ── A saved command's `{selection}` (`ai::selection::for_a_command`; S-PRIV fix round 5) ──
     Reader {
-        surface: "a saved command's {selection}, read for `shell_expand` — the Selection row's gates, not the raw read",
+        surface: "a saved command's {selection}, read for `shell_expand`, the Selection row's gates, not the raw read",
         file: "src/ipc/commands.rs",
         anchor: "let selection = || crate::ai::selection::for_a_command(state.focused_app.as_ref(), &state.settings, &own);",
         gate: "for_a_command",
@@ -2826,7 +2826,7 @@ const OTHER_READS: &[Reader] = &[
     },
     // ── File contents (`files/`, `actions/fileverbs.rs`) ──
     Reader {
-        surface: "a file noun — any verb that reads a file — from a page other than the panel's",
+        surface: "a file noun, any verb that reads a file, from a page other than the panel's",
         file: "src/ipc/commands.rs",
         anchor: "let Some(path) = file_path else { return Ok(None) };\n    require_panel(webview.label())?;",
         gate: "require_panel",
@@ -2834,7 +2834,7 @@ const OTHER_READS: &[Reader] = &[
         held_by: &[("src/ipc/commands.rs", "files_are_listed_and_opened_from_the_panel_and_no_other_window")],
     },
     Reader {
-        surface: "a file attached to a question (⌘↵ on a file row) — its text, to the user's model",
+        surface: "a file attached to a question (⌘↵ on a file row), its text, to the user's model",
         file: "src/files/attach.rs",
         anchor: "if super::guard::holds_credentials(path, home) {",
         gate: "holds_credentials",
@@ -2843,7 +2843,7 @@ const OTHER_READS: &[Reader] = &[
         held_by: &[("src/files/attach.rs", "keys_env_files_and_dibs_own_files_are_refused")],
     },
     Reader {
-        surface: "*Copy contents as a clip* — a file's text, into the history",
+        surface: "*Copy contents as a clip*, a file's text, into the history",
         file: "src/actions/fileverbs.rs",
         anchor: "refuse_secret(file, deps)?;\n            match read::text(&file.path, deps.files.home(), MAX_CLIP_BYTES, download(ctx, &file.path)) {",
         gate: "refuse_secret",
@@ -2851,7 +2851,7 @@ const OTHER_READS: &[Reader] = &[
         held_by: &[("src/actions/fileverbs.rs", "a_key_is_never_copied_out_and_a_text_file_is")],
     },
     Reader {
-        surface: "any read of a file's bytes — a cloud placeholder (iCloud, OneDrive) not on this Mac",
+        surface: "any read of a file's bytes, a cloud placeholder (iCloud, OneDrive) not on this Mac",
         file: "src/files/read.rs",
         anchor: "if is_dataless(&opened) && download == Download::Refuse {",
         gate: "is_dataless",
@@ -2899,7 +2899,7 @@ const OTHER_READS: &[Reader] = &[
         file: "src/platform/macos/native/eventkit.rs",
         anchor: "if self.access(AgendaEntity::Events) != AgendaAccess::FullAccess {",
         gate: "FullAccess",
-        observable: "a read with access taken away answers \"Nothing on.\" — and the fake that \
+        observable: "a read with access taken away answers \"Nothing on.\", and the fake that \
                      refuses as this does (`agenda::fake`) is what the tests stand on",
         held_by: &[("tests/chaos_eventkit.rs", "access_revoked_between_the_check_and_the_read_is_said_and_reads_nothing")],
     },
@@ -2909,7 +2909,7 @@ const OTHER_READS: &[Reader] = &[
         file: "src/stickies/from_clip.rs",
         anchor: "&& kept_here(clip, excluded).is_none()",
         gate: "kept_here",
-        observable: "a clip from an app kept out of sync — or made from one — becomes a note, and the note \
+        observable: "a clip from an app kept out of sync, or made from one, becomes a note, and the note \
                      carries its text to every other Mac",
         held_by: &[("src/stickies/from_clip.rs", "a_clip_sync_keeps_on_this_mac_is_neither_offered_nor_made_a_note")],
     },
@@ -2955,8 +2955,8 @@ const OTHER_READS: &[Reader] = &[
         file: "src/snippets/verbs.rs",
         anchor: "&& crate::stickies::from_clip::kept_here(clip, &crate::stickies::from_clip::excluded_apps(&self.settings)).is_none()",
         gate: "kept_here",
-        observable: "a clip from an app kept out of sync — or made from one, such as the text \"Copy text from \
-                     image\" took out of its picture — becomes a snippet, and the snippet carries its text to every \
+        observable: "a clip from an app kept out of sync, or made from one, such as the text \"Copy text from \
+                     image\" took out of its picture, becomes a snippet, and the snippet carries its text to every \
                      other Mac",
         held_by: &[("src/snippets/verbs.rs", "from_clip_is_not_offered_on_a_clip_sync_keeps_on_this_mac")],
     },
@@ -2981,7 +2981,7 @@ fn every_gate_on_the_selection_files_and_the_calendar_is_where_the_census_says_i
         let hits = src.matches(read.anchor).count();
         assert_eq!(
             hits, 1,
-            "{}: the gate {:?} occurs {hits} times in {} — moved, gone, or doubled. {}",
+            "{}: the gate {:?} occurs {hits} times in {}, moved, gone, or doubled. {}",
             read.surface, read.anchor, read.file, read.observable
         );
         assert!(read.anchor.contains(read.gate), "{}: {:?} is not the {} gate", read.surface, read.anchor, read.gate);

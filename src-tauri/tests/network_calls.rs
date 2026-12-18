@@ -77,7 +77,7 @@ fn opens_a_connection(file: &str, line: &str) -> bool {
 }
 
 /// Re-review minors: `without_test_modules` removes a `pub(crate) mod tests` (11 files have one)
-/// as it removes a `mod tests`, and an escaped quote in a char literal (`'\''`) does not end it — or
+/// as it removes a `mod tests`, and an escaped quote in a char literal (`'\''`) does not end it, or
 /// the next `"` opened a string that swallowed a `}` and with it the production code after.
 #[test]
 fn every_test_module_shape_is_removed_and_a_quote_char_ends_where_it_should() {
@@ -103,7 +103,7 @@ fn the_opener_probe_matches_every_constructor_of_the_adapter() {
 }
 
 /// Review I1: the census reads production code wherever it sits, not only what comes before a
-/// file's first `#[cfg(test)]` — which, in `sync/service.rs` (a test-only field at the top) and
+/// file's first `#[cfg(test)]`, which, in `sync/service.rs` (a test-only field at the top) and
 /// `ai/aws.rs`, is most of the file. Each control is a symbol after that first line.
 #[test]
 fn the_census_reads_production_code_after_an_early_test_only_item() {
@@ -131,7 +131,7 @@ fn every_place_dibs_opens_a_connection_is_on_the_list() {
     let unlisted: Vec<&String> = openers.iter().filter(|f| !listed.contains(f.as_str())).collect();
     assert!(
         unlisted.is_empty(),
-        "these files open a connection and no row of privacy::network::NETWORK_CALLS names them — add a \
+        "these files open a connection and no row of privacy::network::NETWORK_CALLS names them, add a \
          row (or the file to its row's opened_from), and say what it sends: {unlisted:?}"
     );
     // A stale entry fails too: a file a row names either opens a connection, sends through the
@@ -152,7 +152,7 @@ fn every_place_dibs_opens_a_connection_is_on_the_list() {
 }
 
 /// Every `http://` or `https://` address in the code is a host of a `Socket` row or a named
-/// non-destination — and the updater's endpoint, which is configuration, is the `updates` row's.
+/// non-destination, and the updater's endpoint, which is configuration, is the `updates` row's.
 #[test]
 fn every_address_in_the_code_is_on_the_list() {
     let allowed: BTreeSet<&str> = socket_rows()
@@ -173,7 +173,7 @@ fn every_address_in_the_code_is_on_the_list() {
     let unlisted: Vec<&(String, String)> = found.iter().filter(|(_, h)| !allowed.contains(h.as_str())).collect();
     assert!(
         unlisted.is_empty(),
-        "these addresses are in the code and on no row of privacy::network::NETWORK_CALLS — a missing row, \
+        "these addresses are in the code and on no row of privacy::network::NETWORK_CALLS, a missing row, \
          never a new allowance: {unlisted:?}"
     );
 
@@ -202,7 +202,7 @@ fn hosts_in_finds_a_host_and_ignores_comments_and_bare_schemes() {
     assert_eq!(hosts_in(r#"r"(https://hooks\.slack\.com/services/)""#), ["hooks.slack.com"]);
 }
 
-/// A row's switch is a setting that exists, with the default the row says — the pane reads its
+/// A row's switch is a setting that exists, with the default the row says, the pane reads its
 /// state from the schema, and a row naming a key nobody reads would draw a switch that does
 /// nothing (AGENTS.md §1.1).
 #[test]
@@ -223,7 +223,7 @@ fn every_switch_names_a_setting_that_exists_with_the_default_the_list_says() {
 #[test]
 fn no_other_way_to_the_network_is_in_the_code() {
     let sources = sources();
-    assert!(sources.len() > 100, "found {} Rust files — wrong root?", sources.len());
+    assert!(sources.len() > 100, "found {} Rust files: wrong root?", sources.len());
     for (file, code) in &sources {
         for needle in ["std::net::", "TcpStream", "UdpSocket", "TcpListener"] {
             assert!(!code_lines(code).any(|l| l.contains(needle)), "{file} names {needle}: a connection no row lists");
@@ -231,7 +231,7 @@ fn no_other_way_to_the_network_is_in_the_code() {
     }
     let mut swift = Vec::new();
     files_under(&root().join("swift"), "swift", &mut swift);
-    assert!(!swift.is_empty(), "found no Swift sources — wrong root?");
+    assert!(!swift.is_empty(), "found no Swift sources: wrong root?");
     for file in swift {
         let text = fs::read_to_string(&file).expect("readable");
         for needle in ["URLSession", "NSURLConnection", "import Network"] {

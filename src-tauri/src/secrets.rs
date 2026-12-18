@@ -13,7 +13,7 @@
 //! **A keychain read cannot produce a `String`.** `Secrets::get` returns
 //! [`ApiKey`], whose `Debug` and `Display` both render `<redacted>` and whose
 //! only route to the bytes is `expose()`. `ApiKey` deliberately derives no
-//! `Serialize`, and a `#[tauri::command]` must return something serialisable —
+//! `Serialize`, and a `#[tauri::command]` must return something serialisable,
 //! so the command that would hand a key to the webview does not compile. That
 //! is the difference between "we do not do that" and "that cannot be done".
 //! `get` is also the one method here that is `pub(crate)`, so nothing outside
@@ -48,7 +48,7 @@ pub(crate) const SERVICE: &str = "com.ataiva.dibs";
 ///
 /// Real keys are 40–200 characters. The ceiling exists because this value comes
 /// straight from a text field the user can paste a whole file into, and both the
-/// keychain and the HTTP header it eventually becomes have their own limits —
+/// keychain and the HTTP header it eventually becomes have their own limits,
 /// hitting ours produces a sentence about the key, hitting theirs produces an
 /// opaque platform error.
 const MAX_KEY_BYTES: usize = 8 * 1024;
@@ -81,10 +81,10 @@ pub type Result<T> = std::result::Result<T, SecretsError>;
 ///
 /// It lives in this module rather than in `ai::provider` (which re-exports it)
 /// so that the type the keychain hands out and the keychain itself cannot drift
-/// apart — there is no way to read a secret out of `Secrets` that does not go
+/// apart, there is no way to read a secret out of `Secrets` that does not go
 /// through this wrapper.
 ///
-/// Known gap: the bytes are not zeroed on drop — that needs the `zeroize`
+/// Known gap: the bytes are not zeroed on drop, that needs the `zeroize`
 /// crate, which Dibs does not depend on. A key therefore may persist in freed
 /// heap until reused. That is a smaller exposure than the keychain read itself
 /// and is called out here rather than left implicit.
@@ -126,7 +126,7 @@ impl fmt::Display for ApiKey {
 /// nothing for `Debug` to leak; every operation opens a fresh keychain `Entry`
 /// for the call it is servicing.
 pub struct Secrets {
-    /// `None` — the shipped configuration — means the login keychain.
+    /// `None`: the shipped configuration, means the login keychain.
     ///
     /// `Some` is the in-memory store used by tests and by the browser harness,
     /// and [`Secrets::in_memory`] is the only way to reach it. That constructor
@@ -135,16 +135,16 @@ pub struct Secrets {
     /// `#[cfg]` on every read site would be four chances to get the branch
     /// wrong for one `Option` that is always `None` in production.
     memory: Option<Mutex<HashMap<String, String>>>,
-    /// How many times key material has been read — [`Secrets::get`], and [`Secrets::delete`],
+    /// How many times key material has been read: [`Secrets::get`], and [`Secrets::delete`],
     /// which reads the item on macOS before removing it. Test-only:
     /// it is what makes "a closed AI gate reads no keychain item" (DIBS-136 criterion 4) a
     /// number a test can assert rather than a property of the code's shape.
     #[cfg(test)]
     reads: std::sync::atomic::AtomicUsize,
-    /// How many times [`Secrets::stored`] asked whether an item is there — never a read. Test-only.
+    /// How many times [`Secrets::stored`] asked whether an item is there, never a read. Test-only.
     #[cfg(test)]
     probes: std::sync::atomic::AtomicUsize,
-    /// Every read fails, as a locked or denied login keychain's does — [`Secrets::refusing`].
+    /// Every read fails, as a locked or denied login keychain's does: [`Secrets::refusing`].
     #[cfg(test)]
     refuses: bool,
 }
@@ -178,7 +178,7 @@ impl Secrets {
     /// leave one behind on the developer's machine and pop an authorisation
     /// dialog in CI, and the interesting assertions here ("a stored key never
     /// appears in any output") are unreachable without a store that can hold a
-    /// key in the first place — which is why the previous round-trip test was
+    /// key in the first place, which is why the previous round-trip test was
     /// `#[ignore]`d and therefore never ran.
     ///
     /// Gated on `debug_assertions` as well as `test` so that integration tests,
@@ -203,7 +203,7 @@ impl Secrets {
 
     /// Stores `key` under `provider`, overwriting any existing value.
     ///
-    /// The key is trimmed and checked first — see [`validate`]. Trimming is not
+    /// The key is trimmed and checked first, see [`validate`]. Trimming is not
     /// cosmetic: copying a key out of a provider's dashboard very often takes a
     /// trailing newline with it, and a header value containing one is rejected
     /// by the HTTP client at request time, which surfaces as a failed question
@@ -226,7 +226,7 @@ impl Secrets {
 
     /// `None` when absent. Errors are logged without the key and folded into
     /// `None`, because callers cannot act differently on "missing" versus
-    /// "keychain locked" — both mean "prompt the user for a key".
+    /// "keychain locked", both mean "prompt the user for a key".
     ///
     /// Returns an [`ApiKey`], never a `String`: see this module's header for
     /// why that is the load-bearing part of the signature.
@@ -234,8 +234,8 @@ impl Secrets {
     /// `pub(crate)`, unlike every other method here, because this is the only one
     /// that yields key material and the only caller that has any business with it
     /// is `ai::provider`, one line before the value becomes an HTTP header. It
-    /// also means the library's external surface — what an integration test or
-    /// any future consumer of this crate can reach — cannot read a stored key at
+    /// also means the library's external surface, what an integration test or
+    /// any future consumer of this crate can reach, cannot read a stored key at
     /// all, only ask whether one exists.
     pub(crate) fn get(&self, provider: &str) -> Option<ApiKey> {
         match self.read(provider) {
@@ -300,12 +300,12 @@ impl Secrets {
     /// Whether a key is stored for `provider`, **without reading it**: on macOS an attribute-only
     /// Keychain query (`kSecReturnAttributes`, never `kSecReturnData`) in the login keychain
     /// `keyring` writes to. An item's access list guards its secret, not its attributes, so this
-    /// can never raise a Keychain prompt — a code signature changed since the key was stored makes
+    /// can never raise a Keychain prompt, a code signature changed since the key was stored makes
     /// a *read* ask the user, and this runs at launch, before they have asked anything
     /// (`AiService::hosted_key_stored`).
     ///
     /// `Err` when the Keychain would not say (locked, refused): the caller decides what that
-    /// means. Nothing of what the query found is kept or logged — only whether it found anything.
+    /// means. Nothing of what the query found is kept or logged, only whether it found anything.
     pub fn stored(&self, provider: &str) -> Result<bool> {
         #[cfg(test)]
         {
@@ -338,13 +338,13 @@ impl Secrets {
     /// Whether a key is stored for `provider`. Drives whether the settings UI
     /// shows "Connected" or a key-entry field for a given AI provider.
     ///
-    /// This — a `bool` — is the only answer about a stored key that ever leaves
+    /// This, a `bool`, is the only answer about a stored key that ever leaves
     /// the core (AGENTS.md rule 6).
     pub fn has(&self, provider: &str) -> bool {
         self.get(provider).is_some()
     }
 
-    /// Removes `provider`'s key. Deleting an absent entry is not an error —
+    /// Removes `provider`'s key. Deleting an absent entry is not an error,
     /// the caller's intent ("this provider should have no stored key") is
     /// already satisfied.
     ///
@@ -354,7 +354,7 @@ impl Secrets {
         // Counted as a read, because on macOS it is one: keyring's `delete_credential`
         // finds the item with `find_generic_password` (keyring-3.6.3 `macos.rs:101-106`),
         // which calls `SecKeychainFindGenericPassword` with a non-null data pointer
-        // (security-framework-3.7.0 `passwords.rs:96-130`) — the secret is copied into this
+        // (security-framework-3.7.0 `passwords.rs:96-130`), the secret is copied into this
         // process before the item is deleted. An in-memory store that deleted without
         // counting was more lenient than production (AGENTS.md §1.5), and a test built on it
         // certified a delete-while-off path that reads the key.
@@ -379,7 +379,7 @@ impl Secrets {
 const ERR_SEC_ITEM_NOT_FOUND: i32 = -25300;
 
 /// Whether a generic password for `service` and `account` is in `keychains`, asking for its
-/// attributes only — the query a Keychain item's access list never prompts for. One result at
+/// attributes only, the query a Keychain item's access list never prompts for. One result at
 /// most, and none of it kept.
 #[cfg(target_os = "macos")]
 fn item_is_in(keychains: &[security_framework::os::macos::keychain::SecKeychain], service: &str, account: &str) -> Result<bool> {
@@ -459,7 +459,7 @@ mod tests {
     /// Deliberately not shaped like any provider's real key format.
     ///
     /// A secret scanner flagged the previous value (`sk-ant-…`) as a hard-coded
-    /// Anthropic key. It was a fixture and always had been — but a scanner that
+    /// Anthropic key. It was a fixture and always had been, but a scanner that
     /// reports fixtures gets muted, and a muted scanner is how a real key gets
     /// committed. The tests here assert that a value does not leak; none of them
     /// cares what it looks like.
@@ -513,7 +513,7 @@ mod tests {
 
     #[test]
     fn deleting_an_absent_key_is_not_an_error() {
-        // The caller's intent — "this provider should have no stored key" — is
+        // The caller's intent, "this provider should have no stored key", is
         // already satisfied, and reporting a failure would make the settings UI
         // show an error for a successful outcome.
         let s = Secrets::in_memory();
@@ -597,7 +597,7 @@ mod tests {
     fn a_rejection_never_quotes_the_key() {
         // These strings reach a UI and a log. A validator that echoed the
         // offending value back would leak the very thing this module exists to
-        // protect — and it would do it on the path where the user has just
+        // protect, and it would do it on the path where the user has just
         // pasted a live credential.
         let s = Secrets::in_memory();
         // Interior, not trailing: a trailing newline is trimmed and accepted,

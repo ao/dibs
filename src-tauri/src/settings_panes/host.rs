@@ -6,8 +6,8 @@
 
 use super::facts::Facts;
 
-/// Where ↵ goes. Made only by [`super::SettingsPanes`] from its own catalogue — never from text
-/// the webview sent — so the host is handed a URL Rust wrote or a path Rust found.
+/// Where ↵ goes. Made only by [`super::SettingsPanes`] from its own catalogue, never from text
+/// the webview sent, so the host is handed a URL Rust wrote or a path Rust found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenTarget {
     /// `x-apple.systempreferences:<bundle>[?<anchor>]` ([`super::ids::settings_url`]).
@@ -17,7 +17,7 @@ pub enum OpenTarget {
 }
 
 pub trait SettingsHost: Send + Sync {
-    /// The best of `available` localizations for this user, chosen the way macOS chooses —
+    /// The best of `available` localizations for this user, chosen the way macOS chooses:
     /// `+[NSBundle preferredLocalizationsFromArray:forPreferences:]` with the user's languages, so
     /// a pane is named as System Settings names it even though Dibs itself is English-only.
     fn localization(&self, available: &[String]) -> Option<String>;

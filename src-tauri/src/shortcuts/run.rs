@@ -1,6 +1,6 @@
 //! `/usr/bin/shortcuts`, listed and run through the shell's own runner (`shell::run`).
 //!
-//! The runner already keeps the rules a child process needs — its own process group, always
+//! The runner already keeps the rules a child process needs, its own process group, always
 //! drained, always reaped, killed with its group on ⌃C and when dropped, an environment that is
 //! exactly the one given (`shell/run.rs`'s module docs). This module adds what is particular to
 //! Shortcuts:
@@ -10,21 +10,21 @@
 //!   unless it is a UUID, so nothing the webview sends can become a flag.
 //! - **A minimal environment** ([`minimal_env`]): `PATH`, and `HOME`, `USER`, `LOGNAME`, `TMPDIR`
 //!   and `LANG` when Dibs has them. Measured 2026-10-28: `env -i /usr/bin/shortcuts list` works,
-//!   so nothing more is needed — and nothing of Dibs's own process (a provider key, an AWS
+//!   so nothing more is needed, and nothing of Dibs's own process (a provider key, an AWS
 //!   profile) reaches a shortcut.
 //! - **Input through a file the user alone can read.** The text goes in a 0600 file, created with
 //!   `O_EXCL | O_NOFOLLOW` inside a 0700 folder of its own, and the folder goes when the run does
-//!   ([`Scratch`]'s `Drop`) — whether it finished, failed, was stopped or was dropped mid-way. Not
+//!   ([`Scratch`]'s `Drop`), whether it finished, failed, was stopped or was dropped mid-way. Not
 //!   stdin: `shortcuts run` reads its input from `--input-path` only. A process that exits never
 //!   reaches that `Drop`, so quitting removes a live run's folder by name ([`RunTrack`],
-//!   `Shortcuts::kill_all_now`), and each launch sweeps what a crash left ([`sweep_scratch`]) —
+//!   `Shortcuts::kill_all_now`), and each launch sweeps what a crash left ([`sweep_scratch`]),
 //!   sparing a folder a live run still holds its lock on.
 //! - **No deadline on a run** (`deadline: None`): a shortcut can ask a question and wait for as
 //!   long as the user takes to answer it. The user stops it ([`Control::kill`]); a timer would
 //!   stop a shortcut that was working. The listing does have one ([`LIST_TIMEOUT`]), because
 //!   nobody is waiting on a dialog there.
 //! - **Bounded output.** What a shortcut prints is kept up to [`OUTPUT_CAP`] bytes, and what was
-//!   past it is counted — a shortcut that outputs a whole PDF as text must not hold it in Dibs.
+//!   past it is counted, a shortcut that outputs a whole PDF as text must not hold it in Dibs.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -136,7 +136,7 @@ impl Cli {
     }
 
     /// Run the shortcut `id`, with `input` as its input when there is one, until it ends, is
-    /// stopped through `control`, or `deadline` passes — `None` for no deadline.
+    /// stopped through `control`, or `deadline` passes: `None` for no deadline.
     pub async fn run(
         &self,
         id: &str,
@@ -165,7 +165,7 @@ impl Cli {
             }
         }
         let mut argv = vec![self.binary.clone().into_os_string(), "run".into(), id.to_ascii_uppercase().into()];
-        // Held until the run is over, whichever way it ends — the folder goes with it.
+        // Held until the run is over, whichever way it ends, the folder goes with it.
         let scratch = match input {
             Some(text) => {
                 let scratch = Scratch::new(&self.scratch_root).map_err(|e| CliError::Scratch(e.to_string()))?;
@@ -193,7 +193,7 @@ impl Cli {
         drop(scratch);
         track.set_scratch(None);
         let result = result?;
-        // Only the head was kept (`spec`), so these are the first bytes it printed — decoded
+        // Only the head was kept (`spec`), so these are the first bytes it printed, decoded
         // without `HeadTail::text`'s "… omitted …" line, which is for a person reading a log and
         // would be pasted into a document here. A character the cut went through is dropped.
         let text = whole_characters(&result.stdout.bytes());
@@ -226,7 +226,7 @@ pub fn minimal_env(get: impl Fn(&str) -> Option<OsString>) -> Vec<(OsString, OsS
     env
 }
 
-/// What one run says as it goes, for whoever must end it without waiting for it — Dibs
+/// What one run says as it goes, for whoever must end it without waiting for it: Dibs
 /// quitting (`Shortcuts::kill_all_now`): its process group while it has one, and its folder while
 /// it exists.
 #[derive(Debug, Default)]
@@ -252,7 +252,7 @@ impl RunTrack {
 }
 
 /// A run's private folder: 0700, made new for it, and gone when the run is. Locked (`flock`) for
-/// as long as it lives, so a launch's sweep — by another copy of Dibs, say — never takes a live run's.
+/// as long as it lives, so a launch's sweep, by another copy of Dibs, say, never takes a live run's.
 #[derive(Debug)]
 pub struct Scratch {
     dir: PathBuf,
@@ -276,8 +276,8 @@ impl Scratch {
         use std::os::unix::fs::OpenOptionsExt;
         use std::os::unix::io::AsRawFd;
         let dir = root.join(format!("{SCRATCH_PREFIX}{}", uuid::Uuid::now_v7().simple()));
-        // Not `recursive`: the folder must be made by this call, so one that exists — planted, or
-        // left over — is an error rather than a folder someone else may also be able to read.
+        // Not `recursive`: the folder must be made by this call, so one that exists, planted, or
+        // left over, is an error rather than a folder someone else may also be able to read.
         std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
         let lock = std::fs::OpenOptions::new()
             .write(true)
@@ -324,7 +324,7 @@ impl Scratch {
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        // The folder is this run's own — made new, 0700, under a name nobody else chose — so it
+        // The folder is this run's own, made new, 0700, under a name nobody else chose, so it
         // goes whole, whatever the shortcut may have written beside the input.
         if let Err(e) = std::fs::remove_dir_all(&self.dir) {
             tracing::warn!("shortcuts: a run's folder could not be removed: {e}");
@@ -332,11 +332,11 @@ impl Drop for Scratch {
     }
 }
 
-/// Remove every run's folder left under `root` — by a crash, a force quit, or a quit that did not
-/// wait for its runs — and say how many went.
+/// Remove every run's folder left under `root`, by a crash, a force quit, or a quit that did not
+/// wait for its runs, and say how many went.
 ///
 /// Only what is plainly a run's: a folder (never a link to one) named `dibs-shortcut-` and the
-/// 32 hex digits [`Scratch::new`] gives it, owned by this user — and **not one a live run still
+/// 32 hex digits [`Scratch::new`] gives it, owned by this user, and **not one a live run still
 /// locks**, which another copy of Dibs running beside this one may hold.
 pub fn sweep_scratch(root: &Path) -> usize {
     use std::os::unix::fs::MetadataExt;

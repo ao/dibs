@@ -6,13 +6,13 @@
 //!
 //! | operation | how |
 //! |---|---|
-//! | a clip this Mac has never had | `clips::insert` under the clip's own id — or one minted here, for an id that is not one — then the setters below |
+//! | a clip this Mac has never had | `clips::insert` under the clip's own id, or one minted here, for an id that is not one, then the setters below |
 //! | a clip held in this Mac's delete window | `trash::revive`, as a re-copy here would |
 //! | its pin, name, ⌥-letter, hidden flag | `set_pinned`, `set_label`, `set_alias`, `set_secret` |
-//! | its counts and times | one `UPDATE` of `copy_count`, `first_copied_at`, `last_copied_at` — none of which the index, the cost or a trigger reads |
+//! | its counts and times | one `UPDATE` of `copy_count`, `first_copied_at`, `last_copied_at`, none of which the index, the cost or a trigger reads |
 //! | a large flavour that arrived later | an `INSERT` into `clip_flavors` (a file for one over 64 KiB, under the blob lock) and the cost raised by `cost::flavor` |
 //! | a delete | `clips::delete`, which puts it in the delete window like any delete |
-//! | an erase — another Mac's "Erase everything" | `trash::erase_now`: at once, live or held, so ⌘Z here cannot read it or bring it back; the log is emptied once, when the round ends |
+//! | an erase: another Mac's "Erase everything" | `trash::erase_now`: at once, live or held, so ⌘Z here cannot read it or bring it back; the log is emptied once, when the round ends |
 //! | a board | `boards::apply_synced` / `apply_synced_removal` (BS's executors), under the caps, keeping what is this Mac's alone |
 //! | a snippet | `snippets::apply_synced` / `apply_synced_removal`, under the cap |
 //! | a note | `notes::update` / `set_pinned`, or an `INSERT` with the note's own id (`notes::create` mints one, and a note must keep its id on every Mac) |
@@ -24,7 +24,7 @@
 //!
 //! # WHAT A DELETE FROM ANOTHER MAC LOOKS LIKE HERE
 //!
-//! A held delete, in the window `clipboard.keepDeletedForDays` keeps — the same as one made here,
+//! A held delete, in the window `clipboard.keepDeletedForDays` keeps, the same as one made here,
 //! so ⌘Z puts it back. Putting it back is a re-copy as far as sync is concerned (the app's undo
 //! hook reports it as `LocalChange::Captured`), so the clip comes back on the other Macs too, as a
 //! new life above the tombstone. A hidden clip is erased at once, as `trash::discard` always does.
@@ -67,7 +67,7 @@ pub enum NoteApplied {
 }
 
 /// What hears the notes a round wrote or removed, once it ends: an open sticky of one closes with
-/// its note or reads it again (`stickies::commands::notes_synced`) — never left showing words a
+/// its note or reads it again (`stickies::commands::notes_synced`), never left showing words a
 /// note no longer holds, or a note that is gone.
 pub type NotesChanged = Arc<dyn Fn(&[NoteApplied]) + Send + Sync>;
 
@@ -100,7 +100,7 @@ pub struct StoreHistory {
     /// and for a name another snippet holds.
     live_snippets: Option<std::collections::HashMap<String, String>>,
     /// A round erased clips (another Mac's "Erase everything"), so the write-ahead log is emptied
-    /// when it ends — once, not once a clip — and again at the next round's end if it could not be.
+    /// when it ends, once, not once a clip, and again at the next round's end if it could not be.
     scrub_pending: bool,
     /// The last apply that failed waits instead (`LocalHistory::take_wait`).
     waited: bool,
@@ -114,7 +114,7 @@ pub struct StoreHistory {
     /// ([`StoreHistory::keeps_waiting`]).
     note_waits: std::collections::HashMap<String, (String, u32, u64)>,
     /// Rounds that stamped everything this Mac had queued ([`StoreHistory::all_stamped`]): what a
-    /// note's wait is counted in — only such a round sent the words it waits for.
+    /// note's wait is counted in, only such a round sent the words it waits for.
     stamped_rounds: u64,
     /// Clips hidden here that another Mac's record showed, whose hide the Nest never heard
     /// ([`StoreHistory::take_untold_hides`]), by hash.
@@ -197,7 +197,7 @@ impl StoreHistory {
     }
 
     /// After a round: the clips hidden here whose hide the Nest may never have heard, now that it
-    /// knows each one — another Mac copied the same text — by hash, each once. The service tells
+    /// knows each one, another Mac copied the same text, by hash, each once. The service tells
     /// each as a hide (`SyncService::round`), so the other Macs hide their copy too (F5-1). A hide
     /// the Nest did hear is told twice, which changes nothing.
     pub fn take_untold_hides(&mut self) -> Vec<String> {
@@ -244,7 +244,7 @@ impl StoreHistory {
     /// does not name (the Nest never had it, or this Mac's own change to it is still on its way
     /// out), and of a clip held in this Mac's delete window (⌘Z here puts it back on the board, and
     /// its hook publishes the membership again above the delete). Members over the cap, counting
-    /// those, are left off — the last in board order.
+    /// those, are left off, the last in board order.
     fn upsert_board(&mut self, board: &ResolvedBoard) -> Result<(), String> {
         let live = boards::list(&self.store).map_err(Self::err)?;
         if !live.iter().any(|b| b.id == board.id) && live.len() >= boards::MAX_BOARDS {
@@ -273,7 +273,7 @@ impl StoreHistory {
             }
         }
         let room = boards::MAX_CLIPS_PER_BOARD.saturating_sub(kept_beside);
-        // Another board here may hold the name until its own change is applied — later in this
+        // Another board here may hold the name until its own change is applied, later in this
         // round, or the next. Until then this one waits under a name no plan gives (its id's
         // tail), so it blocks no one, and the apply is not recorded: the next round tries again.
         let fold = StoreNames.fold(BOARDS, &board.name);
@@ -374,7 +374,7 @@ impl StoreHistory {
                     })
                     .collect();
                 // The id names this clip's directory under `blobs/`: one from another Mac that is
-                // not an id — a buggy or hostile peer holding the key — or that this Mac already
+                // not an id, a buggy or hostile peer holding the key, or that this Mac already
                 // uses for another clip, is replaced with one minted here. Ids are per row; every
                 // later operation finds the clip by its hash.
                 let id = if is_an_id(&c.id) && clips::get(&self.store, &c.id).map_err(Self::err)?.is_none() {
@@ -495,13 +495,13 @@ impl StoreHistory {
         };
         // The words only when they changed: a write moves `updated_at`, the token an open editor's
         // guarded save compares (`notes::update_if_unchanged`), and a pin from another Mac is no
-        // change to the words — an open sticky would otherwise be told its typing lost a race to
+        // change to the words, an open sticky would otherwise be told its typing lost a race to
         // nothing.
         let body = body.unwrap_or(now.body.as_str()).to_owned();
         if now.title != title.trim() || now.body != body {
             // Written here since the last round ended: its words may be an autosave that landed after
             // this round stamped what was queued, so what the round resolved is older than them.
-            // Not written over — they would be lost here, and the sticky showing them reopened on
+            // Not written over, they would be lost here, and the sticky showing them reopened on
             // the older text without a word (re-check #8). It waits: the next round stamps them,
             // and resolves the two.
             if self.rounds_since.as_deref().is_some_and(|since| now.updated_at.as_str() > since) && self.keeps_waiting(id, &now.updated_at) {
@@ -521,10 +521,10 @@ impl StoreHistory {
     }
 
     /// Whether a note written here since the last round still waits for this Mac's words to be
-    /// stamped (the final re-check #16): while its `updated_at` moves from round to round — it is
-    /// still being written — and at most [`NOTE_WAIT_ROUNDS`] rounds at one `updated_at`. A note
-    /// stamped ahead of the clock — `updated_at` never goes back (`notes::NEXT`), so after the clock
-    /// is corrected it stays "written since" for as long as the clock is behind it — waited for
+    /// stamped (the final re-check #16): while its `updated_at` moves from round to round, it is
+    /// still being written, and at most [`NOTE_WAIT_ROUNDS`] rounds at one `updated_at`. A note
+    /// stamped ahead of the clock, `updated_at` never goes back (`notes::NEXT`), so after the clock
+    /// is corrected it stays "written since" for as long as the clock is behind it, waited for
     /// ever, and no change from another Mac was ever applied to it. Counted in rounds, not time, and
     /// only in rounds that stamped everything queued ([`StoreHistory::all_stamped`], #18): one that
     /// did not may not have sent the words this note waits for. A round may retry what waited, and
@@ -627,8 +627,8 @@ impl LocalHistory for StoreHistory {
                 }
                 Ok(())
             }
-            // One key — or both halves of the ignored-apps pair, and neither when the pair is not
-            // whole (`local::settings_to_write`) — in ONE write: both halves are published together
+            // One key, or both halves of the ignored-apps pair, and neither when the pair is not
+            // whole (`local::settings_to_write`), in ONE write: both halves are published together
             // (`Settings::set_many`), so the capture poller and the selection read
             // (`capture::filter::ignored_apps`) never see one half new and the other old. A save
             // the disk refuses leaves both in effect, and is reported, so the apply is tried again.
@@ -638,7 +638,7 @@ impl LocalHistory for StoreHistory {
                 self.settings.set_many(&entries).map(|_| ()).map_err(Self::err)
             }
             // Shown from the status; the clips are already gone by their tombstones, and the boards
-            // and snippets by their removals — erased when the round ends (`finished`).
+            // and snippets by their removals, erased when the round ends (`finished`).
             Apply::Notice { .. } => {
                 self.erase_applied = true;
                 Ok(())
@@ -675,8 +675,8 @@ impl LocalHistory for StoreHistory {
     fn finished(&mut self) {
         self.live_snippets = None;
         // Another Mac erased everything, boards and snippets included (the owner's ruling 3): what
-        // its removals took off this Mac's lists is erased now, with whatever this Mac held for ⌘Z
-        // — an erase is never a delete ⌘Z takes back, here or there, as it is not for a clip.
+        // its removals took off this Mac's lists is erased now, with whatever this Mac held for ⌘Z,
+        // an erase is never a delete ⌘Z takes back, here or there, as it is not for a clip.
         let erase = std::mem::take(&mut self.erase_applied);
         let removed = std::mem::take(&mut self.removed_items);
         if erase && removed && !boards::ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS {
@@ -744,7 +744,7 @@ mod tests {
     }
 
     /// What a blob sent again is sealed from (`Engine::round`, step 6b): the live clip's flavour, as
-    /// the store holds it — and nothing for a type it does not have, or a clip it does not.
+    /// the store holds it, and nothing for a type it does not have, or a clip it does not.
     #[test]
     fn flavour_bytes_reads_the_live_clips_flavour_as_the_store_holds_it() {
         let (mut h, _dir) = history();
@@ -779,7 +779,7 @@ mod tests {
         }
     }
 
-    /// F5-1: a clip hidden here before it ever synced — its hide told to nobody — keeps its hide,
+    /// F5-1: a clip hidden here before it ever synced, its hide told to nobody, keeps its hide,
     /// its pin, its name and its letter when another Mac's copy of the same text lands on its row,
     /// shown and unpinned; the hide is handed to the service to tell, once; and only a show after a
     /// hide this Mac applied (`shown_again`) shows it here.
@@ -868,7 +868,7 @@ mod tests {
     }
 
     /// F5-1, the verdict's aside: a hide from another Mac pins the clip here, as a hide made here
-    /// does (`set_secret`) — a hide tells no pin, so the Nest's "unpinned" said nothing of it, and
+    /// does (`set_secret`), a hide tells no pin, so the Nest's "unpinned" said nothing of it, and
     /// the apply unpinned what it had just hidden.
     #[test]
     fn a_clip_hidden_on_another_mac_is_pinned_here_as_one_hidden_here_is() {
@@ -934,7 +934,7 @@ mod tests {
     }
 
     /// A clip id from another Mac becomes a directory name under `blobs/`, so one that is not an
-    /// id — `../../x` from a buggy or hostile peer that holds the key — is replaced with one minted
+    /// id, `../../x` from a buggy or hostile peer that holds the key, is replaced with one minted
     /// here, and its files stay under `blobs/`.
     #[test]
     fn a_clip_id_that_is_not_an_id_is_replaced_and_its_files_stay_under_blobs() {
@@ -985,8 +985,8 @@ mod tests {
         assert!(h.apply(&Apply::SetSetting { key: "appearance.showFooter".into(), value_json: "\"loud\"".into() }).is_err(), "the schema refuses it");
     }
 
-    /// A pin from another Mac is not a change to a note's words, so it must not move `updated_at`
-    /// — the token an open sticky's guarded save compares (`notes::update_if_unchanged`): moved, the
+    /// A pin from another Mac is not a change to a note's words, so it must not move `updated_at`,
+    /// the token an open sticky's guarded save compares (`notes::update_if_unchanged`): moved, the
     /// sticky's next save would be refused as having lost a race nobody ran (st040).
     #[test]
     fn a_pin_from_another_mac_leaves_an_open_editors_copy_current() {
@@ -1021,7 +1021,7 @@ mod tests {
     }
 
     /// The final re-check's #18: the wait's line moves on only past a round that left nothing of this
-    /// Mac's unstamped — a round that stamped nothing it had to says nothing of a note written since.
+    /// Mac's unstamped, a round that stamped nothing it had to says nothing of a note written since.
     #[test]
     fn the_wait_line_moves_on_only_past_a_round_that_stamped_everything() {
         let (mut h, _dir) = history();
@@ -1035,7 +1035,7 @@ mod tests {
 
     /// Re-check #8: an autosave here that lands after a round stamped what was queued is newer than
     /// what the round resolved. Not written over: the apply waits, and once a round has ended after
-    /// it — its words stamped — the resolved value is written. The note's id stays its own, and a
+    /// it, its words stamped, the resolved value is written. The note's id stays its own, and a
     /// note written before the round began is applied at once (the control).
     #[test]
     fn a_note_written_here_during_a_round_waits_rather_than_being_written_over() {
@@ -1053,11 +1053,11 @@ mod tests {
         assert_eq!(notes::get(&h.store, "0192-n").unwrap().unwrap().body, "resolved after it was sent");
     }
 
-    /// The final re-check #16: a note stamped AHEAD of the clock — written while it ran fast, and
-    /// `updated_at` never goes back (`notes::NEXT`) — stayed "written since the last round" after
+    /// The final re-check #16: a note stamped AHEAD of the clock, written while it ran fast, and
+    /// `updated_at` never goes back (`notes::NEXT`), stayed "written since the last round" after
     /// the clock was corrected, and waited for ever: no change from another Mac was applied to it
     /// again. Now a note waits while its `updated_at` moves from round to round, and at most
-    /// `NOTE_WAIT_ROUNDS` rounds at one — rounds that stamped everything (#18), since one that did
+    /// `NOTE_WAIT_ROUNDS` rounds at one, rounds that stamped everything (#18), since one that did
     /// not may not have sent the words; a second try within a round is the same round.
     #[test]
     fn a_note_stamped_ahead_of_the_clock_waits_a_bounded_number_of_rounds_and_one_still_being_written_waits_on() {
@@ -1103,7 +1103,7 @@ mod tests {
     }
 
     /// An open sticky must hear when sync rewrites or removes its note (st040, the re-check's open
-    /// item 2): the round says which notes it wrote and which it removed, once, when it ends — and
+    /// item 2): the round says which notes it wrote and which it removed, once, when it ends, and
     /// a removal of a note this Mac never had says nothing.
     #[test]
     fn a_round_tells_which_notes_it_wrote_and_removed_when_it_ends() {
@@ -1252,7 +1252,7 @@ mod tests {
         assert_eq!(names, vec!["Acme".to_owned(), "Acme (2)".to_owned()]);
     }
 
-    /// A membership this Mac keeps for ⌘Z — its clip deleted here and held — survives a board
+    /// A membership this Mac keeps for ⌘Z, its clip deleted here and held, survives a board
     /// applied from another Mac, where the delete took it off.
     #[test]
     fn a_membership_held_for_undo_survives_a_board_from_another_mac() {
@@ -1264,7 +1264,7 @@ mod tests {
         let mut gone = ResolvedBoard { id: made.id.clone(), name: "Acme".into(), position: "M".into(), members: Vec::new(), mentioned: vec!["sha-x".into()] };
         h.apply(&Apply::UpsertBoard(Box::new(gone.clone()))).expect("applies");
         assert_eq!(boards::synced_view(&h.store, &made.id).expect("reads").expect("live").members.len(), 1, "⌘Z here has no board to put it back on");
-        // Once it is gone for good here too, so is its membership — the trigger's, not sync's.
+        // Once it is gone for good here too, so is its membership, the trigger's, not sync's.
         crate::store::trash::erase_window(&h.store).expect("erased");
         gone.name = "Acme".into();
         h.apply(&Apply::UpsertBoard(Box::new(gone))).expect("applies");
@@ -1272,8 +1272,8 @@ mod tests {
     }
 
     /// Phase 2, item 6: a membership synced in for a clip that never arrived does not outlive
-    /// either erase of the history here — Erase everything, and an erase on quit the next launch
-    /// finishes — while a clip copied since the quit keeps its place, as before.
+    /// either erase of the history here, Erase everything, and an erase on quit the next launch
+    /// finishes, while a clip copied since the quit keeps its place, as before.
     #[test]
     fn a_membership_of_a_clip_that_never_arrived_goes_with_both_erases() {
         for finish_of_a_quit in [false, true] {
@@ -1297,8 +1297,8 @@ mod tests {
         }
     }
 
-    /// Recheck: a snippet hidden here stays hidden under a show from another Mac — that may be a
-    /// hide made here and not yet told — unless the plan says the hide was the Nest's and the
+    /// Recheck: a snippet hidden here stays hidden under a show from another Mac, that may be a
+    /// hide made here and not yet told, unless the plan says the hide was the Nest's and the
     /// show came after it (`ResolvedSnippet::shown_again`): then it is shown, with its body.
     #[test]
     fn a_snippet_hidden_here_is_shown_by_another_mac_only_after_a_hide_this_mac_applied() {
@@ -1317,7 +1317,7 @@ mod tests {
     }
 
     /// Recheck: another Mac's "Erase everything" reaches this one as an erase per clip, and each
-    /// emptied the write-ahead log — a checkpoint per clip, holding the store, for an erase of a
+    /// emptied the write-ahead log, a checkpoint per clip, holding the store, for an erase of a
     /// history that has no size limit by default. The log is emptied once, when the round ends,
     /// and then holds none of the erased text.
     #[test]
@@ -1342,8 +1342,8 @@ mod tests {
         assert_eq!(left, 0);
     }
 
-    /// The owner's ruling 3: another Mac's "Erase everything" removes the boards and snippets too
-    /// — and what it removed is erased here when the round ends, not held for ⌘Z, as an erased clip
+    /// The owner's ruling 3: another Mac's "Erase everything" removes the boards and snippets too,
+    /// and what it removed is erased here when the round ends, not held for ⌘Z, as an erased clip
     /// is not (where the constant says the erase takes them).
     #[test]
     fn an_erase_from_another_mac_erases_the_boards_and_snippets_it_removed() {
@@ -1362,7 +1362,7 @@ mod tests {
         }
     }
 
-    /// Item 3: an erase from another Mac takes the clip at once — live, or held in the window,
+    /// Item 3: an erase from another Mac takes the clip at once, live, or held in the window,
     /// where ⌘Z would have read it.
     #[test]
     fn an_erase_from_another_mac_takes_a_live_clip_and_a_held_one_at_once() {
@@ -1378,7 +1378,7 @@ mod tests {
     }
 
     /// Owner decision (2026-11-05): a hide made on another Mac and applied here takes what this
-    /// Mac's commands printed from the clip, as a hide made here does — the apply hides through
+    /// Mac's commands printed from the clip, as a hide made here does, the apply hides through
     /// `clips::set_secret`, which is where the shell is told. With no shell running, as at launch,
     /// in `commands.db` beside the history. A run given another clip is the control.
     #[test]

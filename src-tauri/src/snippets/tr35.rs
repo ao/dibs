@@ -1,8 +1,8 @@
-//! Date and time patterns in Unicode's own language (UTS #35, "TR35") — the subset a snippet needs.
+//! Date and time patterns in Unicode's own language (UTS #35, "TR35"), the subset a snippet needs.
 //!
 //! Why TR35 and not `strftime` (design D8): it is the pattern language of Apple's `DateFormatter`,
 //! of Raycast's `{date format="…"}` and of Alfred's `{date:…}`, so a pattern a user already has
-//! works here unchanged — `yyyy-MM-dd`, `EEEE d MMMM`, `h:mm a`.
+//! works here unchanged: `yyyy-MM-dd`, `EEEE d MMMM`, `h:mm a`.
 //!
 //! | Letters | Means |
 //! |---|---|
@@ -21,16 +21,16 @@
 //! | `z` `zz` `zzz` · `zzzz` | `PDT` · `GMT-07:00` |
 //! | `'text'` · `''` | text as written · one single quote |
 //!
-//! An offset's seconds — local mean time before the 1880s, −4:56:02 in New York — are written by
+//! An offset's seconds, local mean time before the 1880s, −4:56:02 in New York, are written by
 //! the forms TR35 gives them (`XXXX`, `XXXXX`, `Z`, `ZZZZ`, `ZZZZZ`) and dropped by the others. `z`
 //! is the time zone database's abbreviation where it is a word (`PDT`, `IST`) and TR35's fallback,
 //! `GMT+4`, where it is a number (`+04`, Dubai's); `zzzz` is always the fallback, `GMT+04:00`,
 //! because the long names (`Pacific Daylight Time`) are CLDR's data, which this build does not
-//! carry. `c`'s number is ISO's, Monday 1 — CLDR's default first day (territory 001) — not the
+//! carry. `c`'s number is ISO's, Monday 1, CLDR's default first day (territory 001), not the
 //! user's locale's, which waits with localisation.
 //!
 //! Any other ASCII letter outside quotes is refused, because TR35 reserves every one of them and a
-//! letter this subset does not draw would otherwise paste as itself — `Q` for a quarter would come
+//! letter this subset does not draw would otherwise paste as itself: `Q` for a quarter would come
 //! out as `Q`. Everything that is not an ASCII letter is literal. English names only: localisation
 //! is deferred (spec §9.1).
 //!
@@ -137,7 +137,7 @@ fn compile(pattern: &str) -> Result<Vec<Piece>, PatternError> {
     Ok(out)
 }
 
-/// Whether `pattern` can be drawn — for the editor and the settings field, before anything is.
+/// Whether `pattern` can be drawn, for the editor and the settings field, before anything is.
 pub fn check(pattern: &str) -> Result<(), PatternError> {
     compile(pattern).map(|_| ())
 }
@@ -295,7 +295,7 @@ mod tests {
             ("'o''clock'", "o'clock"),
             ("h 'o''clock' a", "2 o'clock PM"),
             ("''", "'"),
-            ("— d —", "— 29 —"),
+            ("\u{2014} d \u{2014}", "\u{2014} 29 \u{2014}"),
             ("y", "2026"),
             ("yyyyy", "02026"),
         ] {
@@ -318,11 +318,11 @@ mod tests {
         assert_eq!(check("ddd"), Err(PatternError::TooMany { letter: 'd', count: 3, max: 2 }));
         assert_eq!(check("'open"), Err(PatternError::OpenQuote));
         assert_eq!(check(""), Err(PatternError::Empty));
-        assert_eq!(check("é — 日 :"), Ok(()), "non-ASCII letters are text");
+        assert_eq!(check("é \u{2014} 日 :"), Ok(()), "non-ASCII letters are text");
     }
 
-    /// ISO 8601 patterns and the stand-alone forms paste — `yyyy-MM-dd'T'HH:mm:ssXXX` is what a
-    /// log line or an API wants — drawn as TR35 says (UTS #35, "Zone" and "Month", "Week Day").
+    /// ISO 8601 patterns and the stand-alone forms paste, `yyyy-MM-dd'T'HH:mm:ssXXX` is what a
+    /// log line or an API wants, drawn as TR35 says (UTS #35, "Zone" and "Month", "Week Day").
     #[test]
     fn the_zone_offset_and_stand_alone_letters_draw_iso_patterns() {
         let dubai = thursday();
@@ -352,7 +352,7 @@ mod tests {
             (&dubai, "z|zzzz", "GMT+4|GMT+04:00"),
             (&kolkata, "'GMT'x", "GMT+0530"),
             (&dubai, "L|LL|LLL|LLLL|LLLLL", "10|10|Oct|October|O"),
-            // `c` is the ISO weekday number, Monday 1 — CLDR's own default first day (territory 001).
+            // `c` is the ISO weekday number, Monday 1: CLDR's own default first day (territory 001).
             (&dubai, "c|cc|ccc|cccc|ccccc", "4|4|Thu|Thursday|T"),
         ] {
             assert_eq!(format(pattern, moment).as_deref(), Ok(want), "{pattern} at {moment}");
@@ -392,8 +392,8 @@ mod tests {
         #![proptest_config(ProptestConfig::with_cases(2_000))]
 
         /// Against the formatter that exists: jiff's `strftime`, wherever the two languages say the
-        /// same thing. Any moment from 1600 to 2100 — local mean time, offsets with seconds, years
-        /// before the epoch — any of [`ZONES`].
+        /// same thing. Any moment from 1600 to 2100, local mean time, offsets with seconds, years
+        /// before the epoch, any of [`ZONES`].
         #[test]
         fn the_fields_strftime_also_draws_agree_with_it(secs in -11_676_096_000i64..4_102_444_800i64, zone in 0usize..ZONES.len()) {
             let tz = jiff::tz::TimeZone::get(ZONES[zone]).unwrap();
@@ -438,7 +438,7 @@ mod tests {
         }
 
         #[test]
-        fn a_pattern_with_no_letters_is_its_own_text(text in "[0-9 :/.,\\-—éü]{1,30}") {
+        fn a_pattern_with_no_letters_is_its_own_text(text in "[0-9 :/.,\\-\u{2014}éü]{1,30}") {
             prop_assert_eq!(format(&text, &thursday()).unwrap(), text);
         }
     }

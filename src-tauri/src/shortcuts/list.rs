@@ -1,6 +1,6 @@
 //! What `/usr/bin/shortcuts list --show-identifiers` prints, read.
 //!
-//! One shortcut per line, its name and then its identifier in parentheses — measured on this Mac
+//! One shortcut per line, its name and then its identifier in parentheses, measured on this Mac
 //! (macOS 26.7.1, 2026-10-28):
 //!
 //! ```text
@@ -14,7 +14,7 @@
 //! own text and can be anything Shortcuts allows: `-h`, `--input-path`, `Convert (fast)`, a name
 //! two shortcuts share. Handing a name to `shortcuts run` would let a shortcut called `--help`
 //! be read as a flag, and two shortcuts with one name would run whichever the tool found first.
-//! The identifier is a UUID, so it is hex and dashes and nothing else — this parser refuses any
+//! The identifier is a UUID, so it is hex and dashes and nothing else, this parser refuses any
 //! line whose last parenthesis does not hold exactly that, which is what makes the argv in
 //! `run.rs` safe by construction rather than by quoting.
 //!

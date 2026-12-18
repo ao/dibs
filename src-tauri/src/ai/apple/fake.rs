@@ -1,11 +1,11 @@
-//! A scripted on-device model: every availability reason, and every way a stream can go —
+//! A scripted on-device model: every availability reason, and every way a stream can go,
 //! answering, silent for ever, endless, failing part-way, the model going away mid-answer.
 //!
 //! Not `#[cfg(test)]`, for the reason `ai::fake` gives: other modules' tests (`service`,
 //! `on_device`, `ipc::commands`) drive it too. Deliberately dumb: it hands over exactly the
 //! pieces it was scripted with and counts what was asked of it, so a test can assert that a
 //! refused question never *started* a generation, and that a turn's end always reached the
-//! bridge as a cancel — a count, because "it was not called" cannot be read off a return value.
+//! bridge as a cancel, a count, because "it was not called" cannot be read off a return value.
 
 use super::{differ, Availability, Failure, FailureKind, Generation, OnDeviceModel, OnDeviceStream, Piece, Reason};
 use std::collections::VecDeque;
@@ -70,7 +70,7 @@ fn encoded(snapshots: &[&str]) -> Vec<Piece> {
 /// The scripted model.
 pub struct FakeOnDevice {
     availability: Mutex<Availability>,
-    /// What availability becomes once a generation has started — Apple Intelligence switched off
+    /// What availability becomes once a generation has started: Apple Intelligence switched off
     /// while the model answers.
     flip_after_start: Mutex<Option<Availability>>,
     /// One per generation, in order.
@@ -81,10 +81,10 @@ pub struct FakeOnDevice {
     streams: Mutex<Vec<Arc<FakeStream>>>,
     /// How many times availability was asked.
     checks: AtomicUsize,
-    /// How long `start` takes — a model loading — and how many starts have begun.
+    /// How long `start` takes, a model loading, and how many starts have begun.
     start_delay: Mutex<Duration>,
     entered: AtomicUsize,
-    /// What `token_count` answers — the model's own count, macOS 26.4's `tokenCount(for:)` — and
+    /// What `token_count` answers, the model's own count, macOS 26.4's `tokenCount(for:)`, and
     /// how often it was asked. `None`: a Mac that cannot be asked.
     counter: Mutex<Option<TokenCounter>>,
     counted: AtomicUsize,
@@ -172,7 +172,7 @@ impl FakeOnDevice {
         self.starts.load(Ordering::SeqCst)
     }
 
-    /// Streams cancelled — each counted once, however often it was told.
+    /// Streams cancelled: each counted once, however often it was told.
     pub fn cancels(&self) -> usize {
         self.cancels.load(Ordering::SeqCst)
     }

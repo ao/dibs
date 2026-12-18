@@ -1,4 +1,4 @@
-//! Clip persistence and eviction — spec §7.1 step 8, §15.5 items 1–3.
+//! Clip persistence and eviction: spec §7.1 step 8, §15.5 items 1–3.
 //!
 //! Eviction is the reason this module is more than a set of INSERT statements.
 //! Maccy's second-loudest complaint (40 👍 on #384, corroborated on Hacker News)
@@ -17,15 +17,15 @@
 //! report about lost data.
 //!
 //! **So is the clip a capture has just stored, until the next capture**
-//! ([`evict_sparing`], `TKT-057`) — from that capture's pass, and from every pass
+//! ([`evict_sparing`], `TKT-057`), from that capture's pass, and from every pass
 //! after it until another copy is stored: the drain's, which a capture's pass gives
 //! way to (so the eviction that would have spared the copy is the drain's to run),
 //! and `evict_at`'s, which ⌘Z runs. Not a second kind of pin: the next capture's
 //! passes may take it like any other clip. It exists because the count and byte
 //! phases rank by timestamp, and a clip stamped while the clock was ahead would
 //! otherwise outrank the copy the user has just made. A copy that could not fit even
-//! with every unpinned clip gone never reaches this module — `capture::limits`
-//! refuses it up front and says so — so the exemption can leave the history over
+//! with every unpinned clip gone never reaches this module, `capture::limits`
+//! refuses it up front and says so, so the exemption can leave the history over
 //! budget only by what pins already hold, or by a budget lowered under the copy
 //! since, until the next copy.
 //!
@@ -39,19 +39,19 @@
 //! a row-only delete is exactly how a database shrinks while the disk keeps
 //! growing. Every erasure in this module goes through [`delete_ids`], and
 //! [`sweep_at_launch`] catches whatever a crash between write and insert left
-//! behind — moving it aside for a week, and only for a store that owns the files.
+//! behind, moving it aside for a week, and only for a store that owns the files.
 //!
 //! **A user's delete is not an erasure, for a named number of days.** ⌥⌫ and
 //! Clear move a clip into the delete window (`store::trash`, DIBS-M55): the row
 //! stays with `deleted_at` set, its files stay on disk, and ⌘Z puts it back.
 //! The window's own purge is what erases it, through [`delete_ids`] like every
-//! other erasure, so the disk still shrinks — later, on a schedule the user set,
+//! other erasure, so the disk still shrinks, later, on a schedule the user set,
 //! rather than never. Every reader of the list below asks for
 //! `deleted_at IS NULL`; eviction never holds anything (see `store::trash` for
 //! the table of which removals are held).
 //!
 //! **So does every writer that takes an id, and every read of a clip's text.**
-//! A surface can still hold a held clip's id after its row left the list — a
+//! A surface can still hold a held clip's id after its row left the list, a
 //! stack, the ⌘K overlay. Through a bare `WHERE id = ?1`, a rename or a pin
 //! would change a clip the user cannot see and then answer "not there" (the
 //! read-back is [`get`]); `set_secret` would put a *hidden* clip in the window,
@@ -74,7 +74,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 /// A clip about to be inserted.
 ///
 /// Separate from [`Clip`] because the caller does not get to choose
-/// `copy_count` or `pinned` — those are owned by this module's invariants — and
+/// `copy_count` or `pinned`, those are owned by this module's invariants, and
 /// because flavors arrive as bytes-or-path rather than as the `inline` flag
 /// they become.
 ///
@@ -87,7 +87,7 @@ pub struct NewClip {
     /// From [`new_id`]. uuidv7, so id order matches insertion order.
     pub id: String,
     pub kind: ClipKind,
-    /// sha256 hex of the primary flavor. `UNIQUE` in the schema — the dedupe
+    /// sha256 hex of the primary flavor. `UNIQUE` in the schema, the dedupe
     /// key (spec §7.1 step 5).
     pub hash: String,
     pub preview_text: String,
@@ -113,7 +113,7 @@ pub struct NewFlavor {
 ///
 /// The choice is the caller's because it depends on
 /// [`INLINE_BLOB_MAX_BYTES`](crate::contracts::INLINE_BLOB_MAX_BYTES) and on
-/// having somewhere to write — but the *consequence* is this module's, since it
+/// having somewhere to write, but the *consequence* is this module's, since it
 /// is what makes deletion have to touch the filesystem.
 ///
 /// `Debug` is hand-written below, for the same reason as [`NewClip`]'s.
@@ -125,7 +125,7 @@ pub enum FlavorBytes {
     OnDisk { path: PathBuf, byte_size: u64 },
 }
 
-/// Lengths, never content — AGENTS.md §1.4, and the reason `ActionContext`'s `Debug` is
+/// Lengths, never content: AGENTS.md §1.4, and the reason `ActionContext`'s `Debug` is
 /// hand-written. A `{:?}` of a clip on its way in is one edit away in any log line, and an
 /// `unwrap()` on an error carrying one prints it into a panic message: the derived form printed
 /// `preview_text` whole and every inline byte in decimal, which no quote-based redaction sees.
@@ -177,17 +177,17 @@ impl FlavorBytes {
 }
 
 /// A time-sortable clip id. uuidv7 embeds a millisecond timestamp, so `ORDER BY
-/// id` agrees with insertion order — which is what lets eviction break ties
+/// id` agrees with insertion order, which is what lets eviction break ties
 /// between clips stored in the same second without a higher-resolution column.
 pub fn new_id() -> String {
     uuid::Uuid::now_v7().to_string()
 }
 
-/// Insert a clip and its flavors — spec §7.1 step 8.
+/// Insert a clip and its flavors, spec §7.1 step 8.
 ///
 /// One transaction, so a clip never exists without its flavors: a row whose
 /// flavors failed to insert is a clip the user can see and cannot paste. The
-/// search index is written in that same transaction, for the same reason — a clip
+/// search index is written in that same transaction, for the same reason, a clip
 /// whose row committed and whose index entry did not is a clip nobody can find,
 /// and nothing would ever notice.
 ///
@@ -233,7 +233,7 @@ pub fn insert(store: &Store, new: &NewClip) -> Result<Clip> {
 
     // Read here, before the flavor inserts move it: `last_insert_rowid` is
     // per-connection, not per-table, so taking it after the loop would index the
-    // clip's text against a `clip_flavors` rowid — and `clip_flavors` has no
+    // clip's text against a `clip_flavors` rowid, and `clip_flavors` has no
     // rowid the search join could ever match, so the clip would simply be
     // unfindable.
     let rowid = tx.last_insert_rowid();
@@ -297,13 +297,13 @@ pub fn insert(store: &Store, new: &NewClip) -> Result<Clip> {
 /// (`capture::pipeline::preview_text`).
 ///
 /// A flavour that lives on disk is read here. A read that fails costs this clip
-/// its depth of search — it is still findable by its preview — rather than costing
+/// its depth of search, it is still findable by its preview, rather than costing
 /// the capture, because a clip that failed to store is worse than one that is
 /// harder to find.
 ///
 /// A clip that arrives **already** marked secret contributes its preview only. The
 /// capture pipeline never produces one, so this branch is insurance rather than a
-/// live path — but the `clip_search_secret` trigger only fires on `UPDATE`, so an
+/// live path, but the `clip_search_secret` trigger only fires on `UPDATE`, so an
 /// insert is the one door it does not cover, and M4's sync merge will eventually
 /// walk through it carrying rows that were hidden on another machine.
 fn searchable_text(new: &NewClip) -> String {
@@ -330,8 +330,8 @@ fn searchable_text(new: &NewClip) -> String {
     searchable_text_of(&meta_json, text, &new.preview_text)
 }
 
-/// [`searchable_text`] from its parts — the text, decoded, only asked for when the contents
-/// may be indexed — so the capture pipeline can predict a copy's index body, and with it its
+/// [`searchable_text`] from its parts, the text, decoded, only asked for when the contents
+/// may be indexed, so the capture pipeline can predict a copy's index body, and with it its
 /// cost, before writing any file ([`predicted_cost`]).
 fn searchable_text_of(
     meta_json: &str,
@@ -339,7 +339,7 @@ fn searchable_text_of(
     preview_text: &str,
 ) -> String {
     // `pin_alias` is always NULL on insert (`insert`'s statement binds it so), so
-    // there is no alias to consider here — only a name a caller supplied in `meta`.
+    // there is no alias to consider here, only a name a caller supplied in `meta`.
     let label = search_label(meta_json, None);
 
     if !may_index_contents(meta_json) {
@@ -352,7 +352,7 @@ fn searchable_text_of(
     super::search::indexed_body(label.as_deref(), &body)
 }
 
-/// What [`insert`] will store as the cost of a clip built from these parts (`store::cost`) —
+/// What [`insert`] will store as the cost of a clip built from these parts (`store::cost`),
 /// for `capture`, which must know whether a copy fits the byte budget's room before it writes
 /// a file for it (`TKT-057`).
 ///
@@ -381,7 +381,7 @@ pub fn predicted_cost(preview_text: &str, meta: &Value, flavors: &[(String, Vec<
 }
 
 /// The length of the body [`insert`] would index for a clip with this metadata, plain text and
-/// preview — what its cost charges for its index entry (`store::cost::index`).
+/// preview, what its cost charges for its index entry (`store::cost::index`).
 ///
 /// The text is decoded from the same head of its bytes [`insert`] reads back from a file, so
 /// the body is the one [`insert`] stores whether the text ends up in a row or a file.
@@ -413,8 +413,8 @@ fn read_head(path: &Path) -> std::io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// A captioned image stored before its picture joined its identity — under its caption's hash
-/// alone — found by that hash **and** the same picture, re-keyed under `hash`, and bumped as a
+/// A captioned image stored before its picture joined its identity, under its caption's hash
+/// alone, found by that hash **and** the same picture, re-keyed under `hash`, and bumped as a
 /// re-copy is if it is on the list: one transaction. `Some` only for that bump.
 ///
 /// Why a capture needs it (`capture::pipeline`'s `Identity::legacy`): missed, a re-copy of such
@@ -422,7 +422,7 @@ fn read_head(path: &Path) -> std::io::Result<Vec<u8>> {
 /// and caption on screen, and a named one lost its name, its count and its place in the delete
 /// window. A caption's hash is also any text clip's with those words, so the row must be an
 /// image whose `image_uti` flavour is `image`, byte for byte. A clip in the delete window is
-/// re-keyed and left there — the capture's revive brings it back by the new key — and a row
+/// re-keyed and left there, the capture's revive brings it back by the new key, and a row
 /// already holding the new key (a clip in the window, say) leaves the old one as it is rather
 /// than break `hash`'s uniqueness.
 pub fn adopt_captioned_image(
@@ -463,8 +463,8 @@ pub fn adopt_captioned_image(
     }
 }
 
-/// The clip [`adopt_captioned_image`] would adopt — a captioned image under `caption_hash` whose
-/// `image_uti` flavour is `image`, byte for byte, on the list or in the delete window — found and
+/// The clip [`adopt_captioned_image`] would adopt, a captioned image under `caption_hash` whose
+/// `image_uti` flavour is `image`, byte for byte, on the list or in the delete window, found and
 /// changed in nothing. An import asks this rather than adopting (`capture::record_import`): what
 /// it brings must find the row that already holds it, or the picture comes in twice, and an import
 /// re-keys and bumps nothing that was here.
@@ -499,7 +499,7 @@ pub fn captioned_image_under(
     }))
 }
 
-/// The dedupe lookup — spec §7.1 step 5.
+/// The dedupe lookup: spec §7.1 step 5.
 pub fn find_by_hash(store: &Store, hash: &str) -> Result<Option<Clip>> {
     let conn = store.conn();
     // Live clips only. A copy of bytes whose clip is in the delete window is
@@ -686,7 +686,7 @@ pub fn get(store: &Store, id: &str) -> Result<Option<Clip>> {
 /// A clip's **full** plain-text content, reassembled from wherever it lives.
 ///
 /// Actions need this and nothing else will do. `preview_text` is a truncation,
-/// so hashing or reformatting it produces a confidently wrong answer — a
+/// so hashing or reformatting it produces a confidently wrong answer, a
 /// SHA-256 of the first 4 KiB is indistinguishable from a correct hash, and
 /// pretty-printing a cut-off JSON document fails on valid input. `actions` has a
 /// test named for exactly that trap.
@@ -697,14 +697,14 @@ pub fn get(store: &Store, id: &str) -> Result<Option<Clip>> {
 /// each call site: `paste_clip` inlined it, and the second caller would have
 /// inlined it differently.
 ///
-/// `Ok(None)` for a clip with no text flavour — an image-only clip is not an
+/// `Ok(None)` for a clip with no text flavour, an image-only clip is not an
 /// error, it simply has nothing a text action can operate on. `file_path` is
 /// stored absolute, so no blob root is needed.
 pub fn plain_text(store: &Store, id: &str) -> Result<Option<String>> {
     let conn = store.conn();
     // Live clips only: a held clip has no text to act on, for `get`'s reason.
     // `plain_text_head_on` stays unguarded because the index is the one reader that
-    // must see a held clip — a restore is findable again without a reindex.
+    // must see a held clip, a restore is findable again without a reindex.
     let live: bool = conn.query_row(
         "SELECT EXISTS(SELECT 1 FROM clips WHERE id = ?1 AND deleted_at IS NULL)",
         [id],
@@ -722,13 +722,13 @@ pub(crate) fn plain_text_on(conn: &Connection, id: &str) -> Result<Option<String
     text_on(conn, id, false)
 }
 
-/// As much of a clip's plain text as the search index can use — the head [`insert`]
-/// indexes ([`read_head`]) — for every path that re-derives a stored clip's index
+/// As much of a clip's plain text as the search index can use, the head [`insert`]
+/// indexes ([`read_head`]), for every path that re-derives a stored clip's index
 /// entry: a rename, an alias, revealing a secret, the backfill.
 ///
 /// Those used to read the whole file, inside their transaction, and fold all of it
 /// before cutting the body to 128 KiB. A 500 MB text clip renamed held the store's one
-/// connection for the whole read and the whole fold — a capture behind it waited — and
+/// connection for the whole read and the whole fold, a capture behind it waited, and
 /// held the file in memory twice over to keep a fraction of it. It also indexed a
 /// different body than `insert` had: a full-width document folds to a third of its
 /// bytes, so the whole file's fold filled the cap where the head's did not, and a
@@ -737,7 +737,7 @@ pub(super) fn plain_text_head_on(conn: &Connection, id: &str) -> Result<Option<S
     text_on(conn, id, true)
 }
 
-/// [`plain_text`], cut to the head the index reads — for a live clip only, as [`plain_text`]
+/// [`plain_text`], cut to the head the index reads, for a live clip only, as [`plain_text`]
 /// is. For `recall`, which embeds a clip by the head of its text and hands Ask at most a
 /// snippet, and has no use for the rest of a 50 MB log.
 pub(crate) fn plain_text_head(store: &Store, id: &str) -> Result<Option<String>> {
@@ -789,7 +789,7 @@ fn text_on(conn: &Connection, id: &str, head: bool) -> Result<Option<String>> {
     Ok(Some(String::from_utf8_lossy(&bytes).into_owned()))
 }
 
-/// Record another copy of an existing clip — spec §7.1 step 5: "bump
+/// Record another copy of an existing clip, spec §7.1 step 5: "bump
 /// `copyCount` and `lastCopiedAt`, reorder, **do not insert**".
 ///
 /// `first_copied_at` is deliberately untouched: it is what the "first copied"
@@ -829,8 +829,8 @@ pub fn bump_copy(store: &Store, id: &str, at: &str, source: Option<&ClipSource>)
 /// copy an exception let in that landed on an existing row. `Ok(None)` for a clip that is gone.
 ///
 /// The rest of `meta` is kept, and the cost is refreshed in the same transaction: `store::cost`
-/// charges metadata by its length. Unreadable metadata becomes the mark alone — as [`set_label`]
-/// treats it — because a clip that keeps its damaged metadata and loses the mark is one sync sends.
+/// charges metadata by its length. Unreadable metadata becomes the mark alone, as [`set_label`]
+/// treats it, because a clip that keeps its damaged metadata and loses the mark is one sync sends.
 pub fn mark_concealed(store: &Store, id: &str) -> Result<Option<Clip>> {
     // Decision 9: this changes whether a source is uncertain, so it must linearize with a direct
     // new-clip source resolution and insertion rather than commit in the middle of that operation.
@@ -870,8 +870,8 @@ pub fn mark_concealed(store: &Store, id: &str) -> Result<Option<Clip>> {
 /// Unpinning deliberately leaves `pin_alias` alone here: whether a clip keeps
 /// its name when it stops being pinned is a product decision, and the frontend
 /// already makes it (`src/ipc/mock.ts:107` clears the alias on unpin). Clearing
-/// it in this function too would mean the name is destroyed by a keystroke —
-/// `⌥P` — that the user may well have meant to undo.
+/// it in this function too would mean the name is destroyed by a keystroke,
+/// `⌥P`, that the user may well have meant to undo.
 pub fn set_pinned(store: &Store, id: &str, pinned: bool) -> Result<bool> {
     let conn = store.conn();
     let changed = conn.execute(
@@ -908,7 +908,7 @@ pub fn toggle_pinned(store: &Store, id: &str) -> Result<Option<Clip>> {
 /// it. `Ok(None)` for a clip that is gone.
 ///
 /// The state meant, not a flip (the UI re-check, #9): a caller told its pin "may still finish" and
-/// pressing again sends the same request, which lands as one pin however many times it runs — a
+/// pressing again sends the same request, which lands as one pin however many times it runs, a
 /// flip sent twice was a pin and an unpin. One statement and the read under the same lock, for the
 /// reason [`toggle_pinned`] gives.
 pub fn pin_to(store: &Store, id: &str, pinned: bool) -> Result<Option<Clip>> {
@@ -954,11 +954,11 @@ fn clip_under_lock(conn: &Connection, id: &str) -> Result<Option<Clip>> {
 /// IPC boundary a hundred times a minute.
 ///
 /// 64 is longer than any name that is readable in a list row and shorter than
-/// anything that could matter to the row's size — at most 256 bytes of UTF-8.
+/// anything that could matter to the row's size, at most 256 bytes of UTF-8.
 /// It is deliberately *above* the renderer's own limit
 /// (`RenameField.tsx`'s `CLIP_NAME_MAX = 60`), because the two are different
 /// jobs: the field is the validator the user sees, and this is the backstop that
-/// holds for a caller that never asked one — a CLI, a test, a future command.
+/// holds for a caller that never asked one, a CLI, a test, a future command.
 ///
 /// Counted in **characters, not bytes**, for two reasons. It is a human-visible
 /// name, so `🔑 prod token` should cost what it looks like it costs rather than a
@@ -981,13 +981,13 @@ const _: () = assert!(NAME_MAX_CHARS >= RENDERER_NAME_MAX_CHARS);
 ///
 /// Why `meta` and not a column: `Clip` is frozen (spec §5), `meta` is the field
 /// the contract designates as deliberately loose, and `pin_alias` is already
-/// spoken for — contractually a *single character* invoked with ⌥<alias>
+/// spoken for, contractually a *single character* invoked with ⌥<alias>
 /// (`contracts.rs:130`, spec §5.1). Putting a sentence in `pin_alias` would make
 /// that documented meaning false and would cost the clip its ⌥-jump, since
 /// `accelerator.ts:207` only ever produces one letter to match against.
 pub const META_LABEL_KEY: &str = "label";
 
-/// Give a clip a name, or take its name away — the storage half of "favourite
+/// Give a clip a name, or take its name away, the storage half of "favourite
 /// it *and* let me call it something".
 ///
 /// This is the feature the user singled out: a favourited API token has to read
@@ -1000,7 +1000,7 @@ pub const META_LABEL_KEY: &str = "label";
 /// patching it would silently drop them, and a thumbnail that disappears the
 /// first time a clip is renamed is a bug nobody would connect to renaming.
 ///
-/// **The name is indexed, so naming re-indexes** — in the same transaction, via
+/// **The name is indexed, so naming re-indexes**: in the same transaction, via
 /// `search::reindex`. A name is the string a user is most likely to search for, and
 /// for a named credential it is often the only string they *could* search for, so a
 /// rename that did not reach the index would leave the row drawing a name it cannot
@@ -1064,8 +1064,8 @@ pub fn set_label(store: &Store, id: &str, label: Option<&str>) -> Result<Option<
     get(store, id)
 }
 
-/// Set one entry of a clip's `meta` that Dibs *derived* from its contents — the text
-/// `recall::ocr` recognised in an image (`ocrText`) — and re-index the clip, since the entry is
+/// Set one entry of a clip's `meta` that Dibs *derived* from its contents, the text
+/// `recall::ocr` recognised in an image (`ocrText`), and re-index the clip, since the entry is
 /// part of what it is found by (`recall::with_ocr_text`).
 ///
 /// **Refused for a hidden clip**, inside the transaction that would write it: something derived
@@ -1108,8 +1108,8 @@ pub(crate) fn set_derived_meta(store: &Store, id: &str, key: &str, value: Value)
     get(store, id)
 }
 
-/// Remove what recall keeps from every clip that is hidden — the page it was copied from and the
-/// text read in its picture (`recall::HIDDEN_DROPS`) — and return how many clips it changed.
+/// Remove what recall keeps from every clip that is hidden, the page it was copied from and the
+/// text read in its picture (`recall::HIDDEN_DROPS`), and return how many clips it changed.
 ///
 /// [`set_secret`] scrubs both as it hides, but 0.1.10 does not know them: a clip copied here,
 /// hidden there and opened here again carried both to the webview in `meta` with every list. So
@@ -1163,8 +1163,8 @@ pub(crate) fn scrub_hidden_recall_meta(store: &Store) -> Result<usize> {
     Ok(scrubbed)
 }
 
-/// Remove one key recall wrote from every clip's `meta` — `ocrText` when `recall.ocr` is turned
-/// off, `sourceUrl` when `recall.sourceUrls` is — and return the ids it changed. "Off" deletes
+/// Remove one key recall wrote from every clip's `meta`, `ocrText` when `recall.ocr` is turned
+/// off, `sourceUrl` when `recall.sourceUrls` is, and return the ids it changed. "Off" deletes
 /// what the feature kept, as `recall.semantic` deletes its vectors.
 ///
 /// In rowid ranges of [`SCRUB_CHUNK`] rows with a pause between, as [`scrub_hidden_recall_meta`]
@@ -1216,8 +1216,8 @@ const SCRUB_CHUNK: i64 = 2_000;
 /// accelerator: spec §7.3 lists "⌥+letter aliases" as a parity feature, the
 /// contract documents `pinAlias` as a single character, and
 /// `ClipboardSurface.tsx:427` resolves a keypress by matching it. A value longer
-/// than one character is accepted and stored — this layer is not the place to
-/// legislate the product rule — but it can never be reached by keyboard.
+/// than one character is accepted and stored, this layer is not the place to
+/// legislate the product rule, but it can never be reached by keyboard.
 ///
 /// Three decisions are made here rather than left to the caller, because each
 /// one is a data-loss bug when a caller gets it wrong:
@@ -1244,7 +1244,7 @@ const SCRUB_CHUNK: i64 = 2_000;
 ///    lookup (`accelerator.ts:207`) can never produce an empty letter to match
 ///    it. Storing `""` would mean a clip that reads as named in SQL, unnamed in
 ///    the UI, and pinned for a reason nobody can see. It is also how the
-///    renderer already expresses "remove the name" — `RenameField` commits a
+///    renderer already expresses "remove the name": `RenameField` commits a
 ///    blank value for exactly that.
 ///
 /// Over-long values are truncated to [`NAME_MAX_CHARS`], not rejected. The store
@@ -1253,13 +1253,13 @@ const SCRUB_CHUNK: i64 = 2_000;
 /// Validation with a message belongs in the command; this is the backstop that
 /// keeps the row small whatever any caller does.
 ///
-/// Aliases are **not** required to be unique, and this does not check — see
+/// Aliases are **not** required to be unique, and this does not check, see
 /// `two_clips_may_carry_the_same_alias`. The ⌥<letter> lookup resolves a
 /// collision by taking the first match, so a duplicate costs one clip's shortcut
 /// and nothing that is stored.
 ///
 /// Returns the updated clip, so a caller can emit `clip:updated` without a
-/// second read — it cannot reconstruct the row itself, since both the
+/// second read, it cannot reconstruct the row itself, since both the
 /// normalisation above and the implied pin happen in here. `Ok(None)` for a clip
 /// that is not there, on the same reasoning as [`bump_copy`]: by the time a
 /// rename arrives, eviction may legitimately have removed the row.
@@ -1308,7 +1308,7 @@ pub fn is_secret(clip: &Clip) -> bool {
 /// The Rust half of `format.ts`'s `clipLabel`, and it has to stay that way: the
 /// renderer draws this string as the row's headline, so it is the string the user
 /// will type to find the row again. The two rules it mirrors are
-/// [`META_LABEL_KEY`] first, then a `pin_alias` **longer than one character** —
+/// [`META_LABEL_KEY`] first, then a `pin_alias` **longer than one character**,
 /// because a single character is the ⌥<letter> accelerator (`contracts.rs:130`), and
 /// indexing "f" would make one clip match a third of everything anyone types.
 ///
@@ -1337,7 +1337,7 @@ pub(super) fn search_label(meta_json: &str, pin_alias: Option<&str>) -> Option<S
 /// raw `meta_json` column.
 ///
 /// For the search backfill, which walks rows rather than [`Clip`]s and re-derives
-/// each body from the flavour — the one place that could put a hidden clip's
+/// each body from the flavour, the one place that could put a hidden clip's
 /// contents back where a search can reach them.
 ///
 /// Phrased as a permission rather than as [`is_secret`] because of what it does
@@ -1366,9 +1366,9 @@ pub const META_SECRET_KEY: &str = "secret";
 ///
 /// | Where | What happens |
 /// |---|---|
-/// | `clips.preview_text` — what the list draws | **replaced by the clip's name** |
-/// | `clip_search` — what search matches against | **replaced by the same name**, by the `clip_search_secret` trigger |
-/// | `clip_flavors` | **untouched** — this is what gets pasted, and pasting is the point |
+/// | `clips.preview_text`: what the list draws | **replaced by the clip's name** |
+/// | `clip_search`: what search matches against | **replaced by the same name**, by the `clip_search_secret` trigger |
+/// | `clip_flavors` | **untouched**: this is what gets pasted, and pasting is the point |
 ///
 /// The index is the half that has teeth, and it holds **more** than the preview ever
 /// did: `store::search` indexes up to `SEARCH_TEXT_MAX_BYTES` of the clip's full text,
@@ -1381,7 +1381,7 @@ pub const META_SECRET_KEY: &str = "secret";
 /// Replacing `preview_text` with the *name* rather than blanking it is the load-bearing
 /// choice, and it falls out of what that column is for: it is the displayable
 /// representation of the clip, and for a secret that is precisely its name. Blanking it
-/// instead would make the clip unfindable — the index takes its body from this column
+/// instead would make the clip unfindable, the index takes its body from this column
 /// while a clip is hidden, so a blank-previewed row could not be reached by any query
 /// at all, and "Dibs lost my token" is a worse outcome than showing a name.
 ///
@@ -1391,7 +1391,7 @@ pub const META_SECRET_KEY: &str = "secret";
 ///
 /// ## Why unmarking needs no shadow copy
 ///
-/// The text is re-derived from the flavor by [`plain_text`] and re-truncated — for the
+/// The text is re-derived from the flavor by [`plain_text`] and re-truncated, for the
 /// preview at `PREVIEW_TEXT_MAX_BYTES`, and for the index at its own, larger cap.
 /// Keeping a second copy of the plaintext specifically so a secret could be un-secreted
 /// would mean marking something secret *added* a copy of it to the database, which is
@@ -1420,8 +1420,8 @@ pub const META_SECRET_KEY: &str = "secret";
 ///
 /// ## And out of the shell's history
 ///
-/// Every command run it was given — piped in, in a saved command's `{clipboard}`, or through a `|`
-/// from such a run — keeps a sentence saying a hidden clip was there in place of what it printed
+/// Every command run it was given, piped in, in a saved command's `{clipboard}`, or through a `|`
+/// from such a run, keeps a sentence saying a hidden clip was there in place of what it printed
 /// (`shell::forget_output_given`): in `commands.db`, in the shell's memory, and in what a run still
 /// going records. After this transaction commits, since that is another file; a failure there is
 /// logged and the hide stands. Showing the clip again does not bring the output back.
@@ -1430,7 +1430,7 @@ pub const META_SECRET_KEY: &str = "secret";
 ///
 /// **Not encryption at rest.** The bytes are still in `clip_flavors` in the clear, and
 /// anything that can read the database can read them. This flag is about what reaches the
-/// *screen*, the *index*, and the actions — a real answer to "someone is looking over my
+/// *screen*, the *index*, and the actions, a real answer to "someone is looking over my
 /// shoulder" and to "do not put this in an AI prompt", and no answer at all to "someone
 /// has my disk". Encrypting a flavour needs a key in the Keychain and a decision about
 /// what happens when it is unavailable; that is its own piece of work, and claiming it
@@ -1478,7 +1478,7 @@ pub fn set_secret(store: &Store, id: &str, secret: bool) -> Result<Option<Clip>>
             // The page it was copied from and the text read out of its picture are about its
             // contents, and `meta` goes to the webview with every list (`recall` module docs).
             crate::recall::scrub_hidden_meta(&mut meta);
-            // The name, which may be absent — then the row has nothing to show but its
+            // The name, which may be absent, then the row has nothing to show but its
             // kind, and the surface says so. Deliberately not a placeholder string here:
             // `preview_text` is data, and "•••" stored as data would be searchable text
             // that matches nothing and reads as content in every consumer.
@@ -1515,7 +1515,7 @@ pub fn set_secret(store: &Store, id: &str, secret: bool) -> Result<Option<Clip>>
         //
         // So both directions `reindex`, rather than a bespoke write: a hidden clip is
         // indexed by its name and a revealed one by its name and its text, each by exactly
-        // the rule every other path uses — and the text is the indexed head rather than
+        // the rule every other path uses, and the text is the indexed head rather than
         // the preview, whose cap is 32x smaller than the index's. `reindex` also refreshes
         // the cost, which changed either way: a name for a preview and an index entry of a
         // name, or the reverse (`store::cost`).
@@ -1539,7 +1539,7 @@ pub fn set_secret(store: &Store, id: &str, secret: bool) -> Result<Option<Clip>>
     }
     // And out of what the shell kept of every command run it was given (`shell::forget_output_given`):
     // after the commit, with this file's lock let go, since `commands.db` is another database, the
-    // shell's own. A failure is said in the log and does not undo the hide — ⌘↵ on such a run is
+    // shell's own. A failure is said in the log and does not undo the hide: ⌘↵ on such a run is
     // refused either way (`Shell::ask_context`), and a run still going is asked again as it records.
     if secret {
         if let Some(dir) = store.dir() {
@@ -1575,7 +1575,7 @@ pub(super) fn truncate_on_char_boundary(text: &str, max: usize) -> &str {
 /// "there isn't one".
 ///
 /// Shared by [`set_label`] and [`set_alias`] so the two cannot drift, and split
-/// out because it is the part with the decisions in it — a decision that is not
+/// out because it is the part with the decisions in it, a decision that is not
 /// directly testable tends to become an accident.
 fn normalize_name(value: &str) -> Option<String> {
     let trimmed = value.trim();
@@ -1587,14 +1587,14 @@ fn normalize_name(value: &str) -> Option<String> {
     Some(trimmed.chars().take(NAME_MAX_CHARS).collect())
 }
 
-/// Live clips, pinned included — what the list holds and the item ceiling counts.
+/// Live clips, pinned included, what the list holds and the item ceiling counts.
 ///
 /// Live only: a clip in the delete window counted here would consume the item ceiling,
 /// and deleting one clip would evict another (DIBS-M55 criterion 6).
 ///
 /// Read off the census (migration 9) rather than counted. "A cached count that drifts
 /// from the table is how an eviction loop ends up either never running or never
-/// stopping" — which is why the census is kept by triggers, in the transaction of the
+/// stopping", which is why the census is kept by triggers, in the transaction of the
 /// write that moves it, and never by this module; a `COUNT(*)` of the table was 33 ms at
 /// a million clips, and the byte budget needs the same numbers on every capture.
 pub fn count(store: &Store) -> Result<u64> {
@@ -1608,13 +1608,13 @@ pub fn count(store: &Store) -> Result<u64> {
 pub(super) struct Census {
     pub rows: u64,
     pub held: u64,
-    /// Σ `cost` of the live clips — [`total_bytes`].
+    /// Σ `cost` of the live clips: [`total_bytes`].
     pub live_cost: u64,
     /// Σ `cost` of the clips in the delete window.
     pub held_cost: u64,
 }
 
-/// Live clips eviction may take — unpinned and on no board — which is what the count budget
+/// Live clips eviction may take, unpinned and on no board, which is what the count budget
 /// counts: the census's live rows less the live pins, which is a range of the composite index the
 /// size of the pins, less the live unpinned clips on boards, which is one row of `board_census`
 /// ([`boarded_unpinned_on`]). Counting the evictable with the window filtered out read every row of
@@ -1639,7 +1639,7 @@ pub(super) fn live_unpinned_on(conn: &Connection) -> Result<u64> {
 
 /// The live unpinned clips on any board, each once, and what they cost the byte budget:
 /// `board_census` (migration 10), one row kept by triggers in the transaction of every write that
-/// moves it — a membership made or taken, a clip copied, erased, re-keyed, pinned, deleted into the
+/// moves it, a membership made or taken, a clip copied, erased, re-keyed, pinned, deleted into the
 /// window or put back. Read on every capture ([`pinned_bytes`]) and every count budget, so at the
 /// cap of 64 boards of 1,000 clips it costs what it costs with none
 /// (`the_kept_bytes_and_count_cost_the_same_at_the_boards_cap_as_with_none`); a read of the
@@ -1665,7 +1665,7 @@ pub(super) fn census_on(conn: &Connection) -> Result<Census> {
 }
 
 /// What the clipboard history costs the byte budget: the sum of its live clips' costs
-/// (`store::cost`) — about what it occupies on disk, its files exactly and its database
+/// (`store::cost`), about what it occupies on disk, its files exactly and its database
 /// pages by an estimate.
 ///
 /// The number `clipboard.maxTotalBytes` is measured against, and the size the title row and
@@ -1674,31 +1674,31 @@ pub(super) fn census_on(conn: &Connection) -> Result<Census> {
 ///
 /// **A sum, so every budget computation is exact arithmetic on it.** Evicting a clip lowers it
 /// by exactly that clip's cost, putting one back raises it by exactly the same, and a copy that
-/// fits the room the pins leave fits after eviction — none of which held while this was
+/// fits the room the pins leave fits after eviction, none of which held while this was
 /// SQLite's pages in use, which a deletion does not give back in full (see `store::cost` for
 /// what that cost, and what the estimate leaves out).
 ///
-/// It used to be `SUM(byte_size) FROM clip_flavors`, the flavours alone — for a text clip one
-/// of three copies of its text and none of the trigram index — and `examples/depth_probe.rs`
+/// It used to be `SUM(byte_size) FROM clip_flavors`, the flavours alone, for a text clip one
+/// of three copies of its text and none of the trigram index, and `examples/depth_probe.rs`
 /// measured the disk at 13.85x that sum for an all-text history (6a51157), so the shipped
 /// 2 GiB admitted ~27 GiB. The estimate is calibrated against the disk instead.
 ///
 /// **Live clips only** (DIBS-M55 criterion 6): a clip in the delete window still occupies the
-/// disk, and every eviction walk skips it — so a total that counted it would leave the walks
+/// disk, and every eviction walk skips it, so a total that counted it would leave the walks
 /// only live clips to take, and the copies made after a Clear would be evicted to pay for the
 /// clips the user had just deleted. The window's own sum is `trash::held`.
 ///
 /// **Do not shrink the file with `VACUUM`.** `clips` has no `INTEGER PRIMARY KEY`, so `VACUUM`
-/// may renumber `clips.rowid` — and `clip_search` is keyed by that rowid (`search.rs`: `JOIN
+/// may renumber `clips.rowid`, and `clip_search` is keyed by that rowid (`search.rs`: `JOIN
 /// clips c ON c.rowid = clip_search.rowid`), so every clip would silently lose its index entry
-/// or take another's. Returning space to macOS needs `clips.rowid` made stable first — an
-/// `INTEGER PRIMARY KEY` column, a migration — or `clip_search` rebuilt after; the design
+/// or take another's. Returning space to macOS needs `clips.rowid` made stable first, an
+/// `INTEGER PRIMARY KEY` column, a migration, or `clip_search` rebuilt after; the design
 /// document's §15.5.2 "periodic VACUUM" predates the index and is annotated there.
 pub fn total_bytes(store: &Store) -> Result<u64> {
     Ok(census_on(&store.conn())?.live_cost)
 }
 
-/// What pinned clips **and clips on boards** cost the byte budget — the part of
+/// What pinned clips **and clips on boards** cost the byte budget, the part of
 /// `clipboard.maxTotalBytes` no eviction can free. Each clip once, however many boards it is on
 /// and whether or not it is pinned as well.
 ///
@@ -1727,7 +1727,7 @@ pub(super) fn pinned_cost_on(conn: &Connection) -> Result<u64> {
 /// The guard on the one read capture makes past the per-type ceiling: a copy whose dedupe
 /// identity is over `clipboard.maxFlavorBytes` is read to hash it only if this says a clip it
 /// could match exists, so a new oversized type is still measured and never copied out. A
-/// length is not an identity — the caller still compares hashes. Unindexed, and called only
+/// length is not an identity, the caller still compares hashes. Unindexed, and called only
 /// on that rare path.
 ///
 /// Live clips only: a clip in the delete window is no dedupe target ([`find_by_hash`] is
@@ -1744,7 +1744,7 @@ pub fn has_flavor_of_size(store: &Store, uti: &str, byte_size: u64) -> Result<bo
 }
 
 /// Every stored flavour of a clip on the list, as `(uti, inline bytes, file path)`, for
-/// `paste_clip` — `Ok(None)` for a clip that is gone or in the delete window.
+/// `paste_clip`: `Ok(None)` for a clip that is gone or in the delete window.
 ///
 /// A clip in the window is "not there" ([`get`]), and paste is the read that matters most:
 /// an id a surface still held would otherwise put a deleted clip on the pasteboard and type
@@ -1763,7 +1763,7 @@ pub fn paste_sources(store: &Store, id: &str) -> Result<Option<Vec<FlavorSource>
     // In the order the copy brought them, which is the order they were inserted in. Without the
     // `ORDER BY` the primary key's index answered, by UTI, so a screenshot copied TIFF first was
     // pasted PNG first, and a styled copy with its HTML and RTF in the source app's order was
-    // pasted in alphabetical order instead — the order a native paste target would not have seen.
+    // pasted in alphabetical order instead, the order a native paste target would not have seen.
     let mut stmt = conn.prepare(
         "SELECT uti, inline_blob, file_path FROM clip_flavors WHERE clip_id = ?1 ORDER BY rowid",
     )?;
@@ -1774,7 +1774,7 @@ pub fn paste_sources(store: &Store, id: &str) -> Result<Option<Vec<FlavorSource>
 /// One stored flavour: its UTI, and either its inline bytes or the path of its blob.
 pub type FlavorSource = (String, Option<Vec<u8>>, Option<String>);
 
-/// Delete one clip on the user's behalf — ⌥⌫.
+/// Delete one clip on the user's behalf: ⌥⌫.
 ///
 /// Into the delete window unless it is hidden, in which case it is erased, row
 /// and blobs, in this call (`store::trash` has the table and the reasons).
@@ -1819,12 +1819,12 @@ pub struct EvictionPolicy {
 
 impl EvictionPolicy {
     /// Spec §15.5.1: the count range is `0..=1_000_000` with `0` meaning
-    /// unlimited — the default — because Maccy's 999 ceiling exists only because
+    /// unlimited, the default, because Maccy's 999 ceiling exists only because
     /// `NSMenu` cannot render more, and that ceiling is its single most-requested
     /// change (#310, 52 👍).
     ///
     /// [`Self::UNLIMITED`] while `settings.json` could not be read (`Settings::unreadable`): the
-    /// user's budgets are unknown, and a default one — 2 GiB — evicts a history that was kept
+    /// user's budgets are unknown, and a default one, 2 GiB, evicts a history that was kept
     /// under a larger one, on a guess.
     pub fn from_settings(settings: &Settings) -> Self {
         if settings.unreadable().is_some() {
@@ -1851,7 +1851,7 @@ impl EvictionPolicy {
 }
 
 /// What an eviction pass did. `removed_ids` is what the caller emits
-/// `clip:removed` for — this module cannot, because it holds no `AppHandle`,
+/// `clip:removed` for, this module cannot, because it holds no `AppHandle`,
 /// and giving it one would make eviction untestable without a Tauri runtime.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EvictionReport {
@@ -1864,7 +1864,7 @@ pub struct EvictionReport {
     pub by_count: usize,
     pub by_bytes: usize,
     /// The pass stopped at [`EVICT_MAX_PER_PASS`] with a budget still unmet; the
-    /// next pass — a capture's, or the drain's ([`run_drain`]) — carries on from the
+    /// next pass, a capture's, or the drain's ([`run_drain`]), carries on from the
     /// oldest clip left.
     pub backlog: bool,
     /// The byte budget's notice, when this pass changed it: what [`TrimLedger`] now
@@ -1897,14 +1897,14 @@ pub struct TrimNotice {
 }
 
 /// The running [`TrimNotice`], held by the [`Store`] so a trim made while no window
-/// was open is still there when one opens — an event alone was lost then.
+/// was open is still there when one opens, an event alone was lost then.
 #[derive(Debug, Default)]
 pub struct TrimLedger {
     notice: std::sync::Mutex<Option<TrimNotice>>,
 }
 
 impl TrimLedger {
-    /// Fold one pass in, and return the notice if it changed — including when it
+    /// Fold one pass in, and return the notice if it changed, including when it
     /// only stopped being `over`, so a banner saying "more will go" is told once the
     /// history fits, by the pass that found nothing left to remove.
     fn record(&self, removed: usize, budget: u64, over: bool) -> Option<TrimNotice> {
@@ -1932,7 +1932,7 @@ impl TrimLedger {
     }
 }
 
-/// Enforce all three budgets — spec §7.1 step 8, §15.5.1–3.
+/// Enforce all three budgets: spec §7.1 step 8, §15.5.1–3.
 ///
 /// Age first, then count, then bytes. The order is a cost optimisation rather
 /// than a semantic: purging by age is a single indexed comparison that usually
@@ -1944,7 +1944,7 @@ impl TrimLedger {
 /// data they explicitly asked to keep.
 ///
 /// **The capture path's pass, and it gives way to the drain.** While [`run_drain`] is
-/// working through a backlog — mid-pass, or resting between two — this removes nothing
+/// working through a backlog, mid-pass, or resting between two, this removes nothing
 /// and only wakes the drain for the clip just added, so a capture costs its insert and
 /// not a second pass over the same oldest rows. At a million clips with a 64 MiB backlog
 /// draining, a capture took 148 ms (p50, the verifier) and takes 0.3 ms (debug,
@@ -1958,7 +1958,7 @@ pub fn evict(store: &Store, policy: &EvictionPolicy) -> Result<EvictionReport> {
 /// one of the clips it removes.
 ///
 /// `TKT-057`. Both the count and the byte phase rank by `last_copied_at`, so "the new clip is
-/// the newest" is a property of the clock, not of the code — a clip stamped while the clock was
+/// the newest" is a property of the clock, not of the code, a clip stamped while the clock was
 /// ahead outranks it. Capture has already refused a copy that cannot fit; this makes the walk
 /// keep that promise whatever the timestamps say. The age phase needs no exemption: the new
 /// clip is stamped `now` and the cutoff is `now` minus at least a day.
@@ -1995,7 +1995,7 @@ fn evict_giving_way(
 }
 
 /// [`evict`] with the clock injected, so the age budget can be tested without
-/// waiting a day. It always runs its pass, waiting for one under way — and, like the
+/// waiting a day. It always runs its pass, waiting for one under way, and, like the
 /// drain's, it spares the clip the last capture stored ([`DrainSignal::spared`]).
 pub fn evict_at(store: &Store, policy: &EvictionPolicy, now: SystemTime) -> Result<EvictionReport> {
     let _one_pass_at_a_time = store.eviction_lock();
@@ -2008,8 +2008,8 @@ pub fn evict_at(store: &Store, policy: &EvictionPolicy, now: SystemTime) -> Resu
 ///
 /// Each budget's phase commits on its own, so a phase that fails comes after the earlier
 /// phases' deletions are final. Those are not lost with the error: it is
-/// [`StoreError::EvictionInterrupted`], carrying what the pass removed — and a trim notice,
-/// if the byte budget removed any — for the caller to announce.
+/// [`StoreError::EvictionInterrupted`], carrying what the pass removed, and a trim notice,
+/// if the byte budget removed any, for the caller to announce.
 fn evict_pass(
     store: &Store,
     policy: &EvictionPolicy,
@@ -2036,7 +2036,7 @@ fn evict_pass(
 }
 
 /// [`evict_pass`]'s three budgets, in order, recording into `report` as each phase's deletion
-/// commits — never before, so a phase that fails is not counted as done.
+/// commits, never before, so a phase that fails is not counted as done.
 fn evict_phases(
     store: &Store,
     policy: &EvictionPolicy,
@@ -2065,13 +2065,13 @@ fn evict_phases(
         let ids = {
             let conn = store.conn();
             // The overflow, oldest first. It was `ORDER BY last_copied_at DESC
-            // LIMIT -1 OFFSET n` — every overflow id, newest first — which with a
+            // LIMIT -1 OFFSET n`, every overflow id, newest first, which with a
             // bounded pass would have removed the NEWEST of the overflow first and
             // read every one of them, a million ids, to remove a dozen.
             //
             // The spared clip is counted among the unpinned and never chosen, so it
             // takes one of the `max_items` places the overflow leaves, and the
-            // newest of the others take the rest — "one of the N", whatever its
+            // newest of the others take the rest: "one of the N", whatever its
             // stamp (`TKT-057`). A spared pin is outside the count already, so it
             // costs the history no place.
             let unpinned = live_unpinned_on(&conn)?;
@@ -2086,11 +2086,11 @@ fn evict_phases(
 
     if policy.max_total_bytes > 0 {
         // One walk, and exact: each clip frees its cost (`store::cost`), so the oldest whose
-        // costs bring the total under the budget are exactly the ones to remove — the
+        // costs bring the total under the budget are exactly the ones to remove, the
         // allowance plus one, to learn whether a backlog is left. Walked even with the
         // allowance spent by the phases above, for that one: a history still over with clips
         // to take is a backlog the drain must carry, not one left for the next copy. A walk
-        // that runs out of candidates first — every clip pinned, or the spared one — leaves
+        // that runs out of candidates first, every clip pinned, or the spared one, leaves
         // the history over with nothing to take, which is not a backlog, or the drain would
         // pass forever over clips it may not remove.
         let ids = over_budget_ids(store, policy.max_total_bytes, allowance + 1, spare)?;
@@ -2127,7 +2127,7 @@ fn evict_phases(
 ///
 /// Read in order off `idx_clips_pinned_last_copied` (migrations 8 and 9), so the walk costs
 /// the clips it removes. It was `LEFT JOIN … GROUP BY c.id ORDER BY c.last_copied_at`, which
-/// materialised and sorted every unpinned clip before it could name the first — and with the
+/// materialised and sorted every unpinned clip before it could name the first, and with the
 /// 999-item cap gone this walk runs over the whole history after every capture that crosses
 /// the budget: 133 ms at 100,000 clips and 1,445 ms at 1,000,000 (debug) to remove one clip.
 ///
@@ -2144,7 +2144,7 @@ const BYTE_WALK_SQL: &str = concat!(
 ///
 /// Walks candidates rather than issuing one DELETE, because "delete until the running total
 /// fits" is not expressible in SQL without a window function. Each is charged its cost, which
-/// is exactly what removing it takes off the total — so the walk names the clips the budget
+/// is exactly what removing it takes off the total, so the walk names the clips the budget
 /// needs gone, no more and no fewer.
 ///
 /// `spare` is never a candidate (see [`evict_sparing`]). Like a pin, it can leave the walk
@@ -2177,21 +2177,21 @@ fn over_budget_ids(
 
 /// Eviction off the capture path, on a thread of its own, until [`Store::stop_drain`].
 ///
-/// It sleeps until there is work — launch; a capture whose own pass left a backlog or
+/// It sleeps until there is work, launch; a capture whose own pass left a backlog or
 /// gave way to this one ([`evict`]); a budget changed in Settings
 /// ([`Store::wake_drain`]); or, while an age budget is on, `recheck` gone by, since a
-/// clip ages past its date without anyone copying anything — and then runs passes until
+/// clip ages past its date without anyone copying anything, and then runs passes until
 /// one leaves no backlog, resting [`drain_rest`] between them. It was a pass every 2 s
 /// forever, and every 25 ms during a backlog. `on_pass` hears every pass, so the caller
 /// can emit `clip:removed` for its `removed_ids` and `history:trimmed` for its
-/// `notice` — both empty on a pass that changed nothing.
+/// `notice`: both empty on a pass that changed nothing.
 ///
 /// Needed because a capture's own pass is bounded ([`EVICT_MAX_PER_PASS`]) and a
 /// capture adds one clip of any size: the verifier copied sixty 1 MiB screenshots onto
 /// 20,000 short clips at the budget and the store ended 59 MiB over, with 566 more
 /// captures needed to fit.
 ///
-/// Told to stop, it finishes the pass it is in — a dozen deletes, one transaction — and
+/// Told to stop, it finishes the pass it is in, a dozen deletes, one transaction, and
 /// returns without starting another; a rest or a sleep is cut short.
 pub fn run_drain(
     store: &Store,
@@ -2206,7 +2206,7 @@ pub fn run_drain(
         if !signal.wait_for_work(ages.then_some(recheck)) {
             break;
         }
-        // Cleared on the way out however the run ends — a panic in a pass included —
+        // Cleared on the way out however the run ends, a panic in a pass included,
         // since a flag left set would have every capture leave its eviction to a drain
         // that is gone, and the history would grow without a bound.
         let _draining = signal.mark_draining();
@@ -2244,8 +2244,8 @@ pub fn run_drain(
 /// however slow a pass is at this depth. 32-clip passes 25 ms apart held it 79% of the
 /// time at a million clips, and a panel open waited 49 ms for it (p50, the verifier)
 /// against 1.4 ms with no backlog. Measured since (debug, `examples/depth_probe.rs`):
-/// busy 33%, a panel open 1.4 ms at p50 and 51 ms at p90 — the p90 is a pass under way,
-/// 56 ms there and most of it the byte walk's `COUNT(*)` — which the census
+/// busy 33%, a panel open 1.4 ms at p50 and 51 ms at p90, the p90 is a pass under way,
+/// 56 ms there and most of it the byte walk's `COUNT(*)`, which the census
 /// (migration 9) has since replaced with a one-row read.
 pub fn drain_rest(gap: Duration, pass: Duration) -> Duration {
     gap.max(pass.saturating_mul(2))
@@ -2265,7 +2265,7 @@ pub struct DrainSignal {
     pending: std::sync::Mutex<bool>,
     changed: Condvar,
     /// The clip the last capture stored ([`evict_sparing`]), which every pass spares until
-    /// the next capture names another — the drain's included, since a capture that gives way
+    /// the next capture names another, the drain's included, since a capture that gives way
     /// to the drain hands it the eviction that would have spared the copy (`TKT-057`).
     spared: std::sync::Mutex<Option<String>>,
 }
@@ -2394,7 +2394,7 @@ const AGE_SQL: &str = concat!(
                   LIMIT ?2"
 );
 
-/// The count budget's overflow, oldest first, read the same way — never the spared `?2`.
+/// The count budget's overflow, oldest first, read the same way, never the spared `?2`.
 ///
 /// The spared clip is filtered out rather than sorted first, because a sort key no index
 /// holds turns this into a sort of the whole history on every capture (asserted by
@@ -2411,7 +2411,7 @@ const OVERFLOW_SQL: &str = concat!(
                   LIMIT ?1"
 );
 
-/// The most clips one eviction pass may remove, across all three budgets — a
+/// The most clips one eviction pass may remove, across all three budgets, a
 /// capture's pass and each of the drain's.
 ///
 /// A pass holds the store's one connection for its deletes, so its length is how
@@ -2419,20 +2419,20 @@ const OVERFLOW_SQL: &str = concat!(
 /// a million clips with secure-delete on (migration 8), a delete costs ~2.1 ms, and
 /// one pass 4 MiB over the byte budget removed 5,690 clips in 12.1 s; thirty-two
 /// clips a pass, 25 ms apart, then held the store 79% of the time while a backlog
-/// drained. Twelve is a ~25 ms transaction there, in a pass measured at 56 ms (p50) —
+/// drained. Twelve is a ~25 ms transaction there, in a pass measured at 56 ms (p50),
 /// the rest was the byte walk's `COUNT(*)`, 33 ms at that depth, which a pass of any
 /// size paid until the census (migration 9) replaced it. A budget that needs more is met by
-/// the passes after it (`EvictionReport::backlog`) — not by the next captures alone:
+/// the passes after it (`EvictionReport::backlog`), not by the next captures alone:
 /// a capture adds one clip and may remove twelve, which drains a count or an age
-/// backlog but not a byte one, because the clip it adds can be any size — sixty 1 MiB
+/// backlog but not a byte one, because the clip it adds can be any size, sixty 1 MiB
 /// copies over short text left the store 59 MiB over (the verifier, round 3). So
 /// [`run_drain`] carries every backlog off the capture path. A budget lowered by a
 /// long way (a million clips to "keep 999") is drained the same way, over minutes;
 /// saying so before it starts is the confirmation DIBS-078 #9 already asks for.
 pub const EVICT_MAX_PER_PASS: usize = 12;
 
-/// Keep the first `allowance` of `ids` — they arrive oldest first, and one past the
-/// allowance where there are more — and mark the backlog if anything was left.
+/// Keep the first `allowance` of `ids`, they arrive oldest first, and one past the
+/// allowance where there are more, and mark the backlog if anything was left.
 fn take_allowance(
     mut ids: Vec<String>,
     allowance: &mut usize,
@@ -2460,20 +2460,20 @@ fn absorb(report: &mut EvictionReport, other: EvictionReport) {
     report.backlog |= other.backlog;
 }
 
-/// Clear the history — everything, or everything the user has not kept.
+/// Clear the history: everything, or everything the user has not kept.
 ///
 /// `keep_pinned` defaults the caller toward the safe answer, and the UI should
 /// pass `true` unless the user asked for otherwise in those words. A pin is no
 /// longer just "show this at the top": since naming implies pinning, a pinned
 /// clip is very likely a credential the user deliberately saved and named, and
-/// a hidden one — always pinned — is erased at once rather than held, so it is
+/// a hidden one, always pinned, is erased at once rather than held, so it is
 /// the one part of a clear that ⌘Z cannot repair. Maccy draws the same
 /// distinction with separate "Clear" and "Clear all" items, and it is the right
-/// one — the destructive option should have to be chosen, not defaulted into.
+/// one, the destructive option should have to be chosen, not defaulted into.
 ///
 /// Into the delete window, as one batch, so one ⌘Z puts the whole clear back
 /// (`store::trash`). The window's purge erases rows and blobs together through
-/// [`delete_ids`] — a row-only clear is how a database empties while the disk
+/// [`delete_ids`], a row-only clear is how a database empties while the disk
 /// stays full, and a clear that never erased would be Maccy's DL-07.
 ///
 /// Live clips only: the previous clear's window is not this clear's to re-stamp.
@@ -2501,7 +2501,7 @@ pub(super) fn delete_ids(store: &Store, ids: &[String]) -> Result<EvictionReport
 }
 
 /// [`delete_ids`] for rows that are **still** in the delete window, stamped before
-/// `cutoff`, at the moment of the `DELETE` — the purge's and the erase-now verbs' door.
+/// `cutoff`, at the moment of the `DELETE`, the purge's and the erase-now verbs' door.
 ///
 /// The condition is on the statement rather than on the query that chose the ids, because
 /// the store is one connection behind a mutex that is released between the two: a ⌘Z or a
@@ -2514,11 +2514,11 @@ pub(super) fn erase_held_before(
     erase(store, ids, Some(cutoff))
 }
 
-/// The fewest rows an erasure ever takes the bulk path for — the floor of
+/// The fewest rows an erasure ever takes the bulk path for, the floor of
 /// [`bulk_erase_threshold`], which is where every small history sits.
 pub(super) const BULK_ERASE_MIN: usize = 64;
 
-/// How many live rows each extra row of the bulk threshold buys — see
+/// How many live rows each extra row of the bulk threshold buys, see
 /// [`bulk_erase_threshold`].
 const ROWS_PER_BULK_THRESHOLD_ROW: u64 = 400;
 
@@ -2528,8 +2528,8 @@ const ROWS_PER_BULK_THRESHOLD_ROW: u64 = 400;
 /// **Relative to the history, because `optimize` is.** It rewrites the whole remaining index,
 /// so the bulk path costs about the same whatever it erases, and that cost grows with the
 /// history: ~0.13 s at 20k rows and ~0.55 s at 100k (verifier, re-measured), about 5.5 µs a
-/// live row. The per-row path costs ~2.5 ms a clip at 100k. Break-even is the ratio — ~75–100
-/// rows at 20k, ~220 at 100k — which is about `live_rows / 450`; `/ 400` rounds toward the bulk
+/// live row. The per-row path costs ~2.5 ms a clip at 100k. Break-even is the ratio, ~75–100
+/// rows at 20k, ~220 at 100k, which is about `live_rows / 450`; `/ 400` rounds toward the bulk
 /// path, the cheaper mistake (a too-early bulk costs at most one `optimize`; a too-late per-row
 /// erase costs milliseconds a clip). The floor of 64 holds below ~25k rows, where both paths
 /// are a fraction of a second and the per-row cost per clip is lower.
@@ -2542,14 +2542,14 @@ pub(super) fn bulk_erase_threshold(live_rows: u64) -> usize {
 ///
 /// **Two ways to keep an erased clip's terms out of the search index, chosen by size.** FTS5's
 /// `secure-delete` (on for this index since migration 8) removes a row's terms as the row goes,
-/// which is right for a single delete or an eviction — and costs about a millisecond a row on
+/// which is right for a single delete or an eviction, and costs about a millisecond a row on
 /// a 20k-clip history, growing with the index, so erasing a whole history row by row held the
 /// store's lock for 22 s at 20k (measured; the verifier saw 25.5 s) and would hold it for
 /// minutes at 100k, long enough for macOS to kill Dibs at logout mid-transaction with
 /// nothing erased. So from [`bulk_erase_threshold`] rows the same transaction turns it off, deletes,
-/// runs FTS5's `optimize` — which merges every segment into one, dropping the deleted rows'
+/// runs FTS5's `optimize`, which merges every segment into one, dropping the deleted rows'
 /// terms rather than tombstoning them, and frees the old segment pages for `secure_delete` to
-/// overwrite — and turns it back on. One transaction, so a crash can never leave the index
+/// overwrite, and turns it back on. One transaction, so a crash can never leave the index
 /// with `secure-delete` off.
 fn erase(store: &Store, ids: &[String], held_before: Option<&str>) -> Result<EvictionReport> {
     if ids.is_empty() {
@@ -2563,7 +2563,7 @@ fn erase(store: &Store, ids: &[String], held_before: Option<&str>) -> Result<Evi
         let mut guard = store.conn();
         let tx = guard.transaction()?;
         // Read in the same transaction as the erase, before it: the threshold is about the
-        // index `optimize` would rewrite, which is this table as it stands — the census's
+        // index `optimize` would rewrite, which is this table as it stands, the census's
         // rows (migration 9). Below the floor the count cannot change the answer, so it is
         // not read.
         let bulk = ids.len() >= BULK_ERASE_MIN && {
@@ -2618,8 +2618,8 @@ fn erase(store: &Store, ids: &[String], held_before: Option<&str>) -> Result<Evi
 /// statements and a trigger per row, which was most of what was left after `secure-delete`
 /// came off (2.3 s → see `erase`).
 ///
-/// The ids go into a TEMP table, the guard is applied to them once — the caller holds the only
-/// connection, so nothing can change between that and the deletes — and then the index rows,
+/// The ids go into a TEMP table, the guard is applied to them once, the caller holds the only
+/// connection, so nothing can change between that and the deletes, and then the index rows,
 /// the file paths and the clip rows are each one statement. The index rows go first so the
 /// per-row delete trigger on `clips` finds nothing left to do.
 fn erase_in_bulk(
@@ -2698,7 +2698,7 @@ pub fn blob_root(app_data_dir: &Path) -> PathBuf {
 }
 
 /// Every blob file no `clip_flavors` row refers to, unlinked, with **none** of the launch
-/// sweep's guards — for the tests that assert an erasure or an eviction left nothing for a
+/// sweep's guards, for the tests that assert an erasure or an eviction left nothing for a
 /// sweep to find. Production never calls it: [`sweep_at_launch`] is the only sweep that runs,
 /// and it moves orphans aside rather than unlinking them, and only for a store that owns the
 /// files beside it ([`sweep_blobs`]).
@@ -2723,7 +2723,7 @@ pub(crate) fn sweep_orphaned_blobs(store: &Store, app_data_dir: &Path) -> Result
 /// How recent a file the launch sweep leaves alone: ten minutes.
 ///
 /// A capture writes its blobs and then inserts the row that names them, so for a
-/// moment every blob it writes is an orphan by this module's definition — and the
+/// moment every blob it writes is an orphan by this module's definition, and the
 /// sweep runs while capture runs, in this process and, through a handover
 /// (`instance.rs`), in the predecessor still finishing its last copy. A capture
 /// takes seconds at worst; the margin is the rest. An orphan younger than this,
@@ -2734,10 +2734,10 @@ pub const SWEEP_SPARES_FILES_NEWER_THAN: Duration = Duration::from_secs(10 * 60)
 /// window's own default (`clipboard.keepDeletedForDays`).
 ///
 /// The sweep's verdict is "no row names this file", and it can be wrong about a history the
-/// store cannot see — every guard in [`sweep_blobs`] exists because one such case was found. So
+/// store cannot see, every guard in [`sweep_blobs`] exists because one such case was found. So
 /// a file is moved into [`ORPHANS_DIR`] rather than unlinked: under a folder named for the
 /// second it was moved, in its clip's directory, by its own name. A wrong verdict is then a
-/// `mv` back into `blobs/` for a week, not a loss — unless the user erases everything first,
+/// `mv` back into `blobs/` for a week, not a loss, unless the user erases everything first,
 /// which takes the held files with the rest (`trash::forget_everything`).
 pub const ORPHANS_KEPT_FOR: Duration = Duration::from_secs(7 * 86_400);
 
@@ -2746,17 +2746,17 @@ pub const ORPHANS_KEPT_FOR: Duration = Duration::from_secs(7 * 86_400);
 pub const ORPHANS_DIR: &str = "blobs-orphaned";
 
 /// Left beside the database by the launch that opened a copy taken before a migration and put
-/// back by hand (`migrations::is_a_copy_put_back`) — the newer-version alert's way back. Its
+/// back by hand (`migrations::is_a_copy_put_back`), the newer-version alert's way back. Its
 /// modification time is that launch's, and no blob file from before it is ever an orphan
 /// ([`sweep_blobs`]).
 ///
 /// **Why.** The copy's rows are the history as it was before the upgrade. Every clip captured
 /// since is named only by the newer history the user moved somewhere else, as the alert told
-/// them to, so to this store each of its files is named by nothing — and the sweep took them a
+/// them to, so to this store each of its files is named by nothing, and the sweep took them a
 /// few launches later, when there were few enough to pass its share cap, and deleted them a week
 /// after that. They are the newer history's files, and the user may put it back. Not "skip one
 /// sweep": the next launch's would take them all the same. Every file from before the restore is
-/// spared for good, which also spares that history's crash orphans — disk, not data.
+/// spared for good, which also spares that history's crash orphans, disk, not data.
 pub const RESTORED_MARKER: &str = "restored-from-a-copy";
 
 /// Write [`RESTORED_MARKER`] beside the store, now. Logged, never fatal: without it the only cost
@@ -2784,8 +2784,8 @@ fn restored_at(dir: &Path) -> Option<SystemTime> {
 /// The most orphans one sweep moves aside: 64, or a tenth of the files under the root if that
 /// is more. Beyond it the sweep moves nothing and says so.
 ///
-/// Orphans arrive a few at a time — a crash mid-capture leaves one clip's files, a killed
-/// eviction pass at most `EVICT_MAX_PER_PASS` (12) clips' — so 64 is several interrupted writes
+/// Orphans arrive a few at a time, a crash mid-capture leaves one clip's files, a killed
+/// eviction pass at most `EVICT_MAX_PER_PASS` (12) clips', so 64 is several interrupted writes
 /// even in a small history, and a tenth scales that to a large one. A sweep that would take
 /// more is far likelier looking at a database that no longer describes this folder than at
 /// that many interrupted writes, and a moved file is a clip that no longer pastes. What it
@@ -2796,7 +2796,7 @@ pub const MASS_SWEEP_FLOOR: usize = 64;
 /// What one sweep did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BlobSweep {
-    /// Nothing was touched, and why — logged, because a sweep that never runs is otherwise
+    /// Nothing was touched, and why, logged, because a sweep that never runs is otherwise
     /// invisible.
     Skipped(String),
     /// `held` orphans moved into [`ORPHANS_DIR`]; `expired` of its folders deleted, having
@@ -2804,14 +2804,14 @@ pub enum BlobSweep {
     Swept { held: usize, expired: usize },
 }
 
-/// Sweep the blob root once, on a thread of its own — what `lib.rs` runs at launch, once the
+/// Sweep the blob root once, on a thread of its own, what `lib.rs` runs at launch, once the
 /// store is open and its migrations have run. See [`sweep_blobs`] for what it will and will
 /// not touch.
 ///
 /// It had no caller. Its doc comment, `capture::pipeline` and `lib.rs` all relied on it as the
 /// backstop, and so every file it exists for stayed on disk for good: a crash between a blob's
 /// write and its row, a `store_flavors` that died of a full disk part-way, and an erasure that
-/// committed its rows and was killed before it unlinked — "clear history when Dibs quits"
+/// committed its rows and was killed before it unlinked: "clear history when Dibs quits"
 /// cut short by a logout, or a hidden screenshot's erase. The byte budget counts clips, so none
 /// of it was counted either. Off the main thread because the walk is a `read_dir` per clip with
 /// a file.
@@ -2837,15 +2837,15 @@ pub fn sweep_at_launch(
 /// Move aside the blob files no row names, and delete what was moved aside a week ago.
 ///
 /// **Only for a store that owns the files beside it.** After `recovery` moves a damaged
-/// database aside and opens an empty one, every blob is unreferenced — the quarantined history
-/// is what names them — and a sweep that trusted the empty store took every image and long
+/// database aside and opens an empty one, every blob is unreferenced, the quarantined history
+/// is what names them, and a sweep that trusted the empty store took every image and long
 /// text it had, at that launch and every later one. The same holds for a store in memory
 /// standing in for a history that could not be opened, a missing or zero-length `dibs.db`
 /// that opened empty, and anything else that leaves the rows describing some other folder. So
 /// it does nothing, and says why ([`BlobSweep::Skipped`]), when:
 ///
 /// - the store is not [`Store::sweepable`], or does not live in `app_data_dir`;
-/// - a quarantined database is beside it (`recovery::quarantine_beside`) — at the launch that
+/// - a quarantined database is beside it (`recovery::quarantine_beside`), at the launch that
 ///   moved it aside and at every one after, until the user deals with it;
 /// - another history is beside it (`recovery::other_history_beside`), such as one a copy of
 ///   another release keeps in this folder under its own name;
@@ -2860,8 +2860,8 @@ pub fn sweep_at_launch(
 /// wall clock set back after launch would otherwise make a blob written a second ago look as
 /// old as the launch. A file whose age cannot be read is left alone.
 ///
-/// A file is matched to its row by its place under the root — its clip's directory and its own
-/// name — rather than by the absolute path the row stores, so a database back under another
+/// A file is matched to its row by its place under the root, its clip's directory and its own
+/// name, rather than by the absolute path the row stores, so a database back under another
 /// root (a renamed home folder) still names its files. The root is walked before the database
 /// is asked, so a file is judged only against rows committed after it was found.
 pub fn sweep_blobs(
@@ -2872,7 +2872,7 @@ pub fn sweep_blobs(
 ) -> Result<BlobSweep> {
     if !store.sweepable() || store.dir() != Some(app_data_dir) {
         return Ok(BlobSweep::Skipped(
-            "the store is not the history these files belong to — it is in memory, lives \
+            "the store is not the history these files belong to, it is in memory, lives \
              elsewhere, or replaced a database that was moved aside"
                 .into(),
         ));
@@ -2978,7 +2978,7 @@ fn expire_orphans(app_data_dir: &Path, now: SystemTime) -> usize {
     expired
 }
 
-/// Delete every folder of [`ORPHANS_DIR`] now, whatever its age — for an erase of everything
+/// Delete every folder of [`ORPHANS_DIR`] now, whatever its age, for an erase of everything
 /// (`trash::forget_everything`): a held file is a clip's bytes the user has asked to be gone.
 /// Logged, never fatal; nothing there is not a problem.
 pub(crate) fn forget_orphans(app_data_dir: &Path) {
@@ -2991,18 +2991,18 @@ pub(crate) fn forget_orphans(app_data_dir: &Path) {
 }
 
 /// Remove every blob file under `app_data_dir`'s root that no row of `store` names, and each
-/// clip directory it empties — for an erase of everything (`trash::forget_everything`, and the
+/// clip directory it empties, for an erase of everything (`trash::forget_everything`, and the
 /// launch that finishes one), never for housekeeping. Returns how many files went.
 ///
 /// **What it takes, and why that is the history the user asked to forget.** Once the erase has
 /// removed every row, the files no row names are the ones only something else names: a
-/// quarantined history's (`recovery`) — the sweep stands down while one is beside the store, so
-/// they were never reclaimed — an erase cut short before its unlinks, a crash between a file and
+/// quarantined history's (`recovery`), the sweep stands down while one is beside the store, so
+/// they were never reclaimed, an erase cut short before its unlinks, a crash between a file and
 /// its row. Each is a clip's bytes from before the erase.
 ///
 /// **What it never takes: the live history's files.** A row that names a file keeps it, matched
 /// as the sweep matches them ([`blob_key`]), and a capture's files are named by nothing until its
-/// row commits — so the walk and the read of the rows happen under [`Store::blob_lock`], which a
+/// row commits, so the walk and the read of the rows happen under [`Store::blob_lock`], which a
 /// capture holds from its first file to its row. A copy that landed during the erase is in the
 /// rows by the time they are read, and one that starts after waits for the walk to end. None of
 /// the sweep's guards apply: they exist because a sweep's verdict can be wrong about a history
@@ -3045,7 +3045,7 @@ fn referenced_blob_keys(store: &Store) -> Result<HashSet<(std::ffi::OsString, st
         .collect())
 }
 
-/// Where a blob sits under the root — its clip's directory and its own name — which is
+/// Where a blob sits under the root, its clip's directory and its own name, which is
 /// how the sweep matches a file to the row that names it.
 fn blob_key(path: &Path) -> Option<(std::ffi::OsString, std::ffi::OsString)> {
     Some((path.parent()?.file_name()?.to_owned(), path.file_name()?.to_owned()))
@@ -3060,8 +3060,8 @@ fn blob_key(path: &Path) -> Option<(std::ffi::OsString, std::ffi::OsString)> {
 /// recursed into, and every file under it is by definition unreferenced.
 ///
 /// `DirEntry::file_type()` is the fix: on Unix it comes from the directory entry
-/// itself and describes the link, not its target. A symlink is skipped outright
-/// — Dibs never creates one here, so anything we find is not ours.
+/// itself and describes the link, not its target. A symlink is skipped outright:
+/// Dibs never creates one here, so anything we find is not ours.
 fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -3134,7 +3134,7 @@ pub(super) fn row_to_clip(row: &rusqlite::Row<'_>) -> rusqlite::Result<Clip> {
     })
 }
 
-/// A clip's flavours in the order the copy brought them, as `paste_sources` reads them — the order
+/// A clip's flavours in the order the copy brought them, as `paste_sources` reads them, the order
 /// the preview's types row lists and `get_clip_image` chooses by. By UTI, which is what the primary
 /// key's index answers without the `ORDER BY`, the row listed every clip alphabetically.
 pub(super) fn load_flavors(conn: &Connection, clip_id: &str) -> Result<Vec<ClipFlavor>> {
@@ -3161,7 +3161,7 @@ pub(super) fn load_flavors(conn: &Connection, clip_id: &str) -> Result<Vec<ClipF
 // date-time crate is a large dependency to add to a version set for it.
 //
 // Fixed-width and second-resolution on purpose. Every comparison in this module
-// is a *string* comparison — `last_copied_at < cutoff` — which is only
+// is a *string* comparison, `last_copied_at < cutoff`, which is only
 // equivalent to a chronological one while every timestamp has the same shape.
 // Adding fractional seconds later would silently break ordering against rows
 // written without them, so ties are broken on the uuidv7 id instead.
@@ -3237,7 +3237,7 @@ mod tests {
     }
 
     /// AGENTS.md §1.4, and `ActionContext`'s precedent: a `{:?}` of a clip on its way into the
-    /// store — in a log line, or inside a panic message an `unwrap` printed — names lengths,
+    /// store, in a log line, or inside a panic message an `unwrap` printed, names lengths,
     /// never content. The derived `Debug` printed `preview_text` and every inline byte, and the
     /// bytes in decimal, where no quote-based redaction can see them.
     #[test]
@@ -3506,7 +3506,7 @@ mod tests {
     fn a_named_clip_survives_every_eviction_budget() {
         // The reason naming implies pinning, asserted rather than argued. Each
         // of the three budgets is run at a setting that would remove this clip
-        // if the pin had not come with the name — and a clip the user labelled
+        // if the pin had not come with the name, and a clip the user labelled
         // and then lost is exactly Maccy #1220.
         let s = store();
         let now = UNIX_EPOCH + Duration::from_secs(1_800_000_000);
@@ -3537,7 +3537,7 @@ mod tests {
 
         assert!(
             get(&s, &named.id).unwrap().is_some(),
-            "a named clip was evicted — by age, by count or by bytes"
+            "a named clip was evicted, by age, by count or by bytes"
         );
     }
 
@@ -3595,7 +3595,7 @@ mod tests {
     fn naming_a_clip_keeps_the_rest_of_its_meta() {
         // `meta` also holds an image's dimensions and its thumbnail. Replacing
         // the document instead of patching it would make a thumbnail vanish the
-        // first time its clip was renamed — a bug nobody would connect to
+        // first time its clip was renamed, a bug nobody would connect to
         // renaming.
         let s = store();
         let clip = NewClip {
@@ -3711,7 +3711,7 @@ mod tests {
     #[test]
     fn naming_a_clip_that_is_no_longer_there_reports_it_rather_than_inserting() {
         // A rename can arrive after eviction removed the row. That is ordinary,
-        // not an error — and it must not conjure a clip with no content.
+        // not an error, and it must not conjure a clip with no content.
         let s = store();
 
         assert!(set_label(&s, "no-such-clip", Some("name")).unwrap().is_none());
@@ -3742,7 +3742,7 @@ mod tests {
         // Documenting a decision, not an oversight. Uniqueness is not enforced:
         // a UNIQUE index would make "call this one token as well" fail at the
         // database, and the only cost of a collision is that the ⌥<letter>
-        // lookup takes the first match (`ClipboardSurface.tsx:427`) — one clip
+        // lookup takes the first match (`ClipboardSurface.tsx:427`), one clip
         // loses a shortcut, nothing loses data. Enforcing it would need a
         // migration, which is not this module's to write.
         let s = store();
@@ -3777,13 +3777,13 @@ mod tests {
     #[test]
     fn deleting_a_clip_unlinks_its_on_disk_blob() {
         // ON DELETE CASCADE covers rows and nothing else. A row-only delete is
-        // precisely how a database shrinks while the disk keeps growing —
+        // precisely how a database shrinks while the disk keeps growing:
         // Maccy #384's 10 GB.
         //
         // The premise moved with DIBS-M55: a delete now holds the clip, files and
         // all, for the user's window, so the unlink happens when that window ends
         // rather than in the delete's own call. What this still asserts is that it
-        // *does* happen — the window is bounded, and past it the file and its
+        // *does* happen, the window is bounded, and past it the file and its
         // directory are gone. The name is kept because `spec-trace.tsv` (DIBS-081)
         // names this function, and the sentence is still true of a delete: it is
         // the delete that sends the blob off the disk, a week later.
@@ -3832,8 +3832,8 @@ mod tests {
         // their blob directory by hand must not get a permanently unremovable
         // clip.
         //
-        // Premise moved with DIBS-M55: a user's delete no longer unlinks anything
-        // — it holds the clip, files and all — so through `delete` the missing file
+        // Premise moved with DIBS-M55: a user's delete no longer unlinks anything,
+        // it holds the clip, files and all, so through `delete` the missing file
         // is never touched and this test could not fail. The unlink now lives in
         // the erasure every other path shares (`delete_ids`: the window's purge,
         // eviction, a hidden clip's delete, forgetting on quit), so it is asserted
@@ -3992,7 +3992,7 @@ mod tests {
     fn the_byte_walk_spares_the_clip_a_capture_just_stored_even_when_an_older_clip_is_stamped_later() {
         // TKT-057. The walk goes oldest-first by `last_copied_at`, so "the new clip is last" is
         // a property of the clock rather than of the code. A clock that was ahead when an older
-        // clip was stored (and has since been corrected) puts that clip *after* the new one —
+        // clip was stored (and has since been corrected) puts that clip *after* the new one,
         // and the walk then deletes the copy the user has just made, which is the defect in a
         // new costume. Capture checks up front that the copy can fit; this makes the walk honour
         // that check whatever the timestamps say.
@@ -4025,7 +4025,7 @@ mod tests {
     #[test]
     fn the_drain_spares_the_clip_a_capture_just_stored_when_that_capture_gave_way_to_it() {
         // TKT-057 through the drain. A capture's pass gives way to a drain at work (s-forever),
-        // so the eviction that capture would have run is the drain's — and the drain did not
+        // so the eviction that capture would have run is the drain's, and the drain did not
         // know which clip had just been stored. A clip stamped while the clock was ahead
         // outranks the copy in every walk, so the drain's pass took the copy instead.
         let dir = tempfile::tempdir().unwrap();
@@ -4114,7 +4114,7 @@ mod tests {
     fn sparing_a_clip_the_count_never_held_does_not_cost_the_history_a_place() {
         // The spared clip gives up one of the N kept places only if it is one of the unpinned
         // rows being counted. A pinned clip is outside the count already, so sparing it must
-        // leave all N places to the unpinned clips — a bare `OFFSET n - 1` would delete one
+        // leave all N places to the unpinned clips, a bare `OFFSET n - 1` would delete one
         // clip the budget had room for.
         let s = store();
         let pinned = text_clip("pinned", "kept anyway", "2026-10-13T09:00:00Z");
@@ -4169,8 +4169,8 @@ mod tests {
                 .any(|step| step.contains("USING INDEX idx_clips_pinned_last_copied")),
             "the count phase does not walk the recency index: {plan:?}"
         );
-        // Per step and trimmed: `USE TEMP B-TREE FOR LAST TERM OF ORDER BY` — the `id`
-        // tie-break, which only sorts rows that share a timestamp — is the shipped plan and
+        // Per step and trimmed: `USE TEMP B-TREE FOR LAST TERM OF ORDER BY`, the `id`
+        // tie-break, which only sorts rows that share a timestamp, is the shipped plan and
         // contains this one's words.
         assert!(
             !plan
@@ -4193,7 +4193,7 @@ mod tests {
     fn the_byte_total_is_the_sum_of_the_live_clips_costs_and_the_window_holds_the_rest() {
         // The arithmetic the budget and every walk agree on: the total is Σ cost over the live
         // clips, the window's is Σ cost over the held, and a delete moves exactly the deleted
-        // clip's cost from one to the other — nothing left behind, nothing raised. Under the
+        // clip's cost from one to the other, nothing left behind, nothing raised. Under the
         // page model a delete could raise the total (the verifier, round 3).
         let dir = tempfile::tempdir().unwrap();
         let s = store();
@@ -4250,7 +4250,7 @@ mod tests {
     #[test]
     fn pinned_bytes_charges_the_pins_what_the_byte_total_charges_them_and_nothing_for_a_held_pin() {
         // The part of the budget eviction can never free, which is what capture subtracts to
-        // learn how much room a new copy has — so it must charge a pin exactly what the total
+        // learn how much room a new copy has, so it must charge a pin exactly what the total
         // does: its cost. It summed the flavours once, against a total that counted more, and
         // that left the room too large and let in a copy its own eviction pass could not fit
         // (TKT-057). A pin in the delete window keeps `pinned = 1` and must cost nothing: it is
@@ -4272,7 +4272,7 @@ mod tests {
         let pins = pinned_bytes(&s).unwrap();
         assert_eq!(pins, cost_of(&s, &file_pin) + cost_of(&s, &text_pin.id), "the two live pins");
 
-        // And it is what the total loses when they go — the same number from the other side.
+        // And it is what the total loses when they go, the same number from the other side.
         let before = total_bytes(&s).unwrap();
         delete(&s, &file_pin).unwrap();
         delete(&s, &text_pin.id).unwrap();
@@ -4334,7 +4334,7 @@ mod tests {
 
     #[test]
     fn a_pin_sent_twice_is_one_pin_and_an_unpin_sent_twice_one_unpin() {
-        // The UI re-check, #9: told its pin "may still finish", the user presses ⌥P again — and a flip
+        // The UI re-check, #9: told its pin "may still finish", the user presses ⌥P again, and a flip
         // sent twice was a pin then an unpin. The panel sends the state it means (`pin_to`), so the
         // same request again changes nothing more, and the clip handed back is as it stands.
         let s = store();
@@ -4354,8 +4354,8 @@ mod tests {
     #[test]
     fn two_toggles_at_once_are_two_flips_never_one_pin_twice() {
         // Final hunt 040 #3: `toggle_pin` runs off the main thread since 0.4.0, and it read the
-        // clip, then wrote `!pinned`, then read it again, each under its own lock. ⌥P twice — or a
-        // double-click on the ★ — was two toggles that both read "unpinned": pinned twice, and the
+        // clip, then wrote `!pinned`, then read it again, each under its own lock. ⌥P twice, or a
+        // double-click on the ★, was two toggles that both read "unpinned": pinned twice, and the
         // second press, meant to undo the first, did nothing. A toggle is one statement now, so N
         // toggles from two threads at once are N flips: the clip ends as it started, and every
         // flip reports the state it made, half of them pinned.
@@ -4424,8 +4424,8 @@ mod tests {
 
         let policy = EvictionPolicy::from_settings(&settings);
 
-        // No count ceiling — the default was 999, Maccy's, and is unlimited since
-        // the history was measured flat at a million clips (`settings/schema.rs`) —
+        // No count ceiling, the default was 999, Maccy's, and is unlimited since
+        // the history was measured flat at a million clips (`settings/schema.rs`),
         // and §15.5.2's 2 GiB, the size budget Maccy has no equivalent of, which is
         // therefore the one bound a default history has. Asserted together because
         // they are one promise: "keep everything" is only responsible beside a
@@ -4437,7 +4437,7 @@ mod tests {
 
     // ── orphan sweeping ──────────────────────────────────────────────────
 
-    /// A store on disk in `dir`, as the launch opens one — the only kind a sweep runs for.
+    /// A store on disk in `dir`, as the launch opens one, the only kind a sweep runs for.
     fn store_in(dir: &Path) -> Store {
         Store::open(&dir.join("dibs.db")).unwrap()
     }
@@ -4502,7 +4502,7 @@ mod tests {
     #[test]
     fn the_launch_sweep_reclaims_an_old_orphan_and_spares_a_referenced_blob_and_a_capture_in_flight() {
         // DIBS-068: the sweep existed, was tested, and nothing in the shipped app called it, so a
-        // crash's orphan stayed on disk for good. Now the launch path runs it on its own thread —
+        // crash's orphan stayed on disk for good. Now the launch path runs it on its own thread,
         // while capture runs, so the blob a capture has written and not yet named in a row is
         // the one it must not take.
         let dir = tempfile::tempdir().unwrap();
@@ -4525,7 +4525,7 @@ mod tests {
 
     /// The newer-version alert's way back: move the history away and rename the copy taken before
     /// the migration into its place. The copy's rows are the history as it was before the upgrade,
-    /// so every file captured since — named only by the history the user moved away — was an orphan
+    /// so every file captured since, named only by the history the user moved away, was an orphan
     /// to the sweep, moved aside a launch or two later and deleted a week after that. From the
     /// launch that opens the copy, no file from before it is the sweep's; one written after is.
     #[test]
@@ -4577,7 +4577,7 @@ mod tests {
 
     #[test]
     fn a_blob_is_matched_to_its_row_by_its_place_under_the_root_not_by_the_roots_path() {
-        // A database back under another root — a renamed home folder, a restore — names its files
+        // A database back under another root, a renamed home folder, a restore, names its files
         // by paths that no longer start where the sweep walks. Matching whole paths swept every one
         // of them: recoverable data deleted to save disk.
         let dir = tempfile::tempdir().unwrap();
@@ -4600,7 +4600,7 @@ mod tests {
     #[test]
     fn a_quarantined_history_s_files_are_never_swept_at_that_launch_or_any_later_one() {
         // The re-check's data loss. `recovery` moved a damaged database aside and opened an empty
-        // one; every blob was then named by no row — the quarantined history is what names them —
+        // one; every blob was then named by no row, the quarantined history is what names them,
         // and the sweep took every image and long text it had, at that launch and every one after.
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("dibs.db");
@@ -4627,7 +4627,7 @@ mod tests {
         // The 0.5.1 final review's F3. A 0.5.0 run after 0.5.1 began a history of its own beside
         // `dibs.db`, under the name 0.5.0 gave it, and wrote its images into the same `blobs/`. No
         // row of `dibs.db` names them, so the launch after took each one past the sweep's margin to
-        // `orphans/`, and a week later deleted it — while the alert at that launch said nothing had
+        // `orphans/`, and a week later deleted it, while the alert at that launch said nothing had
         // been deleted. Any history beside this one is the same case, whatever its name.
         let dir = tempfile::tempdir().unwrap();
         let s = store_in(dir.path());
@@ -4750,7 +4750,7 @@ mod tests {
         // Spec §15.5.2 demands this be a regression test rather than a hope:
         // users report a 10 GB database and ~1 GB RSS because nothing is ever
         // purged. 10,000 inserts against a 999 cap, with on-disk blobs, asserts
-        // all three halves of the fix — the count settles, the bytes settle,
+        // all three halves of the fix, the count settles, the bytes settle,
         // and the files that backed the evicted rows are gone from disk.
         let dir = tempfile::tempdir().unwrap();
         let s = store();
@@ -4828,7 +4828,7 @@ mod tests {
         // comment is the whole of the reason.**
         //
         // It used to be: `resident_kib()` before the loop, again after, and
-        // `assert!(growth_mib < 256)` — inside an `if let (Some, Some)`. Four
+        // `assert!(growth_mib < 256)`: inside an `if let (Some, Some)`. Four
         // things were wrong with it at once, and together they made a green run
         // evidence of nothing:
         //
@@ -4839,7 +4839,7 @@ mod tests {
         // 2. **The process is shared.** This is one of ~1,200 tests in one
         //    binary under `-j 2`, so the RSS read includes every other test's
         //    allocations, and `saturating_sub` meant a concurrent test *freeing*
-        //    memory read as zero growth — passing for the wrong reason.
+        //    memory read as zero growth, passing for the wrong reason.
         // 3. **It skipped rather than failed.** An unreadable `ps` was
         //    indistinguishable from a pass, which is this repository's own named
         //    failure mode (`secrets.rs`, `actions/ranking_fixture.rs`).
@@ -4856,7 +4856,7 @@ mod tests {
         //
         // What stays here is everything above: the count settles at the cap, the
         // bytes settle under the byte budget, and the blobs behind evicted rows
-        // leave the disk. Those are assertions about a count cap a user CHOOSES —
+        // leave the disk. Those are assertions about a count cap a user CHOOSES:
         // 999 was the shipped default when this was written and is now just the
         // number a Maccy user may type in. The default has no count cap, and its
         // steady state is
@@ -4922,7 +4922,7 @@ mod tests {
     #[test]
     fn iso8601_strings_sort_chronologically() {
         // Every age comparison in this module is a string comparison. That is
-        // only valid while the format is fixed-width — which is why there are
+        // only valid while the format is fixed-width, which is why there are
         // no fractional seconds.
         let mut stamps: Vec<String> = [0u64, 86_399, 86_400, 1_600_000_000, 1_800_000_000]
             .iter()
@@ -4956,7 +4956,7 @@ mod tests {
         insert(s, &text_clip(text, text, "2026-09-17T10:00:00Z")).unwrap()
     }
 
-    /// Rows whose **preview** contains `needle` — what the list draws, and what a
+    /// Rows whose **preview** contains `needle`, what the list draws, and what a
     /// masked row would leak to the highlighter.
     ///
     /// This was the search predicate when these tests were written
@@ -5000,8 +5000,8 @@ mod tests {
     #[test]
     fn an_inserted_clips_whole_text_is_indexed_and_not_just_its_preview() {
         // The 4 KiB cliff at its source. `preview_text` stops at
-        // PREVIEW_TEXT_MAX_BYTES, so indexing that column — as migration 1's
-        // `clips_fts` did — is what made a word 5 KiB into a document unfindable.
+        // PREVIEW_TEXT_MAX_BYTES, so indexing that column, as migration 1's
+        // `clips_fts` did, is what made a word 5 KiB into a document unfindable.
         let s = store();
         let mut text = "filler ".repeat(1024);
         assert!(text.len() > crate::contracts::PREVIEW_TEXT_MAX_BYTES);
@@ -5022,8 +5022,8 @@ mod tests {
     #[test]
     fn a_clip_that_arrives_already_hidden_is_never_indexed_by_its_contents() {
         // The one door the `clip_search_secret` trigger does not cover: it fires on
-        // UPDATE, and an INSERT of an already-hidden row — which M4's sync merge will
-        // eventually do — would otherwise index the very text the flag exists to hide.
+        // UPDATE, and an INSERT of an already-hidden row, which M4's sync merge will
+        // eventually do, would otherwise index the very text the flag exists to hide.
         let s = store();
         let clip = insert(&s, &{
             let mut new = text_clip("tok", "ghp_averyrealsecrettoken", "2026-09-17T10:00:00Z");
@@ -5043,7 +5043,7 @@ mod tests {
         // `preview_text` and every search filters on it, so a secret whose preview still
         // held the token would be both visible and findable however carefully the UI hid
         // it. It would also leak through the highlighter, which paints match spans over the
-        // preview — matched characters of a password, drawn on screen.
+        // preview, matched characters of a password, drawn on screen.
         let s = store();
         let clip = secret_fixture(&s, "ghp_averyrealsecrettoken");
         set_label(&s, &clip.id, Some("prod deploy token")).unwrap();
@@ -5068,7 +5068,7 @@ mod tests {
             matching(&s, "averyrealsecrettoken").is_empty(),
             "the token is still reachable by searching for it"
         );
-        // Findable by name — the whole reason the preview becomes the name rather than
+        // Findable by name: the whole reason the preview becomes the name rather than
         // going blank. A blank preview cannot be reached by any query at all, and "Dibs
         // lost my token" is worse than showing a name.
         assert_eq!(matching(&s, "deploy").len(), 1);
@@ -5131,8 +5131,8 @@ mod tests {
     #[test]
     fn a_secret_with_no_name_hides_everything_rather_than_refusing() {
         // Naming first is the better flow and the UI says so, but refusing to hide an
-        // unnamed clip would mean the one moment a user reaches for this — a token already
-        // on screen in front of someone — is the moment it does not work.
+        // unnamed clip would mean the one moment a user reaches for this, a token already
+        // on screen in front of someone, is the moment it does not work.
         let s = store();
         let clip = secret_fixture(&s, "ghp_averyrealsecrettoken");
 
@@ -5245,7 +5245,7 @@ mod tests {
     #[test]
     fn a_zero_byte_budget_means_unlimited_rather_than_delete_everything() {
         // Spec §15.5.2. `0` is what `clipboard.maxTotalBytes` documents as
-        // unlimited, and `over_budget_ids` walks while `total > budget` — so
+        // unlimited, and `over_budget_ids` walks while `total > budget`, so
         // without `if policy.max_total_bytes > 0`, a budget of zero does not
         // mean unlimited, it means *delete every unpinned clip there is*, since
         // no number of deletions makes a non-empty store fit inside zero. The
@@ -5256,7 +5256,7 @@ mod tests {
         let s = store();
 
         // Pinned, and larger than nothing, so this fixture also holds the pin
-        // exemption on the unlimited path — the one setting
+        // exemption on the unlimited path, the one setting
         // `a_named_clip_survives_every_eviction_budget` does not run at.
         let pinned = text_clip("keep", "the one I pinned", "2026-09-01T10:00:00Z");
         insert(&s, &pinned).unwrap();
@@ -5309,8 +5309,8 @@ mod tests {
     #[test]
     fn a_text_clip_costs_the_byte_budget_every_copy_the_database_keeps_of_it() {
         // `clipboard.maxTotalBytes` was enforced against the flavours alone. A text
-        // clip is stored three times — the flavour, `preview_text`, the search
-        // index's own content — plus a trigram index several times the text, plus a
+        // clip is stored three times, the flavour, `preview_text`, the search
+        // index's own content, plus a trigram index several times the text, plus a
         // uuid key, a hash and their indexes. Measured by `examples/depth_probe.rs`
         // (6a51157): 13.85x the flavour bytes for an all-text history, so the shipped
         // 2 GiB admitted about 27 GiB of disk.
@@ -5331,7 +5331,7 @@ mod tests {
         assert!(
             grew >= 3 * flavours,
             "200 text clips grew the budget's total by {grew} bytes for {flavours} bytes of \
-             flavour — fewer than the three copies of the text the database holds"
+             flavour, fewer than the three copies of the text the database holds"
         );
     }
 
@@ -5373,9 +5373,9 @@ mod tests {
     #[test]
     fn a_pass_that_stops_at_its_allowance_still_over_hands_the_rest_to_the_drain() {
         // A pass is bounded (`EVICT_MAX_PER_PASS`), so a history over by more than that many
-        // clips is left over — a backlog, which the drain must carry rather than the next copy
+        // clips is left over, a backlog, which the drain must carry rather than the next copy
         // whenever that comes, while the trim notice says "more will go" (the verifier, at the
-        // merge). One with nothing left to take — every clip pinned — is not, or the drain
+        // merge). One with nothing left to take, every clip pinned, is not, or the drain
         // would spin.
         let s = store();
         for i in 0..300 {
@@ -5418,7 +5418,7 @@ mod tests {
     fn a_history_one_byte_over_its_budget_gives_up_one_clip_not_a_run_of_them() {
         // The steady state of a history at its budget: each capture pushes it over by about
         // one clip. Removing one frees its cost exactly, so one byte over is one clip, the
-        // oldest — and the history is then at or under the budget, which it was not while the
+        // oldest, and the history is then at or under the budget, which it was not while the
         // budget measured pages: removing a small clip freed no page of its own, the walk
         // re-measured, and each capture at the budget cost 1.31 evictions (the verifier,
         // round 3).
@@ -5556,7 +5556,7 @@ mod tests {
     fn one_eviction_removes_a_bounded_number_of_clips_oldest_first_and_the_next_carries_on() {
         // The verifier measured a single capture 4 MiB over the budget at a million
         // clips removing 5,690 clips in 12.1 s (secure-delete makes each delete
-        // ~2 ms there), holding the store's one connection the whole time — so copies
+        // ~2 ms there), holding the store's one connection the whole time, so copies
         // made meanwhile could be missed. One screenshot captured at the budget over a
         // history of short text does exactly that. And the other two budgets are the
         // same shape when a user lowers them: "keep 999" over a million clips was one
@@ -5605,8 +5605,8 @@ mod tests {
     }
     #[test]
     fn notes_and_conversations_do_not_cost_the_clipboard_history_its_budget() {
-        // `total_bytes` counted every page in use in `dibs.db` — and notes, their
-        // index, AI conversations and latches live there too — while the tooltip says
+        // `total_bytes` counted every page in use in `dibs.db`, and notes, their
+        // index, AI conversations and latches live there too, while the tooltip says
         // "Everything the history occupies". So a long note or a long chat moved the
         // budget, and past it the eviction removed CLIPS to pay for text the user had
         // written elsewhere, with nothing on screen to say why. Now the history's own
@@ -5748,7 +5748,7 @@ mod tests {
 
     #[test]
     fn a_drain_with_nothing_to_do_sleeps_until_woken_and_stops_when_told() {
-        // It passed every 2 s for as long as Dibs ran — every budget read again on an
+        // It passed every 2 s for as long as Dibs ran, every budget read again on an
         // idle Mac. It passes at launch, then when woken: by a capture whose pass left a
         // backlog, or by a budget changed in Settings.
         let s = std::sync::Arc::new(store());
@@ -5902,7 +5902,7 @@ mod tests {
     #[test]
     fn the_trim_notice_adds_up_says_when_the_history_fits_again_and_starts_over_once_dismissed() {
         // The banner shows what the ledger holds, and an event that says nothing new
-        // is noise — so: each removal adds up; the pass that finds the history under
+        // is noise, so: each removal adds up; the pass that finds the history under
         // its budget again says so even though it removed nothing (a banner left
         // reading "more will go" was the verifier's finding); a pass that changes
         // nothing says nothing; and a dismissed notice starts from zero.
@@ -5931,7 +5931,7 @@ mod tests {
     }
 
     /// 0.5.0: the mark that keeps a clip on this Mac (`capture::secrecy::META_MARKED_CONCEALED`) is
-    /// added beside what `meta` already holds — a name, a page — never in place of it, and the
+    /// added beside what `meta` already holds, a name, a page, never in place of it, and the
     /// clip's cost moves by exactly the bytes the mark adds (`store::cost` charges metadata by its
     /// length). A clip that is gone is `None`, as every writer here answers.
     #[test]
@@ -5953,7 +5953,7 @@ mod tests {
     /// Owner decision (2026-11-05), the bug hunt's F2-2 leftover: a command run given a clip kept
     /// what it printed in `commands.db` for 30 days after the clip was hidden. `set_secret` is the
     /// hook every hide goes through (the hub, sync's apply, a made clip inheriting a hide), so it
-    /// is here that the shell hears of it — with no shell running, in the file beside the history.
+    /// is here that the shell hears of it, with no shell running, in the file beside the history.
     /// A run given another clip is the control, and showing the clip again brings nothing back.
     #[test]
     fn hiding_a_clip_takes_what_the_commands_it_was_given_printed_out_of_the_shell_history() {

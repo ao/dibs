@@ -9,14 +9,14 @@
 //! precondition. A green test whose fixtures cannot reach the precondition proves nothing.
 //!
 //! So everything here is generated, and every generator is checked for REACH: each property counts
-//! how often its inputs hit the shapes that have broken this engine before — two claims on one hash
+//! how often its inputs hit the shapes that have broken this engine before, two claims on one hash
 //! with a tombstone between their stamps, a contested ⌥-letter, an edit that arrives before its
-//! insert, a restart with records still to come — and asserts a floor on those counts. The counts
+//! insert, a restart with records still to come, and asserts a floor on those counts. The counts
 //! are bounded integers over a fixed seed, never a clock.
 //!
 //! RED FIRST, and precisely which: against the engine before the `from_resolved` fix, the round
 //! trip, the partition, the census and the simulation fail. The join laws over folded records and
-//! the homomorphism passed there — the join had been fixed earlier (`e0990a0`) — and are shown able
+//! the homomorphism passed there, the join had been fixed earlier (`e0990a0`), and are shown able
 //! to fail by planting that commit's `ExistenceClaim::join` defect back. Its `FieldValue`-order
 //! defect is caught only by the join laws over ARBITRARY states, and the colliding-identity
 //! property and the simulation's restores fail against the engine before `accumulate` stopped
@@ -96,7 +96,7 @@ fn check<S: Strategy>(
 }
 
 // =============================================================================================
-// Random record sets: small alphabets, so collisions — the interesting case — are common.
+// Random record sets: small alphabets, so collisions, the interesting case, are common.
 // =============================================================================================
 
 const DEVICES: [&str; 4] = ["aaa", "bbb", "ccc", "ddd"];
@@ -130,8 +130,8 @@ const UNKNOWN_KINDS: [u8; 2] = [7, 99];
 const ITEMS: [(&str, &str); 3] = [("notes", "n1"), ("notes", "n2"), ("settings", "appearance.theme")];
 const ITEM_FIELDS: [&str; 2] = ["title", "body"];
 const ITEM_VALUES: [&str; 3] = ["groceries", "milk, eggs", "\"dark\""];
-/// Boards and snippets (phase 2): two boards and a snippet, their fields — a member field per
-/// hash — and values that collide when folded, so the suffix rule has work.
+/// Boards and snippets (phase 2): two boards and a snippet, their fields, a member field per
+/// hash, and values that collide when folded, so the suffix rule has work.
 const BS_ITEMS: [(&str, &str); 3] = [("boards", "b1"), ("boards", "b2"), ("snippets", "s1")];
 const BS_FIELDS: [&str; 6] = ["name", "position", "clip:H1", "clip:H2", "body", "secret"];
 const BS_VALUES: [&str; 5] = ["Acme", "acme", "M", "true", "false"];
@@ -162,7 +162,7 @@ fn utis_from(mask: u8) -> BTreeSet<String> {
 }
 
 /// A field-edit value, chosen so that every arm of `ingest`'s field match is reached: a clear,
-/// both booleans, and text — which is a malformed value for `pinned` and `secret`.
+/// both booleans, and text, which is a malformed value for `pinned` and `secret`.
 fn literal(choice: usize) -> Option<Literal> {
     match choice {
         0 => None,
@@ -305,7 +305,7 @@ fn boards_and_snippets_hold_their_rules(view: &ResolvedState) -> Result<(), Test
 }
 
 /// A record set with distinct identities. Each record gets `(device, segment, next ordinal)`, so
-/// no two records share a `RecordId` — which a real Nest guarantees, since a sealed segment is
+/// no two records share a `RecordId`, which a real Nest guarantees, since a sealed segment is
 /// never rewritten, and which a careless generator would violate (`merge.rs`'s `in_segment` doc
 /// records a fixture doing exactly that).
 fn arb_log(max: usize) -> impl Strategy<Value = Log> {
@@ -341,7 +341,7 @@ fn split<'a>(log: &'a [(RecordId, Record)], cuts: &[usize]) -> Vec<&'a [(RecordI
 }
 
 /// Through the resume point: resolve each part, keep only what `from_resolved` recovers from the
-/// resolved state, and fold the next part into that — what a device that restarts between every
+/// resolved state, and fold the next part into that, what a device that restarts between every
 /// poll does. (Named for the row rebuild it used to be; see the module docs.)
 fn via_row(parts: &[&[(RecordId, Record)]]) -> ResolvedState {
     let mut state = MergeState::default();
@@ -370,7 +370,7 @@ fn via_lattice(parts: &[&[(RecordId, Record)]]) -> MergeState {
 struct Reach {
     cases: u64,
     /// Two or more existence claims on one hash, and a tombstone whose stamp falls at or above the
-    /// lowest and below the highest — the precondition of the `from_resolved` defect.
+    /// lowest and below the highest, the precondition of the `from_resolved` defect.
     tombstone_between_claims: u64,
     /// One CLAIM with lives on both sides of its hash's tombstone: an id reused after a delete,
     /// which the new-life ruling is about.
@@ -430,7 +430,7 @@ impl Reach {
         }
     }
 
-    /// Each shape must be reached in at least `share` of the cases — a floor, not a target.
+    /// Each shape must be reached in at least `share` of the cases, a floor, not a target.
     fn assert_floor(&self, what: &str, share: f64) {
         let floor = (self.cases as f64 * share) as u64;
         for (shape, count) in [
@@ -488,7 +488,7 @@ fn the_join_is_commutative_associative_and_idempotent_on_the_state() {
 //
 // A folded state is a narrow slice of `MergeState`: no record ever produces an unset stamp with a
 // value, a `NeverSet` at a real stamp, or a tombstone whose `hash` disagrees with its key. A state
-// LOADED from storage can hold any of them — a default column, a half-written row, a hand-repair —
+// LOADED from storage can hold any of them, a default column, a half-written row, a hand-repair,
 // and the resume point is now a stored lattice, so the join has to be a join over the whole type.
 // The `FieldValue` ordering defect `e0990a0` fixed was reachable only from such a state, which is
 // why every property over folded records passes with it planted back.
@@ -627,7 +627,7 @@ fn arb_state() -> impl Strategy<Value = MergeState> {
 }
 
 /// THE PERSISTENCE LAW: `load(save(s)) == s` for EVERY lattice element, not only for the ones a
-/// fold of records can produce — the same generator the join laws run over, because a stored
+/// fold of records can produce, the same generator the join laws run over, because a stored
 /// state is exactly where a state no record could produce comes from. Through a real SQLite
 /// database and real at-rest encryption.
 #[test]
@@ -755,8 +755,8 @@ fn accumulating_a_union_is_the_join_of_accumulating_its_parts() {
             // Duplicates: a part presented twice changes nothing.
             let doubled: Log = log.iter().chain(log.iter()).cloned().collect();
             prop_assert_eq!(accumulate(&doubled), accumulate(&log));
-            // And the engine's own path — each record folded IN PLACE into the lattice it holds,
-            // one at a time, with the parts in between — is the same fold.
+            // And the engine's own path, each record folded IN PLACE into the lattice it holds,
+            // one at a time, with the parts in between, is the same fold.
             let mut in_place = MergeState::default();
             for part in &parts {
                 for pair in part.iter() {
@@ -770,7 +770,7 @@ fn accumulating_a_union_is_the_join_of_accumulating_its_parts() {
 }
 
 /// THE ROUND TRIP. A resolved state must carry the whole lattice element it was resolved from, or
-/// a resume point — which stores the resolved state — forgets something a later record needed.
+/// a resume point, which stores the resolved state, forgets something a later record needed.
 /// This is the law whose failure was the `from_resolved` defect: two claims went in, one came out.
 #[test]
 fn a_resolved_state_gives_back_the_state_it_was_resolved_from() {
@@ -834,7 +834,7 @@ fn the_history_does_not_depend_on_where_the_resume_points_fell_deep() {
 
 // =============================================================================================
 // Pruning (S3, the ruling of 2026-10-29 on "Erase everything"): a clip every Mac deleted keeps its
-// stamps and loses its text — and the tombstone still wins, however the records arrive afterwards.
+// stamps and loses its text, and the tombstone still wins, however the records arrive afterwards.
 // =============================================================================================
 
 /// What the view shows of a history, without the one field pruning may change: a dead hash's
@@ -864,8 +864,8 @@ fn pruning_commutes_with_every_join_and_is_idempotent() {
     );
 }
 
-/// THE SAME PROPERTY AT A LOCAL HORIZON (round 2, item 3): a Mac that erased a clip on its own —
-/// "Clear history on quit" — prunes it at or below the stamp it erased it at, a horizon only it
+/// THE SAME PROPERTY AT A LOCAL HORIZON (round 2, item 3): a Mac that erased a clip on its own,
+/// "Clear history on quit", prunes it at or below the stamp it erased it at, a horizon only it
 /// holds. A fixed horizon per hash keeps `prune(join(prune(a), b)) == prune(join(a, b))`, so a
 /// re-read or a late record is emptied again in the commit that folds it, whatever the order.
 #[test]
@@ -975,7 +975,7 @@ fn a_pruned_history_does_not_depend_on_where_the_resume_points_fell() {
 }
 
 /// THE SCOPE, MEASURED. Every field of every resolved state, at every single cut of every record
-/// set, tallied by field — the measurement `first_difference` could never make, because it stopped
+/// set, tallied by field, the measurement `first_difference` could never make, because it stopped
 /// at the first field and compared `id` first.
 ///
 /// The tally is printed before it is asserted, so a run against an engine that diverges reports
@@ -1101,8 +1101,8 @@ enum Step {
     Restart { mac: usize },
     /// A crash: everything since the last resume point is lost, and re-read.
     Crash { mac: usize },
-    /// A restore from backup: the Mac comes back as it was at its last resume point — its state,
-    /// its Lamport counter AND its place in its own log — so the next records it publishes reuse
+    /// A restore from backup: the Mac comes back as it was at its last resume point, its state,
+    /// its Lamport counter AND its place in its own log, so the next records it publishes reuse
     /// identities it has already published, with different contents. (This replaced a step that
     /// only wound the counter back, which `tick` undid at once: it raises past every stamp the Mac
     /// has seen, its own included.)
@@ -1210,7 +1210,7 @@ struct Mac {
     inbox: Vec<(RecordId, Record)>,
     /// Its Lamport counter.
     clock: u64,
-    /// The counter as last made DURABLE — the ruling of 2026-10-28: persisted before anything
+    /// The counter as last made DURABLE, the ruling of 2026-10-28: persisted before anything
     /// stamped with it is published, so a crash cannot take the counter below a published stamp.
     durable_clock: u64,
     /// What the durable counter was when the last resume point was written, which is what a
@@ -1261,7 +1261,7 @@ impl Mac {
         resolve(&self.lattice)
     }
 
-    /// The next Lamport stamp: one past everything seen, plus this Mac's own skew — made durable
+    /// The next Lamport stamp: one past everything seen, plus this Mac's own skew, made durable
     /// before it is returned, because the caller is about to publish a record carrying it.
     fn tick(&mut self, view: &ResolvedState) -> u64 {
         self.clock = advance(self.clock.max(highest_stamp_seen(view))) + self.skew.lamport_step;
@@ -1291,7 +1291,7 @@ impl Mac {
         }
     }
 
-    /// Write the resume point — the lattice the resolved state carries — THROUGH STORAGE: saved
+    /// Write the resume point, the lattice the resolved state carries, THROUGH STORAGE: saved
     /// to a real database under real at-rest encryption and loaded back, as the engine does.
     fn persist(&mut self) {
         self.persisted = stored(&MergeState::from_resolved(&resolve(&self.lattice)));
@@ -1318,7 +1318,7 @@ impl Mac {
     }
 
     /// A restore from backup: the state, the log position AND the durable counter go back to the
-    /// last resume point — a backup carries the database whole. This is the one way a Mac re-uses
+    /// last resume point, a backup carries the database whole. This is the one way a Mac re-uses
     /// a stamp, and the merge's value tie-break is what converges it.
     fn restore(&mut self) {
         self.crash();
@@ -1547,7 +1547,7 @@ fn run_world(world: &World, reach: &mut SimReach, pruning: bool) -> Result<(), T
         .enumerate()
         .map(|(i, skew)| Mac::new(MACS[i], skew.clone(), pruning))
         .collect();
-    // What a Mac's lattice must be: the fold of what it has seen — pruned, when the Macs prune.
+    // What a Mac's lattice must be: the fold of what it has seen, pruned, when the Macs prune.
     let reference = |log: &Log| if pruning { pruned(&accumulate(log)) } else { accumulate(log) };
     let mut published: Log = Vec::new();
     let mut restarted_with_more_to_come: BTreeSet<usize> = BTreeSet::new();
@@ -1577,7 +1577,7 @@ fn run_world(world: &World, reach: &mut SimReach, pruning: bool) -> Result<(), T
             Step::Act { mac, act, wall_jitter } => {
                 let record = macs[*mac].act(act, *wall_jitter, n as i64);
                 // THE COUNTER RULING, asserted where it would break: no stamp this Mac issued since
-                // its last restore is issued again — through every crash in between.
+                // its last restore is issued again, through every crash in between.
                 if let Some(stamp) = Mac::stamp_of(&record.1) {
                     let device = &mut macs[*mac];
                     if !device.issued.insert(stamp) {
@@ -1659,8 +1659,8 @@ fn run_world(world: &World, reach: &mut SimReach, pruning: bool) -> Result<(), T
         }
     }
 
-    // THE FINALE: everything published reaches everyone — still in a random order, still in
-    // batches, still with a restart between batches — and then every Mac restarts once more, so
+    // THE FINALE: everything published reaches everyone, still in a random order, still in
+    // batches, still with a restart between batches, and then every Mac restarts once more, so
     // the state compared is the one that would be on disk.
     let mut draw = world.finale.iter().cycle();
     for (index, mac) in macs.iter_mut().enumerate() {
@@ -1805,7 +1805,7 @@ fn three_to_five_macs_converge_whatever_the_delivery_restarts_and_clocks_deep() 
 }
 
 /// The 3-5 Mac simulation with every Mac pruning after every fold, as the engine does: the same
-/// worlds — delivery in any order, duplicates, restarts, crashes, restores, skewed clocks — and the
+/// worlds, delivery in any order, duplicates, restarts, crashes, restores, skewed clocks, and the
 /// same assertions, against `prune(fold of everything)`; plus that every clip, tombstone, letter,
 /// item and note is what the UNPRUNED history shows, and that no erased text survives on any Mac.
 #[test]

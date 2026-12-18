@@ -12,7 +12,7 @@
 //! ## Names and symbols that mean several currencies
 //!
 //! `$` is a dozen dollars; "rupees", "dinars", "pesos" and "krona" are several each; `¥` is
-//! yen and yuan. Each is read by where the Mac is ([`Env::region`]) — `$` in Toronto is CAD —
+//! yen and yuan. Each is read by where the Mac is ([`Env::region`]), `$` in Toronto is CAD,
 //! with the most-used one as the default, and an ambiguous reading names itself in the subtitle
 //! ("$ read as USD"), because a conversion from the wrong dollar is a confident wrong answer.
 //!
@@ -279,14 +279,14 @@ fn amount_text(value: f64, code: &str) -> (String, String) {
     }
 }
 
-/// `100 USD → AED`: the amount as calc would show it, not padded to the currency's decimals —
+/// `100 USD → AED`: the amount as calc would show it, not padded to the currency's decimals,
 /// it is the user's number read back, not an answer.
 fn expression(c: &Conversion) -> String {
     let (shown, _) = crate::actions::calc::render_number(c.amount);
     format!("{shown} {} → {}", c.from, c.to)
 }
 
-/// The row, from a rate table — the conversion, or a row saying why there is none: no rate for a
+/// The row, from a rate table, the conversion, or a row saying why there is none: no rate for a
 /// code Frankfurter stopped publishing, or an answer too large to hold.
 pub fn resolve(c: &Conversion, rates: &RateTable, extra: Option<&str>) -> Answer {
     let (value, unit, date) = match rates.convert(c.amount, c.from, c.to) {
@@ -306,7 +306,7 @@ pub fn resolve(c: &Conversion, rates: &RateTable, extra: Option<&str>) -> Answer
     Answer::ready(AnswerKind::Currency, expression(c), format!("{text} {}", c.to), paste, subtitle.join(" · "))
 }
 
-/// The row when the answer is beyond what a number here holds — said as that, not as a missing
+/// The row when the answer is beyond what a number here holds, said as that, not as a missing
 /// rate.
 pub fn too_large(c: &Conversion) -> Answer {
     Answer::ready(AnswerKind::Currency, expression(c), "Too large", "", "The answer is beyond the largest number Dibs can hold")
@@ -334,7 +334,7 @@ pub fn pending(c: &Conversion) -> Answer {
     }
 }
 
-/// The row when there is no table and the fetch failed — the reason on screen, not in the log.
+/// The row when there is no table and the fetch failed, the reason on screen, not in the log.
 pub fn unavailable(c: &Conversion, why: &str) -> Answer {
     Answer::ready(
         AnswerKind::Currency,
@@ -345,7 +345,7 @@ pub fn unavailable(c: &Conversion, why: &str) -> Answer {
     )
 }
 
-/// The row when the table has no rate for `code` — one Frankfurter stopped publishing.
+/// The row when the table has no rate for `code`, one Frankfurter stopped publishing.
 pub fn missing(c: &Conversion, code: &str) -> Answer {
     Answer::ready(
         AnswerKind::Currency,

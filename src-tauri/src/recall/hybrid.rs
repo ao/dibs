@@ -1,13 +1,13 @@
 //! Hybrid search: the index's words, the vectors' meaning, and plain date and app words, as one
-//! ranked answer — for the "by meaning" group in All (`semantic_search`), and for Ask's own
+//! ranked answer, for the "by meaning" group in All (`semantic_search`), and for Ask's own
 //! `semantic_search` tool ([`retrieve`], through `recall::ask`).
 //!
 //! ## How two incomparable scores become one order
 //!
 //! Reciprocal rank fusion: each list ranks its own candidates, and a candidate scores
 //! `Σ 1 / (K + rank)` over the lists it is in. It needs no calibration between a trigram match
-//! and a cosine — which have no common scale, the argument `rows.ts` makes against blending
-//! sections — and a clip both lists found outranks one either found alone. `K = 60` is the
+//! and a cosine, which have no common scale, the argument `rows.ts` makes against blending
+//! sections, and a clip both lists found outranks one either found alone. `K = 60` is the
 //! constant of the paper that named the method (Cormack et al., SIGIR 2009).
 //!
 //! ## What "by meaning" admits
@@ -23,7 +23,7 @@
 //! The filters are answered in SQL on indexed columns (`last_copied_at`), never by reading every
 //! row's `meta` in Rust, and remembered until the history next changes ([`HybridCache`]): typing
 //! on after "yesterday" asks the same filter again on every key. The applications `from X` can
-//! name are kept too, and topped up from the rows added since — never a scan of the history.
+//! name are kept too, and topped up from the rows added since, never a scan of the history.
 
 use super::embed;
 use super::query::{self, Calendar, Epoch, Parsed};
@@ -45,7 +45,7 @@ pub const MIN_MEANING: f32 = 0.30;
 /// How far below the best vector match another may be and still count.
 pub const MEANING_WINDOW: f32 = 0.20;
 
-/// Why a clip is in the answer — the row's label.
+/// Why a clip is in the answer, the row's label.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Why {
@@ -71,11 +71,11 @@ pub struct SemanticMatch {
 #[serde(rename_all = "camelCase")]
 pub struct SemanticResults {
     pub matches: Vec<SemanticMatch>,
-    /// The filters the query named, as written — `["yesterday", "from Slack"]` — for the
+    /// The filters the query named, as written, `["yesterday", "from Slack"]`, for the
     /// group's header.
     pub filters: Vec<String>,
     /// Vault notes the query means, one row each at its best passage (`vault_by_meaning`,
-    /// `Vault::hits_for_chunks`) — drawn and opened as the vault's own rows. Empty when a date
+    /// `Vault::hits_for_chunks`), drawn and opened as the vault's own rows. Empty when a date
     /// or app filter was named (a note has neither), and without a vault.
     pub vault: Vec<crate::vault::index::VaultHit>,
 }
@@ -129,8 +129,8 @@ struct AppsSeen {
 
 /// The newest rowid, and the newest `last_copied_at` of a live clip. Subqueries, each read off an
 /// index, never a scan: `MAX(rowid)` off the table's own, and the newest copy once per value of
-/// `pinned` off `idx_clips_pinned_last_copied` — the only index `last_copied_at` is in, after
-/// `pinned` and only for live rows — the larger of the two kept (each `''` when there is none,
+/// `pinned` off `idx_clips_pinned_last_copied`, the only index `last_copied_at` is in, after
+/// `pinned` and only for live rows, the larger of the two kept (each `''` when there is none,
 /// because a two-argument `max` with a NULL is NULL).
 const NEWEST: &str = "SELECT (SELECT COALESCE(MAX(rowid), 0) FROM clips),
     max(COALESCE((SELECT last_copied_at FROM clips WHERE deleted_at IS NULL AND pinned = 1
@@ -142,7 +142,7 @@ const NEWEST: &str = "SELECT (SELECT COALESCE(MAX(rowid), 0) FROM clips),
 const APPS_ADDED_SINCE: &str = "SELECT DISTINCT source_name FROM clips
   WHERE rowid > ?1 AND source_name IS NOT NULL AND source_name != ''";
 
-/// The apps of the live rows copied at or after a time — a re-copy names its app
+/// The apps of the live rows copied at or after a time, a re-copy names its app
 /// (`capture::provenance`), and stamps the row then; a revival from the delete window makes the
 /// row live again as it does. Through `idx_clips_pinned_last_copied`, a range for each value of
 /// `pinned`, never a scan. A deleted row's app is not wanted: its filter admits nothing.
@@ -150,7 +150,7 @@ const APPS_COPIED_SINCE: &str = "SELECT DISTINCT source_name FROM clips
   WHERE deleted_at IS NULL AND pinned IN (1, 0) AND last_copied_at >= ?1
     AND source_name IS NOT NULL AND source_name != ''";
 
-/// The applications the history has copied from, for `from X` — kept, and topped up from the
+/// The applications the history has copied from, for `from X`, kept, and topped up from the
 /// rows added since it last looked, and from the rows copied since: a re-copy in another app
 /// names that app on a row that already existed (an app whose clips are all gone stays named,
 /// harmlessly: its filter admits nothing). Started again when the newest rows went (an erase).
@@ -198,7 +198,7 @@ fn passes_at(first: &str, last: &str, app: Option<&str>, parsed: &Parsed) -> boo
         let first = query::parse_iso8601(first);
         let last = query::parse_iso8601(last);
         // Copied in the range: the first copy, the last, or (for a clip copied many times) a
-        // span that covers it — the clip was in use then.
+        // span that covers it, the clip was in use then.
         let hit = first.is_some_and(|t| range.contains(t))
             || last.is_some_and(|t| range.contains(t))
             || matches!((first, last), (Some(f), Some(l)) if f < range.start && l >= range.end);
@@ -216,14 +216,14 @@ fn passes_at(first: &str, last: &str, app: Option<&str>, parsed: &Parsed) -> boo
 }
 
 /// The SQL condition for the filters, and its arguments: the date range on `last_copied_at`'s
-/// index and the applications by name — columns that sit before `meta_json` in the row, so the
+/// index and the applications by name, columns that sit before `meta_json` in the row, so the
 /// scan never reads an image's 16 KiB of metadata. Deleted and hidden clips are left to the load
 /// (`clips::get`, `clips::is_secret`), which every answer goes through anyway: tested here, they
 /// made the store read every row's metadata, and the history's lock was held for most of a
 /// second at 100,000 clips.
 ///
 /// "Copied in the range" is a clip in use then: copied first before its end and last after its
-/// start — its first copy, its last, or a span of copies that covers it.
+/// start, its first copy, its last, or a span of copies that covers it.
 fn filter_sql(parsed: &Parsed) -> (String, Vec<String>) {
     let mut sql = String::from("1");
     let mut args: Vec<String> = Vec::new();
@@ -255,7 +255,7 @@ fn ids_where(store: &Store, sql: &str, args: &[String]) -> Vec<String> {
     ids
 }
 
-/// The ids of the clips the filters admit — the vectors' `keep` — kept until the history
+/// The ids of the clips the filters admit, the vectors' `keep`, kept until the history
 /// changes. A deleted or hidden one among them is refused at the load, like any candidate.
 fn allowed_ids(store: &Store, cache: &HybridCache, parsed: &Parsed) -> Arc<HashSet<String>> {
     let key: FilterKey = (parsed.range.map(|r| (r.start, r.end)), parsed.apps.clone());
@@ -279,7 +279,7 @@ fn allowed_ids(store: &Store, cache: &HybridCache, parsed: &Parsed) -> Arc<HashS
     ids
 }
 
-/// The newest clips the filters admit, for a query that is only filters — twice as many as
+/// The newest clips the filters admit, for a query that is only filters, twice as many as
 /// asked for, since the load refuses the deleted and hidden ones among them.
 fn newest_allowed(store: &Store, parsed: &Parsed, limit: usize) -> Vec<String> {
     let (condition, args) = filter_sql(parsed);
@@ -338,7 +338,7 @@ fn word_hits(store: &Store, text: &str, per_word: bool) -> Vec<String> {
     out
 }
 
-/// The vectors' candidates, best first, with their cosines — only those "by meaning" admits.
+/// The vectors' candidates, best first, with their cosines, only those "by meaning" admits.
 fn meaning_hits(
     recall: &Recall,
     text: &str,
@@ -389,7 +389,7 @@ fn fuse(lists: &[(&[String], Why)]) -> Vec<(String, f32, Vec<Why>)> {
 /// Search the history by words, meaning, date and app.
 ///
 /// `meaning` is `false` while `recall.semantic` is off: the words, dates and apps still work.
-/// Hidden and deleted clips are never in the answer, whatever the index or the vectors hold —
+/// Hidden and deleted clips are never in the answer, whatever the index or the vectors hold,
 /// each candidate is read back through `clips::get` and refused if it is hidden.
 pub fn search_clips(
     store: &Store,
@@ -403,8 +403,8 @@ pub fn search_clips(
     search_clips_with(store, recall, meaning, false, query_text, limit, now, calendar)
 }
 
-/// [`search_clips`], and — for [`retrieve`], which runs once per question rather than once per
-/// keystroke — also the clips holding each content word of a phrase the index did not find
+/// [`search_clips`], and, for [`retrieve`], which runs once per question rather than once per
+/// keystroke, also the clips holding each content word of a phrase the index did not find
 /// whole ([`word_hits`]): three more searches of the index on the store's lock, which the
 /// "by meaning" group, asked on every pause in typing, does not pay for.
 #[allow(clippy::too_many_arguments)]
@@ -478,7 +478,7 @@ pub struct Retrieved {
     /// A note's title, or a clip's name.
     pub title: Option<String>,
     /// The text, at most [`RETRIEVED_MAX_CHARS`]. Empty for a vault chunk, which the vault's own
-    /// index holds the text of (`vault-index.db`) — its caller reads it from there.
+    /// index holds the text of (`vault-index.db`), its caller reads it from there.
     pub text: String,
     /// When it was copied or last edited (`YYYY-MM-DDTHH:MM:SSZ`).
     pub at: Option<String>,
@@ -584,7 +584,7 @@ pub fn nearest_vault(recall: &Recall, query_text: &str, limit: usize) -> Vec<(St
 }
 
 /// The vault notes a query means, for the "by meaning" group: each note's best passage id, best
-/// note first, at most `limit` notes — the vault turns them into rows (`Vault::hits_for_chunks`).
+/// note first, at most `limit` notes, the vault turns them into rows (`Vault::hits_for_chunks`).
 pub fn vault_by_meaning(recall: &Recall, query_text: &str, limit: usize) -> Vec<String> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
@@ -752,7 +752,7 @@ mod tests {
         // Review M2. A re-copy names the app it was copied in (`capture::provenance`), so a row's
         // app is no longer written by its insert alone. The list `from X` is read against was
         // topped up from new rows only, so "from Notes" was no filter until a clip was inserted
-        // from Notes — a Safari clip copied again in Notes was not found by it.
+        // from Notes, a Safari clip copied again in Notes was not found by it.
         let store = Store::open_in_memory().unwrap();
         let recall = recall_with(FakeEmbedder::new());
         let notes = ClipSource { bundle_id: Some("com.apple.Notes".into()), app_name: Some("Notes".into()) };
@@ -775,8 +775,8 @@ mod tests {
 
     #[test]
     fn the_app_list_is_read_through_indexes_and_never_by_a_scan() {
-        // Class 8. Asked on every pause in typing and topped up whenever the store changed — a
-        // pin included — so each read must touch only the rows it is about, at a million clips as
+        // Class 8. Asked on every pause in typing and topped up whenever the store changed, a
+        // pin included, so each read must touch only the rows it is about, at a million clips as
         // at ten: a plan step that scans `clips` is one that grows with the history.
         let store = Store::open_in_memory().unwrap();
         let conn = store.conn();
@@ -836,7 +836,7 @@ mod tests {
         assert!(!json.contains("ups.example.com"), "a page address reached Ask: {json}");
     }
 
-    /// Throughput with the fake, for the report — `cargo test --lib -- --ignored measure_`.
+    /// Throughput with the fake, for the report: `cargo test --lib -- --ignored measure_`.
     /// What a Linux box can measure: the store, the index, the scan and the blend. What it
     /// cannot: `NLEmbedding`'s own speed, which replaces the fake's `embed`, and Vision's.
     #[test]

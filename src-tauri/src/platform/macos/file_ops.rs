@@ -4,10 +4,10 @@
 //! ## Quick Look over the panel
 //!
 //! Dibs's panel sits at level 101 (`panel::PANEL_LEVEL`) so it shows over full-screen apps,
-//! and `QLPreviewPanel` — the shared panel Finder's space bar opens — is an ordinary floating
+//! and `QLPreviewPanel`, the shared panel Finder's space bar opens, is an ordinary floating
 //! panel *below* that, and wants a controller in the key window's responder chain that a Tauri
 //! window does not have. So this is Quick Look's own view, `QLPreviewView`, in a panel of
-//! Dibs's: one level above the panel, on every Space, **non-activating and never key** — so
+//! Dibs's: one level above the panel, on every Space, **non-activating and never key**, so
 //! the field keeps the keyboard. ↑ and ↓ move the cursor and the preview follows it (the panel
 //! asks again for the row under the cursor), ⌘Y or ⎋ closes it. Created once, kept and reused.
 //!
@@ -77,7 +77,7 @@ fn show(mtm: MainThreadMarker, path: &Path) -> Result<(), String> {
                 NSWindowCollectionBehavior::CanJoinAllSpaces | NSWindowCollectionBehavior::FullScreenAuxiliary,
             );
             // SAFETY: `QLPreviewView` is an `NSView` subclass; `alloc` then
-            // `initWithFrame:style:` (style 0, `QLPreviewViewStyleNormal` — an `NSUInteger`, so a
+            // `initWithFrame:style:` (style 0, `QLPreviewViewStyleNormal`, an `NSUInteger`, so a
             // `usize`, which is what the message's encoding is checked against) is its designated
             // initialiser, and the frame is a plain `NSRect`.
             let view: Option<Retained<AnyObject>> = unsafe {

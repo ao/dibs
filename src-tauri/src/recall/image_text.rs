@@ -1,45 +1,45 @@
-//! The text in an image clip, when the user asks for it — "Copy text from image", "Make a note from
+//! The text in an image clip, when the user asks for it: "Copy text from image", "Make a note from
 //! image text" and "Make a sticky from image text", three verbs on an image by → and ⌘K.
 //!
 //! "a clip of an image with text in, we should be able to have an action that extracts the text.
-//! maybe into a note or something." — the owner, for 0.4.1.
+//! maybe into a note or something.", the owner, for 0.4.1.
 //!
 //! Shaped like "Make a note" (`stickies::from_clip`): each verb only names a view ([`COPY_VIEW`],
 //! [`NOTE_VIEW`], [`STICKY_VIEW`]); the panel says "Reading the text…" and asks Rust by the clip's
 //! id (`ipc::commands::copy_image_text`, `stickies::commands::note_from_image`), and Rust reads the
-//! text here ([`read`]) and makes what was asked — a new clip ([`copy`]) or a note
+//! text here ([`read`]) and makes what was asked, a new clip ([`copy`]) or a note
 //! (`from_clip::make_note_from_image`).
 //!
 //! ## Where the text comes from
 //!
 //! **Vision, now, on this one picture, with its language correction off**
-//! ([`Recognizer::recognize_exact`]) — the reader the worker uses, on a blocking thread, the bytes
+//! ([`Recognizer::recognize_exact`]), the reader the worker uses, on a blocking thread, the bytes
 //! from the one gated read of an image (`ipc::commands::clip_image_bytes`), bounded as the worker
 //! bounds them ([`ocr::OCR_MAX_IMAGE_BYTES`]): no verb is offered on a picture over the bound
-//! ([`readable_picture`]), and the read checks it again — on the flavour's recorded size before a
+//! ([`readable_picture`]), and the read checks it again, on the flavour's recorded size before a
 //! byte is read, and on the bytes after.
 //!
 //! **Not the image's `ocrText`.** That is the worker's read for search, with correction on, and
 //! correction "fixes" codes, IDs and part numbers towards dictionary words (`platform/macos/vision.rs`).
-//! What is copied out of a screenshot is often exactly that — an order number, a tracking code, a
-//! serial — so the exact text is worth the second of Vision it costs. And nothing read here is kept
+//! What is copied out of a screenshot is often exactly that, an order number, a tracking code, a
+//! serial, so the exact text is worth the second of Vision it costs. And nothing read here is kept
 //! on the image: `ocrText` stays the worker's, whatever `recall.ocr` says.
 //!
 //! **With `recall.ocr` off too.** That setting is Dibs reading every image in the background; this
 //! is the user asking for one, on the device, nothing sent anywhere. With it off Dibs keeps no
-//! image text but what the user asked it to make — the clip, or the note.
+//! image text but what the user asked it to make, the clip, or the note.
 //!
 //! ## What the text looks like
 //!
 //! [`shape`]: Vision's lines, each trimmed, one a line; a run of blank lines between two is one
-//! paragraph break; none before the first or after the last. Nothing else is made up — no headings,
+//! paragraph break; none before the first or after the last. Nothing else is made up, no headings,
 //! no bullets, no lines joined. Vision's own reader gives no blank lines (`platform/macos/vision.rs`
 //! drops them), so a note made with it has its line breaks and no paragraph breaks.
 //!
 //! ## Hidden clips (bug class 7)
 //!
-//! None of the three is offered on a hidden image, and [`read`] refuses one by id — and one whose
-//! hidden flag cannot be read — before its picture is read, and again after Vision answers, so a
+//! None of the three is offered on a hidden image, and [`read`] refuses one by id, and one whose
+//! hidden flag cannot be read, before its picture is read, and again after Vision answers, so a
 //! picture hidden while it was being read gives nothing to anyone. [`copy`] asks once more before
 //! the clipboard. No refusal quotes the text, and nothing here logs it (`tests/privacy.rs`'s census
 //! rows for this file).
@@ -83,7 +83,7 @@ pub fn too_large() -> String {
     )
 }
 
-/// The three verbs, for the registry (`lib.rs`), with the recogniser the worker uses — only for
+/// The three verbs, for the registry (`lib.rs`), with the recogniser the worker uses, only for
 /// whether there is one: none is offered where nothing can read a picture. The two that make a
 /// note read `sync.excludeApps` from `settings` when the list asks.
 pub fn all(recognizer: Arc<dyn Recognizer>, settings: Arc<Settings>) -> Vec<Arc<dyn Action>> {
@@ -110,8 +110,8 @@ struct ImageText {
     settings: Arc<Settings>,
 }
 
-/// The picture a text read reads: the one the gated read hands out — the preview pane's
-/// (`clip_image_bytes`) — when it is within the worker's bound. `None` for a clip that is not a
+/// The picture a text read reads: the one the gated read hands out, the preview pane's
+/// (`clip_image_bytes`), when it is within the worker's bound. `None` for a clip that is not a
 /// picture, and for one too large to read, so no verb is offered that would only refuse. Also
 /// "Copy table from image"'s (`actions::structure::verbs`). No I/O.
 pub fn readable_picture(clip: &Clip) -> Option<&crate::contracts::ClipFlavor> {
@@ -127,7 +127,7 @@ fn shows_a_picture(clip: &Clip) -> bool {
 }
 
 /// Whether the verbs are offered on `clip` at all: not hidden, a picture within the bound, and
-/// something to read it with. No I/O — the palette asks it of every clip it ranks.
+/// something to read it with. No I/O, the palette asks it of every clip it ranks.
 pub fn offered(clip: &Clip, recognizer: &dyn Recognizer) -> bool {
     !clips::is_secret(clip) && shows_a_picture(clip) && recognizer.available()
 }
@@ -173,7 +173,7 @@ impl Action for ImageText {
         ActionKind::Clip
     }
 
-    /// Not hidden, a picture, Vision there — and, for a note, nothing sync keeps on this Mac
+    /// Not hidden, a picture, Vision there, and, for a note, nothing sync keeps on this Mac
     /// (`from_clip::kept_here`): a note syncs, and the text of a picture copied from an app kept out
     /// of sync must not carry it off. Copying makes a clip, which inherits the image's exclusion.
     fn applies_to(&self, clip: &Clip) -> bool {
@@ -199,9 +199,9 @@ impl Action for ImageText {
     }
 }
 
-/// The text in image `clip_id`, [`shape`]d — Vision's, as written, now (the module header) — or
-/// `None` for a picture with none. Refused, with a sentence, for a clip that is gone, hidden — or
-/// whose hidden flag cannot be read — not a picture, too large, or one Vision cannot read.
+/// The text in image `clip_id`, [`shape`]d, Vision's, as written, now (the module header), or
+/// `None` for a picture with none. Refused, with a sentence, for a clip that is gone, hidden, or
+/// whose hidden flag cannot be read, not a picture, too large, or one Vision cannot read.
 /// Blocking: Vision can take a second on a large screenshot, so the commands call it on a blocking
 /// thread. Writes nothing.
 pub fn read(store: &Store, recognizer: &dyn Recognizer, clip_id: &str) -> Result<Option<String>, String> {
@@ -216,7 +216,7 @@ pub fn read(store: &Store, recognizer: &dyn Recognizer, clip_id: &str) -> Result
     }
     let bytes = match crate::ipc::commands::clip_image_bytes(store, clip_id) {
         Ok(Some((_, bytes))) => bytes,
-        // Hidden or gone since — which it says — or no picture after all.
+        // Hidden or gone since, which it says, or no picture after all.
         Ok(None) => {
             shown_image(store, clip_id)?;
             return Err(NO_PICTURE.into());
@@ -234,7 +234,7 @@ pub fn read(store: &Store, recognizer: &dyn Recognizer, clip_id: &str) -> Result
     Ok((!text.is_empty()).then_some(text))
 }
 
-/// [`read`] as the commands make it, with the worker's recogniser — none in a build without recall,
+/// [`read`] as the commands make it, with the worker's recogniser, none in a build without recall,
 /// which is said ([`UNAVAILABLE`]). Blocking: the commands call it on a blocking thread.
 pub fn read_for(app: &tauri::AppHandle, store: &Store, clip_id: &str) -> Result<Option<String>, String> {
     use tauri::Manager as _;
@@ -281,7 +281,7 @@ pub fn shape(text: &str) -> String {
     out
 }
 
-/// How many lines of words `text` holds — `0` is the command's no-text outcome, where no copy or
+/// How many lines of words `text` holds: `0` is the command's no-text outcome, where no copy or
 /// history operation was attempted.
 pub fn line_count(text: &str) -> usize {
     text.lines().filter(|line| !line.trim().is_empty()).count()
@@ -382,7 +382,7 @@ mod tests {
         }
     }
 
-    /// A recogniser that hides the clip while it reads it — the hub's ⌥S landing mid-read.
+    /// A recogniser that hides the clip while it reads it, the hub's ⌥S landing mid-read.
     struct HidesWhileReading<'a> {
         store: &'a Store,
         id: String,
@@ -395,7 +395,7 @@ mod tests {
     }
 
     /// The re-check of img-text (#4): the worker's `ocrText` is read with language correction, which
-    /// "fixes" codes towards words — so the verbs never take it, and Vision reads the picture now,
+    /// "fixes" codes towards words, so the verbs never take it, and Vision reads the picture now,
     /// **as written**. An order number comes out as the order number.
     #[test]
     fn the_picture_is_read_now_as_written_never_from_the_workers_corrected_text() {
@@ -408,7 +408,7 @@ mod tests {
     }
 
     /// Nothing the verbs read is kept on the image, whatever "Search the text in images" says:
-    /// `ocrText` is the worker's — off, Dibs keeps no image text but the clip or note the user made.
+    /// `ocrText` is the worker's, off, Dibs keeps no image text but the clip or note the user made.
     #[test]
     fn nothing_read_is_kept_on_the_image() {
         let store = Store::open_in_memory().unwrap();
@@ -434,7 +434,7 @@ mod tests {
     }
 
     /// Bug class 7, and the census rows: a hidden picture is never handed to Vision, by id, whatever
-    /// asked — and neither is one whose hidden flag cannot be read. The refusals quote nothing.
+    /// asked, and neither is one whose hidden flag cannot be read. The refusals quote nothing.
     #[test]
     fn a_hidden_picture_is_never_read() {
         let store = Store::open_in_memory().unwrap();
@@ -461,7 +461,7 @@ mod tests {
         assert_eq!(read(&store, &hides, &id).unwrap_err(), HIDDEN);
     }
 
-    /// Bounded as the worker bounds it, on the recorded size — before a byte is read — and never
+    /// Bounded as the worker bounds it, on the recorded size, before a byte is read, and never
     /// offered over it (the re-check of img-text, #3): a verb that can only refuse is a dead control.
     /// The bound is the "40 MB" the refusal says, in the decimal megabytes Finder shows.
     #[test]
@@ -628,7 +628,7 @@ mod tests {
         }
     }
 
-    /// On a picture the gated read can hand out, with something to read it — and nowhere else.
+    /// On a picture the gated read can hand out, with something to read it, and nowhere else.
     #[test]
     fn offered_on_a_picture_with_vision_and_nowhere_else() {
         let png = clip(ClipKind::Image, serde_json::json!({}), "public.png");
@@ -645,7 +645,7 @@ mod tests {
     }
 
     /// A note syncs: the two note verbs are not offered on a picture copied from an app kept out of
-    /// sync. Copying is — the clip it makes inherits the exclusion.
+    /// sync. Copying is, the clip it makes inherits the exclusion.
     #[test]
     fn the_note_verbs_are_not_offered_on_a_picture_sync_keeps_here_and_copy_is() {
         let dir = tempfile::tempdir().unwrap();

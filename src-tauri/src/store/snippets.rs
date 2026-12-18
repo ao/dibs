@@ -1,14 +1,14 @@
 //! Snippets: text the user wrote to paste by name, `;name` in the field (design §4).
 //!
 //! Its own table, for the reason notes have one: a snippet is edited under a stable identity, and a
-//! clip is immutable and content-addressed. Not a note either — a snippet has a unique name, can be
+//! clip is immutable and content-addressed. Not a note either, a snippet has a unique name, can be
 //! hidden, and is reached only by `;` (design §2.2).
 //!
 //! ## Hidden snippets
 //!
 //! `secret` is a hidden clip's flag for a snippet (design §4.6): the row, the editor, the preview
-//! and the search never carry its body — every read here that would hand the body to a surface
-//! checks it first — and pasting it still works. **Not encryption at rest**, exactly as
+//! and the search never carry its body, every read here that would hand the body to a surface
+//! checks it first, and pasting it still works. **Not encryption at rest**, exactly as
 //! `clips::set_secret` says of a clip: the body is in `dibs.db` in the clear.
 
 use std::time::SystemTime;
@@ -42,7 +42,7 @@ CREATE INDEX        idx_snippets_deleted ON snippets(deleted_at) WHERE deleted_a
 
 /// The most snippets Dibs keeps: `;` filters all of them on every keystroke, in memory.
 pub const MAX_SNIPPETS: usize = 1_000;
-/// The longest body, in characters — counted as the body reads with its escapes gone
+/// The longest body, in characters, counted as the body reads with its escapes gone
 /// ([`body_chars`]), so a clip's text made into a snippet is never refused for the backslashes
 /// "New snippet from clip…" adds to keep its braces as text (bug hunt 040 #21).
 pub const MAX_BODY_CHARS: usize = 65_536;
@@ -65,7 +65,7 @@ pub struct SnippetInput {
 pub struct SnippetSummary {
     pub id: String,
     pub name: String,
-    /// The body's first [`PREVIEW_CHARS`] characters on one line, placeholders as written — `""`
+    /// The body's first [`PREVIEW_CHARS`] characters on one line, placeholders as written: `""`
     /// for a hidden snippet.
     pub preview: String,
     pub secret: bool,
@@ -146,7 +146,7 @@ fn holder(tx: &rusqlite::Connection, fold: &str, except: Option<&str>) -> Result
 }
 
 /// A body's length against [`MAX_BODY_CHARS`]: its characters with the escapes gone
-/// (`template::unescaped`) — the backslashes that keep a brace as text are not the user's text.
+/// (`template::unescaped`), the backslashes that keep a brace as text are not the user's text.
 pub fn body_chars(body: &str) -> usize {
     template::unescaped(body).chars().count()
 }
@@ -159,7 +159,7 @@ fn check_body(body: &str) -> SnippetResult<()> {
 }
 
 /// The row's second line: what the snippet pastes, so a body made from a clip (`\{date}`, kept
-/// as text) reads as the clip did (`{date}`) — the escapes gone, a placeholder as written.
+/// as text) reads as the clip did (`{date}`), the escapes gone, a placeholder as written.
 fn preview_of(body: &str) -> String {
     template::unescaped(body).split_whitespace().collect::<Vec<_>>().join(" ").chars().take(PREVIEW_CHARS).collect()
 }
@@ -200,7 +200,7 @@ fn row_to_snippet(r: &rusqlite::Row<'_>) -> rusqlite::Result<Snippet> {
     })
 }
 
-/// Every live snippet: the most used on this Mac first, then by name — `;` alone's order.
+/// Every live snippet: the most used on this Mac first, then by name: `;` alone's order.
 pub fn list(store: &Store) -> Result<Vec<SnippetSummary>> {
     let conn = store.conn();
     let mut stmt = conn.prepare(
@@ -211,7 +211,7 @@ pub fn list(store: &Store) -> Result<Vec<SnippetSummary>> {
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
-/// One snippet for the editor — a hidden one without its body.
+/// One snippet for the editor, a hidden one without its body.
 pub fn get(store: &Store, id: &str) -> Result<Option<Snippet>> {
     Ok(store
         .conn()
@@ -224,7 +224,7 @@ pub fn get(store: &Store, id: &str) -> Result<Option<Snippet>> {
 }
 
 /// What pasting needs and only pasting gets: the body and whether it is hidden. Never sent to a
-/// surface — `snippets::commands` expands it in Rust.
+/// surface: `snippets::commands` expands it in Rust.
 pub(crate) fn body_for_paste(store: &Store, id: &str) -> Result<Option<(String, bool)>> {
     Ok(store
         .conn()
@@ -236,7 +236,7 @@ pub(crate) fn body_for_paste(store: &Store, id: &str) -> Result<Option<(String, 
         .optional()?)
 }
 
-/// Whether clip `clip_id`'s stored metadata can be read and says it is shown —
+/// Whether clip `clip_id`'s stored metadata can be read and says it is shown:
 /// [`clips::may_index_contents`] on the column as stored, which `clips::get` reads as `{}` when it
 /// is damaged, and so as shown. "New snippet from clip…" asks this before it reads the clip's text.
 pub fn metadata_says_shown(store: &Store, clip_id: &str) -> Result<bool> {
@@ -271,7 +271,7 @@ pub fn create(store: &Store, name: &str, body: &str) -> SnippetResult<Snippet> {
     get(store, &id)?.ok_or(SnippetError::NotFound)
 }
 
-/// Make a snippet from a suggestion of a name — "New snippet from clip…": `suggested` if it is a
+/// Make a snippet from a suggestion of a name: "New snippet from clip…": `suggested` if it is a
 /// valid name nobody holds, else the first free one made from it (`sig-2`), else `snippet`. The
 /// user renames it in the editor that opens on it.
 pub fn create_from_suggestion(store: &Store, suggested: &str, body: &str) -> SnippetResult<Snippet> {
@@ -334,7 +334,7 @@ pub fn set_secret(store: &Store, id: &str, secret: bool) -> SnippetResult<Snippe
     get(store, id)?.ok_or(SnippetError::NotFound)
 }
 
-/// Delete a snippet: into the undo window — or, **hidden, erased at once**, as a hidden clip is
+/// Delete a snippet: into the undo window, or, **hidden, erased at once**, as a hidden clip is
 /// (`trash`): hiding it was the user saying its text should stop being shown, and a window would
 /// keep it.
 pub fn delete(store: &Store, id: &str, now: SystemTime) -> SnippetResult<DeletedSnippet> {
@@ -358,7 +358,7 @@ pub fn delete(store: &Store, id: &str, now: SystemTime) -> SnippetResult<Deleted
     Ok(DeletedSnippet { id: id.to_owned(), name, undoable: !secret })
 }
 
-/// `name`, or `name-2`, `name-3` … — the first no live snippet holds (⌘Z into a clash, and sync's
+/// `name`, or `name-2`, `name-3` …, the first no live snippet holds (⌘Z into a clash, and sync's
 /// collision rule, design §5.2).
 fn free_name(tx: &Transaction<'_>, name: &str, except: Option<&str>) -> Result<String> {
     if holder(tx, &names::fold(name), except)?.is_none() {
@@ -431,9 +431,9 @@ pub fn mark_used(store: &Store, id: &str) -> Result<()> {
 }
 
 /// `{clipboard:back}`'s clip: the text of the `back`-th newest live **text** clip that is **not
-/// hidden**, by `last_copied_at` with pins among them (design §4.4) — `None` when there are not
+/// hidden**, by `last_copied_at` with pins among them (design §4.4): `None` when there are not
 /// that many. Census row C2: the hidden check is `may_index_contents`, which also refuses a clip
-/// whose metadata cannot be read — "I cannot tell" must not resolve to "paste its text".
+/// whose metadata cannot be read: "I cannot tell" must not resolve to "paste its text".
 ///
 /// Read as two index ranges, one per value of `pinned`, merged: `idx_clips_pinned_last_copied`
 /// leads with `pinned`, so a single `ORDER BY last_copied_at` over both would sort the history.
@@ -447,7 +447,7 @@ pub fn mark_used(store: &Store, id: &str) -> Result<()> {
 /// **And never more than [`CLIPBOARD_SCAN_ROWS`] rows of each side.** The preview reads this on
 /// every keystroke in the editor and the `;` list, on the main thread (`snippet_preview` is
 /// synchronous): a history of screenshots with no text clip in it used to be read whole to be sure.
-/// Past the bound the answer is that there is no such text clip among the newest — what
+/// Past the bound the answer is that there is no such text clip among the newest, what
 /// `{clipboard}` says with no text clip at all.
 pub fn clipboard_text(store: &Store, back: u8) -> Result<Option<String>> {
     let found = ClipboardClips::newest(store, usize::from(back) + 1)?;
@@ -464,7 +464,7 @@ pub const CLIPBOARD_SCAN_ROWS: usize = 512;
 
 /// The clips one expansion's `{clipboard:N}`s read, looked up once: the newest text clips that
 /// are not hidden, newest first ([`clipboard_text`] says how they are found). Their text is read
-/// when it is pasted, by [`ClipboardClips::text`] — and a clip erased, deleted or hidden between
+/// when it is pasted, by [`ClipboardClips::text`], and a clip erased, deleted or hidden between
 /// the lookup and the read is refused, rather than replaced by the next one or read anyway.
 #[derive(Debug, Default)]
 pub struct ClipboardClips {
@@ -479,7 +479,7 @@ impl ClipboardClips {
         }
         // Enough rows from each side to be sure of `want` text clips, hidden ones and images
         // aside, without reading the history: a page, then four times as much while a page was
-        // not enough — up to the bound.
+        // not enough, up to the bound.
         let mut take = (want * 4).clamp(32, CLIPBOARD_SCAN_ROWS);
         loop {
             let Newest { candidates, horizon } = newest_candidates(store, take)?;
@@ -517,8 +517,8 @@ impl ClipboardClips {
         let text = clips::plain_text(store, id).map_err(|e| e.to_string())?;
         // Whether it is still shown, asked AFTER the read: what is returned is then the text of a
         // clip that is live and not hidden at the moment it is used. The lookup left hidden clips
-        // out, but a hide between it and here — ⌥S on the main thread while `snippet_paste` runs on
-        // a worker, or sync applying another Mac's — was read, pasted, and drawn by the preview
+        // out, but a hide between it and here, ⌥S on the main thread while `snippet_paste` runs on
+        // a worker, or sync applying another Mac's, was read, pasted, and drawn by the preview
         // (census row C2). `a_clipboard_clip_hidden_between_the_lookup_and_the_read_is_refused`.
         let shown = store
             .conn()
@@ -645,7 +645,7 @@ pub fn apply_synced(store: &Store, snippet: &SyncedSnippet) -> Result<()> {
     Ok(())
 }
 
-/// A snippet another Mac deleted: into this Mac's undo window — or, **hidden here, erased at once**,
+/// A snippet another Mac deleted: into this Mac's undo window, or, **hidden here, erased at once**,
 /// as [`delete`] erases one: the other Mac saw it before it was hidden, and its removal must not be
 /// the door that puts a hidden snippet's body into a window a hidden one never waits in.
 pub fn apply_synced_removal(store: &Store, id: &str, now: SystemTime) -> Result<()> {
@@ -684,7 +684,7 @@ mod tests {
         .unwrap()
     }
 
-    /// Re-check of #21's escape: the `;` list shows what a snippet pastes — `\\{date}` pastes
+    /// Re-check of #21's escape: the `;` list shows what a snippet pastes: `\\{date}` pastes
     /// `{date}`, so the row says `{date}`; a live placeholder is shown as written.
     #[test]
     fn the_list_shows_what_a_snippet_pastes_not_its_escapes() {
@@ -695,7 +695,7 @@ mod tests {
     }
 
     /// Re-check of #21's escape: the cap counts the body with its escapes gone, so the backslashes
-    /// "New snippet from clip…" adds never make a body too long — on any of the store's doors.
+    /// "New snippet from clip…" adds never make a body too long, on any of the store's doors.
     #[test]
     fn the_cap_never_counts_an_escape() {
         let s = Store::open_in_memory().unwrap();
@@ -878,7 +878,7 @@ mod tests {
     }
 
     /// `{clipboard}` is the newest text clip however many pictures and hidden clips are newer than
-    /// it — and a pin is never taken for it while a newer clip waits past the first page of the
+    /// it, and a pin is never taken for it while a newer clip waits past the first page of the
     /// other side of the index. Both went wrong when the merge was read past what it could vouch
     /// for: no text clip at all behind forty screenshots, and an old pin pasted in its place.
     #[test]
@@ -930,7 +930,7 @@ mod tests {
     /// The preview reads `{clipboard}` on every keystroke in the editor and the `;` list, on the
     /// main thread (`snippet_preview` is synchronous). However few of the history's clips carry
     /// text, it reads a bounded part of it: a history of screenshots five times as long costs it
-    /// the same — and finds nothing, rather than reading every row to be sure.
+    /// the same, and finds nothing, rather than reading every row to be sure.
     #[test]
     fn the_clipboard_placeholder_reads_a_bounded_part_of_a_history_with_no_text() {
         let history = |n: usize| {
@@ -954,8 +954,8 @@ mod tests {
     }
 
     /// Census row C2 across the gap between the lookup and the read: an expansion looks its
-    /// `{clipboard:N}`s up once and reads each as it is pasted, so a clip hidden in between — ⌥S on
-    /// the main thread while `snippet_paste` runs on a worker, or sync applying another Mac's hide —
+    /// `{clipboard:N}`s up once and reads each as it is pasted, so a clip hidden in between, ⌥S on
+    /// the main thread while `snippet_paste` runs on a worker, or sync applying another Mac's hide,
     /// was read anyway, pasted, and drawn by the preview in the webview. Refused, as an erased one
     /// is; and the clip that is newest now is the next lookup's.
     #[test]
@@ -977,8 +977,8 @@ mod tests {
     /// `recovery::second_look` judges a plain error by whether the file's schema is, byte for byte,
     /// the one the migrations write at its version; a "no" moves the history aside. Boards, snippets
     /// and `board_census` are rows and triggers, never schema written at run time: a v10 history in
-    /// full use — clips on boards hidden, re-keyed and erased, boards deleted and purged, snippets
-    /// hidden and deleted, both Clears, Erase everything — is still Dibs's own, so a plain error
+    /// full use, clips on boards hidden, re-keyed and erased, boards deleted and purged, snippets
+    /// hidden and deleted, both Clears, Erase everything, is still Dibs's own, so a plain error
     /// met on it moves nothing.
     #[test]
     fn a_history_using_boards_and_snippets_is_still_the_schema_dibs_writes() {
@@ -1040,7 +1040,7 @@ mod tests {
     }
 
     /// A removal from another Mac (which saw the snippet before it was hidden here) erases a hidden
-    /// snippet as ⌥⌫ does — never into the undo window, which holds no hidden snippet's body.
+    /// snippet as ⌥⌫ does, never into the undo window, which holds no hidden snippet's body.
     #[test]
     fn a_synced_removal_of_a_snippet_hidden_here_erases_it() {
         let s = Store::open_in_memory().unwrap();

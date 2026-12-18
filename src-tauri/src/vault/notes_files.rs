@@ -1,11 +1,11 @@
 //! DIBS-118, behind `vault.notesAsFiles` (off by default): Dibs's notes as files in
 //! `<vault>/Dibs/`.
 //!
-//! **What is built — the copy, and only the copy.** [`migrate`] writes each note to
-//! `<vault>/Dibs/<title>.md`, holding exactly the note's body — no frontmatter, no title
+//! **What is built, the copy, and only the copy.** [`migrate`] writes each note to
+//! `<vault>/Dibs/<title>.md`, holding exactly the note's body, no frontmatter, no title
 //! line (DIBS-118 criterion 1: *"its bytes are exactly the 8 bytes of `ship it\n`"*). It
 //! creates with `O_EXCL` and **never** writes a numbered duplicate: each copy is recorded in
-//! [`MAP_FILE`] by note id, so a note copied before is recognised by its id, not by its name —
+//! [`MAP_FILE`] by note id, so a note copied before is recognised by its id, not by its name,
 //! unchanged it is `copied`, edited since it is `changed` (reported, not rewritten: the copy in
 //! the vault may have been edited too), and a name some other file already has is `taken`
 //! (reported, skipped). **The SQLite rows are not touched**, so the notes keep working in
@@ -14,14 +14,14 @@
 //!
 //! **The map lives in Dibs's data directory, not beside the index**: the index is a cache,
 //! in `~/Library/Caches`, that the system may purge and "Erase everything" deletes, and losing
-//! the map would turn the next copy into duplicates — the bug it exists to prevent.
+//! the map would turn the next copy into duplicates, the bug it exists to prevent.
 //!
 //! **What is not built yet**, and why: reading and saving Dibs's notes *through* the files.
 //! That replaces `store::notes`' seven functions (DIBS-118 "Mechanism") and moves pin and alias
 //! to a table keyed by path, which `dibs.db` cannot gain on `next` (no schema change).
 //!
-//! The file name is the note's title — or, untitled, its first line, as the Notes list shows it
-//! (`notesIpc.ts::noteTitle`) — made safe for Obsidian by `write::file_stem`.
+//! The file name is the note's title, or, untitled, its first line, as the Notes list shows it
+//! (`notesIpc.ts::noteTitle`), made safe for Obsidian by `write::file_stem`.
 
 use super::write::{self, Target};
 use super::{Vault, VaultError, SETTING_NOTES_AS_FILES};
@@ -191,7 +191,7 @@ fn migrate_with_create(
 }
 
 /// Where a note goes and what state it is in. `adopt` is a file already in the vault holding
-/// exactly this note — a copy made before the map existed — recorded rather than rewritten.
+/// exactly this note, a copy made before the map existed, recorded rather than rewritten.
 fn place(root: &Path, note: &crate::store::notes::Note, copied: Option<&Copied>, claimed: &[String], runs_on_create: bool) -> (String, &'static str) {
     #[cfg(target_os = "macos")]
     let policy = crate::platform::macos::dataless::MacDatalessFilePolicy;

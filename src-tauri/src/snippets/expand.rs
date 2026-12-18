@@ -4,8 +4,8 @@
 //! `{clipboard}` and the answers to the questions are all passed in, so a test fixes every one and
 //! the fuzz target runs it with none of them real.
 //!
-//! **All or nothing.** A placeholder that cannot be filled — a question not answered, a
-//! `{clipboard:3}` with only two clips before it, a date pattern that is not one — refuses the
+//! **All or nothing.** A placeholder that cannot be filled, a question not answered, a
+//! `{clipboard:3}` with only two clips before it, a date pattern that is not one, refuses the
 //! whole expansion with a sentence saying which, rather than pasting the rest. Half a snippet in
 //! someone's email is worse than none.
 

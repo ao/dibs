@@ -107,7 +107,7 @@ pub fn unwrap_prefix(stream: &[u8]) -> (Vec<u8>, Unwrap) {
                 return (plaintext, Unwrap::Complete);
             }
         }
-        // Nothing here authenticates. Every byte from `offset` on is withheld — which is the whole
+        // Nothing here authenticates. Every byte from `offset` on is withheld, which is the whole
         // finding for criterion 7: a chunk missing its tail yields NO plaintext at all, however
         // many whole records sit inside it.
         return (
@@ -185,7 +185,7 @@ mod tests {
 
     /// THE MEASUREMENT `DIBS-M57` CRITERION 7 NEEDS AND DOES NOT HAVE. Five small records fit inside
     /// one 64 KiB chunk, so a stream truncated at 60% yields zero plaintext and therefore ZERO
-    /// records — which is exactly what criterion 7 forbids ("returns at least 1 record"). The
+    /// records, which is exactly what criterion 7 forbids ("returns at least 1 record"). The
     /// criterion is unsatisfiable at this fixture size, whatever the record framing does.
     #[test]
     fn criterion_7_is_unsatisfiable_for_five_small_records_in_one_chunk() {
@@ -200,7 +200,7 @@ mod tests {
     }
 
     /// AND THE REGIME IN WHICH IT IS SATISFIABLE: a segment that spans more than one chunk. Records
-    /// wholly inside chunk 0 survive a cut in chunk 1, so criterion 7's "at least 1" holds — but
+    /// wholly inside chunk 0 survive a cut in chunk 1, so criterion 7's "at least 1" holds, but
     /// only because the segment is bigger than 64 KiB. The criterion has to name a segment size,
     /// and `DIBS-M59`'s segment-roll rule has to roll at a multiple of the chunk size, or the
     /// truncated-tail property is decorative for ordinary clipboard traffic.

@@ -3,25 +3,25 @@
 //! ## Why this module exists, and why it is mostly decisions
 //!
 //! Testers install Dibs once (`scripts/install.sh`, or the Homebrew cask) and every fix after
-//! that has to reach them without a second install — that is the whole of the brief this answers,
+//! that has to reach them without a second install, that is the whole of the brief this answers,
 //! and `docs/distribution.md` is the outside view of it.
 //!
 //! Every hard part here is a *judgement*, not a call, so the judgements are pure functions with
 //! their own tests and the effectful shell (`macos.rs`) is thin over them, which is the shape
 //! `platform/geometry.rs` and `store/latch.rs` already have:
 //!
-//! - [`is_automatic_check_due`] — when to ask, by **wall clock**. A 24-hour `tokio::time::sleep`
+//! - [`is_automatic_check_due`], when to ask, by **wall clock**. A 24-hour `tokio::time::sleep`
 //!   is measured on `mach_absolute_time`, which stops while a Mac sleeps, so on a laptop that is
 //!   closed every night "daily" would quietly become "every few days".
-//! - [`install_blocker_for`] — whether this copy can replace itself at all. A `tauri dev` build
+//! - [`install_blocker_for`], whether this copy can replace itself at all. A `tauri dev` build
 //!   runs `target/debug/dibs`, and the plugin derives the directory it replaces from the
 //!   executable's parent: offering "Restart to update" there would rename `target/debug` away and
-//!   delete it. AGENTS.md §1.1 — a control that cannot work must not be drawn — and here the
-//!   control that "cannot work" would also destroy a build directory. Every development build —
-//!   the debug profile, or a bundle under `target/…/bundle/` — is blocked outright and never
+//!   delete it. AGENTS.md §1.1, a control that cannot work must not be drawn, and here the
+//!   control that "cannot work" would also destroy a build directory. Every development build,
+//!   the debug profile, or a bundle under `target/…/bundle/`, is blocked outright and never
 //!   checks on its own: the user's daily copy is `dev-bundle.sh`'s `tauri build --debug`, a
 //!   real `.app` signed by the release identity, which nothing else would stop from updating.
-//! - [`CheckFailure`] / [`InstallFailure`] — what went wrong, as a value the surface can turn into
+//! - [`CheckFailure`] / [`InstallFailure`]: what went wrong, as a value the surface can turn into
 //!   one truthful sentence. The plugin's own errors are strings for a log.
 //!
 //! ## Never an error storm
@@ -30,12 +30,12 @@
 //! today ends in one) and a bad signature are all recorded as [`LastCheck`] and nothing else: no
 //! toast, no banner, no retry loop. The only place a failed *check* is visible is one line in
 //! About, because the user did not ask for it and cannot act on it. A failed *install* is
-//! different — the user clicked, so it reaches the banner they clicked on.
+//! different, the user clicked, so it reaches the banner they clicked on.
 //!
 //! ## What is sent
 //!
 //! One `GET` of `latest.json` from the endpoint in `tauri.conf.json`, with the plugin's own
-//! `User-Agent` (`tauri-plugin-updater/2.12.0` — the plugin's version, not Dibs's) and
+//! `User-Agent` (`tauri-plugin-updater/2.12.0`, the plugin's version, not Dibs's) and
 //! `Accept: application/json`. Only when that answer was not a 2xx, a second `GET` of the same
 //! URL with the same two headers, for its status code alone ([`endpoint_status`]): the plugin
 //! drops it, and a 503 must not wait as long as a 404. The endpoint carries no `{{current_version}}` or `{{target}}`
@@ -57,13 +57,13 @@ use ts_rs::TS;
 pub const AUTO_CHECK_KEY: &str = "updates.checkAutomatically";
 
 /// Whether automatic checks are on for a user who never touched the switch. The schema entry
-/// reads this, so the decision — still being put to the user — is this one line.
+/// reads this, so the decision, still being put to the user, is this one line.
 pub const AUTO_CHECK_DEFAULT: bool = true;
 
 /// Which profile this process was compiled in.
 ///
-/// A parameter to [`install_blocker_for`] rather than a `cfg!` inside it, so a test — always a
-/// debug build — can ask about a release. [`BuildProfile::CURRENT`] is the one `cfg!`.
+/// A parameter to [`install_blocker_for`] rather than a `cfg!` inside it, so a test, always a
+/// debug build, can ask about a release. [`BuildProfile::CURRENT`] is the one `cfg!`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BuildProfile {
     /// `debug_assertions` on: `tauri dev`, and `scripts/dev-bundle.sh`'s `tauri build --debug`,
@@ -104,12 +104,12 @@ pub const RETRY_AFTER_UNREACHABLE: Duration = Duration::from_secs(2 * 60 * 60);
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub enum CheckFailure {
-    /// No connection, DNS, TLS or a timeout: the request never got an HTTP answer — or got one
+    /// No connection, DNS, TLS or a timeout: the request never got an HTTP answer, or got one
     /// that was not the server's to give: a captive portal's sign-in page where JSON should be,
     /// a 5xx, a 429 ([`check_failure_of`], [`check_failure_for_status`]). Each of those is over
     /// in hours, and waiting a day for it is what they used to cost.
     Unreachable,
-    /// The server answered, but not with a release — today, the 404 every check gets because
+    /// The server answered, but not with a release, today, the 404 every check gets because
     /// the hosting repository has not been created.
     NoRelease,
     /// An answer arrived and could not be read as a release for this Mac.
@@ -127,8 +127,8 @@ pub enum CheckFailure {
 pub fn check_failure_of(error: &tauri_plugin_updater::Error) -> CheckFailure {
     use tauri_plugin_updater::Error as UpdaterError;
     match error {
-        // A body that is not JSON at all did not come from the feed — GitHub serves `latest.json`
-        // as the file release.sh wrote — so something on the way answered for it: a captive
+        // A body that is not JSON at all did not come from the feed, GitHub serves `latest.json`
+        // as the file release.sh wrote, so something on the way answered for it: a captive
         // portal's sign-in page, a proxy's error page. It used to count as an answer and wait a
         // day; the network it says is broken is usually fixed within the hour. JSON that is not a
         // release (`Serialization`) is the server's own answer, and still `BadResponse`.
@@ -152,7 +152,7 @@ pub fn check_failure_of(error: &tauri_plugin_updater::Error) -> CheckFailure {
 /// What the endpoint's status code means, once the plugin has said only "not a release":
 /// `None` is no answer at all.
 ///
-/// Only a 4xx is an answer worth a day's wait — a 404 above all, "nothing published", which is
+/// Only a 4xx is an answer worth a day's wait, a 404 above all, "nothing published", which is
 /// the same answer in two hours. A 5xx is GitHub having a bad hour, a 408 or a 429 is the
 /// network or a rate limit, and a 2xx means the endpoint answered properly this time, so what
 /// failed a moment ago was transient: all of them are retried in two hours
@@ -175,8 +175,8 @@ pub const PLUGIN_USER_AGENT: &str = "tauri-plugin-updater/2.12.0";
 /// redirects to the new one first (design §5.1): about four hops, with room to spare.
 const MAX_PROBE_REDIRECTS: usize = 8;
 
-/// The status code of `endpoint`, asked once more the way the plugin asks — a `GET` with its
-/// `User-Agent` and `Accept: application/json`, nothing else — because the plugin logs the
+/// The status code of `endpoint`, asked once more the way the plugin asks, a `GET` with its
+/// `User-Agent` and `Accept: application/json`, nothing else, because the plugin logs the
 /// status of a non-2xx and drops it, and a 503 must not wait as long as a 404.
 ///
 /// Through `ai::transport` (`HttpTransport`), the one adapter Dibs's own code reaches the
@@ -225,7 +225,7 @@ pub enum InstallFailure {
     /// The download is not signed by the update key this copy trusts.
     Signature,
     /// The new app is not code-signed by the same identity as this one. Installing it would
-    /// silently cost the user their Accessibility grant — macOS grants it per signature — so
+    /// silently cost the user their Accessibility grant, macOS grants it per signature, so
     /// paste-back would stop working with nothing on screen to say why.
     WrongSigner,
     /// The new app could not be moved into place.
@@ -250,26 +250,26 @@ pub enum InstallFailure {
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub enum InstallBlocker {
     /// A build made from source: compiled in the debug profile, or running from a Cargo
-    /// `target/…/bundle/` directory. It never checks on its own and is never offered Restart —
+    /// `target/…/bundle/` directory. It never checks on its own and is never offered Restart,
     /// the user's daily copy is one, and updating it would replace their own build with a
     /// release (it is signed by the same identity, so nothing else would stop it).
     DevelopmentBuild,
-    /// Not running from inside an `.app` — a bare release binary.
+    /// Not running from inside an `.app`, a bare release binary.
     NotABundle,
     /// macOS is running a quarantined copy from a randomised read-only path.
     Translocated,
-    /// The bundle's volume is mounted read-only — the disk image, almost always.
+    /// The bundle's volume is mounted read-only, the disk image, almost always.
     ReadOnlyVolume,
     /// The previous version, running from the copy an update moved aside, because the update
     /// did not start and the handover's waiter brought this one back. An update installed here
     /// would land in that hidden copy, not in Applications; reinstalling is the fix.
     PreviousVersionCopy,
-    /// Writable, but not the volume the temporary folder is on — an external drive. The swap
+    /// Writable, but not the volume the temporary folder is on, an external drive. The swap
     /// goes through `std::env::temp_dir()` ([`swap_in`]), so it would fail cross-device after
     /// the whole download (see [`BundleVolume`]).
     OtherVolume,
     /// This account cannot write the folder the bundle is in, or the bundle itself
-    /// ([`can_replace`]) — `/Applications`, for a user who is not an administrator, or a copy
+    /// ([`can_replace`]): `/Applications`, for a user who is not an administrator, or a copy
     /// another account installed. The swap's renames would be refused with `EACCES` after the
     /// whole download, every time.
     NotWritable,
@@ -278,9 +278,9 @@ pub enum InstallBlocker {
 /// Where the bundle sits, as far as the swap is concerned.
 ///
 /// [`swap_in`] renames the verified new copy out of a scratch directory under
-/// `std::env::temp_dir()`, and the running `.app` aside — beside the history, or under
+/// `std::env::temp_dir()`, and the running `.app` aside, beside the history, or under
 /// `temp_dir()` ([`previous_root_for`]). A rename cannot cross volumes, so the swap works only for
-/// a bundle on the temporary folder's volume — the startup disk's Data volume, where
+/// a bundle on the temporary folder's volume, the startup disk's Data volume, where
 /// /Applications and ~/Applications are. (The
 /// plugin's own `install`, which this replaced, renamed through `temp_dir()` too, and fell back
 /// only on a permission error.)
@@ -361,7 +361,7 @@ pub enum InstallPhase {
         failure: InstallFailure,
         detail: String,
         /// Whether the running copy's bundle is still where it was. True for every failure
-        /// before the swap, which is all of them in practice — and the banner only says
+        /// before the swap, which is all of them in practice, and the banner only says
         /// "nothing was changed" when this says so, rather than assuming it.
         intact: bool,
     },
@@ -372,7 +372,7 @@ pub enum InstallPhase {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct UpdateStatus {
-    /// The running version — `Cargo.toml`'s, the only place a version is written.
+    /// The running version: `Cargo.toml`'s, the only place a version is written.
     pub current_version: String,
     /// `updates.checkAutomatically`, read when this status was built.
     pub automatic: bool,
@@ -399,7 +399,7 @@ pub struct UpdateStatus {
 ///
 /// Wall clock, and the reason is the module header's first bullet. A clock that has moved
 /// *backwards* past the last attempt makes `duration_since` fail; that counts as due, so one
-/// check runs and records a fresh attempt at the new "now" — one request, not a loop.
+/// check runs and records a fresh attempt at the new "now", one request, not a loop.
 pub fn is_automatic_check_due(enabled: bool, last: Option<&LastCheck>, now: SystemTime) -> bool {
     if !enabled {
         return false;
@@ -415,7 +415,7 @@ pub fn is_automatic_check_due(enabled: bool, last: Option<&LastCheck>, now: Syst
         _ => CHECK_INTERVAL,
     };
     // A clock before 1970 is read as 1970, because that is what the check it makes is stamped
-    // as (`millis_since_epoch` clamps it) — compared unclamped, "now" stays before the last
+    // as (`millis_since_epoch` clamps it), compared unclamped, "now" stays before the last
     // check however long it waits, so every ten-minute tick was due: 36 requests in six hours
     // of a clock reading 1960, a Mac whose clock battery died (`tests/chaos_time.rs`).
     let now = now.max(UNIX_EPOCH);
@@ -440,7 +440,7 @@ pub fn bundle_of(executable: &Path) -> Option<PathBuf> {
 ///
 /// `extract_path_from_executable` in tauri-plugin-updater 2.12.0 replaces *the executable's
 /// parent's parent's parent* when the path contains `Contents/MacOS`, and the executable's
-/// parent otherwise — so for `target/debug/dibs` it would replace `target/debug`. This is the
+/// parent otherwise, so for `target/debug/dibs` it would replace `target/debug`. This is the
 /// guard in front of that, and in front of three copies that look installable and are not:
 /// a development build, a translocated copy, and one on a read-only volume.
 ///
@@ -481,14 +481,14 @@ pub fn install_blocker_for(
     }
 }
 
-/// Whether this account may rename `bundle` out of its folder and another into its place —
+/// Whether this account may rename `bundle` out of its folder and another into its place,
 /// what [`swap_in`] does: write access to the folder (`access(2)` with `W_OK`), and to the bundle
 /// itself, because a directory renamed into another folder has its `..` rewritten.
 ///
 /// Asked at launch, so a copy that cannot be replaced is told why with no Restart button
 /// ([`InstallBlocker::NotWritable`]). Before this a non-administrator with
 /// `/Applications/Dibs.app` was offered Restart, downloaded 17 MB, and failed the first rename
-/// with `EACCES` — every day, since the offer came back with every check. `access` asks with the
+/// with `EACCES`, every day, since the offer came back with every check. `access` asks with the
 /// real user id, which for an app is the user's own. A read-only volume answers no too, but is
 /// classified first, as the truer sentence ([`BundleVolume::ReadOnly`]).
 pub fn can_replace(bundle: &Path) -> bool {
@@ -505,8 +505,8 @@ pub fn can_replace(bundle: &Path) -> bool {
 
 /// The mount point in `df -P <path>` output: everything after the capacity column.
 ///
-/// Not "the last word" (a mount point can contain spaces — `/Volumes/Some Installer`) and not "the
-/// sixth word" (so can a filesystem name — `map auto_home`). The capacity is the first field
+/// Not "the last word" (a mount point can contain spaces, `/Volumes/Some Installer`) and not "the
+/// sixth word" (so can a filesystem name, `map auto_home`). The capacity is the first field
 /// that is digits and a `%`, and the mount point is the rest of that line.
 pub fn mount_point_in_df_output(output: &str) -> Option<String> {
     let line = output.lines().skip(1).find(|l| !l.trim().is_empty())?;
@@ -550,7 +550,7 @@ pub fn mount_is_read_only(mount_output: &str, mount_point: &str) -> bool {
 /// outranks its own pre-releases), then the build metadata. `None` for anything that is not
 /// `MAJOR.MINOR.PATCH[-PRE][+BUILD]`, which [`check_unpacked_version`] refuses.
 ///
-/// Hand-written rather than the `semver` crate, which this crate does not depend on — and in the
+/// Hand-written rather than the `semver` crate, which this crate does not depend on, and in the
 /// crate's order, build metadata included, because the plugin offers by
 /// `release.version > current_version` on `semver::Version`, whose `Ord` breaks a tie on build
 /// metadata. Ordered without it, `0.2.0+2` was offered to `0.2.0+1` by the plugin and refused as
@@ -581,7 +581,7 @@ fn semver_key(version: &str) -> Option<SemVer> {
 }
 
 /// One dot-separated identifier against another: numeric ones by value (and, between equal
-/// values, by length — semver's `0 < 00 < 1`), numeric before alphanumeric, else as text.
+/// values, by length, semver's `0 < 00 < 1`), numeric before alphanumeric, else as text.
 fn identifier_cmp(x: &str, y: &str) -> std::cmp::Ordering {
     use std::cmp::Ordering;
     let numeric = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
@@ -604,7 +604,7 @@ fn identifiers_cmp(a: &[String], b: &[String]) -> std::cmp::Ordering {
         .unwrap_or_else(|| a.len().cmp(&b.len()))
 }
 
-/// The release a version names: the triple and the pre-release, without the build metadata —
+/// The release a version names: the triple and the pre-release, without the build metadata,
 /// which an `.app`'s `CFBundleShortVersionString` need not carry.
 fn same_release(a: &SemVer, b: &SemVer) -> bool {
     a.triple == b.triple && a.pre == b.pre
@@ -629,11 +629,11 @@ fn semver_cmp(a: &SemVer, b: &SemVer) -> std::cmp::Ordering {
 ///
 /// The minisign signature proves who published a tarball, not which release it is: its trusted
 /// comment carries no version and `requireSignedVersion` is off, so a feed that paired "9.9.9"
-/// with the validly signed 0.1.1 tarball — a mistake in `latest.json`, or a replayed old asset —
+/// with the validly signed 0.1.1 tarball, a mistake in `latest.json`, or a replayed old asset,
 /// would have installed 0.1.1 over every newer copy and offered "9.9.9" again every day. So the
 /// bundle itself is asked (`CFBundleShortVersionString`, the version Cargo stamped into it) and
 /// the install refused unless it is the offered release and the offer is newer than `running`
-/// in the plugin's own order — so nothing the plugin offers is refused for a disagreement about
+/// in the plugin's own order, so nothing the plugin offers is refused for a disagreement about
 /// ordering, and build metadata, which the bundle's string may drop, is compared on the offer.
 pub fn check_unpacked_version(offered: &str, unpacked: Option<&str>, running: &str) -> Result<(), String> {
     let Some(unpacked) = unpacked else {
@@ -668,7 +668,7 @@ pub trait UpdateSource: Send + Sync {
     /// Fetch `latest.json` and compare it against the running version.
     async fn check(&self) -> Result<Option<Offer>, (CheckFailure, String)>;
 
-    /// Download, verify and install `version` — the offer the last `check` returned — leaving
+    /// Download, verify and install `version`, the offer the last `check` returned, leaving
     /// the old copy moved aside rather than deleted ([`swap_in`]).
     async fn install(
         &self,
@@ -685,7 +685,7 @@ pub trait UpdateSource: Send + Sync {
 pub struct Swapped {
     /// The new version, where the old one was.
     pub bundle: PathBuf,
-    /// The old version, moved aside — kept until the new one has taken over.
+    /// The old version, moved aside, kept until the new one has taken over.
     pub previous: PathBuf,
 }
 
@@ -711,19 +711,19 @@ pub fn update_handover<'a>(installed: &'a Installed, reason: &'a str) -> crate::
 }
 
 /// Where the copies an update moved aside are kept when the history is on another volume: one
-/// directory each, under the temporary folder — on the same volume as every bundle Dibs will
+/// directory each, under the temporary folder, on the same volume as every bundle Dibs will
 /// update (`BundleVolume`), so moving the old copy there is a rename, never a copy. The first
 /// choice is beside the history ([`PREVIOUS_VERSION_SUBDIR`], [`previous_root_for`]).
 pub const PREVIOUS_VERSIONS_DIR: &str = "dibs-previous-version.noindex";
 
-/// Put `new_app` where `target` is, and `target` at `previous` — so the bundle at `target`'s path
+/// Put `new_app` where `target` is, and `target` at `previous`, so the bundle at `target`'s path
 /// is always one copy of Dibs or the other, never nothing. `Err` says what happened; the bundle is
 /// checked afterwards by `bundle_intact` rather than this being trusted.
 ///
 /// **One atomic exchange first** ([`exchange`]: `renamex_np(RENAME_SWAP)` on macOS, which APFS
 /// and HFS+ implement): `target` becomes the new version in one step, and the old one, now in
 /// the scratch directory, is then renamed to `previous`. If that rename fails the exchange is
-/// made again, back. The swap used to be two renames — the old copy aside, then the new one in —
+/// made again, back. The swap used to be two renames, the old copy aside, then the new one in,
 /// with nothing at all at `/Applications/Dibs.app` between them: a kill or a power loss there
 /// left no app, and a login item pointing at nothing. A volume that cannot exchange falls back
 /// to those two renames ([`swap_by_renames`]).
@@ -772,7 +772,7 @@ pub fn swap_in(new_app: &Path, target: &Path, previous: &Path) -> Result<(), Str
 }
 
 /// The two-rename swap, for a volume that cannot exchange: `target` aside to `previous`, then
-/// `new_app` into its place — undoing the first rename if the second fails.
+/// `new_app` into its place, undoing the first rename if the second fails.
 fn swap_by_renames(new_app: &Path, target: &Path, previous: &Path) -> Result<(), String> {
     std::fs::rename(target, previous).map_err(|e| format!("could not move {} aside: {e}", target.display()))?;
     if let Err(e) = std::fs::rename(new_app, target) {
@@ -792,7 +792,7 @@ fn swap_by_renames(new_app: &Path, target: &Path, previous: &Path) -> Result<(),
 }
 
 /// Exchange two paths in one atomic step. `Ok(false)` where the volume or the system cannot, and
-/// the caller falls back to renames; `Err` for every other refusal — both paths must exist.
+/// the caller falls back to renames; `Err` for every other refusal, both paths must exist.
 ///
 /// macOS: `renamex_np(RENAME_SWAP)`. Linux has the same operation as `renameat2(RENAME_EXCHANGE)`,
 /// which is what lets the logic around it be tested on the Linux builder.
@@ -827,8 +827,8 @@ fn exchange(_: &Path, _: &Path) -> std::io::Result<bool> {
 }
 
 /// How long after launch the copies earlier updates moved aside are forgotten: longer than the
-/// waiter could still need one — the predecessor's exit, the successor's report and the grace
-/// after it ([`crate::instance`]'s constants) — with a minute to spare.
+/// waiter could still need one, the predecessor's exit, the successor's report and the grace
+/// after it ([`crate::instance`]'s constants), with a minute to spare.
 pub const FORGET_PREVIOUS_AFTER: Duration = Duration::from_secs(2 * 60);
 
 /// Which moved-aside copies may go: none while `keep_all` (this session installed an update,
@@ -858,7 +858,7 @@ pub fn is_previous_version_copy(executable: &Path, roots: &[&Path]) -> bool {
     roots.iter().any(|root| exe.starts_with(resolved(root)))
 }
 
-/// Where moved-aside copies are kept inside Dibs's own data directory — the first choice.
+/// Where moved-aside copies are kept inside Dibs's own data directory, the first choice.
 /// `.noindex`, both here and in [`PREVIOUS_VERSIONS_DIR`]: Spotlight lists `.app` bundles under
 /// Application Support, and a directory with that suffix is the documented way to keep it out,
 /// so the previous version is never offered as "Dibs" beside the real one.
@@ -867,7 +867,7 @@ pub const PREVIOUS_VERSION_SUBDIR: &str = "previous-version.noindex";
 /// The moved-aside copies under `roots` that [`forgettable`] may consider: real directories
 /// only. A root that is a symlink is skipped whole, and so is any entry that is one, because
 /// `read_dir` follows a symlinked root and `remove_dir_all` on a link's target would empty
-/// whatever it points at — the blob sweep's rule (`store::clips`), for the same reason.
+/// whatever it points at, the blob sweep's rule (`store::clips`), for the same reason.
 pub fn previous_versions_in(roots: &[PathBuf]) -> Vec<PathBuf> {
     roots
         .iter()
@@ -893,7 +893,7 @@ pub fn previous_version_roots(app_config_dir: &Path) -> [PathBuf; 2] {
 /// `BundleVolume::SameAsTemporary` guarantees is.
 ///
 /// Beside the history first because dirhelper prunes the temporary folder of anything not
-/// touched for three days, and the bundle keeps its build-date mtimes — so a fallback that runs
+/// touched for three days, and the bundle keeps its build-date mtimes, so a fallback that runs
 /// for days from `$TMPDIR` can have files deleted from under it. Not "touch the tree" instead:
 /// that would make the old copy's executable look newer than the new one to
 /// `instance::decide`, which then hands a user who opens it over to the *old* version.
@@ -978,7 +978,7 @@ impl Updates {
     }
 
     /// Read on every call rather than cached, so the switch takes effect at the next tick
-    /// without a relaunch — the hotkey field's bug was a stored value nothing re-read.
+    /// without a relaunch, the hotkey field's bug was a stored value nothing re-read.
     ///
     /// `unwrap_or(false)`: a key that is somehow absent fails towards *not* making a network
     /// request, which is the direction this app's privacy story points. The shipped default is
@@ -1066,8 +1066,8 @@ impl Updates {
                     CheckResult::Found
                 }
                 Ok(None) => {
-                    // The server now says this copy is current, so an earlier offer — a release
-                    // since withdrawn — must stop being advertised.
+                    // The server now says this copy is current, so an earlier offer, a release
+                    // since withdrawn, must stop being advertised.
                     inner.available = None;
                     CheckResult::UpToDate
                 }
@@ -1141,7 +1141,7 @@ impl Updates {
         }
     }
 
-    /// Record an install that failed, including one that failed *after* `install` returned —
+    /// Record an install that failed, including one that failed *after* `install` returned,
     /// the relaunch is the caller's, and it can fail too.
     pub fn record_install_failure(&self, failure: InstallFailure, detail: String) {
         let intact = self.source.bundle_intact();
@@ -1156,7 +1156,7 @@ impl Updates {
 
     /// "Later": hide the banner for the version on offer, for this session.
     ///
-    /// On a failed install it also ends the failure (AGENTS.md §1.1 — the failure banner's
+    /// On a failed install it also ends the failure (AGENTS.md §1.1, the failure banner's
     /// "Later" used to change nothing, because the failure outlived it), so About can offer the
     /// retry. Except after a relaunch failure: that update is already on disk, and forgetting it
     /// would offer a second download of it.
@@ -1243,7 +1243,7 @@ mod tests {
     #[test]
     fn a_check_that_reached_the_server_is_not_repeated_for_a_day() {
         // "Daily" by wall clock, at DIBS-384 criterion 2's boundary: 86,399 s is not due and
-        // 86,400 s is — the interval both Sparkle-shipping rivals arrived at independently.
+        // 86,400 s is, the interval both Sparkle-shipping rivals arrived at independently.
         let last = checked(Duration::ZERO, CheckResult::UpToDate);
         assert!(!is_automatic_check_due(true, Some(&last), at(Duration::from_secs(86_399))));
         assert!(is_automatic_check_due(true, Some(&last), at(Duration::from_secs(86_400))));
@@ -1253,7 +1253,7 @@ mod tests {
     fn a_404_waits_a_day_like_any_answer_and_only_an_unreachable_server_retries_sooner() {
         // Today every check gets a 404, because the hosting repository does not exist. If a
         // 404 retried on the failure interval, that would be a dozen requests a day from every
-        // install for an answer that cannot change until somebody publishes — the storm the
+        // install for an answer that cannot change until somebody publishes, the storm the
         // brief forbids.
         let missing = checked(Duration::ZERO, not_published());
         assert!(!is_automatic_check_due(true, Some(&missing), at(HOUR * 3)));
@@ -1271,7 +1271,7 @@ mod tests {
     fn a_failing_github_or_a_rate_limit_retries_in_two_hours_and_only_a_4xx_waits_a_day() {
         // Every non-2xx reached `CheckFailure::NoRelease` and a day's wait, because the plugin
         // drops the status: a GitHub outage at the morning check cost the whole day. Now the
-        // status is asked for and a 5xx, a 429 or a 408 is unreachable — two hours.
+        // status is asked for and a 5xx, a 429 or a 408 is unreachable, two hours.
         for transient in [500, 502, 503, 504, 429, 408] {
             assert_eq!(check_failure_for_status(Some(transient)), CheckFailure::Unreachable, "{transient}");
         }
@@ -1318,8 +1318,8 @@ mod tests {
         Ok((302, vec![("location".into(), to.into())]))
     }
 
-    /// The second request is the plugin's request again — its `User-Agent`, its `Accept`, and
-    /// nothing else — through the one HTTP adapter, never a `curl` that reads `~/.curlrc` and
+    /// The second request is the plugin's request again, its `User-Agent`, its `Accept`, and
+    /// nothing else, through the one HTTP adapter, never a `curl` that reads `~/.curlrc` and
     /// names its own version. Redirects are followed as GitHub's `latest` needs, over HTTPS only.
     #[test]
     fn the_status_is_asked_for_the_way_the_plugin_asks_and_over_https_alone() {
@@ -1351,7 +1351,7 @@ mod tests {
     }
 
     /// A feed URL from before a repository's rename: GitHub's 301 to the new name, then the
-    /// two hops `latest` takes, then the CDN — and room for one more of each. Five redirects was
+    /// two hops `latest` takes, then the CDN, and room for one more of each. Five redirects was
     /// GitHub's `latest` alone with three to spare; the rename adds hops in front of it.
     #[test]
     fn probe_follows_a_renamed_repos_chain() {
@@ -1398,14 +1398,14 @@ mod tests {
     #[test]
     fn a_clock_moved_backwards_produces_one_check_not_a_stall() {
         // `duration_since` fails when "now" is before the last attempt. Treating that as
-        // never-due would stop checks until the clock caught up again — possibly for years.
+        // never-due would stop checks until the clock caught up again, possibly for years.
         let future = checked(HOUR * 48, CheckResult::UpToDate);
         assert!(is_automatic_check_due(true, Some(&future), at(Duration::ZERO)));
     }
 
     // ── Whether this copy can replace itself ────────────────────────────────────────────
 
-    /// The decision for an executable in a release build on a writable volume — the case every
+    /// The decision for an executable in a release build on a writable volume, the case every
     /// path-shape test below is about. The other two inputs have tests of their own.
     fn release_blocker(executable: &str) -> Result<PathBuf, InstallBlocker> {
         install_blocker_for(Path::new(executable), BuildProfile::Release, BundleVolume::SameAsTemporary, &[])
@@ -1440,7 +1440,7 @@ mod tests {
     fn a_debug_build_is_a_development_build_wherever_it_lives() {
         // The copy the user runs every day is `scripts/dev-bundle.sh`'s `tauri build --debug`:
         // a real `.app`, signed by Dibs Signing, under the same designated requirement a release
-        // carries — so the path and the signer check both pass it. Without this it would offer
+        // carries, so the path and the signer check both pass it. Without this it would offer
         // "Restart to update" and replace the user's own build with a release.
         assert_eq!(
             install_blocker_for(
@@ -1466,7 +1466,7 @@ mod tests {
         ] {
             assert_eq!(release_blocker(path), Err(InstallBlocker::DevelopmentBuild), "{path}");
         }
-        // The rule is Cargo's layout — a `target` directory with a `bundle` below it — and not
+        // The rule is Cargo's layout, a `target` directory with a `bundle` below it, and not
         // the word: a folder a user happened to call "target" is not a build directory.
         assert_eq!(
             release_blocker("/Users/me/target/Dibs.app/Contents/MacOS/Dibs"),
@@ -1489,8 +1489,8 @@ mod tests {
     #[test]
     fn a_copy_on_any_volume_but_the_temporary_folders_is_told_to_move_rather_than_offered_a_button() {
         // The swap renames the new copy out of `std::env::temp_dir()` and the running .app into
-        // it (`swap_in`). So a copy on any other volume — a writable external drive as much as
-        // the read-only disk image — would fail cross-device after the whole download, every
+        // it (`swap_in`). So a copy on any other volume, a writable external drive as much as
+        // the read-only disk image, would fail cross-device after the whole download, every
         // time. Each is told why, with no Restart button.
         let on = |path: &str, volume| install_blocker_for(Path::new(path), BuildProfile::Release, volume, &[]);
         assert_eq!(
@@ -1535,7 +1535,7 @@ mod tests {
 
     #[test]
     fn the_volume_is_classified_against_the_temporary_folders_mount_point() {
-        // Read-only wins — the disk image is also "elsewhere", and "read-only" is the better
+        // Read-only wins: the disk image is also "elsewhere", and "read-only" is the better
         // sentence. An unknown mount point on either side fails towards installable, whose own
         // failure then reaches the banner with "nothing was changed".
         let data = Some("/System/Volumes/Data");
@@ -1567,7 +1567,7 @@ mod tests {
     fn a_volume_is_read_only_only_when_its_own_mount_line_says_so() {
         // Real `mount` output from this Mac, verbatim. Two traps, one each way round. `/` is
         // read-only (the sealed system volume) and a prefix of everything, while /Applications
-        // lives on the writable Data volume — which is why the mount point comes from `df` and
+        // lives on the writable Data volume, which is why the mount point comes from `df` and
         // is matched exactly. And `/Volumes/Some` is a prefix of a read-only mount point without
         // being one, so "mount point starts with the query" is wrong too.
         let mount = "/dev/disk3s3s1 on / (apfs, sealed, local, read-only, journaled)\n\
@@ -1710,7 +1710,7 @@ mod tests {
     #[test]
     fn a_failed_check_is_recorded_once_and_raises_nothing_else() {
         // The 404 every check gets today. What reaches the surfaces is a status with a
-        // `last_check` — the About line — and no install phase, no offer, no banner state.
+        // `last_check`: the About line, and no install phase, no offer, no banner state.
         let h = harness(
             FakeSource::new().answering(Err((CheckFailure::NoRelease, "404 Not Found".into()))),
             true,
@@ -1723,7 +1723,7 @@ mod tests {
         );
         assert_eq!(status.available, None);
         assert_eq!(status.install, InstallPhase::Idle);
-        // Two notifications — "checking", then the result — and not one per retry, because
+        // Two notifications, "checking", then the result, and not one per retry, because
         // there is no retry: the next attempt is the scheduler's, a day away.
         assert_eq!(h.seen.lock().unwrap().len(), 2);
         assert!(!h.updates.is_due());
@@ -1786,7 +1786,7 @@ mod tests {
 
     #[test]
     fn a_rejected_download_is_shown_on_the_banner_with_whether_anything_changed() {
-        // The user clicked, so this one *does* reach the screen — and "nothing was changed"
+        // The user clicked, so this one *does* reach the screen, and "nothing was changed"
         // is only claimed when the source says the bundle is still there.
         let h = harness(
             FakeSource::new()
@@ -1813,7 +1813,7 @@ mod tests {
     fn a_copy_that_cannot_replace_itself_never_reaches_the_source() {
         let h = harness(FakeSource::new().answering(Ok(Some(offer("0.2.0")))), true, Some(InstallBlocker::NotABundle));
         let status = block_on(h.updates.check(Trigger::Manual));
-        // The offer is still shown — the user should know a fix exists — with the blocker
+        // The offer is still shown, the user should know a fix exists, with the blocker
         // beside it so no surface draws a button for it.
         assert_eq!(status.available, Some(offer("0.2.0")));
         assert_eq!(status.install_blocker, Some(InstallBlocker::NotABundle));
@@ -1839,7 +1839,7 @@ mod tests {
     #[test]
     fn a_development_build_never_checks_on_its_own_and_is_never_offered_restart() {
         // The user's daily copy is a development build. Automatically, it makes no request at
-        // all — so it can never raise a banner by itself — and a manual "Check for updates" may
+        // all, so it can never raise a banner by itself, and a manual "Check for updates" may
         // say what exists but leaves the install path closed.
         let h = harness(
             FakeSource::new().answering(Ok(Some(offer("0.2.0")))),
@@ -1896,7 +1896,7 @@ mod tests {
     #[test]
     fn a_newer_offer_after_a_relaunch_failure_does_not_change_which_version_is_installed() {
         // 0.2.0 is swapped in and the restart fails; a later check finds 0.2.1. The offer moves
-        // on, and About said "0.2.1 is installed" — the version on disk is still 0.2.0.
+        // on, and About said "0.2.1 is installed", the version on disk is still 0.2.0.
         let h = harness(
             FakeSource::new()
                 .answering(Ok(Some(offer("0.2.0"))))
@@ -1920,7 +1920,7 @@ mod tests {
     #[test]
     fn pressing_restart_takes_back_an_earlier_later() {
         // "Later" then "Restart to update" in About: the user has changed their mind, and the
-        // banner must follow the install they started — including its failure.
+        // banner must follow the install they started, including its failure.
         let h = harness(
             FakeSource::new()
                 .answering(Ok(Some(offer("0.2.0"))))
@@ -1988,7 +1988,7 @@ mod tests {
         // Numeric, not lexical: 0.10.0 is after 0.9.0.
         assert_eq!(check_unpacked_version("0.10.0", Some("0.10.0"), "0.9.0"), Ok(()));
         // A release outranks its own pre-release, and a pre-release of the next version outranks
-        // this release — semver's order, which is the plugin's.
+        // this release, semver's order, which is the plugin's.
         assert_eq!(check_unpacked_version("0.2.0", Some("0.2.0"), "0.2.0-beta.2"), Ok(()));
         assert_eq!(check_unpacked_version("0.2.0-beta.2", Some("0.2.0-beta.2"), "0.1.9"), Ok(()));
         assert_eq!(check_unpacked_version("0.2.0-beta.10", Some("0.2.0-beta.10"), "0.2.0-beta.9"), Ok(()));
@@ -1999,7 +1999,7 @@ mod tests {
     fn build_metadata_is_ordered_as_the_plugin_orders_it_so_an_offer_is_never_refused_daily() {
         // The plugin offers by `semver::Version`'s order, which breaks a tie on build metadata:
         // it offered 0.2.0+2 to 0.2.0+1, and a comparison that ignored the build called it "not
-        // newer" — refused, and offered again the next day, for ever.
+        // newer", refused, and offered again the next day, for ever.
         assert_eq!(check_unpacked_version("0.2.0+2", Some("0.2.0+2"), "0.2.0+1"), Ok(()));
         assert_eq!(check_unpacked_version("0.2.0+10", Some("0.2.0+10"), "0.2.0+9"), Ok(()), "numerically");
         assert_eq!(check_unpacked_version("0.2.0+1", Some("0.2.0+1"), "0.2.0"), Ok(()), "any build after none");
@@ -2060,7 +2060,7 @@ mod tests {
     fn a_swap_that_cannot_move_the_new_copy_in_leaves_the_old_one_in_place() {
         // The plugin's own swap deleted its backup on the way out of a failure like this one,
         // leaving no copy in Applications at all. Ours exchanges nothing, or renames the old
-        // copy back — either way the old one is where it was.
+        // copy back, either way the old one is where it was.
         let dir = tempfile::tempdir().unwrap();
         let target = bundle_with(dir.path(), "Dibs.app", "0.1.0");
         let missing = dir.path().join("download/Dibs.app");
@@ -2090,7 +2090,7 @@ mod tests {
     }
 
     /// The exchange is one step, so there is never a moment with no app at `target`; the
-    /// step after it — the old copy to `previous` — is the one that can fail, and then the
+    /// step after it, the old copy to `previous`, is the one that can fail, and then the
     /// exchange is made again, back. The fixture is a `previous` folder this account cannot
     /// write (0555), so that rename is refused.
     #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -2168,7 +2168,7 @@ mod tests {
         moved_aside(&as_var, "2");
         let running_private = as_private.join("1/Dibs.app/Contents/MacOS/Dibs");
 
-        // Listed one way, running the other — both ways round.
+        // Listed one way, running the other, both ways round.
         let listed_var = vec![as_var.join("1"), as_var.join("2")];
         assert_eq!(forgettable(&listed_var, &running_private, false), vec![as_var.join("2")]);
         let listed_private = vec![as_private.join("1"), as_private.join("2")];
@@ -2203,7 +2203,7 @@ mod tests {
     fn the_moved_aside_copy_goes_beside_the_history_when_that_is_the_bundles_volume() {
         // Under Application Support it is out of reach of dirhelper, which prunes the temporary
         // folder; the bundle tree keeps its build-date mtimes, so a fallback running for days from
-        // $TMPDIR could lose files. Only if it is the same volume, though — the move is a rename.
+        // $TMPDIR could lose files. Only if it is the same volume, though, the move is a rename.
         let support = Path::new("/Users/me/Library/Application Support/com.ataiva.dibs/previous-version");
         let temp = Path::new("/private/var/folders/x/T/dibs-previous-version");
         assert_eq!(previous_root_for(Some(7), Some(7), support, temp), support);
@@ -2259,8 +2259,8 @@ mod tests {
     fn the_latest_json_release_sh_writes_is_one_the_plugin_reads_for_both_kinds_of_mac() {
         // `scripts/lib/fixtures/latest.json` is byte-for-byte what `release-manifest.mjs`
         // writes (its own test pins that), so this parses the real output with the real
-        // deserializer. If the two disagree — a renamed key, a non-RFC-3339 date, an Intel Mac
-        // with no entry — every installed copy would fail its check with `BadResponse` the day a
+        // deserializer. If the two disagree, a renamed key, a non-RFC-3339 date, an Intel Mac
+        // with no entry, every installed copy would fail its check with `BadResponse` the day a
         // release went out, and nothing before then would notice.
         let release: tauri_plugin_updater::RemoteRelease =
             serde_json::from_str(include_str!("../../../scripts/lib/fixtures/latest.json")).unwrap();
@@ -2283,7 +2283,7 @@ mod tests {
     fn the_update_endpoint_carries_nothing_about_this_mac() {
         // The setting's tooltip says not even the running version is sent. That is true only
         // while the endpoint has no `{{current_version}}`, `{{target}}`, `{{arch}}` or
-        // `{{bundle_type}}` in it — the plugin substitutes all four — so the promise is pinned
+        // `{{bundle_type}}` in it, the plugin substitutes all four, so the promise is pinned
         // to the file that could break it.
         let conf: serde_json::Value = serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
         let endpoints = conf["plugins"]["updater"]["endpoints"].as_array().unwrap();

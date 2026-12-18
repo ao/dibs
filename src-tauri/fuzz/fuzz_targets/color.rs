@@ -2,9 +2,9 @@
 //! swatch it paints (`classify::normalize_color`), and the ⌘K converter (`actions::color`).
 //!
 //! Properties:
-//! - a clip the classifier calls a colour is one the converter can read — otherwise the panel
+//! - a clip the classifier calls a colour is one the converter can read, otherwise the panel
 //!   offers "Convert to hex" on a clip where it can only fail;
-//! - the swatch and the converter never name different colours — `actions::color`'s module doc
+//! - the swatch and the converter never name different colours: `actions::color`'s module doc
 //!   promises exactly this;
 //! - conversions round-trip: hex and `rgb()` exactly (alpha to the 8-bit step hex can carry), and
 //!   `hsl()` within the five 8-bit steps its whole-number rounding costs at worst.

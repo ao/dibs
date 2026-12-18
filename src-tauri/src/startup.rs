@@ -1,18 +1,18 @@
 //! When Dibs cannot start: say why, in a native alert, and leave without a crash.
 //!
-//! `setup` used to end its two fallible steps in `?` — the config directory and the history
+//! `setup` used to end its two fallible steps in `?`, the config directory and the history
 //! (`store::recovery::open_or_recover`). Tauri answers an `Err` from `setup` by panicking with
-//! "Failed to setup app", so every failure that is not corruption — a read-only or root-owned
+//! "Failed to setup app", so every failure that is not corruption, a read-only or root-owned
 //! data directory, `SQLITE_CANTOPEN`, a lock held past the five-second timeout, a migration that
-//! will not apply, a history a newer version has upgraded — was "Dibs quit unexpectedly" on
+//! will not apply, a history a newer version has upgraded, was "Dibs quit unexpectedly" on
 //! every launch, and `FailureCause::remedy`, written precisely so the user would know what to
 //! do, reached only the log (AGENTS.md §1.1).
 //!
 //! So the sentence is decided here, as pure functions with tests ([`for_database`],
 //! [`for_config_dir`], and [`for_settings`] for the one launch problem Dibs starts through),
-//! and the shell is one `osascript` — the same `display alert` the handover's waiter puts up
+//! and the shell is one `osascript`, the same `display alert` the handover's waiter puts up
 //! (`instance::alerts`), with a button that shows the log, or the file the alert is about, in
-//! Finder — started and never waited for. [`refuse`] then exits with status 1 at once: no
+//! Finder, started and never waited for. [`refuse`] then exits with status 1 at once: no
 //! panic, no crash report, and nothing of the user's touched on the way out.
 
 use crate::settings::store::Unreadable;
@@ -22,7 +22,7 @@ use crate::store::{Store, StoreError};
 use std::path::{Path, PathBuf};
 
 /// The exit status of a launch [`refuse`] stopped. Not 0: a script that started Dibs should
-/// see that it did not stay up. Not a signal, either — that is what a crash report is for.
+/// see that it did not stay up. Not a signal, either, that is what a crash report is for.
 pub const EXIT_STATUS: i32 = 1;
 
 /// The button that reveals the file an alert is about.
@@ -44,7 +44,7 @@ pub fn for_database(err: &StoreError, log: Option<&Path>) -> Alert {
 }
 
 /// How much room the copy taken before an upgrade needs, when a full disk is what stopped the
-/// launch and the history is one that would have been upgraded — so the copy is what the disk
+/// launch and the history is one that would have been upgraded, so the copy is what the disk
 /// refused (`migrations::back_up_before_migrating`). About the history's size: `VACUUM INTO` writes
 /// at most the file it reads, and the log beside it is folded in. Reads the file's header and two
 /// sizes, and only on this failure.
@@ -82,7 +82,7 @@ fn database_alert(err: &StoreError, log: Option<&Path>, upgrade_copy: Option<u64
     };
     let what = match (err, cause) {
         // Upgrade #17: the copy of the history taken before an upgrade needs about the history's
-        // size free. Said as that, with the size — "could not open… disk full" said neither that
+        // size free. Said as that, with the size: "could not open… disk full" said neither that
         // this was an upgrade nor how much room would let it through.
         (_, FailureCause::DiskFull) if upgrade_copy.is_some() => format!(
             "Dibs needs about {} free to keep a copy of your history before it upgrades it, and \
@@ -126,7 +126,7 @@ fn database_alert(err: &StoreError, log: Option<&Path>, upgrade_copy: Option<u64
             }
         }
         // Not `Unavailable`: `open_or_recover` moved a damaged file aside and the fresh one it
-        // started in its place failed too — the shape a bug in a migration takes.
+        // started in its place failed too, the shape a bug in a migration takes.
         (_, cause) if path.is_none() => format!(
             "Dibs moved a damaged clipboard history aside (it is beside the new one, under a \
              name containing \".corrupt-\"; nothing was deleted), and could not start a new one: \
@@ -147,7 +147,7 @@ fn database_alert(err: &StoreError, log: Option<&Path>, upgrade_copy: Option<u64
     }
 }
 
-/// The alert for a data directory that could not be created — read-only, owned by root, or a
+/// The alert for a data directory that could not be created, read-only, owned by root, or a
 /// file in the way.
 pub fn for_config_dir(dir: &Path, err: &std::io::Error, log: Option<&Path>) -> Alert {
     Alert {
@@ -165,7 +165,7 @@ pub fn for_config_dir(dir: &Path, err: &std::io::Error, log: Option<&Path>) -> A
 }
 
 /// The alert for a `settings.json` that could not be read at launch (`settings::store`). Not a
-/// refusal — Dibs starts, in a safe mode — so its button shows the user's own file, not the
+/// refusal, Dibs starts, in a safe mode, so its button shows the user's own file, not the
 /// log. Every effect of the safe mode is named, because each one is a setting behaving unlike
 /// the one the user chose.
 pub fn for_settings(problem: &Unreadable) -> Alert {
@@ -242,7 +242,7 @@ pub fn for_unfinished_shell_scrub(err: &StoreError, log: Option<&Path>) -> Alert
 /// short (`store::trash`). Before capture starts, as both require. `Some` is an alert to put up.
 ///
 /// **Not while `settings.json` could not be read**: the safe mode removes nothing, and both
-/// wait — markers and all — for a launch whose settings can be read. An erase that fails is
+/// wait, markers and all, for a launch whose settings can be read. An erase that fails is
 /// said, once (its marker is gone: [`for_unfinished_erase`]).
 pub fn finish_interrupted_erasures(store: &Store, settings: &Settings, log: Option<&Path>) -> Option<Alert> {
     if settings.unreadable().is_some() {
@@ -305,13 +305,13 @@ fn with_log(what: String, log: Option<&Path>) -> String {
     }
 }
 
-/// How long an alert stays up unanswered before it closes itself — long enough to be read on
+/// How long an alert stays up unanswered before it closes itself, long enough to be read on
 /// coming back to the Mac, and not forever: an alert is its own process, and outlives the
 /// app that put it up.
 pub const GIVE_UP_AFTER_SECS: u32 = 600;
 
 /// `osascript`'s arguments for `alert`. The text and the file to reveal go in as `argv`, never
-/// spliced into the script, so a path with a quote in it cannot break out of a string — and the
+/// spliced into the script, so a path with a quote in it cannot break out of a string, and the
 /// reveal is `quoted form of` its item, for the shell `do shell script` runs. "Show in Finder"
 /// is handled inside the script, so nothing waits for the answer ([`show`]). `critical` is the
 /// waiter's style; a warning the app survives is drawn as `warning`.
@@ -345,9 +345,9 @@ pub fn osascript_args(alert: &Alert, critical: bool) -> Vec<String> {
 
 /// Put `alert` up in an `osascript` of its own, and return at once: never waited for. Waiting
 /// inside `setup` held the single-instance socket for as long as the alert was up, so every
-/// later launch — the one the alert asks for included — was handed to this process and lost;
+/// later launch, the one the alert asks for included, was handed to this process and lost;
 /// and an alert waited on by a successor the handover's waiter then stopped stayed on screen
-/// with nobody behind it. macOS only — elsewhere the log line is all there is.
+/// with nobody behind it. macOS only, elsewhere the log line is all there is.
 fn show(alert: &Alert, critical: bool) {
     #[cfg(target_os = "macos")]
     {
@@ -393,7 +393,7 @@ pub fn warn(alert: Alert) {
 /// The first launch after an update with a migration copies the history aside first
 /// (`migrations::back_up_before_migrating`), on the main thread in `setup`, before there is a window
 /// or a menu-bar item. On a long history the copy takes seconds, and all that time Dibs shows
-/// nothing — which is "it did not start", and a second launch (handed to this process, which cannot
+/// nothing, which is "it did not start", and a second launch (handed to this process, which cannot
 /// answer yet) or a force-quit is what follows. Measured on the EC2 builder (c7i.8xlarge, gp3, the
 /// test profile; `the_copy_before_migrating_costs`, 2026-10-30), the copy of a 0.3.0 history:
 ///
@@ -447,7 +447,7 @@ fn noticed_if_upgrading<T, N: 'static>(
 }
 
 /// The notice's timing, apart from the screen: `show` is called on a thread of its own once `work`
-/// has run for `after`, and what it returned is dropped — taking the notice down — once `work` has
+/// has run for `after`, and what it returned is dropped, taking the notice down, once `work` has
 /// returned, before this does. Work that ends sooner never calls it.
 fn with_notice_after<T, N: 'static>(
     after: std::time::Duration,
@@ -502,7 +502,7 @@ pub fn notice_args(alert: &Alert) -> Vec<String> {
     args
 }
 
-/// Put `alert` up as a notice until the returned [`Shown`] is dropped. macOS only — elsewhere the
+/// Put `alert` up as a notice until the returned [`Shown`] is dropped. macOS only, elsewhere the
 /// log line is all there is.
 fn put_up(alert: &Alert) -> Shown {
     tracing::info!("{}: {}", alert.title, alert.message);
@@ -599,7 +599,7 @@ mod tests {
         // Final hunt 040, upgrade #17: the copy of the history taken before a migration
         // (`migrations::back_up_before_migrating`) needs about the history's size free, and on a
         // full disk the launch said only "could not open its clipboard history: database or disk
-        // is full" — nothing about an upgrade, nor how much space would let it through.
+        // is full", nothing about an upgrade, nor how much space would let it through.
         let alert = database_alert(&unavailable(FailureCause::DiskFull), None, Some(1_200_000_000));
         assert!(
             alert.message.contains(
@@ -626,7 +626,7 @@ mod tests {
 
     /// The one raw error `open_or_recover` returns: the history was damaged and moved aside,
     /// and the fresh one in its place would not open either. "Nothing in it was changed" would
-    /// be false, and "it will be moved aside" — corruption's remedy — is what already happened.
+    /// be false, and "it will be moved aside", corruption's remedy, is what already happened.
     #[test]
     fn a_fresh_history_that_fails_after_a_quarantine_says_where_the_damaged_one_went() {
         let err = StoreError::Migration {
@@ -652,7 +652,7 @@ mod tests {
 
     /// The text and the file reach `osascript` as `argv`, never inside the script: a path with
     /// a quote in it would otherwise end the AppleScript string and run the rest. The reveal is
-    /// in the script — `quoted form of` its item — so nothing waits for the answer, and the
+    /// in the script, `quoted form of` its item, so nothing waits for the answer, and the
     /// alert gives up by itself rather than outliving everything behind it.
     #[test]
     fn the_alert_is_a_script_that_answers_itself_with_its_text_passed_as_arguments() {
@@ -725,8 +725,8 @@ mod tests {
         use std::time::Duration;
 
         // With no wait at all, so that a notice for a launch that does not migrate would be up
-        // while its open runs: the open waits for it — briefly where none should come, and for as
-        // long as it takes where one should — and says whether it came.
+        // while its open runs: the open waits for it, briefly where none should come, and for as
+        // long as it takes where one should, and says whether it came.
         let asked = |db: &Path, wait: Duration| -> bool {
             let (up, is_up) = mpsc::channel();
             noticed_if_upgrading(db, Duration::ZERO, move || up.send(()).unwrap(), move || is_up.recv_timeout(wait).is_ok())
@@ -751,7 +751,7 @@ mod tests {
     }
 
     /// `show` waited for the alert inside `setup`, holding the single-instance socket, so every
-    /// launch made while it was up — the one the alert asks for included — was handed to this
+    /// launch made while it was up, the one the alert asks for included, was handed to this
     /// process and lost. Read from the source, because the effect is a process that exits.
     #[test]
     fn the_alert_is_never_waited_for() {
@@ -772,7 +772,7 @@ mod tests {
     }
 
     /// An unreadable `settings.json` used to be read as all-defaults with nothing said. The
-    /// alert names the file, where it now is, and why capture is paused — and its button shows
+    /// alert names the file, where it now is, and why capture is paused, and its button shows
     /// the user's own file, not the log.
     #[test]
     fn an_unreadable_settings_file_says_where_it_went_and_why_capture_is_paused() {
@@ -787,7 +787,7 @@ mod tests {
         // Every effect of the safe mode, by name: each is a setting not behaving as chosen.
         for effect in [
             "capture is paused",
-            // The final round's L8: sync is off too, now and — once anything changes — at the next launch.
+            // The final round's L8: sync is off too, now and, once anything changes, at the next launch.
             "sync is off, so nothing is read from or written to the sync folder",
             "sync off until you turn it on in Settings › Sync",
             "no history limit applies",

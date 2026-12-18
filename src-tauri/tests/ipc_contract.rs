@@ -1,7 +1,7 @@
 //! The IPC seam, asserted from both sides.
 //!
 //! Every bug a real user has reported against this app has been a *seam* bug,
-//! not a logic bug — and the unit suites all passed throughout, because both
+//! not a logic bug, and the unit suites all passed throughout, because both
 //! sides were internally consistent and disagreed with each other:
 //!
 //! | Reported | Cause |
@@ -15,7 +15,7 @@
 //! Unit tests cannot catch these. A fake answers whatever the caller asks for, so
 //! a frontend test passes against a command that does not exist and a Rust test
 //! passes against a caller that never arrives. The only way to catch a seam is to
-//! read both sides and compare them, which is what this file does — as source
+//! read both sides and compare them, which is what this file does, as source
 //! text, in the style of `architecture.rs`.
 //!
 //! These tests are deliberately cheap and deliberately dumb. They do not run the
@@ -60,7 +60,7 @@ fn registered_commands() -> BTreeSet<String> {
 
 /// Every snake_case string literal appearing in the front end's IPC layers.
 ///
-/// Scoped to the files that talk to Rust — the `*Ipc.ts` modules, `src/ipc/`, and
+/// Scoped to the files that talk to Rust, the `*Ipc.ts` modules, `src/ipc/`, and
 /// the dev backends and test fakes that must mirror them. A snake_case literal in
 /// one of those files is a command name; there is nothing else it could be, and
 /// the app's own TypeScript is camelCase throughout.
@@ -74,7 +74,7 @@ fn frontend_command_literals() -> BTreeSet<String> {
     // missed five real gaps, because a hook calling a command through a tolerant
     // wrapper names it in the hook, not in the IPC module. A command name is a
     // command name wherever it is written, and `is_command_shaped` is what decides
-    // whether a literal is one — this project's own identifiers are camelCase, so
+    // whether a literal is one, this project's own identifiers are camelCase, so
     // the two vocabularies do not collide.
     collect_ts(&root.join("src"), &mut files);
 
@@ -94,7 +94,7 @@ fn frontend_command_literals() -> BTreeSet<String> {
 /// A *different* question from `registered_commands` above, and both are worth asking.
 /// That one reads `lib.rs`'s `invoke_handler` and answers "what can the webview reach"; a
 /// command declared and never registered is invisible to it, which is the bug it exists
-/// for. This one reads the attribute, and answers "what is the IPC surface" — which is
+/// for. This one reads the attribute, and answers "what is the IPC surface", which is
 /// what the browser mock has to be able to answer for, because the mock stands in for the
 /// *binary* rather than for its registration list.
 ///
@@ -107,7 +107,7 @@ fn declared_commands() -> BTreeSet<String> {
     collect_rs(&repo_root().join("src-tauri/src"), &mut files);
     assert!(
         files.len() > 20,
-        "only found {} Rust source files — the walk is broken, not the app",
+        "only found {} Rust source files, the walk is broken, not the app",
         files.len()
     );
 
@@ -116,7 +116,7 @@ fn declared_commands() -> BTreeSet<String> {
         let source = read(&file);
         let lines: Vec<&str> = source.lines().collect();
         for (index, line) in lines.iter().enumerate() {
-            // The bare attribute and its argument forms — `#[tauri::command(async)]` is how a
+            // The bare attribute and its argument forms: `#[tauri::command(async)]` is how a
             // command that can take seconds leaves the main thread, and a parser that matched
             // only the bare form lost the five delete-window commands the day they became async.
             let attribute = line.trim();
@@ -125,7 +125,7 @@ fn declared_commands() -> BTreeSet<String> {
             }
             // The attribute sits directly above the function, possibly with more
             // attributes between. Panicking rather than skipping, because a silent skip
-            // here removes a command from the set this test compares — and a checker
+            // here removes a command from the set this test compares, and a checker
             // that quietly loses an entry reports success while hiding a real gap, the
             // failure `single_quoted` below is also written against.
             let name = lines[index + 1..]
@@ -135,7 +135,7 @@ fn declared_commands() -> BTreeSet<String> {
                 .unwrap_or_else(|| {
                     panic!(
                         "`#[tauri::command]` at {}:{} is not followed by a `pub fn` within 12 \
-                         lines — this parser has broken, and it must not silently drop a command",
+                         lines, this parser has broken, and it must not silently drop a command",
                         file.display(),
                         index + 1
                     )
@@ -158,7 +158,7 @@ fn command_fn_name(line: &str) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
-/// Every command `src/ipc/mock.ts` answers — its `case '…':` arms.
+/// Every command `src/ipc/mock.ts` answers: its `case '…':` arms.
 ///
 /// Read from the `switch`, which is the one place the mock decides what it knows: its
 /// `default` throws, so an arm is the whole difference between a command the harness can
@@ -210,15 +210,15 @@ fn collect_ts(dir: &Path, out: &mut Vec<PathBuf>) {
 /// ## Why this is not a naive quote-pairing scan any more
 ///
 /// It was, and the flaw is worth recording because it points the *dangerous* way. The old
-/// version walked the file flipping state on every `'`, so a lone apostrophe in prose —
-/// "the user's", "the clip list's chords" — shifted the parity of everything after it.
+/// version walked the file flipping state on every `'`, so a lone apostrophe in prose,
+/// "the user's", "the clip list's chords", shifted the parity of everything after it.
 /// Comments then became "strings" and strings became comments.
 ///
 /// It surfaced as a false positive: a test asserting a command is **never** called,
 /// `c.cmd !== 'show_surface'`, was read as a call to it, and the run failed for a command
 /// nothing invokes. That is the harmless direction. The same parity flip in the other
 /// direction hides a **real** literal, and this test exists precisely to catch commands the
-/// front end calls and Rust does not register — a scanner that can silently skip one is
+/// front end calls and Rust does not register, a scanner that can silently skip one is
 /// worse than no scanner, because it reports success.
 ///
 /// So: apostrophes are only treated as quotes when the run does not span a newline. A
@@ -239,7 +239,7 @@ fn collect_ts(dir: &Path, out: &mut Vec<PathBuf>) {
 ///
 /// It is still deliberately loose about *which* function: scoping to `invoke(` was tried and
 /// was wrong, because a hook calling through a tolerant wrapper names the command in the
-/// hook rather than in the IPC module — and that missed five real gaps.
+/// hook rather than in the IPC module, and that missed five real gaps.
 ///
 /// ## Except a test's title
 ///
@@ -271,7 +271,7 @@ fn single_quoted(source: &str) -> Vec<String> {
             }
             // An unterminated run to end of line is prose, not a literal: this codebase
             // writes multi-line strings as template literals. Bailing here is what stops one
-            // apostrophe in a comment from shifting the parity of the rest of the file —
+            // apostrophe in a comment from shifting the parity of the rest of the file,
             // which used to *hide* literals, the direction that makes this test lie.
             if bytes[j] == '\n' {
                 break;
@@ -321,12 +321,12 @@ const DELIBERATELY_UNREGISTERED: &[(&str, &str)] = &[
     ),
     (
         "keep_open",
-        "NOT A COMMAND — it is a field name, and the guard that names it is the assertion. \
+        "NOT A COMMAND: it is a field name, and the guard that names it is the assertion. \
          Both doubles refuse it by name so that a caller spelling the wire field `keep_open` \
          fails loudly instead of silently: `if ('keep_open' in args)` at src/ipc/mock.ts:473 \
          and src/surfaces/clipboard/testing.ts:485. Tauri camelCases Rust's `keep_open`, so \
          the wire field is `keepOpen`, and serde DROPS an undeclared key rather than \
-         refusing it — a double that honoured the argument would be more permissive than \
+         refusing it, a double that honoured the argument would be more permissive than \
          production and would turn two [fails-today] criteria green over a binary that \
          closes the window. `single_quoted` above matches a quoted literal preceded by `(`, \
          and the guard's `('keep_open'` satisfies that, so the scanner reads the refusal as \
@@ -348,7 +348,7 @@ const DELIBERATELY_UNREGISTERED: &[(&str, &str)] = &[
 #[test]
 fn a_test_title_is_not_read_as_a_command_call_but_every_call_still_is() {
     // Catches both directions: a `snake_case` test title failing the run as an unregistered
-    // command, and a title rule loose enough to drop a real call — `submit(` ends in `it(`, and
+    // command, and a title rule loose enough to drop a real call: `submit(` ends in `it(`, and
     // `invoke(` inside a test body is the call this whole file exists for.
     let source = "describe('kept_in_all', () => {\n\
                   it('opening_all_selects_the_newest_clip', async () => {\n\
@@ -367,7 +367,7 @@ fn every_command_the_front_end_calls_is_registered() {
 
     assert!(
         !registered.is_empty(),
-        "parsed zero registered commands — the parser has broken, not the app"
+        "parsed zero registered commands: the parser has broken, not the app"
     );
 
     // The guard that was missing, and the reason this test once passed while its scanner was
@@ -376,7 +376,7 @@ fn every_command_the_front_end_calls_is_registered() {
     // well over anything a broken parse would return.
     assert!(
         called.len() >= 20,
-        "parsed only {} command names from the front end — the scanner has broken, and a \
+        "parsed only {} command names from the front end, the scanner has broken, and a \
          scanner that finds nothing passes this test while hiding every real gap. Found: {:?}",
         called.len(),
         called
@@ -419,7 +419,7 @@ fn the_allowlist_does_not_outlive_its_reasons() {
 
 /// Commands the browser mock deliberately does not answer, and why.
 ///
-/// **Empty, and that is the claim** — every one of the commands this binary declares has an
+/// **Empty, and that is the claim**: every one of the commands this binary declares has an
 /// arm in `src/ipc/mock.ts` today (decision D4). The list exists anyway, because the only
 /// other way to go green when a command genuinely cannot be served in a browser tab is to
 /// write an arm that lies, and an arm that lies is worse than a documented absence
@@ -432,7 +432,7 @@ const NO_MOCK_ARM: &[(&str, &str)] = &[];
 
 #[test]
 fn every_command_has_an_arm_in_the_browser_mock() {
-    // `npm run dev:web` is the substrate every parallel session uses — 999 fixture clips,
+    // `npm run dev:web` is the substrate every parallel session uses: 999 fixture clips,
     // every surface, no signing identity and no Mac. A command with no arm there is not a
     // degraded experience, it is a capability that cannot be exercised at all: the mock's
     // `default` throws, so the Launcher scope, the `→` panel, conversation rows and
@@ -443,13 +443,13 @@ fn every_command_has_an_arm_in_the_browser_mock() {
 
     assert!(
         declared.len() > 40,
-        "parsed only {} `#[tauri::command]` declarations — the parser has broken, not the \
+        "parsed only {} `#[tauri::command]` declarations, the parser has broken, not the \
          app, and a parser that finds nothing passes this test. Found: {declared:?}",
         declared.len()
     );
     assert!(
         arms.len() > 20,
-        "parsed only {} arms out of src/ipc/mock.ts — the scan has broken. Found: {arms:?}",
+        "parsed only {} arms out of src/ipc/mock.ts, the scan has broken. Found: {arms:?}",
         arms.len()
     );
 
@@ -476,7 +476,7 @@ fn the_mock_answers_no_command_that_does_not_exist() {
     // The mirror image, and the way this pair rots: a command is renamed on the Rust side,
     // the mock keeps the old arm, and the harness goes on answering a question nothing asks
     // while the new name falls through to `default`. Asserted rather than printed, unlike
-    // `no_registered_command_is_unreachable` below — a *front end* may legitimately land
+    // `no_registered_command_is_unreachable` below, a *front end* may legitimately land
     // before its command, but a double answering for a command that was never declared is
     // always either a typo or a leftover.
     let declared = declared_commands();
@@ -508,7 +508,7 @@ fn every_armless_command_still_exists_and_carries_a_real_reason() {
     for (name, reason) in NO_MOCK_ARM {
         assert!(
             declared.contains(*name),
-            "NO_MOCK_ARM names '{name}', which no `#[tauri::command]` declares — renamed?"
+            "NO_MOCK_ARM names '{name}', which no `#[tauri::command]` declares, renamed?"
         );
         assert!(
             !arms.contains(*name),
@@ -526,7 +526,7 @@ fn every_armless_command_still_exists_and_carries_a_real_reason() {
 #[test]
 fn every_surface_has_a_window_to_render_in() {
     // The bug: `SurfaceId::Settings` existed, the whole settings UI existed and
-    // passed 78 tests, and there was no window in tauri.conf.json for it — so it
+    // passed 78 tests, and there was no window in tauri.conf.json for it, so it
     // could not be opened at all. Nothing in either language could catch that.
     let conf = read(&repo_root().join("src-tauri/tauri.conf.json"));
     let contracts = read(&repo_root().join("src-tauri/src/contracts.rs"));
@@ -545,7 +545,7 @@ fn every_surface_has_a_window_to_render_in() {
 
     assert!(
         !labels.is_empty(),
-        "parsed zero surface labels from contracts.rs — the parser has broken"
+        "parsed zero surface labels from contracts.rs, the parser has broken"
     );
 
     for label in &labels {
@@ -553,7 +553,7 @@ fn every_surface_has_a_window_to_render_in() {
             .iter()
             .find_map(|(l, why)| (l == label).then_some(why))
         {
-            // Exempt, and the reason is recorded rather than assumed — the same
+            // Exempt, and the reason is recorded rather than assumed, the same
             // discipline `DELIBERATELY_UNREGISTERED` uses above. An exemption without
             // a reason is how this test stops being a test.
             assert!(
@@ -580,7 +580,7 @@ fn every_surface_has_a_window_to_render_in() {
 const SURFACES_WITHOUT_A_WINDOW: &[(&str, &str)] = &[(
     "settings",
     "Settings is a pane of the hub, not a window. It was an ordinary decorated \
-     window and failed twice to be visible — once to ActivationPolicy::Accessory, \
+     window and failed twice to be visible, once to ActivationPolicy::Accessory, \
      once by opening beneath the alwaysOnTop panel that launched it. A pane inside \
      the panel cannot be behind the panel. The variant stays because SurfaceId is \
      frozen; the window does not, because a declared window costs a webview process \

@@ -3,8 +3,8 @@
 //! The restart is not here: an installed update hands over through `crate::instance::hand_over`,
 //! the only way Dibs restarts itself (`ipc::commands::install_update`).
 //!
-//! Thin on purpose. Everything that is a decision — when to check, whether this copy can be
-//! replaced, what a failure means, how the swap is undone — is in `mod.rs` with its tests; what
+//! Thin on purpose. Everything that is a decision, when to check, whether this copy can be
+//! replaced, what a failure means, how the swap is undone, is in `mod.rs` with its tests; what
 //! is left here is calls.
 //!
 //! ## What is used of tauri-plugin-updater 2.12.0, read from its source
@@ -12,26 +12,26 @@
 //! `Updater::check` and `Update::download`: the second streams the tarball into memory over
 //! `reqwest` and verifies its minisign signature against `plugins.updater.pubkey`. **Not
 //! `Update::install`**, which renames the running `.app` into a temporary directory and deletes
-//! it on return — success or failure — so it leaves no copy for the handover to fall back to,
+//! it on return, success or failure, so it leaves no copy for the handover to fall back to,
 //! and a failure between its two renames leaves no copy in Applications at all. Instead the
 //! tarball is unpacked once, under `std::env::temp_dir()`, the signer check and the version check
 //! (`super::check_unpacked_version`) run on those files, and those same files are swapped into
-//! place by `super::swap_in` — one atomic exchange with the running copy, which is then moved
+//! place by `super::swap_in`, one atomic exchange with the running copy, which is then moved
 //! aside, and the exchange undone if that move fails.
 //!
 //! **Nothing in that path sets `com.apple.quarantine`**: `reqwest` writes no file; the tarball is
 //! written by Dibs, which does not opt into quarantine (below); and the bundler's tarball,
-//! written by the `tar` crate, records no extended attributes for `/usr/bin/tar` to restore —
+//! written by the `tar` crate, records no extended attributes for `/usr/bin/tar` to restore,
 //! so even a tar that carried an archive's quarantine over to what it extracts would have none
 //! to carry. A quarantine flag is only ever added by a process that opts in (browsers, Mail,
 //! AirDrop, Homebrew), so an update installed this way is never quarantined and Gatekeeper never
-//! assesses it — which is what lets a self-signed, un-notarised build update itself at all.
+//! assesses it, which is what lets a self-signed, un-notarised build update itself at all.
 //! `docs/distribution.md` has the rest.
 //!
 //! The other half of that argument is about Dibs, not the plugin, and it is what a future
 //! change could break without touching this file: macOS quarantines *every* file an app writes
-//! when its Info.plist sets `LSFileQuarantineEnabled` or the app is sandboxed. Neither is true —
-//! the bundle's Info.plist has no such key and the signature carries no entitlements at all — and
+//! when its Info.plist sets `LSFileQuarantineEnabled` or the app is sandboxed. Neither is true,
+//! the bundle's Info.plist has no such key and the signature carries no entitlements at all, and
 //! turning on the App Sandbox would quietly make every update refuse to open.
 
 use super::{InstallFailure, InstallStep, Offer, Swapped, UpdateSource};
@@ -50,13 +50,13 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 /// The tarball is ~15 MB. Ten minutes covers a slow hotel connection and still ends.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 /// Set the moment this process starts swapping an update in. From then on its moved-aside copy
-/// is the handover's fallback — or, if the handover could not start, the bundle this very
-/// process is running from — so nothing in this session may forget it.
+/// is the handover's fallback, or, if the handover could not start, the bundle this very
+/// process is running from, so nothing in this session may forget it.
 static INSTALLED_THIS_SESSION: AtomicBool = AtomicBool::new(false);
 
 pub struct PluginSource {
     app: AppHandle,
-    /// The plugin's `Update` from the last check — it carries the URL and signature the
+    /// The plugin's `Update` from the last check, it carries the URL and signature the
     /// install needs, and `latest.json` is not fetched a second time to rebuild it.
     pending: Mutex<Option<Update>>,
     /// The running `.app`, when there is one (see `install_blocker_for`).
@@ -116,7 +116,7 @@ impl UpdateSource for PluginSource {
             // Read into owned values here, so the plugin's error is not held across the await below.
             Err(e) => (super::check_failure_of(&e), e.to_string()),
         };
-        // Every non-2xx is `ReleaseNotFound`, with the status logged and dropped — and a 404 waits
+        // Every non-2xx is `ReleaseNotFound`, with the status logged and dropped, and a 404 waits
         // a day where a 503 or a 429 should not. So only then, the status is asked for.
         if failure != CheckFailure::NoRelease || self.probe.is_none() {
             return Err((failure, said));
@@ -196,7 +196,7 @@ impl UpdateSource for PluginSource {
             super::swap_in(&new_app, &bundle, &previous).map_err(|e| (InstallFailure::Install, e))?;
             // What the plugin's own install did last: a fresh mtime on the bundle, so Finder and
             // LaunchServices show the new version rather than a cached one. The bundle directory
-            // only — the executable keeps its own, which `instance::decide` compares.
+            // only, the executable keeps its own, which `instance::decide` compares.
             let _ = Command::new("/usr/bin/touch").arg("-c").arg(&bundle).status();
             Ok(Swapped { bundle, previous })
         })
@@ -251,7 +251,7 @@ fn percent_of(received: u64, total: Option<u64>) -> Option<u8> {
 ///
 /// `codesign -d -r-` prints `designated => identifier "com.ataiva.dibs" and certificate leaf =
 /// H"…"` for a certificate-signed bundle. An ad-hoc copy's requirement is its own `cdhash`,
-/// which no other build can ever satisfy and which no grant survives anyway — so for it there
+/// which no other build can ever satisfy and which no grant survives anyway, so for it there
 /// is nothing to preserve and this returns `None`.
 fn pinnable_requirement(codesign_output: &str) -> Option<String> {
     let requirement = codesign_output
@@ -269,12 +269,12 @@ fn pinnable_requirement(codesign_output: &str) -> Option<String> {
 /// not prove the app inside is signed by **Dibs Signing**: a release built on a machine without
 /// the identity comes out ad-hoc signed (Tauri's bundler signs nothing without one, and the
 /// linker's ad-hoc signature is all that is left). Installing that would keep every feature
-/// except paste-back, which would stop working with nothing on screen to say why — the exact
+/// except paste-back, which would stop working with nothing on screen to say why, the exact
 /// failure the brief for this module was written around. `scripts/release.sh` refuses to
 /// publish such a build; this is the same rule at the other end, for the release that slips.
 ///
 /// Unpacks into `scratch` and returns the `.app` it checked, so the files installed are the
-/// files that passed — not a second extraction of the same bytes.
+/// files that passed, not a second extraction of the same bytes.
 fn unpack_and_check(tarball: &[u8], running: &Path, scratch: &Path) -> Result<PathBuf, (InstallFailure, String)> {
     let io = |e: std::io::Error| (InstallFailure::Install, e.to_string());
 
@@ -303,8 +303,8 @@ fn unpack_and_check(tarball: &[u8], running: &Path, scratch: &Path) -> Result<Pa
     Ok(new_app)
 }
 
-/// The `CFBundleShortVersionString` of the `.app` at `app` — the version Cargo stamped into the
-/// bundle — read with PlistBuddy, as `install.sh` reads it. `None` when there is none to read.
+/// The `CFBundleShortVersionString` of the `.app` at `app`, the version Cargo stamped into the
+/// bundle, read with PlistBuddy, as `install.sh` reads it. `None` when there is none to read.
 fn bundle_version(app: &Path) -> Option<String> {
     let plist = app.join("Contents/Info.plist");
     run(
@@ -407,7 +407,7 @@ fn run(program: &str, args: &[&std::ffi::OsStr]) -> Result<String, String> {
 pub fn start(app: &AppHandle, settings: std::sync::Arc<crate::settings::Settings>) {
     use std::sync::Arc;
 
-    // Resolved, so every comparison below — with the moved-aside roots, with Cargo's layout —
+    // Resolved, so every comparison below, with the moved-aside roots, with Cargo's layout,
     // sees one spelling of the path (`/private/var`, not `/var`).
     let app_config_dir = crate::data_dir::current(app).unwrap_or_else(|_| std::env::temp_dir());
     let roots = super::previous_version_roots(&app_config_dir);
@@ -472,7 +472,7 @@ pub fn start(app: &AppHandle, settings: std::sync::Arc<crate::settings::Settings
 ///
 /// Deleted rather than trashed: each is a copy Dibs made itself, in its own data directory or
 /// its temporary folder, never something the user made or put there, and the Trash would
-/// otherwise collect a launchable old copy on every update — one Spotlight could still offer.
+/// otherwise collect a launchable old copy on every update, one Spotlight could still offer.
 /// The release it came from is still downloadable.
 fn forget_previous_versions(roots: &[PathBuf], fallback_launch: bool) {
     let entries = super::previous_versions_in(roots);
@@ -548,8 +548,8 @@ mod tests {
 
     #[test]
     fn the_signer_pin_accepts_an_app_its_requirement_covers() {
-        // The positive half the pin never had: a malformed `-R` argument — a stray `=`, lost
-        // quoting — makes codesign refuse *everything*, which would look exactly like a wrong
+        // The positive half the pin never had: a malformed `-R` argument, a stray `=`, lost
+        // quoting, makes codesign refuse *everything*, which would look exactly like a wrong
         // signer and stop every update. `identifier "com.ataiva.dibs"` is a requirement an
         // ad-hoc app can satisfy, so this proves the argument itself is well formed.
         let dir = tempfile::tempdir().unwrap();
@@ -570,7 +570,7 @@ mod tests {
     fn the_signer_check_pins_the_running_copys_own_requirement_end_to_end() {
         // Calculator stands in for "the running copy": a certificate-signed bundle every Mac
         // has. Its requirement is read with `codesign -d -r-`, pinned, and an app it does not
-        // cover is refused for that reason — the whole path `install` takes, with no fixture.
+        // cover is refused for that reason, the whole path `install` takes, with no fixture.
         let calculator = Path::new("/System/Applications/Calculator.app");
         let out = run("/usr/bin/codesign", &["-d".as_ref(), "-r-".as_ref(), calculator.as_os_str()]).unwrap();
         assert_eq!(
@@ -595,7 +595,7 @@ mod tests {
     #[test]
     fn the_volume_probe_tells_the_three_kinds_of_volume_apart_on_this_mac() {
         // Run for real, on volumes every Mac has. `/Applications` is a firmlink onto the Data
-        // volume, where the temporary folder is too — the one place the swap works.
+        // volume, where the temporary folder is too, the one place the swap works.
         // `/System` is on the sealed, read-only root (and `/` is a prefix of everything, which
         // is why a path-prefix match against the mount table gets /Applications wrong).
         // Preboot is writable and a different volume: the stand-in for an external drive.

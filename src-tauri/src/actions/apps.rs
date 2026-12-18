@@ -1,10 +1,10 @@
-//! The application launcher — "I should see apps when I type".
+//! The application launcher: "I should see apps when I type".
 //!
 //! ## Why applications are not in the `Registry`
 //!
 //! The 23 built-ins are a `static` table of pure text transforms: fixed at compile
 //! time, tiny, and unconditionally offered whenever the context supports their kind.
-//! Applications are none of those things — they are read off the filesystem, there
+//! Applications are none of those things, they are read off the filesystem, there
 //! are several hundred of them, and the set changes while Dibs runs. So they enter
 //! the palette as an [`ActionSource`] ([`AppCatalog`]) that [`ranking::rank_all`]
 //! consults alongside the registry, and `super::ActionSource`'s own docs give the
@@ -14,7 +14,7 @@
 //! per app would need `Arc<Registry>` to become a lock that every keystroke
 //! contends on, would turn two same-named bundles in two search paths into a
 //! `RegistryError::DuplicateId` that aborts the rest of the registration, and would
-//! put every application into [`ranking::catalog_descriptors`] — which the ⌘K panel
+//! put every application into [`ranking::catalog_descriptors`], which the ⌘K panel
 //! fetches whole on open and then narrows locally. That last one is the decisive
 //! one: registry membership cannot depend on the filter, and "show me apps only
 //! once I have typed something" is a membership rule.
@@ -25,15 +25,15 @@
 //!
 //! * Not `Clip`: launching Safari does not operate on the selected clip. (Opening a
 //!   clip's *file* in an app does, and that is `file.open` in
-//!   [`super::builtin::DEFERRED`] — a different action.)
+//!   [`super::builtin::DEFERRED`], a different action.)
 //! * Not `Query`: `Query` means the typed text is the action's **argument**, and so
 //!   a `Query` action survives a fuzzy miss ([`ranking::MatchTier::QueryFallback`]).
 //!   For a launch the typed text is the action's **name**: "saf" names Safari.
-//!   Making apps `Query` would have two absurd consequences — every one of six
+//!   Making apps `Query` would have two absurd consequences, every one of six
 //!   hundred applications would survive any filter that matched nothing, and
 //!   `ActionContext::supports` would hide all of them the moment the filter was
 //!   empty.
-//! * `Global` — "operates on nothing in particular" — is exactly right. The object
+//! * `Global`: "operates on nothing in particular", is exactly right. The object
 //!   is not taken from the palette; it is bound into the action instance, the same
 //!   way `case.upper`'s verb is bound into its row. `bucket_for` therefore keeps app
 //!   frecency in the global bucket, which is correct: how often you launch Slack has
@@ -46,10 +46,10 @@
 //! is that the palette must get out of the way of the application now taking focus.
 //! The others are all wrong, one of them dangerously:
 //!
-//! * `NewClip` / `ReplaceClip` — `ipc::commands::run_action` writes the clipboard
+//! * `NewClip` / `ReplaceClip`: `ipc::commands::run_action` writes the clipboard
 //!   for both, so launching Safari would overwrite whatever the user had copied
 //!   with the word "Safari". In a clipboard manager.
-//! * `Toast` / `None` — leave the panel open, floating over the app just launched.
+//! * `Toast` / `None`: leave the panel open, floating over the app just launched.
 //!
 //! No new variant is requested. See the handover report for the argument.
 //!
@@ -81,14 +81,14 @@ use std::time::{Duration, SystemTime};
 ///
 /// One namespace, so an id is recognisable on sight in a log or a frecency row, and
 /// so the panel can group. `Registry::register`'s id rules also mean the *verb* half
-/// may not contain a `.` — which is why [`slug`] exists and why a bundle called
+/// may not contain a `.`, which is why [`slug`] exists and why a bundle called
 /// `Node.js.app` still produces a registrable id.
 pub const NAMESPACE: &str = "app";
 
 /// The icon name a launch row carries, for the panel to map to a glyph.
 pub const ICON: &str = "app";
 
-/// The glyph of an application another one keeps for the user in its `Contents/Applications` —
+/// The glyph of an application another one keeps for the user in its `Contents/Applications`:
 /// Finder's AirDrop, Recents, Network, Computer and iCloud Drive windows. The field puts a System
 /// Settings pane of the same name ahead of one (`settingsPanes/sections.ts`): `network` means the
 /// Network pane, not a Finder window (re-check #15).
@@ -103,7 +103,7 @@ const SAME_WINDOW_AS_ANOTHER: &[&str] = &["All My Files"];
 /// `/Applications/Utilities/Terminal.app` is depth 2 and must be found;
 /// `/Applications/Adobe/Photoshop 2026/Photoshop.app` is depth 3 and is how vendor
 /// installers really lay themselves out. Deeper than that is a support directory,
-/// not an application the user thinks of as installed — and a bound also means a
+/// not an application the user thinks of as installed, and a bound also means a
 /// symlink cycle terminates rather than hanging startup.
 pub const MAX_DEPTH: usize = 3;
 
@@ -112,7 +112,7 @@ pub const MAX_DEPTH: usize = 3;
 /// Not a setting: it is not a preference anyone has an opinion about, and the cost
 /// of being wrong is one stale row for at most five minutes. Applications appear
 /// when something is installed or updated, which is rare enough that polling on
-/// panel-open at this interval is indistinguishable from watching the filesystem —
+/// panel-open at this interval is indistinguishable from watching the filesystem,
 /// see the report for why there is no FSEvents watcher.
 pub const STALE_AFTER: Duration = Duration::from_secs(5 * 60);
 
@@ -132,7 +132,7 @@ const PLIST_READ_CAP: u64 = 64 * 1024;
 ///   `DEFERRED`'s `file.open` already names `shell` for handing a path to Launch
 ///   Services.
 /// * `Fs` is scoped per path, so declaring it would mean six hundred distinct
-///   permissions — one per installed app — for a user to grant. That is not a
+///   permissions, one per installed app, for a user to grant. That is not a
 ///   security boundary, it is a prompt fatigue generator, and the grant a user
 ///   actually wants to reason about is "may Dibs start applications", once.
 static LAUNCH_NEEDS: &[Permission] = &[Permission::Shell];
@@ -141,7 +141,7 @@ static LAUNCH_NEEDS: &[Permission] = &[Permission::Shell];
 
 /// Asking the OS to open an application bundle.
 ///
-/// A trait for the usual two reasons — a test must be able to assert that a launch
+/// A trait for the usual two reasons, a test must be able to assert that a launch
 /// was attempted without any application appearing on the tester's screen, and a
 /// refused launch must be assertable as "the launcher was never called" rather than
 /// "nothing visible happened". It is also the seam through which the macOS-native
@@ -163,7 +163,7 @@ const OPEN_BINARY: &str = "/usr/bin/open";
 /// **This is the stopgap, and it is deliberately the loud kind.** The correct call
 /// is `NSWorkspace.openApplicationAtURL:configuration:completionHandler:`, which is
 /// `objc2` code and therefore belongs in `platform/macos/` behind a trait in
-/// `platform/mod.rs` — both orchestrator-owned, and the architecture test exists to
+/// `platform/mod.rs`: both orchestrator-owned, and the architecture test exists to
 /// stop this module reaching for `objc2` directly. The report asks for that trait;
 /// when it lands, this type is deleted and `AppCatalog` is handed the platform
 /// implementation instead. Nothing else changes, which is the point of the seam.
@@ -176,7 +176,7 @@ const OPEN_BINARY: &str = "/usr/bin/open";
 ///
 /// * The child is reaped on a detached thread. `open` exits as soon as Launch
 ///   Services has the request, and an unreaped child is a zombie for the life of the
-///   process — one per launch, forever. Waiting inline instead would hold the panel
+///   process, one per launch, forever. Waiting inline instead would hold the panel
 ///   open for as long as `open` takes.
 /// * stdio is `null`. `open`'s own diagnostics would otherwise land in Dibs's
 ///   stdout, interleaved with `tracing` output.
@@ -213,7 +213,7 @@ pub struct DiscoveredApp {
     pub id: String,
     /// The name shown in the palette: the bundle's filename without `.app`.
     ///
-    /// This is not a cheap approximation of the display name — it is what Finder
+    /// This is not a cheap approximation of the display name, it is what Finder
     /// itself shows for a bundle. `CFBundleDisplayName` is frequently *different*
     /// and *not* what the user sees (Visual Studio Code's is "Code"), so using it
     /// as the title would rename apps out from under the person searching for them.
@@ -233,14 +233,14 @@ pub fn default_search_paths() -> Vec<PathBuf> {
     let mut paths = vec![
         PathBuf::from("/Applications"),
         PathBuf::from("/System/Applications"),
-        // The two places DIBS-010 measured and nothing reached: twelve utilities —
+        // The two places DIBS-010 measured and nothing reached: twelve utilities,
         // Keychain Access, Archive Utility, Directory Utility, Feedback Assistant and
-        // the rest — plus Finder, which lives alone as a bundle rather than inside a
+        // the rest, plus Finder, which lives alone as a bundle rather than inside a
         // directory of them.
         //
         // `/System/Library/CoreServices` itself is deliberately NOT here. It holds
-        // around a hundred agents and helpers — `AccessibilityUIServer`,
-        // `AddPrinter`, `AddressBookUrlForwarder` — that nobody thinks of as an
+        // around a hundred agents and helpers, `AccessibilityUIServer`,
+        // `AddPrinter`, `AddressBookUrlForwarder`, that nobody thinks of as an
         // installed application, and this walk reads no `LSUIElement` key to tell
         // them apart. Two precise roots beat one root plus a filter that would need
         // a binary-plist parse per bundle.
@@ -307,7 +307,7 @@ pub fn discover(roots: &[PathBuf]) -> Vec<DiscoveredApp> {
     for root in roots {
         // A root may *be* a bundle rather than hold them. `/System/Library/CoreServices`
         // keeps Finder beside a hundred agents, so the only way to reach Finder without
-        // reaching them is to name its bundle — and `walk` would read_dir straight into
+        // reaching them is to name its bundle, and `walk` would read_dir straight into
         // `Contents/` and find nothing, which is how a root can look configured and
         // deliver zero applications.
         if root.extension().is_some_and(|ext| ext == "app") {
@@ -318,7 +318,7 @@ pub fn discover(roots: &[PathBuf]) -> Vec<DiscoveredApp> {
                 // And the applications a root bundle keeps for the user in its own
                 // `Contents/Applications`, one level deep and nowhere else inside it: Finder's
                 // AirDrop, Recents, Network, Computer and iCloud Drive windows (System Settings
-                // from the field, design §7) — the OS's own list, less the one that is another's
+                // from the field, design §7), the OS's own list, less the one that is another's
                 // second name (`SAME_WINDOW_AS_ANOTHER`).
                 let mut windows = Vec::new();
                 walk(&root.join("Contents").join("Applications"), MAX_DEPTH, &mut windows, &mut seen);
@@ -367,7 +367,7 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<DiscoveredApp>, seen: &mut HashM
 
     // Sorted, because `read_dir` order is whatever the filesystem feels like and
     // de-duplication is first-one-wins. Without this, which of two same-named
-    // bundles owns the id — and therefore the learned ranking — could change
+    // bundles owns the id, and therefore the learned ranking, could change
     // between runs on the same machine.
     //
     // Sorted as `PathBuf`s rather than as names, so a filename that is not valid
@@ -398,7 +398,7 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<DiscoveredApp>, seen: &mut HashM
             }
             // Never descend into a bundle. `Xcode.app` contains dozens of nested
             // `.app`s under `Contents/`, none of which a user thinks of as an
-            // installed application — that is how a launcher ends up offering
+            // installed application, that is how a launcher ends up offering
             // "Simulator Trampoline".
             continue;
         }
@@ -468,11 +468,11 @@ pub fn slug(name: &str) -> String {
 /// ## How far this goes, and why it stops there
 ///
 /// Most shipped bundles store `Info.plist` as a *binary* plist, which needs a real
-/// parser — a dependency this stream may not add. So this reads the XML ones, and
+/// parser, a dependency this stream may not add. So this reads the XML ones, and
 /// returns `None` for the rest.
 ///
 /// That partial coverage is safe precisely because the result is only ever a
-/// [`DiscoveredApp::alias`] — an extra fuzzy haystack — never the row's title. An
+/// [`DiscoveredApp::alias`], an extra fuzzy haystack, never the row's title. An
 /// app whose plist is binary is still findable by the exact name Finder shows for
 /// it; an app whose plist is XML is *additionally* findable by the name inside it.
 /// The behaviour is "sometimes one more way to find something", which is not a
@@ -518,7 +518,7 @@ fn read_plist_text(path: &Path) -> Option<String> {
 ///
 /// The value must be the tag *immediately* after the key. Searching forward for the
 /// first `<string>` instead would reach straight past an `<array>` or a `<true/>`
-/// and name the application after some unrelated value further down the dict —
+/// and name the application after some unrelated value further down the dict,
 /// which is how a scanner ends up calling an app by its version number.
 pub(crate) fn xml_string_for_key(xml: &str, key: &str) -> Option<String> {
     let needle = format!("<key>{key}</key>");
@@ -533,8 +533,8 @@ pub(crate) fn xml_string_for_key(xml: &str, key: &str) -> Option<String> {
 
 /// The five XML entities, plus the numeric apostrophe that shows up in real plists.
 ///
-/// `&amp;` is replaced last. Doing it first would turn `&amp;lt;` — a literal
-/// "&lt;" — into a `<`, which is the classic double-decode bug.
+/// `&amp;` is replaced last. Doing it first would turn `&amp;lt;`, a literal
+/// "&lt;", into a `<`, which is the classic double-decode bug.
 pub(crate) fn decode_entities(raw: &str) -> String {
     if !raw.contains('&') {
         return raw.to_owned();
@@ -551,7 +551,7 @@ pub(crate) fn decode_entities(raw: &str) -> String {
 
 /// Launch one application.
 ///
-/// The title is the app's name — "Safari", not "Launch Safari". A palette that mixes
+/// The title is the app's name: "Safari", not "Launch Safari". A palette that mixes
 /// verbs and nouns is what every launcher people like does, and prefixing a verb
 /// would both read oddly next to Finder and make the fuzzy match worse for the
 /// characters the user actually types.
@@ -616,7 +616,7 @@ impl Action for LaunchApp {
         // Checked again here, having already been checked by `run_checked`.
         //
         // Not defensive clutter: `run` is a `pub` method on a `pub` trait, so a
-        // future caller can reach it without going through the registry's checks —
+        // future caller can reach it without going through the registry's checks,
         // and this is the one action in the crate whose side effect leaves the
         // process. The check belongs at the point of effect as well as at the gate.
         if !ctx.grants().allows(&Permission::Shell) {
@@ -666,8 +666,8 @@ pub struct AppCatalog {
     /// Needed because [`Self::is_stale`] stays `true` for the whole duration of the
     /// walk that is about to clear it: the flag is the only thing that distinguishes
     /// "nobody is fixing this" from "someone already is". Without it the Launcher's
-    /// own cold-open retry ladder — three re-asks while the first walk has not
-    /// landed — multiplied one walk of several hundred `read_dir` calls by four.
+    /// own cold-open retry ladder, three re-asks while the first walk has not
+    /// landed, multiplied one walk of several hundred `read_dir` calls by four.
     walking: AtomicBool,
     snapshot: RwLock<Snapshot>,
 }
@@ -687,7 +687,7 @@ struct Snapshot {
     /// The same applications as *nouns*, for the verbs about them.
     ///
     /// Kept alongside `actions` rather than recovered from them, because an
-    /// `Arc<dyn Action>` cannot be downcast back to a [`LaunchApp`] to read its path —
+    /// `Arc<dyn Action>` cannot be downcast back to a [`LaunchApp`] to read its path,
     /// and adding `Any` to the `Action` trait to make it possible would buy one
     /// lookup at the cost of letting any caller reach inside any action.
     ///
@@ -696,14 +696,14 @@ struct Snapshot {
     /// `ipc::commands::action_context`.
     nouns: Arc<Vec<super::AppNoun>>,
     /// `None` until the first refresh, which is what makes a never-refreshed
-    /// catalogue *stale* rather than merely empty — an empty snapshot and "no
+    /// catalogue *stale* rather than merely empty, an empty snapshot and "no
     /// applications installed" must not look the same to the scheduler.
     refreshed_at: Option<SystemTime>,
 }
 
 impl AppCatalog {
     /// An empty catalogue. **Does no I/O**, so it is safe to build during Tauri's
-    /// `setup` — where several hundred directory reads would delay the first window.
+    /// `setup`, where several hundred directory reads would delay the first window.
     pub fn new(search_paths: Vec<PathBuf>, launcher: Arc<dyn AppLauncher>, enabled: bool) -> Self {
         Self {
             search_paths: RwLock::new(search_paths),
@@ -761,8 +761,8 @@ impl AppCatalog {
     /// Whether the snapshot should be rebuilt.
     ///
     /// `true` before the first refresh, and once the last one is older than
-    /// [`STALE_AFTER`]. The caller decides *when* to ask — on panel open, not per
-    /// keystroke — and must run [`Self::refresh`] off the UI path.
+    /// [`STALE_AFTER`]. The caller decides *when* to ask, on panel open, not per
+    /// keystroke, and must run [`Self::refresh`] off the UI path.
     pub fn is_stale(&self, now: SystemTime) -> bool {
         match self.snapshot.read().unwrap().refreshed_at {
             None => true,
@@ -780,12 +780,12 @@ impl AppCatalog {
     /// than three lines at each call site because every caller needs the same three
     /// refusals and the third one is easy to leave out:
     ///
-    /// - **not stale** — nothing to do;
-    /// - **launching switched off** — [`Self::refresh`] would return 0 without
+    /// - **not stale**: nothing to do;
+    /// - **launching switched off**: [`Self::refresh`] would return 0 without
     ///   walking, but [`Self::set_enabled`] clears `refreshed_at`, so a disabled
     ///   catalogue is stale *permanently* and the naive version spawns a thread on
     ///   every single read, forever, for a user who turned the feature off;
-    /// - **a walk already running** — [`Self::is_stale`] is still `true` for the
+    /// - **a walk already running**: [`Self::is_stale`] is still `true` for the
     ///   whole duration of the walk that is about to clear it, so "stale" on its own
     ///   says nothing about whether anyone is already fixing it.
     ///
@@ -793,8 +793,8 @@ impl AppCatalog {
     /// calls and the caller is answering a panel that is already open. It answers
     /// from the snapshot it has and the next read picks up the new one.
     ///
-    /// The one overlap this does **not** close: a direct [`Self::refresh`] — the
-    /// startup walk in `lib.rs` and the one `launcher.searchPaths` triggers — does
+    /// The one overlap this does **not** close: a direct [`Self::refresh`], the
+    /// startup walk in `lib.rs` and the one `launcher.searchPaths` triggers, does
     /// not take the flag, so it can run alongside one walk started here. That is
     /// bounded (it happens at most once per launch or per settings edit) and
     /// unchanged from before; the unbounded case was the burst, and the burst is
@@ -808,7 +808,7 @@ impl AppCatalog {
         std::thread::spawn(move || {
             // A guard rather than a store after the call: `refresh` unwraps lock
             // guards, and a poisoned lock here would otherwise leave `walking` true
-            // for the life of the process — a launcher that silently stopped noticing
+            // for the life of the process, a launcher that silently stopped noticing
             // newly installed applications. `panic = "unwind"` in `Cargo.toml` is what
             // makes the guard run (and is set there for the capture loop, same reason).
             let _release = WalkInProgress(&catalog);
@@ -848,7 +848,7 @@ impl AppCatalog {
     /// applications are now offered.
     ///
     /// **Blocking**, by design: it is hundreds of `read_dir` and `open` calls. Run
-    /// it on a background task — or let [`Self::refresh_if_stale`] decide whether it
+    /// it on a background task, or let [`Self::refresh_if_stale`] decide whether it
     /// is needed at all. Doing the walk before taking the write lock is what keeps
     /// `candidates` from ever waiting on it.
     pub fn refresh(&self, now: SystemTime) -> usize {
@@ -889,7 +889,7 @@ impl AppCatalog {
     ///
     /// The only route from an id to a path, and therefore the boundary that keeps
     /// `app.trash` pointed at applications: `None` for anything the catalogue did not
-    /// find, and `None` while launching is switched off — a user who has turned the
+    /// find, and `None` while launching is switched off, a user who has turned the
     /// launcher off has not asked for verbs about applications either.
     pub fn noun(&self, id: &str) -> Option<super::AppNoun> {
         if !self.is_enabled() {
@@ -907,8 +907,8 @@ impl AppCatalog {
     /// Every application, for browsing rather than searching.
     ///
     /// Deliberately *not* `ActionSource::candidates`, which answers an empty filter
-    /// with nothing. That rule is right for the ⌘K palette — pressing `→` on a clip
-    /// must offer six verbs, not six hundred applications — and wrong for a mode
+    /// with nothing. That rule is right for the ⌘K palette, pressing `→` on a clip
+    /// must offer six verbs, not six hundred applications, and wrong for a mode
     /// whose entire job is showing applications, where it left ⌘3 looking broken on
     /// arrival.
     ///
@@ -919,8 +919,8 @@ impl AppCatalog {
     /// This is now also the *only* list the Launcher reads: the webview fetches it once
     /// per mode entry and narrows it locally (`src/surfaces/clipboard/launcherIpc.ts`,
     /// `filterApps`), so a keystroke in Apps mode no longer crosses IPC at all. The
-    /// snapshot's order is still the answer — frecency descending then title, applied by
-    /// `ranking::unfiltered_descriptors` — and the client preserves it inside each match
+    /// snapshot's order is still the answer, frecency descending then title, applied by
+    /// `ranking::unfiltered_descriptors`, and the client preserves it inside each match
     /// tier rather than re-deriving a score it cannot see.
     pub fn browse(&self) -> Arc<Vec<Arc<dyn Action>>> {
         if !self.is_enabled() {
@@ -939,7 +939,7 @@ impl AppCatalog {
     }
 }
 
-/// The shared empty noun list — the same one-allocation trick as `no_candidates`.
+/// The shared empty noun list, the same one-allocation trick as `no_candidates`.
 fn no_nouns() -> Arc<Vec<super::AppNoun>> {
     static EMPTY: std::sync::LazyLock<Arc<Vec<super::AppNoun>>> =
         std::sync::LazyLock::new(|| Arc::new(Vec::new()));
@@ -952,7 +952,7 @@ impl ActionSource for AppCatalog {
     /// This is the membership rule that makes an app catalogue a source rather than
     /// a registry. An application row is only ever reached by *naming* it: there is
     /// no "browse all applications" mode in a clipboard palette, and an empty filter
-    /// is the palette's most common state — the panel opens that way, usually with a
+    /// is the palette's most common state, the panel opens that way, usually with a
     /// clip selected and six verbs to show. Offering six hundred applications there
     /// would bury the feature this application is for.
     fn candidates(&self, filter: &str) -> Arc<Vec<Arc<dyn Action>>> {
@@ -982,8 +982,8 @@ impl ActionSource for AppCatalog {
     /// Scoped to this source, which is the whole reason `ActionSource::grants`
     /// exists: `ipc::commands` builds every context with `Grants::none()`, and if it
     /// granted `Shell` for a launch by looking at the *context* instead of the
-    /// *source*, the next registry action to declare `Shell` — `json.jq`, which runs
-    /// an arbitrary binary over clipboard content — would silently inherit it.
+    /// *source*, the next registry action to declare `Shell`, `json.jq`, which runs
+    /// an arbitrary binary over clipboard content, would silently inherit it.
     fn grants(&self) -> Grants {
         if self.is_enabled() {
             Grants::none().grant(Permission::Shell)
@@ -995,7 +995,7 @@ impl ActionSource for AppCatalog {
 
 // ─── Bundle ids, for Settings' lists of apps ─────────────────────────────────
 //
-// `clipboard.ignoredApps` and `sync.excludeApps` store bundle ids — `com.apple.Terminal` — and a
+// `clipboard.ignoredApps` and `sync.excludeApps` store bundle ids, `com.apple.Terminal`, and a
 // person knows an application by its name and its icon. Settings offers the applications found
 // where the launcher looks, by name, and stores the id each one's `Info.plist` declares
 // (`src/surfaces/settings/controls/AppListEditor.tsx`).
@@ -1042,7 +1042,7 @@ pub fn bundle_identifier(bundle: &Path) -> Option<String> {
 
 /// Every application under `roots` that declares a bundle id, by name, each id once.
 ///
-/// [`discover`]'s walk and precedence — so each `id` is the launcher's own for that bundle — less
+/// [`discover`]'s walk and precedence, so each `id` is the launcher's own for that bundle, less
 /// the windows a root bundle keeps (Finder's AirDrop, Recents…), which nobody copies from. Two
 /// copies of one application are one entry: the first found, as the launcher's precedence says.
 ///
@@ -1288,7 +1288,7 @@ mod tests {
     fn two_bundles_with_the_same_name_produce_one_row_and_the_first_path_wins() {
         // The id is the frecency key, so two rows sharing one would pool a user's
         // learned ranking across two different applications. Search-path order is
-        // precedence, and it has to be *stable* — hence the sorted walk.
+        // precedence, and it has to be *stable*, hence the sorted walk.
         let first = TempDir::new().unwrap();
         let second = TempDir::new().unwrap();
         bundle(first.path(), "Firefox", None);
@@ -1320,7 +1320,7 @@ mod tests {
     #[test]
     fn a_display_name_that_differs_from_the_filename_becomes_a_searchable_alias() {
         // Visual Studio Code's `CFBundleDisplayName` is "Code" while Finder shows
-        // "Visual Studio Code". Both are names people type, so both must match — and
+        // "Visual Studio Code". Both are names people type, so both must match, and
         // the *title* stays the one Finder shows, because renaming a row out from
         // under the person searching for it is worse than not knowing the alias.
         let dir = TempDir::new().unwrap();
@@ -1375,7 +1375,7 @@ mod tests {
 
     #[test]
     fn a_key_whose_value_is_not_a_string_yields_no_alias() {
-        // `<key>CFBundleDisplayName</key><array>…` — refuse rather than reach past
+        // `<key>CFBundleDisplayName</key><array>…`: refuse rather than reach past
         // it and pick up whatever unrelated `<string>` comes next, which is how a
         // scanner ends up naming an app after its executable or its version.
         let xml = "<key>CFBundleDisplayName</key><array><string>Wrong</string></array>\
@@ -1724,7 +1724,7 @@ mod tests {
         // The behaviour `ipc::commands::list_apps` depends on: install something while
         // Dibs is running, open the Launcher, and the new application is there on the
         // next entry. Without this the Launcher shows the launch-time snapshot for the
-        // life of the process, which show-all made highly visible — before, you would
+        // life of the process, which show-all made highly visible, before, you would
         // have blamed search.
         let dir = TempDir::new().unwrap();
         bundle(dir.path(), "Safari", None);
@@ -1745,7 +1745,7 @@ mod tests {
 
         // …and once it ages out, a walk is possible **again**. The claim the first walk
         // took has to be given back, and the only thing that gives it back is a `Drop`
-        // guard on a detached thread — so without this line the flag could stick on
+        // guard on a detached thread, so without this line the flag could stick on
         // for the life of the process and the catalogue would silently stop noticing
         // anything ever installed again, with every other assertion here still green.
         assert!(
@@ -1770,7 +1770,7 @@ mod tests {
         // `TempDir`. The first caller takes the right to walk…
         assert!(catalog.claim_walk(now), "the first stale read may walk");
         // …and while it holds it, the next one is refused even though the catalogue is
-        // still stale, which it is — that is the whole distinction the flag draws.
+        // still stale, which it is, that is the whole distinction the flag draws.
         assert!(catalog.is_stale(now), "still stale, because no walk has landed");
         assert!(
             !catalog.claim_walk(now),
@@ -1782,7 +1782,7 @@ mod tests {
         );
 
         // Positive control: the same stale catalogue and the same `now`, with the walk
-        // finished — so the refusals above are the flag and not the staleness.
+        // finished, so the refusals above are the flag and not the staleness.
         catalog.release_walk();
         assert!(catalog.refresh_if_stale(now));
     }
@@ -1791,8 +1791,8 @@ mod tests {
     fn a_launcher_switched_off_starts_no_walk_at_all() {
         // `set_enabled(false)` clears `refreshed_at`, so a disabled catalogue is stale
         // *for ever*. A bulk read that only checked staleness would spawn a thread on
-        // every call for the life of the process — for a user who turned the feature
-        // off — and `refresh` would walk nothing each time.
+        // every call for the life of the process, for a user who turned the feature
+        // off, and `refresh` would walk nothing each time.
         let dir = TempDir::new().unwrap();
         bundle(dir.path(), "Safari", None);
         let catalog = unwalked(dir.path(), false);
@@ -1923,7 +1923,7 @@ mod tests {
         assert!(paths.contains(&PathBuf::from("/Applications")));
         assert!(paths.contains(&PathBuf::from("/System/Applications")));
         // The two places DIBS-010 measured and nothing reached: 12 utilities and Finder.
-        // `/System/Library/CoreServices` itself is deliberately NOT a root — it holds
+        // `/System/Library/CoreServices` itself is deliberately NOT a root, it holds
         // ~100 agents and helpers (`AccessibilityUIServer`, `AddPrinter`, …) that no
         // user thinks of as installed applications, and this walk has no `LSUIElement`
         // filter to tell them apart.
@@ -1959,8 +1959,8 @@ mod tests {
         assert_eq!(found[0].path, path);
     }
 
-    /// Finder keeps its sidebar's windows as bundles in `Contents/Applications` — AirDrop,
-    /// Recents, Network, Computer, iCloud Drive — and a root that is a bundle brings them, one
+    /// Finder keeps its sidebar's windows as bundles in `Contents/Applications`, AirDrop,
+    /// Recents, Network, Computer, iCloud Drive, and a root that is a bundle brings them, one
     /// level deep: never a bundle nested further in, never the rest of `Contents`.
     #[test]
     fn a_root_bundle_brings_the_applications_it_keeps_for_the_user() {
@@ -1980,7 +1980,7 @@ mod tests {
         let names: Vec<&str> = found.iter().map(|a| a.name.as_str()).collect();
 
         assert_eq!(names, ["Finder", "AirDrop"]);
-        // A window another application keeps says so — its row's glyph is `window`, so the field
+        // A window another application keeps says so, its row's glyph is `window`, so the field
         // can put a System Settings pane of the same name ahead of it (`settingsPanes/sections.ts`).
         let (catalog, _) = catalog(&[finder.as_path()]);
         let icon = |name: &str| catalog.candidates(name).iter().find(|a| a.title() == name).and_then(|a| a.icon().map(str::to_owned));
@@ -1999,7 +1999,7 @@ mod tests {
         assert!(discover(&[path]).is_empty());
     }
 
-    /// Reads **the OS layout, not this repository** — `/System/Library/CoreServices`
+    /// Reads **the OS layout, not this repository**: `/System/Library/CoreServices`
     /// is where macOS has kept Finder since before this project existed, so this is
     /// machine state of the most stable kind (§11.64) and it is named as such rather
     /// than hidden behind `#[ignore]`. It exists because the first search anybody ran
@@ -2069,7 +2069,7 @@ mod tests {
         // reindexing" bug, and one that shells out inherits fork cost and
         // environment surprises on a path that runs at startup. Both are one
         // convenient line away at all times, and neither is visible in a diff that
-        // looks like it is only touching discovery — so it is asserted the same way
+        // looks like it is only touching discovery, so it is asserted the same way
         // `tests/architecture.rs` asserts the native-API boundary.
         //
         // The one permitted subprocess is `LaunchServices`, which spawns
@@ -2077,7 +2077,7 @@ mod tests {
         let source = fs::read_to_string("src/actions/apps.rs").expect("wrong cwd?");
 
         // Only real code, and only above the tests. The module docs *name* the APIs
-        // this forbids, and the test's own list is written out below — a lint that
+        // this forbids, and the test's own list is written out below, a lint that
         // fires on the sentence explaining it is worse than no lint
         // (`tests/architecture.rs` says the same in its own comment).
         let code: String = source

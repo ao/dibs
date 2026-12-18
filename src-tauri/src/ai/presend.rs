@@ -1,5 +1,5 @@
 //! What Dibs works out or looks up *before* sending a question to a model that calls no tools
-//! of its own — Apple's on-device model (`AiProvider::calls_tools`).
+//! of its own: Apple's on-device model (`AiProvider::calls_tools`).
 //!
 //! A hosted model is handed the tools and decides; this one is not (`ai::apple`'s header says
 //! why). So `AiService::presend` decides for it, narrowly, and every decision here is a pure
@@ -10,14 +10,14 @@
 //!   "Worked out on this Mac" block in the prompt; one that cannot is silence, because a question
 //!   that is not a sum is not a failed sum.
 //! - **The look-ups** run only when the question is about the user's own things ([`wants_lookups`],
-//!   the rule the Ask tab's `lookups.ts` uses to offer them) — and only with `ai.tools` on, which
+//!   the rule the Ask tab's `lookups.ts` uses to offer them), and only with `ai.tools` on, which
 //!   is the registry's doing: without it, `ipc::commands::question_tools` puts no look-up in it.
 //!   They search Dibs's own clips and notes for the question's content words ([`keywords`]), not
 //!   its whole sentence. Decision 12 keeps Obsidian out: the user must attach a vault note.
 //!
 //! Each result goes into the prompt as a block whose heading the compact system prompt names as
 //! data (`system_prompt::build_compact`), cut to [`MAX_BLOCK_CHARS`] so four look-ups cannot fill
-//! a 4,096-token window. The card's `sent` is that block, character for character — what the
+//! a 4,096-token window. The card's `sent` is that block, character for character, what the
 //! on-device model saw.
 
 use super::tools::ToolSpec;
@@ -31,7 +31,7 @@ pub const MAX_BLOCK_CHARS: usize = 1_200;
 /// The most words a look-up searches for.
 const MAX_KEYWORDS: usize = 6;
 
-/// Whether the question is about something the user copied, saved or wrote — `lookups.ts`'s
+/// Whether the question is about something the user copied, saved or wrote: `lookups.ts`'s
 /// `wouldLookUp`, word for word, so the Ask tab's offer and this agree. "How do I copy a file"
 /// is a question about copying, not about something copied, and does not match.
 pub fn wants_lookups(question: &str) -> bool {
@@ -51,7 +51,7 @@ pub fn wants_lookups(question: &str) -> bool {
     ABOUT_THE_USERS_OWN.iter().any(|pattern| pattern.is_match(question))
 }
 
-/// Words with no subject in them — `fieldIntent.ts`'s list, plus the verbs of remembering.
+/// Words with no subject in them: `fieldIntent.ts`'s list, plus the verbs of remembering.
 const STOP_WORDS: &[&str] = &[
     "what", "when", "where", "which", "who", "whom", "whose", "why", "how", "can", "could", "would", "will", "should",
     "shall", "do", "does", "did", "is", "are", "was", "were", "has", "have", "had", "may", "might", "i", "you", "u",
@@ -91,8 +91,8 @@ pub fn calculable(question: &str) -> String {
     text
 }
 
-/// The argument a tool's schema names as required — `expression` for `calculate`, `query` for the
-/// rest — or `query` when it names none.
+/// The argument a tool's schema names as required, `expression` for `calculate`, `query` for the
+/// rest, or `query` when it names none.
 pub fn argument_of(spec: &ToolSpec) -> String {
     spec.input_schema["required"]
         .as_array()
@@ -112,7 +112,7 @@ pub fn looked_up_block(tool: &str, query: &str, data: &serde_json::Value) -> Str
     block(format!("Looked up on this Mac ({tool}, “{query}”):"), data)
 }
 
-/// `heading`, then `data` as compact JSON, cut to [`MAX_BLOCK_CHARS`] — with the ellipsis
+/// `heading`, then `data` as compact JSON, cut to [`MAX_BLOCK_CHARS`], with the ellipsis
 /// `clip_text` ends a cut text with, so the model can tell a cut block from a whole one.
 fn block(heading: String, data: &serde_json::Value) -> String {
     let body = serde_json::to_string(data).unwrap_or_default();

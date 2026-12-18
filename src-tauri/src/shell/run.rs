@@ -1,7 +1,7 @@
 //! The runner: one process group, streamed, bounded, killable, and always reaped.
 //!
 //! Generic on purpose. `!cmd` is its first caller and the login-environment capture its second;
-//! a later "script commands" feature runs saved scripts through the same [`run`] — a [`RunSpec`]
+//! a later "script commands" feature runs saved scripts through the same [`run`], a [`RunSpec`]
 //! names the program (a shell string or an argv), the folder, the stdin, the exact environment and
 //! the timeout (or none), and the caller gets [`Event`]s and a [`RunResult`]. Nothing here knows
 //! about history, settings or the UI.
@@ -11,14 +11,14 @@
 //! - **Its own process group** (`process_group(0)`), so a kill reaches the whole pipeline:
 //!   `sleep 100 | cat` is three processes, and signalling only the shell would leave two.
 //! - **⌃C escalates**: SIGINT to the group; SIGTERM two seconds later; SIGKILL three after that.
-//!   A timeout does the same. A run may have none (`RunSpec::timeout` is `None`) — an Apple
-//!   Shortcut waiting on a dialog waits as long as the person does — and then ⌃C, or the run
+//!   A timeout does the same. A run may have none (`RunSpec::timeout` is `None`), an Apple
+//!   Shortcut waiting on a dialog waits as long as the person does, and then ⌃C, or the run
 //!   being dropped, is the only stop.
 //! - **Always drained.** Both pipes are read to the end whether or not anyone is looking, because
 //!   a child blocked writing to a full pipe never exits. What is kept is bounded ([`HeadTail`]);
 //!   what is read is not.
 //! - **Always reaped.** `child.wait()` reaps the shell; its children die with the group and are
-//!   reaped by launchd. A run that is dropped mid-way — the app quitting, a task aborted — kills
+//!   reaped by launchd. A run that is dropped mid-way, the app quitting, a task aborted, kills
 //!   the group in [`GroupGuard`]'s `Drop` and the child in `kill_on_drop`. Raycast's shell
 //!   extension was reported leaving 9,994 zombies; `tests::a_killed_pipeline_leaves_no_process_behind`
 //!   is the claim this one does not.
@@ -31,7 +31,7 @@
 //! ## What the UI is sent
 //!
 //! [`Event::Output`] batches every ~16 ms, the first [`LIVE_HEAD`] bytes of each stream in full.
-//! Past that the live view gets [`Event::Tail`] — the last [`LIVE_TAIL`] bytes — four times a
+//! Past that the live view gets [`Event::Tail`], the last [`LIVE_TAIL`] bytes, four times a
 //! second, so a `yes` cannot flood the IPC channel; the [`RunResult`] still holds the head and
 //! tail the spec asked for, which is what "Show all" reads.
 
@@ -63,14 +63,14 @@ pub const INT_TO_TERM: Duration = Duration::from_secs(2);
 pub const TERM_TO_KILL: Duration = Duration::from_secs(3);
 /// How often a run whose shell has exited checks whether its process group is still alive.
 pub const GROUP_POLL: Duration = Duration::from_millis(250);
-/// How long the pipes may stay open once the group is empty — held by something that left it.
+/// How long the pipes may stay open once the group is empty, held by something that left it.
 pub const ESCAPED_GRACE: Duration = Duration::from_secs(2);
 
 /// What to run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Program {
     /// `shell -c script dibs args…`, or `shell -i -c …` to load aliases from the rc files. The
-    /// args are the script's `$1`, `$2`…: text that is data, never parsed as shell syntax — how a
+    /// args are the script's `$1`, `$2`…: text that is data, never parsed as shell syntax, how a
     /// saved command's `{clipboard}` reaches it.
     Shell { shell: PathBuf, script: String, interactive: bool, args: Vec<String> },
     /// An exact argv, no shell in between.
@@ -80,7 +80,7 @@ pub enum Program {
 /// What the child reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Stdin {
-    /// `/dev/null` — the default, and what makes a prompt fail rather than wait (safety rule 5).
+    /// `/dev/null`: the default, and what makes a prompt fail rather than wait (safety rule 5).
     Null,
     /// These bytes, then end of file.
     Bytes(Vec<u8>),
@@ -97,17 +97,17 @@ pub struct RunSpec {
     /// How long the run may take before it is stopped the way ⌃C stops it, with `timed_out` set.
     /// `None` is no deadline: only ⌃C or dropping the run stops it. An Apple Shortcut can wait on
     /// a dialog for as long as the person takes to answer it, and a timer that fired first would
-    /// cancel a run doing exactly what it should — so the person is the stop, not a clock.
+    /// cancel a run doing exactly what it should, so the person is the stop, not a clock.
     pub timeout: Option<Duration>,
     /// Bytes kept from the start of each stream.
     pub head_cap: usize,
     /// Bytes kept from the end of each stream.
     pub tail_cap: usize,
-    /// Remove escape sequences and control characters — on for anything a person reads; off for a
+    /// Remove escape sequences and control characters, on for anything a person reads; off for a
     /// caller that parses the bytes (the environment capture's `env -0` is NUL-separated).
     pub strip: bool,
     /// A background job the shell leaves behind stays part of the run (a user's `cmd &`). Off for
-    /// Dibs's own helpers — the environment capture, Spotlight — whose leftovers are stopped as
+    /// Dibs's own helpers, the environment capture, Spotlight, whose leftovers are stopped as
     /// soon as the shell exits, so an rc file that starts a daemon cannot hold the capture open.
     pub keep_background: bool,
 }
@@ -158,7 +158,7 @@ impl ShellExit {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
     Started { pid: u32 },
-    /// The shell exited but its process group lives on — a background job. The run is still
+    /// The shell exited but its process group lives on, a background job. The run is still
     /// running until the group ends; ⌃C, the timeout and quitting stop it.
     LeaderExited { code: Option<i32>, signal: Option<i32> },
     /// Text in order, ANSI escapes removed.
@@ -209,7 +209,7 @@ pub struct RunResult {
 }
 
 impl RunResult {
-    /// What stdout kept, as bytes — exactly the bytes when nothing was omitted.
+    /// What stdout kept, as bytes, exactly the bytes when nothing was omitted.
     pub fn stdout_bytes(&self) -> Vec<u8> {
         self.stdout.bytes()
     }
@@ -285,8 +285,8 @@ impl StreamState {
 
 /// Kills the process group when a run is dropped before it has finished with it.
 ///
-/// Armed only while the group provably still exists — the leader not yet reaped, or something
-/// still holding its pipes — because a process group id is a pid, and once every member is gone
+/// Armed only while the group provably still exists, the leader not yet reaped, or something
+/// still holding its pipes, because a process group id is a pid, and once every member is gone
 /// the number can be given to an unrelated process.
 struct GroupGuard {
     pgid: i32,
@@ -320,7 +320,7 @@ enum Stopping {
 
 /// Run `spec`, calling `emit` with each [`Event`] as it happens, and return what it produced.
 ///
-/// `Err` only when the process could not be started — a missing program, a folder that is not
+/// `Err` only when the process could not be started, a missing program, a folder that is not
 /// there. Everything after that, a timeout and a kill included, is an `Ok` whose [`ShellExit`]
 /// says how it ended.
 pub async fn run(spec: RunSpec, control: Arc<Control>, mut emit: impl FnMut(Event) + Send) -> std::io::Result<RunResult> {
@@ -385,11 +385,11 @@ pub async fn run(spec: RunSpec, control: Arc<Control>, mut emit: impl FnMut(Even
 
     let mut out = StreamState::new(ShellStream::Stdout, spec.head_cap, spec.tail_cap, spec.strip);
     let mut err = StreamState::new(ShellStream::Stderr, spec.head_cap, spec.tail_cap, spec.strip);
-    // When the next batch goes out — only while there is something to send, so an idle run (a
+    // When the next batch goes out, only while there is something to send, so an idle run (a
     // `sleep`, a quiet build) does not wake sixty times a second for an hour.
     let mut flush_at: Option<Instant> = None;
     let mut last_tail = Instant::now();
-    // ⌃C reached the group — not merely asked for after the run had already ended.
+    // ⌃C reached the group, not merely asked for after the run had already ended.
     let mut user_killed = false;
     // `None` when the spec has no timeout: the arm that would fire on it never does, and "keep
     // running" has nothing to move. Not `now + Duration::MAX` as a stand-in for never: that
@@ -437,7 +437,7 @@ pub async fn run(spec: RunSpec, control: Arc<Control>, mut emit: impl FnMut(Even
             exit = child.wait(), if leader_alive => {
                 match exit {
                     Ok(s) => status = Some(s),
-                    // Waiting itself failed — nothing left to wait on. Treat it as gone.
+                    // Waiting itself failed: nothing left to wait on. Treat it as gone.
                     Err(e) => {
                         tracing::warn!("shell: waiting on pid {pid} failed: {e}");
                         status = Some(std::os::unix::process::ExitStatusExt::from_raw(0));
@@ -548,7 +548,7 @@ pub async fn run(spec: RunSpec, control: Arc<Control>, mut emit: impl FnMut(Even
     Ok(RunResult { pid, exit, stdout: out.kept, stderr: err.kept })
 }
 
-/// Whether any process — alive or a zombie — is left in group `pgid`. `kill(2)` with signal 0
+/// Whether any process, alive or a zombie, is left in group `pgid`. `kill(2)` with signal 0
 /// checks without sending; a group id stays reserved while any member exists, so the answer is
 /// about this run's group and no other.
 fn group_exists(pgid: i32) -> bool {
@@ -639,7 +639,7 @@ mod tests {
             .collect()
     }
 
-    /// Whether any process is left in group `pgid` — alive or a zombie, since `kill(2)` reaches both.
+    /// Whether any process is left in group `pgid`, alive or a zombie, since `kill(2)` reaches both.
     fn group_exists(pgid: u32) -> bool {
         // SAFETY: signal 0 checks for existence and sends nothing.
         unsafe { libc::kill(-(pgid as i32), 0) == 0 }
@@ -860,8 +860,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_background_job_keeps_the_run_running_until_it_is_stopped_and_then_leaves_nothing() {
-        // `sleep 30 &` outlives the shell. It is part of the run — shown as still running, said
-        // to have outlived its shell — until ⌃C stops the group; nothing of it survives that.
+        // `sleep 30 &` outlives the shell. It is part of the run, shown as still running, said
+        // to have outlived its shell, until ⌃C stops the group; nothing of it survives that.
         let control = Control::new();
         let stopper = control.clone();
         let events = Arc::new(Mutex::new(Vec::new()));

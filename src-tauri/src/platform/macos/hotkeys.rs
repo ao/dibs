@@ -10,7 +10,7 @@ pub struct MacHotkeys {
     app: AppHandle,
     /// The plugin keys on accelerator, not on our surface id, so we keep the
     /// mapping ourselves. Without it, `unregister` would have to release every
-    /// accelerator — which would silently unbind other surfaces.
+    /// accelerator, which would silently unbind other surfaces.
     by_id: Mutex<HashMap<String, String>>,
 }
 

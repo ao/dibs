@@ -142,8 +142,8 @@ impl Mac {
 }
 
 /// Finding #3 (HIGH): on a share (`CreateExclusive`) a Wi-Fi drop, a sleep or a quit mid-copy leaves
-/// part of a segment at this Mac's own key. Every retry met it — EEXIST, then "has not finished
-/// arriving" — and this Mac never published again. A torn object of this Mac's own, that is not a
+/// part of a segment at this Mac's own key. Every retry met it, EEXIST, then "has not finished
+/// arriving", and this Mac never published again. A torn object of this Mac's own, that is not a
 /// placeholder, is its own write: removed and published again, so the other Mac gets every clip.
 #[test]
 fn a_torn_write_of_this_macs_own_on_a_share_is_published_again() {
@@ -182,8 +182,8 @@ fn a_torn_write_of_this_macs_own_on_a_share_is_published_again() {
     assert!(!a.engine.status().problems.iter().any(|p| matches!(p, Problem::Damaged { .. } | Problem::IdentityConflict { .. })), "{:?}", a.engine.status());
 }
 
-/// Finding #5 (MED): a conflict-copy alarm trusted a file name, so anyone who can write the folder —
-/// no key needed — made this Mac say another copy of Dibs writes as it. Junk under a copy's name
+/// Finding #5 (MED): a conflict-copy alarm trusted a file name, so anyone who can write the folder,
+/// no key needed, made this Mac say another copy of Dibs writes as it. Junk under a copy's name
 /// is litter now: no alarm, nothing counted, and this Mac goes on syncing.
 #[test]
 fn junk_under_a_conflict_copys_name_raises_no_alarm() {
@@ -203,8 +203,8 @@ fn junk_under_a_conflict_copys_name_raises_no_alarm() {
     assert!(!problems.iter().any(|p| matches!(p, Problem::IdentityConflict { .. } | Problem::ConflictCopies { .. })), "{problems:?}");
 }
 
-/// Finding #4 (MED-HIGH): a folder this Mac may not list read as an empty one — "Syncing", no
-/// problem — and after twenty rounds and thirty minutes every other Mac was "gone", with Forget
+/// Finding #4 (MED-HIGH): a folder this Mac may not list read as an empty one, "Syncing", no
+/// problem, and after twenty rounds and thirty minutes every other Mac was "gone", with Forget
 /// offered. A root, or a `devices/`, this Mac may not list is a problem that says so (R35); only a
 /// folder below one Mac's is passed over.
 #[test]
@@ -237,7 +237,7 @@ fn a_folder_this_mac_may_not_list_is_said_never_read_as_empty() {
 }
 
 /// Finding #15 (LOW): a crash leaves encrypted temporaries in this Mac's `devices/<uuid>/staging.tmp/`
-/// on a drive or a share, and leaving the synced copy, or erasing it, left them there — though the
+/// on a drive or a share, and leaving the synced copy, or erasing it, left them there, though the
 /// erase sheet says this Mac removes its own files. Anyone with the code could still read them.
 /// Leaving and erasing remove them, and the folder; another Mac's staging folder stays.
 #[test]
@@ -315,7 +315,7 @@ impl Nest for Counting {
     }
 }
 
-/// P4 (the final re-check's #6): verifying a conflict copy read it whole — a planted sparse 64 MiB
+/// P4 (the final re-check's #6): verifying a conflict copy read it whole, a planted sparse 64 MiB
 /// copy cost 192 MiB over three rounds. The header comes first, and junk is litter after it: under
 /// 1 KiB read in all. A copy of a Mac this Nest does not know is not read at all.
 #[test]

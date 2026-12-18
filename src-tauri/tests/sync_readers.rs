@@ -1,8 +1,8 @@
 //! The proptest twins of the `sync_payload` and `sync_lattice` fuzz targets: the same properties of
 //! the same readers, at a fixed seed and a bounded number of cases, in every `cargo test`.
 //!
-//! Each property counts how often its inputs reached the reader's interesting branch — a payload
-//! that DID decode to a known record, a row that DID parse, a code that DID parse — and asserts a
+//! Each property counts how often its inputs reached the reader's interesting branch, a payload
+//! that DID decode to a known record, a row that DID parse, a code that DID parse, and asserts a
 //! floor, because a reader fed only bytes it rejects at the first byte is barely exercised.
 
 use std::cell::RefCell;

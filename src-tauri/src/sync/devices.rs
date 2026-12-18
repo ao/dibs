@@ -2,7 +2,7 @@
 //! union over single-author files.
 //!
 //! Pure. Every function here is a function of its arguments; the one impure
-//! input — this machine's hardware fingerprint — arrives as a `&str` that the
+//! input, this machine's hardware fingerprint, arrives as a `&str` that the
 //! caller got from [`super::HostIdentity`].
 //!
 //! # THE DEVICE ID IS DERIVED AND STORED NOWHERE, and this is a P0 fix
@@ -11,13 +11,13 @@
 //! word that makes it a defect is **generated once**: generated once means
 //! persisted, and persisted means `settings.json` or something beside it.
 //! `SettingsStore::persist` writes that file into `app_config_dir()`, beside
-//! `dibs.db` — **one directory that Migration Assistant, a Time Machine
+//! `dibs.db`: **one directory that Migration Assistant, a Time Machine
 //! restore, a cloned APFS volume and a hand-copied Application Support folder
 //! all carry verbatim.**
 //!
 //! Two physical Macs would then own `devices/<same-uuid>/`. Both allocate
 //! `log-NNNNNN` from their own local counter. Both publish `log-000043.dibs` to
-//! one key — and under a `rename(2)` publish the second one **destroys a sealed
+//! one key, and under a `rename(2)` publish the second one **destroys a sealed
 //! segment holding real history**, which is the one object class this design
 //! guarantees is immutable. The user sees a month of their clipboard
 //! disappear, with no error, caused by restoring a backup.
@@ -28,7 +28,7 @@
 //! device id clones as readily as `settings.json` and prevents nothing. A
 //! marker file in the Nest claiming `devices/<uuid>/` on first write fails the
 //! same way, because the Nest folder is itself restorable and copyable.
-//! `DIBS-M68` is right to hold the **user** identity in the Keychain — that
+//! `DIBS-M68` is right to hold the **user** identity in the Keychain, that
 //! identity *should* travel, and has a recovery phrase as its backstop. The
 //! device id has the opposite requirement in the same store, and naming that
 //! opposition is the point.
@@ -39,10 +39,10 @@
 //! on the *same* Mac yields the **same** id, so the device rejoins its own prefix instead of
 //! orphaning it and leaving a dead registry entry behind. Keying it by the secret means the folder
 //! does not carry a bare hardware fingerprint, which matters for a Nest inside a family iCloud
-//! Drive — and that joining a different Nest is a different device, which it should be.
+//! Drive, and that joining a different Nest is a different device, which it should be.
 //!
 //! **It was a digest of the hardware id and the key's PUBLIC id until 2026-10-29** (the security
-//! review's item #11), and the comment above said the same thing about it — wrongly: the key id is
+//! review's item #11), and the comment above said the same thing about it, wrongly: the key id is
 //! in every object's header, so anyone holding the folder and a candidate hardware UUID (an MDM
 //! inventory, an analytics feed) could compute which directory was which Mac. Only a holder of the
 //! secret can now.
@@ -51,7 +51,7 @@
 //! worth knowing why it cost nothing: a digest carries no timestamp and no
 //! ordering, nothing in this design depends on device ids being sortable, and
 //! `DIBS-M65` criterion 4's tie-break needs only that an id be *stable and
-//! comparable* — which a digest is.
+//! comparable*, which a digest is.
 
 use std::collections::BTreeMap;
 
@@ -67,8 +67,8 @@ use super::{DeviceUuid, SyncError};
 /// every launch and a device that changed its own id would abandon its log
 /// prefix.
 ///
-/// The output is a syntactically valid UUID — version 8 ("custom", RFC 9562)
-/// and the RFC 4122 variant — because `DIBS-M69` criterion 1 asserts that the
+/// The output is a syntactically valid UUID, version 8 ("custom", RFC 9562)
+/// and the RFC 4122 variant, because `DIBS-M69` criterion 1 asserts that the
 /// registry entry's `device_id` *parses as a UUID*, and because a value that
 /// looks like a uuid but is not one is the kind of thing a later tool rejects
 /// at the worst moment. Version 8 is the honest choice: it is the version
@@ -93,10 +93,10 @@ fn uuid_of(tag: &[u8; 32]) -> DeviceUuid {
 }
 
 /// [`derive_device_id`] of this machine AND this user account (the final hunt's item 6): two
-/// accounts on one Mac — the owner's spare account in the two-Mac test plan, a family Mac — are two
+/// accounts on one Mac, the owner's spare account in the two-Mac test plan, a family Mac, are two
 /// devices, each with its own `devices/<uuid>/` and registry entry, where with the hardware id alone
 /// they were one, and each said the other was "writing as this Mac". The same keyed digest, each
-/// input length-prefixed (`NestKey::device_tag_for`) — never joined by a character, which an input
+/// input length-prefixed (`NestKey::device_tag_for`), never joined by a character, which an input
 /// could hold (`the_derivation_cannot_be_confused_by_moving_the_boundary_between_its_inputs`). An
 /// empty `account` is the machine's id alone.
 pub fn derive_device_id_for(hardware_id: &str, account: &str, key: &NestKey) -> DeviceUuid {
@@ -109,8 +109,8 @@ pub fn derive_device_id_for(hardware_id: &str, account: &str, key: &NestKey) -> 
 /// What a device says it has published: its HIGH-WATER MARK, in its registry entry and sealed with
 /// the Nest's secret (review item #3, 2026-10-29).
 ///
-/// Before it, a reader read whatever was listed. Deleting a device's newest segment — its hide of a
-/// clip, its delete, its erase — or cutting it short needed no secret, and every other Mac carried
+/// Before it, a reader read whatever was listed. Deleting a device's newest segment, its hide of a
+/// clip, its delete, its erase, or cutting it short needed no secret, and every other Mac carried
 /// on as if it had never been written; "Synced", over a hide that never arrived. Now each Mac counts
 /// the segments it published and chains them, and a reader that has seen a count expects every
 /// segment in it: one that is missing is said (`engine::Problem::Damaged`), and while it is missing
@@ -171,8 +171,8 @@ pub fn chain_bytes(hex_value: &str) -> [u8; 32] {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tells {
     /// Key ids, as hex, of the synced copies this Mac has SET ASIDE (`engine::Config::set_aside_keys`):
-    /// retired, or chosen to sync beside. A Mac that joins this Nest later — which never held the
-    /// old key and whose `sync-nests.json` names nothing — sets them aside too, so a lost Mac that
+    /// retired, or chosen to sync beside. A Mac that joins this Nest later, which never held the
+    /// old key and whose `sync-nests.json` names nothing, sets them aside too, so a lost Mac that
     /// goes on writing under a retired key, or the copy "Start a new synced copy here" started
     /// beside, is never "a different sync key" there. At most [`MAX_TOLD`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -180,7 +180,7 @@ pub struct Tells {
     /// Macs whose files had all gone from the folder, with no statement and no word that they left,
     /// that this Mac's user confirmed were theirs and are gone ("Forget that Mac",
     /// `engine::Engine::forget_mac`): each at the head this Mac last saw of it. A Mac that reads it
-    /// stops waiting for that Mac's files, as for one that left — while it has no file in the
+    /// stops waiting for that Mac's files, as for one that left, while it has no file in the
     /// folder, whatever head of it the reader saw. Once it has one again it came back, and is
     /// followed again, and that forget is spent ([`Forgotten`]). At most [`MAX_TOLD`].
     ///
@@ -188,7 +188,7 @@ pub struct Tells {
     /// stop it ends lets no round stamp or publish a segment, and this is the one thing it must.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub forgotten: Vec<Forgotten>,
-    /// Blob names this Mac GAVE UP ON — cut short, damaged, unreadable — so that whichever Mac holds
+    /// Blob names this Mac GAVE UP ON, cut short, damaged, unreadable, so that whichever Mac holds
     /// the flavour sends it again (`engine::Engine::round`, step 6b): "the Mac that made it can send
     /// it again" made true. At most [`MAX_TOLD`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -199,7 +199,7 @@ pub struct Tells {
 /// forgot it had seen, and which of that Mac's forgets it is (`n`, counted per forgetting Mac).
 ///
 /// A reader honours it only while the forgotten Mac has NO FILE in the folder (the final hunt's
-/// D1, D3): a Mac that is there is plainly not gone, whatever a forget says — so a key holder
+/// D1, D3): a Mac that is there is plainly not gone, whatever a forget says, so a key holder
 /// cannot turn off what a reader expects of a Mac that is here by telling a forget at a rank no
 /// head reaches. And a forget a reader has seen while that Mac was there again is spent: it never
 /// stands for a later disappearance. `n` is what tells a second forget from the first, at the same
@@ -229,7 +229,7 @@ pub const MAX_TOLD: usize = 32;
 ///   that device's newest segment, so storing it is a second source of truth
 ///   that drifts.
 /// * `revoked_at` was **dropped**, and this is the more interesting one. It
-///   cannot live in the revoked device's own file — that is the one write a
+///   cannot live in the revoked device's own file, that is the one write a
 ///   stolen laptop would most want to undo. Revocation is a record in the
 ///   **revoking** device's log.
 ///
@@ -244,7 +244,7 @@ pub struct DeviceEntry {
     /// *default* is a convenience; the stored value is theirs, because the list
     /// exists to be read by them.
     pub name: String,
-    /// The app version this device last ran, as it reports it — so the devices list can say
+    /// The app version this device last ran, as it reports it, so the devices list can say
     /// which Mac is behind, and a newer Mac can tell an older one is still in the Nest.
     pub app_version: String,
     /// The newest Nest format this device writes. A reader that meets a higher number knows a
@@ -295,13 +295,13 @@ impl RegistryRead {
 /// Takes already-decrypted plaintexts, which is what keeps this function pure:
 /// the listing and the decryption happen above, in the caller. There is no
 /// merge of conflicting values and there does not need to be, because each file
-/// has exactly one author — so the registry is a real join where under a shared
+/// has exactly one author, so the registry is a real join where under a shared
 /// file it was a lost update.
 ///
 /// Two ways one file can be bad, both of which degrade exactly that file:
 ///
 /// * its plaintext is not valid JSON;
-/// * its `device_id` does not match the filename it was found under — the
+/// * its `device_id` does not match the filename it was found under, the
 ///   **misplacement check** that a shared file could not express, and the
 ///   detection half of two Macs believing they own one uuid. (A file that did
 ///   not open under the Nest's secret never reaches this function: the caller
@@ -396,7 +396,7 @@ mod tests {
     /// shape. A cloned Application Support directory carries `settings.json`
     /// and `dibs.db` verbatim; a cloned home folder carries the Keychain
     /// verbatim too. So the test gives the restored Mac **everything that
-    /// clones** — the same sync identity, down to the byte — and changes only
+    /// clones**, the same sync identity, down to the byte, and changes only
     /// the one thing a clone cannot carry, the hardware.
     /// The final hunt's item 6: two user accounts on one Mac are two devices; one account is the
     /// same device every time; and no account at all is the machine alone.
@@ -413,7 +413,7 @@ mod tests {
 
     /// Restored for the release gate (0.3.0 had it; 4aac4d44 removed it when the derivation became
     /// keyed), over the derivation as it is now: the machine's id AND the account's (#10). Moving
-    /// the boundary between the two inputs never makes two pairs one — not by sliding a character
+    /// the boundary between the two inputs never makes two pairs one, not by sliding a character
     /// across, not by emptying one side into the other, and not with a separator, a NUL included,
     /// inside either: each input is length-prefixed under the HMAC, never joined by a character.
     #[test]
@@ -422,10 +422,10 @@ mod tests {
         let id = |hw: &str, account: &str| derive_device_id_for(hw, account, key);
         assert_ne!(id("ab", "cd"), id("a", "bcd"));
         assert_ne!(id("abc", "d"), id("ab", "cd"));
-        // An empty side, either way round — an empty account is the machine's id alone.
+        // An empty side, either way round, an empty account is the machine's id alone.
         assert_ne!(id("", "abcd"), id("abcd", ""));
         assert_ne!(id("a", ""), id("", "a"));
-        // A separator inside one input: a slash, a colon, a NUL — what a joined form would split on.
+        // A separator inside one input: a slash, a colon, a NUL, what a joined form would split on.
         assert_ne!(id("a/b", "c"), id("a", "b/c"));
         assert_ne!(id("a:b", "c"), id("a", "b:c"));
         assert_ne!(id("a\u{0}b", "c"), id("a", "b\u{0}c"));
@@ -461,15 +461,15 @@ mod tests {
             "the id is recomputed at every launch, so it must be stable"
         );
 
-        // The prefixes really are different — asserted at the key level,
+        // The prefixes really are different, asserted at the key level,
         // because the id is only interesting insofar as it names a folder.
         assert_ne!(
             super::super::keys::device_prefix(&original),
             super::super::keys::device_prefix(&restored)
         );
 
-        // Positive control: this test can fail. A stored id — the design's
-        // original proposal — is modelled as a value that survives the clone
+        // Positive control: this test can fail. A stored id, the design's
+        // original proposal, is modelled as a value that survives the clone
         // unchanged, and it collides.
         let stored_id_behaviour = |_hardware: &str| original.clone();
         assert_eq!(
@@ -668,7 +668,7 @@ mod tests {
         assert!(read.devices.contains_key(&a) && read.devices.contains_key(&b));
         assert!(
             !read.devices.contains_key(&bad),
-            "and the bad one is not treated as revoked — it is simply unread"
+            "and the bad one is not treated as revoked, it is simply unread"
         );
     }
 
@@ -755,7 +755,7 @@ mod tests {
         );
         assert!(
             !obj.contains_key("revoked_at"),
-            "it cannot live in the revoked device's own file — that is the one write \
+            "it cannot live in the revoked device's own file, that is the one write \
              a stolen laptop would most want to undo"
         );
 

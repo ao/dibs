@@ -1,4 +1,4 @@
-//! *Save image as…* — "when we go into the actions of an image, we should be able to 'save
+//! *Save image as…*: "when we go into the actions of an image, we should be able to 'save
 //! as' the image to somewhere".
 //!
 //! The first verb in this catalogue that writes a file, which is why it is a family of its
@@ -10,7 +10,7 @@
 //! `builtin::DEFERRED` parks a general `file.save`, because writing a file "wants the
 //! permission prompt rather than a blanket grant". For this verb the save dialog **is** that
 //! prompt: nothing is written until the user has named a place, and the dialog asks before
-//! replacing a file that is already there. So it declares no `Permission` — one it declared
+//! replacing a file that is already there. So it declares no `Permission`, one it declared
 //! would only refuse it, because nothing grants a registry verb anything (`actions::resolve`
 //! hands them `Grants::none()`).
 //!
@@ -37,7 +37,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 /// An image clip's bytes by clip id, as `(uti, bytes)`; `None` for a clip that has no image to
-/// give — gone, hidden, or holding none.
+/// give, gone, hidden, or holding none.
 ///
 /// A function rather than a `Store`, so the one gated read stays in `ipc::commands` and this
 /// module is testable without a database.
@@ -84,7 +84,7 @@ impl Action for SaveImage {
         // picture in a file anywhere on disk, where the mask cannot follow it. The read in
         // `run` is gated as well, so a hand-typed `run_action` gets nothing either.
         //
-        // And only an image the read can actually hand out — the same flavour rule — so a
+        // And only an image the read can actually hand out, the same flavour rule, so a
         // clip whose only picture is, say, a GIF is not offered a verb that would then say
         // "no image to save".
         !crate::store::clips::is_secret(clip)
@@ -118,7 +118,7 @@ impl Action for SaveImage {
 
         let name = suggested_name(&clip, extension_for(&uti));
         let dialog = self.dialog.clone();
-        // The dialog blocks until the user answers, for as long as they take — so on a
+        // The dialog blocks until the user answers, for as long as they take, so on a
         // thread of its own, never on the executor's.
         let chosen = tokio::task::spawn_blocking(move || dialog.ask(&name))
             .await
@@ -167,7 +167,7 @@ impl SaveImage {
     }
 }
 
-/// The file extension for an image flavour's UTI — the ones `ipc::commands::shown_image_uti`
+/// The file extension for an image flavour's UTI, the ones `ipc::commands::shown_image_uti`
 /// admits.
 fn extension_for(uti: &str) -> &'static str {
     match uti {
@@ -182,9 +182,9 @@ fn extension_for(uti: &str) -> &'static str {
 ///
 /// The clip's own name when the user gave it one, by the rule the row's headline uses
 /// (`store::clips::search_label`): the ⌥R name in `meta.label` first, then a `pin_alias`
-/// longer than one character — a single character is the ⌥<letter> shortcut, not a name.
+/// longer than one character, a single character is the ⌥<letter> shortcut, not a name.
 /// Otherwise when it was copied, in the shape macOS names screenshots:
-/// `Dibs image 2026-10-26 at 14.03.27.png`. Dots, not colons, in the time — Finder shows a
+/// `Dibs image 2026-10-26 at 14.03.27.png`. Dots, not colons, in the time: Finder shows a
 /// `:` in a file name as `/`.
 fn suggested_name(clip: &Clip, extension: &str) -> String {
     let label = clip
@@ -282,7 +282,7 @@ fn utc_time(t: SystemTime) -> (i64, u32, u32, u32, u32, u32) {
 /// Write `bytes` to `path`.
 ///
 /// **A new file is written in place**, which is the common case and touches nothing but the file
-/// the user named — no sibling, so a protected folder (Desktop, Documents, Downloads) sees only
+/// the user named, no sibling, so a protected folder (Desktop, Documents, Downloads) sees only
 /// the write the save dialog was for.
 ///
 /// **A file being replaced is replaced only once the new one is whole**, because the dialog has

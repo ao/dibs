@@ -1,4 +1,4 @@
-//! What this build's search does to ten hostile inputs, in four modes — measured,
+//! What this build's search does to ten hostile inputs, in four modes, measured,
 //! committed, and compared byte for byte on every run.
 //!
 //! ## Why this file is a snapshot rather than a set of expectations
@@ -24,7 +24,7 @@
 //! was folded and the query was not; and a `regex` pattern reached **zero** rows,
 //! because the scan's only haystack had become the folded body while `regex`'s needle
 //! folds nothing. Both were repaired rather than re-recorded. **A snapshot diff does
-//! not tell you which of its lines is an improvement** — that is a reading, and this
+//! not tell you which of its lines is an improvement**, that is a reading, and this
 //! file is where the reading is written down.
 //!
 //! What remains true, and is why this is still a snapshot: the fold is a *decision*
@@ -36,7 +36,7 @@
 //! They are named in the epic task that commissioned this file, deliberately, so that
 //! two authors cannot measure two different things. Changing one of them changes what
 //! the snapshot means, so the constants below carry the code points rather than the
-//! rendered glyphs wherever the two spellings look identical on screen — an NFC
+//! rendered glyphs wherever the two spellings look identical on screen, an NFC
 //! `café` and an NFD `café` are the same picture and a different string, which is the
 //! whole subject.
 //!
@@ -45,7 +45,7 @@
 //! `src-tauri/tests/snapshots/search-normalisation.txt` holds one data line per
 //! (input, query, mode) triple: ten inputs, one designated query each, four modes.
 //! The `row-count` column is the number of rows the *whole ten-clip store* returned,
-//! which is the measurement — it is not "did this input match", because a query
+//! which is the measurement, it is not "did this input match", because a query
 //! derived from one hostile input frequently reaches another, and that collision is
 //! the finding. Which modes returned the input's own row is recorded separately, in
 //! the comment block the same generator writes, so a reader never has to infer it.
@@ -75,7 +75,7 @@ use std::path::PathBuf;
 const NFC_CAFE: &str = "caf\u{e9} au lait";
 /// The same text, `e` followed by a combining acute U+0301. One byte longer.
 const NFD_CAFE: &str = "cafe\u{301} au lait";
-/// `CAFÉ AU LAIT` with a precomposed U+00C9 — the upper case of `NFC_CAFE`.
+/// `CAFÉ AU LAIT` with a precomposed U+00C9, the upper case of `NFC_CAFE`.
 const UPPER_CAFE: &str = "CAF\u{c9} AU LAIT";
 /// `marmalade` in the U+FF41..U+FF5A full-width Latin block.
 const FULLWIDTH: &str = "\u{ff4d}\u{ff41}\u{ff52}\u{ff4d}\u{ff41}\u{ff4c}\u{ff41}\u{ff44}\u{ff45}";
@@ -87,7 +87,7 @@ const HANGUL_SYL: &str = "\u{d55c}\u{ae00} \u{d14c}\u{c2a4}\u{d2b8}";
 /// 한 = 한, 글 = 글, 테 = 테, 스 = 스, 트 = 트. Thirteen chars where
 /// [`HANGUL_SYL`] is six.
 const HANGUL_JAMO: &str = "\u{1112}\u{1161}\u{11ab}\u{1100}\u{1173}\u{11af} \u{1110}\u{1166}\u{1109}\u{1173}\u{1110}\u{1173}";
-/// `微信 支付` — two two-character Han words, which is the shape of an ordinary CJK
+/// `微信 支付`: two two-character Han words, which is the shape of an ordinary CJK
 /// query and shorter than a trigram.
 const HAN: &str = "\u{5fae}\u{4fe1} \u{652f}\u{4ed8}";
 /// A body with U+0022 in it, so the FTS5 phrase quoting has something to escape.
@@ -95,10 +95,10 @@ const QUOTED: &str = "he said \"hello\"";
 
 /// `LONG`'s total size: 4 MiB of ASCII.
 const LONG_BYTES: usize = 4 * 1024 * 1024;
-/// Where `needle-inside-the-cap` begins — 72 bytes short of
+/// Where `needle-inside-the-cap` begins: 72 bytes short of
 /// [`SEARCH_TEXT_MAX_BYTES`], so the whole needle is inside the index's cap.
 const INSIDE_AT: usize = 131_000;
-/// Where `needle-past-the-cap` begins — 23x past the cap.
+/// Where `needle-past-the-cap` begins: 23x past the cap.
 const PAST_AT: usize = 3_000_000;
 const NEEDLE_INSIDE: &str = "needle-inside-the-cap";
 const NEEDLE_PAST: &str = "needle-past-the-cap";
@@ -129,8 +129,8 @@ const ID_LONG: &str = "LONG";
 /// Each query is the hostile half of its own input: the accented spelling for the
 /// precomposed clip, the unaccented one for the decomposed clip, the full-width
 /// letters for the full-width clip, the two-character word for the CJK clip. The
-/// additional queries the criteria below need — `cafe` against the precomposed clip,
-/// `needle-past-the-cap` against `LONG` — are asserted in their own tests rather than
+/// additional queries the criteria below need, `cafe` against the precomposed clip,
+/// `needle-past-the-cap` against `LONG`, are asserted in their own tests rather than
 /// added to the snapshot, because the line format is one query per input.
 fn designated_query(id: &str) -> &'static str {
     match id {
@@ -149,7 +149,7 @@ fn designated_query(id: &str) -> &'static str {
 }
 
 // The two offsets exist only to straddle `SEARCH_TEXT_MAX_BYTES`, and both sides of
-// that relationship are constants — so this is a compile error rather than a test
+// that relationship are constants, so this is a compile error rather than a test
 // failure. A fixture that had drifted to the same side of the cap as its sibling would
 // otherwise make criterion 7 assert the same thing twice and report it as two.
 const _: () = assert!(
@@ -294,8 +294,8 @@ fn found(store: &Store, mode: SearchMode, query: &str) -> Vec<String> {
 /// How many rows the **trigram index alone** holds for `query`, asked of the index
 /// directly.
 ///
-/// This is how `DIBS-082` criterion 1 states the same fact — "the trigram index
-/// contributed 0 of them, because 2 < `TRIGRAM_MIN_CHARS`" — and it has to be asked
+/// This is how `DIBS-082` criterion 1 states the same fact, "the trigram index
+/// contributed 0 of them, because 2 < `TRIGRAM_MIN_CHARS`", and it has to be asked
 /// of `clip_search` rather than inferred from `search`'s answer, because `search`
 /// merges the index with a scan and the merged count cannot tell you which half
 /// found a row.
@@ -380,7 +380,7 @@ fn render_snapshot() -> String {
         "# Columns, tab separated: <input-id> <query> <mode> <row-count>.\n",
         "#\n",
         "# `row-count` is the number of rows a store holding ALL TEN inputs returned for that\n",
-        "# (query, mode). It is not \"did this input match\" — a query derived from one hostile\n",
+        "# (query, mode). It is not \"did this input match\", a query derived from one hostile\n",
         "# input often reaches another, and that collision is the finding. Which modes returned\n",
         "# the input's own row is recorded at the foot of this file.\n",
         "#\n",
@@ -447,7 +447,7 @@ fn ten_hostile_inputs_are_measured_in_four_modes() {
         fs::create_dir_all(path.parent().expect("snapshots directory")).expect("mkdir");
         fs::write(&path, &rendered).expect("write the snapshot");
         panic!(
-            "wrote {} — re-run without DIBS_SNAPSHOT to assert against it",
+            "wrote {}: re-run without DIBS_SNAPSHOT to assert against it",
             path.display()
         );
     }
@@ -500,7 +500,7 @@ fn the_mode_column_names_only_modes_this_build_parses() {
 // measurement of a build with no fold, and `D14`'s P1 is the decision that it was the
 // wrong behaviour: *type it without accents to find both spellings; type the accent to
 // find exactly that.* `T-05.3` implemented P1, so the first half of this test inverted
-// and the second half is unchanged — which is exactly the asymmetry P1 asks for, and
+// and the second half is unchanged, which is exactly the asymmetry P1 asks for, and
 // the reason the recall half is tested here and the precision half beside it.
 //
 // This file's header says it is a snapshot and not a set of expectations, and that
@@ -518,7 +518,7 @@ fn an_unaccented_query_reaches_both_spellings_and_an_accented_one_reaches_its_ow
     want.sort();
     assert_eq!(
         both, want,
-        "`cafe` must reach BOTH spellings — `D14` P1's recall half, implemented by \
+        "`cafe` must reach BOTH spellings: `D14` P1's recall half, implemented by \
          T-05.3. Before the fold it reached only the decomposed row, whose bytes \
          literally contain it."
     );
@@ -527,12 +527,12 @@ fn an_unaccented_query_reaches_both_spellings_and_an_accented_one_reaches_its_ow
     // believe. **`compose` makes an NFD row and an NFC row ONE STRING in the index**,
     // so there is nothing for the narrowing to exclude: both rows' indexed text is
     // `caf` + U+00E9 whatever the source application produced. The old test asserted
-    // `café` reached "the precomposed spelling and nothing else" — true of raw bytes,
+    // `café` reached "the precomposed spelling and nothing else", true of raw bytes,
     // and the index no longer holds raw bytes.
     //
     // **`D14` P1's precision half is intact and is no longer demonstrable from these
     // two fixtures.** "Type the accent to find exactly that" distinguishes an accented
-    // row from an UNACCENTED one, and neither of these two is unaccented — they are
+    // row from an UNACCENTED one, and neither of these two is unaccented, they are
     // two encodings of the same accented word, which a user cannot tell apart and
     // should not have to. The narrowing is asserted against a genuinely unaccented row
     // by `store::search::tests::an_accented_query_still_narrows_after_the_fold`, which
@@ -546,7 +546,7 @@ fn an_unaccented_query_reaches_both_spellings_and_an_accented_one_reaches_its_ow
     assert_eq!(
         accented, want,
         "`café` (U+00E9) reaches both, because compose made the two encodings one \
-         string — not a failure of P1's precision half but the absence of an \
+         string, not a failure of P1's precision half but the absence of an \
          unaccented row to exclude"
     );
 }
@@ -559,7 +559,7 @@ fn an_unaccented_query_reaches_both_spellings_and_an_accented_one_reaches_its_ow
 // lowercases to itself and never to `e`. The reasoning still holds about the raw
 // bytes; what changed is which bytes the scan reads. The index now stores
 // `normalize::for_index(body)`, which composes, so the decomposed row's indexed text
-// IS `caf` + U+00E9 — and `regex`, which folds nothing, is the mode that tells the two
+// IS `caf` + U+00E9, and `regex`, which folds nothing, is the mode that tells the two
 // haystacks apart.
 
 #[test]
@@ -578,7 +578,7 @@ fn the_scanning_modes_split_on_whether_they_fold() {
         );
     }
 
-    // `regex` folds nothing — that is its whole contract, and it is why the scan keeps
+    // `regex` folds nothing, that is its whole contract, and it is why the scan keeps
     // the raw preview beside the folded body. `cafe` is a literal that appears in the
     // decomposed row's raw bytes and not in the precomposed row's, so regex reaches
     // exactly one. **This is the assertion that would have caught the regression where
@@ -619,7 +619,7 @@ fn the_folding_modes_join_full_width_to_ascii_and_regex_does_not() {
         from_ascii.sort();
         assert_eq!(
             from_ascii, want_both,
-            "{mode:?}: an ASCII query must reach the full-width clip too — the write \
+            "{mode:?}: an ASCII query must reach the full-width clip too, the write \
              side of the width fold"
         );
 
@@ -627,19 +627,19 @@ fn the_folding_modes_join_full_width_to_ascii_and_regex_does_not() {
         from_wide.sort();
         assert_eq!(
             from_wide, want_both,
-            "{mode:?}: a full-width query must reach BOTH — the query side of the same \
+            "{mode:?}: a full-width query must reach BOTH, the query side of the same \
              fold, which is the half that was missing and returned zero rows"
         );
     }
 
     // **regex reaches both too, and the reason is a trade this test is the record of.**
     //
-    // `regex`'s needle folds nothing — that is its contract. Its HAYSTACK is the folded
+    // `regex`'s needle folds nothing, that is its contract. Its HAYSTACK is the folded
     // index body OR the raw preview, a union, and the union is why it reaches both: the
     // full-width clip's folded body contains the literal `marmalade`.
     //
     // The alternative was the raw preview alone, which keeps regex literal in both
-    // directions and costs it every clip longer than the 4 KiB preview cap — reach it
+    // directions and costs it every clip longer than the 4 KiB preview cap, reach it
     // HAD before the fold, when the index stored raw text. So the choice was: regex
     // matches a fold-equivalent of the clip, or regex stops seeing most of a long one.
     // The union never returns fewer rows than the pre-fold build and never returns

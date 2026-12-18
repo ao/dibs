@@ -1,4 +1,4 @@
-//! What a command printed, kept within bounds and made readable — pure, so every rule here is a
+//! What a command printed, kept within bounds and made readable, pure, so every rule here is a
 //! test rather than a hope.
 //!
 //! Four jobs, each one a place a terminal emulator would normally stand between a program and a
@@ -12,14 +12,14 @@
 //!   at the source; this is for the programs that ignore both.
 //! - **Text.** [`Utf8Carry`] decodes a byte stream whose reads end mid-character.
 //! - **Carriage returns.** [`collapse_carriage_returns`] turns a progress bar's hundred redraws
-//!   into the one line a terminal would have shown at the end — what is stored and pasted.
+//!   into the one line a terminal would have shown at the end, what is stored and pasted.
 
 use std::collections::VecDeque;
 
 /// The first `head_cap` bytes of a stream, the last `tail_cap`, and how many fell between.
 ///
-/// Every byte is offered to it — the reader always drains the pipe, because a child blocked on a
-/// full pipe never exits — and it keeps at most `head_cap + tail_cap` of them.
+/// Every byte is offered to it, the reader always drains the pipe, because a child blocked on a
+/// full pipe never exits, and it keeps at most `head_cap + tail_cap` of them.
 #[derive(Debug, Clone)]
 pub struct HeadTail {
     head_cap: usize,
@@ -100,7 +100,7 @@ impl HeadTail {
         )
     }
 
-    /// The kept bytes as they were — the whole stream when [`Self::is_whole`], the head then the
+    /// The kept bytes as they were, the whole stream when [`Self::is_whole`], the head then the
     /// tail otherwise (with nothing between them: a caller that wants the gap said uses
     /// [`Self::text`]).
     pub fn bytes(&self) -> Vec<u8> {
@@ -109,7 +109,7 @@ impl HeadTail {
         all
     }
 
-    /// The last `n` kept bytes as text, whole characters only — the live view's tail.
+    /// The last `n` kept bytes as text, whole characters only, the live view's tail.
     pub fn last(&self, n: usize) -> String {
         let all: Vec<u8> = self.head.iter().chain(self.tail.iter()).copied().collect();
         let from = all.len().saturating_sub(n);
@@ -126,14 +126,14 @@ fn trim_partial_end(bytes: &[u8]) -> &[u8] {
     }
 }
 
-/// `bytes` without leading UTF-8 continuation bytes (`10xxxxxx`) — the back half of a character
+/// `bytes` without leading UTF-8 continuation bytes (`10xxxxxx`), the back half of a character
 /// a cut went through.
 fn trim_partial_start(bytes: &[u8]) -> &[u8] {
     let skip = bytes.iter().take(3).take_while(|b| (**b & 0xC0) == 0x80).count();
     &bytes[skip..]
 }
 
-/// `1.2 MB`, `640 KB`, `12 bytes` — for the line that says what was left out.
+/// `1.2 MB`, `640 KB`, `12 bytes`, for the line that says what was left out.
 pub fn human_bytes(n: u64) -> String {
     const KB: f64 = 1000.0;
     let f = n as f64;
@@ -185,7 +185,7 @@ impl Utf8Carry {
 /// Stateful because a sequence can be split across two reads (`\x1b[` in one, `31m` in the
 /// next), and a stripper that looked at each read alone would print `31m`.
 ///
-/// Kept: `\n`, `\t` and `\r` — the last for [`collapse_carriage_returns`] and the live view,
+/// Kept: `\n`, `\t` and `\r`, the last for [`collapse_carriage_returns`] and the live view,
 /// which both need to know where a redraw began. Removed: CSI (`ESC [ … final`), OSC and the other
 /// string sequences (`ESC ] … BEL` or `ESC \`), two-byte escapes, every other C0 control and DEL.
 /// A backspace removes the character before it when that character is in the same read, which is
@@ -294,7 +294,7 @@ pub fn collapse_carriage_returns(text: &str) -> String {
     out
 }
 
-/// The first line with something on it, trimmed, at most `max_chars` characters — the history
+/// The first line with something on it, trimmed, at most `max_chars` characters, the history
 /// row's one-line summary of what a command printed.
 pub fn first_line(text: &str, max_chars: usize) -> String {
     let line = text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("");
@@ -306,7 +306,7 @@ pub fn first_line(text: &str, max_chars: usize) -> String {
 }
 
 /// A string cut to at most `max_bytes`, keeping the head and the tail and saying what is missing
-/// in between — [`HeadTail`] for text already in memory, for what `commands.db` keeps.
+/// in between: [`HeadTail`] for text already in memory, for what `commands.db` keeps.
 pub fn head_and_tail(text: &str, max_bytes: usize) -> (String, bool) {
     if text.len() <= max_bytes {
         return (text.to_owned(), false);
@@ -434,7 +434,7 @@ mod tests {
 
     #[test]
     fn non_ascii_text_passes_through_untouched() {
-        assert_eq!(strip("café — 日本 🐦".as_bytes()), "café — 日本 🐦");
+        assert_eq!(strip("café \u{2014} 日本 🐦".as_bytes()), "café \u{2014} 日本 🐦");
     }
 
     // ── Carriage returns and summaries ───────────────────────────────────

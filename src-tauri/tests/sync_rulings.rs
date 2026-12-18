@@ -1,7 +1,7 @@
 //! The orchestrator's rulings of 2026-10-28 on S1's open questions, one test each.
 //!
-//! Written against the merge's PUBLIC surface as it stood at S1's head (`f4bc630`) — `merge`,
-//! `Insert`, `Tombstone`, `RecordId::new`, the resolved clip's fields — so the same file compiles
+//! Written against the merge's PUBLIC surface as it stood at S1's head (`f4bc630`), `merge`,
+//! `Insert`, `Tombstone`, `RecordId::new`, the resolved clip's fields, so the same file compiles
 //! against that tree and against this one, and the red-first evidence is the same test failing
 //! there and passing here, rather than two tests that happen to share a name.
 //!
@@ -70,7 +70,7 @@ fn a_live_clip_is_never_copied_zero_times() {
     assert_eq!(merge(&honest).clips["H"].copy_count(), 6);
 }
 
-/// RULING 2: a clip id reused after a tombstone is a new life — its `first_copied_at` and its UTIs
+/// RULING 2: a clip id reused after a tombstone is a new life, its `first_copied_at` and its UTIs
 /// come only from inserts after the tombstone.
 ///
 /// The id outlives the delete in the ordinary way: the delete window revives the same row and keeps
@@ -117,8 +117,8 @@ fn a_clip_id_reused_after_a_tombstone_starts_a_new_life() {
     assert_eq!(clip.utis, BTreeSet::from([HTML.to_owned(), PLAIN.to_owned()]));
 }
 
-/// RULING 3: pruning claims at or below a tombstone is DEFERRED. The lattice keeps them — which is
-/// what lets a later tombstone, or a partition, still decide correctly — and keeping them is only
+/// RULING 3: pruning claims at or below a tombstone is DEFERRED. The lattice keeps them, which is
+/// what lets a later tombstone, or a partition, still decide correctly, and keeping them is only
 /// safe because the lattice is encrypted at rest (`src/sync/persist.rs`'s tests read the stored
 /// bytes for the preview, the label and the hash and find none).
 ///

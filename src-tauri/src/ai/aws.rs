@@ -2,28 +2,28 @@
 //!
 //! Three jobs, each kept out of the provider so it can be tested alone:
 //!
-//! 1. **Does the profile exist, and what is its region** — [`AwsFiles::profile_facts`]. A plain
+//! 1. **Does the profile exist, and what is its region**: [`AwsFiles::profile_facts`]. A plain
 //!    read of the section names in `~/.aws/config` and `~/.aws/credentials`, synchronous and with
 //!    nothing run, because Settings › Ask asks it every time it lists the providers while it is
-//!    on screen — and Ask, only once Bedrock is the provider it uses (`service::ListedFor`).
-//! 2. **Credentials** — [`AwsFiles::credentials`]. The whole profile chain, by `aws-config`:
+//!    on screen, and Ask, only once Bedrock is the provider it uses (`service::ListedFor`).
+//! 2. **Credentials**: [`AwsFiles::credentials`]. The whole profile chain, by `aws-config`:
 //!    static keys, `credential_process`, an `aws sso login` session, `role_arn` with
 //!    `source_profile`. Kept for at most [`REUSE_FOR`] and never past a minute before they
 //!    expire, because the chain can run a program or make a network call, and "answers start
 //!    fast" was the user's own complaint about another provider.
-//! 3. **SigV4** — [`sign`], over the `HttpRequestSpec` every provider already builds, so a signed
+//! 3. **SigV4**: [`sign`], over the `HttpRequestSpec` every provider already builds, so a signed
 //!    request leaves through `transport.rs` like any other.
 //!
 //! **The STS and SSO calls a profile can need go through `transport.rs` too.** `aws-config` asks
 //! for an HTTP client, and the default one is hyper with its own TLS, pool, proxy discovery and
-//! redirect policy — a second socket in a process whose claim is that it has one (`transport.rs`,
+//! redirect policy, a second socket in a process whose claim is that it has one (`transport.rs`,
 //! `architecture.rs::the_http_client_is_reached_from_exactly_one_file`). [`ThroughTransport`] is
 //! that client, built over `HttpTransport`, so the claim holds and the calls are fakeable.
 //!
 //! **Nothing here is read while Ask AI is off, nor for a Bedrock nobody chose.** Every entry point
 //! is reached through `AiService`, which refuses first (`require_enabled`); listing the providers
 //! reads the files only for a Bedrock that is chosen or has its settings on screen
-//! (`service::ListedFor`); and the credential chain only runs for a provider that is in use — see
+//! (`service::ListedFor`); and the credential chain only runs for a provider that is in use, see
 //! `bedrock::Bedrock` and `AiService::catalog`.
 
 use super::provider::{ApiKey, ByteStream, HeaderValue, HttpMethod, HttpRequestSpec, HttpTransport};
@@ -76,7 +76,7 @@ const MAX_SIGN_IN_BODY_BYTES: usize = 1024 * 1024;
 #[derive(Clone)]
 pub struct AwsFiles {
     location: Location,
-    /// Test-only counts, so "nothing was read" is a number a test can assert — the same move as
+    /// Test-only counts, so "nothing was read" is a number a test can assert, the same move as
     /// `Secrets::reads`.
     #[cfg(test)]
     counts: Arc<Counts>,
@@ -120,7 +120,7 @@ impl AwsFiles {
         Self::with_location(Location::Standard)
     }
 
-    /// Two named files — for tests, and for anyone embedding the AI layer.
+    /// Two named files: for tests, and for anyone embedding the AI layer.
     pub fn at(config: impl Into<PathBuf>, credentials: impl Into<PathBuf>) -> Self {
         Self::with_location(Location::At {
             config: config.into(),
@@ -129,7 +129,7 @@ impl AwsFiles {
     }
 
     /// No files at all: every profile is absent. What `AiService::with_parts` starts from, so a
-    /// test never reads the developer's own `~/.aws` — which would make its outcome depend on the
+    /// test never reads the developer's own `~/.aws`, which would make its outcome depend on the
     /// machine it ran on, and put that person's profile names in a CI log.
     pub fn none() -> Self {
         Self::at(PathBuf::new(), PathBuf::new())
@@ -190,7 +190,7 @@ impl AwsFiles {
     /// Credentials for `profile`, from the cache while they last, else from the chain.
     ///
     /// `region` is where any STS call the profile needs is made. The `Err` is a sentence that
-    /// names the profile and the remedy — see [`explain_credentials`].
+    /// names the profile and the remedy, see [`explain_credentials`].
     pub async fn credentials(
         &self,
         profile: &str,
@@ -230,7 +230,7 @@ impl AwsFiles {
         transport: Arc<dyn HttpTransport>,
     ) -> Result<Credentials, String> {
         let files = match &self.location {
-            // The SDK's own defaults, which honour the same two variables `standard_path` does —
+            // The SDK's own defaults, which honour the same two variables `standard_path` does,
             // so this and `profile_facts` read the same files.
             Location::Standard => EnvConfigFiles::builder()
                 .include_default_config_file(true)
@@ -288,12 +288,12 @@ fn standard_path(variable: &str, file: &str) -> Option<PathBuf> {
 // credential chain, and `aws-config` answers the same question when it signs. They must agree: a
 // status line that finds a profile the SDK cannot see, or a request sent to a Region the AWS CLI
 // would not use, is the app contradicting itself. So these follow `aws-runtime`'s own reader rule
-// for rule — `env_config::parse` (lines, comments, continuations) and `env_config::normalize`
-// (which sections are which profile) — and the fuzz target `aws_profile` holds them to it, file
+// for rule, `env_config::parse` (lines, comments, continuations) and `env_config::normalize`
+// (which sections are which profile), and the fuzz target `aws_profile` holds them to it, file
 // against file. The hand-rolled `trim` and `split_once('=')` these replace disagreed with it in
 // four ways that target found in its first thirty seconds: an inline `# comment` or `;comment`
-// became part of the region — so `region = us-east-1 # work` was "not an AWS Region code" and Ask
-// would not send until a Region was typed — `Region =` was no region at all, and a `[default]` was read
+// became part of the region, so `region = us-east-1 # work` was "not an AWS Region code" and Ask
+// would not send until a Region was typed, `Region =` was no region at all, and a `[default]` was read
 // where a `[profile default]` beside it makes the SDK ignore it.
 //
 // Lenient where the SDK is strict: a file it refuses outright (a header with no `]`, a property
@@ -305,8 +305,8 @@ fn standard_path(variable: &str, file: &str) -> Option<PathBuf> {
 const INI_WHITESPACE: &[char] = &[' ', '\t'];
 
 /// `line` trimmed of spaces and tabs, with any comment cut off (`env_config::parse::prepare_line`).
-/// In a property a `#` or `;` starts a comment only after whitespace — `key = a#b` is the value
-/// `a#b` — and in a `[section]` line, anywhere.
+/// In a property a `#` or `;` starts a comment only after whitespace, `key = a#b` is the value
+/// `a#b`, and in a `[section]` line, anywhere.
 fn without_comment(line: &str, comment_needs_whitespace: bool) -> &str {
     let line = line.trim_matches(INI_WHITESPACE);
     let mut after_whitespace = false;
@@ -319,8 +319,8 @@ fn without_comment(line: &str, comment_needs_whitespace: bool) -> &str {
     line
 }
 
-/// A section header's prefix and name — `[profile dev]` is `(Some("profile"), "dev")`, `[dev]`
-/// is `(None, "dev")` — split at the first space or tab with each half trimmed, as
+/// A section header's prefix and name, `[profile dev]` is `(Some("profile"), "dev")`, `[dev]`
+/// is `(None, "dev")`, split at the first space or tab with each half trimmed, as
 /// `env_config::normalize::SectionPair::parse` does. `None` when the line is not a header: only a
 /// line that *starts* with `[` is one, because an indented line continues the property above it.
 fn section(line: &str) -> Option<(Option<&str>, &str)> {
@@ -328,7 +328,7 @@ fn section(line: &str) -> Option<(Option<&str>, &str)> {
         return None;
     }
     // No closing bracket makes the SDK refuse the file. Here it ends the section before it and
-    // names nothing — see the lenience note above.
+    // names nothing, see the lenience note above.
     let Some(inner) = without_comment(line, false)
         .strip_prefix('[')
         .and_then(|rest| rest.strip_suffix(']'))
@@ -344,14 +344,14 @@ fn section(line: &str) -> Option<(Option<&str>, &str)> {
 
 /// Whether the config file defines `profile`, and the `region` its section names.
 ///
-/// `[profile name]` is a profile; a bare `[name]` is not one in this file, except `[default]` —
+/// `[profile name]` is a profile; a bare `[name]` is not one in this file, except `[default]`,
 /// and `[default]` is ignored when `[profile default]` is also there, which takes priority
 /// (`env_config::normalize::merge_in`). A later `region` overrides an earlier one, as a later
 /// property does in the SDK's map. An indented line continues the property above it, so the
 /// `region =` of an indented block under `s3 =` is the block's, not the profile's.
 ///
-/// One case has no answer to agree with: two spellings of one header — `[profile a]` and
-/// `[profile  a]` — are two keys of the SDK's `HashMap`, merged in its iteration order, so which
+/// One case has no answer to agree with: two spellings of one header, `[profile a]` and
+/// `[profile  a]`, are two keys of the SDK's `HashMap`, merged in its iteration order, so which
 /// one's `region` the SDK uses changes from run to run. This takes the later in the file.
 pub(crate) fn scan_config(text: &str, profile: &str) -> (bool, Option<String>) {
     #[derive(Clone, Copy, PartialEq)]
@@ -421,7 +421,7 @@ pub(crate) fn scan_config(text: &str, profile: &str) -> (bool, Option<String>) {
 
 /// Whether the credentials file has a `[profile]` section. Section lines only: every other
 /// line in that file is a secret. Here a profile is a bare `[name]`, and `[profile name]` is not
-/// one — the SDK ignores it in this file.
+/// one, the SDK ignores it in this file.
 pub(crate) fn scan_credentials(text: &str, profile: &str) -> bool {
     is_profile_name(profile)
         && text
@@ -444,7 +444,7 @@ pub fn is_profile_name(name: &str) -> bool {
 /// Whether `region` is shaped like an AWS Region code: `us-east-1`, `eu-central-2`,
 /// `us-gov-west-1`.
 ///
-/// It becomes part of a host name — `bedrock-runtime.{region}.amazonaws.com` — so this is a
+/// It becomes part of a host name, `bedrock-runtime.{region}.amazonaws.com`, so this is a
 /// security check before it is a typo check: `evil.test/x` would make that
 /// `bedrock-runtime.evil.test/x.amazonaws.com`, and the request, with its API key, would go to a
 /// host the user never named.
@@ -572,7 +572,7 @@ pub fn explain_credentials(profile: &str, chain: &str) -> String {
 // ─── SigV4 ───────────────────────────────────────────────────────────────────
 
 /// Sign `spec` for Bedrock in `region` at `now`, adding `x-amz-date`, `authorization` and, for
-/// temporary credentials, `x-amz-security-token` — the last two as secrets, so they print
+/// temporary credentials, `x-amz-security-token`, the last two as secrets, so they print
 /// `<redacted>` in any `Debug` and are marked sensitive on the wire (`transport.rs`).
 ///
 /// `now` is a parameter so a test can sign the same request twice and get the same signature.
@@ -676,7 +676,7 @@ impl HttpConnector for ThroughTransport {
 }
 
 /// The SDK's request as the transport's. `host` and `content-length` are left to the client,
-/// which derives the same values from the URL and the body — and a second `Content-Length` is a
+/// which derives the same values from the URL and the body, and a second `Content-Length` is a
 /// malformed request.
 fn to_spec(request: &HttpRequest) -> Result<HttpRequestSpec, String> {
     let method = match request.method() {
@@ -733,7 +733,7 @@ mod tests {
     use super::*;
     use crate::ai::fake::{FakeHttpResponse, FakeTransport};
 
-    /// Not shaped like a real AWS key — see `secrets::tests::SECRET` for why that matters.
+    /// Not shaped like a real AWS key, see `secrets::tests::SECRET` for why that matters.
     const ACCESS_KEY: &str = "DIBSFIXTUREACCESS";
     const SECRET_KEY: &str = "DIBS-FIXTURE-not-a-real-secret-0123456789";
     const SESSION_TOKEN: &str = "DIBS-FIXTURE-session-token";
@@ -785,7 +785,7 @@ mod tests {
     #[test]
     fn a_profile_whose_name_merely_starts_like_another_is_not_it() {
         // `[profile example1-dev]` is not `example1`, and `[example1]` in the *config* file is not
-        // a profile at all — the AWS CLI reads only `[profile …]` and `[default]` there.
+        // a profile at all, the AWS CLI reads only `[profile …]` and `[default]` there.
         let (_dir, aws) = files("[profile example1-dev]\nregion = us-east-2\n[example1]\nregion = x\n", "");
         assert!(!aws.profile_facts("example1").exists);
         assert!(aws.profile_facts("example1-dev").exists);
@@ -822,7 +822,7 @@ mod tests {
     #[test]
     fn profile_default_takes_priority_over_a_bare_default_section() {
         // Found by the `aws_profile` fuzz target. With both in the file the SDK ignores
-        // `[default]` entirely, so its region is not the default profile's — wherever it sits.
+        // `[default]` entirely, so its region is not the default profile's, wherever it sits.
         assert_eq!(scan_config("[default]\nregion = us-east-1\n[profile default]\n", "default"), (true, None));
         assert_eq!(
             scan_config("[profile default]\nregion = eu-west-1\n[default]\nregion = us-east-1\n", "default"),
@@ -925,7 +925,7 @@ mod tests {
     #[test]
     fn the_same_request_signed_at_the_same_moment_signs_the_same_and_the_body_is_covered() {
         // Determinism is what makes the signature testable at all; the second half is the
-        // property that matters — a body changed after signing is a signature AWS refuses.
+        // property that matters, a body changed after signing is a signature AWS refuses.
         let sign_body = |body: &[u8]| {
             let mut spec = HttpRequestSpec { body: Some(body.to_vec()), ..unsigned() };
             sign(&mut spec, &static_credentials(None), "us-east-1", at_noon()).unwrap();
@@ -993,7 +993,7 @@ mod tests {
     async fn an_assume_role_profile_calls_sts_through_dibs_own_transport() {
         // The adapter's whole claim: a profile that needs a network call to produce credentials
         // makes it through `transport.rs`, signed with the source profile's keys, and reads the
-        // answer back. The fake transport is what proves no second HTTP client was used — there
+        // answer back. The fake transport is what proves no second HTTP client was used, there
         // is no other way for this response to have reached the SDK.
         let (_dir, aws) = files(
             "[profile role]\nrole_arn = arn:aws:iam::123456789012:role/bedrock\nsource_profile = base\nregion = us-east-1\n",
@@ -1071,8 +1071,8 @@ mod tests {
 
     #[tokio::test]
     async fn the_sdk_hears_the_headers_aws_answered_with() {
-        // Review finding 5. The SSO portal names its refusal in `x-amzn-errortype` — the
-        // difference between "an ended session, run `aws sso login`" and an unnamed error —
+        // Review finding 5. The SSO portal names its refusal in `x-amzn-errortype`, the
+        // difference between "an ended session, run `aws sso login`" and an unnamed error,
         // and the SDK corrects a skewed clock by `Date`. Both were dropped on the way in.
         let transport = Arc::new(FakeTransport::new());
         transport.push(

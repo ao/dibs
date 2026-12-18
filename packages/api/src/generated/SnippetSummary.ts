@@ -6,7 +6,7 @@ import type { SnippetInput } from "./SnippetInput";
  */
 export type SnippetSummary = { id: string, name: string, 
 /**
- * The body's first [`PREVIEW_CHARS`] characters on one line, placeholders as written — `""`
+ * The body's first [`PREVIEW_CHARS`] characters on one line, placeholders as written: `""`
  * for a hidden snippet.
  */
 preview: string, secret: boolean, 

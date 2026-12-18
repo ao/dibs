@@ -96,7 +96,7 @@ mod tests {
         for name in BLOCKS {
             let want = render(name).unwrap_or_else(|| panic!("{name} renders nothing"));
             assert!(!want.trim().is_empty(), "{name} renders nothing");
-            assert_eq!(block(&page, name), want, "docs/privacy.md's {name} block is stale — run `{WRITE}`");
+            assert_eq!(block(&page, name), want, "docs/privacy.md's {name} block is stale, run `{WRITE}`");
         }
         assert_eq!(render("no-such-block"), None);
     }

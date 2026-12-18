@@ -3,7 +3,7 @@
 //! ## The rule
 //!
 //! Off by default. While it is off nothing in this module opens a socket, and a currency or
-//! weather query gets a row that offers to turn it on ([`super::currency::needs_live`]) — not
+//! weather query gets a row that offers to turn it on ([`super::currency::needs_live`]), not
 //! nothing, because a control the user cannot discover is one they cannot use (AGENTS.md §1.1),
 //! and not a fetch, because nothing leaves the Mac without the user's say (the design's
 //! non-goals). On, it fetches exactly two things, neither carrying anything typed: the day's
@@ -14,7 +14,7 @@
 //!
 //! [`Service::answer`] never waits on the network. A query that needs a fetch starts it in the
 //! background and answers at once with a `pending` row, so the list does not jump when the
-//! answer lands; when the fetch ends — either way — `answers:ready` is emitted and the panel
+//! answer lands; when the fetch ends, either way, `answers:ready` is emitted and the panel
 //! asks again, which is then a cache hit. A failure is a row that says what failed, and the
 //! fetch is not retried on every keystroke: the rates wait five minutes, a forecast two.
 //!
@@ -47,7 +47,7 @@ const WEATHER_RETRY_SECONDS: i64 = 2 * 60;
 /// How long a fetch may take, end to end, before it is a failure.
 const FETCH_DEADLINE: Duration = Duration::from_secs(20);
 
-/// Whether an answer may start a fetch now — the panel says which keystroke this is.
+/// Whether an answer may start a fetch now, the panel says which keystroke this is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fetch {
     /// A keystroke: nothing is fetched for a forecast while its city is being typed.
@@ -78,7 +78,7 @@ pub type Spawner = Arc<dyn Fn(Job) + Send + Sync>;
 
 #[derive(Default)]
 struct State {
-    /// Read from disk in the background — at launch, or on the first currency question — then
+    /// Read from disk in the background, at launch, or on the first currency question, then
     /// kept. Never read while this lock is held, and never by an answer itself.
     rates: Option<RateTable>,
     rates_read: bool,
@@ -149,7 +149,7 @@ impl Service {
         (self.spawn)(Box::pin(async move { service.read_kept_rates().await }));
     }
 
-    /// Read the kept table — off the lock, and off any keystroke — and say so.
+    /// Read the kept table, off the lock, and off any keystroke, and say so.
     pub async fn read_kept_rates(self: Arc<Self>) {
         let kept = RateTable::load(&self.dir);
         {
@@ -182,7 +182,7 @@ impl Service {
         Some(Answer { query: query.trim().to_owned(), ..answer })
     }
 
-    /// What ↵ on the answer row pastes: Rust's answer to `query`, worked out now — never text
+    /// What ↵ on the answer row pastes: Rust's answer to `query`, worked out now, never text
     /// the webview sends, which could be a stale row's or anything at all (the re-check). Only
     /// an answer with something to paste: an offer or a reserved row is refused.
     pub fn paste_value(self: &Arc<Self>, query: &str, env: &Env) -> Result<String, String> {
@@ -237,7 +237,7 @@ impl Service {
         let now = env.now.timestamp();
         let key = request.key();
         // While typing nothing is fetched; settled, not for a city that may still be growing
-        // (`weather san…`); ↵ always — and past a recent failure's rest, because it is asked.
+        // (`weather san…`); ↵ always, and past a recent failure's rest, because it is asked.
         let may_fetch = match fetch {
             Fetch::Typing => false,
             Fetch::Settled => !super::geo::may_be_the_start_of_a_greater_city(&request.typed, request.city),
@@ -270,8 +270,8 @@ impl Service {
         }
     }
 
-    /// Forget every forecast, and every failed one — which cities the user asked the weather
-    /// for — for "Erase everything now". The day's rate table stays: it is the same table for
+    /// Forget every forecast, and every failed one, which cities the user asked the weather
+    /// for, for "Erase everything now". The day's rate table stays: it is the same table for
     /// everyone and holds nothing the user typed.
     pub fn forget_forecasts(&self) {
         let mut state = self.state.lock().unwrap();
@@ -399,7 +399,7 @@ mod tests {
         }
 
         /// Ask, run whatever the asking started (the kept table's read, then a fetch), and ask
-        /// again, until an ask starts nothing — what the panel does on each `answers:ready`.
+        /// again, until an ask starts nothing, what the panel does on each `answers:ready`.
         async fn settle(&self, query: &str, env: &Env) -> Option<Answer> {
             for _ in 0..4 {
                 let answer = self.service.answer(query, env);
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn every_offer_names_both_hosts_and_what_each_is_sent() {
-        // Turning live answers on turns both on, so each offer says what both fetch — and the
+        // Turning live answers on turns both on, so each offer says what both fetch, and the
         // weather offer no longer claims "nothing you type is sent", when the city it sends the
         // coordinates of is what was typed (the re-check, 2026-10-27).
         let h = Harness::new(false);
@@ -444,7 +444,7 @@ mod tests {
 
     #[tokio::test]
     async fn what_is_pasted_is_what_rust_answers_for_the_query_now_and_nothing_else() {
-        // `paste_answer` used to paste whatever text the webview sent — a stale row's, or
+        // `paste_answer` used to paste whatever text the webview sent, a stale row's, or
         // anything at all (the re-check). It takes the query now and pastes only Rust's answer
         // to it, and only an answer that has something to paste.
         let h = Harness::new(false);
@@ -469,7 +469,7 @@ mod tests {
     #[test]
     fn a_forecast_is_not_fetched_while_the_city_is_being_typed() {
         // Typing `weather in san francisco` passed through `san`, `san f`, … and a city named
-        // San (Mali) — each keystroke a request (the re-check). While typing, nothing is
+        // San (Mali), each keystroke a request (the re-check). While typing, nothing is
         // fetched; the panel asks again once the query has been still for a moment, and a fetch
         // starts then unless the city could be the start of a bigger one.
         let h = Harness::new(true);
@@ -511,7 +511,7 @@ mod tests {
         h.transport.push(FakeHttpResponse::ok([sample_body()]));
         let first = h.service.answer("100 usd to a", &env);
         assert!(first.is_none(), "`a` is no currency");
-        // The first question reads the kept table in the background — there is none here.
+        // The first question reads the kept table in the background, there is none here.
         assert!(h.service.answer("100 usd to aed", &env).unwrap().pending);
         h.run_jobs().await;
         let waiting = h.service.answer("100 usd to aed", &env).unwrap();
@@ -524,7 +524,7 @@ mod tests {
         // Asked at a clock read after the fetch, as every real question is. `env` was read before
         // it, to the second: when the wall clock ticked between that read and the fetch's
         // `fetched_at`, the table was a second "from the future" (`RateTable::is_stale`) and a
-        // fresh one was fetched again — the 0.5.3 gate's one failure, on a loaded builder.
+        // fresh one was fetched again, the 0.5.3 gate's one failure, on a loaded builder.
         let env = now_env();
         let answer = h.service.answer("100 usd to aed", &env).unwrap();
         assert_eq!(answer.text, "367.25 AED");
@@ -580,7 +580,7 @@ mod tests {
         h.transport.push(FakeHttpResponse::ok([sample_body()]));
         let _ = h.settle("100 usd to aed", &now_env()).await;
         // A second service over the same directory: a relaunch. It reads the kept table in the
-        // background, and asks the network for nothing — `FakeTransport` would refuse it anyway.
+        // background, and asks the network for nothing: `FakeTransport` would refuse it anyway.
         let jobs: Arc<Mutex<Vec<Job>>> = Arc::default();
         let queued = Arc::clone(&jobs);
         let again = Service::new(
@@ -683,7 +683,7 @@ mod tests {
         rx.recv_timeout(Duration::from_secs(1)).is_ok()
     }
 
-    /// Open `path`'s read end without waiting for a writer, then read it to the end — which
+    /// Open `path`'s read end without waiting for a writer, then read it to the end, which
     /// lets a writer blocked in `open` through, and returns once it closes.
     fn drain(path: &std::path::Path) {
         use std::os::unix::fs::OpenOptionsExt;

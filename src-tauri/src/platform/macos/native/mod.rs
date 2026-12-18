@@ -2,13 +2,13 @@
 //!
 //! FoundationModels (and Translation, next) has no Objective-C face, so `objc2` cannot reach
 //! it the way the rest of `platform/macos/` reaches AppKit. `build.rs` compiles the Swift into a
-//! static library per architecture with `xcrun swiftc`, links FoundationModels **weakly** — so
-//! Dibs still launches on macOS 13–25, where the framework does not exist — and this module is
+//! static library per architecture with `xcrun swiftc`, links FoundationModels **weakly**, so
+//! Dibs still launches on macOS 13–25, where the framework does not exist, and this module is
 //! the only Rust that names a symbol from it (`tests/architecture.rs`).
 //!
 //! Thin on purpose: each function is one call across the C boundary and the parse of what came
-//! back. What Dibs *decides* from the answer — Ask on by default where the model is there
-//! (`ai::on_device`), when ⌘⇧T translates on the Mac (`translate::route`) — is behind a trait with
+//! back. What Dibs *decides* from the answer, Ask on by default where the model is there
+//! (`ai::on_device`), when ⌘⇧T translates on the Mac (`translate::route`), is behind a trait with
 //! a fake, like every other native call (AGENTS.md §1.5); this is only the wire:
 //!
 //! | File | Implements |
@@ -27,7 +27,7 @@ use serde::Deserialize;
 
 extern "C" {
     /// `Probe.swift`. Writes at most `capacity` bytes of JSON into `buffer`, no terminator, and
-    /// returns its length — or, when it would not fit, writes nothing and returns the length
+    /// returns its length, or, when it would not fit, writes nothing and returns the length
     /// that would have. Swift's `Int` is pointer-sized, which is `isize` here.
     fn dibs_on_device_model_availability(buffer: *mut u8, capacity: isize) -> isize;
 }
@@ -50,7 +50,7 @@ const FIRST_TRY: usize = 256;
 /// bridge, and is reported as one rather than allocated.
 const LONGEST: usize = 64 * 1024;
 
-/// Ask the Swift side. Cheap — a property read, no model loaded — but a framework call all the
+/// Ask the Swift side. Cheap, a property read, no model loaded, but a framework call all the
 /// same, so the launch makes it off the main thread (`ai::on_device::OnDevice::start`).
 ///
 /// At most two calls: one at [`FIRST_TRY`], and, if the answer was longer, one at its length.
@@ -86,10 +86,10 @@ mod tests {
 
     #[test]
     fn the_bridge_answers_with_json_this_side_reads() {
-        // Runs the real Swift: on any Mac it links, and its answer parses — `available` with no
+        // Runs the real Swift: on any Mac it links, and its answer parses: `available` with no
         // reason, or a reason when not. A Mac without Apple Intelligence on says why.
         let answer = on_device_model_availability();
-        // For whoever runs this with `--nocapture` on a Mac — per architecture, it is the bridge's
+        // For whoever runs this with `--nocapture` on a Mac, per architecture, it is the bridge's
         // proof of life. The launch's own line is `ai::on_device`'s.
         println!("on-device model: {answer:?} [{}]", std::env::consts::ARCH);
         let answer = answer.expect("the bridge did not answer");

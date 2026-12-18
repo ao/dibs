@@ -6,7 +6,7 @@ import type { SyncPublishingReason } from "./SyncPublishingReason";
  */
 export type SyncPublishing = { allowed: boolean, reason: SyncPublishingReason, 
 /**
- * Alone, this Mac published to the folder it syncs through — the backup kept a copy there —
+ * Alone, this Mac published to the folder it syncs through, the backup kept a copy there,
  * so it still sends what is deleted, hidden or erased here, and nothing new, until that copy
  * is removed (the orchestrator's ruling 6).
  */

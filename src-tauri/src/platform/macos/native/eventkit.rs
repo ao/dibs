@@ -2,7 +2,7 @@
 //! [`EventStore`] behind the field's calendar (`agenda/`).
 //!
 //! Thin, like the rest of `native/`: each method is one call across the C boundary and the parse
-//! of the JSON that came back. The decisions — when to ask, what to read, what a denial says — are
+//! of the JSON that came back. The decisions, when to ask, what to read, what a denial says, are
 //! `agenda`'s, against a fake that refuses what this refuses.
 //!
 //! **Called from one thread only**, the agenda's EventKit worker: every call here blocks, and
@@ -64,7 +64,7 @@ pub fn access_from_raw(raw: i32) -> AgendaAccess {
     }
 }
 
-/// Call `f` with a fresh buffer and return the JSON it wrote — or an error when the answer did not
+/// Call `f` with a fresh buffer and return the JSON it wrote, or an error when the answer did not
 /// fit, which the Swift side never lets an events list do.
 fn answer(f: impl FnOnce(*mut u8, isize) -> isize) -> Result<Vec<u8>, StoreError> {
     let mut buffer = vec![0u8; ANSWER_CAP];
@@ -206,7 +206,7 @@ impl EventStore for MacEventStore {
     fn events(&self, from: i64, to: i64, limit: usize) -> Result<EventList, StoreError> {
         if self.access(AgendaEntity::Events) != AgendaAccess::FullAccess {
             // EventKit answers a store it has not authorised with an empty list, which would read
-            // as "nothing on today" — the wrong sentence for "Dibs may not look".
+            // as "nothing on today", the wrong sentence for "Dibs may not look".
             return Err(StoreError::NotAllowed);
         }
         let limit = isize::try_from(limit).unwrap_or(isize::MAX);
@@ -222,7 +222,7 @@ impl EventStore for MacEventStore {
         let (year, month, day, timed, at) = match reminder.due {
             None => (0, 0, 0, 0, 0.0),
             // The instant, for a timed one: the Swift side reads its day and time off it in the
-            // Mac's zone, and sets the alarm at it — never at a wall clock's reading of it.
+            // Mac's zone, and sets the alarm at it, never at a wall clock's reading of it.
             Some(DueParts { year, month, day, at }) => {
                 (i32::from(year), i32::from(month), i32::from(day), i32::from(at.is_some()), at.unwrap_or(0) as f64)
             }
@@ -252,7 +252,7 @@ impl EventStore for MacEventStore {
 /// Where the panel goes while macOS asks. See [`PanelPromptHost`].
 pub const BELOW_SYSTEM_PROMPTS: isize = 0;
 
-/// How many are aside now — read by every show (`panel.rs`), on the main thread, without the lock
+/// How many are aside now, read by every show (`panel.rs`), on the main thread, without the lock
 /// the host holds while it waits on that thread (`agenda::aside::StepAside`).
 pub(crate) static ASIDE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
@@ -266,15 +266,15 @@ pub(crate) fn level_for_show() -> isize {
 /// "Choose from Menu" or "Ask for Input" for the length of a run (`shortcuts::Shortcuts`).
 ///
 /// The panel sits at `NSPopUpMenuWindowLevel` (101, `panel.rs`), above ordinary windows *and*
-/// system dialogs — a shortcut's dialog was measured at layer 8 (`ShortcutsViewService`,
-/// 2026-10-28) — so a dialog of someone else's opens **behind** it: the occlusion Sol shipped
+/// system dialogs, a shortcut's dialog was measured at layer 8 (`ShortcutsViewService`,
+/// 2026-10-28), so a dialog of someone else's opens **behind** it: the occlusion Sol shipped
 /// (ospfranco/sol#67: the reporter saw a frozen app and force-quit it). `request_accessibility`
 /// hides every panel for this; that would empty the field here, and the answer or output the
 /// user asked for would have nowhere to land. So the panel is lowered to an ordinary window's
 /// level for as long as the dialog may be up, stays where it is with the field as it was, and is
 /// raised again after.
 ///
-/// The rule — every step aside lowers, the last back raises, a show in between stays below — is
+/// The rule, every step aside lowers, the last back raises, a show in between stays below, is
 /// `agenda::aside::StepAside`'s, tested there over a panel that is only a number. Each half runs
 /// off the main thread and hops to it for the AppKit call, waiting for it, so a prompt or a run is
 /// never started before the panel has moved.
@@ -302,7 +302,7 @@ impl crate::agenda::PromptHost for PanelPromptHost {
 }
 
 /// The panel's level, set on the main thread. The panel is found by the window number its last
-/// show recorded (`panel.rs`), whatever its level and whether or not it is on screen — the window
+/// show recorded (`panel.rs`), whatever its level and whether or not it is on screen, the window
 /// a step aside lowered is found again at 0, and one hidden since is set too, so its next show
 /// starts from the right level.
 pub struct AppKitLevel;

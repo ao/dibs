@@ -3,8 +3,8 @@
 //!
 //! **One thread per vault, and every job on it.** The first full pass, every watcher batch and
 //! every "this note was just written" nudge run here in order, so two passes never race each
-//! other over the index. A switch of vault drops this worker — its channel closes, it finishes
-//! the batch it is in and stops — and starts a new one.
+//! other over the index. A switch of vault drops this worker, its channel closes, it finishes
+//! the batch it is in and stops, and starts a new one.
 //!
 //! **Debounced.** Obsidian saves the open note every couple of seconds while the user types,
 //! and Syncthing lands a remote change as a temp file plus a rename. Events are collected until

@@ -1,11 +1,11 @@
 //! Chaos for Ask's network: a scripted HTTP server on 127.0.0.1 that misbehaves every way a
-//! provider, a proxy or a broken local model server can — silent after accepting, a reset, a
+//! provider, a proxy or a broken local model server can, silent after accepting, a reset, a
 //! truncated or endless body, frames that are not JSON, a redirect to itself, a 429 or a 500 with
-//! a strange body, a body that trickles a byte at a time — driven through the real client
+//! a strange body, a body that trickles a byte at a time, driven through the real client
 //! (`ai::transport::ReqwestTransport`) and the real OpenAI-compatible provider, as Ask uses them.
 //!
-//! The promise is the one Ask's surface depends on: **every turn ends** — with an answer, or with
-//! an error that says what happened — within a bounded time, and the connection is let go. A turn
+//! The promise is the one Ask's surface depends on: **every turn ends**, with an answer, or with
+//! an error that says what happened, within a bounded time, and the connection is let go. A turn
 //! that never ends is a spinner with nothing to retry, which is the bug "seems to just blink but
 //! nothing happens" was (`ai::transport`).
 //!
@@ -37,7 +37,7 @@ const TURN_BUDGET: Duration = Duration::from_secs(15);
 struct Server {
     addr: SocketAddr,
     accepted: Arc<AtomicUsize>,
-    /// Connections whose peer — Dibs — has hung up, seen as a read of zero or a failed write.
+    /// Connections whose peer, Dibs, has hung up, seen as a read of zero or a failed write.
     released: Arc<AtomicUsize>,
     stop: Arc<AtomicBool>,
 }
@@ -51,8 +51,8 @@ impl Drop for Server {
 
 /// Serve `behaviour` to every connection, on its own thread, after reading the request.
 fn serve(behaviour: impl Fn(&mut TcpStream, &Shared) + Send + Sync + 'static) -> Server {
-    // Loopback only: this listener exists for one test and nothing beyond this machine — or this
-    // process — has any business reaching it.
+    // Loopback only: this listener exists for one test and nothing beyond this machine, or this
+    // process, has any business reaching it.
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     assert!(addr.ip().is_loopback());
@@ -106,7 +106,7 @@ impl Shared {
         }
     }
 
-    /// Wait for the peer to hang up without sending anything — the silent server's half.
+    /// Wait for the peer to hang up without sending anything, the silent server's half.
     fn wait_for_release(&self, stream: &mut TcpStream, limit: Duration) {
         let _ = stream.set_read_timeout(Some(limit));
         let mut buf = [0u8; 64];
@@ -290,7 +290,7 @@ fn socket_linger_zero(stream: &TcpStream) -> std::io::Result<()> {
     if r == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
 }
 
-/// A redirect to itself. The client refuses redirects — a provider key would follow one — so this
+/// A redirect to itself. The client refuses redirects, a provider key would follow one, so this
 /// is one request and a failure that names the status, never a loop.
 #[test]
 fn a_redirect_to_itself_is_one_request_and_an_error() {
@@ -302,7 +302,7 @@ fn a_redirect_to_itself_is_one_request_and_an_error() {
     assert_eq!(server.accepted.load(Ordering::SeqCst), 1, "the redirect was followed");
 }
 
-/// 429 and 500 with bodies a provider would never send — binary, a 10 MB page, HTML — are
+/// 429 and 500 with bodies a provider would never send, binary, a 10 MB page, HTML, are
 /// retried once (`provider::is_retryable`) and end in a short, printable failure that carries
 /// the status.
 #[test]
@@ -398,10 +398,10 @@ fn frames_that_are_not_the_providers_shape_end_in_an_error() {
     }
 }
 
-/// A body that streams valid answer text and never stops — a local model caught in a repetition
+/// A body that streams valid answer text and never stops, a local model caught in a repetition
 /// loop with no token limit, or a hostile endpoint. Each frame is well-formed, so the per-frame
 /// ceiling (`provider::MAX_FRAME_BYTES`) never fires; what must bound it is the answer itself,
-/// or the turn grows in memory until Dibs — and clipboard capture with it — is killed.
+/// or the turn grows in memory until Dibs, and clipboard capture with it, is killed.
 #[test]
 fn an_answer_that_never_stops_is_bounded_and_ends() {
     let server = serve(|stream, shared| {
@@ -416,7 +416,7 @@ fn an_answer_that_never_stops_is_bounded_and_ends() {
     assert!(wait_released(&server, 1, Duration::from_secs(3)), "the endless body's connection was not let go");
 }
 
-/// Keep-alive comments forever and no text — the shape of a provider that has queued the request
+/// Keep-alive comments forever and no text, the shape of a provider that has queued the request
 /// and never starts. Only the user can know they have waited long enough, so ⎋ must end it at
 /// once, as a cancel rather than a failure, and let the connection go.
 #[test]

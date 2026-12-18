@@ -24,7 +24,7 @@
 //!    silently wrong. An error the user can see is strictly better than a
 //!    replacement character they will not notice until it matters.
 //!
-//! No function here allocates on the error path with the input in it — the
+//! No function here allocates on the error path with the input in it, the
 //! privacy rule from `capture::filter` applies: a clipboard string may be a
 //! credential, so it never reaches an error message.
 
@@ -38,7 +38,7 @@ const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 ///
 /// Padded and standard rather than URL-safe and bare, because the overwhelmingly
 /// common reason to base64 something from a clipboard is to paste it into a
-/// config file, a header, or a `data:` URL — all of which want the standard
+/// config file, a header, or a `data:` URL, all of which want the standard
 /// form. `base64.decode` accepts either, so a round-trip is unaffected.
 ///
 /// Not line-wrapped. 76-column wrapping is a MIME transport concern, and a
@@ -188,7 +188,7 @@ fn is_unreserved(byte: u8) -> bool {
 ///
 /// Component encoding, not URI encoding: everything outside the unreserved set
 /// is escaped, including `/`, `?`, `&` and `=`. That is what "URL encode" means
-/// when a human asks for it — they have a value they need to put *inside* a URL,
+/// when a human asks for it, they have a value they need to put *inside* a URL,
 /// and an encoder that left `&` alone would produce a value that silently splits
 /// into two parameters.
 ///
@@ -220,7 +220,7 @@ pub fn encode_percent(text: &str) -> String {
 /// Decode percent-escapes.
 ///
 /// A malformed escape is passed through unchanged (see the module docs), so this
-/// fails only when the decoded bytes are not valid UTF-8 — the one case with no
+/// fails only when the decoded bytes are not valid UTF-8, the one case with no
 /// lossless answer.
 pub fn decode_percent(input: &str) -> Result<String> {
     let bytes = input.as_bytes();
@@ -281,9 +281,9 @@ mod tests {
 
     #[test]
     fn base64_reaches_the_last_two_symbols_of_the_alphabet() {
-        // The seven RFC vectors never emit `+` or `/`, so indices 62 and 63 —
+        // The seven RFC vectors never emit `+` or `/`, so indices 62 and 63,
         // the two the URL-safe alphabet substitutes, and therefore the two most
-        // likely to be wrong — would otherwise be untested.
+        // likely to be wrong, would otherwise be untested.
         //
         // U+FFFF is EF BF BF, whose sextets are 59, 59, 62, 63.
         assert_eq!(encode_base64("\u{FFFF}"), "77+/");
@@ -485,7 +485,7 @@ mod tests {
     fn a_plus_sign_decodes_to_a_plus_sign() {
         // `+` means space only in application/x-www-form-urlencoded. Treating it
         // as a space here would corrupt base64 payloads, C++ in a path, and any
-        // URL with a literal plus — silently, in text about to be pasted.
+        // URL with a literal plus, silently, in text about to be pasted.
         assert_eq!(decode_percent("a+b").unwrap(), "a+b");
         assert_eq!(decode_percent("C%2B%2B").unwrap(), "C++");
     }

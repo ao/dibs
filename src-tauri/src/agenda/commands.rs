@@ -1,7 +1,7 @@
 //! The field's calendar commands.
 //!
 //! **Every one takes the field's text, never a reminder's fields** (`agenda`'s module docs): the
-//! title and the due time are read out of the text here, in Rust, with the Mac's own clock — the
+//! title and the due time are read out of the text here, in Rust, with the Mac's own clock, the
 //! webview only supplies its locale and whether its clock is 12-hour, which decide how a bare `5`
 //! reads, as they do for the answers row (`answers::Env::current`).
 
@@ -15,7 +15,7 @@ use crate::ipc::commands::{require_panel, AppState};
 use super::store::AgendaAccess;
 use super::{reads_as_you_type, Agenda, AgendaAnswer, AgendaPreview};
 
-/// The row for the field's text, or nothing. Pure — no EventKit — so it is asked per keystroke:
+/// The row for the field's text, or nothing. Pure, no EventKit, so it is asked per keystroke:
 /// off the main thread, so a keystroke never waits behind the panel's own work, and from the
 /// clipboard panel's page alone, as every calendar command is.
 #[tauri::command(async)]
@@ -30,7 +30,7 @@ pub fn agenda_preview(
     Ok(agenda.preview(&text, &Env::current(locale.as_deref(), hour12)))
 }
 
-/// ↵ on a calendar row: the row's text resolved as the row was — `stamp`, from `agenda_preview` —
+/// ↵ on a calendar row: the row's text resolved as the row was, `stamp`, from `agenda_preview`,
 /// macOS asked the first time, and the read or the write done (`Agenda::run_previewed`).
 #[tauri::command]
 pub async fn agenda_run(
@@ -46,7 +46,7 @@ pub async fn agenda_run(
     agenda.run_previewed(&text, &stamp, &env).await.map_err(|e| e.to_string())
 }
 
-/// A read as the user types — only with `agenda.readAsYouType` on, only for a read, only once
+/// A read as the user types, only with `agenda.readAsYouType` on, only for a read, only once
 /// access was granted. Never asks, never writes; `None` for everything else.
 #[tauri::command]
 pub async fn agenda_peek(

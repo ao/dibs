@@ -4,7 +4,7 @@ import type { Policy } from "./Policy";
 import type { ToolPhase } from "./ToolPhase";
 
 /**
- * One tool call as the turn shows it — what was asked, and what the model got back — so the
+ * One tool call as the turn shows it, what was asked, and what the model got back, so the
  * user sees what the model saw. Sent as `ai:tool` each time its phase moves; the panel keeps
  * the latest per `call_id`.
  */
@@ -30,8 +30,8 @@ preview?: string,
  */
 approvalId?: string, 
 /**
- * Once the call has ended: exactly the text that went back to the provider as its result —
- * the data, or the sentence saying why there is none — so the card can show what left the
+ * Once the call has ended: exactly the text that went back to the provider as its result,
+ * the data, or the sentence saying why there is none, so the card can show what left the
  * Mac, character for character, and not only the labels of what was found.
  */
 sent?: string, };

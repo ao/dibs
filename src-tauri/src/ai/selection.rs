@@ -5,27 +5,27 @@
 //! gates a copy does before capture (spec §7.1's order: decide from what is known *before*
 //! reading, then read):
 //!
-//! 1. **Ask AI is on, the Selection row's own switch is on, and capture is not paused** — the
+//! 1. **Ask AI is on, the Selection row's own switch is on, and capture is not paused**: the
 //!    selection exists only to go to a model, and a read made while Ask is off is a read for
 //!    nobody; [`READ_SELECTION_KEY`] lets Ask stay on without this read at every summon; and a
 //!    user who paused capture asked Dibs to stop taking what is on the screen.
-//! 2. **The app is not Dibs, not a password manager, and not one the user excluded** — a
+//! 2. **The app is not Dibs, not a password manager, and not one the user excluded**: a
 //!    password manager (`capture::secrecy`) whatever any switch or list says; then
 //!    `clipboard.ignoredApps`, or not on it when `clipboard.ignoredAppsInverted` makes it an
 //!    allowlist (an app that cannot be identified is not on an allowlist). Decided from the app
 //!    alone; nothing is read.
-//! 3. **The focused element is not a secure text field**, and secure keyboard entry is off —
+//! 3. **The focused element is not a secure text field**, and secure keyboard entry is off,
 //!    decided by the platform before `AXSelectedText` is read (`FocusedApp::focused_selection`).
-//! 4. **The text does not look like a credential** — the vault's patterns (`vault::privacy`) and
+//! 4. **The text does not look like a credential**: the vault's patterns (`vault::privacy`) and
 //!    the user's own `clipboard.ignoredRegexps`, the list capture uses for the same thing.
 //! 5. **At most [`MAX_SELECTION_BYTES`]**, cut at a character boundary and marked.
 //!
 //! Read once per opening ([`SelectionCache`]): the panel asks when it is shown, every surface that
 //! asks again during that opening gets the same answer, and the answer is dropped when the panel
-//! hides (`lib.rs`'s hide listener) — a selection outlives nothing it was read for.
+//! hides (`lib.rs`'s hide listener), a selection outlives nothing it was read for.
 //!
 //! A saved command's `{selection}` is read here too ([`for_a_command`]): gates 1's pause, 2 and 3,
-//! each refusal a sentence, and not Ask's switches — the command is the user's own act.
+//! each refusal a sentence, and not Ask's switches, the command is the user's own act.
 
 use crate::platform::{AppInfo, FocusedApp, FocusedSelection};
 use crate::settings::Settings;
@@ -49,12 +49,12 @@ pub struct AskSelection {
     pub chars: usize,
     /// `text` is less than what was selected.
     pub truncated: bool,
-    /// The app it was selected in — the row says "Selected in Safari".
+    /// The app it was selected in, the row says "Selected in Safari".
     pub app_name: Option<String>,
     pub bundle_id: Option<String>,
 }
 
-/// Why nothing is offered. Never shown as an error — no selection is ordinary — but logged by
+/// Why nothing is offered. Never shown as an error, no selection is ordinary, but logged by
 /// kind, so "why is there no Selection row" has an answer, and never with the text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
@@ -112,7 +112,7 @@ pub fn read(focused: &dyn FocusedApp, settings: &Settings, own_bundle: &str) -> 
     })
 }
 
-/// Whether `app` is one the user keeps out of Dibs — `capture::filter`'s step 3, the same keys
+/// Whether `app` is one the user keeps out of Dibs: `capture::filter`'s step 3, the same keys
 /// and the same rules: case-insensitive, and an allowlist refuses an app it cannot name.
 pub fn app_refused(app: Option<&AppInfo>, settings: &Settings) -> bool {
     // A password manager first, before the list is read and whatever "Never capture from password
@@ -140,24 +140,24 @@ pub const COMMAND_IN_A_SECURE_FIELD: &str =
     "Dibs does not read a selection in a password field, or while secure keyboard entry is on.";
 pub const COMMAND_IN_DIBS: &str = "Dibs does not read a selection in its own windows.";
 
-/// "Dibs does not read a selection in 1Password." — by the app's name, else its bundle id.
+/// "Dibs does not read a selection in 1Password.", by the app's name, else its bundle id.
 pub fn command_refused_in(app: &AppInfo) -> String {
     let named = [app.name.as_deref(), app.bundle_id.as_deref()].into_iter().flatten().map(str::trim).find(|n| !n.is_empty()).unwrap_or("that app");
     format!("Dibs does not read a selection in {named}.")
 }
 
 /// A saved command's `{selection}` (`Shell::expand`, from `ipc::commands::shell_expand`): the
-/// Selection row's own refusals, decided before anything is read (spec §7.1, AGENTS.md §1.3) —
+/// Selection row's own refusals, decided before anything is read (spec §7.1, AGENTS.md §1.3),
 /// capture paused, Dibs itself, a password manager or an app the user keeps out
 /// ([`app_refused`]), a secure field or secure keyboard entry. Each is a sentence for the field.
 /// Read from the front app's own focused element ([`FocusedApp::focused_selection`]), not
-/// whatever holds the keyboard — Dibs's own panel, while the user presses ↵ in it.
+/// whatever holds the keyboard: Dibs's own panel, while the user presses ↵ in it.
 ///
 /// Not Ask's switches (`ai.enabled`, [`READ_SELECTION_KEY`]): the command is the user's own act,
 /// and what it prints reaches a model only on ⌘↵. Nor the credential patterns, Dibs's or the
 /// user's `clipboard.ignoredRegexps`: a command may be for that very text. What ⌘↵ then sends is
-/// redacted by `Shell::ask_context` only of the literal patterns `secrets::redact` knows — not of the
-/// user's own, and not of a key the command rewrote (`| base64`) — so a selection the Selection row
+/// redacted by `Shell::ask_context` only of the literal patterns `secrets::redact` knows, not of the
+/// user's own, and not of a key the command rewrote (`| base64`), so a selection the Selection row
 /// would refuse as a secret can reach a model through a command the user runs and asks about
 /// (S-PRIV REREVIEW5; ruling 1 left gate 4 out). Fix round 5: this read
 /// was `FocusedApp::selected_text`, ungated, so a password manager's selection went into a command
@@ -190,8 +190,8 @@ pub fn cap(text: &str) -> (String, bool) {
 
 /// The selection read for this opening of the panel.
 ///
-/// **The lock is never held across a read.** A read is Accessibility messages to another app —
-/// up to a second each — and the hide that drops the answer runs on the thread that hid the
+/// **The lock is never held across a read.** A read is Accessibility messages to another app,
+/// up to a second each, and the hide that drops the answer runs on the thread that hid the
 /// panel; holding the lock across the read made a hide (and the paste behind it) wait for a busy
 /// app. Instead each read is stamped with the opening it began in ([`Inner::opening`]): a hide
 /// or a new opening moves the stamp on, and a read that finishes for an opening that is over is
@@ -207,10 +207,10 @@ pub struct SelectionCache {
 struct Inner {
     /// Which opening this is; moved on by every hide and every fresh read.
     opening: u64,
-    /// Callers waiting on a read under way — for a test to know one is waiting.
+    /// Callers waiting on a read under way, for a test to know one is waiting.
     #[cfg(test)]
     waiting: usize,
-    /// `Some(answer)` once read this opening — `Some(None)` when there was nothing to offer.
+    /// `Some(answer)` once read this opening: `Some(None)` when there was nothing to offer.
     answer: Option<Option<AskSelection>>,
     /// A read for this opening is under way.
     reading: bool,
@@ -221,7 +221,7 @@ impl SelectionCache {
         self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// This opening's answer, reading it with `read` only if nobody has — waiting for a read
+    /// This opening's answer, reading it with `read` only if nobody has, waiting for a read
     /// already under way rather than making a second.
     pub fn get_or_read(&self, read: impl FnOnce() -> Option<AskSelection>) -> Option<AskSelection> {
         let mut inner = self.lock();
@@ -237,7 +237,7 @@ impl SelectionCache {
                 inner.waiting -= 1;
             }
         }
-        // The opening this caller asked in ended while it waited — a hide, or a new opening's
+        // The opening this caller asked in ended while it waited, a hide, or a new opening's
         // fresh read. Its read would be made for an opening nobody asked in, with the panel maybe
         // hidden, and `cached` would hand it to a verb: so nothing is read for it.
         if inner.opening != opening {
@@ -410,7 +410,7 @@ mod tests {
     #[test]
     fn a_password_managers_selection_is_never_read_even_with_the_switch_off() {
         // A selection goes to a model. "Never capture from password managers" off is a choice to
-        // keep their copies on this Mac — never one to send what is selected in one to a provider.
+        // keep their copies on this Mac, never one to send what is selected in one to a provider.
         // Nor does a list naming only other apps, or an allowlist naming Passwords, let it be read.
         for pairs in [
             vec![(crate::capture::secrecy::KEY_IGNORE_PASSWORD_MANAGERS, json!(false))],
@@ -448,8 +448,8 @@ mod tests {
         assert_eq!(focused.reads(), 0);
     }
 
-    /// Fix round 5, ruling 1: a saved command's `{selection}` is refused where the Selection row is —
-    /// a password manager, an app the user keeps out, a secure field, Dibs itself, capture paused —
+    /// Fix round 5, ruling 1: a saved command's `{selection}` is refused where the Selection row is,
+    /// a password manager, an app the user keeps out, a secure field, Dibs itself, capture paused,
     /// decided before anything is read, and said in a sentence. Ask's own switches do not gate it:
     /// with Ask off and the Selection row off, an ordinary app's selection is still the command's.
     #[test]
@@ -553,7 +553,7 @@ mod tests {
     }
 
     /// The bug hunt's #15: a caller waiting on this opening's read woke, after a hide, into the
-    /// next opening — and ran a read of its own there, with the panel hidden, which `cached()` then
+    /// next opening, and ran a read of its own there, with the panel hidden, which `cached()` then
     /// handed to a verb. Waiting for an opening that ends is waiting for nothing.
     #[test]
     fn a_caller_waiting_on_a_read_when_the_panel_hides_never_reads_for_the_next_opening() {
@@ -665,8 +665,8 @@ mod tests {
         assert_eq!(cache.cached(), None, "dropped on hide");
         cache.get_or_read(read);
         assert_eq!(reads.load(Ordering::SeqCst), 2, "the next opening reads again");
-        // A new opening without a hide in between — the panel brought back from behind another
-        // app — reads again, once.
+        // A new opening without a hide in between, the panel brought back from behind another
+        // app, reads again, once.
         cache.refresh(read);
         assert_eq!(reads.load(Ordering::SeqCst), 3);
         cache.get_or_read(read);

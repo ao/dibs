@@ -2,7 +2,7 @@
 //!
 //! `frontmost` drives clip source attribution and the app allow/deny lists.
 //! `selected_text` and `focused_selection` are what let Ask work on what you are looking at
-//! without making you copy it first — the second refusing a password field before it reads.
+//! without making you copy it first, the second refusing a password field before it reads.
 
 use crate::platform::{AppInfo, FocusedApp, FocusedSelection};
 use std::ffi::c_void;
@@ -19,7 +19,7 @@ const AX_SUCCESS: AXError = 0;
 /// How long one Accessibility read of the selection waits for the frontmost app: one second, as
 /// `windows::AX_TIMEOUT` does, against the six seconds AX allows by default.
 ///
-/// The read is two messages to the frontmost application, and one that is hung — a beachball —
+/// The read is two messages to the frontmost application, and one that is hung, a beachball,
 /// answered neither for six seconds each. Ask reads the selection every time its tab is entered,
 /// so that was twelve seconds for the panel to say anything. Set on both elements: on the
 /// system-wide one it is also the process's default (`AXUIElementSetMessagingTimeout`'s header),
@@ -54,7 +54,7 @@ impl Default for MacFocusedApp {
 
 impl FocusedApp for MacFocusedApp {
     /// Asked by the capture poller on every tick, five times a second, from a tokio worker
-    /// thread with no autorelease pool that ever drains — so the call drains its own, and
+    /// thread with no autorelease pool that ever drains, so the call drains its own, and
     /// copies the two names into `String`s before it does. Defensive rather than a measured
     /// fix: 100,000 calls with no pool kept a flat footprint, unlike `dataForType:`
     /// (`platform::macos::clipboard`'s module docs give the objc2 source and both measurements).
@@ -84,13 +84,13 @@ impl FocusedApp for MacFocusedApp {
     }
 
     /// The frontmost app's selection, decided before it is read: `refuse` is asked about the app
-    /// NSWorkspace says is frontmost; then secure keyboard entry on — which a password field turns
-    /// on while it has the focus, Terminal's "Secure Keyboard Entry" too — or the focused
+    /// NSWorkspace says is frontmost; then secure keyboard entry on, which a password field turns
+    /// on while it has the focus, Terminal's "Secure Keyboard Entry" too, or the focused
     /// element's subrole being `AXSecureTextField` ends it; only then is `AXSelectedText` asked.
     ///
     /// **Read from that app's own Accessibility element** (`AXUIElementCreateApplication(pid)`),
     /// not the system-wide one: while Dibs's panel is up it holds the keyboard without being
-    /// the active app, so the system-wide focused element can be Dibs's own field — and the
+    /// the active app, so the system-wide focused element can be Dibs's own field, and the
     /// text read would then not be the text of the app the gate was asked about.
     ///
     /// Ahead of [`Self::selected_text`] in this block on purpose: `tests/architecture.rs` reads
@@ -128,12 +128,12 @@ impl FocusedApp for MacFocusedApp {
     ///
     /// Returns `None` when Accessibility is not granted, when the focused
     /// element exposes no selection, or when the application does not implement
-    /// the attribute at all — Terminal and many Electron apps do not. Callers
+    /// the attribute at all: Terminal and many Electron apps do not. Callers
     /// must treat `None` as ordinary rather than as an error: there is no fallback,
     /// and Ask shows no context chip. (This said Ask fell back to a synthetic ⌘C
     /// marked transient; nothing in Dibs has ever sent one.)
     ///
-    /// Reads even a secure field's selection, which a password field does not usually expose —
+    /// Reads even a secure field's selection, which a password field does not usually expose,
     /// but nothing should rely on that: the Selection row reads through
     /// [`Self::focused_selection`], which refuses one first.
     fn selected_text(&self) -> Option<String> {
@@ -187,7 +187,7 @@ impl FocusedApp for MacFocusedApp {
 }
 
 /// The focused element of the application with `pid`, owned, with [`AX_TIMEOUT`] set on both
-/// elements — or `None` when Accessibility is not granted or the app has nothing focused.
+/// elements, or `None` when Accessibility is not granted or the app has nothing focused.
 fn focused_element_of(pid: i32) -> Option<CFReleaseGuard> {
     use core_foundation::base::TCFType;
     use core_foundation::string::CFString;
@@ -218,7 +218,7 @@ fn focused_element_of(pid: i32) -> Option<CFReleaseGuard> {
     }
 }
 
-/// A string attribute of `element`, or `None` — absent, refused, or not a string at all (checked,
+/// A string attribute of `element`, or `None`, absent, refused, or not a string at all (checked,
 /// not assumed: an app may answer any attribute with any type).
 fn string_attribute(element: &CFReleaseGuard, name: &'static str) -> Option<String> {
     use core_foundation::base::{CFType, TCFType};
@@ -283,8 +283,8 @@ mod tests {
 
     #[test]
     fn the_secure_aware_read_returns_without_panicking_and_is_safe_to_repeat() {
-        // As above, for the Selection row's read: whatever this desktop has focused — a password
-        // field included — it answers, and a leak per call would show under repetition.
+        // As above, for the Selection row's read: whatever this desktop has focused, a password
+        // field included, it answers, and a leak per call would show under repetition.
         let f = MacFocusedApp::new();
         for _ in 0..100 {
             let _ = f.focused_selection(&|_| false);

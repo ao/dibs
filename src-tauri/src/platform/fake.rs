@@ -1,7 +1,7 @@
 //! In-memory platform implementations for tests.
 //!
 //! No native calls, so these run in CI on any OS and need no permissions. This
-//! is what makes the capture pipeline — including its privacy guarantee —
+//! is what makes the capture pipeline, including its privacy guarantee,
 //! testable rather than merely hoped-for.
 
 use super::*;
@@ -72,7 +72,7 @@ pub struct FakeClipboard {
     contents: Mutex<Vec<(String, Vec<u8>)>>,
     change_count: AtomicU64,
     read_calls: AtomicUsize,
-    /// Bytes actually handed out by `read_at_most` — what a caller received,
+    /// Bytes actually handed out by `read_at_most`, what a caller received,
     /// as opposed to what it asked about.
     bytes_handed_out: AtomicU64,
     /// `tiff_from_png`'s answers: the TIFF "AppKit" makes of each PNG a test declared.
@@ -112,30 +112,30 @@ impl FakeClipboard {
     }
 
     /// Declare the TIFF AppKit would make of `png`. A PNG nobody declared is refused, the way
-    /// AppKit refuses bytes it cannot read — so this fake never rebuilds a TIFF for a copy
+    /// AppKit refuses bytes it cannot read, so this fake never rebuilds a TIFF for a copy
     /// production would have kept whole (`AGENTS.md` §1.5's corollary). What AppKit really
     /// writes is asserted against AppKit itself, on macOS, in `capture::rebuild`'s tests.
-    /// Declaring a PNG again replaces its TIFF — AppKit after a macOS update, for a test.
+    /// Declaring a PNG again replaces its TIFF: AppKit after a macOS update, for a test.
     pub fn rebuilds_tiff(&self, png: &[u8], tiff: &[u8]) {
         let mut rebuilds = self.rebuilds.lock().unwrap();
         rebuilds.retain(|(from, _)| from != png);
         rebuilds.push((png.to_vec(), tiff.to_vec()));
     }
 
-    /// How many times `tiff_from_png` has been asked — the observable for "a re-copy is not
+    /// How many times `tiff_from_png` has been asked, the observable for "a re-copy is not
     /// checked again" and "a plain paste rebuilds nothing".
     pub fn rebuild_count(&self) -> usize {
         self.rebuild_calls.load(Ordering::SeqCst)
     }
 
-    /// The profile each rebuild was asked to carry — the observable for "the PNG's own profile,
+    /// The profile each rebuild was asked to carry, the observable for "the PNG's own profile,
     /// not the one AppKit would pick", which the fake cannot otherwise see.
     pub fn rebuild_profiles(&self) -> Vec<Option<Vec<u8>>> {
         self.rebuild_profiles.lock().unwrap().clone()
     }
 
     /// Seed the clipboard directly, bypassing `write`, so a test can construct
-    /// arbitrary flavor sets — including concealed ones a real app would set.
+    /// arbitrary flavor sets, including concealed ones a real app would set.
     pub fn set_contents(&self, flavors: &[(&str, Vec<u8>)]) {
         *self.contents.lock().unwrap() = flavors
             .iter()
@@ -147,14 +147,14 @@ impl FakeClipboard {
 
     /// Model another application copying in the instant between the next write's
     /// `clearContents` and its `writeObjects:`. Its own clear moves the count once, and the
-    /// prepared Dibs item is what the publication then leaves visible — the state macOS's lack
+    /// prepared Dibs item is what the publication then leaves visible, the state macOS's lack
     /// of a compare-and-swap makes possible, and the one the production classifier must refuse.
     pub fn another_app_copies_during_the_next_write(&self) {
         self.copy_during_next_write.store(true, Ordering::SeqCst);
     }
 
     /// Seed a copy of files the way Finder makes one: an item per file, each with its
-    /// `public.file-url`, and the files' *names* — not their paths — as the plain text.
+    /// `public.file-url`, and the files' *names*, not their paths, as the plain text.
     ///
     /// The flavours a reader sees ([`Clipboard::types`], [`Clipboard::read_at_most`]) are
     /// the first item's, because `dataForType:` reads the first item that has a type;
@@ -179,13 +179,13 @@ impl FakeClipboard {
     /// The marker is **read from [`CONCEALED_UTIS`] rather than spelled here**, so
     /// the refusal list has exactly one declaration. It used to be the literal
     /// `"org.nspasteboard.ConcealedType"`, which made this file a second source of
-    /// truth for the list `platform/mod.rs` owns — and left `DIBS-M09`'s
+    /// truth for the list `platform/mod.rs` owns, and left `DIBS-M09`'s
     /// single-declaration criterion asserted by nothing outside `#[cfg(test)]`.
     ///
     /// `[0]` and not a named marker because **which** entry this is does not matter:
     /// every entry in that array drops a clip, so any one of them produces the shape
     /// this fake exists to produce. What matters is that it comes from the array. Do
-    /// not read a meaning into the index — `each_concealed_uti_independently_drops_a_clip`
+    /// not read a meaning into the index: `each_concealed_uti_independently_drops_a_clip`
     /// iterates the array, so entries are appended and never reordered, and if that
     /// ever changes this call still yields a valid concealed marker.
     pub fn set_concealed(&self, text: &str) {
@@ -200,7 +200,7 @@ impl FakeClipboard {
     }
 
     /// How many times `read_at_most` has been called. The privacy tests assert this is
-    /// zero after inspecting types — proving no bytes were touched.
+    /// zero after inspecting types, proving no bytes were touched.
     pub fn read_call_count(&self) -> usize {
         self.read_calls.load(Ordering::SeqCst)
     }
@@ -238,7 +238,7 @@ impl Clipboard for FakeClipboard {
     }
 
     /// Measures before cloning, the way the macOS implementation measures the `NSData`
-    /// before `to_vec` — and counts as a read, because it is one.
+    /// before `to_vec`, and counts as a read, because it is one.
     fn read_at_most(&self, uti: &str, max_bytes: u64) -> FlavorRead {
         self.read_calls.fetch_add(1, Ordering::SeqCst);
         let contents = self.contents.lock().unwrap();
@@ -259,7 +259,7 @@ impl Clipboard for FakeClipboard {
 
     /// AppKit's two calls, counted the way AppKit counts them, and judged by the production
     /// classifier the macOS writer hands its counts to. Refuses an empty write, as the macOS
-    /// implementation does — a fake that "wrote" nothing would let a test clear the clipboard
+    /// implementation does, a fake that "wrote" nothing would let a test clear the clipboard
     /// production never would (§1.5).
     ///
     /// `clearContents` moves `changeCount` and returns the new count; `writeObjects:` publishes the
@@ -267,8 +267,8 @@ impl Clipboard for FakeClipboard {
     /// to make its one change on the write instead, and to report its own range rather than ask
     /// [`classify_clipboard_write_counts`]: the same wrong belief production held, so every paste
     /// from the history said "Another app copied at the same moment" while every test here passed
-    /// (after-0.5.1 item 1). That is `AGENTS.md` §1.5's corollary — a fake must not accept what
-    /// production refuses — broken by a double that agreed with production's mistake.
+    /// (after-0.5.1 item 1). That is `AGENTS.md` §1.5's corollary, a fake must not accept what
+    /// production refuses, broken by a double that agreed with production's mistake.
     fn replace_contents_counted(
         &self,
         flavors: &[(String, Vec<u8>)],
@@ -294,9 +294,9 @@ impl Clipboard for FakeClipboard {
         classify_clipboard_write_counts(cleared, written)
     }
 
-    /// Every item's URL, with the macOS implementation's bounds and refusals — at most
+    /// Every item's URL, with the macOS implementation's bounds and refusals, at most
     /// [`MAX_FILE_URLS`], stopping where the running total passes `max_bytes`, and leaving
-    /// out one that is not a `file:` URL — so a test cannot list a path production would not
+    /// out one that is not a `file:` URL, so a test cannot list a path production would not
     /// (`AGENTS.md` §1.5). Counts as a read, because it is one.
     fn file_urls(&self, max_bytes: u64) -> FileUrls {
         self.read_calls.fetch_add(1, Ordering::SeqCst);
@@ -342,13 +342,13 @@ pub struct FakePaster {
     /// The keyboard layout this paster is pretending to be under, and the key that layout
     /// puts `v` on.
     ///
-    /// `None` is a layout with no `v` anywhere — `com.apple.keylayout.Turkmen` is the real
+    /// `None` is a layout with no `v` anywhere: `com.apple.keylayout.Turkmen` is the real
     /// one, and macOS ships it. Modelled here because §1.5's corollary cuts both ways: a
     /// fake that always resolved cleanly would make §1.1's refusal path unreachable in
     /// tests, which is precisely how a refusal that only reaches the log gets shipped.
     layout: String,
     keycode: Option<u16>,
-    /// Whether the system has shielded the keyboard — `IsSecureEventInputEnabled` on the
+    /// Whether the system has shielded the keyboard: `IsSecureEventInputEnabled` on the
     /// real paster. Pastes go ahead regardless, as the real paster's do; this is here so a
     /// test can prove that.
     secure_input: bool,
@@ -374,7 +374,7 @@ impl FakePaster {
         }
     }
 
-    /// A paster under a named layout that puts `v` on `keycode` — `("Dvorak", 47)` being the
+    /// A paster under a named layout that puts `v` on `keycode`: `("Dvorak", 47)` being the
     /// case the hardcoded 9 got wrong.
     pub fn on_layout(layout: &str, keycode: u16) -> Self {
         Self {
@@ -410,8 +410,8 @@ impl FakePaster {
     /// [`Self::with_permission_denied`] gives directly above and which applies with one more
     /// fact in it: a machine can be denied Accessibility **and** sitting in secure input
     /// **and** on a layout with no `v`, and a caller reporting paste-readiness has to prove
-    /// none of the three shadows the others. Composed — `FakePaster::new().with_secure_input()
-    /// .with_permission_denied()` — rather than enumerated.
+    /// none of the three shadows the others. Composed, `FakePaster::new().with_secure_input()
+    /// .with_permission_denied()`, rather than enumerated.
     pub fn with_secure_input(mut self) -> Self {
         self.secure_input = true;
         self
@@ -439,10 +439,10 @@ impl Paster for FakePaster {
         if !self.permitted {
             return Err(PlatformError::AccessibilityDenied);
         }
-        // Grant first, layout second — the order `MacPaster::post_command_v` uses. Secure
+        // Grant first, layout second, the order `MacPaster::post_command_v` uses. Secure
         // keyboard entry refuses nothing, there or here.
         //
-        // Resolved, and refused, *before* recording — in the same order `MacPaster` does it.
+        // Resolved, and refused, *before* recording, in the same order `MacPaster` does it.
         // A fake that accepted a paste the real one cannot perform would let a test assert
         // paste-back works on a layout where it does not (§1.5).
         self.paste_key()?;
@@ -485,7 +485,7 @@ pub struct FakeFocusedApp {
     process_id: AtomicI32,
     pub selection: Mutex<Option<String>>,
     /// How many times [`FocusedApp::selected_text`] was asked. A selection is another
-    /// application's content read over Accessibility, so "not read" has to be a count —
+    /// application's content read over Accessibility, so "not read" has to be a count,
     /// asserting only on what the caller returned passes for read-then-discard too.
     selection_reads: std::sync::atomic::AtomicUsize,
 }
@@ -512,7 +512,7 @@ impl FakeFocusedApp {
         }
     }
 
-    /// Simulate the user switching apps mid-test — which is what makes source
+    /// Simulate the user switching apps mid-test, which is what makes source
     /// attribution and the app denylist worth testing at all.
     pub fn set_frontmost(&self, bundle_id: &str, name: &str) {
         *self.app.lock().unwrap() = Some(AppInfo {
@@ -686,7 +686,7 @@ impl Panel for FakePanel {
         *self.key.lock().unwrap()
     }
 
-    /// On screen without the keyboard — and on the active Space, as `MacPanel::show_without_key`'s
+    /// On screen without the keyboard, and on the active Space, as `MacPanel::show_without_key`'s
     /// Space repair means to put it; [`FakePanel::leave_the_active_space`] is one that did not land.
     fn show_without_key(&self) {
         *self.visible.lock().unwrap() = true;
@@ -712,7 +712,7 @@ pub struct FakeBundles {
     opened_paths: Mutex<Vec<PathBuf>>,
     opened_urls: Mutex<Vec<String>>,
     version: Mutex<Option<String>>,
-    /// When set, `reveal` and `trash` fail with it — `/Applications` is frequently
+    /// When set, `reveal` and `trash` fail with it: `/Applications` is frequently
     /// read-only, and a verb whose failure path is untested is a verb that reports
     /// success while nothing happened.
     fails_with: Mutex<Option<String>>,
@@ -761,7 +761,7 @@ impl FakeBundles {
     /// Change what `icon_png` answers, after construction.
     ///
     /// For the case the cache's own tests cannot otherwise reach: a bundle that has **no**
-    /// readable icon and later gains one — a reinstall finishing, a network volume
+    /// readable icon and later gains one, a reinstall finishing, a network volume
     /// mounting, a managed-Mac permission being granted. The negative answer is cached, so
     /// "does the row eventually show the picture" is a question about the cache's
     /// *forgetting*, and it cannot be asked of a fake whose answer is fixed at
@@ -840,7 +840,7 @@ impl Bundles for FakeBundles {
     fn open_url(&self, url: &str) -> Result<()> {
         // The allowlist is duplicated here on purpose. It is a *security* rule, and a fake that
         // accepted `javascript:` would let a test assert that a verb "works" on a scheme the
-        // real implementation refuses — the one kind of divergence a test double must not have.
+        // real implementation refuses, the one kind of divergence a test double must not have.
         const ALLOWED: &[&str] = &["http://", "https://", "mailto:"];
         // URI schemes are ASCII case-insensitive. Compare only the fixed prefix without
         // lowercasing the rest of the untrusted URL or broadening the allowlist.
@@ -874,7 +874,7 @@ impl Bundles for FakeBundles {
             .push((path.to_owned(), edge));
         // A double must not accept what production refuses: `MacBundles::icon_png`
         // returns `None` for a zero edge because there is no bitmap to draw into, so this
-        // does too. `fails_with` is deliberately *not* consulted — its doc above scopes it
+        // does too. `fails_with` is deliberately *not* consulted, its doc above scopes it
         // to `reveal` and `trash`, and widening it here would silently make that sentence
         // false for every existing caller.
         if edge == 0 {
@@ -1019,8 +1019,8 @@ mod tests {
 
     /// The fake's write is AppKit's shape, judged by the production rule: the clear's one change
     /// and none from the write, which the classifier must call Dibs's own. This test used to be
-    /// `fake_clipboard_bumps_change_count_on_write`, whose premise — the write is what moves the
-    /// count — was the belief that made every paste from the history report a clash on macOS
+    /// `fake_clipboard_bumps_change_count_on_write`, whose premise, the write is what moves the
+    /// count, was the belief that made every paste from the history report a clash on macOS
     /// 26.6.2 (after-0.5.1 item 1). The count still moves once per write; *which call* moves it is
     /// the claim, and the live pasteboard holds AppKit to it in `platform/macos/clipboard.rs`.
     #[test]
@@ -1042,7 +1042,7 @@ mod tests {
 
     /// Another application's copy between the clear and the publish is the state macOS's lack
     /// of a compare-and-swap allows, and the fake has to be able to produce it for the classifier
-    /// to refuse — or the clash notice is tested by nothing but a hand-picked pair of numbers.
+    /// to refuse, or the clash notice is tested by nothing but a hand-picked pair of numbers.
     #[test]
     fn a_copy_between_the_fakes_clear_and_write_is_refused_as_another_apps() {
         let cb = FakeClipboard::new();
@@ -1117,8 +1117,8 @@ mod tests {
 
     #[test]
     fn a_layout_with_no_v_refuses_by_name_and_records_no_paste() {
-        // §1.1 through the double: on a layout where no key types `v` — Turkmen ships with
-        // macOS and has none — paste-back cannot work, so the fake must refuse and name the
+        // §1.1 through the double: on a layout where no key types `v`, Turkmen ships with
+        // macOS and has none, paste-back cannot work, so the fake must refuse and name the
         // layout rather than record a paste that did not happen. A fake that always resolved
         // would leave this path untested on every machine without that layout installed.
         let p = FakePaster::on_layout_with_no_v("Turkmen");
@@ -1130,7 +1130,7 @@ mod tests {
         assert!(p.calls().is_empty(), "a refused paste must not be recorded");
         assert!(
             p.is_permitted(),
-            "the permission is granted — this failure is the layout, and conflating the two \
+            "the permission is granted: this failure is the layout, and conflating the two \
              would send the user to System Settings for nothing"
         );
         assert!(p.paste_plain().is_err(), "plain paste presses the same key");
@@ -1148,11 +1148,11 @@ mod tests {
         assert_eq!(p.calls(), vec![PasteMode::Formatted, PasteMode::Plain]);
     }
 
-    /// `DIBS-089` criterion 4 — the control the three negative criteria are worthless without.
+    /// `DIBS-089` criterion 4: the control the three negative criteria are worthless without.
     ///
     /// **Not** the whole of criterion 4: its *Given* is a `FakeFocusedApp` frontmost on
     /// `com.apple.TextEdit` and its *When* is `paste_clip`, which no test in this repository
-    /// can call — it takes `State<'_, AppState>`. What is asserted here is the paster half, at
+    /// can call, it takes `State<'_, AppState>`. What is asserted here is the paster half, at
     /// the layer `DIBS-089`'s own table puts this test in. The `paste_clip` half is reported.
     #[test]
     fn an_ordinary_target_with_the_grant_present_still_gets_its_keystroke() {

@@ -3,8 +3,8 @@
 //!
 //! **A wrapper, not a step in the service.** `AiEventSink`'s own doc says the natural production
 //! sink persists the finished turn and then delegates; [`Keeping`] is that sink. `AiService` stays
-//! a thing that streams one turn and holds no history, and the decision to keep — Ask on and
-//! [`super::keep_history`] — is made where the turn is sent (`ask_send`, `ask_verb`), per turn.
+//! a thing that streams one turn and holds no history, and the decision to keep, Ask on and
+//! [`super::keep_history`], is made where the turn is sent (`ask_send`, `ask_verb`), per turn.
 //!
 //! **At `finished`, not at `begin`.** A turn refused before it started (no key, an unknown model)
 //! must leave nothing behind, and `ask_send` is a synchronous command on the main thread that
@@ -22,7 +22,7 @@
 //!
 //! **A thread deleted in ⌘Y while its turn streams** is not written back when that turn ends:
 //! `delete_conversation` calls [`forget`] before it deletes, and a turn that began before the
-//! forget is never kept. One begun after it is — the field's answer card can still hold a thread
+//! forget is never kept. One begun after it is, the field's answer card can still hold a thread
 //! deleted from ⌘Y, and its next follow-up starts the thread again rather than vanishing.
 //!
 //! **"Erase everything now" forgets every conversation at once** ([`forget_every_conversation`],
@@ -45,23 +45,23 @@ pub const NOT_KEPT_TOOL: &str = "conversation_kept";
 /// How many deleted ids are remembered: far more than can be deleted while one turn streams.
 const FORGOTTEN: usize = 64;
 
-/// The conversations deleted this run, newest last, each with when — shaped like
-/// `answered::Ledger` — and when all of them last were. "When" is a count of forgets, not a clock:
+/// The conversations deleted this run, newest last, each with when, shaped like
+/// `answered::Ledger`, and when all of them last were. "When" is a count of forgets, not a clock:
 /// a [`Keeping`] notes the count it was made at, and is held back only by a forget that came after.
 #[derive(Default)]
 pub struct Forgotten {
     forgets: Mutex<Forgets>,
-    /// How many forgets there have been. An atomic, so a turn reads it to begin — in `ask_send`, on
-    /// the main thread — without the lock a turn being kept holds across its write (REVIEW M1).
+    /// How many forgets there have been. An atomic, so a turn reads it to begin, in `ask_send`, on
+    /// the main thread, without the lock a turn being kept holds across its write (REVIEW M1).
     count: AtomicU64,
 }
 
 /// What [`Forgotten`]'s lock guards.
 #[derive(Default)]
 struct Forgets {
-    /// One conversation at a time — ⌘Y's delete — each with the count it was forgotten at.
+    /// One conversation at a time, ⌘Y's delete, each with the count it was forgotten at.
     ids: VecDeque<(String, u64)>,
-    /// The count at the last forget of every conversation — Erase everything — or `0` for none:
+    /// The count at the last forget of every conversation, Erase everything, or `0` for none:
     /// a forget that matches every id, so it is never pushed out by the newer ones in `ids`.
     every: u64,
 }
@@ -248,7 +248,7 @@ mod tests {
     use crate::store::conversations;
     use std::sync::Mutex;
 
-    /// Every event the wrapped sink heard, in order — the panel's view of the turn.
+    /// Every event the wrapped sink heard, in order, the panel's view of the turn.
     #[derive(Default)]
     struct Heard(Mutex<Vec<String>>, Mutex<Vec<ToolCard>>);
 
@@ -373,7 +373,7 @@ mod tests {
     #[test]
     fn a_conversation_deleted_while_its_turn_streams_is_not_kept_again() {
         // ⌘Y's delete on the open thread stops its turn, and the stop ends that turn with a
-        // `finished` — which must not write the thread back the moment after it was deleted.
+        // `finished`, which must not write the thread back the moment after it was deleted.
         let (store, heard, sink) = keeping("conv-kept-forgotten", "q");
         forget("conv-kept-forgotten");
         sink.finished("conv-kept-forgotten", TurnOutcome::Cancelled { answer: "part".into() });
@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn a_turn_streaming_across_erase_everything_is_not_kept_and_one_begun_after_it_is() {
         // The owner's decision (2026-11-05): "Erase everything now" erases every kept conversation.
-        // A turn streaming across it is stopped, and its `finished` — whatever its thread — must not
+        // A turn streaming across it is stopped, and its `finished`, whatever its thread, must not
         // write the thread back the moment after the erase (`keep_turn` creates the row). A turn
         // begun after the erase is kept as a new thread, as after ⌘Y's delete.
         let forgotten: &'static Forgotten = Box::leak(Box::default());
@@ -449,7 +449,7 @@ mod tests {
     #[test]
     fn a_turn_begins_without_waiting_on_a_write() {
         // REVIEW M1. `Keeping::new` runs in `ask_send`, a synchronous command on the main thread,
-        // and a `Keeping` writing a turn holds the forgets' lock across `keep_turn` — through the
+        // and a `Keeping` writing a turn holds the forgets' lock across `keep_turn`, through the
         // store's one connection lock too. Reading the count under that lock froze the panel for as
         // long as any other turn took to be kept. So the count is an atomic, read with no lock.
         let src = include_str!("kept.rs");

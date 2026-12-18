@@ -6,7 +6,7 @@
 //!   other results' sections, at most three of them (`matching`). `@shortcuts` lists the whole
 //!   library, and the same rules narrow it.
 //! - **↵ runs it.** With nothing after its name it is given no input; typed as its whole name and
-//!   then text — `translate bonjour` — that text is its input. Its output comes back into the
+//!   then text, `translate bonjour`, that text is its input. Its output comes back into the
 //!   field's card, where ↵ pastes it and ⌘C copies it, as an answer does. ⌘. stops a run that is
 //!   still going: a shortcut can wait on a question for as long as the user takes, so there is no
 //!   timer, and the Stop is the user's.
@@ -23,9 +23,9 @@
 //! | A minimal environment; input in a 0600 file in a 0700 folder that goes with the run | `run` |
 //! | Only a shortcut the last listing found can be run from the field | [`Shortcuts::start`] |
 //! | A hidden clip is never a shortcut's input | `catalog::RunOnClip::applies_to` (`tests/privacy.rs`) |
-//! | Output is pasted from what Rust holds, by run id — never from text the webview sends | [`Shortcuts::output`] |
+//! | Output is pasted from what Rust holds, by run id, never from text the webview sends | [`Shortcuts::output`] |
 //! | `shortcuts.enabled` off: nothing listed, offered or run | every entry point |
-//! | **Every run** — from the field or a clip's verbs — counts toward [`MAX_LIVE`], steps the panel aside for its dialogs, and can be stopped | [`Shortcuts::reserve`], [`Shortcuts::run_live`] |
+//! | **Every run**: from the field or a clip's verbs, counts toward [`MAX_LIVE`], steps the panel aside for its dialogs, and can be stopped | [`Shortcuts::reserve`], [`Shortcuts::run_live`] |
 //! | A verb's run is accepted from the clipboard panel's page alone, and its output never overwrites a newer copy | `deliver` |
 //! | Quitting stops every run and takes its input with it; a launch sweeps what a crash left | [`Shortcuts::kill_all_now`], [`Shortcuts::new`] |
 
@@ -62,7 +62,7 @@ pub fn enabled(settings: &Settings) -> bool {
     settings.get_bool(KEY_ENABLED) != Some(false)
 }
 
-/// How many runs may be live at once — from the field and from a clip's verbs together. Each is a
+/// How many runs may be live at once, from the field and from a clip's verbs together. Each is a
 /// process; a held ↵ must not start a hundred.
 pub const MAX_LIVE: usize = 4;
 
@@ -121,7 +121,7 @@ pub struct ShortcutOutcome {
     pub name: String,
     pub state: ShortcutRunState,
     /// What it printed, at most `run::OUTPUT_CAP` bytes. What ↵ pastes, through
-    /// [`Shortcuts::output`] — the webview never sends this back.
+    /// [`Shortcuts::output`], the webview never sends this back.
     pub text: String,
     /// It printed more than `text` holds.
     pub truncated: bool,
@@ -151,14 +151,14 @@ pub enum ShortcutError {
     #[error("That shortcut is not in your library any more.")]
     NotListed,
     /// Every place taken. Said with how they end: ⌘. stops a field run, on its card, and runs on
-    /// clips — which have no card — end on their own within [`catalog::VERB_DEADLINE`], or with ⌘.
+    /// clips, which have no card, end on their own within [`catalog::VERB_DEADLINE`], or with ⌘.
     /// once no field run is going. Never "stop one first" with nothing on screen to stop.
     #[error("{}", too_many(*field))]
     TooMany {
         /// One of them is the field's, on its card.
         field: bool,
     },
-    /// Stopped — with ⌘. — before it gave anything back.
+    /// Stopped, with ⌘. before it gave anything back.
     #[error("It was stopped.")]
     Stopped,
     #[error("That run is gone.")]
@@ -183,8 +183,8 @@ fn too_many(field: bool) -> String {
     }
 }
 
-/// One run going now: its stop, what quitting needs to end it without waiting for it, and — for a
-/// run on a clip — its shortcut's name, for ⌘. to say what it stopped.
+/// One run going now: its stop, what quitting needs to end it without waiting for it, and, for a
+/// run on a clip, its shortcut's name, for ⌘. to say what it stopped.
 #[derive(Debug, Default)]
 struct Live {
     control: Arc<Control>,
@@ -197,7 +197,7 @@ struct Live {
 pub struct Shortcuts {
     catalog: Arc<Catalog>,
     runs: Arc<dyn Runs>,
-    /// Steps the panel aside while a run could show a dialog — the same host the calendar's
+    /// Steps the panel aside while a run could show a dialog, the same host the calendar's
     /// permission prompt uses (`agenda::aside`, `platform/macos/native/eventkit.rs`).
     host: Arc<dyn crate::agenda::PromptHost>,
     live: Mutex<HashMap<String, Arc<Live>>>,
@@ -206,7 +206,7 @@ pub struct Shortcuts {
     quitting: AtomicBool,
 }
 
-/// A place among the [`MAX_LIVE`], given back when dropped — when the run ends, and when the task
+/// A place among the [`MAX_LIVE`], given back when dropped, when the run ends, and when the task
 /// holding it panics or is dropped, so a run that broke never keeps a place for good.
 struct Ticket {
     shortcuts: Arc<Shortcuts>,
@@ -219,7 +219,7 @@ impl Drop for Ticket {
     }
 }
 
-/// Says a field run ended — and, if the task ends without saying it (a runner that panicked), says
+/// Says a field run ended, and, if the task ends without saying it (a runner that panicked), says
 /// it failed, so the card is never left "Running…" with nothing behind it.
 struct Report {
     sink: Option<Sink>,
@@ -254,7 +254,7 @@ impl Drop for Report {
 }
 
 impl Shortcuts {
-    /// The service — and, first, the folders a crash or a force quit left in the runs' scratch
+    /// The service, and, first, the folders a crash or a force quit left in the runs' scratch
     /// root swept away: each holds the text a shortcut was handed, a clip's whole text among them,
     /// and `clipboard.clearHistoryOnQuit` promised it would not outlive the session (bug hunt 030,
     /// mini #6). Here, before anything can start a run whose folder the sweep could meet.
@@ -283,8 +283,8 @@ impl Shortcuts {
         self.live.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// A place among the [`MAX_LIVE`] for a run named `run_id` — a run on a clip of the shortcut
-    /// `verb`, or a field run — or why there is none.
+    /// A place among the [`MAX_LIVE`] for a run named `run_id`, a run on a clip of the shortcut
+    /// `verb`, or a field run, or why there is none.
     fn reserve(self: &Arc<Self>, run_id: &str, verb: Option<&str>) -> Result<(Ticket, Arc<Live>), ShortcutError> {
         if self.quitting.load(Ordering::SeqCst) {
             return Err(ShortcutError::Quitting);
@@ -302,9 +302,9 @@ impl Shortcuts {
 
     /// One run, from either path: the panel steps aside for as long as the shortcut could ask
     /// anything, and comes back however the run ends (`agenda::aside::Aside`). `None` when it was
-    /// stopped while the panel stepped aside — nothing was started, rather than started and ⌃C'd.
+    /// stopped while the panel stepped aside, nothing was started, rather than started and ⌃C'd.
     async fn run_live(&self, live: &Live, id: &str, input: Option<&str>, deadline: Option<Duration>) -> Option<Result<Ran, CliError>> {
-        // A shortcut can ask anything while it runs — "Choose from Menu", "Ask for Input" — and its
+        // A shortcut can ask anything while it runs, "Choose from Menu", "Ask for Input", and its
         // dialog is a layer-8 window of ShortcutsViewService (measured, 2026-10-28) under a panel
         // at 101. So the panel steps aside for the length of the run, and comes back when it ends.
         let aside = Aside::step(self.host.clone()).await;
@@ -324,7 +324,7 @@ impl Shortcuts {
             return Err(ShortcutError::Disabled);
         }
         // Only what the listing found: the webview names a shortcut by the identifier its row
-        // carried, and an identifier the library does not hold — made up, or deleted since — runs
+        // carried, and an identifier the library does not hold, made up, or deleted since, runs
         // nothing. `Catalog::shortcut` is also what refuses anything that is not a UUID.
         let shortcut = self.catalog.shortcut(&request.shortcut_id).ok_or(ShortcutError::NotListed)?;
         let input = match request.input {
@@ -364,7 +364,7 @@ impl Shortcuts {
     }
 
     /// A shortcut as a verb on a clip (`catalog::RunOnClip`): the clip's text in, what it printed
-    /// out — through the same places, the same step aside and the same stop as a field run. It
+    /// out, through the same places, the same step aside and the same stop as a field run. It
     /// has [`catalog::VERB_DEADLINE`], because it has no card; ⌘. stops it ([`Self::stop_verbs`]).
     pub async fn run_on_clip(self: &Arc<Self>, shortcut: &Shortcut, text: &str) -> Result<Ran, ShortcutError> {
         if !self.catalog.is_enabled() {
@@ -398,7 +398,7 @@ impl Shortcuts {
     /// `on_exit` runs with the async runtime on its way out, so a ⌃C that escalates on a timer
     /// (`shell::run`) would never get to SIGKILL, and a run's folder goes in its `Drop`, which a
     /// process that exits never reaches. So, as `shell::Shell::kill_all_now` does: SIGTERM to every
-    /// group that started, a moment, SIGKILL — and each run's folder removed here, by name.
+    /// group that started, a moment, SIGKILL, and each run's folder removed here, by name.
     pub fn kill_all_now(&self) {
         self.quitting.store(true, Ordering::SeqCst);
         let running: Vec<Arc<Live>> = self.lock_live().values().cloned().collect();
@@ -431,8 +431,8 @@ impl Shortcuts {
         }
     }
 
-    /// ⌘. with no field run going: stop every run on a clip — they have no card of their own to
-    /// stop them from — and the names of the shortcuts stopped. ⌃C to each, escalating, as a field
+    /// ⌘. with no field run going: stop every run on a clip, they have no card of their own to
+    /// stop them from, and the names of the shortcuts stopped. ⌃C to each, escalating, as a field
     /// run's stop (`shell::run`).
     pub fn stop_verbs(&self) -> Vec<String> {
         let live = self.lock_live();
@@ -511,7 +511,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::time::Duration;
 
-    /// Runs that end when the test says, or when stopped — counting how many are outstanding.
+    /// Runs that end when the test says, or when stopped, counting how many are outstanding.
     #[derive(Default)]
     struct HeldRuns {
         release: tokio::sync::Notify,
@@ -532,7 +532,7 @@ mod tests {
             }
             let now = self.outstanding.fetch_add(1, Ordering::SeqCst) + 1;
             self.most.fetch_max(now, Ordering::SeqCst);
-            // Until released, or until a kill is asked for — checked a bounded number of times.
+            // Until released, or until a kill is asked for, checked a bounded number of times.
             let mut stopped = false;
             for _ in 0..10_000 {
                 if control.kill_requested() {
@@ -628,9 +628,9 @@ mod tests {
     #[tokio::test]
     async fn the_panel_steps_aside_for_the_length_of_a_run_so_the_shortcuts_own_dialog_is_seen() {
         // Measured on this Mac, 2026-10-28: a shortcut's "Choose from Menu" is a layer-8 window of
-        // ShortcutsViewService, and the panel is at 101 — so a shortcut that asks anything would
-        // ask it behind the panel. Aside before the run starts, back once it has ended — however
-        // it ends — and exactly once each.
+        // ShortcutsViewService, and the panel is at 101, so a shortcut that asks anything would
+        // ask it behind the panel. Aside before the run starts, back once it has ended, however
+        // it ends, and exactly once each.
         let h = harness().await;
         let started = h.shortcuts.start(request(ID_A, ShortcutInput::None), sink(&h.events)).await.unwrap();
         for _ in 0..1_000 {
@@ -743,7 +743,7 @@ mod tests {
         assert_eq!(failed.message.as_deref(), Some("Error: it broke"));
     }
 
-    /// Release every held run, and wait — by count — until none is outstanding.
+    /// Release every held run, and wait, by count, until none is outstanding.
     async fn release_all(h: &Harness) {
         for _ in 0..10_000 {
             if h.runs.outstanding.load(Ordering::SeqCst) == 0 {
@@ -844,7 +844,7 @@ mod tests {
         let ctx = crate::actions::ActionContext::for_clip(crate::actions::test_support::clip(crate::contracts::ClipKind::Text, "x"), "x").with_grants(grants);
         let refused = crate::actions::run_checked(action.as_ref(), &ctx).await.unwrap_err().to_string();
         assert!(refused.contains("⌘.") && refused.contains("card"), "{refused}");
-        // ⌘. stops the field's own run first — the runs on clips are not its to stop.
+        // ⌘. stops the field's own run first, the runs on clips are not its to stop.
         assert!(h.shortcuts.stop_verbs().len() == MAX_LIVE - 1);
         for run in runs {
             let _ = run.await;
@@ -914,7 +914,7 @@ mod tests {
 
     #[test]
     fn a_stop_that_lands_after_the_run_finished_keeps_what_it_gave_back() {
-        // ⌘. was pressed — and the run had already exited, so the stop never reached it.
+        // ⌘. was pressed, and the run had already exited, so the stop never reached it.
         let outcome = outcome("r", "Translate", Ok(ran("bonjour", 0)));
         assert_eq!((outcome.state, outcome.text.as_str()), (ShortcutRunState::Done, "bonjour"));
     }

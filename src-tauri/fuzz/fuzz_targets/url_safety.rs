@@ -12,8 +12,8 @@
 //! - `ai::bedrock::profile_name_objection` guards a name Dibs prints into a command the user is
 //!   told to paste. Property: a name it accepts has nothing a shell would interpret.
 //!
-//! The URLs are built from parts — schemes, userinfo, the host forms that confuse hand-written
-//! parsers (backslashes, dotted look-alikes, IPv6, percent-escapes) — as well as taken raw.
+//! The URLs are built from parts, schemes, userinfo, the host forms that confuse hand-written
+//! parsers (backslashes, dotted look-alikes, IPv6, percent-escapes), as well as taken raw.
 #![no_main]
 
 use arbitrary::Unstructured;

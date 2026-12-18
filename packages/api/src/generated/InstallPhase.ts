@@ -11,7 +11,7 @@ export type InstallPhase = { "state": "idle" } | { "state": "downloading",
 percent: number | null, } | { "state": "installing" } | { "state": "restarting" } | { "state": "failed", failure: InstallFailure, detail: string, 
 /**
  * Whether the running copy's bundle is still where it was. True for every failure
- * before the swap, which is all of them in practice — and the banner only says
+ * before the swap, which is all of them in practice, and the banner only says
  * "nothing was changed" when this says so, rather than assuming it.
  */
 intact: boolean, };

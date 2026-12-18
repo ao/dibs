@@ -1,12 +1,12 @@
 //! Finding the user's own things for a question: the [`Retriever`] trait, and the two Dibs
-//! ships — clips and notes, both over `dibs.db`.
+//! ships, clips and notes, both over `dibs.db`.
 //!
 //! A trait because the next release has four sources and this stream builds two of them: the
 //! vault stream supplies an Obsidian retriever and the recall stream a by-meaning one, and each
 //! becomes a tool through [`super::builtin::search_with`] with no change here.
 //!
 //! **A secret clip is never a hit.** [`ClipRetriever`] drops every clip
-//! `store::clips::is_secret` says is hidden before a [`Hit`] is built — its name included,
+//! `store::clips::is_secret` says is hidden before a [`Hit`] is built, its name included,
 //! though the search index keeps the name, because a model that is told "there is a clip
 //! called *Bank PIN*" has been told something the user hid.
 
@@ -66,7 +66,7 @@ const STOP_WORDS: &[&str] = &[
 ];
 
 /// The words of `text` worth a search of their own: two characters or more, no stop words, at
-/// most six, longest first — the rarest words are usually the longest.
+/// most six, longest first, the rarest words are usually the longest.
 fn search_words(text: &str) -> Vec<String> {
     let mut words: Vec<String> = text
         .split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '"' | '“' | '”' | '?' | '!'))
@@ -122,8 +122,8 @@ impl ClipRetriever {
         let text = query.text.trim();
         let mut scored: HashMap<String, clips_hit::Scored> = HashMap::new();
         let mut consider = |clip: crate::contracts::Clip, score: u32| {
-            // A clip whose secrecy is uncertain — a password manager's, or marked concealed by its
-            // app — is never a hit, as a hidden one is not (0.5.0, review I4): a hit goes to the model.
+            // A clip whose secrecy is uncertain, a password manager's, or marked concealed by its
+            // app, is never a hit, as a hidden one is not (0.5.0, review I4): a hit goes to the model.
             if crate::capture::secrecy::clip_is_uncertain(&clip) {
                 return;
             }
@@ -182,7 +182,7 @@ mod clips_hit {
     }
 }
 
-/// Whether the clip was copied — first or last — inside the window.
+/// Whether the clip was copied, first or last, inside the window.
 fn in_window(clip: &crate::contracts::Clip, (since, until): &(Option<String>, Option<String>)) -> bool {
     let inside = |at: &str| since.as_deref().is_none_or(|s| at >= s) && until.as_deref().is_none_or(|u| at < u);
     inside(&clip.last_copied_at) || inside(&clip.first_copied_at)

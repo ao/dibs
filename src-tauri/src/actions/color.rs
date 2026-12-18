@@ -23,7 +23,7 @@
 //! **Named colours.** `rebeccapurple` needs a 148-entry table, and every entry is
 //! a chance to typo a hex value that nothing would catch. `capture::classify` does
 //! not recognise names either, so a clip containing one is `ClipKind::Text` and
-//! these actions are not offered on it — the two decisions are consistent rather
+//! these actions are not offered on it, the two decisions are consistent rather
 //! than accidentally aligned.
 
 use super::{ActionError, Result};
@@ -235,7 +235,7 @@ impl Color {
     /// Rounded to whole degrees and whole percentage points, because that is the
     /// precision hsl is used at and `hsl(225.93103, 70.73171%, 40.19608%)` is not
     /// something anyone wants pasted into a stylesheet. The round trip is
-    /// therefore lossy: by up to five 8-bit steps in a channel, at worst — measured
+    /// therefore lossy: by up to five 8-bit steps in a channel, at worst, measured
     /// over all 16.7 million colours, and the worst is `rgb(2, 228, 230)`, which
     /// comes back `rgb(2, 223, 227)`; most colours lose one or two. Asserted, not
     /// hand-waved, by `converting_to_hsl_and_back_stays_within_five_eight_bit_steps`.
@@ -313,7 +313,7 @@ fn hsl_to_rgb(h: f64, s: f64, l: f64) -> (u8, u8, u8) {
         3 => (0.0, x, c),
         4 => (x, 0.0, c),
         // 5, and 6 only when h is exactly 360, which `rem_euclid` has already
-        // folded to 0 — kept as the catch-all so the match is exhaustive.
+        // folded to 0, kept as the catch-all so the match is exhaustive.
         _ => (c, 0.0, x),
     };
 
@@ -512,7 +512,7 @@ mod tests {
     fn converting_to_hsl_and_back_stays_within_five_eight_bit_steps() {
         // The round trip is lossy because the output is rounded to whole degrees
         // and percents. That is a deliberate readability trade, so the size of
-        // the loss is asserted rather than assumed — a bug in the conversion
+        // the loss is asserted rather than assumed, a bug in the conversion
         // would show up here as a much larger error. Five is the measured worst
         // over every 24-bit colour (`to_hsl`'s doc), and the last two fixtures are
         // the worst and one the fuzz target found at three; the property test

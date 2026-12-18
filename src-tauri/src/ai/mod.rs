@@ -6,14 +6,14 @@
 //! |---|---|
 //! | `provider.rs` | The `AiProvider` trait, the shared value types, the error taxonomy, the `HttpTransport` seam, and the two pure stream framers. |
 //! | `anthropic.rs` · `openai.rs` · `gemini.rs` · `compatible.rs` · `bedrock.rs` | One provider each: how it shapes a request, how it frames a stream, how it names an error. |
-//! | `apple/` | Apple's on-device model: no key, no network, no tools of its own — the snapshot differ, the 4,096-token budget, the native seam and its fake. |
+//! | `apple/` | Apple's on-device model: no key, no network, no tools of its own, the snapshot differ, the 4,096-token budget, the native seam and its fake. |
 //! | `on_device.rs` | Ask on by default with Apple's model where it can answer: the launch-time decision, the one-time notice, the watch for a model that becomes ready, and the state the tour and Settings › Ask show. |
-//! | `presets.rs` | The one-key verbs (rewrite, summarise, translate): their prompts, sent "bare" — without Ask's own system prompt. |
+//! | `presets.rs` | The one-key verbs (rewrite, summarise, translate): their prompts, sent "bare", without Ask's own system prompt. |
 //! | `selection.rs` | The frontmost app's selection, read once when the panel opens, behind every gate it must pass. |
 //! | `aws.rs` | Signing in to AWS for `bedrock.rs`: which profile, its credentials (by `aws-config`, over `transport.rs`), and SigV4. |
 //! | `eventstream.rs` | The third pure framer: the AWS event stream's binary, checksummed messages. |
 //! | `transport.rs` | The one file that reaches `reqwest`: one adapter, one method, no logic. |
-//! | `service.rs` | What the IPC commands drive — key management, provider/model resolution, and one streaming turn with cancellation, going round the tool loop when the model calls tools. |
+//! | `service.rs` | What the IPC commands drive, key management, provider/model resolution, and one streaming turn with cancellation, going round the tool loop when the model calls tools. |
 //! | `kept.rs` | The sink that keeps each finished turn in `store::conversations` for ⌘Y, while [`keep_history`] says so, and says on the answer when it could not. |
 //! | `system_prompt.rs` | The system prompt every question is sent with: who Dibs is, today's date, the zone, locale and units, the tools, how to answer and cite, and the user's own `ai.aboutMe`. |
 //! | `clock.rs` | Local time through `libc`, for that prompt and for tools that speak in the user's days. |
@@ -23,7 +23,7 @@
 //! **Keys never leave the keychain except as an HTTP header.** They are read per
 //! call by `ApiKey::fetch`, never held in a provider struct, never written to
 //! settings, never sent to a webview, and structurally unable to appear in a
-//! `Debug` rendering or a `tracing` line — see `crate::secrets` for the
+//! `Debug` rendering or a `tracing` line, see `crate::secrets` for the
 //! mechanism (the type lives there so that the *store's* signature enforces it)
 //! and `provider`'s tests for the assertions. `service::AiService` is the only
 //! thing the command layer holds, and it exposes no method that can return key
@@ -33,7 +33,7 @@
 //! `transport::ReqwestTransport` is the single implementation that touches a
 //! network, and everything else in this module is tested against
 //! `fake::FakeTransport` with recorded fixtures. That is the reason the seam is
-//! here rather than at four `reqwest` call sites — and the reason the streaming
+//! here rather than at four `reqwest` call sites, and the reason the streaming
 //! path, the cancel path and every provider's wire format are assertable in unit
 //! tests with no network, no key and no keychain prompt.
 
@@ -71,7 +71,7 @@ pub const DEFAULT_PROVIDER_KEY: &str = "ai.defaultProvider";
 pub const DEFAULT_MODEL_KEY: &str = "ai.defaultModel";
 /// The settings key holding the OpenAI-compatible endpoint.
 pub const COMPATIBLE_BASE_URL_KEY: &str = "ai.compatibleBaseUrl";
-/// The settings key that turns the whole AI surface on. Off in the schema — and turned on by
+/// The settings key that turns the whole AI surface on. Off in the schema, and turned on by
 /// Dibs itself, once, where Apple's on-device model can answer and the user has never chosen
 /// (`on_device`): that model sends nothing off the Mac, so the reason for "off" does not apply.
 pub const ENABLED_KEY: &str = "ai.enabled";
@@ -86,9 +86,9 @@ pub const KEEP_HISTORY_KEY: &str = "ai.keepConversationHistory";
 
 /// Whether the user has turned Ask AI on.
 ///
-/// The one reader of [`ENABLED_KEY`] in Rust, so every gate — provider
+/// The one reader of [`ENABLED_KEY`] in Rust, so every gate, provider
 /// construction, the Ask chord, the tray item, the `ai.*` verbs, the selection
-/// read — asks the same question the same way. `false` when the value is
+/// read, asks the same question the same way. `false` when the value is
 /// missing or mistyped: a settings file that cannot say "on" is not consent to
 /// send anything anywhere.
 pub fn enabled(settings: &Settings) -> bool {
@@ -112,7 +112,7 @@ pub fn tools_enabled(settings: &Settings) -> bool {
 }
 
 /// Whether a finished Ask turn is kept ([`KEEP_HISTORY_KEY`]): Ask on, and the switch on. Read per
-/// turn by `ask_send` and `ask_verb`, so switching it off keeps nothing from the next turn on —
+/// turn by `ask_send` and `ask_verb`, so switching it off keeps nothing from the next turn on,
 /// and nothing asked while it was off is written later, because nothing was held to write.
 ///
 /// A key the user never set reads as the schema's `true` (`Settings::get`), and so does one that is
@@ -129,12 +129,12 @@ pub fn keep_history(settings: &Settings) -> bool {
         })
 }
 
-/// The namespace every AI verb lives in (`ai.ask`, `ai.structure`). The one-key verbs —
-/// rewrite, summarise, translate (`presets`) — are keys on a row rather than ⌘K verbs, and are
+/// The namespace every AI verb lives in (`ai.ask`, `ai.structure`). The one-key verbs,
+/// rewrite, summarise, translate (`presets`), are keys on a row rather than ⌘K verbs, and are
 /// gated by `ask_verb` itself.
 ///
 /// A namespace rather than a list of ids, because `Registry::register` already
-/// forces every id into `namespace.verb` form — so a new AI verb is withheld
+/// forces every id into `namespace.verb` form, so a new AI verb is withheld
 /// while AI is off by being named like one, with nobody having to remember a
 /// second table.
 pub const VERB_NAMESPACE: &str = "ai";
@@ -161,7 +161,7 @@ pub fn withholds_verb(settings: &Settings, id: &str) -> bool {
 /// `ai.compatibleBaseUrl` is typed by a human, and "http://localhost:11434/v1/"
 /// is at least as likely as the version without the trailing slash. A `//` in the
 /// path is a 404 on some servers and silently fine on others, which is the worst
-/// combination — it works for whoever tested it and fails for someone else.
+/// combination, it works for whoever tested it and fails for someone else.
 pub(crate) fn join(base: &str, path: &str) -> String {
     format!("{}{}", base.trim_end_matches('/'), path)
 }
@@ -198,7 +198,7 @@ impl ProviderId {
     /// The id used in three places at once: the `ai.defaultProvider` settings
     /// variant, the keychain account the provider's key is stored under, and the
     /// `provider` column of `conversations`. One function for all three is what
-    /// keeps a stored key findable by the provider that needs it —
+    /// keeps a stored key findable by the provider that needs it:
     /// `provider_ids_match_the_settings_schema` pins the first of those.
     pub fn as_str(&self) -> &'static str {
         match self {
@@ -222,7 +222,7 @@ impl ProviderId {
     /// What to call this provider in front of a human.
     ///
     /// Here rather than in the UI so that the model picker, the settings key
-    /// field and any error message all spell it the same way — and so that the
+    /// field and any error message all spell it the same way, and so that the
     /// spelling the vendor uses ("OpenAI", not "Openai") is stated once.
     pub fn display_name(&self) -> &'static str {
         match self {
@@ -272,8 +272,8 @@ pub fn build(
     build_with(id, transport, secrets, settings, aws::AwsFiles::standard(), apple::system_model())
 }
 
-/// [`build`], with the AWS profile files Bedrock reads named — `AiService` passes its own, so
-/// a test never reads the `~/.aws` of the machine it runs on — and the on-device model Apple's
+/// [`build`], with the AWS profile files Bedrock reads named, `AiService` passes its own, so
+/// a test never reads the `~/.aws` of the machine it runs on, and the on-device model Apple's
 /// provider talks to, for the same reason. Constructing a provider reads nothing; a file is
 /// opened only when Bedrock is asked something, and the model only when Apple is.
 pub fn build_with(
@@ -345,7 +345,7 @@ mod tests {
     use crate::ai::fake::FakeTransport;
     use crate::settings::schema::{SettingKind, SCHEMA};
 
-    /// An install where the user has turned Ask AI on — the premise of every test here
+    /// An install where the user has turned Ask AI on, the premise of every test here
     /// that builds a provider. The shipped default is off, and the two tests that are
     /// about that state use [`settings_as_shipped`].
     fn settings() -> (tempfile::TempDir, Settings) {
@@ -366,7 +366,7 @@ mod tests {
         // in it and no consent to use it. The schema's default and `enabled` must say the
         // same thing, because the Settings checkbox renders one and every gate reads the other.
         // Where Apple's on-device model can answer, Dibs turns the switch on by itself at
-        // launch — once, and never over the user's own choice (`on_device::decide`) — which is
+        // launch, once, and never over the user's own choice (`on_device::decide`), which is
         // a write of the setting, not a different default: this stays true.
         let def = SCHEMA
             .iter()
@@ -384,9 +384,9 @@ mod tests {
     #[test]
     fn exactly_the_ask_rows_wait_for_the_switch() {
         // The set, not a count, and in both directions. Deleting one of these `requires`
-        // would draw a control for a surface that is off (AGENTS.md §1.1) — a provider
+        // would draw a control for a surface that is off (AGENTS.md §1.1), a provider
         // picker over a switch that says nothing is sent, or a chord field for a chord Rust
-        // will not register — and nothing else would fail. A new `ai.*` row added with
+        // will not register, and nothing else would fail. A new `ai.*` row added with
         // `requires: None` fails here too, so it cannot ship ungated by omission.
         //
         // Fourteen, where DIBS-136 criterion 2 says five: the two Ask chords are gated as well,
@@ -454,7 +454,7 @@ mod tests {
     fn history_is_kept_only_while_ask_is_on_and_the_switch_says_so() {
         // The switch ships on, and the privacy page promises Ask's conversations are kept: the
         // reader and the schema must agree on that. Off must mean nothing new is written, and
-        // with Ask itself off there is no turn to keep — a translation made on this Mac while
+        // with Ask itself off there is no turn to keep, a translation made on this Mac while
         // Ask is off included (`ask_verb`).
         let def = SCHEMA
             .iter()
@@ -497,7 +497,7 @@ mod tests {
     #[test]
     fn a_mistyped_history_switch_reads_as_settings_shows_it() {
         // REVIEW M2. Settings › Ask draws `effective()`, which reports a bool key's schema default
-        // for a value that is not a bool — so a hand-edited `"true"` is drawn on. Read as off here,
+        // for a value that is not a bool, so a hand-edited `"true"` is drawn on. Read as off here,
         // the switch said on while nothing was kept: a setting that lies (AGENTS.md §1.7).
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(
@@ -557,7 +557,7 @@ mod tests {
     #[test]
     fn no_provider_can_be_built_while_ai_is_off() {
         // The single choke point. Every request to a model provider goes through a
-        // provider, and every provider comes from `build` — so refusing here is what makes
+        // provider, and every provider comes from `build`, so refusing here is what makes
         // "no AI request while AI is off" structural rather than a promise each caller keeps.
         // `service::tests::with_ai_off_no_entry_point_reaches_the_network` holds the same
         // claim from the IPC side, with a transport that would have answered.
@@ -685,7 +685,7 @@ mod tests {
     #[test]
     fn bedrocks_profile_and_region_ship_as_the_aws_clis_own_defaults() {
         // `default` is the profile `aws` uses when none is named, and a blank Region means the
-        // profile's own — so a Mac where `aws` already works needs nothing typed here.
+        // profile's own, so a Mac where `aws` already works needs nothing typed here.
         let def = |key: &str| SCHEMA.iter().find(|d| d.key == key).unwrap_or_else(|| panic!("{key}"));
         let profile = def(bedrock::PROFILE_KEY);
         assert_eq!(profile.default, serde_json::json!("default"));
@@ -710,7 +710,7 @@ mod tests {
     #[test]
     fn joining_a_base_url_never_produces_a_double_slash() {
         // `ai.compatibleBaseUrl` is typed by a human, and a `//` is a 404 on some
-        // servers and fine on others — the worst kind of bug to ship.
+        // servers and fine on others, the worst kind of bug to ship.
         assert_eq!(join("http://x.test/v1", "/models"), "http://x.test/v1/models");
         assert_eq!(join("http://x.test/v1/", "/models"), "http://x.test/v1/models");
         assert_eq!(join("http://x.test/v1///", "/models"), "http://x.test/v1/models");
@@ -731,7 +731,7 @@ mod tests {
 
             // The id a provider reports must be the id it was asked for,
             // because that same string is the keychain account its key lives
-            // under — a mismatch would look for the key in the wrong place.
+            // under, a mismatch would look for the key in the wrong place.
             assert_eq!(built.id(), id.as_str(), "{id:?}");
         }
     }
@@ -763,7 +763,7 @@ mod tests {
     #[test]
     fn a_compatible_provider_with_an_empty_base_url_reports_a_config_error() {
         // The setting has a non-empty default, so this only happens if someone
-        // cleared it — and a silent fallback would send prompts to whatever is
+        // cleared it, and a silent fallback would send prompts to whatever is
         // listening on the default port.
         let (_dir, settings) = settings();
         settings
@@ -811,7 +811,7 @@ mod tests {
         assert_eq!(default_model(&settings).as_deref(), Some("gemini-flash-latest"));
 
         // A blank field means "I have not chosen", not "use a model named
-        // nothing" — which would be a confusing 404 from the provider.
+        // nothing", which would be a confusing 404 from the provider.
         settings.set(DEFAULT_MODEL_KEY, serde_json::json!("   ")).unwrap();
         assert_eq!(default_model(&settings), None);
     }

@@ -1,8 +1,8 @@
 //! The store's half of import and export (`import`, `export`): the few reads and writes they need
 //! that no other caller does.
 //!
-//! An import is recorded in `meta_json` — `{"imported": {"from": …, "batch": …}}` on each clip and
-//! snippet it added — so there is no migration and no new column: both tables already have one.
+//! An import is recorded in `meta_json`, `{"imported": {"from": …, "batch": …}}` on each clip and
+//! snippet it added, so there is no migration and no new column: both tables already have one.
 
 use super::{clips, trash, Result, Store};
 use serde_json::Value;
@@ -22,7 +22,7 @@ pub fn restore_history(store: &Store, id: &str, first_copied_at: &str, copy_coun
     Ok(changed > 0)
 }
 
-/// What the count budget counts — live clips eviction may take (`clips::live_unpinned_on`).
+/// What the count budget counts, live clips eviction may take (`clips::live_unpinned_on`).
 pub fn evictable_count(store: &Store) -> Result<u64> {
     clips::live_unpinned_on(&store.conn())
 }
@@ -37,7 +37,7 @@ pub fn alias_taken(store: &Store, alias: &str) -> Result<bool> {
     )?)
 }
 
-/// Whether any snippet — live, hidden or in the delete window — has exactly this body, as stored.
+/// Whether any snippet, live, hidden or in the delete window, has exactly this body, as stored.
 /// An import brings a snippet once: the second run finds the first run's.
 pub fn snippet_body_exists(store: &Store, body: &str) -> Result<bool> {
     Ok(store
@@ -68,7 +68,7 @@ impl ExportCursor {
     }
 }
 
-/// A clip as an export reads it: the clip, and its `meta_json` as stored — what decides whether it
+/// A clip as an export reads it: the clip, and its `meta_json` as stored, what decides whether it
 /// may be written ([`clips::may_index_contents`]), since [`Clip::meta`](crate::contracts::Clip) reads
 /// a document that does not parse as `{}`, which would say "not hidden" of a clip whose mark is lost.
 pub struct ExportClip {
@@ -87,8 +87,8 @@ pub fn live_meta_json(store: &Store, id: &str) -> Result<Option<String>> {
         .optional()?)
 }
 
-/// One page of the live history for an export — pins first, then newest first, as the list shows
-/// it — after `after`. By key, not by offset, so page 200 of a million-clip history costs what page 1
+/// One page of the live history for an export, pins first, then newest first, as the list shows
+/// it, after `after`. By key, not by offset, so page 200 of a million-clip history costs what page 1
 /// does, and a clip copied while the export runs is neither written twice nor shifts another off a
 /// page. Hidden clips are in it: the export counts them and writes none of them. No flavours: the
 /// export reads each clip's bytes itself.
@@ -125,7 +125,7 @@ fn export_clip(row: &rusqlite::Row<'_>) -> rusqlite::Result<ExportClip> {
     Ok(ExportClip { clip: clips::row_to_clip(row)?, meta_json: row.get(11)? })
 }
 
-/// `meta_json`'s `imported.batch` is `?1` — guarded by `json_valid`, so one damaged row is not an
+/// `meta_json`'s `imported.batch` is `?1`: guarded by `json_valid`, so one damaged row is not an
 /// error that stops the undo, only a row it does not match.
 const OF_BATCH: &str = "json_valid(meta_json) AND json_extract(meta_json, '$.imported.batch') = ?1";
 

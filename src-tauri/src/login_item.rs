@@ -1,12 +1,12 @@
 //! "Launch at login": `general.launchAtLogin`, carried to tauri-plugin-autostart.
 //!
 //! The setting was in the schema, the switch in General, a promise in the Permissions pane and
-//! a LaunchAgent in the cask's uninstall — and nothing read it. The plugin was registered
+//! a LaunchAgent in the cask's uninstall, and nothing read it. The plugin was registered
 //! (`lib.rs`) and never called, so the switch saved a value and did nothing (AGENTS.md §1.1).
 //!
 //! The plugin's macOS launcher (`MacosLauncher::LaunchAgent`, through `auto-launch` 0.5.0) writes
 //! `~/Library/LaunchAgents/<name>.plist`, labelled `<name>`, whose one program argument is the
-//! running executable, canonicalised — so **which copy writes it is the decision**, and it is the
+//! running executable, canonicalised, so **which copy writes it is the decision**, and it is the
 //! pure half here ([`standing_of`], [`step`]):
 //!
 //! - An installed copy ([`Standing::Owner`]) keeps the agent pointed at itself at every launch,
@@ -22,10 +22,10 @@
 //! And nobody touches it while `settings.json` could not be read: the switch then reads as its
 //! default, off, and an installed copy would delete the user's login item for it.
 //!
-//! `<name>` is [`LABEL`], `com.ataiva.dibs`, which `lib.rs` tells the plugin — not the plugin's
+//! `<name>` is [`LABEL`], `com.ataiva.dibs`, which `lib.rs` tells the plugin, not the plugin's
 //! default, the product name, which would make it "Dibs". Fixed, for three reasons:
 //!
-//! - it is a reverse-DNS label, as launchd's own are, with no space in it — the default would put
+//! - it is a reverse-DNS label, as launchd's own are, with no space in it, the default would put
 //!   one in the label and in the file's name;
 //! - no other vendor's agent is called that, where a product name is a word anyone may use;
 //! - a later rename cannot orphan it, as the one at 0.5.0 orphaned the agent 0.4.1 wrote under its
@@ -35,7 +35,7 @@
 //! module's tests hold them to it: a label and file name that follow a product name are what the
 //! plugin gives any app of that name, and Homebrew removes by name (review S2).
 //!
-//! `ProcessType` is left unset — the plugin writes the file, in its one fixed shape, so launchd
+//! `ProcessType` is left unset: the plugin writes the file, in its one fixed shape, so launchd
 //! applies its default ("light resource limits") to the app when it starts at login. Setting
 //! `Interactive` would mean writing the agent here instead; not done until a copy started at
 //! login is measured to be slower than one opened by hand.
@@ -124,14 +124,14 @@ pub fn step(wanted: bool, registered: Option<&str>, exe: &str, standing: Standin
 }
 
 /// Whether the agent can name `exe` at all. `auto-launch` 0.5.0 writes the path into the plist
-/// unescaped (`format!("<string>{}</string>", …)`), so a `&` or a `<` in it — a folder called
-/// "Tom & Jerry" — makes a file that is not a property list, and launchd skips it at login with
+/// unescaped (`format!("<string>{}</string>", …)`), so a `&` or a `<` in it, a folder called
+/// "Tom & Jerry", makes a file that is not a property list, and launchd skips it at login with
 /// nothing on screen. Refused, and said, rather than written broken.
 pub fn agent_can_hold(exe: &str) -> bool {
     !exe.contains(['&', '<'])
 }
 
-/// `~/Library/LaunchAgents/<name>.plist` — where `auto-launch` 0.5.0 writes the agent
+/// `~/Library/LaunchAgents/<name>.plist`, where `auto-launch` 0.5.0 writes the agent
 /// (`AutoLaunch::get_file`), and what the cask's `zap` names. `name` is [`LABEL`].
 pub fn agent_path(home: &Path, name: &str) -> PathBuf {
     home.join("Library").join("LaunchAgents").join(format!("{name}.plist"))
@@ -139,7 +139,7 @@ pub fn agent_path(home: &Path, name: &str) -> PathBuf {
 
 /// The program an agent `auto-launch` wrote starts: the first `<string>` of its
 /// `ProgramArguments`. Read from the text, because it is our own file in the plugin's one fixed
-/// shape — not a general plist. A file of another shape reads as some other program or none,
+/// shape, not a general plist. A file of another shape reads as some other program or none,
 /// which is never the one a test of it looks for.
 pub fn registered_program(plist: &str) -> Option<String> {
     let after = plist.split_once("<key>ProgramArguments</key>")?.1;
@@ -158,13 +158,13 @@ pub fn registered_for_hold(home: &Path) -> bool {
 }
 
 /// In the safe mode, hold `general.launchAtLogin` at whether a login item is registered
-/// ([`registered_for_hold`]) — for the session, and in the new settings file the safe mode's first
+/// ([`registered_for_hold`]), for the session, and in the new settings file the safe mode's first
 /// change starts, so the next launch does not delete the login item for the switch's default
 /// (`Settings::hold_in_safe_mode`). Nothing on an ordinary launch. `home`: `$HOME`.
 ///
 /// Called in `setup` as the settings are loaded, before anything can change one. In [`apply`] it
 /// came too late: `apply` runs once the launch has reported capturing ([`after_ready`]), and a
-/// change made before then — "Resume capturing", which the safe mode's own alert asks for — wrote
+/// change made before then, "Resume capturing", which the safe mode's own alert asks for, wrote
 /// the new file without it (review M1).
 pub fn hold_in_safe_mode(settings: &Settings, home: Option<&Path>) {
     if settings.unreadable().is_some() {
@@ -173,7 +173,7 @@ pub fn hold_in_safe_mode(settings: &Settings, home: Option<&Path>) {
     }
 }
 
-/// This copy's standing, decided once — it runs `df` and `mount` on macOS.
+/// This copy's standing, decided once, it runs `df` and `mount` on macOS.
 static STANDING: OnceLock<(Standing, String)> = OnceLock::new();
 
 fn standing_and_exe(app_config_dir: &Path) -> &'static (Standing, String) {
@@ -228,7 +228,7 @@ pub fn apply(app: &tauri::AppHandle, settings: &Settings, trigger: Trigger) -> O
     use tauri_plugin_autostart::ManagerExt;
 
     // While `settings.json` could not be read, `general.launchAtLogin` reads as its default,
-    // off — and an installed copy would delete the user's login item at launch for it. So it is
+    // off, and an installed copy would delete the user's login item at launch for it. So it is
     // left alone; the switch was held at whether one is registered as the settings were loaded
     // ([`hold_in_safe_mode`]).
     if settings.unreadable().is_some() {
@@ -303,7 +303,7 @@ pub(crate) mod tests {
     const APP: &str = "/Applications/Dibs.app/Contents/MacOS/Dibs";
 
     /// The switch did nothing at all. Now an installed copy turns the agent on and off with it,
-    /// and points it at itself whenever it is pointed anywhere else — a moved or updated copy.
+    /// and points it at itself whenever it is pointed anywhere else, a moved or updated copy.
     #[test]
     fn an_installed_copy_keeps_the_login_item_pointed_at_itself_and_in_step_with_the_switch() {
         let at = |wanted, registered| step(wanted, registered, APP, Standing::Owner, Trigger::Launch);
@@ -412,7 +412,7 @@ pub(crate) mod tests {
     }
 
     /// The login item points at the copy that writes it, so a launch the handover's waiter gives up
-    /// on — one that never reported capturing, replaced by the build before it — must not have
+    /// on, one that never reported capturing, replaced by the build before it, must not have
     /// pointed it at itself first. Every call comes after `instance::started` has told the waiter
     /// this launch is capturing, as it did when it was a step of the first-launch tidy-up.
     #[test]
@@ -443,10 +443,10 @@ pub(crate) mod tests {
     }
 
     /// The cask's `uninstall launchctl:` and `zap` name an agent; they must name the one the
-    /// plugin writes — labelled and filed under [`LABEL`] — or `brew uninstall` leaves a login
+    /// plugin writes, labelled and filed under [`LABEL`], or `brew uninstall` leaves a login
     /// item that starts nothing. And no other: a label and file name that follow a product name
     /// are what the plugin gives any app of that name, and Homebrew unloads the label and deletes
-    /// the plist of that name from every LaunchAgents and LaunchDaemons folder, case-insensitively —
+    /// the plist of that name from every LaunchAgents and LaunchDaemons folder, case-insensitively,
     /// so naming one took another app's login item (review S2). Nor the plugin's default, the
     /// product name: a cask still naming that would mean something still expects the default, and
     /// it unloads and zaps a file nobody writes.
@@ -477,7 +477,7 @@ pub(crate) mod tests {
 
     /// Why the label is fixed rather than the plugin's default (the module's docs): the default
     /// is the product name, which has a space in it and is a word another vendor may use, and
-    /// changes whenever the product does — which is how 0.4.1's agent was orphaned. A relationship
+    /// changes whenever the product does, which is how 0.4.1's agent was orphaned. A relationship
     /// with the product's name, so a rename that copied it back into the label fails here.
     #[test]
     fn the_login_item_is_a_reverse_dns_label_and_not_the_product_name() {

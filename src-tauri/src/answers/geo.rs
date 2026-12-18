@@ -1,12 +1,12 @@
-//! Cities, countries and their time zones, offline — a trimmed GeoNames `cities15000`.
+//! Cities, countries and their time zones, offline, a trimmed GeoNames `cities15000`.
 //!
 //! ## Why bundled
 //!
 //! `weather in new york` and `3pm PST in Dubai` both need a city's time zone, and weather needs
 //! its coordinates. A geocoding call would send the query itself off the Mac, which the design
 //! forbids ("no query text ever leaves the Mac"), so the lookup is a table in the binary:
-//! 12,273 places — every city of 50,000 or more, every national capital and every first-order
-//! seat — in about 480 KB of tab-separated text (`data/`, built by
+//! 12,273 places, every city of 50,000 or more, every national capital and every first-order
+//! seat, in about 480 KB of tab-separated text (`data/`, built by
 //! `scripts/answers/trim-geonames.py`). The file is sorted by population, so the first city of
 //! a name is the most populous one: `paris` is Paris, France, and `portland` is Portland,
 //! Oregon. A qualifier picks another (`paris, texas`, `portland me`).
@@ -17,7 +17,7 @@
 //! ## Names are folded, not matched exactly
 //!
 //! [`fold`] lowers, strips Latin diacritics, drops `.` and `'`, and spells out `St`, `Mt` and
-//! `Ft` — so `zurich`, `Zürich`, `sao paulo`, `St. Louis` and `saint louis` all find their city.
+//! `Ft`, so `zurich`, `Zürich`, `sao paulo`, `St. Louis` and `saint louis` all find their city.
 //! What folding cannot reach is an exonym the data does not carry (`Cologne` for Köln), and
 //! [`ALIASES`] is that list, each entry asserted to resolve.
 
@@ -35,7 +35,7 @@ pub struct City {
     pub name: &'static str,
     /// ISO 3166 alpha-2.
     pub country: &'static str,
-    /// GeoNames' first-order division code — `OR` for Oregon, `ENG` for England.
+    /// GeoNames' first-order division code: `OR` for Oregon, `ENG` for England.
     pub admin1: &'static str,
     /// Two decimals, about a kilometre: the precision a weather request carries.
     pub lat: f64,
@@ -234,7 +234,7 @@ impl Atlas {
         self.country_by_name.get(folded).map(|&i| &self.countries[i])
     }
 
-    /// Whether `qualifier` (folded) names this city's country or first-order division —
+    /// Whether `qualifier` (folded) names this city's country or first-order division:
     /// `france`, `fr`, `oregon`, `or`, `uk`.
     fn qualifies(&self, city: &City, qualifier: &str) -> bool {
         if self.country(qualifier).is_some_and(|c| c.code == city.country) {
@@ -252,7 +252,7 @@ impl Atlas {
     }
 }
 
-/// Index the table now — at launch, on a thread of its own — rather than on the first query that
+/// Index the table now, at launch, on a thread of its own, rather than on the first query that
 /// needs it.
 pub fn warm() {
     LazyLock::force(&ATLAS);
@@ -300,7 +300,7 @@ pub enum Found {
     City(&'static City),
     /// A country, read at its capital.
     Country(&'static Country, &'static City),
-    /// A first-order division — a US state, an Australian state — read at its largest city.
+    /// A first-order division, a US state, an Australian state, read at its largest city.
     Division { name: &'static str, country: &'static str, largest: &'static City },
 }
 
@@ -320,7 +320,7 @@ const GREAT_CITY_RANK: usize = 200;
 /// Jersey. `(folded name, region, folded division name)`.
 static REGIONAL: &[(&str, &str, &str)] = &[("jersey", "US", "new jersey")];
 
-/// The place `text` names — a city, a country or a first-order division — read where the Mac is
+/// The place `text` names, a city, a country or a first-order division, read where the Mac is
 /// when the name is shared (the re-check, 2026-10-27): Georgia is the US state to a Mac in the
 /// US and the country elsewhere; Victoria is the Australian state in Australia and the city in
 /// Canada; Cambridge is in Massachusetts to an American. A great city of the name is kept
@@ -367,7 +367,7 @@ pub fn place(text: &str, region: Option<&str>) -> Option<Reading> {
     city(text).map(|city| Reading { found: Found::City(city), chosen: false })
 }
 
-/// The city `text` names, read where the Mac is when the name is shared — [`place`]'s rule, for
+/// The city `text` names, read where the Mac is when the name is shared: [`place`]'s rule, for
 /// a grammar that wants a city and nothing else (weather).
 pub fn city_in(text: &str, region: Option<&str>) -> Option<&'static City> {
     let atlas = &*ATLAS;
@@ -383,7 +383,7 @@ pub fn city_in(text: &str, region: Option<&str>) -> Option<&'static City> {
 }
 
 /// Whether `text`, read as `city`, could be the start of the name of a more populous city still
-/// being typed — `san` (a city in Mali) on the way to San Francisco, `la` on the way to Lagos,
+/// being typed: `san` (a city in Mali) on the way to San Francisco, `la` on the way to Lagos,
 /// `man` to Manila. A forecast is fetched for such a name only on ↵ (the re-check, 2026-10-27).
 /// The same city under a longer name (`new york` → New York City) is not another city.
 pub fn may_be_the_start_of_a_greater_city(text: &str, city: &City) -> bool {
@@ -411,12 +411,12 @@ fn division_named(atlas: &'static Atlas, folded: &str, region: Option<&str>) -> 
     })
 }
 
-/// The country `text` names — GeoNames' name or a common one (`usa`, `uk`, `uae`).
+/// The country `text` names: GeoNames' name or a common one (`usa`, `uk`, `uae`).
 pub fn country(text: &str) -> Option<&'static Country> {
     ATLAS.country(&fold(text))
 }
 
-/// A country's capital, or failing that its most populous city — the place "time in <country>"
+/// A country's capital, or failing that its most populous city, the place "time in <country>"
 /// is read as.
 pub fn capital(country: &Country) -> Option<&'static City> {
     let atlas = &*ATLAS;
@@ -434,7 +434,7 @@ pub fn country_of_zone(zone: &str) -> Option<&'static str> {
     ATLAS.zone_country.get(zone).copied()
 }
 
-/// How many zones the table's cities in `code` use — more than one is why "time in the US"
+/// How many zones the table's cities in `code` use, more than one is why "time in the US"
 /// has to say which.
 pub fn zones_in(code: &str) -> usize {
     let mut zones: Vec<&str> = ATLAS

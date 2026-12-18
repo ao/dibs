@@ -2,9 +2,9 @@
 //!
 //! One home for their spelling on this side of the IPC; `src/surfaces/ask/links.ts` is the web
 //! view's, and `tests/links.rs` holds the two to each other. Every writer and every reader goes
-//! through these, because the readers are privacy sweeps — hiding a clip finds the threads that
+//! through these, because the readers are privacy sweeps, hiding a clip finds the threads that
 //! cite it by its link (`store::conversations::redact_clip_on`), and a turn's sources are the clips
-//! its links name (`sync::derived::cited_clips`) — and a spelling one writer used and one sweep did
+//! its links name (`sync::derived::cited_clips`), and a spelling one writer used and one sweep did
 //! not know would carry a hidden clip's text past it.
 //!
 //! They are resolved inside the app only. No URL scheme is registered in `Info.plist`, so macOS
@@ -23,7 +23,7 @@ pub const CLIP: &str = "dibs://clip/";
 /// A Dibs note, followed by its id.
 pub const NOTE: &str = "dibs://note/";
 
-/// A file attached to a question, followed by its absolute path — whose leading `/` is the link's.
+/// A file attached to a question, followed by its absolute path, whose leading `/` is the link's.
 pub const FILE: &str = "dibs://file";
 
 /// The link to the clip `id`.

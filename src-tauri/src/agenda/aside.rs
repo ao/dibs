@@ -1,5 +1,5 @@
-//! The panel stepping aside for another process's dialog — macOS's permission prompt, a shortcut's
-//! own "Choose from Menu" — and coming back: the rule, apart from AppKit, so it is a test.
+//! The panel stepping aside for another process's dialog, macOS's permission prompt, a shortcut's
+//! own "Choose from Menu", and coming back: the rule, apart from AppKit, so it is a test.
 //!
 //! The panel sits at `NSPopUpMenuWindowLevel` (101), above ordinary windows *and* system dialogs,
 //! so a dialog of someone else's opens behind it (`platform/macos/native/eventkit.rs` has the
@@ -33,7 +33,7 @@ pub struct StepAside<L> {
     /// How many are aside now. Held across `level.set`, so two callers' moves reach the panel in
     /// the order they were made.
     depth: Mutex<usize>,
-    /// The same count, for a show on the main thread to read without the lock — which the main
+    /// The same count, for a show on the main thread to read without the lock, which the main
     /// thread must never wait on, since `level.set` waits on the main thread while holding it.
     shown: &'static AtomicUsize,
     level: L,
@@ -82,7 +82,7 @@ impl<L: PanelLevel> PromptHost for StepAside<L> {
     }
 }
 
-/// One step aside, undone when this is dropped — at the end of the prompt or the run, in a panic,
+/// One step aside, undone when this is dropped, at the end of the prompt or the run, in a panic,
 /// or on an early return.
 pub struct Aside {
     host: Option<Arc<dyn PromptHost>>,
@@ -92,14 +92,14 @@ pub struct Aside {
 }
 
 impl Aside {
-    /// Step aside on this thread, which may block — the EventKit thread.
+    /// Step aside on this thread, which may block, the EventKit thread.
     pub fn here(host: Arc<dyn PromptHost>) -> Self {
         host.before_prompt();
         Self { host: Some(host), offload: false }
     }
 
     /// Step aside from async code: both halves off the async workers. A future dropped while it
-    /// steps aside still steps back — the guard is made on the blocking thread, and dropped there
+    /// steps aside still steps back, the guard is made on the blocking thread, and dropped there
     /// with the task's output if nobody is left to take it.
     pub async fn step(host: Arc<dyn PromptHost>) -> Self {
         let made = tauri::async_runtime::spawn_blocking(move || {

@@ -41,8 +41,8 @@ impl crate::sync::SyncSecrets for RefusesStore {
     }
 }
 
-/// A Mac in `home`, whose iCloud Drive is where macOS puts it, so the home folder — and with it
-/// `~/Library/CloudStorage` — is the test's.
+/// A Mac in `home`, whose iCloud Drive is where macOS puts it, so the home folder, and with it
+/// `~/Library/CloudStorage`, is the test's.
 fn deps(home: &Path, secrets: Arc<MemorySyncSecrets>, hw: &str) -> (Deps, Arc<Store>) {
     let support = home.join(format!("support-{hw}"));
     std::fs::create_dir_all(&support).expect("support");
@@ -99,7 +99,7 @@ fn census(home: &Path) -> Vec<PathBuf> {
 }
 
 /// Finding #1 (HIGH): on a fresh Mac no provider holds a `Dibs Sync` yet, and the picker offers
-/// `<provider>/Dibs Sync` for each. Every one passes its check and can be chosen — and neither
+/// `<provider>/Dibs Sync` for each. Every one passes its check and can be chosen, and neither
 /// the checks nor the choice make anything: the folder is made when sync is set up there.
 #[test]
 fn on_a_fresh_mac_every_choice_passes_its_check_and_is_chosen_without_making_anything() {
@@ -146,7 +146,7 @@ fn a_folder_that_is_not_there_is_refused_in_words() {
 }
 
 /// The hunt's unverified gap, verified: on macOS 13 the Settings "Sync folder" field and Choose
-/// folder… reach `checked_folder`, which had no macOS 14 check — sync then said it needs macOS 14
+/// folder… reach `checked_folder`, which had no macOS 14 check, sync then said it needs macOS 14
 /// with a folder chosen for it, and before #1 a Dibs Sync was made there. Now each says why, and
 /// makes nothing; the default (empty) is still accepted, so the field can be cleared.
 #[test]
@@ -167,8 +167,8 @@ fn on_macos_13_choosing_a_folder_says_sync_needs_macos_14_and_makes_nothing() {
     assert_eq!(a.checked_folder_value(&serde_json::Value::String(String::new())).expect("the default"), serde_json::Value::String(String::new()));
 }
 
-/// Finding #7 (MED): a Mac whose Keychain holds a key it did not make — iCloud Keychain brought it
-/// from the Mac that set sync up — joins that Mac's synced copy. It makes neither the folder nor
+/// Finding #7 (MED): a Mac whose Keychain holds a key it did not make, iCloud Keychain brought it
+/// from the Mac that set sync up, joins that Mac's synced copy. It makes neither the folder nor
 /// its `devices/` before the provider brings them (made, iCloud would keep both: "Dibs Sync 2"),
 /// with the backup switch on too, and it says it is waiting.
 #[test]
@@ -250,8 +250,8 @@ fn a_mac_that_chooses_a_provider_before_it_brings_the_folder_makes_nothing_and_i
     assert!(why.contains("Dropbox hasn't brought"), "{why}");
 }
 
-/// Finding #14 (LOW): a folder set up by a test build of 0.4.0 — its registries in a root `meta/`,
-/// its images in a root `blobs/`, neither of which this version reads — met silence. One notice
+/// Finding #14 (LOW): a folder set up by a test build of 0.4.0, its registries in a root `meta/`,
+/// its images in a root `blobs/`, neither of which this version reads, met silence. One notice
 /// says so, and what to do.
 #[test]
 fn a_folder_a_test_build_set_up_says_so_once() {
@@ -270,12 +270,12 @@ fn a_folder_a_test_build_set_up_says_so_once() {
     assert!(view.notice.as_deref().is_some_and(|n| n.contains("a test build of Dibs")), "{view:?}");
 }
 
-/// A Mac that joined `key`'s synced copy — its Keychain holds the key, which it did not make — in
+/// A Mac that joined `key`'s synced copy, its Keychain holds the key, which it did not make, in
 /// `home`, sync on.
 fn joined_mac(home: &Path, key: &NestKey) -> SyncService {
     let (deps, _store) = deps(home, Arc::new(MemorySyncSecrets::holding(key.clone())), "HW-B");
     // Found when Settings › Sync was opened (`SyncService::check_key`): set up, so a start reads the
-    // key (the final round's L3) — a key this Mac did not make.
+    // key (the final round's L3), a key this Mac did not make.
     std::fs::write(deps.db_path.with_file_name(NESTS_FILE), br#"{"set_up":true}"#).expect("set up");
     SyncService::new(deps)
 }
@@ -294,8 +294,8 @@ fn a_joined_mac_whose_drive_is_not_connected_is_told_to_reconnect_it() {
     assert!(view.notice.as_deref().is_some_and(|n| n.contains(&format!("“Dibs-test-{}”", std::process::id())) && n.contains("Reconnect")), "{view:?}");
 }
 
-/// Finding #11: a joined Mac whose folder never comes — the Mac that made it gone, the provider
-/// never signed in there — is offered, after many rounds, to start the synced copy here; doing so
+/// Finding #11: a joined Mac whose folder never comes, the Mac that made it gone, the provider
+/// never signed in there, is offered, after many rounds, to start the synced copy here; doing so
 /// makes the folder, and syncs.
 #[test]
 fn a_joined_mac_whose_folder_never_comes_is_offered_to_start_it_here() {
@@ -366,8 +366,8 @@ fn a_key_from_icloud_keychain_whose_mac_syncs_through_dropbox_is_followed_there_
     assert_eq!(a.view().devices.len(), 2, "{:?}", a.view());
 }
 
-/// P1, P7: where B has never used Dropbox, it is not looked in — reading a File Provider's folder
-/// can make macOS ask, once per provider — so after the wait the notice says to find the folder,
+/// P1, P7: where B has never used Dropbox, it is not looked in, reading a File Provider's folder
+/// can make macOS ask, once per provider, so after the wait the notice says to find the folder,
 /// and the folder chosen in macOS's window is followed.
 #[test]
 fn a_key_whose_copy_is_in_a_provider_this_mac_never_used_is_found_through_the_window() {
@@ -388,7 +388,7 @@ fn a_key_whose_copy_is_in_a_provider_this_mac_never_used_is_found_through_the_wi
     assert_eq!(b.folder().0.as_deref(), Some(chosen.as_path()));
 }
 
-/// P2 (re-check #4): a synced copy that is not `<provider>/Dibs Sync` — here Dropbox › Work — is
+/// P2 (re-check #4): a synced copy that is not `<provider>/Dibs Sync`, here Dropbox › Work, is
 /// found where the user points macOS's window, for a join as for a key iCloud Keychain brought.
 #[test]
 fn a_code_whose_copy_is_in_a_folder_of_the_users_is_joined_where_the_window_points() {
@@ -446,7 +446,7 @@ fn a_key_whose_making_cannot_be_noted_is_not_kept_and_it_is_said() {
 }
 
 /// P9 (re-check #21): a provider's own folder holding the user's settings.json is not the sync
-/// folder — the Dibs Sync made in it is — so the choice is not refused.
+/// folder, the Dibs Sync made in it is, so the choice is not refused.
 #[test]
 fn a_provider_folder_holding_a_settings_json_of_the_users_can_hold_the_sync_folder() {
     let home = tempfile::tempdir().expect("scratch");
@@ -460,7 +460,7 @@ fn a_provider_folder_holding_a_settings_json_of_the_users_can_hold_the_sync_fold
 }
 
 /// P10 (re-check #22): "a window opens on Dropbox's folder" is said only of the choices the picker
-/// opens it for — never of a folder Other folder… already chose in that window.
+/// opens it for, never of a folder Other folder… already chose in that window.
 #[test]
 fn the_window_sentence_is_said_only_where_the_picker_opens_the_window() {
     let home = tempfile::tempdir().expect("scratch");
@@ -473,7 +473,7 @@ fn the_window_sentence_is_said_only_where_the_picker_opens_the_window() {
     assert!(!says(storage.join("Dropbox/Work")));
 }
 
-/// P11 (re-check #23): Directory Services failing once — the account then read as `uid=<n>` —
+/// P11 (re-check #23): Directory Services failing once, the account then read as `uid=<n>`,
 /// never moves this Mac to a new device id.
 #[test]
 fn an_account_id_read_once_holds_when_a_later_read_fails() {
@@ -500,8 +500,8 @@ fn an_account_id_read_once_holds_when_a_later_read_fails() {
     assert_eq!(SyncService::new(deps_b).device_for(&key).expect("an id"), first, "the device id flipped");
 }
 
-/// P12 (re-check #24): a joined Mac whose folder is there but whose `devices/` never comes — the Mac
-/// that made it gone before it wrote anything — gets the same never-came notice, not NotPublished
+/// P12 (re-check #24): a joined Mac whose folder is there but whose `devices/` never comes, the Mac
+/// that made it gone before it wrote anything, gets the same never-came notice, not NotPublished
 /// for ever.
 #[test]
 fn a_joined_mac_whose_folder_has_no_devices_folder_is_offered_to_start_it_here() {

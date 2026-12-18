@@ -5,7 +5,7 @@
  * what an earlier check already kept.
  *
  * **Hidden clips are counted and never sized** (`DIBS-111`: a size is a fact about the content).
- * They are reclaimed like any other — each pastes as before — but their TIFFs' bytes are in no
+ * They are reclaimed like any other, each pastes as before, but their TIFFs' bytes are in no
  * number here, or a history with one hidden screenshot would print its size in Settings.
  */
 export type StoredTwice = { 
@@ -14,7 +14,7 @@ export type StoredTwice = {
  */
 clips: number, 
 /**
- * Their TIFFs' bytes — "up to", since a TIFF the check refuses stays.
+ * Their TIFFs' bytes: "up to", since a TIFF the check refuses stays.
  */
 bytes: number, 
 /**
@@ -23,6 +23,6 @@ bytes: number,
 hidden: number, 
 /**
  * Visible clips this check already ruled on and kept both, because their TIFF is not the
- * PNG's rebuild — still stored twice, and not offered again until the check changes.
+ * PNG's rebuild, still stored twice, and not offered again until the check changes.
  */
 kept: number, keptBytes: number, };

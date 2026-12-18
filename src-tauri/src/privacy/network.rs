@@ -2,7 +2,7 @@
 //! and the switch that controls it.
 //!
 //! Settings › Privacy's *What leaves this Mac* renders this table (`privacy::facts`), so does
-//! `docs/privacy.md` (`privacy::page`), and the README and the site link to or port that page — one
+//! `docs/privacy.md` (`privacy::page`), and the README and the site link to or port that page, one
 //! list, so no copy of it can say what the code does not do. `tests/network_calls.rs` holds it to
 //! the source: every place Dibs's own code opens a connection is named by a row's `opened_from`,
 //! and every address written in the code is a row's host or a [`NOT_DESTINATIONS`] entry. Anything
@@ -19,8 +19,8 @@
 pub enum Connection {
     /// Dibs's own process opens a socket to the hosts listed.
     Socket,
-    /// Something macOS runs on Dibs's behalf — a sync folder's service, your browser, a command
-    /// you ran — and not a connection of Dibs's own.
+    /// Something macOS runs on Dibs's behalf, a sync folder's service, your browser, a command
+    /// you ran, and not a connection of Dibs's own.
     ThroughMacOS,
     /// Nothing leaves this Mac.
     OnThisMac,
@@ -250,7 +250,7 @@ pub const NOT_DESTINATIONS: &[(&str, &str)] = &[
     ("hooks.slack.com", "a Slack webhook's shape, to take a secret out of a command's output (shell/secrets.rs)"),
 ];
 
-/// The hosts of every `http://` and `https://` address in `source`'s code lines — not its comment
+/// The hosts of every `http://` and `https://` address in `source`'s code lines, not its comment
 /// lines, and not a bare scheme. A `{part}` of a `format!` becomes `<part>`, and a host written as
 /// a pattern (`hooks\.slack\.com`) is still that host. In order, each once.
 pub fn hosts_in(source: &str) -> Vec<String> {

@@ -1,4 +1,4 @@
-//! Recall — `next`'s G5 (`../dibs-spec/app-docs/superpowers/specs/2026-10-27-dibs-next-design.md`): three ways
+//! Recall: `next`'s G5 (`../dibs-spec/app-docs/superpowers/specs/2026-10-27-dibs-next-design.md`): three ways
 //! to get back to something you copied that plain search cannot reach.
 //!
 //! | Part | What it adds | Where it lives |
@@ -11,22 +11,22 @@
 //! ## No change to `dibs.db`'s schema
 //!
 //! The owner switches back to 0.1.10, which refuses a newer schema, so nothing here migrates the
-//! history. A clip's page and its image text go in `meta` (loose by contract — `sourceUrl`,
+//! history. A clip's page and its image text go in `meta` (loose by contract: `sourceUrl`,
 //! `ocrText`), and the vectors in a sidecar, `semantic.db`, beside the history.
 //! The sidecar is derived data and nothing else: deleting it costs a re-embed, never a clip.
 //!
 //! ## Privacy, in one place
 //!
 //! - **The type gate first.** The page is read at capture only after `capture::filter` cleared
-//!   the copy — a concealed copy, or one from an ignored app, keeps nothing — and only while
+//!   the copy, a concealed copy, or one from an ignored app, keeps nothing, and only while
 //!   `recall.sourceUrls` is on.
 //! - **A hidden clip keeps none of it.** Hiding a clip scrubs its page and its image text from
 //!   `meta` ([`scrub_hidden_meta`], called by `store::clips::set_secret`), its vector is dropped
 //!   from `semantic.db`, and nothing here reads, embeds or recognises a hidden clip.
 //! - **The vault's passages are the vault's to choose** ([`VaultSource`], `vault::meaning`): no
 //!   note marked private, no conflict copy, nothing its index leaves out, and no passage that
-//!   looks like a credential. `semantic.db` keeps their vectors only, keyed `<path>#<n>` — so it
-//!   names the vault's notes, though it holds none of their text — and drops them all when
+//!   looks like a credential. `semantic.db` keeps their vectors only, keyed `<path>#<n>`, so it
+//!   names the vault's notes, though it holds none of their text, and drops them all when
 //!   Obsidian is turned off or its index erased.
 //! - **Nothing leaves the Mac.** `NLEmbedding` and Vision run on the device; no URL, vector or
 //!   image text is sent anywhere. Ask's `semantic_search` ([`ask::MeaningRetriever`], over
@@ -65,8 +65,8 @@ pub const META_OCR_TEXT: &str = "ocrText";
 /// SQL that is true of a row whose `meta_json` does not mark it hidden: the SQL half of
 /// `store::clips::may_index_contents`, cheap enough for the background scans that select by it.
 ///
-/// A substring test first — `meta` is written compact by serde (`"secret":true`), and a quote
-/// inside a JSON string is escaped, so the key cannot be spelled by a clip's own text — and JSON
+/// A substring test first: `meta` is written compact by serde (`"secret":true`), and a quote
+/// inside a JSON string is escaped, so the key cannot be spelled by a clip's own text, and JSON
 /// parsing only for a row whose text names the key some other way. A row this lets through is
 /// still checked with `may_index_contents` once selected; what it must never do is let hidden
 /// rows fill a `LIMIT` and starve the visible ones behind them.
@@ -76,8 +76,8 @@ pub(crate) const NOT_HIDDEN_SQL: &str = "(instr(meta_json, '\"secret\":true') = 
 
 /// The keys a hidden clip must not keep.
 ///
-/// Its page and its image text are both *about its contents* — a screenshot's words are its
-/// contents as text — and `meta` goes to the webview with every list. So hiding removes them
+/// Its page and its image text are both *about its contents*, a screenshot's words are its
+/// contents as text, and `meta` goes to the webview with every list. So hiding removes them
 /// rather than relying on every renderer to look away. Unhiding does not bring them back: the
 /// image text is recognised again by the next pass, and the page was a fact of one copy.
 pub const HIDDEN_DROPS: &[&str] = &[META_SOURCE_URL, META_OCR_TEXT];
@@ -124,19 +124,19 @@ pub fn semantic_db_path(dir: &Path) -> PathBuf {
     dir.join(SEMANTIC_DB)
 }
 
-/// Where the vault's passages come from, for "find by meaning" — the vault's own index
+/// Where the vault's passages come from, for "find by meaning", the vault's own index
 /// (`vault::meaning`), behind a trait so the worker is testable with no vault and recall does not
 /// reach into another module's database.
 ///
 /// What it hands over has already been through the vault's rules: no note marked private, no
 /// conflict copy, nothing the vault's ignore filters or size limit keep out of its index, and a
-/// passage that looks like a credential is [`VaultChunk::Withheld`] — never text. Only vectors
+/// passage that looks like a credential is [`VaultChunk::Withheld`], never text. Only vectors
 /// are kept from it (`semantic.db`, keyed `<path>#<n>`, versioned by the note's mtime and size).
 pub trait VaultSource: Send + Sync {
-    /// A counter that moves whenever what [`VaultSource::chunks`] would answer may have changed —
+    /// A counter that moves whenever what [`VaultSource::chunks`] would answer may have changed,
     /// a note indexed, the vault switched, erased or turned off. The worker looks again only then.
     fn changes(&self) -> u64;
-    /// Every passage that may be embedded, by id and version — or why there are none.
+    /// Every passage that may be embedded, by id and version, or why there are none.
     fn chunks(&self) -> VaultChunks;
     /// The text of each id, to embed, in the order asked.
     fn texts(&self, ids: &[String]) -> Vec<(String, VaultChunk)>;
@@ -218,7 +218,7 @@ impl Recall {
     /// A clip renamed, shown again, or given its image text: the worker walks the history by
     /// rowid (`worker`), and an update in place moves no rowid, so it is told. The next turn
     /// embeds it again if its text or name changed, and reads an image's text again if hiding
-    /// had scrubbed it. O(1), and takes no lock but this queue's — for a command on the main thread.
+    /// had scrubbed it. O(1), and takes no lock but this queue's, for a command on the main thread.
     pub fn touch_clip(&self, clip_id: &str) {
         let mut guard = self.touched();
         let touched: &mut Touched = &mut guard;
@@ -269,7 +269,7 @@ impl Recall {
     }
 
     /// A clip that was just hidden (`set_clip_secret`): its vector is out of every search at once
-    /// and off the disk at the worker's next turn, rather than at its next sweep. O(1) — the
+    /// and off the disk at the worker's next turn, rather than at its next sweep. O(1), the
     /// command runs on the main thread, and the index may be busy with a step.
     pub fn forget_clip(&self, clip_id: &str) {
         self.index.forget_soon(semantic::ItemKind::Clip, clip_id);
@@ -277,7 +277,7 @@ impl Recall {
 
 }
 
-/// How far recall's background work has got — `recall_status`.
+/// How far recall's background work has got: `recall_status`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecallStatus {
@@ -338,7 +338,7 @@ pub fn status(
 
 /// The identity of the history file at `db`.
 ///
-/// Its device, inode and — where the filesystem keeps one — birth time: a history moved aside
+/// Its device, inode and, where the filesystem keeps one, birth time: a history moved aside
 /// and replaced, restored from a backup, or recreated is a new file, and a sidecar built from
 /// the old one must not answer for it.
 pub fn history_identity(db: &Path) -> Option<String> {
@@ -399,7 +399,7 @@ pub fn open_sidecar(store: &crate::store::Store) -> semantic::SemanticIndex {
     index
 }
 
-/// The indexes open in this process, by the directory of the history they belong to — so an
+/// The indexes open in this process, by the directory of the history they belong to, so an
 /// erase of that history can erase its sidecar in place rather than unlink a file SQLite holds.
 static LIVE: std::sync::Mutex<Vec<(PathBuf, std::sync::Weak<Recall>)>> = std::sync::Mutex::new(Vec::new());
 
@@ -410,12 +410,12 @@ pub fn register_live(dir: &Path, recall: &Arc<Recall>) {
     live.push((dir.to_path_buf(), Arc::downgrade(recall)));
 }
 
-/// Erase the sidecar of the history in `dir` — called by `store::trash` wherever a history is
+/// Erase the sidecar of the history in `dir`, called by `store::trash` wherever a history is
 /// erased whole: "Erase everything now", both quit doors ("Clear history when Dibs quits"),
 /// and the launch that finishes an erase a logout cut short.
 ///
 /// In place when this process has it open ([`semantic::SemanticIndex::erase`]: secure delete,
-/// vacuum, empty log), and by removing its files when it has not — at launch, before
+/// vacuum, empty log), and by removing its files when it has not, at launch, before
 /// `recall::start` opens it.
 pub fn erase_sidecar(dir: &Path) {
     let open: Vec<Arc<Recall>> = {

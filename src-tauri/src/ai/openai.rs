@@ -1,4 +1,4 @@
-//! OpenAI, over the chat completions API — and the wire format the
+//! OpenAI, over the chat completions API, and the wire format the
 //! `compatible` provider reuses.
 //!
 //! The request builder and the parser here are shared with `compatible`, because
@@ -48,8 +48,8 @@ const WITH_TOOLS: &str = "with tools";
 /// **Reasoning effort.** Nothing is sent by default: a model's own default is the quickest it
 /// offers (GPT-5.1 and later default to no reasoning at all; GPT-5 to medium), and thinking is
 /// not streamed, so asking for more only delays the first word. `ai.thinkHarder` asks for
-/// `medium` — more output tokens billed, and a slower start. A model that does not reason
-/// (`gpt-4.1`, `gpt-4o`) refuses the field with a 400, and the next stage leaves it out —
+/// `medium`: more output tokens billed, and a slower start. A model that does not reason
+/// (`gpt-4.1`, `gpt-4o`) refuses the field with a 400, and the next stage leaves it out,
 /// remembered per model, so that costs one round trip once.
 ///
 /// **Tools.** Every OpenAI chat model takes them, so there is no stage without; see
@@ -64,7 +64,7 @@ pub(crate) fn openai_stages(req: &CompletionRequest) -> Vec<(&'static str, Shape
     ]
 }
 
-/// An OpenAI-compatible endpoint's stages: with tools, then — before any tool round — without,
+/// An OpenAI-compatible endpoint's stages: with tools, then, before any tool round, without,
 /// for a local model that refuses them. No `reasoning_effort`: several servers reject fields
 /// they do not know.
 pub(crate) fn compatible_stages(req: &CompletionRequest) -> Vec<(&'static str, Shape)> {
@@ -121,7 +121,7 @@ pub const COMPATIBLE_WIRE: ChatWireOptions = ChatWireOptions {
     max_tokens_field: "max_tokens",
 };
 
-/// OpenAI over HTTP. Holds no key — see `ApiKey::fetch`.
+/// OpenAI over HTTP. Holds no key, see `ApiKey::fetch`.
 pub struct OpenAi {
     transport: Arc<dyn HttpTransport>,
     secrets: Arc<Secrets>,
@@ -137,7 +137,7 @@ impl OpenAi {
         }
     }
 
-    /// Point at a different origin — a test, or an enterprise proxy.
+    /// Point at a different origin, a test, or an enterprise proxy.
     pub fn with_base_url(mut self, base_url: impl Into<String>) -> Self {
         self.base_url = base_url.into();
         self
@@ -180,7 +180,7 @@ pub(crate) fn build_chat_request_as(
 ) -> HttpRequestSpec {
     let mut messages: Vec<Value> = Vec::new();
     // Unlike Anthropic and Gemini, this API takes the system prompt as the first
-    // message — so the hoisted value goes back in, at the front.
+    // message, so the hoisted value goes back in, at the front.
     if let Some(system) = req.effective_system_for(shape.tools) {
         messages.push(json!({ "role": Role::System.as_str(), "content": system }));
     }
@@ -280,7 +280,7 @@ fn auth_headers(
 ) -> Vec<(String, HeaderValue)> {
     let mut headers = Vec::with_capacity(rest.len() + 1);
     if let Some(key) = key {
-        // Marked `Secret`, so the whole spec's Debug redacts it — the scheme
+        // Marked `Secret`, so the whole spec's Debug redacts it, the scheme
         // prefix is part of the value, so the value as a whole is sensitive.
         headers.push((
             "authorization".into(),
@@ -351,7 +351,7 @@ pub struct OpenAiParser {
     /// Answer text has been handed on.
     wrote: bool,
     /// `finish_reason: "length"`: the model stopped at its cap, and the turn ends cut short
-    /// (`provider::cut_short`) — at `[DONE]`, or at the end of a stream that never sent it.
+    /// (`provider::cut_short`), at `[DONE]`, or at the end of a stream that never sent it.
     cut: bool,
     /// The turn's ending has been handed on.
     ended: bool,
@@ -369,8 +369,8 @@ impl OpenAiParser {
         if data.is_empty() {
             return Vec::new();
         }
-        // The stream terminator is not JSON, so it must be checked before parsing
-        // — feeding it to serde would produce a spurious "malformed" error on
+        // The stream terminator is not JSON, so it must be checked before parsing,
+        // feeding it to serde would produce a spurious "malformed" error on
         // every single successful stream.
         if data == DONE_SENTINEL {
             self.ended = true;
@@ -440,7 +440,7 @@ impl OpenAiParser {
             }
         }
 
-        // The model has stopped: whatever calls it made are whole — unless it stopped at its cap.
+        // The model has stopped: whatever calls it made are whole, unless it stopped at its cap.
         match value.pointer("/choices/0/finish_reason") {
             Some(Value::String(reason)) if reason == "length" => self.cut = true,
             Some(reason) if !reason.is_null() => events.extend(self.flush_calls()),
@@ -449,7 +449,7 @@ impl OpenAiParser {
         events
     }
 
-    /// Every pending tool call, in index order, as events — once.
+    /// Every pending tool call, in index order, as events, once.
     fn flush_calls(&mut self) -> Vec<StreamEvent> {
         std::mem::take(&mut self.calls)
             .into_iter()
@@ -535,7 +535,7 @@ impl ChunkParser for OpenAiParser {
     }
 
     /// This parser also serves `compatible`, whose endpoint is whatever the user
-    /// typed into `ai.compatibleBaseUrl` — so the buffer ceiling here is the one
+    /// typed into `ai.compatibleBaseUrl`, so the buffer ceiling here is the one
     /// most likely to actually fire, and the reason it has to be reported rather
     /// than silently truncate the answer.
     fn decode_failure(&self) -> Option<String> {
@@ -883,8 +883,8 @@ mod tests {
 
     #[test]
     fn openai_is_left_at_its_own_effort_and_think_harder_asks_for_medium_then_steps_down() {
-        // A model's own default is the quickest it offers — GPT-5.1 and later default to no
-        // reasoning at all — so nothing is sent unless the user asked for harder thinking.
+        // A model's own default is the quickest it offers, GPT-5.1 and later default to no
+        // reasoning at all, so nothing is sent unless the user asked for harder thinking.
         let shipped = stages(API_BASE, &request(), Some(&key()), OPENAI_WIRE, openai_stages(&request()));
         assert_eq!(shipped.len(), 1, "nothing to step down from");
         assert!(body_of(&shipped[0].spec).get("reasoning_effort").is_none());
@@ -1077,7 +1077,7 @@ mod tests {
     #[tokio::test]
     async fn a_429_surfaces_the_status_and_message_rather_than_a_generic_failure() {
         let transport = FakeTransport::new();
-        // Twice, because a 429 is retried once — `provider::is_retryable`. The
+        // Twice, because a 429 is retried once: `provider::is_retryable`. The
         // *second* rejection is the one the user is told about, and it must still
         // carry the provider's own status and words rather than "AI failed".
         for _ in 0..2 {
@@ -1141,7 +1141,7 @@ mod tests {
     async fn a_rejected_key_is_not_retried() {
         // Only one response is queued. A 401 needs a different key, not a second
         // attempt, so retrying would double the wait before the user reads the one
-        // message that helps — and would exhaust the queue, which is how this test
+        // message that helps, and would exhaust the queue, which is how this test
         // detects the mistake.
         let transport = FakeTransport::new();
         transport.push(FakeHttpResponse::error(

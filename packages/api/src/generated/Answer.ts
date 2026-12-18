@@ -9,23 +9,23 @@ import type { AnswerKind } from "./AnswerKind";
 export type Answer = { 
 /**
  * The query this answers, trimmed. The row shows an answer only while it is the query in
- * the field, so a reply that lands after another keystroke is never drawn — or pasted —
+ * the field, so a reply that lands after another keystroke is never drawn, or pasted,
  * under a query it does not answer (the re-check's `2+2` → `2+20` race).
  */
 query: string, kind: AnswerKind, 
 /**
- * The question as the grammar read it — the row's left half: `100 USD → AED`,
+ * The question as the grammar read it, the row's left half: `100 USD → AED`,
  * `3:00 PM Pacific time → Dubai`. Not the raw query: what the grammar *understood* is the
  * thing a user needs to check, which is why `PST` comes back as "Pacific time".
  */
 expression: string, 
 /**
- * The answer — the row's right half, and its emphasis: `367.25 AED`.
+ * The answer: the row's right half, and its emphasis: `367.25 AED`.
  */
 text: string, 
 /**
- * What ↵ pastes and ⌘C copies: `367.25`. Often shorter than `text` — a number pasted into
- * a spreadsheet must not carry its unit — and empty when there is nothing to paste yet
+ * What ↵ pastes and ⌘C copies: `367.25`. Often shorter than `text`, a number pasted into
+ * a spreadsheet must not carry its unit, and empty when there is nothing to paste yet
  * ([`Answer::pending`], [`Answer::needs_live`]).
  */
 valueToPaste: string, 
@@ -36,8 +36,8 @@ valueToPaste: string,
  */
 subtitle: string, 
 /**
- * A network grammar matched while `answers.live` is off. The row is an offer — ↵ opens a
- * confirmation whose "Turn on" (or ⌘↵) turns live answers on — and `text` says so.
+ * A network grammar matched while `answers.live` is off. The row is an offer, ↵ opens a
+ * confirmation whose "Turn on" (or ⌘↵) turns live answers on, and `text` says so.
  */
 needsLive: boolean, 
 /**

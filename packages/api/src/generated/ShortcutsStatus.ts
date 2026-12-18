@@ -17,7 +17,7 @@ count: number,
  */
 refreshing: boolean, 
 /**
- * No listing has finished yet — the library is not empty, it is unknown.
+ * No listing has finished yet, the library is not empty, it is unknown.
  */
 unlisted: boolean, 
 /**

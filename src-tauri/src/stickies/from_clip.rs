@@ -1,7 +1,7 @@
-//! "Make a note" and "Make a sticky" — two verbs on a clip, by → and ⌘K.
+//! "Make a note" and "Make a sticky", two verbs on a clip, by → and ⌘K.
 //!
 //! "take a clip and have an action on it that makes it into a note or a sticky note immediately so
-//! it can stay open and things can be actioned on it" — the owner, 2026-10-30.
+//! it can stay open and things can be actioned on it", the owner, 2026-10-30.
 //!
 //! Shaped like "New snippet from clip…" (`snippets/verbs.rs`): the verb only names a view
 //! ([`NOTE_VIEW`], [`STICKY_VIEW`]), and the panel then asks `note_from_clip`
@@ -11,7 +11,7 @@
 //!
 //! ## What the note holds
 //!
-//! - **The body is the clip's text** — its plain-text flavour, the text "paste without formatting"
+//! - **The body is the clip's text**: its plain-text flavour, the text "paste without formatting"
 //!   puts on the pasteboard (`ipc::commands::flavors_to_write`), so a rich-text clip becomes
 //!   exactly that plain text. A file clip's body is its paths, one a line: what a note can hold of
 //!   a file truthfully. A picture's text is not stored as a flavour, so neither verb is offered on
@@ -30,13 +30,13 @@
 //!
 //! A verb that is listed and then refuses is a dead control. [`offered`] judges from what the
 //! [`Clip`] already carries, with no I/O (the palette asks it for every clip it ranks): not
-//! hidden, a kind a note can hold, and — for text — a plain-text flavour no larger than
+//! hidden, a kind a note can hold, and, for text, a plain-text flavour no larger than
 //! [`MAX_NOTE_BYTES`]. `note_from_clip` checks all of it again, because the clip can change between
 //! the list and the ↵.
 //!
 //! ## Hidden clips (bug class 7)
 //!
-//! Neither verb is offered on a hidden clip, and the command refuses one by id — and one whose
+//! Neither verb is offered on a hidden clip, and the command refuses one by id, and one whose
 //! hidden flag cannot be read. A note is shown in Notes, found by search, synced to the user's
 //! other Macs, and a sticky puts it on screen for good: a hidden clip's text must reach none of
 //! them (`tests/privacy.rs`'s census rows for this file).
@@ -58,12 +58,12 @@ const STICKY_ID: &str = "sticky.fromClip";
 /// The longest clip text either verb is offered for, in bytes of its plain-text flavour: half of
 /// what one synced record holds (`sync::record::MAX_RECORD_BYTES`, 1 MiB), so the note fits it
 /// even with every line break and quote escaped. A note is synced whole, and one that does not fit
-/// is never sent — so the command measures the note as it would be sent, exactly, and refuses one
+/// is never sent, so the command measures the note as it would be sent, exactly, and refuses one
 /// that would not fit (re-check #6); this bound keeps the list from offering what that refuses,
 /// save text made mostly of control characters.
 pub const MAX_NOTE_BYTES: u64 = 512 * 1024;
 
-/// The longest title made from a clip — Ask's `create_note` cap (`ai::tools::builtin`).
+/// The longest title made from a clip: Ask's `create_note` cap (`ai::tools::builtin`).
 pub const MAX_TITLE_CHARS: usize = 120;
 
 /// The page title a browser puts beside a copied link.
@@ -101,17 +101,17 @@ pub fn all(settings: std::sync::Arc<crate::settings::Settings>) -> Vec<std::sync
     ]
 }
 
-/// The apps the user keeps out of sync (`sync.excludeApps`) — read for every verb that makes a
+/// The apps the user keeps out of sync (`sync.excludeApps`), read for every verb that makes a
 /// synced item of a clip: these, the image-text ones (`recall::image_text`) and "New snippet from
 /// clip…" (`snippets`).
 pub fn excluded_apps(settings: &crate::settings::Settings) -> Vec<String> {
     settings.get_string_list(crate::sync::service::EXCLUDE_APPS_KEY).unwrap_or_default()
 }
 
-/// Why sync keeps this clip on this Mac, if it does — and a note, which syncs, must not carry it
+/// Why sync keeps this clip on this Mac, if it does, and a note, which syncs, must not carry it
 /// off (re-check #5, the orchestrator's ruling). First, a clip Dibs cannot judge to be anything
 /// but a secret (`capture::secrecy::uncertain`, 0.5.0): from a password manager, or marked
-/// concealed by its app — and one made from a password manager's clip, as `Source`. Then the clip's own app excluded
+/// concealed by its app, and one made from a password manager's clip, as `Source`. Then the clip's own app excluded
 /// from sync, or one of the apps it was made from (`derivedFromApps`), or a source that never
 /// leaves (`syncKeptHere`). A file clip is not asked those: a note of paths is text the user chose
 /// to keep.
@@ -136,7 +136,7 @@ pub fn kept_here(clip: &Clip, excluded: &[String]) -> Option<KeptHere> {
     if clip.kind == ClipKind::File {
         return None;
     }
-    // Matched as sync matches it — trimmed, ignoring case (`sync::local::source_kept_here`): matched
+    // Matched as sync matches it, trimmed, ignoring case (`sync::local::source_kept_here`): matched
     // exactly, a hand-typed `com.Work.Vault` kept the clip off the Nest and still made a note of it.
     let policy = crate::sync::local::Policy { exclude_apps: excluded.iter().cloned().collect(), ..Default::default() };
     let excludes = |app: &str| crate::sync::local::source_kept_here(&policy, app);
@@ -153,12 +153,12 @@ pub fn kept_here(clip: &Clip, excluded: &[String]) -> Option<KeptHere> {
 /// Why a clip stays on this Mac ([`kept_here`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KeptHere {
-    /// Copied from — or made from a clip copied from — an app excluded from sync.
+    /// Copied from, or made from a clip copied from, an app excluded from sync.
     App(String),
     /// Made from a clip that never leaves this Mac.
     Source,
-    /// A clip Dibs cannot judge to be anything but a secret — from a password manager, or marked
-    /// concealed by its app (`capture::secrecy::uncertain`) — which sync never sends.
+    /// A clip Dibs cannot judge to be anything but a secret, from a password manager, or marked
+    /// concealed by its app (`capture::secrecy::uncertain`), which sync never sends.
     Uncertain(crate::capture::secrecy::Uncertain),
 }
 
@@ -327,7 +327,7 @@ impl Action for FromClip {
         ActionKind::Clip
     }
 
-    /// Not hidden, a kind a note can hold truthfully, and nothing sync keeps here — [`offered`]; and
+    /// Not hidden, a kind a note can hold truthfully, and nothing sync keeps here: [`offered`]; and
     /// "Make a sticky" only while Stickies are on (`stickies.enabled`), since off nothing in Dibs
     /// makes a new one. "Make a note" either way.
     fn applies_to(&self, clip: &Clip) -> bool {
@@ -350,7 +350,7 @@ impl Action for FromClip {
 }
 
 /// The note's title: a link's page title when the copy brought one, a file's name, else the first
-/// line that is not blank — trimmed, one line, at most [`MAX_TITLE_CHARS`].
+/// line that is not blank, trimmed, one line, at most [`MAX_TITLE_CHARS`].
 pub fn title_for(kind: ClipKind, body: &str, page_title: Option<&str>, paths: &[String]) -> String {
     let first_line = |text: &str| text.lines().map(str::trim).find(|line| !line.is_empty()).unwrap_or_default().to_owned();
     let chosen = match kind {
@@ -372,7 +372,7 @@ pub fn title_for(kind: ClipKind, body: &str, page_title: Option<&str>, paths: &[
 }
 
 /// "Make a note"'s write: the clip, read here by id, made a note in one write. Refused for a clip
-/// that is gone, hidden — or whose hidden flag cannot be read — one sync keeps on this Mac, one a
+/// that is gone, hidden, or whose hidden flag cannot be read, one sync keeps on this Mac, one a
 /// note cannot hold, and one too large to sync as a note.
 ///
 /// **The gate and the read are one hold of the store's connection** (re-check #22): the hidden
@@ -435,7 +435,7 @@ pub fn make_note(store: &Store, settings: &crate::settings::Settings, clip_id: &
 const NO_TEXT: &str = "That clip has no text to keep.";
 
 /// The title of a note made of a picture's text when its first line is no title: a line of
-/// symbols — a rule, a bullet, a stray `|` — is what Vision often reads first.
+/// symbols, a rule, a bullet, a stray `|`, is what Vision often reads first.
 pub const IMAGE_TITLE: &str = "Text from image";
 
 const IMAGE_HIDDEN: &str = "A hidden image's text cannot become a note. Show it first.";
@@ -443,7 +443,7 @@ const IMAGE_TOO_LARGE: &str =
     "The text in this image is too long to be a note: notes go to your other Macs when sync is on, and one this long could not be sent.";
 
 /// A note's title made of a picture's text: the first line that is not blank, as Make a note
-/// titles one ([`title_for`]) — or [`IMAGE_TITLE`] when that line has no letter or digit in it.
+/// titles one ([`title_for`]), or [`IMAGE_TITLE`] when that line has no letter or digit in it.
 pub fn image_title(text: &str) -> String {
     let first = title_for(ClipKind::Text, text, None, &[]);
     if first.chars().any(char::is_alphanumeric) {
@@ -455,7 +455,7 @@ pub fn image_title(text: &str) -> String {
 
 /// Whether image `clip_id`'s text may become a note: there, shown, a picture, and nothing sync keeps
 /// on this Mac. Asked before the picture is read, so a refusal is said at once and Vision is not run
-/// for nothing — and again by [`make_note_from_image`], since the clip can change while it reads.
+/// for nothing, and again by [`make_note_from_image`], since the clip can change while it reads.
 pub fn image_may_become_note(store: &Store, settings: &crate::settings::Settings, clip_id: &str) -> Result<(), String> {
     let image = clips::get(store, clip_id).map_err(|e| e.to_string())?.ok_or("That clip is gone.")?;
     if clips::is_secret(&image) {
@@ -471,7 +471,7 @@ pub fn image_may_become_note(store: &Store, settings: &crate::settings::Settings
 }
 
 /// "Make a note from image text"'s write: `text`, read from image `clip_id` (`recall::image_text`),
-/// made a note in one write — by Make a note's rules: never a hidden clip (by its flag as read and
+/// made a note in one write, by Make a note's rules: never a hidden clip (by its flag as read and
 /// as stored, "cannot tell" read as hidden), never one sync keeps on this Mac, and never one sync
 /// could not send. Titled by [`image_title`].
 pub fn make_note_from_image(
@@ -536,8 +536,8 @@ fn stored_text(conn: &rusqlite::Connection, clip_id: &str) -> Result<Vec<u8>, St
 }
 
 /// A paste from the hub into a sticky (`stickies::commands::paste_into_sticky`): the clip's plain
-/// text, refused for a hidden clip — or one whose hidden flag cannot be read, the flag and the text
-/// read under one hold of the store (re-check #22) — for one sync keeps on this Mac ([`kept_here`],
+/// text, refused for a hidden clip, or one whose hidden flag cannot be read, the flag and the text
+/// read under one hold of the store (re-check #22), for one sync keeps on this Mac ([`kept_here`],
 /// as Make a sticky refuses it: the note it lands in syncs; the bug hunt), and for text longer than
 /// a note made of a clip may be.
 pub fn text_for_sticky(store: &Store, settings: &crate::settings::Settings, clip_id: &str) -> Result<String, String> {
@@ -548,7 +548,7 @@ pub fn text_for_sticky(store: &Store, settings: &crate::settings::Settings, clip
     const NONE: &str = "That clip has no text a sticky can hold.";
     let clip = clips::get(store, clip_id).map_err(|e| e.to_string())?.ok_or("That clip is gone.")?;
     let conn = store.conn();
-    // The flag as `get` read it, and as stored now — the text read under this same hold.
+    // The flag as `get` read it, and as stored now, the text read under this same hold.
     if clips::is_secret(&clip) || !stored_shown(&conn, clip_id)? {
         return Err(HIDDEN.into());
     }
@@ -605,7 +605,7 @@ fn read_bounded(path: &std::path::Path) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-/// Undo of "Make a note" / "Make a sticky": the note it made goes — **unless it has been written
+/// Undo of "Make a note" / "Make a sticky": the note it made goes: **unless it has been written
 /// since** (`made`, its `updatedAt` as made), when it is the user's words now and stays. `Ok(true)`
 /// deleted, `Ok(false)` already gone.
 pub fn undo(store: &Store, note_id: &str, made: &str) -> Result<bool, String> {
@@ -689,8 +689,8 @@ mod tests {
     }
 
     /// Offered where a note can hold the clip truthfully, and nowhere it would then refuse.
-    /// With Stickies off, "Make a sticky" is not offered — a door that would make a new sticky
-    /// (review focus 5) — and "Make a note" is, either way: notes are not the switch's.
+    /// With Stickies off, "Make a sticky" is not offered, a door that would make a new sticky
+    /// (review focus 5), and "Make a note" is, either way: notes are not the switch's.
     #[test]
     fn make_a_sticky_is_not_offered_while_stickies_are_off() {
         let dir = tempfile::tempdir().unwrap();
@@ -733,7 +733,7 @@ mod tests {
     #[test]
     fn the_title_is_the_first_line_a_links_page_title_or_a_files_name_capped() {
         assert_eq!(title_for(ClipKind::Text, "\n\n  Call the bank  \nabout the card", None, &[]), "Call the bank");
-        assert_eq!(title_for(ClipKind::Url, "https://example.com/a", Some("Example — A page\n"), &[]), "Example — A page");
+        assert_eq!(title_for(ClipKind::Url, "https://example.com/a", Some("Example \u{2014} A page\n"), &[]), "Example \u{2014} A page");
         assert_eq!(title_for(ClipKind::Url, "https://example.com/a", None, &[]), "https://example.com/a");
         assert_eq!(title_for(ClipKind::Url, "https://example.com/a", Some("   "), &[]), "https://example.com/a");
         let paths = vec!["/Users/me/report.pdf".to_owned(), "/Users/me/b.txt".to_owned()];
@@ -745,7 +745,7 @@ mod tests {
     }
 
     /// The owner's ask, end to end in the store: the note holds the clip's text, and the clip is
-    /// copied, not moved — in the history as it was, pinned as it was.
+    /// copied, not moved, in the history as it was, pinned as it was.
     #[test]
     fn the_note_holds_the_clips_text_and_the_clip_is_left_as_it_was() {
         let store = Store::open_in_memory().unwrap();
@@ -793,7 +793,7 @@ mod tests {
         assert_eq!((note.title.as_str(), note.body.as_str()), ("report.pdf", "/Users/me/report.pdf"));
     }
 
-    /// The census row: by id, whatever asked — a stale list, a hand-typed command.
+    /// The census row: by id, whatever asked, a stale list, a hand-typed command.
     #[test]
     fn a_hidden_clip_is_refused_by_id_and_nothing_is_made() {
         let store = Store::open_in_memory().unwrap();
@@ -806,7 +806,7 @@ mod tests {
         assert_eq!(make_note(&store, &shipped(), &hidden.id).unwrap().body, "hunter2 is the password", "the control");
     }
 
-    /// The census row: damaged metadata reads as `{}` — "shown" — through `clips::get`, so the
+    /// The census row: damaged metadata reads as `{}`, "shown", through `clips::get`, so the
     /// column is read as stored, and "cannot tell" is hidden.
     #[test]
     fn a_clip_whose_hidden_flag_cannot_be_read_is_refused() {
@@ -817,8 +817,8 @@ mod tests {
         assert_eq!(notes::count(&store).unwrap(), 0);
     }
 
-    /// Re-check #9's paste into a sticky, and its census row: a hidden clip — or one whose hidden
-    /// flag cannot be read — gives a sticky none of its text; a long one is refused before it is
+    /// Re-check #9's paste into a sticky, and its census row: a hidden clip, or one whose hidden
+    /// flag cannot be read, gives a sticky none of its text; a long one is refused before it is
     /// read; a shown one is its plain text (the control).
     #[test]
     fn a_hidden_clip_gives_a_sticky_none_of_its_text() {
@@ -851,7 +851,7 @@ mod tests {
     }
 
     /// Re-check #5, the orchestrator's ruling: a note syncs, so a clip sync keeps on this Mac does
-    /// not become one — copied from an app kept out of sync, made from one, or made from a clip
+    /// not become one, copied from an app kept out of sync, made from one, or made from a clip
     /// that never leaves. Neither offered nor made, with the reason; a file clip's paths stay
     /// allowed, and an ordinary clip from another app is the control.
     #[test]
@@ -897,8 +897,8 @@ mod tests {
         assert_eq!(notes::count(&store).unwrap(), 0, "nothing was made");
     }
 
-    /// 0.5.0 (spec §6 item 2): a clip from a password manager — recorded because the user turned
-    /// "Never capture from password managers" off — never syncs, and a note, a sticky or a snippet
+    /// 0.5.0 (spec §6 item 2): a clip from a password manager, recorded because the user turned
+    /// "Never capture from password managers" off, never syncs, and a note, a sticky or a snippet
     /// would carry its text to every other Mac. So none is offered or made, whatever
     /// `sync.excludeApps` says: these lists are empty here.
     #[test]
@@ -913,7 +913,7 @@ mod tests {
         for verb in all(settings.clone()).into_iter().chain(crate::snippets::verbs::all(settings.clone())) {
             assert!(!verb.applies_to(&from_passwords), "{} is offered on a password manager's clip", verb.id());
         }
-        // A clip made from one, before 0.5.0 marked nothing kept here, is still kept by its app —
+        // A clip made from one, before 0.5.0 marked nothing kept here, is still kept by its app,
         // and said to be made from something kept here: it did not come from 1Password.
         let mut made_from = clip(ClipKind::Text, false, Some(10));
         made_from.meta = serde_json::json!({ "derivedFromApps": ["com.1password.1password"] });
@@ -936,7 +936,7 @@ mod tests {
         assert_eq!(notes::count(&store).unwrap(), 0, "nothing was made");
     }
 
-    /// Review M7: an app kept out of sync is matched as sync matches it — trimmed, ignoring case
+    /// Review M7: an app kept out of sync is matched as sync matches it, trimmed, ignoring case
     /// (`sync::local::Policy::excludes_app`). Matched exactly, a hand-typed `com.Work.Vault ` kept
     /// the clip off the Nest and still offered Make a note, whose note synced.
     #[test]
@@ -951,8 +951,8 @@ mod tests {
         assert_eq!(kept_here(&from_work, &[" ".to_owned()]), None, "a blank entry matches nothing");
     }
 
-    /// The same for a copy an app marked concealed and an exception let in — a Firefox private
-    /// window's — which Dibs cannot tell from a password.
+    /// The same for a copy an app marked concealed and an exception let in, a Firefox private
+    /// window's, which Dibs cannot tell from a password.
     #[test]
     fn a_marked_clip_cannot_become_a_note_a_sticky_or_a_snippet() {
         let settings = std::sync::Arc::new(shipped());
@@ -1011,8 +1011,8 @@ mod tests {
         .unwrap()
     }
 
-    /// "Make a note from image text": the text read from the picture, titled by its first line —
-    /// capped as Make a note caps one — or "Text from image" when that line is no title. The picture
+    /// "Make a note from image text": the text read from the picture, titled by its first line,
+    /// capped as Make a note caps one, or "Text from image" when that line is no title. The picture
     /// is left as it was.
     #[test]
     fn an_images_text_becomes_a_note_titled_by_its_first_line() {
@@ -1026,10 +1026,10 @@ mod tests {
         assert_eq!(make_note_from_image(&store, &shipped(), &shot.id, "|\n").unwrap().title, IMAGE_TITLE);
         let long = format!("{}\nmore", "word ".repeat(100));
         assert_eq!(make_note_from_image(&store, &shipped(), &shot.id, &long).unwrap().title.chars().count(), MAX_TITLE_CHARS - 1, "capped, trimmed");
-        assert_eq!(image_title("Total — 120 AED"), "Total — 120 AED");
+        assert_eq!(image_title("Total \u{2014} 120 AED"), "Total \u{2014} 120 AED");
     }
 
-    /// The census row: a hidden picture's text becomes no note, by id — and neither does one whose
+    /// The census row: a hidden picture's text becomes no note, by id, and neither does one whose
     /// hidden flag cannot be read. The refusal quotes nothing.
     #[test]
     fn a_hidden_images_text_is_refused_by_id_and_nothing_is_made() {
@@ -1047,7 +1047,7 @@ mod tests {
         assert_eq!(make_note_from_image(&store, &shipped(), &shot.id, "hunter2").unwrap().body, "hunter2", "the control");
     }
 
-    /// A note syncs: a picture copied from an app kept out of sync gives no note — refused before
+    /// A note syncs: a picture copied from an app kept out of sync gives no note, refused before
     /// Vision reads it, saying why.
     #[test]
     fn an_image_from_an_app_kept_out_of_sync_does_not_become_a_note() {
@@ -1078,7 +1078,7 @@ mod tests {
         assert!(make_note_from_image(&store, &shipped(), &text.id, "words").unwrap_err().contains("not a picture"));
     }
 
-    /// Undo takes back the note it made — and never words typed into it since.
+    /// Undo takes back the note it made, and never words typed into it since.
     #[test]
     fn undo_deletes_the_note_it_made_and_keeps_one_written_since() {
         let store = Store::open_in_memory().unwrap();

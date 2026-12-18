@@ -42,7 +42,7 @@ impl ImportSource {
     }
 }
 
-/// One flavour of an item as the source stored it: its type, its length, and its bytes — `None`
+/// One flavour of an item as the source stored it: its type, its length, and its bytes: `None`
 /// when they were not read, because the type was not cleared by the gate or is past its ceiling.
 pub struct SourceFlavor {
     pub uti: String,
@@ -54,7 +54,7 @@ pub struct SourceFlavor {
 pub struct SourceItem {
     /// In the order the source kept them, which is the order a pasteboard would list them.
     pub flavors: Vec<SourceFlavor>,
-    /// Types the source recorded with no data behind them — Clipy keeps
+    /// Types the source recorded with no data behind them: Clipy keeps
     /// `org.nspasteboard.ConcealedType` this way. Listed after the flavours, so the gate sees them.
     pub declared: Vec<String>,
     /// `file://` URLs, one per file, when the item was a copy of several files.
@@ -70,8 +70,8 @@ pub struct SourceItem {
 
 impl SourceItem {
     /// The type list a pasteboard holding this item would give: the flavours' types, then the
-    /// declared ones, each once. What the gate decides on — by the reader before it reads a byte,
-    /// and by the pipeline again — so both see the same list.
+    /// declared ones, each once. What the gate decides on, by the reader before it reads a byte,
+    /// and by the pipeline again, so both see the same list.
     pub fn types(&self) -> Vec<String> {
         let mut types: Vec<String> = Vec::with_capacity(self.flavors.len() + self.declared.len());
         for uti in self.flavors.iter().map(|f| &f.uti).chain(self.declared.iter()) {
@@ -90,7 +90,7 @@ pub struct SourceSnippet {
     pub body: String,
 }
 
-/// Why a reader yields no item for a row. Counted, never described — what the row held is the
+/// Why a reader yields no item for a row. Counted, never described, what the row held is the
 /// other app's content.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unreadable {
@@ -114,11 +114,11 @@ pub type ReadItem = Result<SourceItem, Unreadable>;
 /// as concealed is never read out of Clipy's file, as one on the pasteboard is never read (spec §7.1,
 /// §1.3). One it kept unmarked is not caught: Apple's Passwords marks nothing, the gate refuses its
 /// copies by their app, and Clipy records no app (`bundle_id` is `None`), so it is read and brought
-/// like any text — as is a copy from an app on `clipboard.ignoredApps` (findings F6-1, F3-1).
+/// like any text, as is a copy from an app on `clipboard.ignoredApps` (findings F6-1, F3-1).
 pub type Cleared<'a> = dyn Fn(&[String], Option<&str>) -> Vec<(String, u64)> + 'a;
 
 /// Whether a reader reads a flavour of `len` bytes that the gate cleared with `bound`: within it,
-/// yes; past it, no — the pipeline measures it and refuses or sheds it, as it does a copy's. Except
+/// yes; past it, no, the pipeline measures it and refuses or sheds it, as it does a copy's. Except
 /// plain text, which the pipeline reads whole and never measures (DIBS-065): past its bound the item
 /// is refused here, unread, as [`Unreadable::TooLarge`].
 pub fn read_within(uti: &str, len: u64, bound: u64) -> Result<bool, Unreadable> {
@@ -132,7 +132,7 @@ pub fn read_within(uti: &str, len: u64, bound: u64) -> Result<bool, Unreadable> 
 }
 
 /// Which of an item's file-URL rows, `(row, length)` in order, a reader reads: each measured before
-/// it is read, and no more than `bound` bytes of them all together — the gate's bound for
+/// it is read, and no more than `bound` bytes of them all together, the gate's bound for
 /// `public.file-url`, which is also what the pipeline lists of them (`Clipboard::file_urls`). Every
 /// one used to be read whole, past that bound, and the rows are the other app's to have written: a
 /// damaged or hostile database could make one item the whole of memory (finding F3-8). The first

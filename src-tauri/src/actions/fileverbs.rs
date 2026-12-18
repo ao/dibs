@@ -1,15 +1,15 @@
-//! Verbs about a file or a folder — `ActionKind::File`, the `→`/⌘K list on a `~`/`/` row.
+//! Verbs about a file or a folder: `ActionKind::File`, the `→`/⌘K list on a `~`/`/` row.
 //!
 //! "what about the Actions for all of this": the design's ranked list (memory,
-//! `dibs-file-navigation-design-2026-10-28`) — Ask about it, Quick Look, Paste as…, Copy the
+//! `dibs-file-navigation-design-2026-10-28`): Ask about it, Quick Look, Paste as…, Copy the
 //! file, Copy its contents, Terminal, an editor, a link in today's note, the Trash, Move/Copy to…,
 //! Get info, a folder's summary, Open with…, Rename, Duplicate, New folder, Compress, the text in
-//! an image or a PDF, SHA-256, Eject, Pin as a place — each one row of [`VERBS`], as `appverbs`
+//! an image or a PDF, SHA-256, Eject, Pin as a place, each one row of [`VERBS`], as `appverbs`
 //! are for an application.
 //!
 //! ## What every verb can rely on, and what it must still check
 //!
-//! The noun is a [`FileNoun`] — `FileNoun::from_wire` has refused a relative path, a `..`, a
+//! The noun is a [`FileNoun`]: `FileNoun::from_wire` has refused a relative path, a `..`, a
 //! path that is not there and one into Dibs's own folders. What it allows on purpose is an
 //! *ancestor* of those folders (`~/Library`), so a verb that acts on a folder's **contents**
 //! checks [`guard::holds_dibs_data`] itself; one that reads a file's contents out checks
@@ -18,19 +18,19 @@
 //!
 //! ## The two-step verbs
 //!
-//! Five verbs need a second screen — Paste as…, Move to…, Copy to…, Rename…, Open with… — and
+//! Five verbs need a second screen, Paste as…, Move to…, Copy to…, Rename…, Open with…, and
 //! the Trash needs its question. Each returns [`ActionResult::Reveal`] naming a `files:*` view
 //! and does nothing else; the panel draws it and finishes through `files_op`, which checks the
 //! path again. **The Trash cannot be reached without its question**: `files.trash` asks it itself,
 //! with macOS's own alert in front of the panel (`FileDeps::confirmer`), which the page can neither
-//! answer nor skip — there is no `files_op` that trashes.
+//! answer nor skip, there is no `files_op` that trashes.
 //!
 //! ## A placeholder
 //!
 //! A verb that would read a file whose bytes are in the cloud answers `Reveal
 //! { view: "files.download:<verb>" }` instead of reading it: the panel asks "it is in OneDrive,
-//! not on this Mac — download it?", and a yes runs the verb again with the path granted
-//! (`Permission::Fs`) — the one grant these verbs consult, and only ever for that path.
+//! not on this Mac, download it?", and a yes runs the verb again with the path granted
+//! (`Permission::Fs`), the one grant these verbs consult, and only ever for that path.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -69,7 +69,7 @@ pub struct FileDeps {
     pub confirmer: Arc<dyn crate::shell::Confirmer>,
 }
 
-/// A confirmer that answers what it is told and remembers what it was asked — for tests.
+/// A confirmer that answers what it is told and remembers what it was asked, for tests.
 pub struct Answer(pub bool);
 
 impl crate::shell::Confirmer for Answer {
@@ -78,8 +78,8 @@ impl crate::shell::Confirmer for Answer {
     }
 }
 
-/// What the Trash asks, for `path`: its name, every character of it shown, and — in a cloud, where
-/// the file really is (through a link to one, or in iCloud's Desktop & Documents) — that the
+/// What the Trash asks, for `path`: its name, every character of it shown, and, in a cloud, where
+/// the file really is (through a link to one, or in iCloud's Desktop & Documents), that the
 /// provider deletes it online too, on every device it syncs to.
 pub fn trash_question(path: &Path, home: &Path) -> (String, String) {
     let title = format!("Move “{}” to the Trash?", visible(&name(path)));
@@ -90,8 +90,8 @@ pub fn trash_question(path: &Path, home: &Path) -> (String, String) {
     (title, message)
 }
 
-/// A name with every character that would not show — a bidi override that turns `fdp.exe` into
-/// `exe.pdf`, a zero-width space, a control character, a line break — written as a mark, as the
+/// A name with every character that would not show, a bidi override that turns `fdp.exe` into
+/// `exe.pdf`, a zero-width space, a control character, a line break, written as a mark, as the
 /// shell's command preview draws them (`shell::classify::is_hidden`, `visibleOneLine`).
 fn visible(name: &str) -> String {
     name.chars()
@@ -116,7 +116,7 @@ enum For {
     Anything,
     /// A regular file: what is read byte by byte.
     Files,
-    /// A file or a document package — a document, which an app opens. Not an app, a disk image or
+    /// A file or a document package, a document, which an app opens. Not an app, a disk image or
     /// an installer, which are packages that run (`files::is_document_package`).
     Documents,
     /// A folder, and not a package (`files::is_package`).
@@ -181,7 +181,7 @@ fn or_ask(id: &str, e: ReadError) -> Result<ActionResult> {
     }
 }
 
-/// The folder a verb that wants one acts in: the folder itself, or a file's — and a package's,
+/// The folder a verb that wants one acts in: the folder itself, or a file's, and a package's,
 /// which is a document, so nothing is made inside it.
 fn folder_of(file: &FileNoun) -> PathBuf {
     if file.is_dir && !crate::files::is_package(&file.path) {
@@ -237,7 +237,7 @@ static VERBS: &[Spec] = &[
         icon: "👁",
         applies: For::Anything,
         run: |file, deps, ctx| {
-            // Quick Look of a placeholder downloads it, so it is a read like any other — and of a
+            // Quick Look of a placeholder downloads it, so it is a read like any other, and of a
             // package with one in it, which Quick Look reads inside.
             if !file.is_dir {
                 if let Err(e) = read::open(&file.path, deps.files.home(), download(ctx, &file.path)) {
@@ -404,8 +404,8 @@ static VERBS: &[Spec] = &[
         keywords: &["delete", "remove", "trash", "bin", "rm"],
         icon: "🗑",
         applies: For::Anything,
-        // Asked first, by macOS's own alert in front of the panel — so the page can neither
-        // fake the yes nor skip the question — and in a cloud, saying it deletes it online.
+        // Asked first, by macOS's own alert in front of the panel, so the page can neither
+        // fake the yes nor skip the question, and in a cloud, saying it deletes it online.
         // Then the Trash (`NSFileManager trashItemAtURL:`), never a delete.
         run: |file, deps, _| {
             refuse_dibs_data(file, deps)?;
@@ -429,7 +429,7 @@ static VERBS: &[Spec] = &[
             refuse_dibs_data(file, deps)?;
             refuse_the_vault(file, deps)?;
             // A note moved out of the vault breaks its links, as a renamed one does.
-            // Wherever it would go — out of the vault or within it — Obsidian moves it and relinks.
+            // Wherever it would go, out of the vault or within it, Obsidian moves it and relinks.
             if guard::entry_in_vault(&file.path, deps.files.vault_root().as_deref()) {
                 return Err(failed(guard::Refusal::NoteMove));
             }
@@ -618,7 +618,7 @@ static VERBS: &[Spec] = &[
 ];
 
 impl FileVerb {
-    /// Whether this verb is for `file` — no I/O, so the palette can ask it of every verb. The
+    /// Whether this verb is for `file`, no I/O, so the palette can ask it of every verb. The
     /// registry consults it through `Action::applies_to_file`; `run` refuses a noun it is not
     /// for whatever the panel offered.
     pub fn applies_to(&self, file: &FileNoun) -> bool {
@@ -844,7 +844,7 @@ mod tests {
         assert_eq!(title, "Move “Q3.pdf” to the Trash?");
         assert!(cloud.contains("deletes it from OneDrive online too"), "{cloud}");
 
-        // A no leaves it; a yes puts it in the Trash — the Trash, through `Bundles`, never a delete.
+        // A no leaves it; a yes puts it in the Trash, the Trash, through `Bundles`, never a delete.
         let bundles = Arc::new(FakeBundles::new());
         for (yes, trashed) in [(false, 0), (true, 1)] {
             let files = Arc::new(Files::new(bundles.clone(), w.home.clone()).with_own_folders(vec![w.own.clone()]));
@@ -1021,7 +1021,7 @@ mod tests {
     }
 
     /// The hunt's 1: `~/Dropbox`, a link into `~/Library/CloudStorage`, was not a cloud by its
-    /// name, so the Trash said only that it could be put back — when it deletes the file online.
+    /// name, so the Trash said only that it could be put back, when it deletes the file online.
     #[test]
     fn a_file_reached_through_a_link_into_a_cloud_is_trashed_with_the_clouds_warning() {
         let w = world();
@@ -1036,12 +1036,12 @@ mod tests {
     }
 
     /// The hunt's 17: with iCloud's Desktop & Documents on, a file in Documents is iCloud Drive's,
-    /// and trashing it deletes it online — said nowhere.
+    /// and trashing it deletes it online, said nowhere.
     #[test]
     fn a_file_in_documents_kept_in_icloud_is_trashed_with_icloud_drives_warning() {
         // One home, before and after, as one Mac whose user turns Desktop & Documents on while
         // Dibs runs. The re-check had kept "not in iCloud" for the launch and made this two
-        // homes, so the second question said only "put it back" — and the Trash deleted the file
+        // homes, so the second question said only "put it back", and the Trash deleted the file
         // from iCloud Drive online. A "no" is never kept; a "yes" is (`cloud::kept_in_icloud`).
         let w = world();
         std::fs::create_dir_all(w.home.join("Documents")).unwrap();
@@ -1110,7 +1110,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 5: a link to the vault was judged as the vault, and could not be
-    /// put in the Trash or moved — though that takes only the link. Judged as the link itself.
+    /// put in the Trash or moved, though that takes only the link. Judged as the link itself.
     #[test]
     fn a_link_to_the_vault_can_be_trashed_and_moved_and_a_note_is_moved_in_obsidian() {
         let w = world_with_vault(Some("src/vault"));
@@ -1121,7 +1121,7 @@ mod tests {
         assert_eq!(w.run("files.moveTo", "src/vault/Plan.md"), Err(failed(guard::Refusal::NoteMove)));
     }
 
-    /// The hunt's 8 and its nits: a package is a document, not a folder — no Summarise and no
+    /// The hunt's 8 and its nits: a package is a document, not a folder, no Summarise and no
     /// Pin, Open with… offered, and a new folder made beside it rather than inside it.
     #[test]
     fn a_package_is_offered_a_documents_verbs_and_nothing_is_made_inside_it() {
@@ -1136,7 +1136,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 8: *Open with…* became a document's verb, and an app, a disk
-    /// image or an installer bundle is a package too — so it was offered on every `.app`, where
+    /// image or an installer bundle is a package too, so it was offered on every `.app`, where
     /// `files_op`'s Open with refuses whatever app is chosen ("That would run something"). A verb
     /// that can only refuse is not offered (AGENTS.md §1.1), as before packages were documents.
     #[test]
@@ -1152,7 +1152,7 @@ mod tests {
         }
     }
 
-    /// The hunt's 14: Quick Look from ⌘K checked a file for a placeholder and not a folder — and
+    /// The hunt's 14: Quick Look from ⌘K checked a file for a placeholder and not a folder, and
     /// Quick Look of a Keynote deck in OneDrive reads the files inside it.
     #[test]
     fn quick_look_of_a_package_in_the_cloud_asks_before_it_downloads() {
@@ -1190,7 +1190,7 @@ mod tests {
         assert!(!title.contains('\n'), "{title:?}");
     }
 
-    /// I6 of the integration hunt: *Ask about this* is Ask, and is held back with Ask off — the
+    /// I6 of the integration hunt: *Ask about this* is Ask, and is held back with Ask off, the
     /// palette's catalogue is filtered by `ai::withholds_verb` (`ipc::commands::withhold_verbs`).
     #[test]
     fn ask_about_this_is_held_back_while_ask_is_off() {

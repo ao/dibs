@@ -2,16 +2,16 @@
 //! `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:157` requires of the real one.
 //!
 //! WHAT IS MODELLED, with the row that owns each rule:
-//!   * union by hash, `copy_count` summed, `first_copied_at` min, `last_copied_at` max — `DIBS-M62` 1-2
-//!   * idempotence over a set keyed by RECORD IDENTITY — `DIBS-M62` 3, identity from `record.rs`
-//!   * one surviving `clips.id`, the lexicographically smaller, flavours unioned — `DIBS-M62` 4
-//!   * the non-arithmetic fields taken WHOLE-RECORD from the earlier `first_copied_at` — `DIBS-M62` 5
+//!   * union by hash, `copy_count` summed, `first_copied_at` min, `last_copied_at` max, `DIBS-M62` 1-2
+//!   * idempotence over a set keyed by RECORD IDENTITY, `DIBS-M62` 3, identity from `record.rs`
+//!   * one surviving `clips.id`, the lexicographically smaller, flavours unioned, `DIBS-M62` 4
+//!   * the non-arithmetic fields taken WHOLE-RECORD from the earlier `first_copied_at`, `DIBS-M62` 5
 //!   * a tombstone beats an insert at a lower OR EQUAL stamp and loses to a strictly greater one,
-//!     and survives in the tombstone set either way — `DIBS-M63` 1-4
+//!     and survives in the tombstone set either way, `DIBS-M63` 1-4
 //!   * per-FIELD last-write-wins on a per-record Lamport stamp, with the lexicographically larger
-//!     device id breaking a tie — `DIBS-M65` 1-4, `DIBS-M66` 4
-//!   * commutative, associative and idempotent — `DIBS-M66` 1-3
-//!   * an age horizon over tombstones with 0 meaning unlimited — `DIBS-M64` 1-4
+//!     device id breaking a tie, `DIBS-M65` 1-4, `DIBS-M66` 4
+//!   * commutative, associative and idempotent, `DIBS-M66` 1-3
+//!   * an age horizon over tombstones with 0 meaning unlimited, `DIBS-M64` 1-4
 //!
 //! THREE RULES HERE ARE MINE AND NO SPEC STATES THEM. Each is marked `MODEL DECISION` at its site:
 //!   1. An insert at or below a tombstone's stamp contributes NOTHING to the surviving row, not even
@@ -123,8 +123,8 @@ pub fn equal(a: &History, b: &History) -> bool {
 /// Merge a set of identified records into a history. Pure: the only inputs are the records.
 pub fn merge(records: &[(RecordId, Record)]) -> History {
     // Step 1, and it is the step `DIBS-M62` criterion 3 turns on: key the input by record identity.
-    // Everything after this point is a reduction over a SET, so re-presenting the same file — the
-    // normal behaviour of the transport, per plan:33-34 — cannot change the answer.
+    // Everything after this point is a reduction over a SET, so re-presenting the same file, the
+    // normal behaviour of the transport, per plan:33-34, cannot change the answer.
     let mut by_id: BTreeMap<RecordId, Record> = BTreeMap::new();
     for (id, rec) in records {
         by_id.insert(id.clone(), rec.clone());
@@ -151,8 +151,8 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
     }
 
     // Step 2: one tombstone per hash. Highest stamp wins; the oldest `deleted_at` then the smallest
-    // record id break ties, so that `DIBS-M63` criterion 4 — a re-offered insert must not restamp the
-    // tombstone — holds because the winner is a function of the set.
+    // record id break ties, so that `DIBS-M63` criterion 4, a re-offered insert must not restamp the
+    // tombstone, holds because the winner is a function of the set.
     for (id, t) in &tombs {
         let better = match out.graves.get(&t.hash) {
             None => true,
@@ -179,7 +179,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
         // MODEL DECISION 1. An insert at or below the tombstone's stamp contributes nothing at all.
         // `DIBS-M63` criterion 3 gives the tie to the tombstone; criterion 2 requires that when an
         // insert does win, the surviving row's `copy_count` is "the insert's own count and not the
-        // sum of anything" — which is only true if the suppressed inserts are dropped whole.
+        // sum of anything", which is only true if the suppressed inserts are dropped whole.
         let surviving: Vec<&(RecordId, Insert)> = group
             .iter()
             .filter(|(_, i)| match grave_stamp {
@@ -198,7 +198,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
         }
 
         // `DIBS-M62` criterion 5: the non-arithmetic fields come whole-record from the record with
-        // the earlier `first_copied_at`. The record id breaks a tie, which no spec states — without
+        // the earlier `first_copied_at`. The record id breaks a tie, which no spec states, without
         // it the rule is not a function when two devices carry the same timestamp.
         let primary = surviving
             .iter()
@@ -285,7 +285,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
             None => {
                 // MODEL DECISION 2, and it is a gap in the specification: a pin, alias or label edit at
                 // a stamp ABOVE a tombstone has no rule in any of the 21 specs. Three readings are
-                // available — apply to a row that does not exist, let the edit resurrect the clip,
+                // available, apply to a row that does not exist, let the edit resurrect the clip,
                 // or drop the edit. This model DROPS it and says so, because resurrecting on a pin
                 // reintroduces exactly what `DIBS-M63` exists to forbid; a real ruling is needed.
                 let above = grave_stamp.map(|g| *stamp > g).unwrap_or(false);
@@ -309,7 +309,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
     // `DIBS-M65` open question 4, measured rather than argued: `pin_alias` is a per-clip field over a
     // namespace shared across clips, so per-clip convergence does not converge the namespace. Two
     // clips can legally converge onto one letter and one of them silently loses its chord. The
-    // merge cannot fix it — the fix is to key the record on the LETTER — so the model reports it.
+    // merge cannot fix it, the fix is to key the record on the LETTER, so the model reports it.
     let mut by_alias: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for clip in out.clips.values() {
         if let Some(a) = &clip.pin_alias {
@@ -319,7 +319,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
     for (alias, hashes) in by_alias {
         if hashes.len() > 1 {
             out.reports.push(format!(
-                "alias namespace collision: {} clips converged onto the chord {alias} ({}) — DIBS-M65 OQ4, no rule exists",
+                "alias namespace collision: {} clips converged onto the chord {alias} ({}): DIBS-M65 OQ4, no rule exists",
                 hashes.len(),
                 hashes.join(", ")
             ));
@@ -333,7 +333,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> History {
 
 /// Merge several record sets by re-merging their union. The model keeps the
 /// record sets around rather than merging histories, because a merge over HISTORIES would need a
-/// second set of rules and neither source document defines one — which is itself worth knowing.
+/// second set of rules and neither source document defines one, which is itself worth knowing.
 pub fn merge_all(sets: &[&[(RecordId, Record)]]) -> History {
     let mut all: Vec<(RecordId, Record)> = Vec::new();
     for s in sets {
@@ -490,7 +490,7 @@ mod tests {
         }
     }
 
-    /// `DIBS-M63` criterion 1: a stale insert loses, AND the tombstone survives in the set — the
+    /// `DIBS-M63` criterion 1: a stale insert loses, AND the tombstone survives in the set, the
     /// second half being what separates this from a filter.
     #[test]
     fn m63_c1_a_stale_insert_loses_to_a_tombstone_and_the_tombstone_survives() {
@@ -652,7 +652,7 @@ mod tests {
         assert_eq!(merge_all(&[&a, &a]).clips["H1"].copy_count, merge_all(&[&a]).clips["H1"].copy_count);
     }
 
-    /// `DIBS-M66` criterion 5 — the positive control for the other four. Two results with the same
+    /// `DIBS-M66` criterion 5: the positive control for the other four. Two results with the same
     /// clip count and tombstone count that differ in exactly one `copy_count` must come back
     /// unequal. A comparison that cannot fail is not a comparison.
     #[test]

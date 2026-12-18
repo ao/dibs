@@ -12,8 +12,8 @@ use std::sync::{Arc, Mutex};
 pub struct HotkeyRegistry {
     backend: Arc<dyn Hotkeys>,
     bindings: Mutex<HashMap<SurfaceId, String>>,
-    /// Held across every change of a registration — a bind, an unbind, a rebind's two halves and
-    /// the read of the settings it binds from — so two changes never interleave (final hunt 040
+    /// Held across every change of a registration, a bind, an unbind, a rebind's two halves and
+    /// the read of the settings it binds from, so two changes never interleave (final hunt 040
     /// #8). `set_setting` runs off the main thread since 0.4.0, and `MacHotkeys::register` is a
     /// round trip to it: Ask AI on read ⌥Space and went to the OS; off, meanwhile, released a chord
     /// that was not registered yet; then on's registration landed, and ⌥Space was taken from every
@@ -62,7 +62,7 @@ impl HotkeyRegistry {
         Ok(())
     }
 
-    /// Move a surface to a different accelerator, releasing the old one first — in one turn.
+    /// Move a surface to a different accelerator, releasing the old one first, in one turn.
     pub fn rebind(&self, surface: SurfaceId, accelerator: &str) -> Result<()> {
         let _turn = self.take_turn();
         self.unbind_in_turn(surface);
@@ -70,7 +70,7 @@ impl HotkeyRegistry {
     }
 
     /// Move a surface to the accelerator the settings give it now ([`configured_accelerator`]), and
-    /// hand `then` the accelerator and whether the OS took it — the read, the rebind and `then` in
+    /// hand `then` the accelerator and whether the OS took it, the read, the rebind and `then` in
     /// one turn, so of two rebinds at once the one that read the settings last binds last, and
     /// what `then` records (the hotkey banner's conflicts) is that one's too.
     pub fn rebind_configured<R>(
@@ -86,8 +86,8 @@ impl HotkeyRegistry {
         then(&accelerator, outcome)
     }
 
-    /// Run `work` in the registry's turn: for a registration that is not a surface's — the
-    /// stickies' chord (`stickies::commands`), on a backend of its own — so it is one more change
+    /// Run `work` in the registry's turn: for a registration that is not a surface's, the
+    /// stickies' chord (`stickies::commands`), on a backend of its own, so it is one more change
     /// that never interleaves with the others. Never from the main thread: a registration inside
     /// `work` waits for it.
     pub fn in_turn<R>(&self, work: impl FnOnce() -> R) -> R {
@@ -150,7 +150,7 @@ impl SurfaceId {
 ///
 /// One function for startup ([`bind_all_from_settings`]) and for every live
 /// rebind (`ipc::commands::rebind_surface`), so the two cannot disagree about
-/// whether a chord is held — which is the bug class `rebind_surface` was written
+/// whether a chord is held, which is the bug class `rebind_surface` was written
 /// to end.
 ///
 /// **Ask holds nothing while Ask AI is off.** Its chord opens a surface that is
@@ -303,13 +303,13 @@ mod tests {
 
     #[test]
     fn the_ask_chord_is_handed_to_the_os_only_while_ai_is_on() {
-        // ⌥Space with AI off would open a surface that is not drawn — and, being a *global*
+        // ⌥Space with AI off would open a surface that is not drawn, and, being a *global*
         // chord, it would also take the keystroke away from every other application for
         // nothing. So with `ai.enabled` false it is not registered at all, and the
         // keypress reaches the frontmost app as if Dibs were not there.
         let (_dir, settings) = settings_as_shipped();
         // Ask ships with no chord since 0.1.5 (it is ⌘5 in the window), so this is a user
-        // who gave it one — which is the case worth proving: a chord they chose is still
+        // who gave it one, which is the case worth proving: a chord they chose is still
         // withheld while AI is off.
         settings
             .set("hotkey.surface.ask", serde_json::json!("Alt+Space"))
@@ -335,7 +335,7 @@ mod tests {
         assert_eq!(reg.accelerator_for(SurfaceId::Ask).as_deref(), Some("Alt+Space"));
     }
 
-    /// A backend whose first `register` parks until the test lets it go — the main-thread round
+    /// A backend whose first `register` parks until the test lets it go, the main-thread round
     /// trip `MacHotkeys::register` makes, held open.
     struct ParkedHotkeys {
         inner: FakeHotkeys,
@@ -363,7 +363,7 @@ mod tests {
         // Final hunt 040 #8: `set_setting` runs off the main thread since 0.4.0, and a rebind was
         // a read of the settings, an unbind and a bind, with nothing held across them. Ask AI on
         // read ⌥Space and went to the OS; off, meanwhile, read "no chord" and released a chord
-        // that was not registered yet; then on's registration landed — ⌥Space grabbed from every
+        // that was not registered yet; then on's registration landed: ⌥Space grabbed from every
         // app with Ask AI off. A rebind now reads the settings and binds in one turn, so the one
         // that reads last binds last.
         let (_dir, settings) = settings_as_shipped();
@@ -391,7 +391,7 @@ mod tests {
                 off_done.store(true, std::sync::atomic::Ordering::SeqCst);
                 done
             });
-            // Every chance for off to finish first — a bounded count of yields, never a time. Held
+            // Every chance for off to finish first, a bounded count of yields, never a time. Held
             // to its turn it cannot; without one it does, and on's late registration wins.
             // A deadline, not a count of yields: under the whole suite's load (the container release gate,
             // 2026-12-07) a count ran out in milliseconds, before the thread or task it waits for was scheduled.
@@ -416,8 +416,8 @@ mod tests {
         // The turn is held across `MacHotkeys::register`, which waits for the main thread
         // (`tauri-plugin-global-shortcut` runs the OS call there and blocks on its answer). The
         // global-shortcut handler that routes a keypress runs ON the main thread and reads
-        // `all()`: if routing waited for the turn, a chord pressed during a rebind — Ask AI
-        // switched in Settings — would leave the main thread waiting for a worker that waits for
+        // `all()`: if routing waited for the turn, a chord pressed during a rebind, Ask AI
+        // switched in Settings, would leave the main thread waiting for a worker that waits for
         // the main thread, and the app would hang. Routing reads only `bindings`, so it answers
         // while the rebind is parked. A bounded count of yields, never a time; on a regression
         // the parked rebind is let go, so the test fails rather than hangs.
@@ -464,7 +464,7 @@ mod tests {
             (answered, routing.join().unwrap())
         });
 
-        assert!(answered, "routing a keypress waited for a rebind's turn — the main thread would deadlock");
+        assert!(answered, "routing a keypress waited for a rebind's turn, the main thread would deadlock");
         assert_eq!(routed, Some(SurfaceId::Clipboard));
         assert_eq!(reg.accelerator_for(SurfaceId::Ask).as_deref(), Some("Alt+Space"));
     }
@@ -472,7 +472,7 @@ mod tests {
     #[test]
     fn switching_ai_off_releases_the_ask_chord_without_touching_the_others() {
         // `set_setting`'s `ai.enabled` arm rebinds Ask to `configured_accelerator`, the same
-        // value startup binds — so turning AI off takes effect now rather than at the next
+        // value startup binds, so turning AI off takes effect now rather than at the next
         // launch (the stale-hotkey bug `rebind_surface` exists for), and turning it on
         // registers the chord the user had chosen, not the default.
         let (_dir, settings) = settings_as_shipped();

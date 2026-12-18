@@ -1,9 +1,9 @@
-//! The path inside a macOS bookmark — the `book…` blob Finder stores for a sidebar favourite, a
-//! recent folder and an alias file — read from its bytes, never resolved.
+//! The path inside a macOS bookmark, the `book…` blob Finder stores for a sidebar favourite, a
+//! recent folder and an alias file, read from its bytes, never resolved.
 //!
 //! **Read, not resolved**, on purpose. `NSURL URLByResolvingBookmarkData:` would find a file
 //! that has moved, and to do that it may mount a server, wake a disk or ask a File Provider to
-//! enumerate a cloud folder — none of which listing the user's places should ever do. The path
+//! enumerate a cloud folder, none of which listing the user's places should ever do. The path
 //! as it was saved is all a place row needs; whether it is still there is one `stat` the caller
 //! makes, or does not.
 //!
@@ -111,8 +111,8 @@ pub fn parse(bytes: &[u8]) -> Option<Bookmark> {
             let key = u32_at(bytes, record)?;
             let offset = u32_at(bytes, record.checked_add(4)?)?;
             // The first table describes the bookmark's target; a later one can describe something
-            // else — for a folder on a mounted disk image, the image's own file in
-            // `/private/var/folders/…` — so the first answer for each key is the one kept.
+            // else, for a folder on a mounted disk image, the image's own file in
+            // `/private/var/folders/…`, so the first answer for each key is the one kept.
             match key {
                 KEY_PATH if components.is_none() => components = blob.strings(offset),
                 KEY_NAME if name.is_none() => name = blob.string(offset),

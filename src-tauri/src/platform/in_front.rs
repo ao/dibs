@@ -1,4 +1,4 @@
-//! A native confirmation in front of the panel, and the keyboard handed back after — the order
+//! A native confirmation in front of the panel, and the keyboard handed back after, the order
 //! of the steps, here so it is tested on every platform; `platform/macos/alert.rs` is the AppKit
 //! host (`MacAlertConfirmer`).
 //!
@@ -6,14 +6,14 @@
 //!
 //! "Turn on shell commands?" was a `display alert` in an `osascript` of its own. That process is
 //! an ordinary app: its alert is a window at the normal modal level, and the panel sits at 101
-//! (`NSPopUpMenuWindowLevel`), above ordinary windows and modal dialogs alike — so the alert
+//! (`NSPopUpMenuWindowLevel`), above ordinary windows and modal dialogs alike, so the alert
 //! opened **behind** the panel that asked for it (the owner's report, 2026-10-28). Over a
 //! full-screen app it was worse: activating another app there switches Spaces.
 //!
 //! So the alert is Dibs's own, in process, and drawn the way *Save image as…* already is
 //! (`save_dialog.rs`, whose reasons hold here):
 //!
-//! 1. **Before anything moves,** who was frontmost and which window had the keyboard are read —
+//! 1. **Before anything moves,** who was frontmost and which window had the keyboard are read,
 //!    activating Dibs changes both answers.
 //! 2. **Dibs becomes a `Regular` app and active,** because an `Accessory` app cannot reliably
 //!    make itself active, and an alert in an inactive app draws but does not get the keys.
@@ -22,15 +22,15 @@
 //!    full-screen ones included, whatever orders the panel front meanwhile. One above and not at
 //!    the panel's own level: the alert has no pop-up menus to keep in front of it, which is
 //!    what kept the save dialog at 101.
-//! 4. **Cancel is the first button, so it is the default** — ↵ and ⎋ both say no; a ↵ still
+//! 4. **Cancel is the first button, so it is the default**: ↵ and ⎋ both say no; a ↵ still
 //!    held from the panel cannot say yes. The alert is modal: nothing in the panel acts while
 //!    it is up.
 //! 5. **After, yes or no,** Dibs goes back to `Accessory`, hands activation back to the app
 //!    that had it (or deactivates, when that was Dibs), and makes the panel key again once the
-//!    window server says Dibs is no longer active — so the field has the keyboard, and the
+//!    window server says Dibs is no longer active, so the field has the keyboard, and the
 //!    next paste is not refused as a paste into Dibs.
 
-/// The button that says no — first, and so the default.
+/// The button that says no, first, and so the default.
 pub const CANCEL: &str = "Cancel";
 
 /// How far above the panel's level the alert is drawn.
@@ -54,7 +54,7 @@ impl Alert<'_> {
 
 /// What the confirmation needs from the platform, in the order [`confirm_in_front`] calls it.
 pub trait AlertHost {
-    /// The process that is frontmost now — the one to hand activation back to.
+    /// The process that is frontmost now, the one to hand activation back to.
     fn frontmost_app(&self) -> Option<i32>;
     /// Dibs's own process.
     fn this_app(&self) -> i32;

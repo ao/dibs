@@ -2,6 +2,6 @@
 
 /**
  * A retirement this Mac read: the Mac that wrote it, in its own words, and whether it was "A Mac
- * was lost…" — then that Mac shows the new recovery code to type here.
+ * was lost…", then that Mac shows the new recovery code to type here.
  */
 export type SyncRetirement = { by: string, lost: boolean, };

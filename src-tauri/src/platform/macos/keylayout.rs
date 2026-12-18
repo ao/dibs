@@ -7,7 +7,7 @@
 //! "on Dvorak, AZERTY and Colemak alike". Half of that is true and the conclusion is
 //! backwards: the keycode is physical, which is precisely why the *character* it produces
 //! is the layout's decision. Asked what types `v`, macOS answers keycode 9 on ABC, U.S.,
-//! AZERTY, QWERTZ, Colemak and Cyrillic — and **47 on Dvorak, 43 on Dvorak-Right, 8 on
+//! AZERTY, QWERTZ, Colemak and Cyrillic, and **47 on Dvorak, 43 on Dvorak-Right, 8 on
 //! Turkish and Turkish-Standard**. On Dvorak, ⌘ plus keycode 9 is ⌘K.
 //!
 //! TextExpander has shipped a preference for this hazard for years and names the
@@ -23,7 +23,7 @@
 //! layout names, because a table of known layouts is the same assumption one level up and
 //! the next custom layout defeats it. None of these calls is deprecated (§0):
 //! `TextInputSources.h` and `UnicodeUtilities.h` carry availability, not deprecation, and
-//! the deprecated route is the one this does **not** take — `KLGetCurrentKeyboardLayout`
+//! the deprecated route is the one this does **not** take: `KLGetCurrentKeyboardLayout`
 //! and `KeyTranslate`.
 //!
 //! Four decisions worth the words.
@@ -33,12 +33,12 @@
 //! `com.apple.keylayout.DVORAK-QWERTYCMD` exists in order to *be* QWERTY while ⌘ is held:
 //! it reports `v` at 47 unmodified and at **9** with ⌘, so the unmodified question would
 //! send ⌘. instead of paste on the one layout whose entire purpose is this. The same
-//! question is also what makes non-Latin layouts work at all — Russian, Hebrew and Greek
+//! question is also what makes non-Latin layouts work at all: Russian, Hebrew and Greek
 //! produce no `v` from any key unmodified, and all three answer keycode 9 with ⌘ held,
 //! because the layout data itself carries a Latin map for command chords.
 //!
 //! **A refusal rather than a guess.** `com.apple.keylayout.Turkmen` ships with macOS and has
-//! no `v` on any key in either state — the Turkmen alphabet has no `v`. There is no keycode
+//! no `v` on any key in either state, the Turkmen alphabet has no `v`. There is no keycode
 //! that can paste there, so [`LayoutCache::resolve`] fails with the layout's name and
 //! `paster.rs` hands that to the user (§1.1). Falling back to 9 would post ⌘ plus whatever
 //! key 9 is on that layout, which is a chord the user never asked for arriving in their
@@ -51,11 +51,11 @@
 //! currently-selected keyboard input source is an input method or mode, the
 //! TISInputSourceRef refers to the keyboard layout being used by that input method or mode"
 //! (`TextInputSources.h`). Of the 318 input sources installed on a stock macOS 26, every
-//! one lacking `uchr` data is an input method — Kotoeri, SCIM, Hangul — never a layout. A
+//! one lacking `uchr` data is an input method, Kotoeri, SCIM, Hangul, never a layout. A
 //! second path today would be a branch no test can reach; if a *layout* with no `uchr` data
 //! is ever observed, that call is the fix.
 //!
-//! **One thread at a time**, because HIToolbox `abort()`s the process when two ask at once —
+//! **One thread at a time**, because HIToolbox `abort()`s the process when two ask at once,
 //! see [`TEXT_INPUT_SERVICES`], which is the single most surprising thing in this file and
 //! was found by the test binary dying rather than failing.
 
@@ -70,7 +70,7 @@ use std::sync::Mutex;
 
 /// Every virtual keycode a Mac keyboard can report.
 ///
-/// macOS virtual keycodes are 7-bit — `CGKeyCode` is 16 bits wide, but the `uchr` key maps
+/// macOS virtual keycodes are 7-bit: `CGKeyCode` is 16 bits wide, but the `uchr` key maps
 /// are defined over `0x00..=0x7F` and nothing above that is a key. Walking the whole range
 /// rather than a curated list is the point: a custom layout is free to put `v` anywhere,
 /// including on a keypad key, and a curated list would be the table this module exists to
@@ -83,7 +83,7 @@ pub const CANDIDATE_KEYCODES: RangeInclusive<u16> = 0..=127;
 /// DVORAK-QWERTYCMD, Russian and Hebrew.
 const CMD_KEY_STATE: u32 = 0x0100 >> 8;
 
-/// `kUCKeyActionDown` — we are asking about a key being pressed, which is the event we post.
+/// `kUCKeyActionDown`: we are asking about a key being pressed, which is the event we post.
 const KEY_ACTION_DOWN: u16 = 0;
 
 /// `kUCKeyTranslateNoDeadKeysMask`. Without it, walking the keyboard would leave a dead-key
@@ -95,7 +95,7 @@ const NO_DEAD_KEYS: u32 = 1;
 /// Build character → keycode by asking one layout what each of its physical keys types.
 ///
 /// Pure over `typed`, so the searching half is testable against layouts nobody has
-/// installed — §2's "put the decisions in a pure module". The effectful half is
+/// installed: §2's "put the decisions in a pure module". The effectful half is
 /// [`TisLayouts`], which supplies `typed` from `UCKeyTranslate`.
 ///
 /// Lowest keycode wins where two keys produce the same character (a keypad `1` and the
@@ -114,9 +114,9 @@ pub fn reverse_map(mut typed: impl FnMut(u16) -> Option<char>) -> BTreeMap<char,
 /// characters live.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Layout {
-    /// `com.apple.keylayout.Dvorak` — stable and unlocalised, so it can key the cache.
+    /// `com.apple.keylayout.Dvorak`: stable and unlocalised, so it can key the cache.
     pub id: String,
-    /// "Dvorak" — what the menu bar calls it, so a refusal can name what the user sees.
+    /// "Dvorak", what the menu bar calls it, so a refusal can name what the user sees.
     /// Falls back to the id, because a message with no name in it is a message the user
     /// cannot act on.
     pub name: String,
@@ -153,7 +153,7 @@ pub trait LayoutSource: Send + Sync {
 /// switches layout mid-session must not keep the old keycode.** That is the whole reason
 /// this type exists, and `kTISNotifySelectedKeyboardInputSourceChanged` is the notification
 /// that would announce it. This does not observe that notification, because doing so needs a
-/// pumped run loop — which means it cannot be exercised by any test, and a correctness
+/// pumped run loop, which means it cannot be exercised by any test, and a correctness
 /// mechanism no test can reach is how the original defect survived. Re-reading the
 /// fingerprint is synchronous, costs two framework calls on a path that runs at human speed,
 /// and is right in a unit test and in `tauri dev` alike.
@@ -222,7 +222,7 @@ extern "C" {
 
     /// The `keyboardType` argument `UCKeyTranslate` wants.
     ///
-    /// Not deprecated — `Events.h` gives it availability from 10.0 and no deprecation — and
+    /// Not deprecated, `Events.h` gives it availability from 10.0 and no deprecation, and
     /// it is the input Apple's own documentation names for this call. CoreGraphics states
     /// the same fact through `CGEventSourceGetKeyboardType`, but that needs a raw
     /// `CGEventSourceRef`, which the `core-graphics` crate only hands out through the
@@ -259,20 +259,20 @@ extern "C" {
 /// survives two thousand rounds.
 ///
 /// Paste-back runs on whichever thread the IPC command arrives on, and an aborted process is
-/// not a failure mode a clipboard manager may have — the user loses the app mid-gesture. So
+/// not a failure mode a clipboard manager may have, the user loses the app mid-gesture. So
 /// every TIS call in Dibs goes through here. The lock is uncontended in practice: it is
 /// held for two framework calls on a path that runs at the speed of a keystroke.
 static TEXT_INPUT_SERVICES: Mutex<()> = Mutex::new(());
 
-/// Run `f` with the input source of the active keyboard layout, one thread at a time — and, in
+/// Run `f` with the input source of the active keyboard layout, one thread at a time, and, in
 /// the app, **on the main thread only**.
 ///
 /// The second rule is macOS 26's: asked off the main thread while its input-source list refreshes
-/// (after a layout switch, say), HIToolbox traps — `islGetInputSourceListWithAdditions` →
-/// `dispatch_assert_queue_fail`, SIGTRAP — reported against other apps doing exactly this
+/// (after a layout switch, say), HIToolbox traps, `islGetInputSourceListWithAdditions` →
+/// `dispatch_assert_queue_fail`, SIGTRAP, reported against other apps doing exactly this
 /// (entune #27, deskflow #10136, mechvibes-dx #95). No test sees it, because nothing refreshes
 /// the list in a test; it surfaced when `paste_clip` moved off the main thread and was moved back
-/// (the verifier, 2026-10-15). So off the main thread this refuses, by name, rather than ask —
+/// (the verifier, 2026-10-15). So off the main thread this refuses, by name, rather than ask,
 /// a refused paste the toast explains, where the trap is the app gone mid-gesture. Not in this
 /// crate's own tests, whose threads are never the main one and whose list never refreshes: the
 /// stress test below asks from four of them on purpose.
@@ -361,8 +361,8 @@ impl InputSource {
 
     /// A string property of this input source, or `None` if it carries none.
     fn string(&self, key: CFStringRef) -> Option<String> {
-        // SAFETY: `TISGetInputSourceProperty` follows the Get rule — the value belongs to
-        // the input source, which outlives this call — so the wrapper retains it and
+        // SAFETY: `TISGetInputSourceProperty` follows the Get rule, the value belongs to
+        // the input source, which outlives this call, so the wrapper retains it and
         // releases its own reference on drop.
         unsafe {
             let value = TISGetInputSourceProperty(self.0, key) as CFStringRef;
@@ -375,7 +375,7 @@ impl InputSource {
     /// `TextInputSources.h`: the value is NULL "if the input source is not a keyboard
     /// layout, or is a keyboard layout for which only 'KCHR' data is available".
     fn key_layout_data(&self) -> Option<CFData> {
-        // SAFETY: as `string` — Get rule, retained by the wrapper.
+        // SAFETY: as `string`: Get rule, retained by the wrapper.
         unsafe {
             let value = TISGetInputSourceProperty(self.0, kTISPropertyUnicodeKeyLayoutData)
                 as CFDataRef;
@@ -422,7 +422,7 @@ unsafe fn character_for(key_layout: &[u8], keyboard_type: u32, keycode: u16) -> 
         buffer.as_mut_ptr(),
     );
 
-    // A key that types nothing — every modifier, the function row, the eject key — is the
+    // A key that types nothing, every modifier, the function row, the eject key, is the
     // ordinary case, not an error: 107 of the 128 candidates produce text on a U.S. layout.
     if status != 0 || length == 0 {
         return None;
@@ -444,7 +444,7 @@ mod tests {
     /// Deliberately not a copy of any real `uchr` blob: what needs testing is the search and
     /// the cache, and a test that had to install Dvorak to run would run nowhere.
     struct ScriptedSource {
-        /// What `fingerprint` answers, changeable mid-test — that *is* the layout switch.
+        /// What `fingerprint` answers, changeable mid-test, that *is* the layout switch.
         fingerprint: Mutex<String>,
         /// keycode → character, per layout id.
         layouts: Vec<(String, Vec<(u16, char)>)>,
@@ -510,7 +510,7 @@ mod tests {
     fn the_key_that_types_v_is_derived_from_the_layout_rather_than_a_constant() {
         // The original defect exactly: `const KEY_V: u16 = 9` was posted on every layout,
         // so ⌘V was ⌘K for every Dvorak user in the product's only primary verb. Asserts a
-        // *relationship* — same question, two layouts, two answers — because asserting `9`
+        // *relationship*, same question, two layouts, two answers, because asserting `9`
         // on QWERTY is a test a hardcoded constant passes.
         let qwerty = reverse_map(|k| QWERTY.iter().find(|(c, _)| *c == k).map(|(_, ch)| *ch));
         let dvorak = reverse_map(|k| DVORAK.iter().find(|(c, _)| *c == k).map(|(_, ch)| *ch));
@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn a_layout_with_no_v_resolves_to_nothing_rather_than_to_keycode_nine() {
-        // Turkmen is real and ships with macOS. The tempting fallback — "no answer, use 9" —
+        // Turkmen is real and ships with macOS. The tempting fallback, "no answer, use 9",
         // would post ⌘ plus whatever key 9 is there (`ý`), which is a chord the user never
         // pressed arriving in their document.
         let turkmen = reverse_map(|k| TURKMEN.iter().find(|(c, _)| *c == k).map(|(_, ch)| *ch));
@@ -565,7 +565,7 @@ mod tests {
     #[test]
     fn a_layout_with_no_v_is_refused_by_name_rather_than_answered() {
         // §1.1: this error message is what reaches the toast, so the test asserts the text
-        // names the layout. "Paste failed" alone tells the user nothing they can act on —
+        // names the layout. "Paste failed" alone tells the user nothing they can act on,
         // the whole point of carrying the name this far.
         let cache = LayoutCache::new(ScriptedSource::new(&[("Turkmen", TURKMEN)]));
 
@@ -622,8 +622,8 @@ mod tests {
     fn the_active_layout_answers_and_the_key_it_names_really_types_v() {
         // The live query, asserted as a round trip so it holds on any machine: whatever
         // keycode this layout puts `v` on, asking that key again must answer `v`. That
-        // catches the things a scripted layout cannot — a wrong `modifierKeyState`, a
-        // mis-declared `UniCharCount` width, an unretained `CFData` — while staying true on
+        // catches the things a scripted layout cannot, a wrong `modifierKeyState`, a
+        // mis-declared `UniCharCount` width, an unretained `CFData`, while staying true on
         // a Dvorak Mac, where the same assertion holds with a different number.
         let layout = match TisLayouts.read() {
             Ok(layout) => layout,
@@ -695,7 +695,7 @@ mod tests {
     /// `cargo test -- --ignored the_us_family_layouts_put_v_on_keycode_nine`
     ///
     /// Kept rather than deleted because it is the only check that the derived number agrees
-    /// with the constant this module replaced — i.e. that the fix did not change behaviour
+    /// with the constant this module replaced, i.e. that the fix did not change behaviour
     /// for the layout almost everyone uses, which is the regression a live Mac can see and
     /// CI cannot.
     #[test]
@@ -705,7 +705,7 @@ mod tests {
         assert_eq!(
             layout.keycode_for('v'),
             Some(9),
-            "{} does not put v on 9 — is this machine on Dvorak?",
+            "{} does not put v on 9, is this machine on Dvorak?",
             layout.name
         );
     }

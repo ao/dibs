@@ -1,4 +1,4 @@
-//! Apple's on-device model as an Ask provider — `ProviderId::Apple`, the one that needs no key,
+//! Apple's on-device model as an Ask provider: `ProviderId::Apple`, the one that needs no key,
 //! no account and no network (DIBS-140), and the one Ask is on with by default where it can run
 //! (the owner's decision, 2026-10-28; `ai::on_device` makes it).
 //!
@@ -16,7 +16,7 @@
 //!
 //! - **No model-driven tools in v1.** The on-device model's tool calling would put a
 //!   4,096-token model in charge of what is looked up. Instead `AiService` runs the offline
-//!   calculators — and the look-ups, only with `ai.tools` on — *before* sending, shows them as
+//!   calculators, and the look-ups, only with `ai.tools` on, *before* sending, shows them as
 //!   tool cards, and puts what they found in the prompt ([`AiProvider::calls_tools`] is false
 //!   here; `service::AiService::presend`).
 //! - **Only the on-device model.** Apple's off-device server model is never named in Rust or
@@ -42,7 +42,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 /// The provider id: the `ai.defaultProvider` variant and the `conversations.provider` column. No
-/// keychain account is ever read under it — the model needs no key.
+/// keychain account is ever read under it, the model needs no key.
 pub const ID: &str = "apple";
 /// What the provider is called in front of a human.
 pub const DISPLAY_NAME: &str = "Apple on-device";
@@ -73,7 +73,7 @@ pub enum Reason {
     OsTooOld,
     /// This build has no bridge to the model: a non-macOS build, or an SDK without FoundationModels.
     NotBuilt,
-    /// A reason newer than this file, or the bridge could not be asked — its words.
+    /// A reason newer than this file, or the bridge could not be asked, its words.
     Other(String),
 }
 
@@ -122,8 +122,8 @@ impl Reason {
         }
     }
 
-    /// Whether this can change while Dibs runs — the user turning Apple Intelligence on, a
-    /// download finishing — and so is worth watching (`ai::on_device`). A Mac does not become
+    /// Whether this can change while Dibs runs, the user turning Apple Intelligence on, a
+    /// download finishing, and so is worth watching (`ai::on_device`). A Mac does not become
     /// eligible, and an OS does not update, under a running process.
     pub fn can_change(&self) -> bool {
         matches!(self, Reason::AppleIntelligenceNotEnabled | Reason::ModelNotReady | Reason::Other(_))
@@ -155,11 +155,11 @@ pub struct Generation {
     pub instructions: String,
     pub prompt: String,
     /// `maximumResponseTokens`, or `None` for none: a Mac that cannot count tokens (before macOS
-    /// 26.4) is given no cap, so that how the answer ended says whether it finished — a normal end,
+    /// 26.4) is given no cap, so that how the answer ended says whether it finished, a normal end,
     /// or the framework's error for running out of window ([`Apple::complete`]).
     pub max_response_tokens: Option<usize>,
     pub temperature: Option<f64>,
-    /// Streamed (`streamResponse`), or answered whole (`respond(to:)`) — the one retry after
+    /// Streamed (`streamResponse`), or answered whole (`respond(to:)`), the one retry after
     /// macOS rate-limited a stream ([`FailureKind::RateLimited`]).
     pub stream: bool,
 }
@@ -169,7 +169,7 @@ pub struct Generation {
 pub enum FailureKind {
     /// The prompt did not fit after all (`exceededContextWindowSize`).
     ContextWindow,
-    /// The model went away — Apple Intelligence switched off mid-answer, an update (`assetsUnavailable`).
+    /// The model went away: Apple Intelligence switched off mid-answer, an update (`assetsUnavailable`).
     AssetsUnavailable,
     /// Apple's safety rules stopped it (`guardrailViolation`).
     Guardrail,
@@ -181,7 +181,7 @@ pub enum FailureKind {
     RateLimited,
     /// Another answer is under way in the same session (`concurrentRequests`).
     ConcurrentRequests,
-    /// The model is unavailable at start — the bridge re-checks.
+    /// The model is unavailable at start, the bridge re-checks.
     Unavailable,
     /// Cancelled at the bridge.
     Cancelled,
@@ -274,7 +274,7 @@ pub enum Piece {
     Failed(Failure),
 }
 
-/// Apple's on-device model — the real one in `platform::macos::native::fm`, a [`fake::FakeOnDevice`]
+/// Apple's on-device model: the real one in `platform::macos::native::fm`, a [`fake::FakeOnDevice`]
 /// in tests, and [`NotBuilt`] wherever there is no bridge.
 pub trait OnDeviceModel: Send + Sync {
     /// Asked fresh each time: a property read, no model loaded. Cheap, but a framework call, so
@@ -284,14 +284,14 @@ pub trait OnDeviceModel: Send + Sync {
     /// Start generating. Returns at once; the answer arrives through [`OnDeviceStream::next`].
     fn start(&self, generation: &Generation) -> std::result::Result<Arc<dyn OnDeviceStream>, Failure>;
 
-    /// How many tokens `text` is to the model itself — `SystemLanguageModel.tokenCount(for:)`,
-    /// macOS 26.4 and later — or `None` where it cannot be asked. Blocks; called on the blocking
+    /// How many tokens `text` is to the model itself, `SystemLanguageModel.tokenCount(for:)`,
+    /// macOS 26.4 and later, or `None` where it cannot be asked. Blocks; called on the blocking
     /// pool, and only for an answer the estimate puts at its cap (`Apple::read`).
     fn token_count(&self, _text: &str) -> Option<usize> {
         None
     }
 
-    /// Whether [`Self::token_count`] can answer here at all — macOS 26.4 and later. Decides how an
+    /// Whether [`Self::token_count`] can answer here at all, macOS 26.4 and later. Decides how an
     /// answer's end is read (`Apple::complete`). Must not block.
     fn counts_tokens(&self) -> bool {
         false
@@ -305,7 +305,7 @@ pub trait OnDeviceStream: Send + Sync {
     fn next(&self, wait: Duration) -> Piece;
 
     /// Stop generating and release the stream. Idempotent, and called once the turn is over
-    /// however it ended — after a finished answer it only releases.
+    /// however it ended, after a finished answer it only releases.
     fn cancel(&self);
 }
 
@@ -394,7 +394,7 @@ pub fn unavailable(reason: &Reason) -> AiError {
     AiError::Unavailable { provider: ID.to_owned(), message: reason.objection() }
 }
 
-/// Cancels the stream at the bridge when the turn is over — dropped, finished or failed.
+/// Cancels the stream at the bridge when the turn is over, dropped, finished or failed.
 struct CancelOnDrop(Arc<dyn OnDeviceStream>);
 
 impl Drop for CancelOnDrop {
@@ -403,7 +403,7 @@ impl Drop for CancelOnDrop {
     }
 }
 
-/// How one stream ended, for [`Apple::complete`]'s retries — each made at most once.
+/// How one stream ended, for [`Apple::complete`]'s retries, each made at most once.
 enum Ended {
     /// A terminal event went to the panel, or the receiver is gone (⎋).
     Over,
@@ -421,8 +421,8 @@ fn near_the_cap(count: usize, cap: usize) -> bool {
     count + cap / 50 + 8 >= cap
 }
 
-/// The card that says what Apple's model will not see of a question — earlier messages left out,
-/// the end of the question, of what was attached or of the instructions — or `None` when all of
+/// The card that says what Apple's model will not see of a question, earlier messages left out,
+/// the end of the question, of what was attached or of the instructions, or `None` when all of
 /// it fits. Made by `AiService` before sending, and again here when the model asks for less, so
 /// the card is always about what was sent (`call_id` "pre/fit", which the panel replaces).
 pub fn fit_card(fitted: &budget::Fitted, dialogue: &[Message], bare: bool) -> Option<super::tools::ToolCard> {
@@ -549,7 +549,7 @@ impl Apple {
             let model = self.model.clone();
             // The guard is made on the blocking thread, the moment the stream exists: a turn
             // stopped while the start is under way drops this future, and tokio then drops the
-            // finished task's output — the guard — which cancels the stream at the bridge. Made
+            // finished task's output, the guard, which cancels the stream at the bridge. Made
             // here, after the await, a stop in that gap left the model generating, and its slot in
             // the bridge's table held, for good (found by `tests/chaos_on_device.rs`).
             let started = tokio::task::spawn_blocking(move || model.start(&generation).map(CancelOnDrop))
@@ -576,8 +576,8 @@ impl Apple {
                     return Err(failed(failure, tx, ask).await);
                 }
                 // Once: FoundationModels limits a background app's streams and suggests
-                // `respond(to:)`. Unmeasured — Apple Intelligence is off on the Mac this was
-                // written on — so the log says when it happens.
+                // `respond(to:)`. Unmeasured, Apple Intelligence is off on the Mac this was
+                // written on, so the log says when it happens.
                 Ended::RateLimitedBeforeAnyText if stream => {
                     tracing::info!(provider = ID, "macOS rate-limited the stream; asking once more, unstreamed");
                     stream = false;
@@ -592,8 +592,8 @@ impl Apple {
         }
     }
 
-    /// Pull the stream to its end, forwarding every new piece of text. `guard` — held until this
-    /// returns — cancels the stream at the bridge however it returns, or when the future is
+    /// Pull the stream to its end, forwarding every new piece of text. `guard`, held until this
+    /// returns, cancels the stream at the bridge however it returns, or when the future is
     /// dropped mid-wait.
     async fn read(&self, guard: CancelOnDrop, answer_room: Option<usize>, tx: &mpsc::Sender<StreamEvent>, ask: &mut Ask<'_>) -> Result<Ended> {
         let stream = guard.0.clone();
@@ -660,7 +660,7 @@ impl Apple {
                     }
                     // FoundationModels ends an answer that reaches `maximumResponseTokens` as if it
                     // had finished. An answer at the cap is taken to have been cut there, and said
-                    // so — as a failure, so ↵ cannot paste half a rewrite over the text it was made
+                    // so, as a failure, so ↵ cannot paste half a rewrite over the text it was made
                     // from (`reached_the_cap`). With no cap set (`answer_room` `None`, a Mac that
                     // cannot count), a normal end is a finished answer.
                     let capped = match answer_room {
@@ -683,7 +683,7 @@ impl Apple {
                     if failure.kind == FailureKind::RateLimited && differ.shown().is_empty() {
                         return Ok(Ended::RateLimitedBeforeAnyText);
                     }
-                    // The window filled while the answer was being written — with no cap set, how a
+                    // The window filled while the answer was being written, with no cap set, how a
                     // long answer ends: cut short, and said so, never passed off as finished.
                     if failure.kind == FailureKind::ContextWindow {
                         let message = "Apple's on-device model ran out of room before the answer finished, so it is \
@@ -697,12 +697,12 @@ impl Apple {
         }
     }
 
-    /// Whether `answer` reached `cap` tokens — where FoundationModels stops it without a word.
+    /// Whether `answer` reached `cap` tokens, where FoundationModels stops it without a word.
     ///
     /// Asked only where a cap was set, which is a Mac that counts tokens (`Apple::complete`). The
     /// estimate leans high for every script, so an answer it puts under the cap was under it, and
     /// nothing more is asked. At or over, the estimate cannot tell a long finished answer from a
-    /// cut one — English runs about four characters a token, and it counts three — so the model's
+    /// cut one, English runs about four characters a token, and it counts three, so the model's
     /// own count decides (macOS 26.4's `tokenCount(for:)`); a count that does not come (five
     /// seconds) leaves the estimate standing, erring towards "cut short" rather than a paste of
     /// half a text.
@@ -719,8 +719,8 @@ impl Apple {
     }
 }
 
-/// End the turn with `message`, both ways — an event beside whatever is on screen, and the error
-/// `complete` returns — as `provider::decode_failed` does for the HTTP providers.
+/// End the turn with `message`, both ways, an event beside whatever is on screen, and the error
+/// `complete` returns, as `provider::decode_failed` does for the HTTP providers.
 ///
 /// The log gets `why`, a fixed phrase, and never `message`: a failure's sentence can carry the
 /// framework's own words ([`Failure::sentence`] for [`FailureKind::Other`]), which can quote the
@@ -777,7 +777,7 @@ mod tests {
     #[test]
     fn every_reason_apple_gives_reads_as_a_sentence_with_its_fix() {
         // The three reasons `SystemLanguageModel` reports and Dibs's own, each to copy a person
-        // can act on — the switch's place for the one they can fix, the wait for the download.
+        // can act on, the switch's place for the one they can fix, the wait for the download.
         let cases = [
             ("appleIntelligenceNotEnabled", "System Settings › Apple Intelligence & Siri"),
             ("modelNotReady", "downloading"),
@@ -880,7 +880,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_model_that_never_answers_keeps_the_turn_alive_and_a_cancel_stops_it() {
         // The model loads and says nothing. The panel must hear the turn is alive (its watchdog
-        // gives up after three minutes of silence), and ⎋ — the future dropped — must reach the
+        // gives up after three minutes of silence), and ⎋, the future dropped, must reach the
         // bridge as a cancel.
         let model = Arc::new(FakeOnDevice::scripted(Script::silent()));
         let apple = Apple::new(model.clone()).with_limits(Limits { poll: Duration::from_millis(5), stall: Duration::from_secs(600) });
@@ -910,7 +910,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_turn_stopped_while_the_generation_starts_still_stops_it() {
         // ⎋ while a cold model is still starting: the future is dropped mid-start, and the stream
-        // that start goes on to return must still be cancelled at the bridge — a stream nobody
+        // that start goes on to return must still be cancelled at the bridge, a stream nobody
         // holds would generate, and keep its slot in the bridge's table, for good.
         let model = Arc::new(FakeOnDevice::scripted(Script::silent()));
         model.slow_start(Duration::from_millis(150));
@@ -1091,7 +1091,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_japanese_rewrite_as_long_as_its_text_is_a_finished_answer_and_pasteable() {
         // The bug hunt's #1: a 150-character Japanese text was given a cap of 275 tokens, and its
-        // 156-character rewrite — 312 by the estimate, two a character — read as cut short, so ↵
+        // 156-character rewrite, 312 by the estimate, two a character, read as cut short, so ↵
         // refused to paste a finished answer.
         let source: String = "これは元の文章です。".chars().cycle().take(150).collect();
         let answer = "これは書き直した文です。".repeat(13);
@@ -1139,7 +1139,7 @@ mod tests {
     async fn a_mac_that_cannot_count_sets_no_cap_and_reads_the_end_the_framework_gives() {
         // The re-check, for macOS 26.0–26.3, which has no `tokenCount(for:)`: the estimate (three
         // characters a token, on purpose high) put a long *finished* English answer past the cap,
-        // and with nothing to ask it stood — the answer was called cut short, and ↵ refused it.
+        // and with nothing to ask it stood, the answer was called cut short, and ↵ refused it.
         // FoundationModels ends an answer at `maximumResponseTokens` without a word, but with no
         // cap it ends it itself: normally when it is finished, with `exceededContextWindowSize`
         // when the window filled first. So where it cannot count, no cap is set, and the end is read.
@@ -1179,8 +1179,8 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn a_rate_limited_stream_is_asked_once_more_whole_and_never_a_third_time() {
-        // FoundationModels rate-limits an app "running in the background" — an accessory app like
-        // Dibs may count — and suggests `respond(to:)`. Unmeasured on a Mac (Apple Intelligence
+        // FoundationModels rate-limits an app "running in the background", an accessory app like
+        // Dibs may count, and suggests `respond(to:)`. Unmeasured on a Mac (Apple Intelligence
         // is off on the one this was written on); the retry is what the SDK documents.
         let model = Arc::new(FakeOnDevice::scripted_each(vec![
             Script::fails_at_once(Failure::new(FailureKind::RateLimited, "")),
@@ -1212,7 +1212,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_verb_the_model_finds_too_long_is_cut_inside_its_markers_with_no_marker_to_rewrite() {
         // The bug hunt's #12: the retry re-cut a verb's text from the end, losing its closing
-        // marker and adding "[… cut to fit …]" — which a rewrite can copy into the answer ↵ pastes.
+        // marker and adding "[… cut to fit …]", which a rewrite can copy into the answer ↵ pastes.
         let model = Arc::new(FakeOnDevice::scripted_each(vec![
             Script::fails_at_once(Failure::new(FailureKind::ContextWindow, "")),
             Script::answering(&["Shorter."]),

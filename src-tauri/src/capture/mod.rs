@@ -1,22 +1,22 @@
-//! Clipboard capture — spec §7.1.
+//! Clipboard capture: spec §7.1.
 //!
 //! The pipeline is deliberately split into four modules along the seam that
 //! matters most: **what may be captured** is decided before **what is read**.
 //!
-//! - [`filter`] — the privacy gate. Decides from the *type list and the source
+//! - [`filter`]: the privacy gate. Decides from the *type list and the source
 //!   app alone*, so it is structurally incapable of needing clip data.
-//! - [`classify`] — turns bytes that survived the gate into a [`ClipKind`] plus
+//! - [`classify`]: turns bytes that survived the gate into a [`ClipKind`] plus
 //!   the per-kind `meta` the UI renders from.
-//! - [`limits`] — how large a copy may be: which of its types to keep under
+//! - [`limits`]: how large a copy may be: which of its types to keep under
 //!   `clipboard.maxFlavorBytes`, and whether it can fit `clipboard.maxTotalBytes`
 //!   at all. Pure, and decided from lengths before anything is stored.
-//! - [`pipeline`] — [`pipeline::capture_once`], spec §7.1 steps 1–8 in order.
-//! - [`poller`] — the 200 ms `changeCount` loop that drives it.
-//! - [`thumbnail`] — one of the two things here that decode pixels, reached only from
+//! - [`pipeline`]: [`pipeline::capture_once`], spec §7.1 steps 1–8 in order.
+//! - [`poller`]: the 200 ms `changeCount` loop that drives it.
+//! - [`thumbnail`]: one of the two things here that decode pixels, reached only from
 //!   [`classify::extract_meta`] and therefore only after the gate has cleared
 //!   the flavor. Its header explains why a decoder on this path is bounded
 //!   rather than forbidden.
-//! - [`rebuild`] — the other: whether a copy's TIFF is exactly what AppKit rebuilds from the
+//! - [`rebuild`]: the other: whether a copy's TIFF is exactly what AppKit rebuilds from the
 //!   PNG beside it, so the clip stores the PNG alone, and the paste that puts the rebuild back.
 //!   It decodes at step 5b, after the gate and after the dedupe, from bytes the gate cleared.
 //!

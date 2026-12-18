@@ -1,4 +1,4 @@
-//! The calendar grammar (`agenda::grammar::parse`), which reads every query typed into the field —
+//! The calendar grammar (`agenda::grammar::parse`), which reads every query typed into the field,
 //! and whose reminders ↵ writes into the user's Reminders.
 //!
 //! Properties, at a fixed moment (Tuesday 27 October 2026, 10:00 in Dubai, an `en-US` locale):

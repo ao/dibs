@@ -7,12 +7,12 @@
 //! see.
 
 /// The most columns a table may have. A row wider than this is not a table anyone
-/// copied on purpose — it is a minified file whose delimiter happens to repeat.
+/// copied on purpose, it is a minified file whose delimiter happens to repeat.
 pub const MAX_COLUMNS: usize = 512;
 
 /// The most cells a table may hold, all rows together. The input bound
 /// ([`super::MAX_INPUT_BYTES`]) is what keeps work linear; this keeps a pathological
-/// input — a megabyte of commas — from allocating a million empty strings.
+/// input, a megabyte of commas, from allocating a million empty strings.
 pub const MAX_CELLS: usize = 1_000_000;
 
 /// A rectangular grid of cells.
@@ -36,7 +36,7 @@ impl Table {
     ///
     /// Trailing columns that are empty in every row are dropped. They come from a
     /// trailing delimiter (`a,b,\n`), from Excel copying one cell past the data, and from
-    /// a psql border — and an empty column at the right of a converted table is a
+    /// a psql border, and an empty column at the right of a converted table is a
     /// mistake the user would have to delete by hand.
     pub fn new(mut rows: Vec<Vec<String>>, header: bool) -> Option<Table> {
         let mut width = rows.iter().map(Vec::len).max().unwrap_or(0);
@@ -95,7 +95,7 @@ impl Table {
         }
     }
 
-    /// The number of data rows — what a preview says ("12 rows"), because a header is not
+    /// The number of data rows, what a preview says ("12 rows"), because a header is not
     /// a row of anything.
     pub fn body_len(&self) -> usize {
         self.body().len()
@@ -123,12 +123,12 @@ impl Table {
 /// CSV, TSV, aligned text and a picture never say (HTML's `<th>`, Markdown's delimiter row, a
 /// psql border and a SHOUTING first line do, and their readers ask those first). The answer
 /// is the one Python's `csv.Sniffer.has_header` gives, by **contrast**: for each column whose
-/// data rows agree on a kind — a number, a quantity like `4.0K` or `2d`, a date or time like
-/// `2026-10-01` or `10:00`, or text of one length — the first row's cell votes "header" when
+/// data rows agree on a kind, a number, a quantity like `4.0K` or `2d`, a date or time like
+/// `2026-10-01` or `10:00`, or text of one length, the first row's cell votes "header" when
 /// it is of another kind and "data" when it is of the same. So `Name | Age` over `Ann | 30`
 /// is a header, and `12 | Cargo.toml` over `340 | README.md` (`wc -l *`) is a record.
 ///
-/// A tie — no column says either way — is a header unless the first row is plainly data
+/// A tie, no column says either way, is a header unless the first row is plainly data
 /// (every filled cell a number, quantity or date): a spreadsheet range usually starts with
 /// its column names, and `Name | City` over `Ann | Oslo` has nothing else to go on.
 pub fn first_row_is_header(rows: &[Vec<String>]) -> bool {
@@ -144,7 +144,7 @@ pub fn first_row_is_header(rows: &[Vec<String>]) -> bool {
 }
 
 /// The contrast votes [`first_row_is_header`] decides on: positive for a header, negative for
-/// a first row of data, zero when no column says either way — which is what an `ls` grid of
+/// a first row of data, zero when no column says either way, which is what an `ls` grid of
 /// names looks like.
 pub fn header_votes(rows: &[Vec<String>]) -> i32 {
     let Some(first) = rows.first() else {
@@ -184,7 +184,7 @@ pub fn header_votes(rows: &[Vec<String>]) -> i32 {
     votes
 }
 
-/// A number, a quantity or a date — a cell that is data whatever row it is in.
+/// A number, a quantity or a date, a cell that is data whatever row it is in.
 pub fn is_data_cell(cell: &str) -> bool {
     !matches!(kind(cell), Kind::Text(_))
 }
@@ -197,7 +197,7 @@ enum Kind {
     Quantity,
     /// Digit groups with separators: `2026-10-01`, `10:00`, `0:00.05`, `1/1`.
     Temporal,
-    /// Anything else, by its length in characters — as `csv.Sniffer` compares.
+    /// Anything else, by its length in characters, as `csv.Sniffer` compares.
     Text(usize),
 }
 
@@ -238,7 +238,7 @@ fn is_temporal(cell: &str) -> bool {
 }
 
 /// A number as people write one in a table: `42`, `-3.5`, `1,234.50`, `12%`, `$9.99`,
-/// `€ 12`. Looser than the JSON writer's grammar on purpose — this decides only whether a
+/// `€ 12`. Looser than the JSON writer's grammar on purpose, this decides only whether a
 /// cell is "data-shaped", never what value it has.
 pub fn looks_numeric(cell: &str) -> bool {
     let cell = cell.trim();
@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn a_trailing_column_empty_in_every_row_is_dropped() {
-        // `a,b,` — a trailing delimiter, or Excel copying one cell past the data.
+        // `a,b,`: a trailing delimiter, or Excel copying one cell past the data.
         let table = Table::new(rows(&[&["a", "b", ""], &["1", "2", ""]]), true).unwrap();
         assert_eq!(table.width(), 2);
         // But one that is empty in only some rows is data.

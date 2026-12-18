@@ -1,8 +1,8 @@
 //! "Find by meaning", for Ask: [`hybrid::retrieve`] as the `semantic_search` tool's retriever.
 //!
 //! What it hands Ask is text and a citation, never a page address ([`hybrid::Retrieved`] has no
-//! field for one). A hidden clip is not retrieved — [`hybrid::retrieve`] goes through the same
-//! store check as the "By meaning" group — and every hit that cites a clip is checked against
+//! field for one). A hidden clip is not retrieved, [`hybrid::retrieve`] goes through the same
+//! store check as the "By meaning" group, and every hit that cites a clip is checked against
 //! the store again by `ai::tools::builtin::search_with` before the model sees it, so a vector
 //! older than the user's last hide cannot hand one on.
 //!

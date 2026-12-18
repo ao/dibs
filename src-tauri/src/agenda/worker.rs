@@ -5,15 +5,15 @@
 //! EventKit can block: the permission prompt holds its call until the user answers, a first read
 //! after login waits on the calendar daemon, and a store whose daemon is wedged does not return at
 //! all. A call per Tokio task would park a runtime worker per keystroke; a call per thread would
-//! leave a thread behind per press of ↵ against a hung daemon — the stacking this exists to stop.
+//! leave a thread behind per press of ↵ against a hung daemon, the stacking this exists to stop.
 //!
-//! So there is one thread, it owns the store, and **at most one call is outstanding** — queued or
+//! So there is one thread, it owns the store, and **at most one call is outstanding**, queued or
 //! running. [`Worker::submit`] takes the one slot or answers [`Busy`] at once; it never waits for
 //! it. A hung EventKit therefore costs one thread and one call, however many times the user
 //! presses ↵, and every press after the first is told the calendar is busy rather than queued
 //! behind a call that will never return. The count is kept ([`Worker::outstanding`],
 //! [`Worker::most_outstanding`]) because "never more than one" is the claim the chaos tests
-//! assert — by counting, not by timing.
+//! assert, by counting, not by timing.
 //!
 //! A call that panics does not take the thread with it: the slot is given back, and its caller is
 //! told it failed.
@@ -34,7 +34,7 @@ pub struct Busy;
 type Job = Box<dyn FnOnce(&dyn EventStore) + Send>;
 
 /// Who holds the one slot. A read as you type gives way to ↵ (`agenda::Agenda`), so a ↵ that finds
-/// the slot taken has to know whose it is — and know it **from the same atomic step that found it
+/// the slot taken has to know whose it is, and know it **from the same atomic step that found it
 /// taken**: two reads, a count and then the slot, left a moment in which a new read could take the
 /// slot after ↵ had looked and before it tried.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,7 +55,7 @@ impl Holder {
     }
 }
 
-/// Why [`Worker::try_submit`] did not take a call — with the call given back when it can be.
+/// Why [`Worker::try_submit`] did not take a call, with the call given back when it can be.
 pub enum Refused<F> {
     /// The slot is taken, by `by`; the call, untouched.
     Held { by: Holder, call: F },
@@ -63,8 +63,8 @@ pub enum Refused<F> {
     Gone,
 }
 
-/// The one slot, given back when dropped — at the end of a call, in a panic, or with a job the
-/// thread never took — and **then** anyone waiting for it told, so nobody woken finds it taken.
+/// The one slot, given back when dropped, at the end of a call, in a panic, or with a job the
+/// thread never took, and **then** anyone waiting for it told, so nobody woken finds it taken.
 struct Slot {
     slot: Arc<AtomicUsize>,
     freed: Arc<tokio::sync::Notify>,
@@ -95,7 +95,7 @@ impl Worker {
         let slot = Arc::new(AtomicUsize::new(0));
         std::thread::Builder::new().name("dibs-eventkit".into()).spawn(move || {
             for job in inbox {
-                // A call that panics — an Objective-C exception the bridge let through — drops its
+                // A call that panics, an Objective-C exception the bridge let through, drops its
                 // answer's sender, which its caller reads as a failure; the thread lives on.
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(store.as_ref())));
             }
@@ -112,14 +112,14 @@ impl Worker {
         self.try_submit(Holder::Call, call).map_err(|_| Busy)
     }
 
-    /// [`Self::submit`], as `holder` — and, when the slot is taken, who took it and the call back,
+    /// [`Self::submit`], as `holder`, and, when the slot is taken, who took it and the call back,
     /// read in the one compare-and-swap that failed to take it.
     pub fn try_submit<T: Send + 'static, F: FnOnce(&dyn EventStore) -> T + Send + 'static>(
         &self,
         holder: Holder,
         call: F,
     ) -> Result<oneshot::Receiver<T>, Refused<F>> {
-        // Take the slot or say who has it — never wait for it.
+        // Take the slot or say who has it, never wait for it.
         if let Err(held) = self.slot.compare_exchange(0, holder as usize, Ordering::SeqCst, Ordering::SeqCst) {
             return Err(Refused::Held { by: Holder::from_slot(held), call });
         }
@@ -129,7 +129,7 @@ impl Worker {
         let slot = Slot { slot: self.slot.clone(), freed: self.freed.clone() };
         let job: Job = Box::new(move |store| {
             // Declared in this order so they drop in the other: the slot is free *before* the
-            // caller hears back — or hears, from a panic, that there is no answer — so a caller
+            // caller hears back, or hears, from a panic, that there is no answer, so a caller
             // that has its answer never sees the slot still taken.
             let answer = answer;
             let slot = slot;
@@ -146,7 +146,7 @@ impl Worker {
         Ok(receiver)
     }
 
-    /// Resolves the next time the slot is given back. Made — and `enable`d — before a
+    /// Resolves the next time the slot is given back. Made, and `enable`d, before a
     /// [`Self::try_submit`] that may find it taken, so a release in between is not missed.
     pub fn freed(&self) -> tokio::sync::futures::Notified<'_> {
         self.freed.notified()
@@ -206,7 +206,7 @@ mod tests {
         assert_eq!(refused, 1_000, "a call was queued behind a hung one");
         assert_eq!(worker.outstanding(), 1);
         assert_eq!(worker.most_outstanding(), 1);
-        // The store saw at most the one call — it may not have been picked up yet.
+        // The store saw at most the one call, it may not have been picked up yet.
         assert!(fake.calls() <= 1);
         fake.open();
         assert_eq!(hung.await.unwrap(), AgendaAccess::FullAccess);

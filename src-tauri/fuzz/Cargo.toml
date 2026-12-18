@@ -33,7 +33,7 @@ tauri-plugin-updater = { version = "~2.12.0", default-features = false }
 aws-config = { version = "1.13.0", default-features = false, features = ["rt-tokio", "credentials-process", "sso"] }
 aws-runtime = "1.10.2"
 aws-types = "1.7.0"
-# For the fuzz targets only — never a dependency of the app. Canonical decomposition, to ask
+# For the fuzz targets only, never a dependency of the app. Canonical decomposition, to ask
 # whether a transform treats the same text in its two canonical forms the same way.
 unicode-normalization = "0.1"
 # The grapheme tables `actions::text` splits words by, so `text_transforms` asks what a mark is of

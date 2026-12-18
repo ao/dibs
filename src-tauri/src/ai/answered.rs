@@ -1,4 +1,4 @@
-//! The answers Ask finished, by turn — so `paste_text` pastes only text an answer holds.
+//! The answers Ask finished, by turn, so `paste_text` pastes only text an answer holds.
 //!
 //! `paste_text` types into whatever app is in front. A command that pasted any string the
 //! webview sent would let anything running in the webview type anything there, so it takes the
@@ -6,7 +6,7 @@
 //! that turn's answer as Rust streamed it ([`derived_from`]).
 //!
 //! The webview pastes the answer as the card *drew* it (`answerText.ts`): Markdown read into
-//! text — `**bold**` is `bold`, `[docs](https://…)` is `docs (https://…)`, a list item gets the
+//! text: `**bold**` is `bold`, `[docs](https://…)` is `docs (https://…)`, a list item gets the
 //! card's own marker, a task its `■`/`□`, an entity its character. So the check is not equality:
 //! it is that, once the few things drawing adds are taken off the pasted text (line markers,
 //! task glyphs, rules) and spacing, case and slashes are set aside on both sides, every
@@ -105,7 +105,7 @@ pub fn derived_from(answer: &str, pasted: &str) -> bool {
     wanted.chars().all(|c| source.by_ref().any(|s| s == c))
 }
 
-/// `pasted` without the ` (https://…)` the card adds after a link's text — each one only if its
+/// `pasted` without the ` (https://…)` the card adds after a link's text, each one only if its
 /// address is in the answer, and `None` when one is not.
 ///
 /// A reference-style link (`[docs][d]` … `[d]: https://…`) is drawn with its address *inline*,
@@ -197,7 +197,7 @@ fn decode_entities(text: &str) -> String {
                     "apos" => Some('\''),
                     "nbsp" => Some(' '),
                     "hellip" => Some('…'),
-                    "mdash" => Some('—'),
+                    "mdash" => Some('\u{2014}'),
                     "ndash" => Some('–'),
                     "copy" => Some('©'),
                     "reg" => Some('®'),

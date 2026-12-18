@@ -3,8 +3,8 @@
 //!
 //! Each names a view rather than writing, as the Obsidian verbs do (`actions::obsidian`): the board
 //! is chosen in a sheet over the panel (`boards/BoardPicker.tsx`), and the write is `board_add` /
-//! `board_remove` by clip id. None reads a clip's contents, so all are offered on a hidden clip —
-//! as pinning and naming are — and the census has no row for them.
+//! `board_remove` by clip id. None reads a clip's contents, so all are offered on a hidden clip,
+//! as pinning and naming are, and the census has no row for them.
 //!
 //! **"Delete from history"** is for a clip on a board, where ⌥⌫ takes it off the board and leaves
 //! it in the history (design §11, question 1): the panel deletes it the way ⌥⌫ deletes one in All
@@ -95,7 +95,7 @@ impl Action for RemoveFromBoard {
     }
 
     /// Only on a clip that is on a board: offered anywhere else it would open a sheet with nothing
-    /// in it. No I/O — the in-memory index.
+    /// in it. No I/O, the in-memory index.
     fn applies_to(&self, clip: &Clip) -> bool {
         self.index.holds(clip)
     }
@@ -132,7 +132,7 @@ impl Action for DeleteFromHistory {
         ActionKind::Clip
     }
 
-    /// On a clip on a board — where ⌥⌫ only takes it off the board. Elsewhere ⌥⌫ is the delete.
+    /// On a clip on a board, where ⌥⌫ only takes it off the board. Elsewhere ⌥⌫ is the delete.
     /// No I/O: the in-memory index.
     fn applies_to(&self, clip: &Clip) -> bool {
         self.index.holds(clip)
@@ -149,7 +149,7 @@ mod tests {
     use super::*;
 
     /// Bug hunt 040 #11: inside a board ⌥⌫ takes a clip off the board, so → and ⌘K carry the
-    /// delete — on a clip that is on a board, hidden ones too, as ⌥⌫ deletes one in All.
+    /// delete, on a clip that is on a board, hidden ones too, as ⌥⌫ deletes one in All.
     #[test]
     fn delete_from_history_is_offered_on_a_boarded_clip_and_names_the_panels_delete() {
         let verbs = all(Arc::new(BoardIndex::with(["on".to_owned()])));
@@ -193,7 +193,7 @@ mod tests {
         assert_eq!(ids().collect::<Vec<_>>(), verbs.iter().map(|v| v.id()).collect::<Vec<_>>());
     }
 
-    /// "Remove from board…" is offered on a clip on a board and on no other — through the three
+    /// "Remove from board…" is offered on a clip on a board and on no other, through the three
     /// writes that change memberships without a board command: a re-key (a screenshot's caption
     /// re-hashes its clip, `clips::rekey_with_caption`, and the membership follows it), Erase
     /// everything, and the delete window's purge. After the last two the same text copied again is

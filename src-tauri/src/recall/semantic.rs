@@ -4,18 +4,18 @@
 //!
 //! `dibs.db`'s schema does not change on `next` (the owner goes back to 0.1.10, which refuses
 //! a newer one), and a vector is derived data: lose the file and the indexer writes it again. So
-//! it is its own SQLite file, opened on its own connection — the indexer's writes never wait on,
+//! it is its own SQLite file, opened on its own connection, the indexer's writes never wait on,
 //! or hold up, the history's lock.
 //!
 //! At clipboard scale an index structure is not worth its code. The history's default is a
 //! thousand clips and its ceiling tens of thousands; 20,000 vectors of 512 `i8`s are 10 MB, held
-//! in memory once loaded, and a query is one pass of dot products over them — measured in this
+//! in memory once loaded, and a query is one pass of dot products over them, measured in this
 //! module's tests and in the report, and far inside a keystroke.
 //!
 //! ## Quantised to `i8`
 //!
 //! Each unit vector is stored as 512 signed bytes with one scale (`max |x| / 127`), a quarter of
-//! `f32`'s size. Cosine needs no scale at all — it cancels — so a query is
+//! `f32`'s size. Cosine needs no scale at all, it cancels, so a query is
 //! `Σ q·v / ‖v‖` over the bytes, with each `‖v‖` computed once at load.
 //! `quantisation_keeps_the_nearest_neighbours` measures what it costs the ranking.
 //!
@@ -130,7 +130,7 @@ pub struct SemanticIndex {
     /// ([`SemanticIndex::forget_soon`]): out of every answer at once, off the disk at the worker's
     /// next turn ([`SemanticIndex::flush_forgets`]).
     pending_forget: Mutex<HashSet<(ItemKind, String)>>,
-    /// Runs between a first search's read of the vectors and its install of them — where a
+    /// Runs between a first search's read of the vectors and its install of them, where a
     /// write landing in between could be lost (`a_write_during_the_first_load_is_not_lost`).
     #[cfg(test)]
     after_load: Mutex<Option<Box<dyn Fn() + Send>>>,
@@ -293,7 +293,7 @@ impl SemanticIndex {
         Ok(())
     }
 
-    /// Drop every vector of `kind` whose id starts with `prefix` — a vault note's chunks
+    /// Drop every vector of `kind` whose id starts with `prefix`, a vault note's chunks
     /// (`<path>#…`) when the note changes or goes.
     pub fn forget_prefix(&self, kind: ItemKind, prefix: &str) -> Result<usize> {
         let ids: Vec<String> = {
@@ -311,7 +311,7 @@ impl SemanticIndex {
         Ok(ids.len())
     }
 
-    /// Empty the index — `recall.semantic` turned off, or the history erased.
+    /// Empty the index: `recall.semantic` turned off, or the history erased.
     pub fn clear(&self) -> Result<()> {
         {
             let conn = self.conn();
@@ -323,13 +323,13 @@ impl SemanticIndex {
         Ok(())
     }
 
-    /// Erase every vector, refusal and cursor, so that none is left in the file or its log —
+    /// Erase every vector, refusal and cursor, so that none is left in the file or its log,
     /// the sidecar's half of "Erase everything now", "Clear history when Dibs quits" and the
     /// launch that finishes one (`recall::erase_sidecar`).
     ///
     /// The deletes run under `secure_delete`, `VACUUM` rewrites the file without the free pages
     /// an older build's updates left unscrubbed, and the checkpoint empties the log that held the
-    /// old pages — the same three steps `Store::scrub` takes for the history. The cache goes
+    /// old pages, the same three steps `Store::scrub` takes for the history. The cache goes
     /// with them, under its own lock, so no search answers from what was erased. What stays is
     /// the layout and the history the sidecar belongs to.
     pub fn erase(&self) -> Result<()> {
@@ -353,7 +353,7 @@ impl SemanticIndex {
     ///
     /// `identity` is the history file's (`recall::history_identity`): a history moved aside and
     /// replaced, restored from a backup or recreated is a new file, and vectors of the old one
-    /// must not answer searches of the new one — nor stay on disk beside it. A sidecar that names
+    /// must not answer searches of the new one, nor stay on disk beside it. A sidecar that names
     /// no history (one written before this check) holding vectors is wiped too: it cannot say
     /// whose they are.
     pub fn bind_to_history(&self, identity: &str) -> Result<bool> {
@@ -383,7 +383,7 @@ impl SemanticIndex {
         Ok(wipe)
     }
 
-    /// The model and version an item was decided under — a vector or a refusal — or `None`.
+    /// The model and version an item was decided under, a vector or a refusal, or `None`.
     pub fn version_of(&self, kind: ItemKind, id: &str) -> Result<Option<(String, String)>> {
         let conn = self.conn();
         for table in ["vectors", "refused"] {
@@ -401,7 +401,7 @@ impl SemanticIndex {
         Ok(None)
     }
 
-    /// Drop an item's vector without waiting for the index: O(1), and no lock but a queue's — for a
+    /// Drop an item's vector without waiting for the index: O(1), and no lock but a queue's, for a
     /// command on the main thread. The item is out of every [`SemanticIndex::nearest`] from now on,
     /// and off the disk when the worker next calls [`SemanticIndex::flush_forgets`].
     pub fn forget_soon(&self, kind: ItemKind, id: &str) {
@@ -424,7 +424,7 @@ impl SemanticIndex {
         Ok(())
     }
 
-    /// The connection, held — for a test that needs the index busy.
+    /// The connection, held, for a test that needs the index busy.
     #[cfg(test)]
     pub(crate) fn hold_for_tests(&self) -> std::sync::MutexGuard<'_, Connection> {
         self.conn()
@@ -452,7 +452,7 @@ impl SemanticIndex {
         Ok(())
     }
 
-    /// Up to `limit` ids of `kind` after `after`, in id order — the sweep's next slice.
+    /// Up to `limit` ids of `kind` after `after`, in id order, the sweep's next slice.
     pub fn ids_after(&self, kind: ItemKind, after: &str, limit: usize) -> Result<Vec<String>> {
         let conn = self.conn();
         let mut stmt = conn.prepare(
@@ -479,7 +479,7 @@ impl SemanticIndex {
         Ok(())
     }
 
-    /// Every item of `kind` the index has an answer for — a vector or a refusal — with the
+    /// Every item of `kind` the index has an answer for, a vector or a refusal, with the
     /// model and version it was decided under. The indexer's "what is already done".
     pub fn known(&self, kind: ItemKind) -> Result<HashMap<String, (String, String)>> {
         let conn = self.conn();
@@ -548,7 +548,7 @@ impl SemanticIndex {
         let cache = guard.as_ref().expect("loaded above");
         let pending = self.pending_forget.lock().unwrap_or_else(|p| p.into_inner());
         // The query quantised as the vectors are, so the scan is an `i8` dot product accumulated
-        // in `i32` — what the compiler vectorises — rather than a float multiply per byte.
+        // in `i32`, what the compiler vectorises, rather than a float multiply per byte.
         let (q, _) = quantize(query);
         let q_inv = inv_norm(&q);
         let mut hits: Vec<Nearest> = Vec::new();

@@ -10,7 +10,7 @@
 // 1. Every Apple API newer than macOS 13 is behind `if #available`, so the symbols are
 //    weak-imported, and `build.rs` links the framework with `-weak_framework`: Dibs still
 //    launches on macOS 13–25, where FoundationModels.framework does not exist.
-// 2. Only the on-device model. Apple's off-device server model is never named here — nothing
+// 2. Only the on-device model. Apple's off-device server model is never named here, nothing
 //    copied leaves the Mac unless the user picks a cloud provider and gives it a key, and the
 //    architecture test refuses that framework's name in these sources.
 // 3. The C boundary carries bytes the caller owns: the caller passes a buffer and its length,
@@ -22,8 +22,8 @@ import FoundationModels
 #endif
 
 /// The availability as one line of JSON: `{"available":true}`, or `{"available":false,
-/// "reason":"…"}` with Apple's reason — `deviceNotEligible`, `appleIntelligenceNotEnabled`,
-/// `modelNotReady` — or `osTooOld` before macOS 26, `notBuilt` when the SDK had no
+/// "reason":"…"}` with Apple's reason, `deviceNotEligible`, `appleIntelligenceNotEnabled`,
+/// `modelNotReady`, or `osTooOld` before macOS 26, `notBuilt` when the SDK had no
 /// FoundationModels to compile against, and `unknown` for a reason newer than this file.
 private func availabilityJSON() -> String {
     #if canImport(FoundationModels)
@@ -49,7 +49,7 @@ private func availabilityJSON() -> String {
 }
 
 /// Write the availability's JSON into `buffer` (at most `capacity` bytes, no terminator) and
-/// return its length — or, when `capacity` is too small, write nothing and return the length
+/// return its length, or, when `capacity` is too small, write nothing and return the length
 /// that would have fitted, as `snprintf` does.
 @_cdecl("dibs_on_device_model_availability")
 public func dibsOnDeviceModelAvailability(_ buffer: UnsafeMutablePointer<UInt8>?, _ capacity: Int) -> Int {

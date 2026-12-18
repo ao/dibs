@@ -1,4 +1,4 @@
-//! Surviving a database Dibs cannot open — without ever deleting one.
+//! Surviving a database Dibs cannot open, without ever deleting one.
 //!
 //! ## The two ways to get this wrong
 //!
@@ -11,22 +11,22 @@
 //! The opposite mistake is worse, and the nearest competitor makes it: Tinycast's
 //! `ClipboardStore.open()` `DELETE`s the database, its `-wal` and its `-shm` on
 //! **any** open failure, unable to tell corruption from `SQLITE_BUSY`, a full disk,
-//! or a failed statement preparation — so a future column rename silently wipes
+//! or a failed statement preparation, so a future column rename silently wipes
 //! every user's history (`../dibs-spec/app-docs/research/2026-09-17-tinycast-codebase.md` §16.2 #3).
 //!
 //! Neither. This module:
 //!
 //! 1. **classifies** the failure from SQLite's own result code
-//!    ([`classify`]) — never from the message text, which is not API;
+//!    ([`classify`]), never from the message text, which is not API;
 //! 2. **quarantines** (renames, never unlinks) only for the codes that mean the
-//!    bytes themselves are damaged, taking `-wal`, `-shm` and `-journal` with it —
+//!    bytes themselves are damaged, taking `-wal`, `-shm` and `-journal` with it,
 //!    and for the marker a running copy of Dibs leaves when its daily check, or a query,
 //!    found such damage after the launch had passed the file (`integrity`);
 //! 3. **reopens empty** so the app starts;
 //! 4. hands the quarantined path to the UI on [`Store::recovery`], because the
 //!    person who lost their history has to be told where it went.
 //!
-//! Everything else — busy, read-only, full, missing directory — is an error with a
+//! Everything else, busy, read-only, full, missing directory, is an error with a
 //! remedy attached and **not one byte moved**, and `startup::refuse` puts that remedy in an
 //! alert rather than leaving it to the log. Spec §10 asks for exactly this row:
 //! *"DB corruption → back up, rebuild, preserve blobs on disk."*
@@ -39,10 +39,10 @@
 //!   directory, so it is atomic, cannot half-copy, and the bytes are all still
 //!   there. The worst a wrong verdict costs is a manual rename back.
 //! - **Only two result codes and one verdict quarantine.** `SQLITE_CORRUPT`,
-//!   `SQLITE_NOTADB` and a failed `PRAGMA quick_check` — at launch, or, through the
+//!   `SQLITE_NOTADB` and a failed `PRAGMA quick_check`, at launch, or, through the
 //!   marker, found while the previous session ran: a failed `integrity_check`, or one
-//!   of those two codes answered to a query (`integrity`). Every other code — and
-//!   every error that is not a `SqliteFailure` at all — falls through to
+//!   of those two codes answered to a query (`integrity`). Every other code, and
+//!   every error that is not a `SqliteFailure` at all, falls through to
 //!   [`FailureCause::Other`], which never moves anything. The disaster Tinycast's
 //!   audit predicts is a renamed column, which is `SQLITE_ERROR` ("no such column")
 //!   and therefore cannot reach the quarantine path, at launch or as a marker;
@@ -71,7 +71,7 @@ use ts_rs::TS;
 
 /// Above this size, launch skips the deep check.
 ///
-/// `quick_check` is O(file size) — measured on this machine, an index-heavy 175 MiB
+/// `quick_check` is O(file size), measured on this machine, an index-heavy 175 MiB
 /// database takes 0.51s (and `integrity_check` 2.4s for the same file), while a
 /// default-shaped install of a few MiB takes single-digit milliseconds. 64 MiB caps
 /// the launch cost at roughly 200ms for the rare user who has turned the history
@@ -95,7 +95,7 @@ const QUARANTINE_INFIX: &str = ".corrupt-";
 
 /// Whether a quarantined database is in `dir`: a history whose rows may name the blob files
 /// beside it that the store opened in its place does not. The orphan sweep does nothing beside
-/// one (`clips::sweep_blobs`) — at the launch that moved it aside and at every launch after,
+/// one (`clips::sweep_blobs`), at the launch that moved it aside and at every launch after,
 /// until the user has dealt with it. `true` when the directory cannot be read, because then
 /// there is no showing that none is there.
 pub(crate) fn quarantine_beside(dir: &Path) -> bool {
@@ -116,7 +116,7 @@ pub(crate) fn quarantine_beside(dir: &Path) -> bool {
 /// By what it is rather than by a name, because the case that needs it is a copy of another
 /// release keeping its history in this folder under the name that release gave it: a 0.5.0 run
 /// after 0.5.1 began one, and the launch after swept its images (the 0.5.1 final review's F3). A
-/// database of Dibs's own that names no blob — Find by meaning's, the shell's — is not one, and
+/// database of Dibs's own that names no blob, Find by meaning's, the shell's, is not one, and
 /// asks nothing of a list that a new one would have to join. `true` when the directory, or a
 /// database in it, cannot be read, because then there is no showing that none is there.
 pub(crate) fn other_history_beside(dir: &Path) -> bool {
@@ -152,8 +152,8 @@ fn names_blob_files(path: &Path) -> bool {
     !matches!(tables, Ok(0))
 }
 
-/// Remove every quarantined set beside `db` — each history moved aside and everything that went
-/// with it (`-wal`, `-shm`, `-journal`, the damage marker) — for an erase of everything
+/// Remove every quarantined set beside `db`, each history moved aside and everything that went
+/// with it (`-wal`, `-shm`, `-journal`, the damage marker), for an erase of everything
 /// (`trash::forget_everything`, and the launch that finishes one), the one door that deletes what
 /// this module only ever renames. Returns how many files went. Logged, never fatal.
 ///
@@ -187,8 +187,8 @@ pub(crate) fn forget_quarantined(db: &Path) -> usize {
     removed
 }
 
-/// The quarantine a launch made, as the banner should name it: `None` once the file is gone — an
-/// erase of everything took it (`forget_quarantined`) — because "kept the damaged file at…" would
+/// The quarantine a launch made, as the banner should name it: `None` once the file is gone, an
+/// erase of everything took it (`forget_quarantined`), because "kept the damaged file at…" would
 /// then point at nothing.
 pub fn still_kept(recovery: Option<&DatabaseRecovery>) -> Option<DatabaseRecovery> {
     recovery
@@ -211,7 +211,7 @@ const SIDECARS: [&str; 4] = ["-wal", "-shm", "-journal", integrity::MARKER_SUFFI
 /// fails again lands here within the same second.
 const MAX_NAME_ATTEMPTS: u32 = 100;
 
-/// Why a database could not be opened — and therefore what to do about it.
+/// Why a database could not be opened, and therefore what to do about it.
 ///
 /// The distinction is the whole point. Tinycast's open path collapses all of these
 /// into "delete it and start again"; collapsing them the other way, into "refuse to
@@ -222,31 +222,31 @@ pub enum FailureCause {
     /// The bytes contradict themselves: `SQLITE_CORRUPT`, `SQLITE_NOTADB`, a
     /// `PRAGMA quick_check` that came back with complaints, or a plain error from a
     /// schema that is not the one its header's version says Dibs wrote. **The only cause that
-    /// moves a file** — with the marker a running copy of Dibs left on finding the same
+    /// moves a file**, with the marker a running copy of Dibs left on finding the same
     /// (`integrity`), which reaches the move without a cause of its own.
     Corrupt,
-    /// `SQLITE_BUSY` / `SQLITE_LOCKED` — someone else holds the database, and it
+    /// `SQLITE_BUSY` / `SQLITE_LOCKED`: someone else holds the database, and it
     /// survived [`super::BUSY_TIMEOUT_MS`] of waiting. The data is fine.
     Busy,
-    /// `SQLITE_READONLY` / `SQLITE_PERM` — the file or its directory refuses
+    /// `SQLITE_READONLY` / `SQLITE_PERM`: the file or its directory refuses
     /// writes. The data is fine, and writing is what we cannot do.
     ReadOnly,
-    /// `SQLITE_FULL` — no space to write. The data is fine and about to be needed.
+    /// `SQLITE_FULL`: no space to write. The data is fine and about to be needed.
     DiskFull,
-    /// `SQLITE_CANTOPEN` — a missing or unreadable parent directory, or a file
+    /// `SQLITE_CANTOPEN`: a missing or unreadable parent directory, or a file
     /// handle SQLite could not obtain. There may be no database here at all.
     CannotOpen,
-    /// `SQLITE_IOERR` — the filesystem itself failed. Explicitly *not* corruption:
+    /// `SQLITE_IOERR`: the filesystem itself failed. Explicitly *not* corruption:
     /// a short read or a failed `fsync` is a statement about the device, not about
     /// the file's contents, and a flaky disk must not cost anyone their history.
     Io,
     /// Anything else, including every `rusqlite::Error` that is not a
     /// `SqliteFailure`: a prepare that failed on our own SQL, a type conversion, a
-    /// misuse. **The default, and it never quarantines** — which is what makes the
+    /// misuse. **The default, and it never quarantines**, which is what makes the
     /// renamed-column disaster impossible here.
     Other,
     /// A newer version of Dibs has migrated the file past what this build knows
-    /// ([`StoreError::NewerSchema`]). The data is fine — for the build that wrote it.
+    /// ([`StoreError::NewerSchema`]). The data is fine, for the build that wrote it.
     NewerSchema,
 }
 
@@ -259,7 +259,7 @@ impl FailureCause {
     /// What the user or the developer reading the log should do about it.
     ///
     /// Attached to the cause rather than written at each call site so that the log
-    /// line, the `StoreError` message and any future UI all say the same thing —
+    /// line, the `StoreError` message and any future UI all say the same thing,
     /// and so that adding a cause forces someone to answer "and then what?".
     pub fn remedy(self) -> &'static str {
         match self {
@@ -320,7 +320,7 @@ impl std::fmt::Display for FailureCause {
 ///
 /// Carried to the webview and rendered as a banner, following `HotkeyConflict`
 /// exactly: a Rust struct, an `#[ts(export)]` derive, one command, one banner. Same
-/// reason, too — the log is not a place a user looks, and "my history is gone" is a
+/// reason, too, the log is not a place a user looks, and "my history is gone" is a
 /// far more alarming silence than a dead hotkey.
 ///
 /// `quarantinedPath` is the field that earns this struct: without it the user has a
@@ -337,7 +337,7 @@ pub struct DatabaseRecovery {
     ///
     /// Typed `number` rather than left to ts-rs's default `bigint` for `u64`,
     /// because serde puts a JSON number on the wire and `bigint` would be a type the
-    /// value never has — the banner would have to launder it through `Number()` to
+    /// value never has, the banner would have to launder it through `Number()` to
     /// divide by 1024. No file this can describe comes near 2^53.
     #[ts(type = "number")]
     pub bytes: u64,
@@ -361,15 +361,15 @@ pub fn open_or_recover(path: &Path) -> Result<Store> {
 /// the same second on purpose. Same convention as `actions::frecency` and
 /// `actions::ranking`, which take `now` for the same reason.
 fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
-    // The previous session found damage this launch's own check cannot see — an index out of
-    // step with its rows — or a query met some. Acted on before `Store::open`, which would pass
+    // The previous session found damage this launch's own check cannot see, an index out of
+    // step with its rows, or a query met some. Acted on before `Store::open`, which would pass
     // the file and then write to it (`journal_mode`, the migrations' copy) before anything read
     // the marker. No second opinion is asked for on the bytes: the one that could give it is the
     // slow check the launch path is kept free of (`integrity`). On the schema, below, one is.
     if let Some(found) = integrity::read_marker(path) {
         let bytes = fs::metadata(path).map(|m| m.len()).unwrap_or(0);
-        // One verdict a marker carries is not about the bytes but about the schema — a plain error
-        // a query met, on a schema the build that met it did not know as Dibs's — and that is
+        // One verdict a marker carries is not about the bytes but about the schema, a plain error
+        // a query met, on a schema the build that met it did not know as Dibs's, and that is
         // the one an earlier build can have reached wrongly: an r040 build on a history a
         // pre-release build had left at 10 with an earlier text of it (`migrations::PRERELEASE_10`).
         // Where this build knows the schema as one Dibs wrote, the marker's one claim is false:
@@ -377,16 +377,16 @@ fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
         if bytes > 0 && integrity::is_the_schema_verdict(&found) && schema_verdict(path) == Schema::Dibs {
             tracing::warn!(
                 "withdrew the damage marker beside {}: it says the schema is not one Dibs wrote ({found}), \
-                 and it is — an earlier build's verdict on a schema it did not know",
+                 and it is, an earlier build's verdict on a schema it did not know",
                 path.display()
             );
             if let Err(e) = fs::remove_file(integrity::marker_path(path)) {
                 tracing::warn!("could not remove the withdrawn marker beside {}: {e}", path.display());
             }
         } else if bytes > 0 {
-            let reason = format!("found while Dibs was running — {found}");
+            let reason = format!("found while Dibs was running: {found}");
             tracing::error!(
-                "database at {} was found damaged while Dibs last ran ({bytes} bytes): {found} — \
+                "database at {} was found damaged while Dibs last ran ({bytes} bytes): {found}, \
                  moving it aside",
                 path.display()
             );
@@ -409,7 +409,7 @@ fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
     if bytes > 0 && schema_verdict(path) == Schema::NotDibs {
         let reason = "the schema catalogue is not one Dibs wrote; a table, index or trigger is missing or changed".to_string();
         tracing::error!(
-            "database at {} has a contradictory schema ({bytes} bytes): {reason} — moving it aside",
+            "database at {} has a contradictory schema ({bytes} bytes): {reason}, moving it aside",
             path.display()
         );
         return move_aside_and_start_empty(path, now, bytes, reason);
@@ -431,7 +431,7 @@ fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
     // lost history and are not.
     if !cause.is_corruption() || bytes == 0 {
         tracing::error!(
-            "database at {} is unavailable ({cause}, {bytes} bytes): {failure} — {}",
+            "database at {} is unavailable ({cause}, {bytes} bytes): {failure}: {}",
             path.display(),
             cause.remedy()
         );
@@ -444,10 +444,10 @@ fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
 
     let mut reason = failure.to_string();
     if first != cause {
-        reason.push_str(" — and the schema it holds is not one Dibs wrote");
+        reason.push_str("and the schema it holds is not one Dibs wrote");
     }
     tracing::error!(
-        "database at {} is damaged ({bytes} bytes): {reason} — moving it aside",
+        "database at {} is damaged ({bytes} bytes): {reason}, moving it aside",
         path.display()
     );
     move_aside_and_start_empty(path, now, bytes, reason)
@@ -461,8 +461,8 @@ fn move_aside_and_start_empty(path: &Path, now: SystemTime, bytes: u64, reason: 
         source,
     })?;
 
-    // One attempt, deliberately. If the *replacement* also fails — the shape a bug
-    // in one of our own migrations would take — this returns that error rather than
+    // One attempt, deliberately. If the *replacement* also fails, the shape a bug
+    // in one of our own migrations would take, this returns that error rather than
     // quarantining again, so a deterministic failure produces one file per launch
     // instead of a directory full of them, and says so loudly.
     let mut store = Store::open(path)?;
@@ -483,7 +483,7 @@ fn move_aside_and_start_empty(path: &Path, now: SystemTime, bytes: u64, reason: 
 ///
 /// Reads `SqliteFailure(ffi::Error { code, extended_code }, _)` rather than the
 /// message, because the message is prose that SQLite may reword between versions
-/// while the result codes are a documented, stable API — and because a string match
+/// while the result codes are a documented, stable API, and because a string match
 /// on "malformed" is exactly the kind of test that starts deleting databases when
 /// someone changes a word.
 pub fn classify(err: &StoreError) -> FailureCause {
@@ -492,7 +492,7 @@ pub fn classify(err: &StoreError) -> FailureCause {
         StoreError::Sqlite(e) => classify_sqlite(e),
         // Classified by code like any other, and *not* excused for being a
         // migration: a migration that hits `SQLITE_CORRUPT` has found real damage.
-        // What protects the renamed-column case is the code, not the phase — that
+        // What protects the renamed-column case is the code, not the phase, that
         // failure is `SQLITE_ERROR`, which lands in `Other`.
         StoreError::Migration { source, .. } => classify_sqlite(source),
         // The blob directory, not the database. Never corruption of the file.
@@ -513,7 +513,7 @@ pub fn classify(err: &StoreError) -> FailureCause {
     }
 }
 
-/// Whether SQLite's answer says the file's bytes are damaged — the codes that move a file at
+/// Whether SQLite's answer says the file's bytes are damaged, the codes that move a file at
 /// launch, asked of an error met while running (`integrity::notice`).
 pub(super) fn is_corruption(err: &rusqlite::Error) -> bool {
     classify_sqlite(err).is_corruption()
@@ -528,7 +528,7 @@ fn classify_sqlite(err: &rusqlite::Error) -> FailureCause {
     };
 
     match ffi.code {
-        // `NotADatabase` is the header check failing — the state a file written over
+        // `NotADatabase` is the header check failing, the state a file written over
         // by another program lands in. It is also, in theory, what a database from a
         // *future* SQLite file format would report; the file is preserved either
         // way, which is why that possibility does not argue for a weaker rule.
@@ -542,7 +542,7 @@ fn classify_sqlite(err: &rusqlite::Error) -> FailureCause {
     }
 }
 
-/// Whether SQLite answered a plain `SQLITE_ERROR` — the code a bug in Dibs's SQL and damage to the
+/// Whether SQLite answered a plain `SQLITE_ERROR`, the code a bug in Dibs's SQL and damage to the
 /// schema's text share, which a query met while running has looked into (`integrity::notice`).
 pub(super) fn is_plain(err: &rusqlite::Error) -> bool {
     match err {
@@ -554,7 +554,7 @@ pub(super) fn is_plain(err: &rusqlite::Error) -> bool {
 }
 
 /// Whether the history at `path` holds a schema that is not the one Dibs writes at its version,
-/// or one that cannot be read for damage — [`second_look`]'s verdict, for a store that is open.
+/// or one that cannot be read for damage: [`second_look`]'s verdict, for a store that is open.
 pub(super) fn schema_contradicts(path: &Path) -> bool {
     second_look(path).is_corruption()
 }
@@ -571,30 +571,30 @@ fn cause_of(first: FailureCause, path: &Path) -> FailureCause {
 /// A second look at a file whose open failed with a plain error: is the schema in it one Dibs
 /// wrote?
 ///
-/// `SQLITE_ERROR` is what a bug in Dibs's own SQL answers — a migration naming a renamed column —
+/// `SQLITE_ERROR` is what a bug in Dibs's own SQL answers, a migration naming a renamed column,
 /// and so it never moves a file by its code. It is also what damage to the schema's *text* answers
 /// when the damage leaves it parseable: one flipped byte made `notes_fts`'s `content_rowid` into
 /// `conpent_rowid`, and FTS5 refused the table as an option it does not know (the release gate's
 /// chaos run for 0.3.0, 2026-10-29), so a damaged history stopped the launch instead of being moved
 /// aside. The code cannot tell the two apart. The file can: its header's `user_version` is Dibs's
 /// claim about the schema beside it, and the migrations are append-only, so every history at
-/// version N holds exactly what the first N migrations make — or, at 10, what one of the earlier
+/// version N holds exactly what the first N migrations make, or, at 10, what one of the earlier
 /// texts pre-release builds stamped 10 made (`migrations::PRERELEASE_10`). The comparison is
-/// therefore exact — the file's `sqlite_master` rows (type, name, table and SQL, byte for byte; never
+/// therefore exact, the file's `sqlite_master` rows (type, name, table and SQL, byte for byte; never
 /// `rootpage`, which is only where a b-tree happens to live) against a scratch database in memory
 /// migrated to that version by the migrations themselves, and at 10 against one for each earlier
 /// text.
 ///
 /// - **The same as one of those**: Dibs wrote every word of it, so the error is about its own
-///   SQL or about something other than the schema — [`FailureCause::Other`], and nothing moves. The
+///   SQL or about something other than the schema: [`FailureCause::Other`], and nothing moves. The
 ///   renamed column's case, which fails on a schema that is Dibs's own at the version before;
 ///   and a repair of a pre-release build's 10 that could not finish.
 /// - **Different from all of them**: the file contradicts itself, which is what
 ///   [`FailureCause::Corrupt`] means.
-/// - **Past [`migrations::LATEST_VERSION`]**: a newer version's claim, which this build cannot check —
+/// - **Past [`migrations::LATEST_VERSION`]**: a newer version's claim, which this build cannot check:
 ///   [`FailureCause::NewerSchema`], as `Store::open` would have said had the error not come first.
 /// - **0, or no number Dibs writes**: no claim. Every SQLite file starts at 0 and Dibs
-///   never leaves a schema there, so what such a file holds is not its text, damaged or otherwise —
+///   never leaves a schema there, so what such a file holds is not its text, damaged or otherwise:
 ///   [`FailureCause::Other`].
 ///
 /// Read-only, and only on this failure path: an ordinary launch never pays for it, and this one
@@ -624,7 +624,7 @@ enum Schema {
     /// Version 0, or not a version at all: no claim to judge.
     NoClaim,
     /// The schema could not be read, or this build could not make its own to compare with: judged
-    /// by the code of that failure — [`FailureCause::Corrupt`] only for the codes that say so.
+    /// by the code of that failure: [`FailureCause::Corrupt`] only for the codes that say so.
     Unread(FailureCause),
 }
 
@@ -689,7 +689,7 @@ fn schema_verdict(path: &Path) -> Schema {
 }
 
 /// One `sqlite_master` row as the comparison sees it: type, name, table and SQL, each as SQLite's
-/// storage class and raw bytes — not as `String`, because damage is exactly what makes text that is
+/// storage class and raw bytes, not as `String`, because damage is exactly what makes text that is
 /// not UTF-8, and a read that failed on it would leave the file judged by nothing.
 type SchemaRow = [(u8, Vec<u8>); 4];
 
@@ -736,7 +736,7 @@ fn schema_a_pre_release_build_wrote(version: u32, text: &str) -> Result<Vec<Sche
 ///
 /// **`quick_check`, not `integrity_check`.** The two differ in one thing: whether
 /// index contents are cross-checked against table rows. That check is the expensive
-/// half — measured on this machine, a 175 MiB database with four indexes and an FTS5
+/// half, measured on this machine, a 175 MiB database with four indexes and an FTS5
 /// table takes 0.51s under `quick_check` and 2.43s under `integrity_check`, ~4.8×
 /// for the part the launch can leave to later. `quick_check` answers "will a query hit
 /// a page that is not what it claims to be": it still walks every page and validates
@@ -751,21 +751,21 @@ fn schema_a_pre_release_build_wrote(version: u32, text: &str) -> Result<Vec<Sche
 /// measurement on a Mac.
 ///
 /// What it cannot see is an index out of step with its rows, and that is not only a
-/// trigger bug: damage makes it too. `scripts/chaos.sh` found two such files — garbage
-/// over part of a page, and one flipped bit — that this check passes and that ran on
+/// trigger bug: damage makes it too. `scripts/chaos.sh` found two such files, garbage
+/// over part of a page, and one flipped bit, that this check passes and that ran on
 /// as sound. They are the daily check's: `integrity_check` once a day while Dibs is
 /// idle, whose finding the next launch acts on through its marker (`integrity`,
 /// [`open_or_recover`]).
 ///
 /// **On every launch, not only when something already looks wrong**, for databases
-/// under [`DEEP_CHECK_MAX_BYTES`] — because "looks wrong" is not observable at open
+/// under [`DEEP_CHECK_MAX_BYTES`], because "looks wrong" is not observable at open
 /// time. Two of the three damage shapes announce themselves without help (measured:
 /// garbage over the header and a mid-page truncation both fail at the first prepare,
 /// with `SQLITE_NOTADB` and `SQLITE_CORRUPT`), so for those this pragma is merely
 /// where the error happens to surface. The third is the reason it runs: garbage
 /// written over a page *in the middle* opens cleanly and answers
 /// `PRAGMA journal_mode` and `PRAGMA user_version` correctly, and would otherwise
-/// only report itself when a query happened to touch that page — which for a
+/// only report itself when a query happened to touch that page, which for a
 /// clipboard manager means at an arbitrary keystroke, hours later, with the app
 /// already running and no recovery path available.
 /// `page_damage_that_only_a_deep_check_can_see_is_quarantined` is that file, and it
@@ -795,7 +795,7 @@ pub(super) fn verify_integrity(conn: &Connection, path: &Path) -> Result<()> {
     }
 }
 
-/// `PRAGMA <check>` — `quick_check(N)` here, `integrity_check(N)` for the daily check —
+/// `PRAGMA <check>`: `quick_check(N)` here, `integrity_check(N)` for the daily check,
 /// as a list of complaints. Empty means sound.
 ///
 /// The `(N)` argument caps the walk at that many problems ([`MAX_CHECK_ERRORS`] here),
@@ -1092,7 +1092,7 @@ mod tests {
         assert!(!recovery.reason.is_empty(), "the banner has to say what happened");
     }
 
-    /// Truncation mid-page — the shape a full disk or an interrupted copy leaves.
+    /// Truncation mid-page: the shape a full disk or an interrupted copy leaves.
     ///
     /// The cut is half way in, so every page after it is gone. It used to take
     /// 1,000 bytes off the end, which `quick_check` stopped catching when migration
@@ -1154,7 +1154,7 @@ mod tests {
         }
         drop(store);
 
-        // Page 2 — the first b-tree root after the schema, so this is certainly a
+        // Page 2: the first b-tree root after the schema, so this is certainly a
         // page in use rather than a free one, while page 1 (the header and
         // `sqlite_schema`, which is all the pragmas below read) is left intact.
         let size = fs::metadata(&db).unwrap().len();
@@ -1182,7 +1182,7 @@ mod tests {
         assert!(previews(&store).is_empty());
     }
 
-    /// A zero-length file is a *valid* empty SQLite database — the state a crashed
+    /// A zero-length file is a *valid* empty SQLite database, the state a crashed
     /// first run leaves behind. Quarantining it would produce a directory full of
     /// empty `.corrupt-` files that look like lost history and contain nothing.
     #[test]
@@ -1214,7 +1214,7 @@ mod tests {
         blocker.pragma_update(None, "journal_mode", "DELETE").unwrap();
         blocker.execute_batch("BEGIN EXCLUSIVE; CREATE TABLE lock_holder(x);").unwrap();
 
-        // Waits out `BUSY_TIMEOUT_MS` first — this test is slow on purpose, because
+        // Waits out `BUSY_TIMEOUT_MS` first: this test is slow on purpose, because
         // the timeout is what makes a *transient* lock invisible to the user.
         let err = open_or_recover(&db).err().expect("a locked database cannot be opened");
 
@@ -1229,7 +1229,7 @@ mod tests {
 
         // And the history is still there once the other process lets go. Asserted by
         // reading the row rather than by comparing bytes, because the blocker's own
-        // journal-mode change legitimately rewrites the header — a byte comparison
+        // journal-mode change legitimately rewrites the header, a byte comparison
         // here would fail for a reason that has nothing to do with this module.
         drop(blocker);
         let reopened = open_or_recover(&db).expect("the lock is gone, the data is not");
@@ -1269,7 +1269,7 @@ mod tests {
         assert!(quarantines(dir.path()).is_empty());
     }
 
-    /// A missing parent directory is `SQLITE_CANTOPEN` — there may be no database
+    /// A missing parent directory is `SQLITE_CANTOPEN`, there may be no database
     /// here at all, so there is certainly nothing to quarantine. Reported rather
     /// than created: `lib.rs` owns the config directory, and a store that silently
     /// conjures directories would hide a wrong path rather than name it.
@@ -1291,7 +1291,7 @@ mod tests {
 
     /// The disaster Tinycast's audit predicts, run against our code: a schema the
     /// migrations cannot apply to. `SQLITE_ERROR` ("no such column") must produce a
-    /// loud failure with the user's rows exactly where they were — never a
+    /// loud failure with the user's rows exactly where they were, never a
     /// quarantine, and never the `DELETE` Tinycast would do here.
     #[test]
     fn a_migration_that_fails_on_a_healthy_file_never_quarantines() {
@@ -1299,7 +1299,7 @@ mod tests {
         let db = dir.path().join("dibs.db");
 
         // A structurally sound database at version 0 whose `clips` table does not
-        // have the columns migration 1 indexes — the state a renamed column leaves.
+        // have the columns migration 1 indexes, the state a renamed column leaves.
         let conn = Connection::open(&db).unwrap();
         conn.execute_batch(
             "CREATE TABLE clips (id TEXT PRIMARY KEY, renamed_at TEXT);
@@ -1320,7 +1320,7 @@ mod tests {
         }
         assert!(quarantines(dir.path()).is_empty(), "nothing may be moved aside");
 
-        // And the row is still readable — which is the claim that matters, and a
+        // And the row is still readable, which is the claim that matters, and a
         // stronger one than byte equality: `journal_mode=WAL` legitimately rewrites
         // two header bytes on the way in, and asserting on those would fail for a
         // reason that has nothing to do with the user's data.
@@ -1353,9 +1353,9 @@ mod tests {
 
     /// The release gate's chaos run for 0.3.0 found this file (2026-10-29): one flipped byte made
     /// `notes_fts`'s `content_rowid` into `conpent_rowid`. The schema still parses, so SQLite does
-    /// not call it corrupt — FTS5 refuses the table at the launch's `quick_check` with a plain
+    /// not call it corrupt: FTS5 refuses the table at the launch's `quick_check` with a plain
     /// `SQLITE_ERROR`, the code a bug in Dibs's own SQL answers, which moves nothing. So a damaged
-    /// history stopped the launch with "unexpected — please report". Dibs never wrote that text:
+    /// history stopped the launch with "unexpected, please report". Dibs never wrote that text:
     /// it is damage, moved aside once like any other, and the next launch is an ordinary one.
     #[test]
     fn schema_text_dibs_never_wrote_is_damage_and_is_moved_aside_once() {
@@ -1390,8 +1390,8 @@ mod tests {
     }
 
     /// The other half of the rule: a plain error from a file whose schema is Dibs's own, word for
-    /// word, still moves nothing. The error here comes from a row, not the schema — FTS5's
-    /// configuration, set to a format version FTS5 does not know — so the launch meets the same
+    /// word, still moves nothing. The error here comes from a row, not the schema, FTS5's
+    /// configuration, set to a format version FTS5 does not know, so the launch meets the same
     /// `SQLITE_ERROR` as the case above, and only the schema's verdict tells the two apart.
     #[test]
     fn a_plain_error_from_a_schema_dibs_wrote_moves_nothing() {
@@ -1478,8 +1478,8 @@ mod tests {
         assert_eq!(quarantined_databases(dir.path()).len(), 1, "{:?}", quarantines(dir.path()));
     }
 
-    /// The schema's verdict on every history Dibs can have written — each version, on disk, as
-    /// the migrations leave it — is "Dibs's own", so a plain error from any of them moves nothing:
+    /// The schema's verdict on every history Dibs can have written, each version, on disk, as
+    /// the migrations leave it, is "Dibs's own", so a plain error from any of them moves nothing:
     /// the renamed column's case, at whichever version the next migration fails. And the ways a file
     /// can contradict that are damage, or, past this build, a newer version's.
     #[test]
@@ -1529,7 +1529,7 @@ mod tests {
         // The header's version out of step with the schema it describes: 9, which every release
         // before 0.4.0 left, under this build's schema. Not `LATEST_VERSION - 1`: 11 adds nothing to
         // the schema 10's final text makes (it is that text again, for histories a pre-release build
-        // left at 10 with less of it — `migrations.rs`), so 10 under it is a schema Dibs wrote; and
+        // left at 10 with less of it: `migrations.rs`), so 10 under it is a schema Dibs wrote; and
         // 13 rewrites rows, not the schema, so 12 under 13's is one too.
         let (db, conn) = at_version(LATEST_VERSION);
         conn.pragma_update(None, "user_version", 9).unwrap();
@@ -1554,8 +1554,8 @@ mod tests {
         }
     }
 
-    /// `path` as a pre-release build that ran `text` as migration 10 left it — 1–9 as they shipped,
-    /// `text`, `user_version = 10` — in WAL, holding one clip.
+    /// `path` as a pre-release build that ran `text` as migration 10 left it, 1–9 as they shipped,
+    /// `text`, `user_version = 10`, in WAL, holding one clip.
     fn left_at_10(path: &Path, text: &str) -> Connection {
         let conn = Connection::open(path).unwrap();
         conn.pragma_update(None, "journal_mode", "WAL").unwrap();
@@ -1573,7 +1573,7 @@ mod tests {
 
     /// Migration 10 had three texts before 0.4.0 shipped, and pre-release builds left each on Macs at
     /// `user_version = 10` (`migrations::PRERELEASE_10`). Every one is a schema Dibs wrote, so a plain
-    /// error from one — a repair that cannot finish — moves nothing. Text at 10 that no build wrote is
+    /// error from one, a repair that cannot finish, moves nothing. Text at 10 that no build wrote is
     /// still damage: an object none made, one changed, and one text's tables with another's census.
     #[test]
     fn every_schema_a_pre_release_build_left_at_10_is_dibs_and_no_other_text_there_is() {
@@ -1620,7 +1620,7 @@ mod tests {
     }
 
     /// The marker an earlier build left beside a history a pre-release build had left at 10: the
-    /// first copy met no `board_census` — a plain error, on a schema that build did not know — and it
+    /// first copy met no `board_census`, a plain error, on a schema that build did not know, and it
     /// marked the history as damaged, to be moved aside at the next launch. That launch is this build's,
     /// which knows the schema as one Dibs wrote: the marker's one claim is false, so it is withdrawn,
     /// and the history opened and repaired. The same marker beside a schema no build wrote, and a marker
@@ -1666,7 +1666,7 @@ mod tests {
         assert!(open_or_recover(&db).unwrap().recovery().is_some(), "a marker for damage the check found was ignored");
     }
 
-    /// A history a newer version of Dibs has migrated, opened by this older build — the update waiter's
+    /// A history a newer version of Dibs has migrated, opened by this older build, the update waiter's
     /// fallback, an older `DIBS_VERSION`, a lagging tap, a worktree build sharing the data
     /// directory. `apply` used to skip every migration "already applied" and open it for
     /// writing. Now it is refused before any pragma writes, with a cause of its own that never
@@ -1705,7 +1705,7 @@ mod tests {
 
     /// The second-resolution stamp is not unique, and the case is real: a corrupt
     /// database whose replacement is also corrupt lands here inside one second.
-    /// Colliding would mean the first quarantine is overwritten — a delete by
+    /// Colliding would mean the first quarantine is overwritten, a delete by
     /// another name, in the module whose whole promise is that it never deletes.
     #[test]
     fn two_quarantines_in_the_same_second_do_not_collide() {
@@ -1779,7 +1779,7 @@ mod tests {
 
     /// The classifier is the whole safety argument, so every code it acts on is
     /// pinned by name. Built from `ffi::Error` rather than by provoking SQLite,
-    /// because the point is the mapping, not the provocation — and because a
+    /// because the point is the mapping, not the provocation, and because a
     /// message-text match would pass this test and still be wrong.
     #[test]
     fn every_result_code_maps_to_the_cause_that_decides_its_fate() {
@@ -1807,7 +1807,7 @@ mod tests {
         // A short read is a truncated *read*, not a damaged file: the device
         // failed, and a flaky disk must not cost anyone their history.
         assert_eq!(cause_of(ffi::SQLITE_IOERR_SHORT_READ), FailureCause::Io);
-        // "no such column" — the renamed-column disaster, which must land in the
+        // "no such column", the renamed-column disaster, which must land in the
         // bucket that never moves a file.
         assert_eq!(cause_of(ffi::SQLITE_ERROR), FailureCause::Other);
         assert_eq!(cause_of(ffi::SQLITE_CONSTRAINT), FailureCause::Other);
@@ -1841,7 +1841,7 @@ mod tests {
     }
 
     /// A migration failure is classified by SQLite's code like any other, so real
-    /// damage found during a migration is still damage — the protection for the
+    /// damage found during a migration is still damage, the protection for the
     /// renamed column is the code, not an exemption for the phase.
     #[test]
     fn a_migration_error_is_classified_by_its_code_and_not_by_being_a_migration() {
@@ -1858,7 +1858,7 @@ mod tests {
         assert_eq!(migration(ffi::SQLITE_CORRUPT), FailureCause::Corrupt);
     }
 
-    /// A marker whose database is gone — deleted by hand between two launches — or empty
+    /// A marker whose database is gone, deleted by hand between two launches, or empty
     /// describes no history. Acting on it would move nothing and say "your history could not
     /// be read"; leaving it would move aside the history the launch is about to create.
     #[test]

@@ -2,14 +2,14 @@
 //! (`sync::persist::decode_entry`, the plaintext of one sealed `sync_lattice` row) and a RECOVERY
 //! CODE (`sync::crypto::RecoveryCode::parse`).
 //!
-//! A row is sealed, so in the product its plaintext is what this build or an earlier one wrote —
+//! A row is sealed, so in the product its plaintext is what this build or an earlier one wrote,
 //! but a database is a file a backup tool, a disk error or a hand repair can change, and a row that
 //! opened under the right name is still parsed. A recovery code is typed.
 //!
 //! - nothing panics;
 //! - a row that parses re-encodes to a row that parses to the same entry, so a load → save → load
 //!   cannot drift;
-//! - a code that parses names one secret, and that secret's own code parses to it — whatever
+//! - a code that parses names one secret, and that secret's own code parses to it, whatever
 //!   spelling was typed (case, dashes, spaces, the letters Crockford reads as digits).
 #![no_main]
 

@@ -1,13 +1,13 @@
-//! Sync's state at rest: the LATTICE — never the rows — and what a round needs to survive a crash.
+//! Sync's state at rest: the LATTICE, never the rows, and what a round needs to survive a crash.
 //!
 //! # PERSIST THE LATTICE, DERIVE THE VIEW
 //!
 //! S1's fix made the resume point the lattice itself (`merge::ResolvedState` carries the
 //! `MergeState` it was resolved from), and its module doc names the one way to undo that fix: *a
 //! store that saves only the rows and rebuilds the lattice from them reintroduces the defect
-//! exactly, with every test still green.* So this module stores [`MergeState`] — every claim with
+//! exactly, with every test still green.* So this module stores [`MergeState`], every claim with
 //! every life, every register with its stamp, the copy vector, the tombstones, the carried records
-//! with their bytes — and nothing here reads or writes `clips`. The view is derived by
+//! with their bytes, and nothing here reads or writes `clips`. The view is derived by
 //! `merge::resolve` after every load.
 //!
 //! The property that makes that true is `load(save(s)) == s` for EVERY `s`, not only for states a
@@ -22,7 +22,7 @@
 //! holds, so `dibs.db` lists neither a content hash nor a note id. Three choices in the JSON that
 //! are frozen now that it is written to two machines' disks:
 //!
-//! * **`FieldValue` is serialised by NAME** — `never_set`, `set`, `cleared` — and never by its
+//! * **`FieldValue` is serialised by NAME**: `never_set`, `set`, `cleared`, and never by its
 //!   discriminant. Its declaration order is the join's order and was already wrong once (`NeverSet`
 //!   was last, `e0990a0`); a stored discriminant would freeze whatever order it had that day.
 //! * **A record identity is its object KEY and its replay ordinal** (`merge::RecordId`).
@@ -38,15 +38,15 @@
 //! boards and snippets tables; [`SYNC_SCHEMA`] is the sync half, verbatim, and every test here runs
 //! against it. `store/migrations.rs` is not this stream's file.
 //!
-//! # DURABLE BEFORE PUBLISHED — the ruling of 2026-10-28
+//! # DURABLE BEFORE PUBLISHED: the ruling of 2026-10-28
 //!
 //! A Mac that crashes after publishing a segment and before persisting the counter that stamped it
 //! comes back with a lower counter, and its next edit re-issues a stamp a peer has already merged:
 //! two records, one `(counter, device)`, different values. The merge converges on that (S1's value
 //! tie-break), but the user's edit can lose to their own earlier one. The ruling avoids it rather
 //! than recovering from it: [`SyncDb::durably`] commits the counter, the stamped records and the
-//! segment they will be published as in ONE transaction with `synchronous = FULL` and `fullfsync`
-//! — `F_FULLFSYNC` on macOS, what survives a power cut — and only then does the engine publish.
+//! segment they will be published as in ONE transaction with `synchronous = FULL` and `fullfsync`,
+//! `F_FULLFSYNC` on macOS, what survives a power cut, and only then does the engine publish.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -107,8 +107,8 @@ CREATE TABLE sync_applied (
 ) WITHOUT ROWID;
 "#;
 
-/// How long a sync connection waits for another connection's write — a round's commit, a hook's
-/// insert, the store's own — before it gives up. Every connection sync opens has one
+/// How long a sync connection waits for another connection's write, a round's commit, a hook's
+/// insert, the store's own, before it gives up. Every connection sync opens has one
 /// ([`open_connection`]): SQLite's default is none, so a write that met a lock failed at once.
 pub const BUSY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
@@ -120,8 +120,8 @@ pub const BUSY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30)
 ///   for it rather than failing;
 /// * `secure_delete`, so what a hide, a prune or an erase takes out of a sync table is overwritten
 ///   in the file, not left in a free page;
-/// * `checkpoint_fullfsync`, so a checkpoint run by a sync connection — a round's commit that
-///   crosses the threshold, the `wal_checkpoint(TRUNCATE)` after an erase — reaches the disk with
+/// * `checkpoint_fullfsync`, so a checkpoint run by a sync connection, a round's commit that
+///   crosses the threshold, the `wal_checkpoint(TRUNCATE)` after an erase, reaches the disk with
 ///   `F_FULLFSYNC` as the store's do, and a power cut cannot leave the database half-copied back.
 ///
 /// `tests` hold the source to it: no `Connection::open` elsewhere under `src/sync/`.
@@ -142,9 +142,9 @@ pub fn configure_connection(conn: &Connection) -> rusqlite::Result<()> {
 /// The `sync_state` keys whose values are SEALED with the at-rest key, as every other row that
 /// could say something about a clip is. `pending_blobs` names clips by their content hashes (and
 /// held their bytes, once); `notes_dismissed` names them in its note ids ("alias t <hash> <hash>").
-/// An unkeyed SHA-256 of a short secret — a PIN copied once — is a brute force away from the secret,
-/// and both outlived a hide and an erase. `not_sent` names an item a change of could not be sent —
-/// a clip by its hash (D14) — and `relied_blobs` the images this Mac holds that another Mac sent.
+/// An unkeyed SHA-256 of a short secret, a PIN copied once, is a brute force away from the secret,
+/// and both outlived a hide and an erase. `not_sent` names an item a change of could not be sent,
+/// a clip by its hash (D14), and `relied_blobs` the images this Mac holds that another Mac sent.
 /// The other keys are counters, flags, a folder path, a key id and a time: nothing about any clip.
 pub const SEALED_STATE: &[&str] = &["pending_blobs", "notes_dismissed", "not_sent", "relied_blobs"];
 
@@ -300,9 +300,9 @@ struct StoredItem {
 
 #[derive(Serialize, Deserialize)]
 struct StoredCarried {
-    /// The object key the record was replayed from — `RecordId`'s first half.
+    /// The object key the record was replayed from: `RecordId`'s first half.
     key: String,
-    /// Its replay ordinal — `RecordId`'s second half.
+    /// Its replay ordinal: `RecordId`'s second half.
     ordinal: u32,
     flags: u8,
     payload_hex: String,
@@ -480,7 +480,7 @@ fn decode_carried(bytes: &[u8]) -> Option<(u8, BTreeSet<Carried>)> {
     Some((stored.kind, records))
 }
 
-/// The entries a round touched — by hash, by item, by carried kind — which are the only rows its
+/// The entries a round touched, by hash, by item, by carried kind, which are the only rows its
 /// commit writes. Built from the deltas the round joins (`add`), so it names exactly the entries
 /// [`merge::join_into`](super::merge::join_into) can have changed, and nothing the join routes
 /// is second-guessed here.
@@ -503,7 +503,7 @@ impl LatticeKeys {
         self.hashes.is_empty() && self.items.is_empty() && self.kinds.is_empty()
     }
 
-    /// One hash's entry, touched by something other than a join — the prune (`sync::prune`).
+    /// One hash's entry, touched by something other than a join, the prune (`sync::prune`).
     pub fn add_hash(&mut self, hash: &str) {
         self.hashes.insert(hash.to_owned());
     }
@@ -550,14 +550,14 @@ fn state_aad(key: &str) -> Vec<u8> {
 }
 
 /// An item's row id: the collection's length, then the collection and the id. Length-prefixed, so
-/// no two keys share one — a separator could appear in either half
+/// no two keys share one, a separator could appear in either half
 /// (`two_items_that_differ_only_in_where_a_nul_falls_are_two_rows`).
 fn item_row_id(key: &ItemKey) -> String {
     format!("{}:{}{}", key.collection.len(), key.collection, key.id)
 }
 
 /// Read one entry's plaintext, whatever kind of row it was. `None` for anything that is not a
-/// well-formed entry at [`STORE_FORMAT`] — the reader the fuzz target drives.
+/// well-formed entry at [`STORE_FORMAT`], the reader the fuzz target drives.
 pub fn decode_entry(plaintext: &[u8]) -> Option<Entry> {
     if let Some((hash, slot)) = decode_hash(plaintext) {
         return Some(Entry::Hash(hash, Box::new(slot)));
@@ -568,7 +568,7 @@ pub fn decode_entry(plaintext: &[u8]) -> Option<Entry> {
     decode_carried(plaintext).map(|(kind, records)| Entry::Carried(kind, records))
 }
 
-/// One entry to its plaintext — [`decode_entry`]'s inverse, for the fuzz target's round trip.
+/// One entry to its plaintext: [`decode_entry`]'s inverse, for the fuzz target's round trip.
 pub fn encode_entry(entry: &Entry) -> Vec<u8> {
     match entry {
         Entry::Hash(hash, slot) => encode_hash(hash, slot),
@@ -585,8 +585,8 @@ pub fn encode_entry(entry: &Entry) -> Vec<u8> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Loaded {
     pub state: MergeState,
-    /// Rows that did not open or did not parse. Never deleted by the load — the user's data is not
-    /// destroyed to recover from an error — but the engine, seeing any, re-reads every object in
+    /// Rows that did not open or did not parse. Never deleted by the load, the user's data is not
+    /// destroyed to recover from an error, but the engine, seeing any, re-reads every object in
     /// the Nest from the start: the lattice is a fold of the Nest plus this Mac's outbox, so it can
     /// always be rebuilt, and that is the honest recovery for a lattice it cannot trust.
     pub unreadable: usize,
@@ -604,7 +604,7 @@ pub struct QueuedIntents {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ObjectState {
     /// The object's salt when last read. A different salt means the object was re-sealed under the
-    /// same key — a device that lost its prefix and re-used a number — and is read again from 0.
+    /// same key, a device that lost its prefix and re-used a number, and is read again from 0.
     pub salt: Option<Vec<u8>>,
     /// Records folded from it.
     pub records: u32,
@@ -645,10 +645,10 @@ impl<'c> SyncDb<'c> {
     }
 
     /// Run `body` in one IMMEDIATE transaction with `synchronous = FULL` and `fullfsync` on, and
-    /// restore the connection's own settings after — whether `body` succeeds or not. See the
+    /// restore the connection's own settings after, whether `body` succeeds or not. See the
     /// module comment: this is what "durable before published" means.
     ///
-    /// Inside a transaction already — a batch that queues a hide — `body` runs in that one, which
+    /// Inside a transaction already, a batch that queues a hide, `body` runs in that one, which
     /// commits it or not.
     pub fn durably<T>(&self, body: impl FnOnce(&SyncDb<'_>) -> Result<T>) -> Result<T> {
         if !self.conn.is_autocommit() {
@@ -805,7 +805,7 @@ impl<'c> SyncDb<'c> {
     // --- small state -------------------------------------------------------------------------
 
     /// A `sync_state` value. One of [`SEALED_STATE`] is opened with the at-rest key: `None` when it
-    /// does not open (another Nest's), and the value as stored when it is not sealed at all —
+    /// does not open (another Nest's), and the value as stored when it is not sealed at all,
     /// written by a build before it was, and sealed at its next write.
     pub fn state(&self, key: &str) -> Result<Option<String>> {
         let stored: Option<String> =
@@ -866,7 +866,7 @@ impl<'c> SyncDb<'c> {
     }
 
     /// The key id the stored rows were sealed for. A different one means the rows belong to a
-    /// Nest this Mac no longer holds the key to — see [`SyncDb::forget_everything`].
+    /// Nest this Mac no longer holds the key to, see [`SyncDb::forget_everything`].
     pub fn key_id(&self) -> Result<Option<String>> {
         self.state("key_id")
     }
@@ -877,7 +877,7 @@ impl<'c> SyncDb<'c> {
 
     // --- intents: local changes not yet stamped ----------------------------------------------
 
-    /// Record a local change, sealed — it may carry a clip's preview and content.
+    /// Record a local change, sealed, it may carry a clip's preview and content.
     ///
     /// SEQUENCE NUMBERS ARE NEVER REUSED: one past the highest ever issued (`intent_seq`), not past
     /// the highest still queued. A round drops what it stamped by "every intent through N"; a hide
@@ -956,7 +956,7 @@ impl<'c> SyncDb<'c> {
     }
 
     /// The queued changes' numbers up to `seq`: what a round that read the queue finds still there
-    /// when it commits — one a hook took back meanwhile is not (`Engine::round`).
+    /// when it commits, one a hook took back meanwhile is not (`Engine::round`).
     pub fn intent_seqs_through(&self, seq: i64) -> Result<BTreeSet<i64>> {
         let mut stmt = self.conn.prepare("SELECT seq FROM sync_intents WHERE seq <= ?1")?;
         let seqs = stmt.query_map(params![seq], |r| r.get::<_, i64>(0))?.collect::<rusqlite::Result<BTreeSet<i64>>>()?;
@@ -1099,7 +1099,7 @@ impl<'c> SyncDb<'c> {
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
-    /// Forget every resume point, so the next pull re-reads the whole Nest — the recovery for a
+    /// Forget every resume point, so the next pull re-reads the whole Nest, the recovery for a
     /// lattice that did not load.
     pub fn reset_objects(&self) -> Result<()> {
         self.conn.execute("DELETE FROM sync_objects", [])?;
@@ -1177,8 +1177,8 @@ impl<'c> SyncDb<'c> {
     }
 
     /// Empty every sync table: leaving a Nest, or finding rows sealed for another one. Nothing here
-    /// is the user's data in the sense `AGENTS.md` §1.6 protects — every row is derived from a Nest
-    /// or is a queued copy of a change already made to `dibs.db` — and rows sealed with a key this
+    /// is the user's data in the sense `AGENTS.md` §1.6 protects, every row is derived from a Nest
+    /// or is a queued copy of a change already made to `dibs.db`, and rows sealed with a key this
     /// Mac no longer holds cannot be read by anyone.
     pub fn forget_everything(&self) -> Result<()> {
         self.conn.execute_batch(
@@ -1191,7 +1191,7 @@ impl<'c> SyncDb<'c> {
 }
 
 /// The lattice as committed, read a row at a time: what a hook's change is judged against
-/// (`sync::intake`), so the service's door needs no copy of the lattice in memory — and never holds
+/// (`sync::intake`), so the service's door needs no copy of the lattice in memory, and never holds
 /// one a round behind. A row that does not open is no entry.
 impl super::local::Held for SyncDb<'_> {
     fn get(&self, key: &ItemKey) -> Option<std::borrow::Cow<'_, ItemState>> {

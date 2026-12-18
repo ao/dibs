@@ -27,7 +27,7 @@ impl Clipboard for Snapshot<'_> {
         self.item.types()
     }
 
-    /// The bytes the reader read, when they fit `max_bytes` — the same [`FlavorRead::fits`] the
+    /// The bytes the reader read, when they fit `max_bytes`, the same [`FlavorRead::fits`] the
     /// macOS pasteboard decides by. A flavour the reader left unread (not cleared, or past its
     /// ceiling) is only its length.
     fn read_at_most(&self, uti: &str, max_bytes: u64) -> FlavorRead {

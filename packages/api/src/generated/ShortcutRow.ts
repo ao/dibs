@@ -5,7 +5,7 @@
  */
 export type ShortcutRow = { 
 /**
- * The identifier — what ↵ sends back.
+ * The identifier: what ↵ sends back.
  */
 id: string, name: string, 
 /**

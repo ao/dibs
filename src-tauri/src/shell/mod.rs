@@ -1,40 +1,40 @@
-//! Shell commands from the one field — `!cmd` runs it, and the runs are a history you can search,
+//! Shell commands from the one field: `!cmd` runs it, and the runs are a history you can search,
 //! pin, re-run and follow up on (`next`'s G7).
 //!
 //! ## Off until the user turns it on
 //!
 //! `shell.enabled` defaults to false, and every entry point here asks [`enabled`] first. A command
-//! runs with Dibs's privacy grants — macOS attributes a child process's file and camera access to
-//! the app that started it — and the switch's dialog says exactly that before it is on.
+//! runs with Dibs's privacy grants, macOS attributes a child process's file and camera access to
+//! the app that started it, and the switch's dialog says exactly that before it is on.
 //!
 //! ## The safety rules, and where each one is kept
 //!
-//! 1. *Nothing runs without ↵ on a fully visible command* — the field draws hidden characters as
+//! 1. *Nothing runs without ↵ on a fully visible command*, the field draws hidden characters as
 //!    marks (`src/surfaces/clipboard/shell/visible.ts`); `classify` counts them, and calls out long
-//!    runs of blanks. Code the field does not show — a clip or an earlier run's output piped into
-//!    a shell, the clipboard run by `pbpaste | sh`, a saved command's arguments — is returned by
+//!    runs of blanks. Code the field does not show, a clip or an earlier run's output piped into
+//!    a shell, the clipboard run by `pbpaste | sh`, a saved command's arguments, is returned by
 //!    [`Shell::arm`] in full ([`ShellUnseen`]) to be shown above the command before its second ↵,
 //!    and one too long to show is not run at all.
-//! 2. *A pasted, clipped, AI-written or multi-line command needs a second ↵* — the first ↵ is
+//! 2. *A pasted, clipped, AI-written or multi-line command needs a second ↵*, the first ↵ is
 //!    [`Shell::arm`], which issues a one-shot token bound to the exact command, folder, stdin,
 //!    arguments and unseen text; [`Shell::start`] and [`Shell::open_terminal`] refuse without it
 //!    ([`ShellError::NeedsConfirmation`]), and a token for anything else ([`ShellError::Changed`]).
 //!    Where a command came from never gets better: the stored provenance of the same command text
 //!    wins over the panel's ([`Shell::effective_provenance`]).
-//! 3. *ClickFix lures are named in red* and 4. *destructive commands are flagged by local rules* —
+//! 3. *ClickFix lures are named in red* and 4. *destructive commands are flagged by local rules*:
 //!    [`classify`], every pipeline segment, through `xargs` and `sh -c`. Never an LLM.
-//! 5. *Interactive commands go to the terminal; stdin is `/dev/null`* — [`classify`] names them,
+//! 5. *Interactive commands go to the terminal; stdin is `/dev/null`*: [`classify`] names them,
 //!    [`Shell::start`] refuses them, ⌘T is [`terminal`].
-//! 6. *The enable dialog says commands run with Dibs's privacy grants* — a dialog of macOS's own
+//! 6. *The enable dialog says commands run with Dibs's privacy grants*, a dialog of macOS's own
 //!    ([`Confirmer`], [`Shell::enable`]), not the webview's: `set_setting` refuses to turn the
 //!    switch on ([`refuses_setting`]), and turning it off stops what runs ([`Shell::disabled`]).
-//! 7. *Only the login shell's environment* — [`env`], applied by [`run`] after `env_clear`.
+//! 7. *Only the login shell's environment*: [`env`], applied by [`run`] after `env_clear`.
 //! 8. *Secrets out of history; ⌥S does not record; stdin never stored; 30 days; 0600; never
-//!    synced; output to Ask only on ⌘↵; none kept of a run given a clip since hidden* — [`store`],
+//!    synced; output to Ask only on ⌘↵; none kept of a run given a clip since hidden*: [`store`],
 //!    [`secrets`] and [`forget_output_given`]; the UI sends to Ask.
-//! 9. *Output keeps the panel's screen-capture exclusion* — it is drawn in the panel, which is
+//! 9. *Output keeps the panel's screen-capture exclusion*, it is drawn in the panel, which is
 //!    excluded (`surfaces::Surfaces::apply_capture_exclusion`), and nowhere else.
-//! 10. *Always reaped, the group killed, no zombies* — [`run`], which keeps a run going while a
+//! 10. *Always reaped, the group killed, no zombies*: [`run`], which keeps a run going while a
 //!     background job holds its process group ([`ShellEvent::Background`]).
 //!
 //! ## The pieces
@@ -93,7 +93,7 @@ pub const MAX_STDIN: usize = 64 * 1024 * 1024;
 /// The longest text shown in full as code the field does not show ([`ShellUnseen`]). Longer is not
 /// run: "shown in full" has to be true.
 pub const MAX_UNSEEN: usize = 64 * 1024;
-/// An arming lasts this long — a second ↵ ten minutes on is a new decision…
+/// An arming lasts this long, a second ↵ ten minutes on is a new decision…
 pub const ARM_TTL: Duration = Duration::from_secs(600);
 /// …and comes at least this long after the first, so one held ↵ is not two.
 pub const ARM_MIN_AGE: Duration = Duration::from_millis(300);
@@ -119,7 +119,7 @@ pub const ENABLE_OK: &str = "Turn On";
 /// The namespace of the shell's own ⌘K verbs ("Pipe into command…").
 pub const VERB_NAMESPACE: &str = "shell";
 
-/// The shells running in this process, by the folder their `commands.db` is in — what an erase of
+/// The shells running in this process, by the folder their `commands.db` is in, what an erase of
 /// the whole history finds them by ([`erase_with_history`]).
 static LIVE: Mutex<Vec<(PathBuf, std::sync::Weak<Shell>)>> = Mutex::new(Vec::new());
 
@@ -131,9 +131,9 @@ pub fn register_live(shell: &Arc<Shell>) {
     live.push((dir, Arc::downgrade(shell)));
 }
 
-/// The shell's half of every erase of the whole history (`store::trash`'s last step — "Erase
+/// The shell's half of every erase of the whole history (`store::trash`'s last step: "Erase
 /// everything now", both quit doors' "Clear history when Dibs quits", and the launch that
-/// finishes one a logout cut short): with a shell running here, [`Shell::erase`] — what runs is
+/// finishes one a logout cut short): with a shell running here, [`Shell::erase`], what runs is
 /// stopped and keeps nothing, this session's output and pending tokens go, `commands.db` is
 /// emptied; with none (at launch, before the shell is built), its files are deleted, damaged
 /// copies included.
@@ -176,9 +176,9 @@ fn running_in(dir: &Path) -> Vec<Arc<Shell>> {
 }
 
 /// The shell's half of every hide (`store::clips::set_secret(…, true)`, once its transaction has
-/// committed — the hub's ⌥S and a hide applied from another Mac alike; owner decision 2026-11-05):
-/// what every run given `clip_id` printed — on stdin, in `{clipboard}`, or through a `|` from such a
-/// run, however far — is replaced by [`store::HIDDEN_OUTPUT`]. With a shell running here, in place
+/// committed, the hub's ⌥S and a hide applied from another Mac alike; owner decision 2026-11-05):
+/// what every run given `clip_id` printed, on stdin, in `{clipboard}`, or through a `|` from such a
+/// run, however far, is replaced by [`store::HIDDEN_OUTPUT`]. With a shell running here, in place
 /// ([`Shell::forget_output_given`]: its runs in memory, and a run still going records the sentence);
 /// with none, in `commands.db` if there is one, as [`erase_with_history`] reaches it. Opens nothing
 /// that is not there. Returns how many runs it found.
@@ -219,7 +219,7 @@ fn tokens(stdin_kind: &str) -> Vec<String> {
 
 /// The runs given `clip_id`, out of `runs` (each with what it was given): those naming it exactly
 /// (`clip:ab` is not `clip:abc`), then each run piped from one of those (`run:<id>`), and on. Each
-/// run at most once, so a history that loops — none is written so, but a damaged one could be —
+/// run at most once, so a history that loops, none is written so, but a damaged one could be,
 /// ends, after no more steps than there are runs.
 fn given_clip<'a>(clip_id: &str, runs: &'a [(String, Vec<String>)]) -> Vec<&'a str> {
     given_clips(&[clip_id.to_owned()], runs)
@@ -287,10 +287,10 @@ pub fn timeout(settings: &Settings) -> Duration {
 pub enum ShellStdin {
     #[default]
     None,
-    /// A clip's text — `!|` and "Pipe into command…". Never a hidden clip.
+    /// A clip's text: `!|` and "Pipe into command…". Never a hidden clip.
     #[serde(rename_all = "camelCase")]
     Clip { clip_id: String },
-    /// A run's stdout — `|` on a finished run.
+    /// A run's stdout: `|` on a finished run.
     #[serde(rename_all = "camelCase")]
     Run { run_id: String },
 }
@@ -309,7 +309,7 @@ pub struct ShellRunRequest {
     /// The second ↵: what [`Shell::arm`] issued for exactly this run. Needed when the arming said so.
     #[serde(default)]
     pub token: Option<String>,
-    /// A saved command's filled placeholders — the script's `$1`, `$2`… ([`Shell::expand`]).
+    /// A saved command's filled placeholders, the script's `$1`, `$2`… ([`Shell::expand`]).
     #[serde(default)]
     pub args: Vec<String>,
     /// The one-use proof [`Shell::expand`] issued for exactly `args` and their clip ids.
@@ -365,7 +365,7 @@ pub enum ShellUnseenSource {
     Argument,
 }
 
-/// Text a command would use that is not in the field — shown in full, above it, before its second ↵.
+/// Text a command would use that is not in the field, shown in full, above it, before its second ↵.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -391,7 +391,7 @@ pub struct ShellArmed {
     /// Where the command came from, after [`Shell::effective_provenance`].
     pub provenance: ShellProvenance,
     pub unseen: Vec<ShellUnseen>,
-    /// It goes to the terminal ([`Shell::open_terminal`]) — asked for (⌘T), or it needs one.
+    /// It goes to the terminal ([`Shell::open_terminal`]), asked for (⌘T), or it needs one.
     pub terminal: bool,
 }
 
@@ -453,7 +453,7 @@ pub struct ShellExitEvent {
     pub exit: ShellExit,
     #[ts(type = "number")]
     pub output_bytes: u64,
-    /// The held output is not all of it — "Show all" shows the first and last 256 KB.
+    /// The held output is not all of it: "Show all" shows the first and last 256 KB.
     pub output_cut: bool,
     /// Written to `commands.db` (not ⌥S, and the store was there).
     pub recorded: bool,
@@ -462,7 +462,7 @@ pub struct ShellExitEvent {
 }
 
 /// The shell exited and left a background job in its process group: still running, until the
-/// group is empty — ⌃C, the timeout and quitting stop it.
+/// group is empty: ⌃C, the timeout and quitting stop it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -499,7 +499,7 @@ pub enum ShellEvent {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub enum ShellPart {
-    /// stdout — what ↵ pastes.
+    /// stdout: what ↵ pastes.
     Stdout,
     /// stdout then stderr.
     Output,
@@ -514,11 +514,11 @@ pub struct ShellEnvInfo {
     pub shell: String,
     #[ts(type = "number")]
     pub captured_at: u64,
-    /// How many folders `PATH` has — enough for Settings to say "your PATH, 14 folders".
+    /// How many folders `PATH` has, enough for Settings to say "your PATH, 14 folders".
     pub path_folders: u32,
 }
 
-/// A saved command's placeholders, filled — as positional arguments, never spliced into the text.
+/// A saved command's placeholders, filled, as positional arguments, never spliced into the text.
 /// Crosses IPC.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -531,13 +531,13 @@ pub struct ShellExpansion {
     pub args: Vec<String>,
     /// Which placeholder each argument fills, in the same order: `clipboard`, `selection`, `query`.
     pub filled: Vec<String>,
-    /// `clip` when text from the clipboard or a selection went in — a second ↵, like a paste.
+    /// `clip` when text from the clipboard or a selection went in, a second ↵, like a paste.
     pub provenance: ShellProvenance,
 }
 
 /// `commands.db`'s `stdin_kind` for a run given anything Ask never reads, on stdin or in
 /// `{clipboard}`: `clip` and `run`'s private twins, by what was piped in (`store::RunRecord`'s
-/// doc) — the first token, with what it was given by id after it, in the same column.
+/// doc), the first token, with what it was given by id after it, in the same column.
 const STDIN_PRIVATE_CLIP: &str = "privateClip";
 const STDIN_PRIVATE_RUN: &str = "privateRun";
 
@@ -596,16 +596,16 @@ pub struct NewestClip {
     pub kept_from_ai: bool,
 }
 
-/// A clip's text, for stdin and `{clipboard}` — and the refusal of a hidden clip.
+/// A clip's text, for stdin and `{clipboard}`, and the refusal of a hidden clip.
 pub trait ClipText: Send + Sync {
     fn text(&self, clip_id: &str) -> Result<String, String>;
     /// The newest clip's text, for `{clipboard}`, and whether Ask never reads it. Not defaulted: a
     /// fake that forgot the second half would accept what production refuses (AGENTS.md §1.5).
     fn newest(&self) -> Result<NewestClip, String>;
-    /// What is on the system clipboard now, as text — what `pbpaste` in a command would print —
+    /// What is on the system clipboard now, as text, what `pbpaste` in a command would print,
     /// refused when it is marked private (a password manager's copy). At most [`MAX_UNSEEN`].
     fn pasteboard(&self) -> Result<String, String>;
-    /// Whether Ask never reads this clip — hidden, from a password manager, or marked private by its
+    /// Whether Ask never reads this clip, hidden, from a password manager, or marked private by its
     /// app (`capture::secrecy::clip_is_uncertain`). It may still be piped; what it was piped into
     /// is then never asked about ([`Shell::ask_context`]).
     fn kept_from_ai(&self, _clip_id: &str) -> bool {
@@ -627,10 +627,10 @@ pub trait ClipText: Send + Sync {
             InputPrivacy::Allowed
         }
     }
-    /// Whether this clip is hidden now — what a run given it then keeps none of, asked as the run is
+    /// Whether this clip is hidden now, what a run given it then keeps none of, asked as the run is
     /// recorded ([`Shell::finish`]), for a hide that landed before the run was listed. Only hidden: a
     /// password manager's clip may be piped and what it printed kept (never asked about). A clip
-    /// that is gone is not hidden — its hide, if it had one, already took what its runs printed. Not
+    /// that is gone is not hidden, its hide, if it had one, already took what its runs printed. Not
     /// defaulted, as `newest` is not: a fake that forgot it would keep what production forgets.
     fn hidden(&self, clip_id: &str) -> bool;
 }
@@ -671,20 +671,20 @@ struct LiveRun {
     /// The erase generation it started in ([`Shell::erase`]); a run from an earlier one keeps
     /// nothing, in memory or on disk.
     session: u64,
-    /// `commands.db`'s epoch when it started — `None` for ⌥S, or when the store would not open.
+    /// `commands.db`'s epoch when it started: `None` for ⌥S, or when the store would not open.
     store_epoch: Option<i64>,
     provenance: ShellProvenance,
     /// Given a clip Ask never reads (`ClipText::kept_from_ai`) on stdin or in `{clipboard}`, or the
     /// output of a run that was: never asked about ([`Shell::ask_context`]), and recorded so in
     /// `commands.db` (`stdin_kind`).
     private_input: bool,
-    /// What it was given — `clip:<id>` for a clip on stdin or in `{clipboard}`, `run:<id>` for a run's
-    /// output — asked again at ⌘↵, since a clip may be hidden after the run started
+    /// What it was given, `clip:<id>` for a clip on stdin or in `{clipboard}`, `run:<id>` for a run's
+    /// output, asked again at ⌘↵, since a clip may be hidden after the run started
     /// ([`Shell::run_is_private`]), and followed forward by a hide ([`Shell::forget_output_given`]).
     /// Recorded as `stdin_kind`, after the private kind when `private_input` is set.
     given: Vec<String>,
     /// A clip it was given has been hidden since it started ([`Shell::forget_output_given`]): what
-    /// it printed is not shown, sent on or kept — its output events stop, and it records
+    /// it printed is not shown, sent on or kept, its output events stop, and it records
     /// [`store::HIDDEN_OUTPUT`].
     hidden: AtomicBool,
     control: Arc<Control>,
@@ -717,7 +717,7 @@ struct HeldRuns {
 }
 
 /// What a run holds in memory once a clip it was given is hidden: [`store::HIDDEN_OUTPUT`] and
-/// nothing — so [`Shell::detail`], ↵'s check and the record show the sentence, and the text goes.
+/// nothing, so [`Shell::detail`], ↵'s check and the record show the sentence, and the text goes.
 fn hide_held(result: &mut RunResult) {
     let mut sentence = output::HeadTail::new(HELD_HEAD, HELD_TAIL);
     sentence.push(store::HIDDEN_OUTPUT.as_bytes());
@@ -835,7 +835,7 @@ impl Shell {
         }
     }
 
-    /// `commands.db`, opened the first time it is needed — never at launch, so a user who never
+    /// `commands.db`, opened the first time it is needed, never at launch, so a user who never
     /// turns the shell on never has the file.
     pub fn store(&self) -> Result<Arc<ShellStore>, ShellError> {
         let mut slot = lock(&self.store);
@@ -867,7 +867,7 @@ impl Shell {
         captured
     }
 
-    /// Capture the login environment again — after the user changed their `.zshrc`.
+    /// Capture the login environment again, after the user changed their `.zshrc`.
     pub async fn refresh_env(&self) -> Result<ShellEnvInfo, ShellError> {
         self.require_enabled()?;
         *self.env.lock().await = None;
@@ -875,7 +875,7 @@ impl Shell {
         Ok(env_info(env.as_ref()))
     }
 
-    /// The chip: resolved from Finder, the terminal, the last folder or home — or, with `cd`,
+    /// The chip: resolved from Finder, the terminal, the last folder or home, or, with `cd`,
     /// moved from `from`.
     pub fn cwd(&self, cd: Option<&str>, from: Option<&str>) -> Result<ShellCwd, ShellError> {
         self.require_enabled()?;
@@ -901,13 +901,13 @@ impl Shell {
             .unwrap_or_else(|| self.deps.identity.home.clone())
     }
 
-    /// Fill a saved command's `{clipboard}`, `{selection}` and `{query}` — in one pass, as the
+    /// Fill a saved command's `{clipboard}`, `{selection}` and `{query}`, in one pass, as the
     /// script's positional arguments ([`positional`]). The text goes to the shell as `$1`, `$2`…,
     /// which it never parses, so nothing in a clip can become syntax however it is quoted.
     ///
     /// `selection` reads the app in front's selection, or says why it will not
     /// (`ai::selection::for_a_command`). It is called only when the command really names
-    /// `{selection}` — not one that is escaped or inside a value — so nothing is read otherwise.
+    /// `{selection}`: not one that is escaped or inside a value, so nothing is read otherwise.
     pub fn expand(
         &self,
         command: &str,
@@ -998,8 +998,8 @@ impl Shell {
         }
     }
 
-    /// Where `command` came from, at its worst: the panel's word, or — when the same text was
-    /// once pasted, clipped or written by Ask — that. An edit, a pin, an undo or a re-run cannot
+    /// Where `command` came from, at its worst: the panel's word, or, when the same text was
+    /// once pasted, clipped or written by Ask, that. An edit, a pin, an undo or a re-run cannot
     /// make a foreign command typed.
     pub fn effective_provenance(&self, command: &str, requested: ShellProvenance) -> ShellProvenance {
         if requested.is_foreign() {
@@ -1042,7 +1042,7 @@ impl Shell {
         let stdin_bytes = if terminal { run::Stdin::Null } else { self.stdin_for(stdin)? };
         let mut unseen = Vec::new();
         if let run::Stdin::Bytes(bytes) = &stdin_bytes {
-            // Read as code by a shell or `xargs` — or by anything this check cannot read, which
+            // Read as code by a shell or `xargs`, or by anything this check cannot read, which
             // includes a program computed from it (`sh -c "$(cat)"`, `eval "$(cat)"`).
             if classify::stdin_is_code(command) || verdict.risk >= classify::ShellRisk::Opaque {
                 let source = match stdin {
@@ -1074,14 +1074,14 @@ impl Shell {
         Ok(Assessment { verdict, provenance, unseen, stdin: stdin_bytes, cwd, bound })
     }
 
-    /// The first ↵. When one is not enough, a token for the second — bound to exactly this command,
+    /// The first ↵. When one is not enough, a token for the second, bound to exactly this command,
     /// folder, stdin, arguments and unseen text, good once, from [`ARM_MIN_AGE`] to [`ARM_TTL`].
     pub fn arm(&self, request: &ShellArmRequest) -> Result<ShellArmed, ShellError> {
         self.require_enabled()?;
         let command = normalize(&request.command)?;
         self.expansion(request.expansion_token.as_deref(), &request.args)?;
         let mut a = self.assess(&command, request.cwd.as_deref(), &request.stdin, request.provenance, &request.args, request.terminal)?;
-        // ↵ on a command that needs a terminal is ⌘T — judged, and armed, by the terminal's rules.
+        // ↵ on a command that needs a terminal is ⌘T, judged, and armed, by the terminal's rules.
         let terminal = request.terminal || a.verdict.interactive.is_some();
         if terminal && !request.terminal {
             if request.stdin != ShellStdin::None || !request.args.is_empty() {
@@ -1225,7 +1225,7 @@ impl Shell {
             })
             .await;
             // The group is gone once `run` returns (it disarms its guard there), so the pid is no
-            // longer a group to signal — `kill_all_now` must not reach a number since reused.
+            // longer a group to signal: `kill_all_now` must not reach a number since reused.
             live.pid.store(0, Ordering::SeqCst);
             match outcome {
                 Ok(result) => this.finish(&run_id, &live, &request, result, sink.as_ref()),
@@ -1246,7 +1246,7 @@ impl Shell {
         let output_cut = !result.stdout.is_whole() || !result.stderr.is_whole();
         // Erased since it started: nothing it printed is kept, here or in `commands.db`.
         let current = live.session == self.session.load(Ordering::SeqCst);
-        // A clip it was given hidden since it started — here, or by a run piped into it — and it keeps
+        // A clip it was given hidden since it started, here, or by a run piped into it, and it keeps
         // none of what it printed: the record step is the last chance, as `conversations::keep_turn` is
         // Ask's (owner decision 2026-11-05). Asked of the clips before the lock, since that reads the
         // history; a hide after this sets `hidden` under the lock, which the write is under too.
@@ -1274,8 +1274,8 @@ impl Shell {
                 output_cut,
                 provenance: live.provenance,
                 stdin_kind: {
-                    // Given something Ask never reads: the private kind first — nothing piped in but
-                    // such a clip in `{clipboard}` is still a clip it was given — then, as for every
+                    // Given something Ask never reads: the private kind first, nothing piped in but
+                    // such a clip in `{clipboard}` is still a clip it was given, then, as for every
                     // run, what it was given by id (`clip:<id>`, `run:<id>`), so a later ⌘↵ can ask
                     // again and a hide can find it.
                     let private = match (&request.stdin, live.private_input) {
@@ -1330,7 +1330,7 @@ impl Shell {
 
     /// Whether a run given `stdin` is given something Ask never reads: such a clip, or the output of
     /// a run that was. One whose record cannot be read counts as private (fail closed). At a start
-    /// that is all but unreachable — `stdin_for` has just read the same clip or run — so it is not
+    /// that is all but unreachable, `stdin_for` has just read the same clip or run, so it is not
     /// told apart, as it is at ⌘↵ ([`Shell::ask_context`]).
     fn private_input(&self, stdin: &ShellStdin) -> bool {
         match stdin {
@@ -1391,8 +1391,8 @@ impl Shell {
         live || self.store().ok().and_then(|s| s.run(run_id).ok().flatten()).is_some()
     }
 
-    /// Every clip a run was given — on stdin, in `{clipboard}`, or through the runs piped into it, at
-    /// most [`GIVEN_DEPTH`] back — each once, for ⌘↵'s context to name by its link.
+    /// Every clip a run was given, on stdin, in `{clipboard}`, or through the runs piped into it, at
+    /// most [`GIVEN_DEPTH`] back, each once, for ⌘↵'s context to name by its link.
     fn clips_given(&self, run_id: &str, depth: usize, out: &mut Vec<String>) {
         let live = lock(&self.live).get(run_id).cloned();
         let given: Vec<String> = match live {
@@ -1447,7 +1447,7 @@ impl Shell {
     /// Whether any of what a run was given ([`LiveRun::given`]) is hidden now: a clip
     /// ([`ClipText::hidden`]), or a run, at most `depth` back, that was given one or whose output a
     /// hide already replaced. Not failed closed, unlike [`Shell::kept_from_ai_now`]: "a clip you
-    /// have since hidden" must be true of a run that keeps the sentence — and a run listed when the
+    /// have since hidden" must be true of a run that keeps the sentence, and a run listed when the
     /// hide lands is found by the hide itself ([`Shell::forget_output_given`]).
     fn given_hidden_now(&self, given: &[String], depth: usize) -> bool {
         given.iter().any(|token| {
@@ -1475,7 +1475,7 @@ impl Shell {
         }
     }
 
-    /// `commands.db` when there is one — open, or a file to open — and never made for the asking:
+    /// `commands.db` when there is one, open, or a file to open, and never made for the asking:
     /// a hide must not create the history of a user who never ran a command.
     fn store_if_kept(&self) -> Result<Option<Arc<ShellStore>>, ShellError> {
         let open = lock(&self.store).clone();
@@ -1500,7 +1500,7 @@ impl Shell {
         HeldRuns { given, live, purged: Default::default(), hidden }
     }
 
-    /// Every run this shell holds — live, or in `commands.db` — with what it was given by id.
+    /// Every run this shell holds, live, or in `commands.db`, with what it was given by id.
     fn held_runs(&self) -> Result<HeldRuns, ShellError> {
         let live: HashMap<String, Arc<LiveRun>> = lock(&self.live).iter().map(|(id, run)| (id.clone(), run.clone())).collect();
         let recorded = match self.store_if_kept()? {
@@ -1524,8 +1524,8 @@ impl Shell {
         Ok(HeldRuns { given, live, purged, hidden })
     }
 
-    /// Every hide's half here ([`forget_output_given`]): each run given `clip_id` — on stdin, in
-    /// `{clipboard}` (through `filled_from`), or piped from such a run, live or recorded — keeps
+    /// Every hide's half here ([`forget_output_given`]): each run given `clip_id`, on stdin, in
+    /// `{clipboard}` (through `filled_from`), or piped from such a run, live or recorded, keeps
     /// [`store::HIDDEN_OUTPUT`] in place of what it printed: in memory (what [`Shell::detail`] and the
     /// panel are given), in `commands.db`, and, still running, in what it records and sends on. Under
     /// [`Shell::hiding`], so no run's record step can be between its question and its write. Returns
@@ -1653,7 +1653,7 @@ impl Shell {
         }
     }
 
-    /// Stop every running command — the shell was switched off, or everything erased. ⌃C's
+    /// Stop every running command: the shell was switched off, or everything erased. ⌃C's
     /// escalation, for each. Returns how many were running.
     pub fn stop_all(&self) -> usize {
         let live = lock(&self.live);
@@ -1677,7 +1677,7 @@ impl Shell {
         }
     }
 
-    /// Turn shell commands on — after the system's own dialog, never the webview's word. `false`
+    /// Turn shell commands on: after the system's own dialog, never the webview's word. `false`
     /// when the user said no.
     pub fn enable(&self) -> Result<bool, ShellError> {
         if self.enabled() {
@@ -1693,7 +1693,7 @@ impl Shell {
         }
     }
 
-    /// Stop every running command, now — Dibs is quitting, and a task about to be dropped
+    /// Stop every running command, now: Dibs is quitting, and a task about to be dropped
     /// without its destructors would leave the groups behind. SIGTERM, a moment, then SIGKILL.
     pub fn kill_all_now(&self) {
         self.quitting.store(true, Ordering::SeqCst);
@@ -1737,7 +1737,7 @@ impl Shell {
         Ok(clips)
     }
 
-    /// The text of a run's part — from memory while the run is recent, else from `commands.db`.
+    /// The text of a run's part, from memory while the run is recent, else from `commands.db`.
     /// Carriage-return redraws collapsed, the way it was stored.
     pub fn text_of(&self, run_id: &str, part: ShellPart) -> Result<String, ShellError> {
         // Not with the shell off: a stale panel asking must not create `commands.db` for a user
@@ -1777,7 +1777,7 @@ impl Shell {
     }
 
     /// What ⌘↵ on a finished run sends Ask with its question: the command, the folder, how it
-    /// ended, and the last [`ASK_OUTPUT_BYTES`] of its output — secrets taken out of all of it.
+    /// ended, and the last [`ASK_OUTPUT_BYTES`] of its output, secrets taken out of all of it.
     /// Built here rather than in the panel so the filter that keeps secrets out of
     /// `commands.db` keeps them out of a provider's request too.
     pub fn ask_context(&self, run_id: &str) -> Result<String, ShellError> {
@@ -1826,7 +1826,7 @@ impl Shell {
             String::new()
         };
         // The clips it was given, by their links: what Ask reads to take this context out of a kept
-        // conversation, and out of what a follow-up sends, once one of them is hidden — the output
+        // conversation, and out of what a follow-up sends, once one of them is hidden, the output
         // may be the clip's own text (the bug hunt's review I1). Not secrets: ids.
         let mut given = Vec::new();
         self.clips_given(run_id, GIVEN_DEPTH, &mut given);
@@ -1839,7 +1839,7 @@ impl Shell {
         Ok(secrets::redact(&text).text)
     }
 
-    /// A run with its output: the held output while it is recent (up to 1 MB — "Show all"),
+    /// A run with its output: the held output while it is recent (up to 1 MB: "Show all"),
     /// else what `commands.db` kept.
     pub fn detail(&self, run_id: &str) -> Result<Option<ShellRunDetail>, ShellError> {
         self.require_enabled()?;
@@ -1900,7 +1900,7 @@ impl Shell {
             .map(|s| s.command))
     }
 
-    /// Pin a command with where it came from — a pasted one saved stays pasted, and still asks
+    /// Pin a command with where it came from, a pasted one saved stays pasted, and still asks
     /// for its second ↵ when it is run from the pin.
     pub fn pin(&self, command: &str, pinned: bool, provenance: ShellProvenance) -> Result<(), ShellError> {
         self.require_enabled()?;
@@ -1933,8 +1933,8 @@ impl Shell {
             .map_err(|e| ShellError::Store(e.to_string()))
     }
 
-    /// ⌘T: open the command in a terminal, in its folder. Classified and armed like a run — a
-    /// pasted command needs its second ↵ here too — and only ever one line. Returns the terminal's
+    /// ⌘T: open the command in a terminal, in its folder. Classified and armed like a run, a
+    /// pasted command needs its second ↵ here too, and only ever one line. Returns the terminal's
     /// name.
     pub fn open_terminal(&self, request: &ShellTerminalRequest) -> Result<String, ShellError> {
         self.require_enabled()?;
@@ -1994,7 +1994,7 @@ impl Shell {
         }
     }
 
-    /// The 30-day purge, when there is a file to purge — `record` purges too, but only when
+    /// The 30-day purge, when there is a file to purge: `record` purges too, but only when
     /// something runs, and a history left alone must still lose its old output on time.
     pub fn maintain_once(&self) {
         if let Some(dir) = &self.deps.config_dir {
@@ -2082,7 +2082,7 @@ pub fn env_info(env: &LoginEnv) -> ShellEnvInfo {
 
 /// The notification for a long run that finished out of sight. Never the command's text: a
 /// notification is drawn outside the panel, on the lock screen and in Notification Center, where
-/// the panel's screen-capture exclusion does not reach — and a command can hold a secret.
+/// the panel's screen-capture exclusion does not reach, and a command can hold a secret.
 pub fn notification(exit: &ShellExit) -> (String, String) {
     let secs = exit.ms / 1000;
     let took = if secs >= 60 { format!("{}m {}s", secs / 60, secs % 60) } else { format!("{secs}s") };
@@ -2135,8 +2135,8 @@ fn unseen_text(source: ShellUnseenSource, label: impl Into<String>, bytes: &[u8]
 
 /// `command` with each `{name}` in `names` replaced by a reference to a positional argument, in
 /// one left-to-right pass, and the names in argument order (`$1` first; a name used twice is one
-/// argument). The reference fits the quoting it lands in — `"${1}"` bare, `${1}` inside double
-/// quotes, `'"${1}"'` inside single — so the argument expands as one word. Wherever it lands, the
+/// argument). The reference fits the quoting it lands in, `"${1}"` bare, `${1}` inside double
+/// quotes, `'"${1}"'` inside single, so the argument expands as one word. Wherever it lands, the
 /// text itself is never in the script: a misjudged quote makes it print `${1}`, never run it.
 pub fn positional(command: &str, names: &[&str]) -> (String, Vec<String>) {
     #[derive(Clone, Copy, PartialEq)]
@@ -2938,7 +2938,7 @@ mod tests {
     #[tokio::test]
     async fn an_erase_of_the_whole_history_reaches_a_running_shell() {
         // `store::trash`'s erases call `erase_with_history` with the history's folder: a shell
-        // registered for it is erased in place — the running command stopped, nothing kept.
+        // registered for it is erased in place, the running command stopped, nothing kept.
         let (shell, dir, _, _) = shell(true);
         register_live(&shell);
         run_to_end(&shell, request("echo kept")).await.unwrap();
@@ -3074,8 +3074,8 @@ mod tests {
         assert!(context.len() < ASK_OUTPUT_BYTES + 1024, "{}", context.len());
     }
 
-    /// Fix round 3, ruling 5: a clip Ask never reads — a password manager's, or one its app marked
-    /// private — may still be piped into a command (`!|`), but ⌘↵ "Ask AI about it" on that run is
+    /// Fix round 3, ruling 5: a clip Ask never reads, a password manager's, or one its app marked
+    /// private, may still be piped into a command (`!|`), but ⌘↵ "Ask AI about it" on that run is
     /// refused: `cat` would hand the provider the clip itself. A run piped on from it (`|`) is
     /// refused too, and both stay refused once they are only in `commands.db`.
     #[tokio::test]
@@ -3140,8 +3140,8 @@ mod tests {
         }
     }
 
-    /// The bug hunt's review M2: a run piped from one whose record is gone — its command deleted from
-    /// the history, or purged — cannot say what that run was given, so it is not asked about.
+    /// The bug hunt's review M2: a run piped from one whose record is gone, its command deleted from
+    /// the history, or purged, cannot say what that run was given, so it is not asked about.
     #[tokio::test]
     async fn a_run_piped_from_one_since_forgotten_is_not_asked_about() {
         let (shell, _dir, _, _) = shell(true);
@@ -3158,8 +3158,8 @@ mod tests {
         assert_eq!(shell.ask_context(&second.run_id).unwrap_err(), ShellError::UnknownInput);
     }
 
-    /// Fix round 4, ruling 5: ⌘↵ on a run whose record cannot be read still refuses — it may have
-    /// been given such a clip — but says that it could not check, not that the run "was given a
+    /// Fix round 4, ruling 5: ⌘↵ on a run whose record cannot be read still refuses, it may have
+    /// been given such a clip, but says that it could not check, not that the run "was given a
     /// clip": it may have been given nothing at all.
     #[tokio::test]
     async fn a_run_whose_record_cannot_be_read_is_not_asked_about_and_says_it_could_not_check() {
@@ -3175,7 +3175,7 @@ mod tests {
 
     /// Fix round 4, ruling 1: `{clipboard}` hands the newest clip's text to a command as `!|` does,
     /// only as `$1`. With a Passwords copy newest, `printf %s {clipboard} | base64` printed the
-    /// password, encoded, and ⌘↵ sent it to the provider — no secret filter knows an ordinary
+    /// password, encoded, and ⌘↵ sent it to the provider, no secret filter knows an ordinary
     /// password. Rust remembers what it filled, so the webview's word is not needed; the run is
     /// refused live and once it is only in `commands.db`. The same command over an ordinary newest
     /// clip is the control.
@@ -3223,8 +3223,8 @@ mod tests {
     }
 
     /// The bug hunt (F2-2): whether a run may be asked about was decided once, as it started, so a
-    /// clip piped in and hidden afterwards — or one `{clipboard}` filled, or one the run before a `|`
-    /// was given — went to the provider with ⌘↵: what `cat` printed is the clip itself. It is asked
+    /// clip piped in and hidden afterwards, or one `{clipboard}` filled, or one the run before a `|`
+    /// was given, went to the provider with ⌘↵: what `cat` printed is the clip itself. It is asked
     /// again at ⌘↵, of the run live and of `commands.db`'s record. Nothing hidden is the control.
     #[tokio::test]
     async fn a_run_given_a_clip_hidden_after_it_started_is_never_asked_about() {
@@ -3287,7 +3287,7 @@ mod tests {
     /// 1Password in front and a secure note's recovery codes selected, `printf %s {selection} |
     /// base64` ran, kept them in `commands.db` for 30 days, and on ⌘↵ sent them to the provider.
     /// Read through the Selection row's own refusals, the expansion fails with a sentence, nothing
-    /// is read, nothing runs and nothing is recorded — so there is nothing for ⌘↵ to send. An
+    /// is read, nothing runs and nothing is recorded, so there is nothing for ⌘↵ to send. An
     /// ordinary app is the control: its selection fills `$1` and the command runs.
     #[tokio::test]
     async fn a_password_managers_selection_never_fills_a_command_and_an_ordinary_apps_does() {
@@ -3441,9 +3441,9 @@ mod tests {
     }
 
     /// The decision itself: the run given the clip on stdin, the run piped from it (`|`) and the
-    /// one piped from that keep [`store::HIDDEN_OUTPUT`] for what they printed — in `commands.db`
+    /// one piped from that keep [`store::HIDDEN_OUTPUT`] for what they printed, in `commands.db`
     /// (its first line too, and its free pages), and in memory, so ↵, ⌘C and `|` refuse rather than
-    /// paste the sentence — while a run given `abc` keeps its output (`clip:ab` is not `clip:abc`).
+    /// paste the sentence, while a run given `abc` keeps its output (`clip:ab` is not `clip:abc`).
     /// Each run keeps its line and what it was given; showing the clip again brings nothing back.
     #[tokio::test]
     async fn hiding_a_clip_takes_what_every_run_given_it_printed_and_every_run_piped_on_from_one() {
@@ -3572,8 +3572,8 @@ mod tests {
     }
 
     /// `{clipboard}`, by id end to end: `expand` remembers which clip filled `$1` (`filled_from`), the
-    /// run records `clip:<id>`, and a hide of that clip takes what it printed — and what was piped on
-    /// from it — while the same command filled from another clip keeps its output.
+    /// run records `clip:<id>`, and a hide of that clip takes what it printed, and what was piped on
+    /// from it, while the same command filled from another clip keeps its output.
     #[tokio::test]
     async fn a_run_given_a_clip_in_its_clipboard_placeholder_keeps_none_of_its_output_once_that_clip_is_hidden() {
         let (shell, dir, clips) = hideable();
@@ -3602,8 +3602,8 @@ mod tests {
         assert_eq!(stored(&shell, &from_abc.run_id).stdout, "secret-abc-end", "the control");
     }
 
-    /// With no shell running here — a hide applied before the shell is built, or by a process that
-    /// has none — `commands.db` is opened where it is and changed in place, as `erase_with_history`
+    /// With no shell running here, a hide applied before the shell is built, or by a process that
+    /// has none, `commands.db` is opened where it is and changed in place, as `erase_with_history`
     /// reaches it; and a folder with no `commands.db` is left without one. A run recorded before
     /// runs named their clip (`clip`) cannot be told apart and is left; a private run names its
     /// clips after its kind, and is found.
@@ -3673,7 +3673,7 @@ mod tests {
     }
 
     /// A run still going when its clip is hidden: the hide marks it, nothing more it prints reaches
-    /// the panel, and its record step writes the sentence — the last chance, as `keep_turn` is Ask's.
+    /// the panel, and its record step writes the sentence, the last chance, as `keep_turn` is Ask's.
     /// It prints its second line only once the hide is made (it waits for a file the test writes
     /// after), so that line exists only after the hide.
     #[tokio::test]
@@ -3714,8 +3714,8 @@ mod tests {
         assert_eq!(shell.text_of(&started.run_id, ShellPart::Stdout).unwrap_err(), ShellError::OutputHidden);
     }
 
-    /// A hide that lands after a run read its clip and before it was listed — its pass finds no such
-    /// run — still costs the run its output: the record step asks the clips again, through the runs
+    /// A hide that lands after a run read its clip and before it was listed, its pass finds no such
+    /// run, still costs the run its output: the record step asks the clips again, through the runs
     /// piped into it too. Nothing tells the shell here; only the clip is hidden.
     #[tokio::test]
     async fn a_run_whose_clip_was_hidden_before_the_hide_could_find_it_records_none_of_its_output() {
@@ -3758,8 +3758,8 @@ mod tests {
     }
 
     /// The hide toast counts first (`shell_runs_given_clip`), and the panel asks after, to clear its
-    /// blocks: the runs given the clip, live or recorded, through `|` too — not another clip's, not
-    /// one whose output the 30-day purge already took — and the same list once hidden. Asked of a
+    /// blocks: the runs given the clip, live or recorded, through `|` too, not another clip's, not
+    /// one whose output the 30-day purge already took, and the same list once hidden. Asked of a
     /// shell that is off, it still answers (`commands.db` outlives the switch); asked where there is
     /// no `commands.db`, it answers none and makes none.
     #[tokio::test]
@@ -3806,8 +3806,8 @@ mod tests {
         assert!(!empty.path().join(store::FILE_NAME).exists(), "asking made commands.db");
     }
 
-    /// The walk forward from a clip: exact tokens, every run once however the pipes join — a loop
-    /// in a damaged history ends — and a token with no id is no match.
+    /// The walk forward from a clip: exact tokens, every run once however the pipes join, a loop
+    /// in a damaged history ends, and a token with no id is no match.
     #[test]
     fn a_hide_follows_pipes_forward_once_each_and_matches_the_clip_exactly() {
         let run = |id: &str, given: &[&str]| (id.to_owned(), given.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>());
@@ -3829,7 +3829,7 @@ mod tests {
     }
 
     /// A run given a clip Ask never reads records its private kind first, then what it was given by
-    /// id — so it is still never asked about, and a hide of that clip still finds it.
+    /// id, so it is still never asked about, and a hide of that clip still finds it.
     #[tokio::test]
     async fn a_private_run_names_what_it_was_given_after_its_kind() {
         let (shell, _dir, _, _) = shell(true);

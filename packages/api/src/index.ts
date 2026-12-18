@@ -2,7 +2,7 @@
  * Dibs's shared contracts.
  *
  * Everything under `./generated/` is produced from `src-tauri/src/contracts.rs`
- * by ts-rs when `cargo test` runs. Rust is the source of truth — do not
+ * by ts-rs when `cargo test` runs. Rust is the source of truth, do not
  * hand-edit generated files, and run `npm run check:contracts` if you suspect
  * they are stale.
  */
@@ -24,7 +24,7 @@ export type { NoteSummary } from './generated/NoteSummary';
 
 // OS permissions (`src-tauri/src/ipc/commands.rs`). `PrivacyPane` is an enum rather
 // than a URL because the webview must never hand Rust an
-// `x-apple.systempreferences:` string to launch — that scheme reaches every pane on
+// `x-apple.systempreferences:` string to launch, that scheme reaches every pane on
 // the machine.
 export type { PermissionsReport } from './generated/PermissionsReport';
 export type { PrivacyPane } from './generated/PrivacyPane';
@@ -40,19 +40,19 @@ export type { DoubleTapStatus } from './generated/DoubleTapStatus';
 
 // A global accelerator the OS refused (`src-tauri/src/ipc/commands.rs`). Hotkey
 // registration is first-come-first-served and every new user is a switcher, so a
-// refusal has to reach the screen — logging it produces an app that launches, looks
+// refusal has to reach the screen, logging it produces an app that launches, looks
 // finished, and does nothing when you press the key it told you to press.
 export type { HotkeyConflict } from './generated/HotkeyConflict';
 
 // A database that was damaged and moved aside so the app could start
 // (`src-tauri/src/store/recovery.rs`). Same shape of fact as `HotkeyConflict` and the
 // same reason for existing: refusing to launch over a corrupt file is Maccy's bug and
-// deleting it is Tinycast's, so Dibs preserves it, starts empty, and has to *say so* —
+// deleting it is Tinycast's, so Dibs preserves it, starts empty, and has to *say so*:
 // `quarantinedPath` is the field that turns "my history is gone" into a file the user can
 // still recover.
 export type { DatabaseRecovery } from './generated/DatabaseRecovery';
 
-// Damage found in the history while Dibs runs — by the daily integrity check, or by a query —
+// Damage found in the history while Dibs runs, by the daily integrity check, or by a query,
 // which the next launch repairs by moving the file aside (`src-tauri/src/store/integrity.rs`).
 // Said while Dibs runs, so the empty history the next start begins (`DatabaseRecovery`, above)
 // is news the user already has.
@@ -64,7 +64,7 @@ export type { DatabaseDamage } from './generated/DatabaseDamage';
 export type { Answer } from './generated/Answer';
 export type { AnswerKind } from './generated/AnswerKind';
 
-// Query latching (`src-tauri/src/store/latch.rs`) — the learned "this query means that
+// Query latching (`src-tauri/src/store/latch.rs`), the learned "this query means that
 // thing" preference. `LatchedTarget` carries an ordinal `rank` and deliberately no score:
 // it is a tiebreak *within* a match tier, and a float on the wire would invite adding it
 // to a fuzzy score, which is the bug rather than the fix.
@@ -86,7 +86,7 @@ export type { SurfaceVisibilityPayload } from './generated/SurfaceVisibilityPayl
 export type { InstanceNotice } from './generated/InstanceNotice';
 export type { InstanceNoticeKind } from './generated/InstanceNoticeKind';
 // How large a copy may be (`src-tauri/src/capture/limits.rs`). A copy too large for a limit
-// the user set is refused and *said so* — `CaptureRefusal` is the banner, carrying the number
+// the user set is refused and *said so*: `CaptureRefusal` is the banner, carrying the number
 // that would have kept it (TKT-057: never "set the budget to 0"). A clipboard type shed for its
 // size is recorded on the clip as `meta.droppedFlavors`, a `DroppedFlavor[]`, for the preview.
 export type { CaptureRefusal } from './generated/CaptureRefusal';
@@ -112,8 +112,8 @@ export type { HistoryTrimmedPayload } from './generated/HistoryTrimmedPayload';
 // `delete_clip` and `clear_history` did, in the terms the toast needs: a hidden clip is
 // erased at once and every other one is held for `keepDays`, and only the store knows which.
 export type { DeleteOutcome } from './generated/DeleteOutcome';
-// What one ⌘Z did (`undo_delete`) — the clips put back and how many of their batch the
-// history's limits left in the window — and how much the window holds (`deleted_items`).
+// What one ⌘Z did (`undo_delete`), the clips put back and how many of their batch the
+// history's limits left in the window, and how much the window holds (`deleted_items`).
 export type { UndoOutcome } from './generated/UndoOutcome';
 export type { DeletedItems } from './generated/DeletedItems';
 
@@ -126,11 +126,11 @@ export type { StoredTwice } from './generated/StoredTwice';
 export type { Reclaimed } from './generated/Reclaimed';
 
 // `ai:providers-changed` (`src-tauri/src/ipc/events.rs`): a provider's key was stored or removed.
-// The provider id alone — Settings › Ask and the Ask tab share a window, and each re-reads the
+// The provider id alone: Settings › Ask and the Ask tab share a window, and each re-reads the
 // catalogue rather than trusting a second copy of whether a key is stored.
 export type { AiProvidersChangedPayload } from './generated/AiProvidersChangedPayload';
 // An Ask turn's tool calls (`src-tauri/src/ai/tools/mod.rs`): what the model looked up or asked
-// to do, its policy, and what came back — drawn as cards so the user sees what the model saw.
+// to do, its policy, and what came back, drawn as cards so the user sees what the model saw.
 export type { AiToolPayload } from './generated/AiToolPayload';
 // `ai:vault`: the provider gate's result for each explicitly chosen Obsidian note, emitted before
 // `ai:done` so a live transcript and a reopened one show the same record.

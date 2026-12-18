@@ -1,18 +1,18 @@
 //! The panes of System Settings on this Mac, read from the files macOS ships them in.
 //!
 //! Pure filesystem reads and plist parsing, so every rule here runs on fixtures
-//! (`tests/fixtures/system-settings/`); the few facts only a Mac can answer — which language, is
-//! there a trackpad, what did an administrator disable — come from [`SettingsHost`].
+//! (`tests/fixtures/system-settings/`); the few facts only a Mac can answer, which language, is
+//! there a trackpad, what did an administrator disable, come from [`SettingsHost`].
 //!
 //! ## What is read, and the rule each read serves (design §2)
 //!
 //! | Read | For |
 //! |---|---|
-//! | every `*.appex/Contents/Info.plist` under the extension roots, and the `*.appexlist`s that point elsewhere (Passwords, in the App cryptex) | **membership**: a pane is an `Info.plist` whose `EXExtensionPointIdentifier` is [`POINT`] and whose `allowsXAppleSystemPreferencesURLScheme` is true — never a list of ids |
+//! | every `*.appex/Contents/Info.plist` under the extension roots, and the `*.appexlist`s that point elsewhere (Passwords, in the App cryptex) | **membership**: a pane is an `Info.plist` whose `EXExtensionPointIdentifier` is [`POINT`] and whose `allowsXAppleSystemPreferencesURLScheme` is true, never a list of ids |
 //! | `Resources/InfoPlist.loctable` or `<lang>.lproj/InfoPlist.strings` | the pane's **name**, in the user's language (`CFBundleDisplayName` in the plist itself is often `WiFiSettings`) |
 //! | `representations` and `Resources/Localizable.loctable` | the name a pane takes on this Mac (Battery or Energy), its sidebar icon, and whether it is shown at all ([`super::facts`]) |
 //! | `<lang>.lproj/<searchTermsFileName>.searchTerms` | its **pages** and the words that find them ([`super::terms`]) |
-//! | `Resources/TCCServiceList.plist` | a Privacy page's short label ("Full Disk Access") — the pane's own map from anchor to label |
+//! | `Resources/TCCServiceList.plist` | a Privacy page's short label ("Full Disk Access"), the pane's own map from anchor to label |
 //! | `GeneralSettings.appex`'s `hosted_bundles` | which panes are General's (Login Items, Storage…) |
 //! | `System Settings.app/Contents/Resources/Sidebar*.plist` | **order** only, never membership |
 //! | `/Library/PreferencePanes`, `~/Library/PreferencePanes` | third-party `.prefPane`s, opened as files |
@@ -37,7 +37,7 @@ const MAX_INFO_BYTES: u64 = 512 * 1024;
 /// The largest `.loctable` or `.strings` read: Privacy & Security's `Localizable.loctable`, the
 /// largest that is ever needed, is 2.2 MB.
 const MAX_TABLE_BYTES: u64 = 8 * 1024 * 1024;
-/// How many entries of one root are looked at — far more than the 250 macOS ships.
+/// How many entries of one root are looked at, far more than the 250 macOS ships.
 const MAX_ENTRIES_PER_ROOT: usize = 4_000;
 /// How many third-party panes are offered.
 const MAX_THIRD_PARTY: usize = 200;
@@ -77,7 +77,7 @@ impl Roots {
 pub struct Pane {
     /// The opaque id the webview holds ([`ids`]).
     pub id: String,
-    /// `CFBundleIdentifier` — what the URL names.
+    /// `CFBundleIdentifier`: what the URL names.
     pub bundle: String,
     /// Its name, in the user's language.
     pub name: String,
@@ -89,7 +89,7 @@ pub struct Pane {
     /// The pane it lives inside in System Settings' sidebar, when that is not the sidebar itself:
     /// General, for Login Items, Storage, Date & Time….
     pub parent: Option<String>,
-    /// The bundle on disk — the `.appex` or `.prefPane` — for its icon.
+    /// The bundle on disk, the `.appex` or `.prefPane`, for its icon.
     pub path: PathBuf,
     /// The sidebar icon's declared type, when a representation names one (Battery's).
     pub icon_type: Option<String>,
@@ -132,7 +132,7 @@ pub struct BuildStats {
 #[derive(Debug, Clone, Default)]
 pub struct Catalogue {
     pub panes: Vec<Pane>,
-    /// System Settings' own name in the user's language — a top-level pane's second line.
+    /// System Settings' own name in the user's language, a top-level pane's second line.
     pub app_name: String,
     by_id: HashMap<String, Target>,
     pub stats: BuildStats,
@@ -163,7 +163,7 @@ impl Catalogue {
 
         let mut found: Vec<Found> = Vec::new();
         let mut seen = HashSet::new();
-        // Every id a system pane answers to — its own and its old ones, hidden panes' too — which no
+        // Every id a system pane answers to, its own and its old ones, hidden panes' too, which no
         // third-party pane may claim (re-check #16: `com.apple.preference.security` from
         // `~/Library/PreferencePanes` stood in for Privacy & Security).
         let mut claimed = HashSet::new();
@@ -276,7 +276,7 @@ impl Found {
             if key.is_empty() {
                 continue;
             }
-            // One row per (pane, folded title) — design §3. A page that repeats the pane's own
+            // One row per (pane, folded title), design §3. A page that repeats the pane's own
             // name is the pane's row, and one that repeats another page is that page's: its words
             // still find the row it is merged into.
             if key == own {
@@ -344,7 +344,7 @@ impl Reader<'_> {
     }
 
     /// The localization to read `resources` in: the user's, as macOS chooses it from what the
-    /// bundle has — the `.lproj` folders and a loctable's languages.
+    /// bundle has, the `.lproj` folders and a loctable's languages.
     fn language(&mut self, resources: &Path, loctable: Option<&plist::Dictionary>, development: &str) -> Vec<String> {
         let mut available: BTreeSet<String> = loctable.map(|t| t.keys().cloned().collect()).unwrap_or_default();
         // Never through a link (`Tables::under`): a `Resources` that is one lists nothing.
@@ -361,7 +361,7 @@ impl Reader<'_> {
         let available: Vec<String> = available.into_iter().collect();
         let host = self.host;
         let picked = self.chosen.entry(available.clone()).or_insert_with(|| host.localization(&available)).clone();
-        // The user's, then the bundle's own, then English, then Base — the order NSBundle falls back in.
+        // The user's, then the bundle's own, then English, then Base, the order NSBundle falls back in.
         let mut order: Vec<String> = Vec::new();
         for lang in picked.into_iter().chain([development.to_owned(), "en".to_owned(), "English".to_owned(), "Base".to_owned()]) {
             if !lang.is_empty() && !order.contains(&lang) {
@@ -431,7 +431,7 @@ impl Reader<'_> {
 
         let mut hidden = false;
         for rep in reps.iter().filter(|r| r.get("hidden").and_then(plist::Value::as_boolean) == Some(true)) {
-            // Hidden when its predicate holds — or when Dibs cannot tell (design §2.4).
+            // Hidden when its predicate holds, or when Dibs cannot tell (design §2.4).
             if holds(rep) != Some(false) {
                 hidden = true;
             }
@@ -464,7 +464,7 @@ impl Reader<'_> {
             if let Some(name) = named {
                 aliases.push(name);
             }
-            // A page the representation hides — "Touch ID" on a Mac without it — is hidden when
+            // A page the representation hides, "Touch ID" on a Mac without it, is hidden when
             // that holds or cannot be told.
             if held != Some(false) {
                 for anchor in rep.get("hiddenSearchAnchors").and_then(plist::Value::as_array).into_iter().flatten() {
@@ -482,7 +482,7 @@ impl Reader<'_> {
             .or(localized)
             .or_else(|| raw.filter(|r| looks_human(r)))
             .filter(|n| looks_human(n));
-        // No name a person would recognise — `HeadphoneSettingsExtension` — is no row (§2.4).
+        // No name a person would recognise, `HeadphoneSettingsExtension`, is no row (§2.4).
         let Some(name) = name else {
             return Some(Found::hidden(bundle, string_list(sa, "legacyBundleIdentifier")));
         };
@@ -516,8 +516,8 @@ impl Reader<'_> {
     /// Privacy pages are titled with a sentence ("Allow applications to access all user files");
     /// the pane's short label ("Full Disk Access") becomes the title, the sentence a keyword.
     ///
-    /// The label is found by the pane's own declaration first — `TCCServiceList.plist` maps an
-    /// anchor (`revealElementKeyName`) to its label key (`serviceName`) — and then by the
+    /// The label is found by the pane's own declaration first, `TCCServiceList.plist` maps an
+    /// anchor (`revealElementKeyName`) to its label key (`serviceName`), and then by the
     /// convention that names the rest (`Privacy_ScreenCapture` → `SCREEN_CAPTURE`). A key that
     /// resolves to nothing keeps the sentence: the safe fallback (open question 4).
     fn privacy_labels(&mut self, tables: &mut Tables, pages: &mut [Page]) {
@@ -559,7 +559,7 @@ struct Tables {
 }
 
 impl Tables {
-    /// `resources/rel`, when every folder on the way is a folder and not a link to one — `O_NOFOLLOW`
+    /// `resources/rel`, when every folder on the way is a folder and not a link to one: `O_NOFOLLOW`
     /// guards only the last component (re-check #17). `None` is a file that is not there.
     fn under(resources: &Path, rel: &str) -> Option<PathBuf> {
         let mut dir = resources.to_path_buf();
@@ -651,7 +651,7 @@ fn real_dir(path: &Path) -> bool {
 }
 
 /// Every `*.appex` one level under each extension root, and every bundle an `*.appexlist` there
-/// names — absolute, or relative to the list's own folder.
+/// names, absolute, or relative to the list's own folder.
 fn extension_bundles(roots: &Roots, reader: &mut Reader) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for root in &roots.extensions {
@@ -791,7 +791,7 @@ fn screaming_snake(camel: &str) -> String {
 }
 
 /// Whether a name is one a person would recognise rather than an executable's: not empty, not
-/// too long, no `_`, and either several words or a word without an internal capital —
+/// too long, no `_`, and either several words or a word without an internal capital:
 /// `Wi‑Fi`, `Bluetooth`, `Users & Groups`, but not `WiFiSettings`, `HeadphoneSettingsExtension`
 /// or `BATTERY_PREF_TITLE`.
 pub fn looks_human(name: &str) -> bool {

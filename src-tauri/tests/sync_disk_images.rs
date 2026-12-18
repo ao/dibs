@@ -1,6 +1,6 @@
 //! The publish ladder, the staging and two Macs' sync on REAL filesystems (providers.md §1d,
-//! R9–R13, R29, R36): one 64 MB disk image per filesystem the research measured — APFS, HFS+,
-//! FAT32 and exFAT — made, mounted, used, detached and deleted by `scripts/sync-disk-images.sh`, on
+//! R9–R13, R29, R36): one 64 MB disk image per filesystem the research measured, APFS, HFS+,
+//! FAT32 and exFAT, made, mounted, used, detached and deleted by `scripts/sync-disk-images.sh`, on
 //! the Mac. Ignored here: it names a folder on a mounted image through `DIBS_SYNC_IMAGE_DIR`, and
 //! `DIBS_SYNC_IMAGE_EXPECT` is the publish method that volume must choose.
 //!
@@ -156,7 +156,7 @@ fn publishing_and_syncing_on_the_volume_named_by_dibs_sync_image_dir() {
     let mut all = Vec::new();
     files(&root, &mut all);
     // A `._` file is macOS's AppleDouble sidecar, which it makes on FAT and exFAT for every file AND
-    // folder it creates (the provenance attribute) — `._staging.tmp` is the staging folder's — and
+    // folder it creates (the provenance attribute), `._staging.tmp` is the staging folder's, and
     // never a temporary.
     let sidecar = |p: &PathBuf| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("._"));
     let temporaries: Vec<&PathBuf> = all.iter().filter(|p| !sidecar(p) && p.to_string_lossy().ends_with(".tmp")).collect();

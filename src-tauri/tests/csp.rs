@@ -10,11 +10,11 @@
 //! policy is the second, and a second gate is only worth having if it cannot quietly revert
 //! to `null` in a config edit nobody reviews as security.
 //!
-//! ## How Tauri 2.11.5 applies it — read from the crate, not assumed
+//! ## How Tauri 2.11.5 applies it, read from the crate, not assumed
 //!
 //! - **Production, including `tauri build --debug`** (what `run.sh signed` and
 //!   `npm run dev:signed` produce): `tauri build` enables the `custom-protocol` feature, so
-//!   `is_dev()` is false (`tauri-2.11.5/src/lib.rs:308`) and `csp` — not `devCsp` — is used
+//!   `is_dev()` is false (`tauri-2.11.5/src/lib.rs:308`) and `csp`, not `devCsp`, is used
 //!   (`manager/mod.rs:369-380`). It is sent as a `Content-Security-Policy` **response
 //!   header** on every HTML asset served over `tauri://` (`manager/mod.rs:435-452`,
 //!   `protocol/tauri.rs:182-183`). A header, not a `<meta>`, which is why `frame-ancestors`
@@ -24,14 +24,14 @@
 //!   `<script>` in the HTML (`context.rs:47-65`), and a nonce for any inline `<style>`
 //!   (`tauri-utils-2.9.3/src/html2.rs:67-77`), merged in at serve time by `replace_csp_nonce`
 //!   (`manager/mod.rs:126-153`, which also adds `'self'`). So the shipped `script-src` is
-//!   `'self'` plus one hash per chunk — a hash allows inline code with exactly that text, which
+//!   `'self'` plus one hash per chunk, a hash allows inline code with exactly that text, which
 //!   loosens nothing. Vite's built `index.html` has one external module script and one external
 //!   stylesheet and no inline `<style>`, so `style-src` ships exactly as written below.
 //! - Tauri's own IPC bootstrap is injected as WebKit user scripts, which a page CSP does not
 //!   govern. Its IPC calls are `fetch()`es to `ipc://localhost/<cmd>` on macOS
 //!   (`scripts/core.js` `convertFileSrc`, `scripts/ipc-protocol.js:37`); a CSP that blocked
-//!   that scheme would not break the app outright — it falls back to `postMessage` with a
-//!   console warning — which is exactly the kind of silent degradation this file exists to
+//!   that scheme would not break the app outright, it falls back to `postMessage` with a
+//!   console warning, which is exactly the kind of silent degradation this file exists to
 //!   prevent, so `connect-src` names it.
 //! - **`tauri dev` gets no CSP at all**, whatever the config says. On desktop the webview
 //!   loads `devUrl` straight from Vite; the dev-server proxy that would carry the header is
@@ -43,7 +43,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 
-/// Directive → sources, from `app.security.<field>` — whichever of Tauri's two accepted
+/// Directive → sources, from `app.security.<field>`, whichever of Tauri's two accepted
 /// shapes it is in (a policy string, or a directive map whose values are a string or a list).
 fn policy(field: &str) -> Option<BTreeMap<String, Vec<String>>> {
     let conf = fs::read_to_string("tauri.conf.json").expect("tauri.conf.json unreadable");
@@ -103,7 +103,7 @@ fn the_webviews_run_under_a_content_security_policy() {
     assert_eq!(
         sources(&csp, "default-src"),
         ["'none'"],
-        "default-src is the fallback for every fetch directive not listed — fonts, media, \
+        "default-src is the fallback for every fetch directive not listed, fonts, media, \
          frames, workers, manifests. Dibs loads none of those, so anything unlisted is refused \
          rather than allowed from somewhere."
     );
@@ -113,7 +113,7 @@ fn the_webviews_run_under_a_content_security_policy() {
 fn no_directive_lets_the_webview_reach_the_network() {
     // AGENTS.md §1.4: the webview asks Rust to make provider calls and never makes one itself.
     // Every source here must therefore be a keyword (`'self'`, `'none'`) or one of the two
-    // schemes that never leave the process — inline `data:` and Tauri's `ipc:`. An
+    // schemes that never leave the process, inline `data:` and Tauri's `ipc:`. An
     // allowlist, because the denylist this replaced (wildcards, network schemes, anything
     // with a dot or `://`) let `localhost:11434` through: a dotless host, and exactly the
     // local Ollama endpoint someone would add "so Ask can call it directly". A remote origin
@@ -127,7 +127,7 @@ fn no_directive_lets_the_webview_reach_the_network() {
             assert!(
                 keyword || local_schemes.contains(&source.as_str()),
                 "`{directive}` allows `{source}`, which reaches beyond this app. The webview has \
-                 no network of its own (AGENTS.md §1.4) — make the call from Rust instead."
+                 no network of its own (AGENTS.md §1.4), make the call from Rust instead."
             );
         }
     }
@@ -139,7 +139,7 @@ fn script_and_style_come_only_from_the_bundle() {
     // `dist/` has no inline script or style, no `eval`/`new Function`, and no code that creates
     // a `<style>` element or writes a `style` *attribute*; React's `style={}` goes through
     // CSSOM (`element.style.x = …`), which `style-src` does not govern. If a dependency starts
-    // needing one of these, that is a finding to report, not a keyword to add — and note that
+    // needing one of these, that is a finding to report, not a keyword to add, and note that
     // Tauri adds nonces to `style-src` the moment an inline `<style>` appears in `index.html`,
     // and a browser ignores `'unsafe-inline'` once a nonce is present.
     let csp = shipped();
@@ -154,7 +154,7 @@ fn every_image_url_rust_hands_the_renderer_is_allowed() {
     // (`capture/thumbnail.rs`) and launcher icons (`actions/appicon.rs`), each built from its
     // module's `DATA_URL_PREFIX` and gated by `format.ts`'s `thumbnailSrc`, and the full-size
     // picture from `get_clip_image`. If any of them moved to another scheme, those images would
-    // go blank with nothing but a console line to say why — so the scheme is read out of the
+    // go blank with nothing but a console line to say why, so the scheme is read out of the
     // source, not restated here.
     let csp = shipped();
     let allowed = sources(&csp, "img-src");
@@ -195,7 +195,7 @@ fn every_image_url_rust_hands_the_renderer_is_allowed() {
 #[test]
 fn ipc_stays_on_tauris_custom_protocol() {
     // `connect-src` governs `fetch`, and `invoke()` is a `fetch` to `ipc://localhost/<cmd>` on
-    // macOS. Blocked, Tauri falls back to `postMessage` with a console warning — every command
+    // macOS. Blocked, Tauri falls back to `postMessage` with a console warning, every command
     // still works, which is precisely why it would never be noticed. `'self'` is for Vite's
     // modulepreload polyfill, which `fetch`es same-origin chunks on a WebKit too old to
     // preload natively (the bundle's floor is macOS 13).
@@ -223,7 +223,7 @@ fn the_document_cannot_be_rebased_framed_or_made_to_submit_anywhere() {
 fn there_is_no_dev_policy_because_tauri_dev_applies_none() {
     // See the header: on desktop, `tauri dev` loads Vite directly and attaches no policy, so a
     // `devCsp` here would be configuration that changes nothing while reading as though dev
-    // were protected — and a *looser* one would invite "it works in dev" as evidence about a
+    // were protected, and a *looser* one would invite "it works in dev" as evidence about a
     // signed build. If a Tauri upgrade starts proxying the desktop dev server, revisit this.
     assert!(
         policy("devCsp").is_none(),

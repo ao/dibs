@@ -1,4 +1,4 @@
-//! Ranking — spec §9's `fuzzy × typeAffinity × frecency`.
+//! Ranking: spec §9's `fuzzy × typeAffinity × frecency`.
 //!
 //! ## What "×" means here, and what it does not
 //!
@@ -16,7 +16,7 @@
 //!
 //! So the learned part of the ranking can move a candidate by at most ×8 relative
 //! to another candidate, and can never introduce or remove one. It *can* outrank a
-//! somewhat better textual match — which is deliberate, and is what every launcher
+//! somewhat better textual match, which is deliberate, and is what every launcher
 //! people like does: if you always pretty-print JSON, typing `js` should surface
 //! that even though something else matches `js` marginally better.
 //! `the_learned_factors_are_bounded` pins the ×8.
@@ -25,14 +25,14 @@
 //!
 //! "Fuzzy is a filter" is wrong for `ActionKind::Query`, and wrongly enough to
 //! break the feature. Typing *"explain this like I'm five"* is not an attempt to
-//! name an action — it is the **argument** to one. A plain fuzzy filter removes
+//! name an action, it is the **argument** to one. A plain fuzzy filter removes
 //! *Ask AI* from the list precisely when the user is typing the thing they want
 //! to ask, which is the only case it exists for.
 //!
 //! So query actions that fail to match fall to [`MatchTier::QueryFallback`]:
 //! present, but ordered below every genuine match. A tier rather than a small
 //! numeric weight, because a weight cannot be *proven* to sit below every genuine
-//! match — affinity and frecency multiply it by up to ×8, and nucleo's score
+//! match, affinity and frecency multiply it by up to ×8, and nucleo's score
 //! range is not a documented API. The tier makes the ordering structural.
 //! `typing_a_whole_question_keeps_the_ask_action_in_the_list` is the assertion.
 //!
@@ -40,12 +40,12 @@
 //!
 //! Because the ⌘K panel is opened with an empty filter most of the time. With no
 //! query every fuzzy score is identical, and affinity × frecency is the entire
-//! ordering — which is exactly when the panel most needs to be right.
+//! ordering, which is exactly when the panel most needs to be right.
 //!
 //! ## Where applications fit
 //!
 //! An installed application is ranked in the same pass as a built-in verb, from an
-//! [`ActionSource`] rather than the [`Registry`] — see [`rank_all`] and
+//! [`ActionSource`] rather than the [`Registry`], see [`rank_all`] and
 //! [`super::ActionSource`]. Two things about the ordering are worth knowing:
 //!
 //! * A source is handed the filter, so it can answer "nothing". An app catalogue
@@ -76,7 +76,7 @@ use std::time::SystemTime;
 /// `preferred_kinds`.
 ///
 /// ×2, not ×10. Affinity says "this is more likely what you want", not "nothing
-/// else is possible" — a user on a JSON clip who wants to base64-encode it should
+/// else is possible", a user on a JSON clip who wants to base64-encode it should
 /// not have to scroll.
 pub const AFFINITY_PREFERRED: f64 = 2.0;
 
@@ -97,7 +97,7 @@ pub const FUZZY_BASE: f64 = 1.0;
 /// The fuzzy factor given to a [`MatchTier::QueryFallback`] candidate.
 ///
 /// Below [`FUZZY_BASE`], so its `score` reads as "weaker than anything that
-/// matched" in a debug view. It is *not* what guarantees the ordering — the tier
+/// matched" in a debug view. It is *not* what guarantees the ordering, the tier
 /// is. This only keeps the number meaningful.
 pub const FUZZY_QUERY_FLOOR: f64 = 0.1;
 
@@ -120,14 +120,14 @@ pub enum MatchTier {
 ///
 /// Not cosmetic. It decides two things: [`MAX_DISCOVERED_ROWS`] applies only to
 /// discovered rows, and the panel needs to render an application differently from
-/// a verb — "Safari" and "UPPERCASE" are not the same kind of row even though they
+/// a verb: "Safari" and "UPPERCASE" are not the same kind of row even though they
 /// arrive in the same list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum CandidateSource {
     /// One of the compile-time built-ins in the [`Registry`].
     Registry,
-    /// Found at runtime by an [`ActionSource`] — an installed application today.
+    /// Found at runtime by an [`ActionSource`], an installed application today.
     Discovered,
 }
 
@@ -137,7 +137,7 @@ pub enum CandidateSource {
 /// matches most of them, so without a cap a keystroke would serialise several
 /// hundred descriptors across IPC to fill a list that shows about ten. The cap is
 /// applied *after* sorting, so what survives is the best of them rather than
-/// whichever the filesystem happened to enumerate first — and it never touches a
+/// whichever the filesystem happened to enumerate first, and it never touches a
 /// registry row, so no built-in verb can be pushed out of the palette by the
 /// launcher.
 pub const MAX_DISCOVERED_ROWS: usize = 12;
@@ -157,7 +157,7 @@ pub struct Ranked {
     pub fuzzy: f64,
     pub affinity: f64,
     pub frecency: f64,
-    /// Which of the action's searchable strings produced the score — its title,
+    /// Which of the action's searchable strings produced the score, its title,
     /// one of its keywords, or its id. The panel highlights the filter's
     /// characters inside this, which is how "b64" can visibly explain a hit on
     /// "Base64 decode".
@@ -232,7 +232,7 @@ pub struct RankedAction {
     /// Capabilities the action will ask for. Present so the panel can show a
     /// permission hint before the prompt appears.
     pub needs: Vec<Permission>,
-    /// Whether running this verb takes something away — [`Action::destructive`].
+    /// Whether running this verb takes something away: [`Action::destructive`].
     ///
     /// On the wire so the confirmation step is one piece of UI keyed off a property,
     /// rather than a list of ids the panel keeps in step with Rust by hand. The first
@@ -240,7 +240,7 @@ pub struct RankedAction {
     pub destructive: bool,
     /// Whether this row is a built-in verb or something discovered on this machine.
     ///
-    /// The panel needs it to render an application row as an application — and to
+    /// The panel needs it to render an application row as an application, and to
     /// know that a `discovered` row it narrowed away locally may reappear from
     /// Rust on the next keystroke, because a source's membership depends on the
     /// filter in a way `appliesToKinds` cannot express.
@@ -253,8 +253,8 @@ pub struct RankedAction {
     /// [`Action::preferred_kinds`].
     ///
     /// The declarative stand-in for `applies_to`, which is arbitrary Rust and
-    /// cannot cross IPC. Rust remains authoritative — `candidates` and
-    /// `Registry::run` both consult the real predicate — but the panel fetches
+    /// cannot cross IPC. Rust remains authoritative, `candidates` and
+    /// `Registry::run` both consult the real predicate, but the panel fetches
     /// the catalog once and then narrows it locally on every keystroke, and doing
     /// *that* over IPC would add a round trip to each character typed. So the
     /// approximation ships alongside the truth: good enough to hide obviously
@@ -278,7 +278,7 @@ pub struct RankedAction {
 /// place a use three weeks in the past without waiting three weeks.
 ///
 /// Ranks the registry alone. [`rank_all`] is the same pass with an
-/// [`ActionSource`] — an application launcher — folded in.
+/// [`ActionSource`], an application launcher, folded in.
 pub fn rank(
     registry: &Registry,
     ctx: &ActionContext,
@@ -299,7 +299,7 @@ pub fn rank(
 ///
 /// * `source.candidates(filter)` is asked with the filter, so the source can
 ///   decide membership per query. An app catalogue answers "nothing" for an empty
-///   filter — otherwise pressing `→` on a clip would bury its six verbs under six
+///   filter, otherwise pressing `→` on a clip would bury its six verbs under six
 ///   hundred applications.
 /// * A discovered action whose id is already registered is dropped. `resolve`
 ///   prefers the registry on the run path, so a duplicate row would be a row that
@@ -313,7 +313,7 @@ pub fn rank_all(
     frecency_store: &dyn FrecencyStore,
     now: SystemTime,
 ) -> Vec<Ranked> {
-    // At most two bucket reads for the whole pass, never one per candidate — this
+    // At most two bucket reads for the whole pass, never one per candidate, this
     // runs on every keystroke. See `bucket_for` for why there are two.
     let global_usage = frecency_store.usage(None);
     let clip_usage: Option<HashMap<String, Usage>> =
@@ -353,7 +353,7 @@ pub fn rank_all(
         .filter_map(|(from, action)| {
             let (tier, fuzzy, reason) = match best_match(action, &pattern, &mut matcher) {
                 Some((raw, reason)) => (MatchTier::Matched, FUZZY_BASE + f64::from(raw), reason),
-                // A query action's argument is not its name, so a miss keeps it —
+                // A query action's argument is not its name, so a miss keeps it,
                 // one tier down. Anything else is filtered out: that is what makes
                 // typing feel like typing.
                 None if action.kind() == ActionKind::Query => (
@@ -423,14 +423,14 @@ pub fn rank_all(
 /// them.
 /// Every registered action, frecency-ordered, with no applicability filtering.
 ///
-/// This serves the panel's *catalog* fetch — one call on open, after which the
+/// This serves the panel's *catalog* fetch, one call on open, after which the
 /// panel narrows locally per keystroke. It deliberately does not go through
 /// `candidates`: that filters to a context, and the catalog has no context yet.
 /// Returning only the globals here is what made a no-argument fetch look empty.
 ///
 /// Ordering is frecency alone, since there is no filter to match against. Every
 /// descriptor carries `applies_to_kinds` so the client can narrow honestly, and
-/// nothing here decides whether an action may *run* — `Registry::run` still
+/// nothing here decides whether an action may *run*: `Registry::run` still
 /// consults the real `applies_to`.
 ///
 /// **Deliberately registry-only.** An [`ActionSource`] is not consulted, because
@@ -439,12 +439,12 @@ pub fn rank_all(
 /// would send a six-figure payload on every panel open, hand the launcher's
 /// ordering to a front-end re-ranker, and go stale the moment an app is installed.
 /// Applications reach the panel through [`rank_descriptors_all`] instead, which the
-/// panel calls when there is something typed — which is the only time an
+/// panel calls when there is something typed, which is the only time an
 /// application can be named.
 /// Frecency-order a list of actions with no filter, as descriptors.
 ///
 /// Shared by the registry catalogue and by Apps mode's browse list, because the
-/// two want exactly the same thing — "everything, best-used first" — and two
+/// two want exactly the same thing, "everything, best-used first", and two
 /// bodies computing that would eventually disagree about the tie-break.
 ///
 /// `source` is a parameter because the panel renders an application row
@@ -478,7 +478,7 @@ pub fn unfiltered_descriptors(
         })
         .collect();
 
-    // Frecency descending, then title — so an unused list is alphabetical rather
+    // Frecency descending, then title, so an unused list is alphabetical rather
     // than in whatever order the table was written or the filesystem enumerated.
     ranked.sort_by(|a, b| {
         b.score
@@ -571,7 +571,7 @@ pub fn bucket_for(action_kind: ActionKind, ctx: &ActionContext) -> Option<ClipKi
     match action_kind {
         ActionKind::Clip => ctx.clip_kind(),
         // An app verb's history is about applications, not about whichever clip happened
-        // to be highlighted — the same argument as for a query action, one noun along. A
+        // to be highlighted, the same argument as for a query action, one noun along. A
         // file verb's is about files, two nouns along.
         ActionKind::App | ActionKind::File | ActionKind::Query | ActionKind::Global => None,
     }
@@ -745,7 +745,7 @@ mod tests {
     #[test]
     fn a_keyword_matches_when_the_title_does_not() {
         // Titles are written for reading; queries are typed from memory. Nobody
-        // types "Base64 decode" — they type "b64".
+        // types "Base64 decode", they type "b64".
         let registry = registry_of(vec![FakeAction::new("test.keyworded", "Decode")
             .with_keywords(&["b64", "base sixty four"])
             .arc()]);
@@ -974,7 +974,7 @@ mod tests {
         // The contract the module docs state: affinity ≤ 2 and frecency ≤ 4, so
         // the learned part of the score can move one candidate by at most ×8
         // relative to another. It can therefore reorder a near-tie and cannot
-        // introduce or remove a candidate — which is the property that keeps the
+        // introduce or remove a candidate, which is the property that keeps the
         // panel predictable.
         assert_eq!(AFFINITY_PREFERRED, 2.0);
         assert_eq!(AFFINITY_APPLICABLE, 1.0);
@@ -1236,7 +1236,7 @@ mod tests {
         // The regression this exists for: the ⌘K panel fetches the catalog once
         // on open, with no context at all, and narrows locally as the user types.
         // Serving that fetch through `rank_descriptors` builds a query context,
-        // whose `candidates` excludes every `Clip` action — so the panel opened
+        // whose `candidates` excludes every `Clip` action, so the panel opened
         // empty while the registry was full. That looks like a broken registry and
         // is actually a wrong entry point.
         let registry = Registry::with_builtins();
@@ -1561,8 +1561,8 @@ mod tests {
                 ["json.pretty", "app.json-viewer"],
                 "{ranked:#?}"
             );
-            // And the verb is first because type affinity says so — ×2 for a JSON
-            // clip — not because discovered rows are appended at the end.
+            // And the verb is first because type affinity says so, ×2 for a JSON
+            // clip, not because discovered rows are appended at the end.
             assert_eq!(ranked[0].affinity, AFFINITY_PREFERRED);
             assert_eq!(ranked[1].affinity, AFFINITY_APPLICABLE);
             assert_eq!(ranked[0].source, CandidateSource::Registry);
@@ -1597,7 +1597,7 @@ mod tests {
         fn an_empty_filter_offers_the_clips_verbs_and_no_applications() {
             // The panel's most common state: opened on a clip with nothing typed.
             // Every installed application appearing here would bury the six verbs
-            // the palette exists for — and it is why an app catalogue cannot be a
+            // the palette exists for, and it is why an app catalogue cannot be a
             // `Registry`, whose membership does not depend on the filter.
             let dir = TempDir::new().unwrap();
             for name in ["Safari", "Mail", "Notes"] {
@@ -1796,7 +1796,7 @@ mod tests {
         fn a_descriptor_tells_the_panel_which_rows_are_applications() {
             // The panel renders an application differently from a verb, and it also
             // needs to know that a `discovered` row it narrowed away locally may
-            // come back from Rust on the next keystroke — a source's membership
+            // come back from Rust on the next keystroke, a source's membership
             // depends on the filter, which `appliesToKinds` cannot express.
             let dir = TempDir::new().unwrap();
             bundle(dir.path(), "Safari", None);

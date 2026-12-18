@@ -1,6 +1,6 @@
 //! Sync's IPC surface: what Settings › Sync, the footer and the notes banner call.
 //!
-//! Every command is `async` — a round reads and writes a synced folder, which on iCloud Drive can
+//! Every command is `async`: a round reads and writes a synced folder, which on iCloud Drive can
 //! take seconds, and a synchronous command would freeze the window while it did. The filesystem
 //! work itself runs on a named, dedicated thread; no dataless-file policy can leak onto Tauri's
 //! shared async workers. Each returns the status view the UI renders (`src/surfaces/sync/types.ts`), so a press is answered with what is
@@ -8,20 +8,20 @@
 //!
 //! One command returns key material, `sync_recovery_code`, and it is the one the user asked for:
 //! Settings shows it on "Show recovery code" and nowhere else. AGENTS.md §1.4 forbids sending a
-//! secret to the webview; this is the deliberate exception that rule's own reason allows — the
-//! recovery code exists to be read by the person — and it is never logged, cached or returned by
+//! secret to the webview; this is the deliberate exception that rule's own reason allows, the
+//! recovery code exists to be read by the person, and it is never logged, cached or returned by
 //! any other command.
 //!
 //! THE CODE NEVER REACHES THE CLIPBOARD HISTORY (sync-security #9). Settings' code cannot be
-//! selected, and ⌘C on it copies nothing; its Copy button is `ipc::commands::sync_copy_recovery_code`
-//! — outside `sync/`, which names nothing but what it syncs (`tests/sync_scope.rs`) — which writes it
+//! selected, and ⌘C on it copies nothing; its Copy button is `ipc::commands::sync_copy_recovery_code`,
+//! outside `sync/`, which names nothing but what it syncs (`tests/sync_scope.rs`), which writes it
 //! as Dibs's own write (`self_write`, so capture skips it) and marked concealed (so other clipboard
 //! managers skip it too). And capture refuses any copy that IS a recovery code
 //! (`capture::filter::passes_content_filters`), however it got onto the pasteboard.
 //!
 //! FROM THE PANEL ONLY (the final round's L7). Every command takes the webview it was called from
-//! and refuses any but the clipboard panel's — where Settings › Sync, the footer and the banner are
-//! — by the shell's own rule (`ipc::commands::require_panel`). The Ask window has the same
+//! and refuses any but the clipboard panel's, where Settings › Sync, the footer and the banner are,
+//! by the shell's own rule (`ipc::commands::require_panel`). The Ask window has the same
 //! capabilities, draws a model's output, and has no business asking for the recovery code, erasing
 //! the synced copy, joining or moving it. `tests/architecture.rs` holds every `sync_*` command to it.
 
@@ -95,7 +95,7 @@ pub async fn sync_choose_folder(webview: Webview, sync: State<'_, Arc<SyncServic
 }
 
 /// Move to `path` (`None`: iCloud Drive's default). Where other Macs sync with this one, or this
-/// Mac's copy is in the folder, it is refused until `confirmed` — Settings › Sync asks first, naming
+/// Mac's copy is in the folder, it is refused until `confirmed`: Settings › Sync asks first, naming
 /// their folder, or whether to `remove_copy` (the final round's L15, the re-check's #3,
 /// `SyncService::move_folder_with`).
 #[tauri::command(async)]

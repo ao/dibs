@@ -1,9 +1,9 @@
 //! What the file verbs ask of macOS, behind two seams so every verb is tested without a Mac:
 //!
-//! - [`FileShell`] — the AppKit, Quick Look and PDFKit calls (`platform/macos/file_ops.rs`):
+//! - [`FileShell`]: the AppKit, Quick Look and PDFKit calls (`platform/macos/file_ops.rs`):
 //!   Quick Look in front of the panel, a PDF's text, which applications open a file, whether one
 //!   is installed.
-//! - [`Runner`] — the fixed programs: `/usr/bin/open`, `/usr/bin/ditto`, `/usr/sbin/diskutil`. A
+//! - [`Runner`]: the fixed programs: `/usr/bin/open`, `/usr/bin/ditto`, `/usr/sbin/diskutil`. A
 //!   program and its arguments, never a shell, so a file named `$(rm -rf ~)` is a name and nothing
 //!   else; `FakeRunner` records what would have run.
 
@@ -28,7 +28,7 @@ pub struct AppChoice {
 }
 
 pub trait FileShell: Send + Sync {
-    /// Quick Look `path`, in front of the panel — or, when it is already showing, show `path` in it.
+    /// Quick Look `path`, in front of the panel, or, when it is already showing, show `path` in it.
     fn quick_look(&self, path: &Path) -> Result<(), String>;
     /// Put Quick Look away (⌘Y again, ⎋, the panel hiding).
     fn close_quick_look(&self) {}

@@ -1,6 +1,6 @@
 //! Dibs's files are readable and writable by the user who owns them, and by no one else.
 //!
-//! Everything Dibs keeps lives in one directory, the bundle id's (`data_dir::current`) —
+//! Everything Dibs keeps lives in one directory, the bundle id's (`data_dir::current`):
 //! `~/Library/Application Support/com.ataiva.dibs`: `dibs.db` and the `-wal` and `-shm`
 //! SQLite keeps beside it, `settings.json` (which holds `clipboard.ignoredApps`, the user's
 //! own list of apps they do not trust Dibs with, and the `ai.*` keys),
@@ -17,14 +17,14 @@
 //!
 //! `~/Library` is already `drwx------`, so another account on this Mac cannot reach any of
 //! these files today: the parent stops it before a file's own mode is consulted. And no
-//! mode stops a process running as the user — the owner bits are that process's bits, and
+//! mode stops a process running as the user, the owner bits are that process's bits, and
 //! it could `chmod` the file anyway. What App Sandbox or TCC would stop, they stop
 //! regardless of mode.
 //!
 //! What a file's own mode adds is that it **travels with the file**. A copy that keeps each
-//! file's mode but not `~/Library`'s — a zip attached to a support request, `cp -p` or
+//! file's mode but not `~/Library`'s, a zip attached to a support request, `cp -p` or
 //! `rsync -a` onto an external or shared volume, a folder dropped into a cloud-sync
-//! directory, which sits under a home directory other accounts can traverse — is
+//! directory, which sits under a home directory other accounts can traverse, is
 //! owner-only at 0600 and readable by every account on that machine at 0644. It is also
 //! what still holds if an ancestor's mode is ever loosened. Defence in depth, then, and
 //! described as such: in place, no other account could read any of it before this module
@@ -42,8 +42,8 @@
 //! `findCreateFileMode` stats the database for a `-wal` or `-journal`,
 //! `unixOpenSharedMemory` `fstat`s it for the `-shm`, and `robust_open` applies that mode
 //! exactly, ignoring the umask (`sqlite3.c` 3.50.2 in `libsqlite3-sys` 0.35.0, at :45010,
-//! :43541 and :39545). So creating `dibs.db` 0600 — [`create_file`], called by
-//! `Store::open` — is the whole mechanism for all three, and
+//! :43541 and :39545). So creating `dibs.db` 0600, [`create_file`], called by
+//! `Store::open`, is the whole mechanism for all three, and
 //! `a_new_database_and_the_files_sqlite_creates_beside_it_are_owner_only` proves it against
 //! a real database.
 //!
@@ -76,13 +76,13 @@ pub fn create_dir_all(dir: &Path) -> io::Result<()> {
     fs::DirBuilder::new().recursive(true).mode(DIR_MODE).create(dir)
 }
 
-/// Create an empty file at `path`, 0600, if — and only if — nothing is there yet.
+/// Create an empty file at `path`, 0600, if, and only if, nothing is there yet.
 ///
 /// For the database, which SQLite then opens: an empty file is a valid empty database.
 ///
 /// `create_new` rather than `create`, and the reason is not tidiness. Opening and closing
 /// *any* descriptor on a SQLite file drops every POSIX advisory lock this process holds on
-/// it, SQLite's own included — the documented way to corrupt a database from inside the
+/// it, SQLite's own included, the documented way to corrupt a database from inside the
 /// process that has it open (sqlite.org/howtocorrupt.html §2.2). `create_new` never opens a
 /// file that exists; `O_EXCL` also refuses a symlink in the way.
 pub fn create_file(path: &Path) -> io::Result<()> {
@@ -107,7 +107,7 @@ pub enum Flush {
     /// because nothing orders the bytes onto the disk before the name.
     No,
     /// Survives power loss: once [`replace`] returns `Ok`, the new file is what the next
-    /// boot finds, and at every moment before that the old one is — on a filesystem that
+    /// boot finds, and at every moment before that the old one is, on a filesystem that
     /// implements `F_FULLFSYNC`, which `fcntl(2)` lists as APFS, HFS+, FAT and UDF. On one
     /// that refuses it the write degrades to [`Flush::No`] and says so once in the log,
     /// rather than fail every write on that Mac; any other flush failure is still an
@@ -115,10 +115,10 @@ pub enum Flush {
     ///
     /// Two flushes, and both are `File::sync_all`, which Rust implements on Apple targets as
     /// `fcntl(F_FULLFSYNC)` rather than `fsync`. The distinction is the whole point: macOS's
-    /// `fsync(2)` moves the data to the drive and not onto its media — its own man page
+    /// `fsync(2)` moves the data to the drive and not onto its media, its own man page
     /// says the drive "may not physically write the data to the platters for quite some
     /// time and it may be written in an out-of-order sequence". Measured on this machine:
-    /// `sync_all` 2.7 ms median against 0.05 ms for a bare `fsync` — the difference is the
+    /// `sync_all` 2.7 ms median against 0.05 ms for a bare `fsync`, the difference is the
     /// drive-cache flush `fsync` skips. That `sync_all` is the full one is pinned by
     /// `a_real_filesystem_that_refuses_the_full_flush_does_not_fail_the_write`: on devfs,
     /// where a plain `fsync` succeeds, it fails. The first flush puts the bytes on media
@@ -128,7 +128,7 @@ pub enum Flush {
     /// The cost, for a settings-sized write on this machine's APFS SSD (200 runs,
     /// 2026-10-14): 6.3 ms median and 11.2 ms p99, against 0.25 ms for the rename alone;
     /// sixty back to back, 496 ms. A 2026-10-13 run measured 6.0 and 13.7 at worst. Paid on
-    /// whatever thread writes — the main one, for a setting — so no caller may write per
+    /// whatever thread writes, the main one, for a setting, so no caller may write per
     /// frame (`settings/store.rs::persist` says how each control avoids it).
     ToStableStorage,
 }
@@ -139,8 +139,8 @@ pub enum Flush {
 pub enum Replaced {
     /// `path` holds the new bytes, as durable as the [`Flush`] asked for.
     Done,
-    /// `path` holds the new bytes — every reader sees them, and so does every later
-    /// launch short of a power loss — but the flush that makes the *rename* survive a
+    /// `path` holds the new bytes, every reader sees them, and so does every later
+    /// launch short of a power loss, but the flush that makes the *rename* survive a
     /// power loss failed, or the directory could not be opened for it. A power loss can
     /// still bring back the old file; never a torn one, because the bytes were flushed
     /// before the rename. Only [`Flush::ToStableStorage`] can end here.
@@ -148,7 +148,7 @@ pub enum Replaced {
 }
 
 /// Replace `path` with `bytes` by writing a sibling `.tmp` and renaming it into place, so
-/// a reader — including the next launch — sees the old file or the new one and never a
+/// a reader, including the next launch, sees the old file or the new one and never a
 /// partial one. How durable the result is is `flush`'s to say.
 ///
 /// The rename is the commit point, and the result says which side of it a failure fell
@@ -159,8 +159,8 @@ pub fn replace(path: &Path, bytes: &[u8], flush: Flush) -> io::Result<Replaced> 
 }
 
 /// [`replace`], with the flush passed in. The seam exists because the half of
-/// [`Flush::ToStableStorage`] that matters most — the bytes reach the media *before* the
-/// rename can — is an ordering, and no check of the finished file's mode or content can
+/// [`Flush::ToStableStorage`] that matters most, the bytes reach the media *before* the
+/// rename can, is an ordering, and no check of the finished file's mode or content can
 /// see an ordering.
 fn replace_with(
     path: &Path,
@@ -173,7 +173,7 @@ fn replace_with(
     if let Err(e) = written {
         // A write that did not reach the rename leaves nothing behind. Most often it is a
         // full disk, and a half-written `settings.json.tmp` would go on holding the space the
-        // user is trying to free — measured on a full tmpfs (`tests/chaos_store.rs`).
+        // user is trying to free, measured on a full tmpfs (`tests/chaos_store.rs`).
         let _ = fs::remove_file(&tmp);
         return Err(e);
     }
@@ -206,8 +206,8 @@ fn write_tmp(
     Ok(())
 }
 
-/// A flush's result, except that a filesystem refusing `F_FULLFSYNC` is logged — once per
-/// launch — rather than returned. See [`flush_refused`].
+/// A flush's result, except that a filesystem refusing `F_FULLFSYNC` is logged, once per
+/// launch, rather than returned. See [`flush_refused`].
 fn refusal_is_not_failure(result: io::Result<()>, what: &Path) -> io::Result<()> {
     static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     match result {
@@ -231,7 +231,7 @@ fn refusal_is_not_failure(result: io::Result<()>, what: &Path) -> io::Result<()>
 /// `fcntl(2)`: `F_FULLFSYNC` "is currently implemented on HFS, MS-DOS (FAT), Universal Disk
 /// Format (UDF) and APFS file systems". A filesystem that does not implement it refuses the
 /// request. The refusals recognised here are the errnos `intro(2)` defines as an operation
-/// that does not apply to the object: `ENODEV` ("Operation not supported by device" — what
+/// that does not apply to the object: `ENODEV` ("Operation not supported by device", what
 /// devfs actually answers, pinned by
 /// `a_real_filesystem_that_refuses_the_full_flush_does_not_fail_the_write`), `ENOTSUP` ("not
 /// supported for the type of object referenced"; 45 on Apple, which std leaves
@@ -242,10 +242,10 @@ fn refusal_is_not_failure(result: io::Result<()>, what: &Path) -> io::Result<()>
 /// SQLite treats *every* `F_FULLFSYNC` failure as a refusal (`full_fsync` in sqlite3.c:
 /// "failure indicates that FULLFSYNC isn't supported for this file system") because it then
 /// falls back to a plain `fsync`, whose failure it does report. Std has no plain `fsync` on
-/// Apple targets, so the fallback here is the rename alone — what every write here had
-/// before the flush existed — and the list is of refusals rather than of disk errors on
+/// Apple targets, so the fallback here is the rename alone, what every write here had
+/// before the flush existed, and the list is of refusals rather than of disk errors on
 /// purpose: `EIO`, `ENOSPC` and any errno nobody anticipated reach the settings pane
-/// instead of quietly weakening the guarantee — as a failed write when the file's own
+/// instead of quietly weakening the guarantee, as a failed write when the file's own
 /// flush fails, and as [`Replaced::NotFlushed`], saved but unconfirmed, when the
 /// directory's does.
 fn flush_refused(e: &io::Error) -> bool {
@@ -278,8 +278,8 @@ fn open_private(path: &Path) -> io::Result<File> {
         .truncate(true)
         .mode(FILE_MODE)
         .open(path)?;
-    // `mode` applies only when `open(2)` creates the file. One already there — a
-    // `settings.json.tmp` left by a crash under an older build, at 0644 — keeps its mode,
+    // `mode` applies only when `open(2)` creates the file. One already there, a
+    // `settings.json.tmp` left by a crash under an older build, at 0644, keeps its mode,
     // which the rename would then carry onto `settings.json`. So state it on the
     // descriptor: after the truncate, before the first byte, and through the descriptor
     // rather than the path, which a rename could redirect.
@@ -312,12 +312,12 @@ pub struct Tightened {
 ///   directory would let the pass change a file that is not Dibs's. A link here is
 ///   skipped, as `clips::collect_files` skips one in the blob tree. The type comes from
 ///   `lstat`; a process that swaps an entry for a link between that `lstat` and the
-///   `chmod` must already be able to write this directory — that is, run as this user —
+///   `chmod` must already be able to write this directory, that is, run as this user,
 ///   and could `chmod` the target itself.
 /// - **A directory below `app_dir` is made private last, after everything in it**, and a
 ///   directory that is already private is not walked. Together those make every launch
-///   after the first one free: a private directory is one whose pass finished — anything
-///   under it that could not be changed left it loose, to be retried — and everything
+///   after the first one free: a private directory is one whose pass finished, anything
+///   under it that could not be changed left it loose, to be retried, and everything
 ///   created inside it since was created private. The blob tree is why this matters: one
 ///   directory per large clip, and a first pass over 30,007 entries measured 9.3 s of
 ///   `lstat` and `chmod` (on a loaded machine; ~38 µs and ~124 µs each) against 0.4 ms
@@ -343,14 +343,14 @@ pub fn tighten(app_dir: &Path) -> Tightened {
     report
 }
 
-/// [`tighten`], at launch, in two halves — and never an error. A mode Dibs could not
+/// [`tighten`], at launch, in two halves, and never an error. A mode Dibs could not
 /// tighten costs defence in depth, since `~/Library` is still 0700; a launch that failed
 /// over it would cost the user their clipboard.
 ///
 /// The files directly in `app_dir`, and `app_dir` itself, are done before this returns:
 /// they are what SQLite and the settings store open next, SQLite copies the database's
 /// mode onto any `-wal` or `-shm` it creates, and once `app_dir` is 0700 everything beneath
-/// it is unreachable to another account from that moment. The directory trees — `blobs/` —
+/// it is unreachable to another account from that moment. The directory trees, `blobs/`,
 /// are finished on a thread of their own, because `setup` runs before the first window and
 /// a first pass over a large blob tree is seconds. Returns that thread, or `None` when
 /// there was nothing left to walk; `lib.rs` lets it run detached.
@@ -430,7 +430,7 @@ enum Entry {
     Dir(u32),
 }
 
-/// What `entry` is, from `lstat` — `DirEntry::metadata` on Unix describes a link, not its
+/// What `entry` is, from `lstat`: `DirEntry::metadata` on Unix describes a link, not its
 /// target. `None` for a link, for anything that is neither a file nor a directory, and for
 /// an entry that could not be read.
 fn classify(entry: &fs::DirEntry, report: &mut Tightened) -> Option<Entry> {
@@ -507,7 +507,7 @@ fn record(report: &mut Tightened, path: &Path, e: io::Error) {
 /// The positive control every test of a created file's mode leans on, in this module and
 /// in each module whose writes go through it. Such a test proves something only if the
 /// process default would have produced a looser file: under a `umask` of 077 a plain
-/// `fs::write` is already 0600, and every mode assertion passes with the fix reverted —
+/// `fs::write` is already 0600, and every mode assertion passes with the fix reverted,
 /// measured, for the blob, settings and window-state tests, before they called this. Fail
 /// loudly instead.
 #[cfg(test)]
@@ -614,7 +614,7 @@ mod tests {
     }
 
     /// `blobs/` and `blobs/<clip id>/` are created by one `create_dir_all`, and
-    /// both are listings of what the user copied — so every level it creates is
+    /// both are listings of what the user copied, so every level it creates is
     /// 0700, not only the last.
     #[test]
     fn every_directory_dibs_creates_is_owner_only_at_every_level() {
@@ -652,7 +652,7 @@ mod tests {
     /// Why `create_file` is `create_new` and not `create`, made observable. A
     /// connection here holds a write lock; if `create_file` opened and closed a
     /// descriptor on the same file, the kernel would drop that lock (POSIX locks
-    /// belong to the process, and any `close` releases them — howtocorrupt.html
+    /// belong to the process, and any `close` releases them, howtocorrupt.html
     /// §2.2), and a second process could write over a transaction still in flight.
     /// That second process is `/usr/bin/sqlite3`, because a lock this process drops
     /// is invisible to any connection inside it: SQLite shares lock state between
@@ -684,7 +684,7 @@ mod tests {
     /// without it refuses the request. Treating that refusal as a failed write would
     /// make every settings change fail on that Mac, where before the flush existed it
     /// worked. A disk that fails the flush is a different statement, and still an
-    /// error — and so is anything this list did not anticipate.
+    /// error, and so is anything this list did not anticipate.
     #[test]
     fn a_filesystem_that_cannot_flush_is_not_a_failed_write_but_a_failing_disk_is() {
         let os = io::Error::from_raw_os_error;
@@ -702,7 +702,7 @@ mod tests {
 
     /// The whole of the power-loss claim is an ordering. Without the first flush, a
     /// rename can reach the disk before the bytes it names, and the next boot finds
-    /// an empty `settings.json` — which `Settings::load` reads as "every setting at
+    /// an empty `settings.json`, which `Settings::load` reads as "every setting at
     /// its default", emptying `clipboard.ignoredApps`. Without the second, the rename
     /// itself may not be there. Neither is visible in the finished file, so the
     /// flush is observed as it happens: what it was given, and what the name held.
@@ -749,8 +749,8 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"{}");
     }
 
-    /// What a flush failure does to the file, by kind. A refusal still gets the write
-    /// — crash-safe, as before the flush existed. A disk that could not take the bytes
+    /// What a flush failure does to the file, by kind. A refusal still gets the write,
+    /// crash-safe, as before the flush existed. A disk that could not take the bytes
     /// must not have the name pointed at them: the old file stays, and the error
     /// reaches the caller, which for a setting is the settings pane.
     #[test]
@@ -771,8 +771,8 @@ mod tests {
     }
 
     /// The rename is the commit point. Once it has happened the new file is what every
-    /// reader and every later launch sees, so a failure after it — the directory's flush
-    /// — is not a failed write, and reporting it as one would be false: the caller would
+    /// reader and every later launch sees, so a failure after it, the directory's flush,
+    /// is not a failed write, and reporting it as one would be false: the caller would
     /// treat a value that is on disk as one that is not.
     #[test]
     fn a_flush_that_fails_after_the_rename_reports_the_file_replaced_and_not_flushed() {
@@ -818,8 +818,8 @@ mod tests {
     /// than a constructed errno. First, that `File::sync_all` is `F_FULLFSYNC` on macOS
     /// and not `fsync`: a plain `fsync` of `/dev/null` succeeds (`os.fsync` in Python,
     /// measured), so only `F_FULLFSYNC` can fail there. Second, what a filesystem that
-    /// does not implement it actually says — devfs answers `ENODEV`, "Operation not
-    /// supported by device" — and that this module reads that as a refusal rather than
+    /// does not implement it actually says, devfs answers `ENODEV`, "Operation not
+    /// supported by device", and that this module reads that as a refusal rather than
     /// a failed write, or a home folder on such a filesystem could never save a setting.
     #[test]
     fn a_real_filesystem_that_refuses_the_full_flush_does_not_fail_the_write() {
@@ -856,7 +856,7 @@ mod tests {
         assert_eq!(report.changed, 12, "every entry plus the app directory itself");
     }
 
-    /// Run at every launch, so it must be a no-op the second time — and it only
+    /// Run at every launch, so it must be a no-op the second time, and it only
     /// ever removes group and other bits, so a file the user made read-only stays
     /// read-only rather than gaining a write bit.
     #[test]
@@ -903,7 +903,7 @@ mod tests {
     /// under it is, so a pass that could not finish is retried by the next launch
     /// rather than marked done.
     ///
-    /// The fixture is a directory its owner cannot list (0o055 — loose, so the pass
+    /// The fixture is a directory its owner cannot list (0o055, loose, so the pass
     /// must walk it, and unreadable to the owner, whose bits are the only ones that
     /// apply to the owner). The real-world shape is an entry some other uid owns.
     #[test]
@@ -933,9 +933,9 @@ mod tests {
 
     /// The launch pass splits in two, because a first pass over a large blob tree is
     /// seconds of `chmod` (measured: 30,007 entries in 9.3 s) and `setup` runs before
-    /// the first window. What SQLite and the settings store are about to open — the
+    /// the first window. What SQLite and the settings store are about to open, the
     /// files directly in the directory, and the directory itself, whose 0700 then
-    /// covers everything beneath it — is done before this returns; the trees are
+    /// covers everything beneath it, is done before this returns; the trees are
     /// finished on a thread of their own.
     #[test]
     fn the_launch_pass_finishes_the_top_level_before_returning_and_the_trees_after() {
@@ -970,7 +970,7 @@ mod tests {
     }
 
     /// `lib.rs` creates the directory first, so this is a directory removed out from
-    /// under a running launch — reported, and nothing else.
+    /// under a running launch, reported, and nothing else.
     #[test]
     fn tightening_a_directory_that_is_not_there_reports_it_and_does_not_panic() {
         let root = TempDir::new().unwrap();

@@ -1,4 +1,4 @@
-//! `board_census` (migration 10) through the doors the app writes by — a second look at the
+//! `board_census` (migration 10) through the doors the app writes by, a second look at the
 //! aggregate capture reads on every copy, from outside `store::boards`, so it is held to the store's
 //! public writes rather than to raw SQL.
 //!
@@ -49,7 +49,7 @@ fn census(s: &Store) -> (i64, i64) {
 }
 
 /// What it must say, read the slow way: the live unpinned clips on any board, each once, and their
-/// cost — boards in their undo window included, as eviction's predicate counts them.
+/// cost, boards in their undo window included, as eviction's predicate counts them.
 fn by_reading(s: &Store) -> (i64, i64) {
     s.conn()
         .query_row(
@@ -234,12 +234,12 @@ proptest! {
     }
 }
 
-/// `REPLACE` — `INSERT OR REPLACE`, `REPLACE INTO`, `ON CONFLICT REPLACE` — deletes the row in its
+/// `REPLACE`: `INSERT OR REPLACE`, `REPLACE INTO`, `ON CONFLICT REPLACE`, deletes the row in its
 /// way **without firing a delete trigger** (SQLite fires them for a replace only under
 /// `recursive_triggers`, which `Store` leaves off), so on `clips` or `board_clips` it moves the census
 /// one way and never back: a membership written twice that way counts its clip twice, and capture
 /// then believes the boards keep more than they do, for good. The census's tables are written with
-/// `INSERT … ON CONFLICT DO UPDATE` and `INSERT OR IGNORE` instead, and this keeps it so — sync's
+/// `INSERT … ON CONFLICT DO UPDATE` and `INSERT OR IGNORE` instead, and this keeps it so, sync's
 /// executors, being wired now, included.
 #[test]
 fn nothing_writes_the_census_tables_by_replace() {

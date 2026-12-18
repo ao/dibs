@@ -5,8 +5,8 @@
 //! is right the next time ⌘K opens.
 //!
 //! **Every one runs off the main thread** (`#[tauri::command(async)]`): a synchronous command runs
-//! inline on it (tauri-macros 2.6), and these read up to a full board — its 1,000 clips, and for
-//! sync its 1,000 members — which froze the panel for the length of the read, on every ⌥⌘↓ held
+//! inline on it (tauri-macros 2.6), and these read up to a full board, its 1,000 clips, and for
+//! sync its 1,000 members, which froze the panel for the length of the read, on every ⌥⌘↓ held
 //! down (bug hunt 040 #6). `the_board_commands_run_off_the_main_thread` holds each attribute.
 //!
 //! **Every one answers, even when it panics** (`ipc::answered`): the panel sends them one at a time
@@ -78,7 +78,7 @@ pub fn board_move(webview: tauri::Webview, state: State<'_, AppState>, id: Strin
     })
 }
 
-/// The boards a move changed, for sync: the one that moved — or, when there was no room between
+/// The boards a move changed, for sync: the one that moved, or, when there was no room between
 /// its new neighbours and the list was given fresh keys, every board; and none at an end of the
 /// list. Each is read whole to be told (`sync::service::board_changed`, a read per member), so
 /// telling all 64 of every move was up to 64,000 member reads a press (bug hunt 040 #6).

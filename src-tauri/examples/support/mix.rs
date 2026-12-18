@@ -42,8 +42,8 @@ pub const WORDS: &[&str] = &[
     "user@example.com", "2026-10-07", "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
 ];
 
-/// `len` bytes of words drawn by `seed`, starting with `prefix` when there is one — `depth_probe`'s
-/// canary — in which case the text is at least the prefix and a space long: truncating to `len`
+/// `len` bytes of words drawn by `seed`, starting with `prefix` when there is one, `depth_probe`'s
+/// canary, in which case the text is at least the prefix and a space long: truncating to `len`
 /// would cut the phrase in half, and a search for it would find nothing.
 pub fn synth_text(seed: u64, len: usize, prefix: Option<&str>) -> String {
     let floor = prefix.map_or(0, |p| p.len() + 1);

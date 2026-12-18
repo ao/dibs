@@ -1,16 +1,16 @@
-//! QuickNotes — text the user *wrote*, rather than text they copied.
+//! QuickNotes: text the user *wrote*, rather than text they copied.
 //!
 //! ## Why this is not a `clips` row
 //!
 //! A clip is **immutable and content-addressed by its hash**. That is what makes
 //! dedupe a `UNIQUE` index (spec §7.1 step 5) and what makes the M4 sync merge
-//! nearly free — union by hash, with no write conflict to resolve (§16.2). A note
+//! nearly free, union by hash, with no write conflict to resolve (§16.2). A note
 //! is edited, so its content changes under a stable identity. There is no way to
 //! put mutable rows in `clips` without either breaking that invariant or rehashing
 //! on every keystroke, which changes a row's identity as the user types.
 //!
 //! Eviction is the second reason. Every budget in `clips` spares only pinned rows,
-//! so a note there would have to be permanently pinned to be safe — expressing
+//! so a note there would have to be permanently pinned to be safe, expressing
 //! "never delete this" through a flag that also means "sort to the top". Notes are
 //! never evicted, and that is a property of this table rather than of a column
 //! someone could clear.
@@ -30,7 +30,7 @@ use ts_rs::TS;
 /// How much of a note's body a list row carries.
 ///
 /// A note can be arbitrarily long and the list shows one line of it, so sending the
-/// whole body for every row would be bytes the UI immediately discards — the same
+/// whole body for every row would be bytes the UI immediately discards, the same
 /// argument as `Clip::preview_text`. The editor fetches the full body by id.
 const PREVIEW_CHARS: usize = 200;
 
@@ -71,12 +71,12 @@ pub fn new_id() -> String {
     uuid::Uuid::now_v7().to_string()
 }
 
-/// Timestamps come from SQLite, not from Rust — the convention `conversations`
+/// Timestamps come from SQLite, not from Rust, the convention `conversations`
 /// established and documents. One clock for every row, so two writes cannot
 /// disagree about "now" because they crossed a process boundary in between.
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-/// The `updated_at` a write sets: now — or, when the clock has not moved past the last write (two
+/// The `updated_at` a write sets: now, or, when the clock has not moved past the last write (two
 /// writes inside one millisecond, or a clock set back), a millisecond after it. So every write
 /// changes it, which is what makes it the token a guarded save compares ([`update_if_unchanged`]):
 /// a write that left it as it was would be a change the guard could not see. A value the date
@@ -90,11 +90,11 @@ const NEXT: &str = "CASE WHEN strftime('%Y-%m-%dT%H:%M:%fZ','now') > updated_at 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "outcome", rename_all = "camelCase")]
 pub enum Saved {
-    /// Written. The note as stored now — its `updated_at` is the next save's `base`.
+    /// Written. The note as stored now, its `updated_at` is the next save's `base`.
     Written { note: Note },
     /// Gone: deleted while the editor had it open.
     Gone,
-    /// **Not** written: someone else wrote the note after the copy the editor started from — the
+    /// **Not** written: someone else wrote the note after the copy the editor started from, the
     /// main notes view, a sticky, Ask, or another Mac through sync. The note as it is now, so the
     /// editor can say so and let the user choose; neither edit is dropped silently.
     Changed { note: Note },
@@ -117,7 +117,7 @@ fn preview_of(body: &str) -> String {
 /// Create an empty note and return it.
 ///
 /// Empty on purpose. QuickNotes is for the thought you have *now*, so the flow is
-/// "press the key, start typing" — not "press the key, name it, then type". The
+/// "press the key, start typing", not "press the key, name it, then type". The
 /// title and body arrive through [`update`] as the user writes.
 pub fn create(store: &Store) -> Result<Note> {
     let id = new_id();
@@ -138,7 +138,7 @@ pub fn create(store: &Store) -> Result<Note> {
     ))
 }
 
-/// A note with words already in it, in one write — "Make a note" from a clip
+/// A note with words already in it, in one write: "Make a note" from a clip
 /// (`stickies::from_clip`): an empty note followed by an update would leave an empty note
 /// behind if the second write failed.
 pub fn create_with(store: &Store, title: &str, body: &str) -> Result<Note> {
@@ -155,7 +155,7 @@ pub fn create_with(store: &Store, title: &str, body: &str) -> Result<Note> {
 
 /// Add `text` to the end of a note's body, in **one statement**: the join and the write together,
 /// so nothing written between a read and a write is overwritten (Ask's "append to a note", the
-/// re-check of st040 #12 — it read the note, joined in Rust and wrote the whole body back, a
+/// re-check of st040 #12, it read the note, joined in Rust and wrote the whole body back, a
 /// last-writer write over a sticky's save). The joiner is a blank line, or a line break when the
 /// body ends in one, or nothing when it ends in two or is empty. `Ok(None)` for a note that is gone.
 pub fn append(store: &Store, id: &str, text: &str) -> Result<Option<Note>> {
@@ -188,7 +188,7 @@ pub enum Removed {
     Changed(Note),
 }
 
-/// Delete a note **only if nobody has written it since `base`** (its `updated_at` then) — the
+/// Delete a note **only if nobody has written it since `base`** (its `updated_at` then), the
 /// Undo of "Make a note" (`stickies::from_clip`), which must take back the note it made and never
 /// words typed into it since: those are the user's, and an Undo that deleted them would be a
 /// destructive verb that did not ask.
@@ -210,7 +210,7 @@ pub fn delete_if_unchanged(store: &Store, id: &str, base: &str) -> Result<Remove
 /// `updated_at` moves on every write, because recency is how the list is ordered
 /// and the note you just touched is the one you want to see first.
 ///
-/// `Ok(None)` for an id that is gone — the same contract as `clips::get`. A note
+/// `Ok(None)` for an id that is gone, the same contract as `clips::get`. A note
 /// deleted in one surface while another still has it open is ordinary, not a
 /// failure anyone needs to handle.
 pub fn update(store: &Store, id: &str, title: &str, body: &str) -> Result<Option<Note>> {
@@ -225,15 +225,15 @@ pub fn update(store: &Store, id: &str, title: &str, body: &str) -> Result<Option
     get(store, id)
 }
 
-/// Overwrite a note's title and body **only if nobody has written it since `base`** — the
+/// Overwrite a note's title and body **only if nobody has written it since `base`**, the
 /// `updated_at` of the copy the editor started from. A compare-and-set, so two editors of one note
 /// (the main notes view and a sticky, Ask's append, another Mac's edit arriving through sync)
 /// cannot overwrite each other's words without either knowing: the later save is refused with the
 /// note as it is now ([`Saved::Changed`]), and the editor says so.
 ///
 /// One statement for the check and the write (`RETURNING`), so nothing can land between them. A
-/// refusal where the note already holds exactly this text is no conflict — nothing would be lost
-/// either way — and is answered as written.
+/// refusal where the note already holds exactly this text is no conflict, nothing would be lost
+/// either way, and is answered as written.
 pub fn update_if_unchanged(store: &Store, id: &str, title: &str, body: &str, base: &str) -> Result<Saved> {
     let title = title.trim();
     let written = store
@@ -373,7 +373,7 @@ pub fn delete(store: &Store, id: &str) -> Result<bool> {
     Ok(changed > 0)
 }
 
-/// Pin or unpin a note. Pinning only affects order here — notes are never evicted,
+/// Pin or unpin a note. Pinning only affects order here, notes are never evicted,
 /// so unlike a clip there is nothing to protect them from.
 pub fn set_pinned(store: &Store, id: &str, pinned: bool) -> Result<Option<Note>> {
     let changed = store.conn().execute(
@@ -444,7 +444,7 @@ mod tests {
         let second = create(&s).unwrap();
 
         // Both were created inside one millisecond, so give them an order to
-        // start from — otherwise the assertion below could pass on a tie.
+        // start from, otherwise the assertion below could pass on a tie.
         backdate(&s, &first.id, "2026-09-01T09:00:00.000Z");
         backdate(&s, &second.id, "2026-09-01T10:00:00.000Z");
         assert_eq!(
@@ -548,7 +548,7 @@ mod tests {
     fn an_edited_note_stops_being_findable_by_text_it_no_longer_contains() {
         // The reason `notes_fts_update` deletes before inserting. A bare UPDATE
         // against an external-content FTS5 table leaves the old terms indexed, so
-        // the note stays findable by words the user removed — which for a note that
+        // the note stays findable by words the user removed, which for a note that
         // used to hold a password is a real leak, not an inconvenience.
         let s = store();
         let note = create(&s).unwrap();
@@ -683,8 +683,8 @@ mod tests {
         assert!(matches!(same, Saved::Written { ref note } if note.body == "milk"), "{same:?}");
     }
 
-    /// The token must move on every write, or a write inside the same millisecond as the last — or
-    /// after the clock was set back — would be a change the guard cannot see. A stored time ahead
+    /// The token must move on every write, or a write inside the same millisecond as the last, or
+    /// after the clock was set back, would be a change the guard cannot see. A stored time ahead
     /// of the clock stands in for both, without reading the clock.
     #[test]
     fn every_write_moves_updated_at_even_when_the_clock_has_not() {
@@ -710,7 +710,7 @@ mod tests {
         assert_eq!(list(&s, "nothing", 10).unwrap().len(), 1);
     }
 
-    /// The re-check of st040 (#12): Ask's append is one statement — what a sticky saved a moment
+    /// The re-check of st040 (#12): Ask's append is one statement, what a sticky saved a moment
     /// before is kept, and the joiner is the one the body's end calls for.
     #[test]
     fn an_append_keeps_what_was_saved_before_it_and_joins_as_the_body_ends() {
@@ -736,7 +736,7 @@ mod tests {
         assert_eq!(list(&s, "eggs", 10).unwrap().len(), 1);
     }
 
-    /// Undo of "Make a note" takes back the note it made — and never words typed into it since.
+    /// Undo of "Make a note" takes back the note it made, and never words typed into it since.
     #[test]
     fn a_guarded_delete_leaves_a_note_written_since() {
         let s = store();
@@ -754,8 +754,8 @@ mod tests {
     #[test]
     fn a_title_is_trimmed_but_a_body_is_not() {
         // Whitespace in a title is always accidental. Whitespace in a body is
-        // content — indentation in a pasted snippet, a trailing newline someone
-        // relies on — so trimming it would silently edit the user's text.
+        // content, indentation in a pasted snippet, a trailing newline someone
+        // relies on, so trimming it would silently edit the user's text.
         let s = store();
         let note = create(&s).unwrap();
         let stored = update(&s, &note.id, "  Spaced  ", "  indented\n\n").unwrap().unwrap();

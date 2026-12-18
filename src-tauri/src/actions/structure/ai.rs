@@ -1,20 +1,20 @@
 //! The fallback: asking the user's own model to structure what no reader here could.
 //!
 //! Offered only when AI is on (the verb is `ai.structure`, and every `ai.*` verb is held
-//! back while it is off — `ai::withholds_verb`) and only when detection found structure
+//! back while it is off: `ai::withholds_verb`) and only when detection found structure
 //! it could not settle (`detect::hint` at least [`super::detect::MAYBE`], and nothing at
 //! [`super::detect::OFFER`]). One plain request: no tools, no history, a strict prompt.
 //!
 //! **The answer is checked before it is used.** It must parse as a GitHub-flavoured Markdown
-//! table by the same reader a pasted one goes through — a model that adds a sentence or a code
+//! table by the same reader a pasted one goes through, a model that adds a sentence or a code
 //! fence is forgiven, because the table is found inside the answer. Then every value in it
 //! must be in the clip, and in the clip's order:
 //!
-//! - **Every** non-empty cell of every row is a run of whole tokens of the clip — `Oslo`, not
+//! - **Every** non-empty cell of every row is a run of whole tokens of the clip: `Oslo`, not
 //!   `Osl`, and not `Ann30` made of `Ann` and `30`. Case and spacing aside, a value is copied
 //!   exactly: `1,204.50` is not `1204.50`.
-//! - **Each row's values occur in order within one line of the clip** — or, for a clip of
-//!   records separated by blank lines, within one record — and the rows take the clip's lines
+//! - **Each row's values occur in order within one line of the clip**, or, for a clip of
+//!   records separated by blank lines, within one record, and the rows take the clip's lines
 //!   in order, one each. So swapped values, reordered rows and a duplicated row are refused.
 //! - **Nothing is left out.** A line after the table's first row that no row took is a dropped
 //!   record, unless it is the header again; a line before it is a title only if it is not shaped
@@ -22,7 +22,7 @@
 //!
 //! The column names are the one thing the model may choose. Anything else that does not hold is
 //! refused, because a table that looks right and is not is the worst thing this verb could put
-//! on the clipboard — and the user can always ask again or edit by hand.
+//! on the clipboard, and the user can always ask again or edit by hand.
 
 use super::markdown::{self, PipeKind};
 use super::table::Table;
@@ -47,14 +47,14 @@ table, reply with exactly: NO_TABLE";
 
 /// Asks a model one question and returns its whole answer.
 ///
-/// A seam so the verb is testable without a provider, a key or a network — the same
+/// A seam so the verb is testable without a provider, a key or a network, the same
 /// reason `ai::provider` has `HttpTransport`.
 #[async_trait]
 pub trait TableAsker: Send + Sync {
     async fn ask(&self, system: &str, prompt: &str, source_clip: &str) -> Result<String, String>;
 }
 
-/// The request: the clip between markers the model cannot mistake for an instruction — the
+/// The request: the clip between markers the model cannot mistake for an instruction, the
 /// verbs' frame (`ai::presets::prompt`), which a marker inside the clip cannot close early.
 pub fn prompt(text: &str) -> String {
     format!("Make one table from the text between the markers.\n\n{}", crate::ai::presets::prompt(text))
@@ -116,7 +116,7 @@ const LEFT_OUT: &str = "The model's table left out records that are in the clip,
 /// One line or one record of the clip: its tokens, and the separators between them.
 struct Unit {
     tokens: Vec<String>,
-    /// The separator characters in order — `--` for `Ann - 30 - Oslo` — which is what tells a
+    /// The separator characters in order, `--` for `Ann - 30 - Oslo`, which is what tells a
     /// title above a table from a record that was left out.
     shape: String,
 }
@@ -130,10 +130,10 @@ impl Unit {
     }
 }
 
-const SEPARATORS: &[char] = &['-', '–', '—', ':', '|', '/', ';', '=', '>', '·', '•', '\t'];
+const SEPARATORS: &[char] = &['-', '–', '\u{2014}', ':', '|', '/', ';', '=', '>', '·', '•', '\t'];
 
 /// A text's tokens: whitespace-separated words, lower-cased, with the punctuation that ends a
-/// sentence or opens a bracket trimmed — and without words that are punctuation alone, like
+/// sentence or opens a bracket trimmed, and without words that are punctuation alone, like
 /// the `-` in `Ann - 30`. A sign, a decimal point and a thousands separator inside a number stay.
 fn tokens(text: &str) -> Vec<String> {
     text.split_whitespace()
@@ -147,7 +147,7 @@ fn tokens(text: &str) -> Vec<String> {
 }
 
 /// For each row in order, the first unit after the previous row's that holds the row's
-/// values in order — or `None` when some row has no such unit.
+/// values in order, or `None` when some row has no such unit.
 fn map_rows(rows: &[Vec<Vec<String>>], units: &[Unit]) -> Option<Vec<usize>> {
     let mut taken = Vec::with_capacity(rows.len());
     let mut next = 0;
@@ -176,7 +176,7 @@ fn holds_in_order(unit: &[String], values: &[Vec<String>]) -> bool {
     true
 }
 
-/// Every unit no row took is accounted for: the header again, or — before the first row — a
+/// Every unit no row took is accounted for: the header again, or, before the first row, a
 /// title, which is a unit not shaped like the records the rows took.
 fn covered(taken: &[usize], units: &[Unit], header: &std::collections::HashSet<String>) -> Result<(), &'static str> {
     let Some(&first) = taken.first() else {
@@ -328,7 +328,7 @@ mod tests {
         assert!(validate(reformatted, clip).is_err());
     }
 
-    /// Ten people and their ages — twenty values, so one invented row is under 10% of them.
+    /// Ten people and their ages, twenty values, so one invented row is under 10% of them.
     const TEN: &str = "Ann - 30\nBob - 41\nCy - 25\nDee - 52\nEd - 33\nFay - 47\nGus - 29\nHal - 43\nIvy - 36\nJo - 58";
 
     fn ten_rows() -> String {

@@ -2,7 +2,7 @@
 //!
 //! "What did I copy on Tuesday?" is a question about the user's Tuesday, and the history stores
 //! UTC. So a tool turns a local date into the UTC instant its midnight began, and shows each
-//! clip's time back in local terms — with the offset that applied *then*, not now, because a clip
+//! clip's time back in local terms, with the offset that applied *then*, not now, because a clip
 //! from before the clocks changed was copied an hour away from what today's offset says.
 //!
 //! Through `libc`'s `localtime_r` and `mktime` rather than a time-zone crate: they read the same
@@ -209,8 +209,8 @@ fn days_in_month(year: i32, month: u32) -> u32 {
     }
 }
 
-/// Seconds since the epoch of an ISO 8601 UTC timestamp as the store writes them —
-/// `2026-10-21T13:03:05.123Z` — or `None` for anything else.
+/// Seconds since the epoch of an ISO 8601 UTC timestamp as the store writes them,
+/// `2026-10-21T13:03:05.123Z`, or `None` for anything else.
 pub fn parse_utc(stamp: &str) -> Option<i64> {
     let stamp = stamp.trim();
     let date = stamp.get(0..10)?;

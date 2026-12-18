@@ -2,7 +2,7 @@
 //!
 //! ## Why this test exists
 //!
-//! `AGENTS.md` §1.1 — *never ship a control that silently does nothing* — is the rule this
+//! `AGENTS.md` §1.1, *never ship a control that silently does nothing*, is the rule this
 //! codebase keeps breaking, and a settings pane is where it breaks most quietly. A preference
 //! is drawn from `SCHEMA` automatically, so appending an entry produces a working-looking
 //! control with a tooltip promising behaviour, whether or not a single line of code ever reads
@@ -103,7 +103,7 @@ fn production_haystack() -> String {
     let sources = source_files();
     assert!(
         sources.len() > 50,
-        "only found {} source files — the walk is broken, not the schema",
+        "only found {} source files, the walk is broken, not the schema",
         sources.len()
     );
     sources

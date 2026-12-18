@@ -1,19 +1,19 @@
-//! Apple Vision's text recognition **with each line's place in the image** — the
+//! Apple Vision's text recognition **with each line's place in the image**, the
 //! `actions::structure::image::TextRecognizer` that "Copy table from image" rebuilds tables with.
 //!
 //! Over the same request as recall's `MacRecognizer` (`vision::read_lines`), which answers the
 //! text alone for search; a table is nothing *but* where its lines sat, so this keeps each
 //! line's `boundingBox`. Differences from recall's, both on purpose:
 //!
-//! - **Language correction is off.** It "fixes" what a table is full of — codes, IDs, part
-//!   numbers, `0/1` — towards dictionary words.
+//! - **Language correction is off.** It "fixes" what a table is full of, codes, IDs, part
+//!   numbers, `0/1`, towards dictionary words.
 //! - **Rectangles are converted to pixels, top-left origin.** Vision's `boundingBox` is
 //!   normalised to 0…1 per axis with a bottom-left origin, and the rebuild compares horizontal
 //!   gaps with the vertical line height, so both axes must share a unit
 //!   (`structure::image::from_normalized`). The image's pixel size comes from its header
 //!   (`structure::image::image_pixel_size`), read before Vision is asked.
 //!
-//! **Uncompiled on the Linux builder** — this directory is macOS-only. The Vision calls are
+//! **Uncompiled on the Linux builder**: this directory is macOS-only. The Vision calls are
 //! `vision.rs`'s, and its header names what they were checked against.
 
 use crate::actions::structure::image::{from_normalized, image_pixel_size, RecognizedLine, TextRecognizer};
@@ -31,7 +31,7 @@ impl TextRecognizer for MacTextRecognizer {
         let (width, height) = image_pixel_size(png)
             .ok_or_else(|| PlatformError::Failed("that clip's picture is in a format Dibs cannot read".to_owned()))?;
 
-        // Without language correction — see the module comment.
+        // Without language correction: see the module comment.
         let lines = read_lines(png, false).map_err(PlatformError::Failed)?;
         Ok(lines
             .into_iter()
@@ -49,7 +49,7 @@ mod tests {
     use super::*;
     use crate::actions::structure::image::reconstruct;
 
-    /// A white PNG — enough to prove the plumbing without shipping a screenshot.
+    /// A white PNG: enough to prove the plumbing without shipping a screenshot.
     fn blank_png(width: u32, height: u32) -> Vec<u8> {
         let picture = ::image::RgbaImage::from_pixel(width, height, ::image::Rgba([255, 255, 255, 255]));
         let mut out = std::io::Cursor::new(Vec::new());

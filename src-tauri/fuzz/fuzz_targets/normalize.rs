@@ -2,7 +2,7 @@
 //!
 //! Properties:
 //! - the index fold is idempotent: a body folded for the index and folded again is unchanged;
-//! - folding a query after the index fold is folding it without — `search` compares the two
+//! - folding a query after the index fold is folding it without: `search` compares the two
 //!   (`fold(for_index(query))` against the index's `fold(for_index(body))` on one path, `fold` of
 //!   the raw text on another), so a difference is two modes disagreeing about one row;
 //! - the iterator and the allocated form of the query fold agree;

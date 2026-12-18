@@ -1,19 +1,19 @@
-//! The background half of recall: embed what is new, drop what is gone, recognise image text —
+//! The background half of recall: embed what is new, drop what is gone, recognise image text,
 //! in small steps, at low priority, on a thread of its own.
 //!
 //! ## Walking the history, never scanning it
 //!
 //! The history can be a million clips, and the store has one connection behind one lock that a
 //! capture and a paste wait on. So no step reads the whole table: embedding and recognising each
-//! walk it by rowid ([`walk`]) — a cursor above for what is new, newest first, and one below for
-//! the backlog, newest first too — with every filter (kind, hidden, already read) in the SQL,
+//! walk it by rowid ([`walk`]), a cursor above for what is new, newest first, and one below for
+//! the backlog, newest first too, with every filter (kind, hidden, already read) in the SQL,
 //! a page of at most [`EMBED_PER_STEP`] rows, and a window of at most [`WALK_WINDOW`] rowids per
 //! query, so the lock is held for a slice of the table at a time. The cursors live in
 //! `semantic.db`, so a launch carries on where the last one stopped, and an erase resets them.
 //!
 //! What a rowid walk cannot see is an update in place: a rename, a clip shown again, an image's
 //! text arriving. Those are told to the worker ([`Recall::touch_clip`]) by the commands that make
-//! them, and by the recognizer. What goes — a clip hidden, erased, evicted — is dropped by a
+//! them, and by the recognizer. What goes, a clip hidden, erased, evicted, is dropped by a
 //! sweep that checks a slice of the vectors against the history each turn while the history is
 //! changing ([`sweep_step`]), and at once when a clip is hidden (`Recall::forget_clip`).
 //!
@@ -22,8 +22,8 @@
 //! A step embeds at most [`EMBED_PER_STEP`] items and stops early past [`STEP_TIME`]; it
 //! recognises at most [`OCR_PER_STEP`] image. The vault's passages ([`vault_step`]) take a step
 //! of the same size, only in a turn the clips and notes had nothing for, and only when the vault
-//! changed or passages are waiting — so a launch with an unchanged vault reads its list once and
-//! embeds nothing. A turn does nothing at all — not a query — when the
+//! changed or passages are waiting, so a launch with an unchanged vault reads its list once and
+//! embeds nothing. A turn does nothing at all, not a query, when the
 //! history has not changed since the last one and nothing is waiting (`total_changes`). Between
 //! turns the thread sleeps [`BUSY_PAUSE`] with work waiting and [`IDLE_PAUSE`] without, at the
 //! utility QoS class on macOS, so the scheduler gives the panel's threads the cores first.
@@ -176,8 +176,8 @@ pub(crate) fn walk(store: &Store, recall: &Recall, name: &str, filter: &str, lim
     (ids, more)
 }
 
-/// The text a clip's vector is made of — its name and the head of its text, or of an image's
-/// recognised text — or `None` for a clip that is gone, hidden, or has no words.
+/// The text a clip's vector is made of, its name and the head of its text, or of an image's
+/// recognised text, or `None` for a clip that is gone, hidden, or has no words.
 fn clip_text(store: &Store, id: &str) -> Option<String> {
     let clip = clips::get(store, id).ok().flatten()?;
     if clips::is_secret(&clip) {
@@ -225,7 +225,7 @@ fn embed_clip(store: &Store, recall: &Recall, model: &str, id: &str, p: &mut Emb
     Ok(())
 }
 
-/// Notes: a handful beside the history, read whole — by id and `updated_at`, their version.
+/// Notes: a handful beside the history, read whole, by id and `updated_at`, their version.
 fn embed_notes(store: &Store, recall: &Recall, model: &str, budget: usize, p: &mut EmbedProgress) -> Result<bool, String> {
     let notes: Vec<(String, String)> = {
         let conn = store.conn();
@@ -317,7 +317,7 @@ pub fn embed_step(store: &Store, recall: &Recall, max: usize) -> Result<EmbedPro
 }
 
 /// One step of the vault's passages ([`super::VaultSource`]): drop the vectors of passages
-/// that are gone — every one when the vault is off, erased or absent — then embed up to `max`
+/// that are gone, every one when the vault is off, erased or absent, then embed up to `max`
 /// that are new or changed (a note's version is its mtime and size, so an untouched note costs
 /// nothing at launch), within [`STEP_TIME`]. A passage the vault withholds (it looks like a
 /// credential) is recorded as refused, so it is not asked for again until its note changes.
@@ -402,8 +402,8 @@ fn still_wanted(store: &Store, id: &str) -> bool {
 
 /// One slice of the sweep: up to [`SWEEP_PER_TURN`] vectors, after `after` in id order, checked
 /// against the history, and those whose clip is gone or hidden dropped in one transaction. A
-/// clip in the delete window keeps its vector — ⌘Z brings it back, and `clips::get` keeps it out
-/// of every answer meanwhile — until the window's purge or an erase removes its row. Returns the
+/// clip in the delete window keeps its vector, ⌘Z brings it back, and `clips::get` keeps it out
+/// of every answer meanwhile, until the window's purge or an erase removes its row. Returns the
 /// cursor to carry on from, empty when the sweep has gone round.
 pub fn sweep_step(store: &Store, recall: &Recall, after: &str) -> Result<(String, usize), String> {
     let ids = recall.index.ids_after(ItemKind::Clip, after, SWEEP_PER_TURN).map_err(|e| e.to_string())?;
@@ -458,17 +458,17 @@ pub struct LoopState {
     sweep_after: String,
     sweep_dirty: bool,
     /// Whether what `recall.ocr` and `recall.sourceUrls` kept has been removed since each was
-    /// turned off — once per off, and once per launch while off.
+    /// turned off, once per off, and once per launch while off.
     ocr_stripped: bool,
     pages_stripped: bool,
-    /// How many times the recognizer's step has looked for work — the observable for "an idle
+    /// How many times the recognizer's step has looked for work, the observable for "an idle
     /// turn reads nothing".
     pub ocr_looks: usize,
     /// The vault's change counter at the last look ([`super::VaultSource::changes`]), and
     /// whether passages were left waiting.
     seen_vault: Option<u64>,
     vault_backlog: bool,
-    /// How many times the vault's step has looked — "an idle turn reads nothing" for the vault.
+    /// How many times the vault's step has looked: "an idle turn reads nothing" for the vault.
     pub vault_looks: usize,
 }
 
@@ -547,7 +547,7 @@ pub fn turn(
             busy |= state.sweep_dirty;
         }
     } else if !state.cleared {
-        // Off means off: the vectors go, not merely the searching — the vault's with them.
+        // Off means off: the vectors go, not merely the searching, the vault's with them.
         if let Err(e) = recall.index.erase() {
             tracing::warn!("recall: could not clear the vectors: {e}");
         }
@@ -613,7 +613,7 @@ pub fn spawn(
         let mut state = LoopState::default();
         loop {
             // A panic in one step (a hostile image in the recognizer, say) costs that step, not
-            // recall for the rest of the session — the poller's rule (`Cargo.toml`, `panic`).
+            // recall for the rest of the session, the poller's rule (`Cargo.toml`, `panic`).
             let busy = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 turn(&store, &recall, &settings, &mut state, updated.as_ref())
             }))
@@ -884,7 +884,7 @@ mod tests {
     #[test]
     fn a_step_reads_a_bounded_slice_of_the_history_not_all_of_it() {
         // The first run over a long history: each step must read about as many rows as it
-        // embeds, not the whole table — which, after every write and every 250 ms of backlog,
+        // embeds, not the whole table, which, after every write and every 250 ms of backlog,
         // was quadratic in the history and held the store's lock for the scan.
         let store = Store::open_in_memory().unwrap();
         let r = recall();
@@ -910,7 +910,7 @@ mod tests {
     #[test]
     fn a_step_that_runs_out_of_time_leaves_no_clip_behind() {
         // The walk's cursor moves past every clip it hands a step. A step that stopped at
-        // STEP_TIME dropped the rest — on a Mac, where NLEmbedding is slow and timers coalesce,
+        // STEP_TIME dropped the rest, on a Mac, where NLEmbedding is slow and timers coalesce,
         // most of a long history was never found by meaning. The rest go first next step.
         struct Slow(FakeEmbedder);
         impl crate::recall::embed::Embedder for Slow {
@@ -1011,8 +1011,8 @@ mod tests {
         assert_ne!(r.index.known(ItemKind::Clip).unwrap()[&id].1, first, "the vector kept the old text's version");
     }
 
-    /// The re-check's ask, measured: 100,000 clips — text, images whose `meta` carries a 16 KiB
-    /// thumbnail as a real one does, some hidden — and how long a capture would wait for the
+    /// The re-check's ask, measured: 100,000 clips, text, images whose `meta` carries a 16 KiB
+    /// thumbnail as a real one does, some hidden, and how long a capture would wait for the
     /// store's lock while each background phase and each kind of search runs.
     /// `cargo test --lib -- --ignored measure_lock_hold --nocapture`.
     #[test]

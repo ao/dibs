@@ -1,7 +1,7 @@
 //! A snippet's name: the word typed after `;` (design §4.1).
 //!
 //! A name is only ever read after `;`, so it cannot clash with a clip's text, an application or a
-//! command — `;` is its namespace. What it can clash with is another snippet, and identity is the
+//! command: `;` is its namespace. What it can clash with is another snippet, and identity is the
 //! app's one fold (`store::normalize`, DIBS-M54) with diacritics kept: `;Sig` and `;sig` are one
 //! snippet, `;café` and `;cafe` are two.
 
@@ -31,7 +31,7 @@ pub fn allowed(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
 
-/// The name as stored — trimmed, nothing else changed — or why it cannot be one. Refused rather
+/// The name as stored, trimmed, nothing else changed, or why it cannot be one. Refused rather
 /// than repaired: a name is typed to be typed again, and a silently altered one is a name the user
 /// does not know.
 pub fn validate(name: &str) -> Result<String, NameProblem> {
@@ -109,10 +109,10 @@ mod tests {
     #[test]
     fn a_suggestion_is_a_valid_name_or_nothing() {
         assert_eq!(suggest("Prod deploy token"), "prod");
-        assert_eq!(suggest("— Best regards, Sam"), "best");
+        assert_eq!(suggest("\u{2014} Best regards, Sam"), "best");
         assert_eq!(suggest("!!!"), "");
         assert_eq!(suggest(""), "");
-        for text in ["Prod deploy token", "— Best regards", "x".repeat(80).as_str()] {
+        for text in ["Prod deploy token", "\u{2014} Best regards", "x".repeat(80).as_str()] {
             let s = suggest(text);
             assert!(s.is_empty() || validate(&s).is_ok(), "{s:?}");
         }

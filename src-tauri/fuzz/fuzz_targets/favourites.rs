@@ -1,10 +1,10 @@
-//! Finder's lists of places — the sidebar's favourites (an `NSKeyedArchiver` binary plist of
-//! bookmarks) and `FXRecentFolders` — and the bookmark blobs inside them (`files::favourites`,
+//! Finder's lists of places, the sidebar's favourites (an `NSKeyedArchiver` binary plist of
+//! bookmarks) and `FXRecentFolders`, and the bookmark blobs inside them (`files::favourites`,
 //! `files::bplist`, `files::bookmark`). Another program's private files, read on every `~`.
 //!
 //! Properties:
 //! - no input panics, and none allocates past its own length (every count is checked first);
-//! - every path that comes out is absolute and has no `..` or `.` in it — a favourite can never
+//! - every path that comes out is absolute and has no `..` or `.` in it, a favourite can never
 //!   name a path that climbs;
 //! - a bookmark written with `bookmark::write` reads back as the path it was written from, and an
 //!   archive written with `favourites::write_favourites` reads back as its visible items, in order,

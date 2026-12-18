@@ -14,8 +14,8 @@
 //!
 //! **Bounded**, because the same reader takes a third-party pane's file from the user-writable
 //! `~/Library/PreferencePanes`: [`MAX_FILE_BYTES`] a file (Accessibility's, the largest, is
-//! 158 KB), [`MAX_PAGES`] pages a pane, [`MAX_PHRASE_CHARS`] characters a phrase — some of
-//! Accessibility's entries are paragraphs, which find everything — and [`MAX_PHRASES`] phrases a
+//! 158 KB), [`MAX_PAGES`] pages a pane, [`MAX_PHRASE_CHARS`] characters a phrase, some of
+//! Accessibility's entries are paragraphs, which find everything, and [`MAX_PHRASES`] phrases a
 //! page.
 
 use std::path::Path;
@@ -28,7 +28,7 @@ pub const MAX_PHRASES: usize = 200;
 /// One row of a pane's search index.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {
-    /// The URL anchor — the file's key.
+    /// The URL anchor: the file's key.
     pub anchor: String,
     /// What Settings' search shows for it, in the user's language.
     pub title: String,

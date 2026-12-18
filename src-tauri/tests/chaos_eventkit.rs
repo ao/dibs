@@ -2,7 +2,7 @@
 //! (`agenda::Agenda`, `agenda::worker::Worker`) against a store that hangs, floods, refuses,
 //! revokes and throws (`agenda::fake::FakeEventStore`).
 //!
-//! What is asserted is counted — calls made, calls outstanding, the most ever outstanding — never
+//! What is asserted is counted, calls made, calls outstanding, the most ever outstanding, never
 //! how long anything took. The waits are short so a hung store is reported quickly; no assertion
 //! depends on them.
 
@@ -165,7 +165,7 @@ async fn a_prompt_nobody_answers_is_said_and_holds_the_one_slot() {
 
 #[tokio::test]
 async fn a_reminder_whose_write_goes_unanswered_is_never_called_unwritten() {
-    // The write is not stopped when the wait ends — EventKit has no way to stop it — so it can
+    // The write is not stopped when the wait ends, EventKit has no way to stop it, so it can
     // still land. "Calendar did not answer. Try again in a moment." invites the second ↵ that makes
     // it two reminders, the first with no ⌘Z. The row has to say it may still be added.
     let fake = FakeEventStore::granted();
@@ -227,7 +227,7 @@ async fn undoing_a_reminder_already_deleted_in_reminders_is_not_an_error() {
 
 #[tokio::test]
 async fn a_thousand_returns_on_a_reminder_add_a_thousand_reminders_one_at_a_time() {
-    // Not a stacking test — each ↵ is the user's own — but every one runs alone on the thread.
+    // Not a stacking test, each ↵ is the user's own, but every one runs alone on the thread.
     let fake = FakeEventStore::granted();
     let agenda = agenda(&fake);
     for _ in 0..1_000 {

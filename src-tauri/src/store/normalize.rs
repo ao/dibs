@@ -20,13 +20,13 @@
 //! **It is not NFKC.** A full compatibility pass maps `№` to `No`, `ﬁ` to `fi` and
 //! `²` to `2`, which turns three distinct characters a user copied into text they
 //! did not. Only the ranges in [`WIDTH`] are folded, and those three code points
-//! are outside every one of them — asserted by
+//! are outside every one of them, asserted by
 //! `the_three_code_points_a_full_nfkc_pass_would_destroy_survive`.
 //!
 //! **It is not full NFC.** [`compose`] is a single left-to-right pass over
 //! starter + single-mark pairs. It does no canonical reordering, so a combining
 //! sequence that arrives out of canonical order composes partially or not at all,
-//! and it does not compose Hangul jamo — [`COMPOSE`] was generated from the
+//! and it does not compose Hangul jamo: [`COMPOSE`] was generated from the
 //! canonical-composition pairs whose second character has a non-zero combining
 //! class, and Hangul V and T have class zero. Precomposed Hangul syllables, which
 //! is what macOS hands the pasteboard, pass through untouched.
@@ -52,7 +52,7 @@
 //! `remove_diacritics 1` folds 488 of the 992 precomposed code points whose
 //! canonical decomposition is a base plus combining marks; it leaves 504 alone,
 //! beginning at `U+01E0`. A *complete* Rust fold would therefore find rows the
-//! index cannot, and `exact` and `fuzzy` would disagree about membership — which
+//! index cannot, and `exact` and `fuzzy` would disagree about membership, which
 //! is the defect this module exists to remove. So [`STRIP`] holds exactly what the
 //! tokenizer folds, and
 //! `the_rust_fold_strips_exactly_what_the_index_tokenizer_strips` is the test that
@@ -138,8 +138,8 @@ pub(crate) mod probe {
 pub fn for_index(text: &str) -> String {
     #[cfg(test)]
     FOR_INDEX_CALLS.with(|c| c.set(c.get() + 1));
-    // Nothing in any of the three tables is ASCII — [`WIDTH`] starts at U+FF01
-    // and every [`COMPOSE`] mark is at or above U+0300 — so an ASCII body is its
+    // Nothing in any of the three tables is ASCII, [`WIDTH`] starts at U+FF01
+    // and every [`COMPOSE`] mark is at or above U+0300, so an ASCII body is its
     // own fold. Worth a branch: this is the shape of almost every clip, and the
     // alternative is two binary searches per character over 128 KiB.
     if text.is_ascii() {
@@ -167,7 +167,7 @@ pub fn fold_chars(text: &str, accents: Accents) -> impl Iterator<Item = char> + 
 /// The two case foldings `char::to_lowercase` does not make and the index's
 /// tokenizer does: LONG S (U+017F) folds to `s`, and LONG S WITH DOT ABOVE (U+1E9B)
 /// to `ṡ` (Unicode `CaseFolding.txt`, status C). Both are already lowercase, so
-/// lowercasing leaves them be — and an `exact` search found `ſ` through the index
+/// lowercasing leaves them be, and an `exact` search found `ſ` through the index
 /// where the pin read beside it, matching in Rust, did not (the verifier's finding,
 /// 2026-10-14). Applied before the diacritic strip too, so `ẛ` reaches `s` under
 /// `Fold` exactly as the tokenizer takes it there.
@@ -193,8 +193,8 @@ pub fn fold(text: &str, accents: Accents) -> String {
 /// precomposed form.
 ///
 /// One character of lookahead and one of state. It loops after a successful
-/// compose so that a base carrying two marks in canonical order — `a`, `¨`, `´`
-/// — reaches `ǟ` rather than stopping at `ä`.
+/// compose so that a base carrying two marks in canonical order, `a`, `¨`, `´`,
+/// reaches `ǟ` rather than stopping at `ä`.
 fn compose<I: Iterator<Item = char>>(inner: I) -> Compose<I> {
     Compose { inner, pending: None }
 }
@@ -237,7 +237,7 @@ fn width_fold(c: char) -> char {
 /// The precomposed form of `base` + `mark`, when there is one.
 fn compose_pair(base: char, mark: char) -> Option<char> {
     // No mark in [`MARKS`] is below U+0300, so this rejects every ASCII
-    // character — and therefore every pair in ordinary English text — without
+    // character, and therefore every pair in ordinary English text, without
     // touching the 651-entry table.
     if (mark as u32) < 0x0300 {
         return None;
@@ -258,7 +258,7 @@ fn compose_pair(base: char, mark: char) -> Option<char> {
 /// (`the_index_tokenizer_drops_nothing_outside_the_combining_diacritics`): it drops 26
 /// marks, all in U+0300–U+036F. The whole block is claimed here rather
 /// than the 26, because the use is a count of what the index can see
-/// (`store::search::index_can_answer`) and the safe error is to count too few — a
+/// (`store::search::index_can_answer`) and the safe error is to count too few, a
 /// query that could have used the index is scanned instead, while one counted as
 /// longer than the index sees it finds nothing.
 pub(crate) fn dropped_by_index(c: char) -> bool {
@@ -612,7 +612,7 @@ mod tests {
         ("\u{ff4d}\u{ff41}\u{ff52}\u{ff4d}\u{ff41}\u{ff4c}\u{ff41}\u{ff44}\u{ff45}", "marmalade"),
         // 3. full-width digits and punctuation fold on the same table.
         ("\u{ff21}\u{ff22}\u{ff23}\u{ff11}\u{ff12}\u{ff13}\u{ff01}", "ABC123!"),
-        // 4. half-width katakana folds *up* to full width — the width-neutral
+        // 4. half-width katakana folds *up* to full width, the width-neutral
         //    form of a half-width katakana is the full-width one.
         ("\u{ff76}\u{ff80}\u{ff76}\u{ff85}", "\u{30ab}\u{30bf}\u{30ab}\u{30ca}"),
         // 5. and a half-width voiced mark composes after it has been widened,
@@ -639,7 +639,7 @@ mod tests {
             assert_eq!(
                 for_index(input),
                 want,
-                "for_index({:?}) — codepoints in {:04X?}, out {:04X?}",
+                "for_index({:?}), codepoints in {:04X?}, out {:04X?}",
                 input,
                 input.chars().map(u32::from).collect::<Vec<_>>(),
                 for_index(input).chars().map(u32::from).collect::<Vec<_>>(),
@@ -728,7 +728,7 @@ mod tests {
         assert_ne!(
             fold(&unfolded.to_string(), Accents::Fold),
             fold(&base.to_string(), Accents::Fold),
-            "the Rust fold strips U+01E0 and the index does not — the two have drifted"
+            "the Rust fold strips U+01E0 and the index does not, the two have drifted"
         );
     }
 
@@ -763,7 +763,7 @@ mod tests {
     #[test]
     fn a_decomposed_mark_the_tables_cannot_compose_is_dropped_rather_than_kept() {
         // `q` has no precomposed acute form, so compose leaves the mark behind
-        // and the ASCII half of the fold has to drop it — otherwise `q` would
+        // and the ASCII half of the fold has to drop it, otherwise `q` would
         // not reach `q\u{301}` while `e` reaches `e\u{301}`, which is one fold
         // behaving two ways.
         assert_eq!(fold("q\u{301}", Accents::Fold), "q");
@@ -829,7 +829,7 @@ mod tests {
         // code point of the Basic Multilingual Plane is put between `wx` and `yz` and the
         // phrase `wxyz` asked for: a row it matches is one whose middle character the
         // tokenizer did not see. Four letters, not three: `Ẋ` folds to `x`, and `xxyz`
-        // holds `xyz` — but `wxxyz` holds no `wxy`. A later SQLite that drops one more
+        // holds `xyz`, but `wxxyz` holds no `wxy`. A later SQLite that drops one more
         // character fails here, not in a search that quietly finds nothing. The BMP and
         // not every plane, to keep the suite fast; the `search` fuzz target reads the rest.
         let conn = Connection::open_in_memory().unwrap();

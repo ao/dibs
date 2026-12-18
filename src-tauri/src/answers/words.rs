@@ -1,11 +1,11 @@
 //! Arithmetic in words: `100 divided by 12`, `5 times 3`, `sqrt of 16`, `2 to the power of 10`.
 //!
 //! Not a second calculator. The words are rewritten into calc's own symbols and the result is
-//! handed to `actions::calc::evaluate`, gates and all — so `3 times a day` is refused by the same
+//! handed to `actions::calc::evaluate`, gates and all, so `3 times a day` is refused by the same
 //! gate that refuses `3 * a day`, and every answer here is rendered by the renderer whose digit
 //! budget calc's tests already argue for. What this grammar adds is the vocabulary, and one
 //! requirement of its own: **at least one operator word**. Without it this would be calc again,
-//! and `1 + 1 = ?` — refused by calc on purpose — would reach calc a second time with its `?`
+//! and `1 + 1 = ?`, refused by calc on purpose, would reach calc a second time with its `?`
 //! trimmed off.
 //!
 //! The roots (`sqrt of`, `square root of`, `cube root of`, `√`) are prefixes over the whole rest
@@ -245,7 +245,7 @@ pub(crate) mod tests {
     #[test]
     fn percent_forms_are_calc_s_and_reach_the_router_through_it() {
         // `x% of y` and `20% off 80` are the design's examples, and calc has answered them since
-        // the beginning — so the router hands them to calc, and this grammar stays out of it.
+        // the beginning, so the router hands them to calc, and this grammar stays out of it.
         let env = crate::answers::tests::env();
         for (query, expected) in [("20% off 80", "64"), ("15% of 340", "51"), ("20 percent of 80", "16")] {
             assert!(answer(query).is_none(), "{query:?} reached words");

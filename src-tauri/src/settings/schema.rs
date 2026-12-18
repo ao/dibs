@@ -1,4 +1,4 @@
-//! The settings schema — spec §5.3.
+//! The settings schema: spec §5.3.
 //!
 //! Adding a preference costs one entry here plus one label string. The UI is a
 //! loop over this list, which is what makes ~60 preferences tractable instead
@@ -48,7 +48,7 @@ pub struct SettingDef {
 
 /// M0 ships the settings the foundation itself needs, plus the handful that
 /// prove each `SettingKind` renders. M1 appends the full Maccy surface and M2
-/// appends the Ask surface — both are pure additions to this list.
+/// appends the Ask surface, both are pure additions to this list.
 pub fn schema() -> Vec<SettingDef> {
     vec![
         // ── General ──────────────────────────────────────────────────────
@@ -77,7 +77,7 @@ pub fn schema() -> Vec<SettingDef> {
             // guess has to teach them once, and a menu-bar app has no window to put a
             // hint in. It is also the honest first-run order: the Tour ends by handing
             // the user to Permissions, and without Accessibility the app can copy but
-            // not paste — which looks like a broken app rather than a missing switch.
+            // not paste, which looks like a broken app rather than a missing switch.
             //
             // Turned off once the Tour has been shown (`surfaces::spend_tour_flag`, as it opens), so
             // it costs a returning user nothing.
@@ -96,7 +96,7 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // ── Hotkeys ──────────────────────────────────────────────────────
         // Keys must match `SurfaceId::hotkey_setting_key()` in contracts.rs
-        // exactly — that mapping is frozen, this schema follows it.
+        // exactly, that mapping is frozen, this schema follows it.
         //
         // The defaults were Maccy's (spec §7.4): ⌘⇧C and ⌥Space. Both were given up
         // on 2026-10-21 after checking each chord against the vendors' own shortcut
@@ -112,7 +112,7 @@ pub fn schema() -> Vec<SettingDef> {
         // window, and one chord is one habit. Tapping ⌘ twice (below) is the
         // comfortable way in.
         //
-        // A user who set a chord keeps it — only a value never stored follows the
+        // A user who set a chord keeps it, only a value never stored follows the
         // default.
         SettingDef {
             key: "hotkey.surface.clipboard",
@@ -152,7 +152,7 @@ pub fn schema() -> Vec<SettingDef> {
         // Not in the original plan sketch: `SurfaceId::Settings` also has a
         // `hotkey_setting_key()` in the frozen contract, so it needs a schema
         // entry or a settings surface would exist with no bindable hotkey.
-        // Empty string means "unbound" — the Settings surface is normally
+        // Empty string means "unbound", the Settings surface is normally
         // opened from the tray menu, not a global shortcut.
         SettingDef {
             key: "hotkey.surface.settings",
@@ -184,7 +184,7 @@ pub fn schema() -> Vec<SettingDef> {
         SettingDef {
             key: "hotkey.ask",
             // ⌘⇧A, an **in-panel** chord. `hotkey.surface.ask` is the global one (unbound by
-            // default since 0.1.5, when ⌥Space was given up — D40); this is the door from inside
+            // default since 0.1.5, when ⌥Space was given up: D40); this is the door from inside
             // the window, which the single-surface
             // redesign removed with Ask's tab and did not replace: "there should be a
             // shortcut/hotkey shown to 'Ask AI' directly from the main [app] Window.. right now
@@ -206,7 +206,7 @@ pub fn schema() -> Vec<SettingDef> {
         SettingDef {
             key: "hotkey.secret",
             // ⌥S, and S is safe: the five dead keys on the US layout are ⌥E ⌥I ⌥U ⌥N and
-            // ⌥`, and ⌥S produces ß directly — the same reason ⌥P works and ⌥N did not.
+            // ⌥`, and ⌥S produces ß directly, the same reason ⌥P works and ⌥N did not.
             // The panel matches on `event.code`, so the ß never reaches the field.
             kind: SettingKind::Hotkey,
             default: json!("Alt+S"),
@@ -228,7 +228,7 @@ pub fn schema() -> Vec<SettingDef> {
             // claimed by the system before any application sees it. A default that the
             // OS eats is indistinguishable from a feature that does not exist.
             //
-            // ⌘Y instead, which is Quick Look's chord in Finder — the same gesture for
+            // ⌘Y instead, which is Quick Look's chord in Finder, the same gesture for
             // the same idea, "show me this without opening it". Unclaimed in the panel.
             kind: SettingKind::Hotkey,
             default: json!("CmdOrCtrl+Y"),
@@ -244,14 +244,14 @@ pub fn schema() -> Vec<SettingDef> {
             key: "hotkey.rename",
             // **Not ⌥N, and this is the reported bug rather than a preference.**
             //
-            // ⌥N on the US macOS layout is a **dead key** — the tilde. macOS routes it
+            // ⌥N on the US macOS layout is a **dead key**, the tilde. macOS routes it
             // to the input method to await the character it will combine with, and the
             // webview may never receive a `keydown` for it at all. So "the shortcut on
             // Clips to Name something does not work" was not a wiring fault: the key
             // press was being consumed a layer below anything JavaScript can observe.
             //
-            // The five dead keys on that layout are ⌥E ⌥I ⌥U ⌥N and ⌥`. ⌥P is *not* one
-            // — it produces π directly — which is why pinning worked and naming did not,
+            // The five dead keys on that layout are ⌥E ⌥I ⌥U ⌥N and ⌥`. ⌥P is *not* one,
+            // it produces π directly, which is why pinning worked and naming did not,
             // and why the difference looked arbitrary.
             //
             // ⌥R (®) is a direct character, and R is the letter of the verb. It costs R
@@ -324,13 +324,13 @@ pub fn schema() -> Vec<SettingDef> {
             // `20-competition/maccy.rows.tsv`) is the 999 cap, which exists
             // because NSMenu cannot render more. SQLite + FTS5 + a virtualized
             // list has no such ceiling, so the range is 0..=1_000_000 with 0
-            // meaning unlimited — and 0 is the default. It was 999, so that a
+            // meaning unlimited, and 0 is the default. It was 999, so that a
             // switching user's first launch matched Maccy, which shipped the one
             // limit that user most wanted gone. Unlimited is affordable now and
             // was not before: the panel-open list and a default-order search are
             // read off an index (migration 8), the panel asks for 200 rows a
-            // keystroke rather than 5,000 (`useClips.PAGE`) — 1.5 ms and 8.0 ms at
-            // 1,000,000 clips, debug (`examples/depth_probe.rs`) — and
+            // keystroke rather than 5,000 (`useClips.PAGE`), 1.5 ms and 8.0 ms at
+            // 1,000,000 clips, debug (`examples/depth_probe.rs`), and
             // `clipboard.maxTotalBytes` bounds the history by what it occupies on
             // disk. An install that never set this follows the new default; one
             // that did keeps its number (`settings/store.rs`).
@@ -350,14 +350,14 @@ pub fn schema() -> Vec<SettingDef> {
         },
         SettingDef {
             key: "clipboard.maxTotalBytes",
-            // Spec §15.5.2: Maccy's #2 complaint (40 👍) is unbounded growth —
+            // Spec §15.5.2: Maccy's #2 complaint (40 👍) is unbounded growth,
             // users report 10 GB databases. Evict on bytes as well as count.
             // Measured against about what the history occupies on disk
-            // (`clips::total_bytes`: the sum of the live clips' costs, `store::cost`
-            // — files exactly, database pages by a calibrated estimate). It counted
+            // (`clips::total_bytes`: the sum of the live clips' costs, `store::cost`,
+            // files exactly, database pages by a calibrated estimate). It counted
             // the flavours alone until 6a51157 measured that admitting ~14x its
             // value for an all-text history, then the pages in use, which are not
-            // additive (round 3), so the tooltip says "about", what is counted — and
+            // additive (round 3), so the tooltip says "about", what is counted, and
             // what is not: notes and AI conversations, so writing one can never
             // evict a clip.
             kind: SettingKind::Int {
@@ -368,22 +368,22 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Storage",
             label: "Maximum total size",
             // One tooltip in three parts. The first sentences say what is measured (above), how
-            // far the disk can run past it — the search index between merges, measured by the
+            // far the disk can run past it, the search index between merges, measured by the
             // verifier at 1.5–2.2x the charge for text- and token-heavy histories at the merge
-            // peak (`store::cost`'s header) — and what is not: notes and chats; sync's encrypted copy
-            // in `sync_content` (D12: an eviction cannot free it in the same pass — its rows are
-            // named with the Nest's key, which the store does not hold — and with sync off it never
+            // peak (`store::cost`'s header), and what is not: notes and chats; sync's encrypted copy
+            // in `sync_content` (D12: an eviction cannot free it in the same pass, its rows are
+            // named with the Nest's key, which the store does not hold, and with sync off it never
             // shrinks, so counting it would evict clips to pay for it; what the budgets evict is
             // forgotten from it at the next round instead, `SyncService::forget_evicted`); and the
             // delete window (DIBS-M55), whose
             // clips' costs leave the total (`clips::total_bytes`) so that a delete never evicts
-            // a live clip — the disk holds them beyond the budget until
+            // a live clip, the disk holds them beyond the budget until
             // `clipboard.keepDeletedForDays` erases them. Then DIBS-079 criterion 9's sentence,
-            // kept whole. Then that a removal frees what it was counted at — costs
+            // kept whole. Then that a removal frees what it was counted at, costs
             // add, so lowering the budget by a megabyte removes a megabyte of clips, not
             // several (the verifier measured several under the page model). The last two are
-            // TKT-057: a copy that cannot fit even with every unpinned item gone — counted with
-            // its search index and preview (`capture::limits::copy_overhead`) — is trimmed or
+            // TKT-057: a copy that cannot fit even with every unpinned item gone, counted with
+            // its search index and preview (`capture::limits::copy_overhead`), is trimmed or
             // refused up front (`capture/limits.rs::plan`) rather than stored and then deleted by
             // its own eviction pass. "New", because a copy of something already in the history
             // needs no room and is bumped, never refused (`capture/pipeline.rs` step 7b).
@@ -445,12 +445,12 @@ pub fn schema() -> Vec<SettingDef> {
             // The copy is deliberately narrower than it was. It read "Hide
             // window from screen recording and sharing" with `tooltip: None`,
             // so that label was the only sentence a user ever read about this
-            // control — and the panel's sharing type cannot keep the "sharing"
+            // control, and the panel's sharing type cannot keep the "sharing"
             // half. Apple documents the `.none` value this asks for
             // (`platform/macos/panel.rs:335`, applied at `:340`) as "a legacy
             // constant that macOS no longer uses… Don't use this value to hide
-            // or omit content from being captured"; WebRTC — Zoom, Meet, Teams
-            // — bypasses it outright, and it is nondeterministic under
+            // or omit content from being captured"; WebRTC, Zoom, Meet, Teams,
+            // bypasses it outright, and it is nondeterministic under
             // ScreenCaptureKit. A user who read "sharing" and then shared their
             // screen to a call had been told the opposite of what happens.
             // §1.7: a setting that lies is worse than a setting that is absent.
@@ -460,10 +460,10 @@ pub fn schema() -> Vec<SettingDef> {
             // `src-tauri/src/` for the two AppKit sharing-type identifiers and
             // asserts every hit is inside `platform/macos/`, exactly four of
             // them. That grep cannot tell a call from a comment, so spelling
-            // either identifier out here — however helpfully — turns a lint the
+            // either identifier out here, however helpfully, turns a lint the
             // architecture depends on red.
             //
-            // Narrowed rather than removed — the other answer §1.7 allows —
+            // Narrowed rather than removed, the other answer §1.7 allows,
             // because the screenshot path is real protection, it fails closed
             // (`unwrap_or(true)`, `surfaces/mod.rs:198`), and it covers every
             // surface rather than the clipboard panel alone. The limit is in
@@ -531,7 +531,7 @@ pub fn schema() -> Vec<SettingDef> {
                 "public.file-url",
                 "public.jpeg",
                 // The one deliberate deviation from Maccy's list. GIFs get
-                // copied — from Slack, from a browser — and Dibs can now both
+                // copied, from Slack, from a browser, and Dibs can now both
                 // store and thumbnail them, so omitting the UTI would mean
                 // dropping a clip the user watched themselves copy.
                 //
@@ -586,7 +586,7 @@ pub fn schema() -> Vec<SettingDef> {
             ]),
             // At the cursor, which is Maccy's default and the user's explicit ask:
             // "the default window location should be where the mouse cursor is, like
-            // Maccy". It is also the right default on its own merits — the panel appears
+            // Maccy". It is also the right default on its own merits, the panel appears
             // where the eye already is, and on a multi-monitor desk the cursor is the
             // only reliable statement of which screen you are looking at.
             //
@@ -606,7 +606,7 @@ pub fn schema() -> Vec<SettingDef> {
             // "the font overall should probably be bigger, and customizable as well.
             // right now it looks great, but probably too small for most users."
             //
-            // 13px was chosen for density — twenty clips on screen beats six (§15.4) — and
+            // 13px was chosen for density, twenty clips on screen beats six (§15.4), and
             // that reasoning is sound and was still the wrong default. 13px is *small*
             // even at 20/20, and a clipboard manager is read at a glance under time
             // pressure; a user who has to lean in has lost the speed the density bought.
@@ -645,18 +645,18 @@ pub fn schema() -> Vec<SettingDef> {
             kind: SettingKind::Bool,
             // **On**, against §7.4's original "ships on ⌃Space, so: off".
             //
-            // Changed on direct user feedback — "when i hover over an item, i
+            // Changed on direct user feedback: "when i hover over an item, i
             // should see a preview of it to the side, same as maccy" and "no
             // preview when selected". A preview nobody knows to press ⌃Space for
             // is a preview that does not exist. The reason it defaulted off was
             // that at a 450 px window the pane costs 300 px of list (§15.4,
-            // Maccy #310) — so this flips *together with* widening the clipboard
+            // Maccy #310), so this flips *together with* widening the clipboard
             // window in tauri.conf.json, not on its own.
             default: json!(true),
             section: "Appearance",
             label: "Show the preview automatically",
             // Not "⌃Space": that was the old `hotkey.togglePreview` default and macOS ate
-            // it. Naming no chord at all beats naming the wrong one — the chord is on the
+            // it. Naming no chord at all beats naming the wrong one, the chord is on the
             // row of hints at the bottom of the panel, where it is always current.
             tooltip: Some("Otherwise the preview shortcut opens it for the selected item."),
             requires: None,
@@ -765,7 +765,7 @@ pub fn schema() -> Vec<SettingDef> {
             key: "stacks.joinSeparator",
             // Text rather than a variant list because the useful separators are
             // unbounded (", ", " | ", a blank line). Escapes are interpreted on
-            // read, since a text field cannot hold a literal newline — the stored
+            // read, since a text field cannot hold a literal newline, the stored
             // default is the two characters `\` and `n`.
             kind: SettingKind::Text,
             default: json!("\\n"),
@@ -790,7 +790,7 @@ pub fn schema() -> Vec<SettingDef> {
         SettingDef {
             key: "launcher.searchPaths",
             kind: SettingKind::StringList,
-            // Mirrors `actions::apps::default_search_paths` — the two CoreServices
+            // Mirrors `actions::apps::default_search_paths`: the two CoreServices
             // entries are Finder and twelve utilities (DIBS-010), and the parent
             // directory is left out because it is a hundred agents deep.
             default: json!([
@@ -808,7 +808,7 @@ pub fn schema() -> Vec<SettingDef> {
             requires: Some("launcher.enabled"),
         },
         // ── Ask / AI (P2) ────────────────────────────────────────────────
-        // Only the provider and model live here. API keys never do — they go to
+        // Only the provider and model live here. API keys never do, they go to
         // the Keychain via `crate::secrets`, are never written to settings.json,
         // and are never handed to a webview (spec §8.3).
         //
@@ -862,7 +862,7 @@ pub fn schema() -> Vec<SettingDef> {
         // Ships empty, meaning "Dibs picks": the Ask surface chooses a recommended model
         // from the list the provider itself returns (`resolveChoice` in
         // `src/surfaces/ask/models.ts`) and sends it by name. A named default was a guess
-        // about one provider's catalogue — `claude-opus-5` meant nothing to Gemini, and a
+        // about one provider's catalogue: `claude-opus-5` meant nothing to Gemini, and a
         // retirement upstream made it a 404. Drawn by Settings › Ask's provider list rather
         // than as a text field, as a choice among the chosen provider's own models.
         SettingDef {
@@ -983,11 +983,11 @@ pub fn schema() -> Vec<SettingDef> {
             ),
             requires: None,
         },
-        // The capture switch — TKT-004, DIBS-051 open question 1, DIBS-M19.
+        // The capture switch: TKT-004, DIBS-051 open question 1, DIBS-M19.
         //
         // **One key, not two.** TKT-004's Notes call a remembered pause and a
         // standing "capture off" preference different promises, on the premise
-        // that the pause ends with the session — which is the very thing this
+        // that the pause ends with the session, which is the very thing this
         // entry ends. Once the pause survives a quit the two are the same
         // observable state ("record nothing until I say otherwise"), and two
         // controls over one state are two controls that can disagree. The
@@ -1002,7 +1002,7 @@ pub fn schema() -> Vec<SettingDef> {
         // **Read on the capture path, never cached**, which is the shape
         // `clipboard.ignoredApps` and `clipboard.ignoredAppsInverted` already
         // use (`capture/filter.rs`): the Privacy pane takes effect on the next
-        // poll rather than at the next launch. §1.1 — a stored value nothing
+        // poll rather than at the next launch. §1.1, a stored value nothing
         // reads until a restart is the hotkey field's bug, not a feature.
         //
         // **Appended, so it renders last in Privacy.** DIBS-051 criterion 8
@@ -1024,10 +1024,10 @@ pub fn schema() -> Vec<SettingDef> {
             ),
             requires: None,
         },
-        // The per-type ceiling — roadmap step 7, with TKT-057 (`capture/limits.rs`).
+        // The per-type ceiling: roadmap step 7, with TKT-057 (`capture/limits.rs`).
         //
         // Per *type* and per *kind*: one copy carries several encodings of the same thing,
-        // nine are enabled by default, and nothing bounded any of them — `capture_once` read
+        // nine are enabled by default, and nothing bounded any of them: `capture_once` read
         // every one with no length check. Plain text is exempt, because DIBS-065 ships "a copy
         // of any size is kept in full" and the plain text is what a paste reproduces.
         //
@@ -1058,12 +1058,12 @@ pub fn schema() -> Vec<SettingDef> {
             ),
             requires: None,
         },
-        // The one network request Dibs makes on its own — `updates/mod.rs`.
+        // The one network request Dibs makes on its own: `updates/mod.rs`.
         //
         // **Default on**, and that is a product decision rather than an obvious one: the
         // point of the updater is that a fix reaches a tester without a reinstall, and a
         // switch that starts off reaches nobody. What keeps it honest is that it is a
-        // switch at all (the nearest competitor's daily currency fetch is not — research
+        // switch at all (the nearest competitor's daily currency fetch is not, research
         // §16 row 12, "if Dibs fetches anything, gate it and say so") and that the
         // tooltip states the request exactly: what is sent is fixed by the endpoint in
         // `tauri.conf.json`, which carries no template variables, and by the plugin's own
@@ -1098,7 +1098,7 @@ pub fn schema() -> Vec<SettingDef> {
         // `store::trash::keep_days`, which the hourly purge and the undo toast share.
         //
         // **`min: 1`, never `min: 0`, and the floor is the point.** `zeroMeansUnlimited`
-        // (`src/surfaces/settings/schema.ts`) is structural — any int whose `min` is 0
+        // (`src/surfaces/settings/schema.ts`) is structural, any int whose `min` is 0
         // is drawn with the word for "unlimited" at zero, because on the three
         // neighbouring `clipboard.*` ints zero means forever. Here forever would mean
         // the bytes of a deleted clip are never released: Maccy's `Clear` leaving the
@@ -1123,8 +1123,8 @@ pub fn schema() -> Vec<SettingDef> {
             requires: None,
         },
         // Amazon Bedrock (`ai/bedrock.rs`), asked for as "use keys or local profiles or
-        // something". Both ship as the AWS CLI's own defaults — the profile `aws` uses when none
-        // is named, and the profile's own Region — so a Mac where `aws` already works needs
+        // something". Both ship as the AWS CLI's own defaults, the profile `aws` uses when none
+        // is named, and the profile's own Region, so a Mac where `aws` already works needs
         // nothing typed. Drawn in Bedrock's row of Settings › Ask (`AiProviders.tsx`), not as
         // rows of their own, because they mean nothing apart from it.
         //
@@ -1246,7 +1246,7 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // ── Recall (`recall/`, `next`'s G5) ─────────────────────────────────
         //
-        // All three on by default — the design's call: each is local, and each runs under the
+        // All three on by default, the design's call: each is local, and each runs under the
         // capture gate or on what the gate already let in. None of them sends anything anywhere,
         // and the tooltips say what each keeps, because a setting is where that belongs.
         SettingDef {
@@ -1297,7 +1297,7 @@ pub fn schema() -> Vec<SettingDef> {
         },
         SettingDef {
             key: "hotkey.openSource",
-            // ⌘O: "open", and nothing in the panel had it — the field is an <input>, where ⌘O
+            // ⌘O: "open", and nothing in the panel had it, the field is an <input>, where ⌘O
             // does nothing. In-panel only, like `hotkey.actions`: ⌘O is every app's Open… and
             // must never be taken machine-wide.
             kind: SettingKind::Hotkey,
@@ -1313,7 +1313,7 @@ pub fn schema() -> Vec<SettingDef> {
         // ── Paste as structure (next design, G6) ─────────────────────────
         //
         // ⌥↵, an **in-panel** chord beside its two siblings: ↵ pastes, ⌘⇧↵ pastes without
-        // formatting, ⌥↵ pastes as something else — ⌥ being macOS's "the alternative" key,
+        // formatting, ⌥↵ pastes as something else: ⌥ being macOS's "the alternative" key,
         // as in a menu. Free in every keymap the panel has: the list claims ↵ with no
         // modifier and ⌘⇧↵, and the field is one line, so ⌥↵ has no editing meaning there.
         // Not ⌘↵, which the next design gives to "ask from any row" (G2).
@@ -1332,8 +1332,8 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // ── Obsidian (`src/vault/`) ──────────────────────────────────────
         // On by default, because the owner asked for the vault in the field and it is found
-        // without being configured; the tooltip says what that costs — a copy of the vault's
-        // text in Dibs's own folder — because a search index is a copy, and a user should
+        // without being configured; the tooltip says what that costs, a copy of the vault's
+        // text in Dibs's own folder, because a search index is a copy, and a user should
         // read that before the first launch makes one, not after.
         SettingDef {
             key: "vault.enabled",
@@ -1379,8 +1379,8 @@ pub fn schema() -> Vec<SettingDef> {
         // ── Shell commands from the field (`shell/`, `next`'s G7) ──────────
         //
         // **Off by default, and the switch says what turning it on means.** A command runs with
-        // Dibs's privacy grants — macOS attributes a child process's access to files, the
-        // camera or the screen to the app that started it — so a user who has given Dibs
+        // Dibs's privacy grants, macOS attributes a child process's access to files, the
+        // camera or the screen to the app that started it, so a user who has given Dibs
         // Accessibility or Full Disk Access is giving it to `!` too. That sentence is in the
         // tooltip (drawn as a warning, `src/surfaces/settings/schema.ts`'s `WARNING_KEYS`) and in
         // the dialog that turns it on from the field. Read by `shell::enabled`.
@@ -1431,8 +1431,8 @@ pub fn schema() -> Vec<SettingDef> {
             ),
             requires: Some("shell.enabled"),
         },
-        // Opt-in, because it reads files another program owns. Read-only — Atuin's database is
-        // opened `mode=ro` — and never copied: suggestions are read when the `!` scope asks and
+        // Opt-in, because it reads files another program owns. Read-only, Atuin's database is
+        // opened `mode=ro`, and never copied: suggestions are read when the `!` scope asks and
         // dropped after (`shell::history`). Read by `shell::Shell::suggestions`.
         SettingDef {
             key: "shell.importHistory",
@@ -1499,11 +1499,11 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // The Selection row's own switch (0.3.0 fix stream FX-A): the frontmost app's selection
         // is another application's content, read over Accessibility at every summon while Ask is
-        // on. `ai.attachSelectionAutomatically` is not this switch — off, its chip "still
-        // appears" — so a user who wants Ask without that read had only Ask's own switch.
+        // on. `ai.attachSelectionAutomatically` is not this switch, off, its chip "still
+        // appears", so a user who wants Ask without that read had only Ask's own switch.
         // Read by `ai::selection::read`, which also reads nothing while capture is paused. Not
         // by a saved command's `{selection}` (`ai::selection::for_a_command`), which is the user's
-        // own act and keeps every refusal but this switch — so "Off" says Ask (S-PRIV fix round 5).
+        // own act and keeps every refusal but this switch, so "Off" says Ask (S-PRIV fix round 5).
         SettingDef {
             key: "ai.readSelection",
             kind: SettingKind::Bool,
@@ -1520,7 +1520,7 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // ── Sync across your Macs (`sync/`, 0.4.0) ───────────────────────
         //
-        // **On by default** — the owner's decision of 2026-10-28 — through iCloud Drive, with any
+        // **On by default**: the owner's decision of 2026-10-28, through iCloud Drive, with any
         // folder as an option. Everything is encrypted on the Mac before it is written, with a key
         // only the owner's Macs hold. Hidden clips never leave the Mac. Settings › Sync's own row
         // (`src/surfaces/sync/SyncSettingsRow.tsx`) carries what is not a preference: the devices,
@@ -1534,7 +1534,7 @@ pub fn schema() -> Vec<SettingDef> {
             // The owner's ruling 1 (2026-10-29) and upgrade-sync-ux #19: on is "ready", and a clip
             // hidden after it synced was already sent. Either Mac's code joins the two (this Mac
             // sends once it joins another's sync too), the backup switch below sends alone, and on
-            // macOS 13 sync stays off (providers.md R7) — said, so "until another joins it with this
+            // macOS 13 sync stays off (providers.md R7), said, so "until another joins it with this
             // Mac's code" is not the only way out of ready (stream ff2-copy).
             tooltip: Some(
                 "Ready on every Mac with macOS 14 or later: nothing from your history leaves this \
@@ -1603,8 +1603,8 @@ pub fn schema() -> Vec<SettingDef> {
         // ── Boards and snippets (`boards/`, `snippets/`, 0.4.0, stream BS) ──
         //
         // No switch for either: nothing runs until the user makes a board or a snippet. The two
-        // patterns are TR35 (`snippets::tr35`) — Apple's, Raycast's and Alfred's pattern language
-        // — so a user's existing patterns work. An invalid one can be saved (`Text` has no per-key
+        // patterns are TR35 (`snippets::tr35`), Apple's, Raycast's and Alfred's pattern language,
+        // so a user's existing patterns work. An invalid one can be saved (`Text` has no per-key
         // validator) and is reported where it bites: the paste is refused, naming this setting.
         SettingDef {
             key: "hotkey.addToBoard",
@@ -1685,8 +1685,8 @@ pub fn schema() -> Vec<SettingDef> {
         },
         // Stickies (fx-st): show or hide every sticky from anywhere. Unbound, like every chord
         // Dibs adds after the first: a global chord takes the key from every other app.
-        // Registered by `stickies::commands::rebind_hotkey`, not `rebind_surface` — it opens no
-        // surface — and does what the menu bar item says: a new sticky when there are none.
+        // Registered by `stickies::commands::rebind_hotkey`, not `rebind_surface`, it opens no
+        // surface, and does what the menu bar item says: a new sticky when there are none.
         SettingDef {
             key: "hotkey.stickies.toggle",
             kind: SettingKind::Hotkey,
@@ -1701,7 +1701,7 @@ pub fn schema() -> Vec<SettingDef> {
             requires: Some("stickies.enabled"),
         },
         // Spec 0.5.0 §6 item 2 (the owner, 2026-11-03): copies from password managers are refused
-        // by default, marked or not — Apple's Passwords app puts no marker on what it copies
+        // by default, marked or not: Apple's Passwords app puts no marker on what it copies
         // (FB16674754). A switch over a code table (`capture::secrecy`), not a default for
         // `clipboard.ignoredApps`: that list is replaced by a user's own, inverted by the allowlist
         // switch and overwritten by another Mac's. Syncs only when chosen, so another Mac cannot
@@ -1738,8 +1738,8 @@ pub fn schema() -> Vec<SettingDef> {
             requires: None,
         },
         // Stickies (fx-st), as a choice (spec 0.5.0 §6 item 5), on as shipped. Off, every door that
-        // makes a new sticky goes — the menu bar item, `>` New sticky, ⌥⌘S, Make a sticky, the
-        // chord (`stickies::commands::refuse_unless_on`, the choke point) — and the stickies
+        // makes a new sticky goes, the menu bar item, `>` New sticky, ⌥⌘S, Make a sticky, the
+        // chord (`stickies::commands::refuse_unless_on`, the choke point), and the stickies
         // already open stay until closed: off means "make no new one", not "take mine away".
         SettingDef {
             key: "stickies.enabled",
@@ -1758,7 +1758,7 @@ pub fn schema() -> Vec<SettingDef> {
 }
 
 /// Cached schema. `SCHEMA[i]` is stable for the process lifetime, so callers
-/// can index or search it repeatedly without rebuilding the `Vec` — the
+/// can index or search it repeatedly without rebuilding the `Vec`, the
 /// schema is read on every `get`/`set` call, so rebuilding it each time would
 /// make settings access allocate constantly.
 pub static SCHEMA: std::sync::LazyLock<Vec<SettingDef>> = std::sync::LazyLock::new(schema);
@@ -1810,8 +1810,8 @@ mod tests {
     const UNUSABLE_DEFAULTS: &[&str] =
         &["Alt+E", "Alt+I", "Alt+U", "Alt+N", "Alt+Backquote", "Ctrl+Space"];
 
-    /// Files is on as shipped — an upgrader who never stored the key keeps `/` and `~` (spec 0.5.0
-    /// §3: nothing may appear to vanish) — and its tooltip says what off does, since the first-run
+    /// Files is on as shipped, an upgrader who never stored the key keeps `/` and `~` (spec 0.5.0
+    /// §3: nothing may appear to vanish), and its tooltip says what off does, since the first-run
     /// card shows it beside the switch.
     #[test]
     fn files_enabled_ships_on_and_says_what_off_means() {
@@ -1824,7 +1824,7 @@ mod tests {
     }
 
     /// Stickies are on as shipped, like every first-run switch (spec 0.5.0 §3), and the tooltip
-    /// says what off does — including that the stickies already open stay.
+    /// says what off does, including that the stickies already open stay.
     #[test]
     fn stickies_enabled_ships_on() {
         let def = schema().into_iter().find(|d| d.key == "stickies.enabled").expect("stickies.enabled is in the schema");
@@ -1845,7 +1845,7 @@ mod tests {
     }
 
     /// The launcher's switch is offered on the first-run card, so its label must say where apps
-    /// appear now: in the field (All, ⌘3 and ⌘K) — "Show applications in the ⌘K panel" was false
+    /// appear now: in the field (All, ⌘3 and ⌘K): "Show applications in the ⌘K panel" was false
     /// before 0.5.0 and is the first thing a new user reads about it.
     #[test]
     fn the_launcher_switch_says_where_apps_appear() {
@@ -1863,7 +1863,7 @@ mod tests {
             let Some(accel) = def.default.as_str() else {
                 continue;
             };
-            // Empty is "unbound on purpose" — `hotkey.surface.settings` ships that way.
+            // Empty is "unbound on purpose": `hotkey.surface.settings` ships that way.
             if accel.is_empty() {
                 continue;
             }
@@ -1872,7 +1872,7 @@ mod tests {
                     .iter()
                     .any(|bad| bad.eq_ignore_ascii_case(accel)),
                 "`{}` ships `{accel}` as its default, and macOS consumes that chord \
-                 before Dibs sees it — the shortcut would silently do nothing. See \
+                 before Dibs sees it, the shortcut would silently do nothing. See \
                  UNUSABLE_DEFAULTS.",
                 def.key
             );
@@ -1880,7 +1880,7 @@ mod tests {
     }
 
     /// upgrade-sync-ux #12 and #19, the owner's ruling 1: the settings sync changes say what is
-    /// true of them now — ready before a second Mac, a clip hidden after it synced already sent,
+    /// true of them now, ready before a second Mac, a clip hidden after it synced already sent,
     /// eviction for room this Mac's alone, eviction for age everywhere, the patterns kept here.
     #[test]
     fn the_settings_sync_changes_say_what_sync_does_with_them() {
@@ -1943,7 +1943,7 @@ mod tests {
             }
             assert!(
                 accel.contains('+'),
-                "`{}` is a global shortcut and ships `{accel}`, which has no modifier — \
+                "`{}` is a global shortcut and ships `{accel}`, which has no modifier, \
                  it would fire while the user types in other applications",
                 def.key
             );
@@ -1955,7 +1955,7 @@ mod tests {
     ///
     /// Both tests below look it up and **pass if it is gone**. That is not laxity: the
     /// finding in `00-meta/decisions.md` ("a finding that outranks D9") names two
-    /// acceptable answers — soften the copy, or remove the control — and a test that
+    /// acceptable answers, soften the copy, or remove the control, and a test that
     /// pinned either wording would become an obstacle to the other fix rather than a
     /// guard on this one. §1.7 is the rule both answers serve.
     const CAPTURE_EXCLUSION: &str = "privacy.excludeFromScreenCapture";
@@ -1980,7 +1980,7 @@ mod tests {
         assert!(
             !copy.contains("sharing"),
             "`{CAPTURE_EXCLUSION}` reads {copy:?}. The `.none` sharing type does not stop \
-             a WebRTC screen share — Zoom, Meet, Teams — so a user who reads \"sharing\" \
+             a WebRTC screen share, Zoom, Meet, Teams, so a user who reads \"sharing\" \
              here and then shares their screen to a call has been told the opposite of \
              what happens (`00-meta/decisions.md`; AGENTS.md §1.7)."
         );
@@ -2014,7 +2014,7 @@ mod tests {
         let tooltip = def.tooltip.unwrap_or_else(|| {
             panic!(
                 "`{CAPTURE_EXCLUSION}` has no tooltip, so the only sentence a user reads \
-                 about it is its label — which is how this control came to promise a \
+                 about it is its label, which is how this control came to promise a \
                  screen share it cannot keep out"
             )
         });
@@ -2022,19 +2022,19 @@ mod tests {
         assert!(
             tooltip.contains("screen recording"),
             "`{CAPTURE_EXCLUSION}`'s tooltip is {tooltip:?} and never says \"screen \
-             recording\" — the words the user came looking for"
+             recording\", the words the user came looking for"
         );
         assert!(
             UNCOVERED_CASES.iter().any(|case| tooltip.contains(case)),
             "`{CAPTURE_EXCLUSION}`'s tooltip is {tooltip:?}. It has to name at least one \
-             case the flag does not cover — one of {UNCOVERED_CASES:?} — because a \
+             case the flag does not cover, one of {UNCOVERED_CASES:?}, because a \
              tooltip that only restates the promise is the defect in a longer form."
         );
     }
 
     /// The rename to Dibs (0.5.0) kept the vault's folder name, because the notes already
     /// copied there are mapped by path (`tests/identity.rs`). A mechanical rename of the prose
-    /// then made this tooltip name a folder after the new name, one the copy never writes to — a user
+    /// then made this tooltip name a folder after the new name, one the copy never writes to, a user
     /// looking for their notes in the vault looked in a folder that does not exist.
     #[test]
     fn the_vault_copy_tooltip_names_the_folder_the_notes_are_copied_to() {
@@ -2047,7 +2047,7 @@ mod tests {
     /// The tooltip names iCloud Drive's folder by its constant, so it cannot name a folder sync no
     /// longer makes. 0.5.0's tooltip also said why the folder kept the app's earlier name; 0.5.1
     /// gave the folder Dibs's own name before anyone had synced, so that sentence would now explain
-    /// a name the folder does not have — a setting that lies (AGENTS.md §1.7) — and it is gone.
+    /// a name the folder does not have, a setting that lies (AGENTS.md §1.7), and it is gone.
     #[test]
     fn the_sync_folder_tooltip_names_the_icloud_folder_and_explains_no_old_name() {
         let def = schema().into_iter().find(|d| d.key == "sync.folder").expect("sync.folder");

@@ -1,4 +1,4 @@
-//! `depth_probe` — the measurement harness for the depth decision gate.
+//! `depth_probe`: the measurement harness for the depth decision gate.
 //!
 //! The product's position is "the clipboard manager that never forgets". Nobody
 //! has ever measured Dibs at any scale, so that position rests on an
@@ -28,7 +28,7 @@
 //! 3. **No manifest edit.** `src-tauri/Cargo.toml` is a serialised,
 //!    orchestrator-owned file, and it sets no `autoexamples = false`, so
 //!    `examples/*.rs` is auto-discovered. A `criterion` bench would need both a
-//!    dev-dependency and a `[[bench]]` block there — and criterion is the wrong
+//!    dev-dependency and a `[[bench]]` block there, and criterion is the wrong
 //!    tool anyway: it repeats a routine to find a throughput distribution,
 //!    whereas "RSS after the Nth insert" and "bytes on disk at N" are
 //!    single-shot, monotonic quantities that are destroyed by being repeated.
@@ -39,7 +39,7 @@
 //! pasteboard five times a second while this runs, so a second writer against
 //! that file is a live data-loss risk. Every store is created fresh under
 //! [`std::env::temp_dir`], and [`refuse_live_store`] re-checks the resolved path
-//! against the real support directory before anything is written — in code, not
+//! against the real support directory before anything is written, in code, not
 //! only in a comment, because a future caller will read the code.
 //!
 //! # What it reports and does not assert
@@ -48,8 +48,8 @@
 //! performance threshold: that the spill boundary behaves byte-exactly as
 //! `capture::pipeline::store_flavors` decides it (a control on this harness's
 //! own faithfulness), and that the RSS read succeeded. There is no committed
-//! budget for depth yet — `clips.rs`'s `growth_mib < 256` is the only committed
-//! memory number in the repository and it is about a 999-cap in-memory store —
+//! budget for depth yet, `clips.rs`'s `growth_mib < 256` is the only committed
+//! memory number in the repository and it is about a 999-cap in-memory store,
 //! so a harness that failed on a number nobody has agreed to would be noise.
 //!
 //! # Usage
@@ -77,7 +77,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// The text corpus — `mix64`, `text_len`, `synth_text` — shared with `seed_history`, which seeds the
+/// The text corpus, `mix64`, `text_len`, `synth_text`, shared with `seed_history`, which seeds the
 /// whole-app measurement with the same shape (`support/mix.rs`; not an example of its own, being in
 /// a folder with no `main.rs`).
 #[path = "support/mix.rs"]
@@ -137,7 +137,7 @@ enum Mix {
     /// `--image-rate`, each carrying `--image-flavors` blobs of `--image-bytes`.
     /// The defaults come from the live store read size-only on 2026-10-07: 680
     /// MB of `blobs/` over 50 clip directories and 90 files, whose basenames
-    /// were exactly `public-tiff.bin` (×50) and `public-png.bin` (×40) — so two
+    /// were exactly `public-tiff.bin` (×50) and `public-png.bin` (×40), so two
     /// flavours per image clip at ~7.6 MB each. macOS frequently declares
     /// `public.tiff` ahead of PNG and `capture::pipeline` reads every declared
     /// flavour with no upper length check (`capture/pipeline.rs:161-170`), which
@@ -164,7 +164,7 @@ struct Args {
     cap: u64,
     /// `clipboard.maxTotalBytes`. Also 0 here, and separately from `cap`,
     /// because `evict_at` has an independent `if policy.max_total_bytes > 0`
-    /// branch — leaving the shipped 2 GiB default in place would keep the store
+    /// branch, leaving the shipped 2 GiB default in place would keep the store
     /// small while the row count said otherwise.
     byte_cap: u64,
     image_rate: u64,
@@ -176,8 +176,8 @@ struct Args {
     pin_rate: u64,
     /// The limits every search is timed at: the panel's first page and the page a
     /// scroll asks for next (`src/surfaces/clipboard/useClips.ts` `PAGE`). This read
-    /// "50 is what the surface asks for", which was never true — the panel asked for
-    /// `MAX_FETCH`, 5,000 — and every search figure the harness printed at 50
+    /// "50 is what the surface asks for", which was never true, the panel asked for
+    /// `MAX_FETCH`, 5,000, and every search figure the harness printed at 50
     /// described a request nothing made.
     limits: Vec<u32>,
     reps: usize,
@@ -188,7 +188,7 @@ struct Args {
 impl Default for Args {
     fn default() -> Self {
         Self {
-            // 251 is a smoke rung — it is roughly what the live store held on
+            // 251 is a smoke rung, it is roughly what the live store held on
             // 2026-10-07, so it is the only size with a real-world referent.
             sizes: vec![1_000, 10_000, 100_000],
             mix: Mix::Real,
@@ -266,7 +266,7 @@ fn parse_num(text: &str, flag: &str) -> Result<u64, String> {
 }
 
 const HELP: &str = "\
-depth_probe — measure Dibs's store at depth, against a throwaway database.
+depth_probe, measure Dibs's store at depth, against a throwaway database.
 
   --sizes 251,1000,10000   row counts to measure            [1000,10000,100000]
   --mix text|real          corpus shape                     [real]
@@ -382,7 +382,7 @@ fn rss_kib() -> Result<u64, String> {
 
 /// Create the throwaway root under the system temp directory.
 ///
-/// Not `tempfile::tempdir()`, which deletes on drop — the file whose *size is
+/// Not `tempfile::tempdir()`, which deletes on drop, the file whose *size is
 /// the measurement* would vanish before it could be reported, and `--keep`
 /// could not work at all.
 fn probe_root() -> Result<PathBuf, String> {
@@ -406,8 +406,8 @@ fn probe_root() -> Result<PathBuf, String> {
 /// Refuse to measure anywhere near the user's live clipboard database.
 ///
 /// In code and not only in a brief, because the next person to reach for this
-/// harness will read the code. Dibs is running while this runs — it polls the
-/// pasteboard five times a second — so a second writer against `dibs.db` is a
+/// harness will read the code. Dibs is running while this runs, it polls the
+/// pasteboard five times a second, so a second writer against `dibs.db` is a
 /// real data-loss risk, not a tidiness concern.
 fn refuse_live_store(path: &Path) -> Result<(), String> {
     let text = path.to_string_lossy().to_string();
@@ -503,7 +503,7 @@ struct Rung {
     rows: u64,
     pinned: u64,
     flavor_bytes: u64,
-    /// `clips::total_bytes` — the number `clipboard.maxTotalBytes` is enforced
+    /// `clips::total_bytes`: the number `clipboard.maxTotalBytes` is enforced
     /// against. Kept apart from `flavor_bytes` because they were the same number
     /// until the budget began counting the database as well, and the 2 GiB table
     /// below is about the distance between this and the disk.
@@ -531,7 +531,7 @@ struct Rung {
 /// the only budget left and it sees the whole history.
 struct Eviction {
     /// `clips::total_bytes`, read by every `evict` while `clipboard.maxTotalBytes`
-    /// is on — which it is by default.
+    /// is on, which it is by default.
     check_ms: f64,
     /// One `evict` with the byte budget one byte under the store's own total: the
     /// steady state of a history that has reached its budget, where each capture
@@ -570,7 +570,7 @@ struct Draining {
 }
 
 /// One sample every ~50 ms: a panel open (the empty-query page), a 3-character
-/// search, and every third round a capture — `clips::insert` alone, and then with the
+/// search, and every third round a capture: `clips::insert` alone, and then with the
 /// `clips::evict` the capture pipeline runs after it.
 #[derive(Default)]
 struct Latency {
@@ -725,7 +725,7 @@ fn measure(n: u64, args: &Args, root: &Path, baseline_kib: u64) -> Result<Rung, 
     let mut pinned = 0u64;
     // The sampler's own cost, subtracted from the insert figure.
     //
-    // Not a nicety — it was half the number. `rss_kib` forks `ps`, which costs
+    // Not a nicety: it was half the number. `rss_kib` forks `ps`, which costs
     // the better part of 10 ms, and the loop samples ~200 times per rung. The
     // first version of this harness timed the whole loop and reported 512 µs per
     // clip at 10,000 rows; about 2.4 s of that 5.1 s was `ps`. A sampler inside
@@ -769,7 +769,7 @@ fn measure(n: u64, args: &Args, root: &Path, baseline_kib: u64) -> Result<Rung, 
     // With both budgets off the store must hold exactly what was asked for. If it
     // does not, something evicted, and then the flat memory line, the small
     // database and the fast searches are all true statements about a DIFFERENT,
-    // smaller store — which is the most flattering possible way for this harness
+    // smaller store, which is the most flattering possible way for this harness
     // to lie. A run with `--cap 999` at n = 100_000 would print a beautiful
     // result and the only tell would be a reader noticing the `rows` column.
     // This repository has found five silently-dead gates; an instrument whose
@@ -814,14 +814,14 @@ fn measure(n: u64, args: &Args, root: &Path, baseline_kib: u64) -> Result<Rung, 
     // **Sample again, because the read path is the only part that scales.**
     //
     // `end_kib` above is taken the instant the insert loop stops, so everything
-    // from the checkpoint to the six timed searches ran unsampled — and the
+    // from the checkpoint to the six timed searches ran unsampled, and the
     // index path still sorts every match into a temp b-tree whenever it cannot
     // read display order off the index (see `plans`; until migration 8 the
     // panel-open list did the same to every ROW), which is the single operation
     // here most likely to allocate at depth. Measured
     // against an independent instrument (`/usr/bin/time -l`, i.e. getrusage), the
     // pre-fix peak under-reported the true process maximum by 2.5 MiB at 10k,
-    // 2.6 MiB at 100k and **6.1 MiB at 1M — a gap that grows with n**, which is
+    // 2.6 MiB at 100k and **6.1 MiB at 1M, a gap that grows with n**, which is
     // exactly the term a flatness claim must not be blind to. The conclusion
     // survived (rusage itself is flat: 18.3 -> 22.1 MiB for 100x the rows) but
     // the instrument was measuring the flat half and missing the sloped one.
@@ -833,8 +833,8 @@ fn measure(n: u64, args: &Args, root: &Path, baseline_kib: u64) -> Result<Rung, 
         file_bytes(&dir.join("dibs.db-wal")),
         file_bytes(&dir.join("dibs.db-shm")),
     );
-    // Last of all, after every file has been stat'ed: it removes the oldest clips —
-    // the first of which is the spill-boundary control and its blob file — and
+    // Last of all, after every file has been stat'ed: it removes the oldest clips,
+    // the first of which is the spill-boundary control and its blob file, and
     // writes to the WAL, and every figure above is about the store as inserted. The
     // first run of this table timed it earlier and the storage table lost that blob
     // and gained half a MiB of WAL.
@@ -876,8 +876,8 @@ fn measure(n: u64, args: &Args, root: &Path, baseline_kib: u64) -> Result<Rung, 
 ///
 /// `capture::pipeline::store_flavors` decides with `if (bytes.len() as u64) <
 /// INLINE_BLOB_MAX_BYTES`, so 65,535 is the last inline size and 65,536 is the
-/// first spilling one. `clips::insert` does not make that decision — it records
-/// whichever [`FlavorBytes`] the caller chose — so a harness that called
+/// first spilling one. `clips::insert` does not make that decision, it records
+/// whichever [`FlavorBytes`] the caller chose, so a harness that called
 /// `insert` directly would silently build an all-inline store. These two clips
 /// are the control that it has not.
 ///
@@ -972,7 +972,7 @@ fn synth_clip(i: u64, args: &Args, dir: &Path, text_bytes: &mut u64) -> Result<N
             id,
             kind: ClipKind::Image,
             hash,
-            // What `capture::pipeline::preview_text` synthesises for an image —
+            // What `capture::pipeline::preview_text` synthesises for an image,
             // the only searchable thing such a clip has.
             preview_text: "TIFF image 2880×1800".into(),
             source: source(),
@@ -985,8 +985,8 @@ fn synth_clip(i: u64, args: &Args, dir: &Path, text_bytes: &mut u64) -> Result<N
     let len = text_len(r);
     let body = synth_text(i, len, (i % CANARY_EVERY == FIRST_CORPUS_INDEX % CANARY_EVERY).then_some(CANARY));
     *text_bytes += body.len() as u64;
-    // Kind rotates over the text-ish variants. It changes no byte of storage —
-    // `kind` is one short string — but it keeps the corpus from being a single
+    // Kind rotates over the text-ish variants. It changes no byte of storage,
+    // `kind` is one short string, but it keeps the corpus from being a single
     // kind, which the renderer's grouping and `DIBS-489`'s row shapes do care
     // about.
     const TEXT_KINDS: &[ClipKind] = &[
@@ -1035,7 +1035,7 @@ fn preview(body: &str) -> String {
 /// private to that module and take a whole pasteboard read. The two facts that
 /// must not drift are the strict `<` against `INLINE_BLOB_MAX_BYTES`
 /// (`pipeline.rs:342`) and the `{index}-{sanitized_uti}.bin` filename
-/// (`pipeline.rs:358`) — the existing test helper in `clips.rs` writes `0.bin`,
+/// (`pipeline.rs:358`), the existing test helper in `clips.rs` writes `0.bin`,
 /// which production never does, so an orphan sweep walking a harness-built
 /// directory would see different names. [`check_spill_boundary`] is the control
 /// on the first; this comment is all there is on the second.
@@ -1072,7 +1072,7 @@ fn store_flavor(
 /// `YYYY-MM-DDTHH:MM:SSZ` from a Unix second.
 ///
 /// Reimplemented because `store::clips::iso8601` is private and
-/// `clips::now_iso8601` cannot be given a time — and the timestamps must be
+/// `clips::now_iso8601` cannot be given a time, and the timestamps must be
 /// injected rather than read from the clock, or 100,000 clips all land in the
 /// same second and no `ORDER BY` in the product means anything.
 fn iso8601(secs: i64) -> String {
@@ -1205,7 +1205,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             String::new(),
             SortBy::FirstCopiedAt,
-            "PAGE — read off idx_clips_pinned_<sort> in display order since migration 8, \
+            "PAGE: read off idx_clips_pinned_<sort> in display order since migration 8, \
              stops at `limit`; the path every panel open takes (it SCANned and sorted every \
              row before)",
         ),
@@ -1214,7 +1214,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             String::new(),
             SortBy::NumberOfCopies,
-            "PAGE — under this sort nearly every clip ties at one copy, so a read that \
+            "PAGE: under this sort nearly every clip ties at one copy, so a read that \
              stepped to the end of its run of ties read the whole history (3.7 s at 1M, the \
              verifier); the id as the index's third key makes the LIMIT a page. Run with few \
              pins to see it: pins fill the page and hide it",
@@ -1224,14 +1224,14 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             String::new(),
             SortBy::LastCopiedAt,
-            "PAGE — read off idx_clips_pinned_last_copied",
+            "PAGE: read off idx_clips_pinned_last_copied",
         ),
         (
             "1 char",
             SearchMode::Exact,
             "e".into(),
             SortBy::FirstCopiedAt,
-            "neither — under TRIGRAM_MIN_CHARS=3 so it scans, but matches almost every row and \
+            "neither: under TRIGRAM_MIN_CHARS=3 so it scans, but matches almost every row and \
              stops at `limit`",
         ),
         (
@@ -1239,7 +1239,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             "the".into(),
             SortBy::FirstCopiedAt,
-            "PAGE — read newest-first off the index and checked (indexed_hits_newest); it \
+            "PAGE: read newest-first off the index and checked (indexed_hits_newest); it \
              joined and sorted every match before",
         ),
         (
@@ -1247,7 +1247,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             "the".into(),
             SortBy::LastCopiedAt,
-            "PAGE — ordered_indexed_hits: no index gives this order, so the history is read in \
+            "PAGE: ordered_indexed_hits: no index gives this order, so the history is read in \
              it, bounded like the scan, and a query this common fills the page within a few \
              hundred rows. Every match joined and sorted before (661 ms at 1M, the verifier)",
         ),
@@ -1256,7 +1256,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             CANARY.into(),
             SortBy::LastCopiedAt,
-            "CAPPED then MATCHES — one hit per 1000 rows cannot fill a page inside the bound, \
+            "CAPPED then MATCHES: one hit per 1000 rows cannot fill a page inside the bound, \
              so the ordered read spends it and indexed_hits_sorted answers: the worst case, \
              the scan's bound plus a sort of few matches",
         ),
@@ -1265,7 +1265,7 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Exact,
             CANARY.into(),
             SortBy::FirstCopiedAt,
-            "MATCHES — one planted hit per 1000 rows, so a page of its hits spans past \
+            "MATCHES: one planted hit per 1000 rows, so a page of its hits spans past \
              newest_span(limit), the walk gives up proving and indexed_hits_sorted \
              answers; grows with the hits, not the history",
         ),
@@ -1274,14 +1274,14 @@ fn time_searches(store: &Store, args: &Args) -> Result<Vec<Timing>, String> {
             SearchMode::Regex,
             r"20\d\d-\d\d-\d\d".into(),
             SortBy::FirstCopiedAt,
-            "neither — regex never reaches FTS5, but matches often and stops at `limit`",
+            "neither: regex never reaches FTS5, but matches often and stops at `limit`",
         ),
         (
             "regex, no match",
             SearchMode::Regex,
             r"zzqx[0-9]{7}".into(),
             SortBy::FirstCopiedAt,
-            "ROWS then CAPPED — the only shape that actually walks the scan, to \
+            "ROWS then CAPPED: the only shape that actually walks the scan, to \
              SCAN_MAX_ROWS=20000 / SCAN_MAX_BYTES=16MiB",
         ),
     ];
@@ -1384,8 +1384,8 @@ fn time_eviction(store: &Store, args: &Args) -> Result<Eviction, String> {
     })
 }
 
-/// See [`Draining`]. The backlog is 64 MiB of short text over the byte budget — the
-/// verifier's shape — which at these depths the drain does not finish inside the window.
+/// See [`Draining`]. The backlog is 64 MiB of short text over the byte budget, the
+/// verifier's shape, which at these depths the drain does not finish inside the window.
 fn time_draining(store: &Store) -> Result<Draining, String> {
     const BACKLOG: u64 = 64 << 20;
     let total = clips::total_bytes(store).map_err(|e| format!("total_bytes: {e}"))?;
@@ -1513,7 +1513,7 @@ fn print_tables(rungs: &[Rung], args: &Args) {
         );
     }
     println!(
-        "\nratio of total bytes to plain-text bytes — the repository's own estimate is 1 row copy"
+        "\nratio of total bytes to plain-text bytes, the repository's own estimate is 1 row copy"
     );
     println!(
         "+ 1 FTS content copy + a trigram index \"roughly 3-5x the text\" (migrations.rs:250-257),"
@@ -1558,14 +1558,14 @@ fn print_tables(rungs: &[Rung], args: &Args) {
     }
     println!("THE LAST COLUMN IS A FINDING, NOT A RATIO FOR INTEREST: how much disk one byte of");
     println!("budget admits. 6a51157 measured 13.85x at 100,000 all-text clips, when the budget");
-    println!("was `SUM(byte_size) FROM clip_flavors` — no trigram index, no second and third copy");
+    println!("was `SUM(byte_size) FROM clip_flavors`: no trigram index, no second and third copy");
     println!("of the text, no uuid key or hash index. Near 1.0x means the budget counts what the");
     println!("disk holds; the remainder is the WAL and SQLite's free pages, which it does not.");
 
     println!("\n══ EVICTION AT THE BUDGET ══════════════════════════════════════════════");
     println!("method: median of {} calls each, after the searches. `check` is clips::total_bytes,", args.reps);
     println!("which evict reads after EVERY capture while maxTotalBytes is on (the default). `pass`");
-    println!("is one evict with the byte budget one byte under the store's total — the steady state");
+    println!("is one evict with the byte budget one byte under the store's total, the steady state");
     println!("of a history at its budget, where each capture pushes it over by about one clip.");
     println!("{:>9}  {:>12}  {:>12}  {:>16}", "rows", "check ms", "pass ms", "removed / pass");
     for r in rungs {
@@ -1592,9 +1592,9 @@ fn print_tables(rungs: &[Rung], args: &Args) {
     }
 
     println!("\n══ LATENCY WHILE THE DRAIN RUNS ════════════════════════════════════════");
-    println!("method: one round every ~50 ms — panel open (empty query, firstCopiedAt, 200), a");
+    println!("method: one round every ~50 ms, panel open (empty query, firstCopiedAt, 200), a");
     println!("3-char exact search, and every third round a capture (clips::insert, then clips::evict");
-    println!("as capture/pipeline.rs runs it) — for 8 s with no backlog and no drain, then for 15 s");
+    println!("as capture/pipeline.rs runs it), for 8 s with no backlog and no drain, then for 15 s");
     println!("while clips::run_drain (gap 25 ms) works through a byte backlog. ms, profile {PROFILE}.");
     for r in rungs {
         let d = &r.draining;
@@ -1635,7 +1635,7 @@ fn print_tables(rungs: &[Rung], args: &Args) {
     for r in rungs {
         println!("\n{} rows, mix {}:", r.rows, r.mix);
         match &r.dbstat {
-            Err(err) => println!("  dbstat UNAVAILABLE — not zero, unavailable: {err}"),
+            Err(err) => println!("  dbstat UNAVAILABLE, not zero, unavailable: {err}"),
             Ok(entries) => {
                 // Top twelve and a tail count. The schema has ~40 named objects
                 // (notes, conversations, latches and their indexes all live in
@@ -1748,7 +1748,7 @@ fn print_tables(rungs: &[Rung], args: &Args) {
     }
 
     println!("\n══ QUERY PLANS ═════════════════════════════════════════════════════════");
-    println!("method: EXPLAIN QUERY PLAN over search::statement_sql(FirstCopiedAt) — the strings");
+    println!("method: EXPLAIN QUERY PLAN over search::statement_sql(FirstCopiedAt), the strings");
     println!("store::search prepares, not a transcription. A claim about SQLite, not this laptop.");
     for r in rungs {
         println!("\n{} rows, mix {}:", r.rows, r.mix);

@@ -1,4 +1,4 @@
-//! Tap ⌘ twice to open Dibs — the rules for what counts as a double-tap.
+//! Tap ⌘ twice to open Dibs, the rules for what counts as a double-tap.
 //!
 //! The comfortable way in. A chord was always going to cost a stretch or a clash: the
 //! families that are easy to press (⌘⇧, ⌥⌘) are where every application puts its own
@@ -7,7 +7,7 @@
 //!
 //! It is in addition to the chord, never instead of it. The taps are seen through
 //! AppKit's event monitors (`platform::macos::double_tap`), which need Accessibility and
-//! which secure keyboard entry — a password field, a terminal's "Secure Keyboard Entry" —
+//! which secure keyboard entry, a password field, a terminal's "Secure Keyboard Entry",
 //! can blind. The chord is a Carbon hotkey and works in both cases.
 //!
 //! This file is the part that decides, and it is platform-free on purpose: it is where
@@ -17,23 +17,23 @@
 //! ## Keys the monitors never see
 //!
 //! A ⌘ press only counts if no key went down with it, and the monitors cannot see every key.
-//! The system takes some chords before any application does — ⌘Tab, ⌘Space for Spotlight, ⌘`,
-//! another app's global hotkey — so ⌘Tab pressed twice reached the rules as two clean ⌘ taps and
+//! The system takes some chords before any application does, ⌘Tab, ⌘Space for Spotlight, ⌘`,
+//! another app's global hotkey, so ⌘Tab pressed twice reached the rules as two clean ⌘ taps and
 //! opened Dibs. So every modifier change comes with what the system says about the keyboard
 //! ([`Keyboard`]), counted where the hardware's events enter, before anything takes them: how
 //! many keys have gone down, and when the newest did.
 //!
 //! **The time is what places a key inside the pair or not.** Both facts are read when the
-//! monitor's callback runs, which on a busy main thread is well after the event — so a count
+//! monitor's callback runs, which on a busy main thread is well after the event, so a count
 //! alone cancelled a real ⌘⌘ when the user typed straight after it (the count had moved by the
 //! late release), and missed a ⌘Tab whose Tab landed before a late first callback (the count was
 //! taken with it already in). Placed by time, a key-down between the first press and this change
 //! is a chord; one after this change is not, yet. Only the newest key-down has a time, so two or
-//! more since the pair began — or any, when the system gave no time — count against it.
+//! more since the pair began, or any, when the system gave no time, count against it.
 //!
 //! **Secure keyboard entry** hides key-downs from observers while modifier changes may still
 //! arrive, so ⌘C⌘V in a secure terminal could look like a double-tap. A pair that saw the shield
-//! is therefore reported as [`Tapped::Shielded`] and not acted on — which switches double-tap off
+//! is therefore reported as [`Tapped::Shielded`] and not acted on, which switches double-tap off
 //! system-wide while any app holds secure input. Whether the HID counter still moves under it is
 //! not yet measured; if it does, this rule can go (the stability round's real-app checklist).
 
@@ -50,12 +50,12 @@ pub const MAX_TAP: Duration = Duration::from_millis(350);
 /// From the first tap's release to the second tap's press.
 pub const MAX_GAP: Duration = Duration::from_millis(400);
 
-/// What the system says about the keyboard when the modifiers change — the facts no event
+/// What the system says about the keyboard when the modifiers change, the facts no event
 /// monitor can see.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Keyboard {
     /// Keys gone down since the system started, counted where the hardware's events enter
-    /// (on macOS the HID system's key-down counter) — so including the ones a system shortcut
+    /// (on macOS the HID system's key-down counter), so including the ones a system shortcut
     /// or another app's hotkey took before any monitor saw them. Only its changes matter.
     pub key_downs: u64,
     /// When the newest of those went down, on the clock the inputs' `at` is on. `None` when the
@@ -88,7 +88,7 @@ pub enum Tapped {
     No,
     /// A double-tap: open Dibs.
     Twice,
-    /// A double-tap the keyboard's shield was up for at some point, so not one to act on — told
+    /// A double-tap the keyboard's shield was up for at some point, so not one to act on, told
     /// apart so the shell can say, once, why ⌘⌘ did nothing.
     Shielded,
 }
@@ -193,8 +193,8 @@ impl DoubleTap {
         let from_nothing = !self.held;
         self.held = command || others;
 
-        // A key that went down inside the pair — one the system took before any monitor saw
-        // it — makes the pair a chord. It ends the pair; this change may still begin the next.
+        // A key that went down inside the pair, one the system took before any monitor saw
+        // it, makes the pair a chord. It ends the pair; this change may still begin the next.
         if self
             .state
             .pair()
@@ -277,7 +277,7 @@ mod tests {
     const SHIFT_TOO: Input = modifiers(true, true, QUIET);
     const SHIFT_ALONE: Input = modifiers(false, true, QUIET);
 
-    /// ⌘ down or up with `keys` key-downs counted so far — the ones the monitors did not see —
+    /// ⌘ down or up with `keys` key-downs counted so far, the ones the monitors did not see,
     /// and no time for the newest.
     const fn down_after(keys: u64) -> Input {
         modifiers(true, false, counted(keys, None))
@@ -590,7 +590,7 @@ mod tests {
         assert!(fired(&steps).is_empty());
     }
 
-    /// A double-tap the shield was up for is not acted on — but it is told apart from nothing,
+    /// A double-tap the shield was up for is not acted on, but it is told apart from nothing,
     /// so the shell can say once why ⌘⌘ did nothing.
     #[test]
     fn a_double_tap_seen_through_the_shield_is_reported_not_acted_on() {

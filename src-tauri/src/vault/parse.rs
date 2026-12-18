@@ -2,9 +2,9 @@
 //! the heading each chunk sits beneath.
 //!
 //! **Read, never interpreted.** This is not a Markdown renderer and not a YAML parser. It
-//! recognises the handful of shapes Obsidian itself reads for these four things — a
+//! recognises the handful of shapes Obsidian itself reads for these four things, a
 //! frontmatter block between `---` lines, `aliases:`/`tags:` as a flow list, a block list or
-//! a bare value, ATX headings outside code fences, `#tags` in the text — and treats everything
+//! a bare value, ATX headings outside code fences, `#tags` in the text, and treats everything
 //! else as text to search. A note it cannot make sense of is still indexed, by its title and
 //! its words; nothing here can fail.
 //!
@@ -259,8 +259,8 @@ fn push_text(note: &mut ParsedNote, current: &mut Chunk, line: &str) {
 fn flush(note: &mut ParsedNote, current: &mut Chunk) {
     let chunk = std::mem::take(current);
     let blank = chunk.text.trim().is_empty();
-    // Chunk 0 is kept even when empty (the note's own row); any later empty chunk — a heading
-    // with nothing under it — still carries its heading, which is searchable.
+    // Chunk 0 is kept even when empty (the note's own row); any later empty chunk, a heading
+    // with nothing under it, still carries its heading, which is searchable.
     if note.chunks.len() >= MAX_CHUNKS {
         if let Some(last) = note.chunks.last_mut() {
             last.text.push_str(&chunk.text);

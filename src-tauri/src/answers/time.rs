@@ -5,8 +5,8 @@
 //! - **Now somewhere:** `time in <place>` (and `what time is it in`, `current time in`, `now in`).
 //! - **A time, moved:** `<time> [<place>] [time] in|to <place>`. With no source the time is the
 //!   Mac's own: `3pm in tokyo` is "my 3pm, in Tokyo".
-//! - **A time, home:** `<time> <zone>` — an abbreviation, an offset or an IANA name, never a
-//!   city — answers in the Mac's own time. `3pm pst` is a common thing to paste from an email;
+//! - **A time, home:** `<time> <zone>`, an abbreviation, an offset or an IANA name, never a
+//!   city, answers in the Mac's own time. `3pm pst` is a common thing to paste from an email;
 //!   `3pm london` is as likely a note as a question, so it needs its `in`.
 //!
 //! A place is, in order: a zone abbreviation ([`super::zones`]), `UTC±h[:mm]`, an IANA name, a
@@ -14,7 +14,7 @@
 //! not a place, and `time in a bottle` is not a question.
 //!
 //! **Which day.** A time without a date is its *next* occurrence in its own zone. Asked at 10:00
-//! in Dubai, `3pm PST` is 3pm today in Los Angeles — 16 hours from now — not the 3pm that ended
+//! in Dubai, `3pm PST` is 3pm today in Los Angeles, 16 hours from now, not the 3pm that ended
 //! eight hours ago, because a time someone converts is a time they are about to keep. The day is
 //! what makes the answer DST-correct: the offset is the one in force *then*, and the row says
 //! which (`PST read as Pacific time (PDT on that day)`).
@@ -146,7 +146,7 @@ fn convert(q: &str, env: &Env) -> Option<Answer> {
     let expression = format!("{typed} {from} → {to}");
 
     let target_long = target.as_ref().map_or_else(|| local.clone(), |t| t.long.clone());
-    // The readings lead, for `now_in`'s reason — a time the clocks skipped or repeated first.
+    // The readings lead, for `now_in`'s reason, a time the clocks skipped or repeated first.
     let mut subtitle: Vec<String> = Vec::new();
     let day = date_text(at.date());
     match transition {
@@ -184,8 +184,8 @@ enum Transition {
     None,
     /// The clocks jumped over it (spring forward): read at the offset before the jump.
     Skipped,
-    /// It happened twice (fall back). `Some((letters, second))` when the letters typed chose one
-    /// — `PST` is the second, standard occurrence and `PDT` the first; `None` when they could not
+    /// It happened twice (fall back). `Some((letters, second))` when the letters typed chose one:
+    /// `PST` is the second, standard occurrence and `PDT` the first; `None` when they could not
     /// (`PT`, a city), and the first was read.
     Twice(Option<(&'static str, bool)>),
 }
@@ -226,7 +226,7 @@ fn split_last(q: &str) -> Option<(&str, &str)> {
 }
 
 /// What `text` names as a place to read a time in. Cities, countries and divisions only when
-/// `places` — the zone forms are always allowed.
+/// `places`: the zone forms are always allowed.
 fn place(text: &str, env: &Env, places: bool) -> Option<Place> {
     let text = text.trim();
     if text.is_empty() || text.len() > 64 {
@@ -340,7 +340,7 @@ fn offset(text: &str) -> Option<Offset> {
     };
     let rest = rest.trim_start();
     // ASCII digits and one `:` before anything is split, so every index below falls between two
-    // ASCII bytes: `utc+1é5` is four bytes, and splitting it at 2 cut `é` in half — a panic on
+    // ASCII bytes: `utc+1é5` is four bytes, and splitting it at 2 cut `é` in half, a panic on
     // the main thread, from typing (the re-check, 2026-10-27).
     if rest.is_empty() || !rest.bytes().all(|b| b.is_ascii_digit() || b == b':') {
         return None;
@@ -421,7 +421,7 @@ pub(crate) fn clock_text(z: &Zoned, twelve: bool) -> String {
     civil_clock(z.hour(), z.minute(), twelve)
 }
 
-/// [`clock_text`] for a time with no zone — what was typed.
+/// [`clock_text`] for a time with no zone, what was typed.
 fn civil_clock(hour: i8, minute: i8, twelve: bool) -> String {
     if twelve {
         let shown = match hour % 12 {
@@ -456,7 +456,7 @@ pub(crate) fn month_short(month: i8) -> &'static str {
     MONTHS.get(usize::try_from(month - 1).unwrap_or(0)).copied().unwrap_or("")
 }
 
-/// `JST, UTC+9` — or `UTC+4` alone where the tz database has no letters for the zone, which it
+/// `JST, UTC+9`, or `UTC+4` alone where the tz database has no letters for the zone, which it
 /// no longer invents (Dubai's abbreviation is `+04`).
 fn zone_label(z: &Zoned) -> String {
     let info = z.time_zone().to_offset_info(z.timestamp());
@@ -686,7 +686,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_time_is_its_next_occurrence_in_its_own_zone() {
-        // Asked at 10:00 in Dubai — 23:00 the night before in Los Angeles — 3pm PST is the 3pm
+        // Asked at 10:00 in Dubai, 23:00 the night before in Los Angeles, 3pm PST is the 3pm
         // sixteen hours away, not the one eight hours gone.
         let answer = answer("3pm pst", &env()).unwrap();
         assert!(answer.text.ends_with("Wed 28 Oct"), "{}", answer.text);
@@ -716,7 +716,7 @@ pub(crate) mod tests {
         // `PST` names the second 1:30 (UTC−8), `PDT` the first (UTC−7).
         assert_eq!(answer("1:30am pst in dubai", &env).unwrap().text, "1:30 PM");
         assert_eq!(answer("1:30am pdt in dubai", &env).unwrap().text, "12:30 PM");
-        // Letters with no season, or a city, cannot choose — so the row says which it took.
+        // Letters with no season, or a city, cannot choose, so the row says which it took.
         for query in ["1:30am pt in dubai", "1:30am los angeles in dubai"] {
             let answer = answer(query, &env).unwrap();
             assert_eq!(answer.text, "12:30 PM", "{query:?}");

@@ -2,13 +2,13 @@
 //!
 //! TSV is CSV with a tab, and that is not a simplification. Excel, Numbers and Google
 //! Sheets all put a range on the pasteboard as tab-separated text, and all three quote a
-//! cell that holds a tab, a newline or a quote exactly as RFC 4180 quotes a CSV field —
+//! cell that holds a tab, a newline or a quote exactly as RFC 4180 quotes a CSV field,
 //! so a multi-line cell copied from Excel is `"line one\nline two"` inside the TSV, and a
 //! reader that split on `\n` first would cut that row in half.
 //!
 //! Hand-written rather than the `csv` crate. The parsing is fifty lines of state machine;
-//! what this module needs that the crate does not give is the *evidence* — how many
-//! records, whether any field was quoted, whether a quote was left open — because that
+//! what this module needs that the crate does not give is the *evidence*, how many
+//! records, whether any field was quoted, whether a quote was left open, because that
 //! is what detection scores on, and because a CSV parser that silently accepts an
 //! unterminated quote is exactly how prose with an inch mark (`a 5" screen`) becomes a
 //! one-row table.
@@ -22,7 +22,7 @@ pub struct Parsed {
     /// Some field was enclosed in quotes. Strong evidence of a real export: prose does
     /// not quote its commas.
     pub quoted: bool,
-    /// The input ended inside a quoted field. A file that does this is not CSV — or is
+    /// The input ended inside a quoted field. A file that does this is not CSV, or is
     /// CSV cut off mid-field, which is what a 4 KiB preview can be.
     pub unterminated: bool,
     /// Parsing stopped at the record limit, so `records` is a prefix.
@@ -36,7 +36,7 @@ pub struct Parsed {
 /// - `\r\n` and `\n` both end a record (and a lone `\r` is kept as data).
 /// - A last record without a final newline counts.
 /// - An empty line is skipped rather than read as a record of one empty field. Excel's
-///   blank *row* is `\t\t` — a record of empty fields, kept — whereas an empty line is
+///   blank *row* is `\t\t`, a record of empty fields, kept, whereas an empty line is
 ///   nothing at all.
 /// - A quote that appears inside an unquoted field is a literal (`5" screen`).
 /// - After a closing quote, anything before the next delimiter is appended rather than
@@ -54,7 +54,7 @@ pub fn parse(text: &str, delimiter: char, max_records: usize) -> Parsed {
     let mut in_quotes = false;
     // The field began with a quote and that quote has closed.
     let mut after_close = false;
-    // Whether anything at all — a character, a delimiter, a quote — has been read for
+    // Whether anything at all, a character, a delimiter, a quote, has been read for
     // the current record. Distinguishes an empty line from a record of one empty field.
     let mut record_started = false;
 

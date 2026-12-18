@@ -1,13 +1,13 @@
-//! Suggestions from the user's terminal history — opt-in (`shell.importHistory`), read-only, and
+//! Suggestions from the user's terminal history, opt-in (`shell.importHistory`), read-only, and
 //! never copied into Dibs.
 //!
 //! Two sources, both read when the `!` scope asks and dropped after:
 //!
-//! - **Atuin**'s `history.db` (`$ATUIN_DATA_DIR` or `~/.local/share/atuin`), opened read-only —
+//! - **Atuin**'s `history.db` (`$ATUIN_DATA_DIR` or `~/.local/share/atuin`), opened read-only:
 //!   `mode=ro`, and `immutable` when Atuin's own `-wal`/`-shm` are not there to read alongside.
 //!   Dibs never writes to it, so it can never be the reason Atuin's database is damaged.
 //! - **`$HISTFILE`** (else `~/.zsh_history`, then `~/.bash_history`): zsh's extended format
-//!   `: 1700000000:0;command`, continuation lines ending in `\`, and **metafied** bytes — zsh
+//!   `: 1700000000:0;command`, continuation lines ending in `\`, and **metafied** bytes, zsh
 //!   writes a byte of 0x83 or more as `0x83, byte ^ 0x20`, so a UTF-8 command read as-is would come
 //!   back as mojibake. Only the last [`TAIL_BYTES`] of the file are read.
 //!
@@ -102,7 +102,7 @@ pub fn parse_histfile(text: &str) -> Vec<(String, Option<i64>)> {
 }
 
 /// The newest distinct commands containing `query` (case-insensitive), newest first, secrets
-/// already out — matched on the redacted text, so a query cannot find a command by its token.
+/// already out, matched on the redacted text, so a query cannot find a command by its token.
 fn newest_matching(commands: Vec<(String, Option<i64>)>, query: &str, limit: usize) -> Vec<(secrets::Redacted, Option<i64>)> {
     let query = query.to_lowercase();
     let mut seen = HashSet::new();

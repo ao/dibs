@@ -23,7 +23,7 @@
 //! two publishers race for, a temporary filename two writers could collide on,
 //! and the ordering a second process sees when the first is still mid-write.
 //! `DIBS-M58`'s whole argument for a per-writer temporary name is about exactly
-//! this — two of the app's processes on two Macs share no mutex — and a
+//! this, two of the app's processes on two Macs share no mutex, and a
 //! single-process test cannot falsify it.
 //!
 //! # One secret, as the product has
@@ -78,7 +78,7 @@ fn role() -> String {
 /// This container's stand-in for `ioreg -rd1 -c IOPlatformExpertDevice`.
 ///
 /// Supplied by the script rather than read, because the whole point of the
-/// derived device id is that it comes from the **hardware** — and two
+/// derived device id is that it comes from the **hardware**, and two
 /// containers on one host share a hardware id, which would collapse the
 /// scenario into one device. The seam that makes this substitutable is
 /// `sync::HostIdentity`.
@@ -173,7 +173,7 @@ fn device() {
 /// Forced rather than raced, because a race is timing-dependent and this
 /// property is not. `publish::next_segment` reads the Nest rather than local
 /// state, so a *sequential* second run of the same device correctly allocates
-/// the next number and never collides — which is the feature working, and is
+/// the next number and never collides, which is the feature working, and is
 /// why this phase has to construct the collision deliberately. The state being
 /// tested is two processes that have each computed the same segment number
 /// before either published.
@@ -314,7 +314,7 @@ fn verify() {
     );
 
     // THE CONVERGENCE ASSERTION. Build the record set in both arrival orders
-    // and require the same resolved state — which is what two Macs polling
+    // and require the same resolved state, which is what two Macs polling
     // independently actually produce.
     let mut records = Vec::new();
     for (device, decoded) in &by_device {

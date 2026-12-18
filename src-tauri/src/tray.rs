@@ -2,7 +2,7 @@
 //!
 //! Dibs is an accessory app: no Dock icon, a tray icon, and windows that only
 //! appear on a hotkey. The tray is the only always-visible affordance, so it
-//! carries the escape hatches — pause, clear, quit — that a user reaches for when
+//! carries the escape hatches, pause, clear, quit, that a user reaches for when
 //! something is wrong and the hotkey is exactly what they distrust.
 
 use crate::contracts::SurfaceId;
@@ -22,20 +22,20 @@ use tauri::AppHandle;
 /// module that honours a key owning its name.
 pub const KEY_CAPTURE_PAUSED: &str = "clipboard.capturePaused";
 
-/// Whether capture is paused — the in-process mirror of [`KEY_CAPTURE_PAUSED`].
+/// Whether capture is paused: the in-process mirror of [`KEY_CAPTURE_PAUSED`].
 ///
 /// [`paused_in`] is the answer. This flag is what [`is_paused`] can return with
 /// no `Settings` in hand, and it is refreshed from the key by [`refresh_paused`]
 /// on every poller tick, so it converges within one interval rather than
 /// standing on whatever the last writer happened to store.
 ///
-/// A global rather than a field because every writer is in this file — the
+/// A global rather than a field because every writer is in this file, the
 /// tray's pause item, the startup restore, that per-tick refresh, and this
-/// file's own tests — and threading a handle to each of them buys
+/// file's own tests, and threading a handle to each of them buys
 /// nothing. Those four are the whole list, and `rg -n 'set_paused'` over
 /// `src-tauri/` and `src/` is how to check it: a name here without a call site
 /// there is the defect DIBS-051 criterion 6 exists to catch, and the wording this
-/// replaced had two. The settings pane is not among them — it moves
+/// replaced had two. The settings pane is not among them, it moves
 /// [`KEY_CAPTURE_PAUSED`], which is the state, rather than this mirror of it.
 static PAUSED: AtomicBool = AtomicBool::new(false);
 
@@ -46,7 +46,7 @@ pub fn is_paused() -> bool {
 }
 
 /// Move the mirror without persisting. Every caller that means "the user asked
-/// for this" wants [`set_paused_persisted`] instead — a pause that is only in
+/// for this" wants [`set_paused_persisted`] instead, a pause that is only in
 /// memory is the defect TKT-004 is about.
 pub fn set_paused(paused: bool) {
     PAUSED.store(paused, Ordering::Relaxed);
@@ -64,8 +64,8 @@ pub fn paused_in(settings: &Settings) -> bool {
 /// with [`is_paused`]'s mirror brought along.
 ///
 /// Reading the key per tick rather than caching it is what makes the Privacy
-/// checkbox work while the app is running. The alternative — a cached flag that
-/// only the tray updates — is a control whose effect waits for a relaunch, which
+/// checkbox work while the app is running. The alternative, a cached flag that
+/// only the tray updates, is a control whose effect waits for a relaunch, which
 /// is `AGENTS.md` §1.1's first named example.
 pub fn refresh_paused(settings: &Settings) -> bool {
     let paused = paused_in(settings);
@@ -89,7 +89,7 @@ pub fn restore_paused(settings: &Settings) -> bool {
 /// Writes the mirror first so an in-process reader is never behind the user, and
 /// treats a failed write as non-fatal: a disk that cannot take the preference is
 /// no reason to refuse the pause the user just asked for. It is logged at `warn`
-/// because the cost is silent — the pause works now and is gone after a quit,
+/// because the cost is silent, the pause works now and is gone after a quit,
 /// which is exactly the defect this key exists to fix. "Works now" outlasts the
 /// mirror only because `Settings::set` publishes the key before persisting it: the
 /// poller re-reads the key every tick (`refresh_paused`), and
@@ -134,13 +134,13 @@ struct TrayPauseItem(MenuItem<tauri::Wry>);
 /// file. The tray's own click arm is one; the Privacy pane is the other, and it reaches
 /// the store through `ipc::commands::set_setting` with no handle to this menu. Until
 /// this existed, a pause toggled from the pane left the menu bar reading the opposite of
-/// the truth — and after `build` began reading the stored key, "the opposite of the
+/// the truth, and after `build` began reading the stored key, "the opposite of the
 /// truth" includes **"Resume capturing" while capture is recording**, which is the one
 /// direction a privacy control's label must never fail in.
 ///
 /// Silent when there is no tray item: running without a menu bar icon is a supported
 /// configuration (`build` returns `None` for it, before it manages anything), so an
-/// absent handle is not an error. A `set_text` failure is logged and swallowed — the
+/// absent handle is not an error. A `set_text` failure is logged and swallowed, the
 /// state is already persisted by the time this runs, and unwinding a pause because the
 /// menu bar refused a string would be the worse outcome.
 pub fn retitle_pause_item(app: &AppHandle, paused: bool) {
@@ -172,7 +172,7 @@ const ASK_ITEM_POSITION: usize = 1;
 /// greyed "Ask AI" is still a control for a surface that is off, and AGENTS.md §1.1 asks
 /// for it not to be drawn. `insert`/`remove` mutate the one existing menu rather than
 /// replacing it with `set_menu`, which is the call this file's pause item avoids for
-/// fear of a vanished menu — and they are unverified without a window server all the
+/// fear of a vanished menu, and they are unverified without a window server all the
 /// same, which is why the click handler re-checks the switch through [`mode_for_item`]
 /// and does not depend on this having worked. A failure is logged and swallowed: the
 /// switch is already persisted, and the click path is the guard.
@@ -194,7 +194,7 @@ pub fn show_ask_item(app: &AppHandle, on: bool) {
     }
 }
 
-/// The stickies' item, kept so `show_stickies_item` can put it back — the "Ask AI" pattern.
+/// The stickies' item, kept so `show_stickies_item` can put it back, the "Ask AI" pattern.
 struct TrayStickiesItem {
     menu: Menu<tauri::Wry>,
     item: MenuItem<tauri::Wry>,
@@ -212,7 +212,7 @@ fn stickies_item_position(ask_shown: bool) -> usize {
     ASK_ITEM_POSITION + usize::from(ask_shown)
 }
 
-/// Draw the stickies' item, or take it away — removed rather than disabled, as [`show_ask_item`]
+/// Draw the stickies' item, or take it away, removed rather than disabled, as [`show_ask_item`]
 /// does, for the same reason. Called by `stickies::commands::switched` when `stickies.enabled`
 /// moves. "Ask AI"'s lock is held across the insert, so it cannot move between the position read
 /// and the insert (`show_ask_item` takes only its own). A failure is logged: the click path
@@ -240,7 +240,7 @@ pub fn show_stickies_item(app: &AppHandle, on: bool) {
 /// The hub mode a click on tray item `id` asks for, if any.
 ///
 /// "Ask AI" asks for Ask only while Ask AI is on. With it off the item is not drawn,
-/// so reaching this means [`show_ask_item`] did not take — and the honest answer is to
+/// so reaching this means [`show_ask_item`] did not take, and the honest answer is to
 /// open the hub as "Clipboard history" does, not to open a surface that is switched off.
 fn mode_for_item(id: &str, settings: &Settings) -> Option<&'static str> {
     (id == ID_ASK && crate::ai::enabled(settings)).then_some("ask")
@@ -262,7 +262,7 @@ pub fn build(
 
     // From the stored preference and not from the mirror, so the title is right
     // on a launch that reads a paused settings file whether or not
-    // `restore_paused` has run yet — the ordering in `lib.rs` is then a
+    // `restore_paused` has run yet, the ordering in `lib.rs` is then a
     // performance detail rather than a correctness one.
     // Held in a variable rather than built inline, because the click handler has to
     // be able to retitle it. See the `ID_PAUSE` arm: a title derived from state at
@@ -277,7 +277,7 @@ pub fn build(
     )?;
 
     // Built whether or not it is shown, so switching Ask AI on later has an item to put
-    // back. Drawn only while the switch is on — see `show_ask_item`.
+    // back. Drawn only while the switch is on, see `show_ask_item`.
     let ask_item = MenuItem::with_id(app, ID_ASK, "Ask AI", true, None::<&str>)?;
     let ask_shown = crate::ai::enabled(&settings);
     let stickies_item = MenuItem::with_id(
@@ -289,7 +289,7 @@ pub fn build(
     )?;
     crate::stickies::commands::set_tray_item(app, stickies_item.clone());
     // Built whether or not it is shown, like "Ask AI", so switching Stickies on later has an item
-    // to put back. Drawn only while the switch is on — see `show_stickies_item`.
+    // to put back. Drawn only while the switch is on, see `show_stickies_item`.
     let stickies_shown = stickies_item_wanted(&settings);
 
     let menu = Menu::with_items(
@@ -298,7 +298,7 @@ pub fn build(
             &MenuItem::with_id(app, ID_OPEN, "Clipboard history", true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             // The only way in. `hotkey.surface.settings` ships unbound and should
-            // stay that way — it is a *global* accelerator, and binding the
+            // stay that way, it is a *global* accelerator, and binding the
             // conventional ⌘, globally would take that chord away from every
             // other application. For a menu-bar app the tray is the entry point,
             // which is what Maccy, Rectangle and Bartender all do.
@@ -320,13 +320,13 @@ pub fn build(
     }
 
     let tray = TrayIconBuilder::with_id("dibs-tray")
-        // The D tile, drawn at runtime — see `tray_icon`. Never `default_window_icon`: the
+        // The D tile, drawn at runtime, see `tray_icon`. Never `default_window_icon`: the
         // full-colour *app* icon, gradient and shadow included, reads as a smudge at 22 points.
         //
         // `unwrap_or_else` rather than `.expect`: this function's whole contract is that
         // running without a menu bar icon is a supported configuration, and an `.expect`
         // here aborted the process past its caller's deliberate handling of exactly that.
-        // A drawn icon cannot fail anyway — it is arithmetic — but the fallback keeps the
+        // A drawn icon cannot fail anyway, it is arithmetic, but the fallback keeps the
         // promise structural rather than incidental.
         .icon(
             tauri::image::Image::new_owned(
@@ -345,8 +345,8 @@ pub fn build(
         //
         // It was left-click-opens / right-click-menus, on the argument that a menu would
         // put an extra keystroke in front of the app's purpose. That argument was wrong
-        // twice over. The hotkey is the fast route and always was — nobody reaches for a
-        // menu bar icon when they are in a hurry — so the click is the *discovery* route,
+        // twice over. The hotkey is the fast route and always was, nobody reaches for a
+        // menu bar icon when they are in a hurry, so the click is the *discovery* route,
         // and hiding six commands behind the less-obvious button is the opposite of
         // discoverable. And a status item whose two buttons do unrelated things is a
         // status item you have to remember rather than read.
@@ -377,7 +377,7 @@ pub fn build(
     }
     // Ask can turn itself on (`ai::on_device`, whose watch starts before the tray) between the
     // read above and the line before this one, and `show_ask_item` returns quietly while there is
-    // no `TrayAskItem` to find — so the item is settled against the switch now that there is. Both
+    // no `TrayAskItem` to find, so the item is settled against the switch now that there is. Both
     // take the item's lock, so a write after this one is drawn by its own call.
     show_ask_item(app, crate::ai::enabled(&settings));
     // And the stickies' item, for a switch moved while the tray was being built.
@@ -388,7 +388,7 @@ pub fn build(
 
 /// The pause item is NOT threaded in. It used to be, as an `Option<&MenuItem>` the
 /// builder's closure captured, and that could only ever retitle on a click from this
-/// menu — which is one of the key's two writers. `retitle_pause_item` reaches the item
+/// menu, which is one of the key's two writers. `retitle_pause_item` reaches the item
 /// through Tauri's managed state instead, so the Privacy pane's write reaches the same
 /// line of code.
 fn handle_menu_event(
@@ -398,7 +398,7 @@ fn handle_menu_event(
     panels: &Arc<Surfaces>,
 ) {
     match event.id().as_ref() {
-        // Both open the hub — the clipboard window — and "Ask AI" asks for its Ask
+        // Both open the hub, the clipboard window, and "Ask AI" asks for its Ask
         // mode. Same routing as the hotkeys, for the same reason: Ask is ⌘3 inside
         // this window, not a window of its own, so a tray item that opened a second
         // window would put the app back into the two-apps shape the hub exists to
@@ -444,8 +444,8 @@ fn handle_menu_event(
             //
             // The menu is handed to `TrayIconBuilder::menu` once in `build` and
             // never replaced, so nothing else will ever update this title. While
-            // `build` always saw `false` — which it did until the stored key
-            // landed — a stale title could only read "Pause capturing" while
+            // `build` always saw `false`, which it did until the stored key
+            // landed, a stale title could only read "Pause capturing" while
             // capture was paused: wrong, and wrong in the direction that
             // understates the user's protection. Once `build` reads the stored
             // key, a launch after a paused quit builds "Resume capturing", and one
@@ -479,7 +479,7 @@ fn handle_menu_event(
             // Deliberately routed through the UI rather than executed here.
             // Clearing history is destructive (recoverable only for the delete
             // window, which AGENTS.md §1.2 still counts), so it must show a
-            // confirmation — and the tray has no way to ask.
+            // confirmation, and the tray has no way to ask.
             //
             // `show`, not `toggle`: with the panel already open, a toggle hid it, and the
             // confirmation the tray asked for opened inside a window nobody could see.
@@ -507,7 +507,7 @@ fn handle_menu_event(
                 // A refused quit must reach the screen (AGENTS.md §1.1), and the tray
                 // cannot draw one: show the panel and let it say why Dibs is still here.
                 // `show`, never `toggle`, which hides a panel that is already open. With
-                // `surface:shown` when it showed it, before the reason — the reopen reset clears
+                // `surface:shown` when it showed it, before the reason, the reopen reset clears
                 // toasts, and the reason is one (see `ID_CLEAR`).
                 if panels.show(
                     SurfaceId::Clipboard,
@@ -535,8 +535,8 @@ fn handle_menu_event(
 mod tests {
 
     /// The integration hunt's I11: Ask can turn itself on (`ai::on_device`, started before the
-    /// tray in `lib.rs`) while the tray is being built — after `build` read the switch, before
-    /// `TrayAskItem` was managed — and `show_ask_item` then found nothing to show and returned
+    /// tray in `lib.rs`) while the tray is being built, after `build` read the switch, before
+    /// `TrayAskItem` was managed, and `show_ask_item` then found nothing to show and returned
     /// quietly, so "Ask AI" stayed missing until the switch next moved. Read in source, as
     /// `ipc::commands`' order tests are: no app handle exists in a unit test.
     #[test]
@@ -558,7 +558,7 @@ mod tests {
     /// Serialises the tests that assert on [`PAUSED`].
     ///
     /// `cargo test` runs these in parallel in one process, and the flag is one
-    /// `static` — so a test that stores `true` and then reads it back can be
+    /// `static`, so a test that stores `true` and then reads it back can be
     /// overwritten mid-assertion by a sibling, and the failure looks like a
     /// logic error rather than a race. A `tokio` mutex rather than a `std` one
     /// because the poller test below has to hold it across an `.await`, which
@@ -629,7 +629,7 @@ mod tests {
         // The tray path. `set_paused_persisted` is what `ID_PAUSE` calls.
         set_paused_persisted(&settings, true);
 
-        // A different `Settings` over the same file — the next launch.
+        // A different `Settings` over the same file, the next launch.
         let relaunched = Settings::load(dir.path());
         assert!(
             paused_in(&relaunched),
@@ -639,7 +639,7 @@ mod tests {
 
         // The title the menu would carry, through the same expression `build`
         // uses. This asserts the label *selection*, not that an `NSMenu` draws
-        // it — that half is DIBS-M19 criterion 6 and needs a window server.
+        // it, that half is DIBS-M19 criterion 6 and needs a window server.
         assert_eq!(pause_label(paused_in(&relaunched)), "Resume capturing");
 
         // And the other direction, because a resume that is not remembered is
@@ -716,7 +716,7 @@ mod tests {
     fn the_tray_asks_for_ask_mode_only_while_ai_is_on() {
         // The click-path half of the tray's gate. `show_ask_item` takes the entry out of
         // the menu, and needs a window server to verify; this is what holds if it did not
-        // take — the click then opens the hub plainly instead of a surface that is off.
+        // take, the click then opens the hub plainly instead of a surface that is off.
         let (_dir, settings) = settings_in_a_temp_dir();
         assert_eq!(mode_for_item(ID_ASK, &settings), None, "Ask AI ships off");
         assert_eq!(mode_for_item(ID_OPEN, &settings), None);
@@ -727,7 +727,7 @@ mod tests {
     }
 
     /// Stickies' half of the tray's gate (`show_stickies_item`). Off, the item that would make a
-    /// new sticky is not drawn — removed, as "Ask AI" is, rather than greyed. It goes under
+    /// new sticky is not drawn, removed, as "Ask AI" is, rather than greyed. It goes under
     /// "Clipboard history" and "Ask AI" when that is drawn, wherever it is put back. `build` draws
     /// it only while the switch is on, and settles it against the switch once the item can be found.
     #[test]

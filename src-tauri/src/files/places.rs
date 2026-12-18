@@ -1,27 +1,27 @@
-//! `~` alone: the places a person goes, before they have typed where — and `~onedrive`, a
+//! `~` alone: the places a person goes, before they have typed where, and `~onedrive`, a
 //! place found by its name.
 //!
 //! In this order, each place once (the first kind that has it keeps it):
 //!
-//! 1. **Where you just were** — Finder's front window, or the folder of the shell in the
-//!    terminal you came from — through the shell's own probe (`shell::cwd::CwdProbe`), read and
+//! 1. **Where you just were**: Finder's front window, or the folder of the shell in the
+//!    terminal you came from, through the shell's own probe (`shell::cwd::CwdProbe`), read and
 //!    never changed.
-//! 2. **Pinned** — the places pinned with *Pin as a place* (`places.db`).
+//! 2. **Pinned**: the places pinned with *Pin as a place* (`places.db`).
 //! 3. **Home, Desktop, Documents, Downloads.**
-//! 4. **Cloud folders** — every `~/Library/CloudStorage/*` by its friendly name (*OneDrive
+//! 4. **Cloud folders**: every `~/Library/CloudStorage/*` by its friendly name (*OneDrive
 //!    (contoso.com)*), then iCloud Drive.
-//! 5. **Finder's sidebar favourites**, best effort (`favourites.rs`) — the owner's include
+//! 5. **Finder's sidebar favourites**, best effort (`favourites.rs`), the owner's include
 //!    *OneDrive › Customers*.
-//! 6. **Often** — the folders gone to most (`places.db`).
+//! 6. **Often**: the folders gone to most (`places.db`).
 //! 7. **Recent in Finder** (`FXRecentFolders`).
 //! 8. **Volumes** in `/Volumes`, the start-up disk aside.
 //! 9. **The Obsidian vault.**
 //!
-//! Nothing here lists a folder but `/Volumes` and `~/Library/CloudStorage` — the folders that
-//! hold the roots, both local — and nothing reads a file but Finder's two lists. A place is
+//! Nothing here lists a folder but `/Volumes` and `~/Library/CloudStorage`, the folders that
+//! hold the roots, both local, and nothing reads a file but Finder's two lists. A place is
 //! checked to be there with one `stat`, except one on a disk in `/Volumes`, which is never asked:
-//! one on a volume that is not mounted is left out, and one on a mounted volume — the volume's
-//! own row too — is offered as its source knew it ([`on_a_disk`]), because a `stat` under
+//! one on a volume that is not mounted is left out, and one on a mounted volume, the volume's
+//! own row too, is offered as its source knew it ([`on_a_disk`]), because a `stat` under
 //! `/Volumes/<server>` waits for a server that has gone away.
 
 use std::collections::HashSet;
@@ -90,7 +90,7 @@ pub struct Place {
 pub const MAX_PLACES: usize = 24;
 const MAX_PER_SOURCE: usize = 8;
 
-/// What places are read from — every source optional, so a test (or a Mac without a vault)
+/// What places are read from, every source optional, so a test (or a Mac without a vault)
 /// passes what it has.
 pub struct Sources<'a> {
     pub home: &'a Path,
@@ -121,7 +121,7 @@ fn app_name(bundle: &str) -> String {
 }
 
 /// Where the user just was: Finder's front window, or the frontmost terminal's folder. Only
-/// those two — not the shell chip's fallbacks (the last folder a command ran in, home), which
+/// those two, not the shell chip's fallbacks (the last folder a command ran in, home), which
 /// are not "where you were".
 pub fn here(probe: &dyn CwdProbe) -> Option<(PathBuf, String)> {
     let front = probe.frontmost_bundle()?;
@@ -135,7 +135,7 @@ pub fn here(probe: &dyn CwdProbe) -> Option<(PathBuf, String)> {
     (folder.is_absolute() && super::disk::metadata(&folder).is_ok_and(|m| m.is_dir())).then(|| (folder, app_name(&front)))
 }
 
-/// The volumes in `/Volumes`, the start-up disk's link aside, by name — one listing of a local
+/// The volumes in `/Volumes`, the start-up disk's link aside, by name, one listing of a local
 /// folder.
 pub fn volumes(dir: &Path) -> Vec<(String, PathBuf)> {
     let mut out: Vec<(String, PathBuf)> = super::disk::read_dir(dir)
@@ -168,7 +168,7 @@ fn reachable(path: &Path, volumes_dir: &Path, mounted: &HashSet<PathBuf>) -> boo
     }
 }
 
-/// Whether `path` is on a disk in `volumes_dir` — a volume, or a folder on one — whose `stat` can
+/// Whether `path` is on a disk in `volumes_dir`, a volume, or a folder on one, whose `stat` can
 /// wait on a server. `/Volumes` itself is a local folder.
 pub fn on_a_disk(path: &Path, volumes_dir: &Path) -> bool {
     path.strip_prefix(volumes_dir).is_ok_and(|rest| rest.components().next().is_some())
@@ -246,7 +246,7 @@ pub fn places(src: &Sources<'_>) -> Vec<Place> {
     out
 }
 
-/// The places whose name — or folder name — matches `typed` (`~onedrive`, `~cust`), best match
+/// The places whose name, or folder name, matches `typed` (`~onedrive`, `~cust`), best match
 /// first, then in [`places`]' order.
 pub fn named(all: Vec<Place>, typed: &str) -> Vec<Place> {
     let mut scored: Vec<(matcher::Score, usize, Place)> = all

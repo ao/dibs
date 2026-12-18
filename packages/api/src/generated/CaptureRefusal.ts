@@ -5,12 +5,12 @@
  *
  * Carried to the webview the way `HotkeyConflict` is (`AGENTS.md` §1.1): a Rust struct, one
  * command, one banner. A copy that disappeared is indistinguishable from a capture that never
- * happened, so the log is not enough — and the banner has to work when the panel is opened
+ * happened, so the log is not enough, and the banner has to work when the panel is opened
  * minutes later, which is why it names the time and the app rather than saying "your last copy".
  */
 export type CaptureRefusal = { 
 /**
- * Its place in this session's refusals, assigned by [`LastRefusal::record`] — `0` until
+ * Its place in this session's refusals, assigned by [`LastRefusal::record`]: `0` until
  * then. The identity dismissal is keyed on, rather than `at`: `at` has second precision
  * (`clips::now_iso8601`), so two copies refused in one second shared it, and dismissing
  * the first would have cleared the second unseen.
@@ -43,7 +43,7 @@ totalLimit: number | null,
  */
 pinnedBytes: number, 
 /**
- * The smallest `clipboard.maxTotalBytes` that would have kept it — `pinned_bytes + bytes`
+ * The smallest `clipboard.maxTotalBytes` that would have kept it: `pinned_bytes + bytes`
  * and the copy's own overhead (`CopyLimits::overhead`), without which a budget raised to
  * the number named would still refuse it.
  * Computed here so the number the banner tells the user to type has one home (`TKT-057`

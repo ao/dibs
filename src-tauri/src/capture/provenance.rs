@@ -1,8 +1,8 @@
 //! What a re-copy does to the app a clip says it came from.
 //!
 //! A clip's source was written once, by the first copy, and never again: copy a sentence in
-//! Safari, copy it again in Notes, and its row still said Safari. Spec §7.1 step 5 — "bump
-//! `copyCount` and `lastCopiedAt`, reorder, do not insert" — is silent on the source, and
+//! Safari, copy it again in Notes, and its row still said Safari. Spec §7.1 step 5, "bump
+//! `copyCount` and `lastCopiedAt`, reorder, do not insert", is silent on the source, and
 //! `bump_copy` followed it to the letter. So the row's app is now the app it was last copied
 //! in, which is what a user reading "from Notes" under a clip they just copied in Notes expects.
 //!
@@ -11,7 +11,7 @@
 //! (`capture::secrecy`) and an app in `sync.excludeApps` alike, the one rule
 //! `sync::local::source_kept_here` holds. A rule that always took the new app would let one
 //! re-copy in Notes publish a password a 0.4-era history recorded from 1Password, or a clip first
-//! copied from an app the user keeps out of sync — the two things sync promises not to send. So a
+//! copied from an app the user keeps out of sync, the two things sync promises not to send. So a
 //! clip from an app kept here keeps that app when it is copied again in one that is not, and stays
 //! on this Mac.
 //!
@@ -24,11 +24,11 @@
 //! note verbs, which read the same stored source, keep refusing such a clip with it.
 //!
 //! The opposite direction is safe and is taken: a re-copy *from* such an app names it, and from
-//! then on sync refuses the clip's copies — its copies only: a pin, a rename, a hide or a delete
+//! then on sync refuses the clip's copies, its copies only: a pin, a rename, a hide or a delete
 //! of it is still told to the other Macs, which already have it (`sync::local::admit` admits those
 //! for any clip the Nest has heard of).
 //!
-//! The source is a per-Mac fact and is not synced (the design's merge table, "Source app — Not
+//! The source is a per-Mac fact and is not synced (the design's merge table, "Source app: Not
 //! merged"), so this decides this Mac's row and nothing else.
 
 use crate::contracts::ClipSource;
@@ -39,7 +39,7 @@ use crate::sync::local::{source_kept_here, Policy};
 ///
 /// - the copy names no app, or an app without a bundle identifier → `None`. Rare on macOS: the
 ///   capture names the frontmost app (`NSWorkspace.frontmostApplication`), which is known for
-///   nearly every copy — a background process's copy and one that arrived by Universal Clipboard
+///   nearly every copy, a background process's copy and one that arrived by Universal Clipboard
 ///   included, so those are named after whichever app was in front, and a re-copy of a clip by
 ///   either renames its row to that app. What names none is a copy made with no app in front;
 /// - the same bundle id, ignoring ASCII case, and the same name or none → `None` (macOS can
@@ -48,7 +48,7 @@ use crate::sync::local::{source_kept_here, Policy};
 /// - the stored app is a password manager (`capture::secrecy::password_manager`) and the new
 ///   one is not → `None`, even for an app in `sync.excludeApps`: only the table keeps the clip from
 ///   Ask, and only the list can be emptied (the module's second reason);
-/// - the stored app keeps its clips on this Mac and the new one does not — a password manager,
+/// - the stored app keeps its clips on this Mac and the new one does not, a password manager,
 ///   or an app in `sync.excludeApps` (`sync::local::source_kept_here`, asked of `sync`) → `None`:
 ///   the clip stays here (the module's reason);
 /// - otherwise → `Some(copied)`.
@@ -99,7 +99,7 @@ mod tests {
         // Review focus 4. A copy made with no app in front, or by one macOS reports without a
         // bundle identifier, names no app; "from nowhere" is not a correction of "from Safari".
         // (A background process's copy and a Universal Clipboard arrival do not land here on
-        // macOS: the frontmost app is known for them, and they are named after it — review I2.)
+        // macOS: the frontmost app is known for them, and they are named after it, review I2.)
         assert_eq!(recopied_source(&app("com.apple.Safari", "Safari"), &NOWHERE, &kept(&[])), None);
         let name_only = ClipSource { bundle_id: None, app_name: Some("helper".into()) };
         assert_eq!(recopied_source(&app("com.apple.Safari", "Safari"), &name_only, &kept(&[])), None);
@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn the_same_app_again_changes_nothing() {
-        // Nothing to write — and `bump_copy` stays the one-column update it was for the commonest
+        // Nothing to write, and `bump_copy` stays the one-column update it was for the commonest
         // re-copy there is. Matched ignoring case, as every bundle-id list here is.
         let safari = app("com.apple.Safari", "Safari");
         assert_eq!(recopied_source(&safari, &safari, &kept(&[])), None);
@@ -219,7 +219,7 @@ mod tests {
     #[test]
     fn the_list_is_matched_as_capture_matches_it() {
         // Hand-typed: a case typo or a blank line must not let the clip out. A blank entry
-        // matches nothing — not even a clip with no app.
+        // matches nothing, not even a clip with no app.
         let vault = app("com.work.vault", "Vault");
         let safari = app("com.apple.Safari", "Safari");
         assert_eq!(recopied_source(&vault, &safari, &kept(&["  COM.Work.Vault "])), None);

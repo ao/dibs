@@ -1,6 +1,6 @@
 //! The "similar things" of design §7 that are verbs rather than places: **Keep Awake**, **Wi‑Fi on
 //! and off** and **Start Screen Saver**, as `system.*` commands beside Lock Screen and Toggle
-//! Bluetooth (`actions::system`) — so the launcher lists them the way it lists those, by
+//! Bluetooth (`actions::system`), so the launcher lists them the way it lists those, by
 //! `commandsOnly`'s `system.` namespace.
 //!
 //! Here rather than in `actions::system`'s table because each needs one native call the
@@ -11,7 +11,7 @@
 //! | Verb | How | Asks for |
 //! |---|---|---|
 //! | Keep Awake / Stop Keeping Awake | `IOPMAssertionCreateWithName` (`PreventUserIdleDisplaySleep`) and `IOPMAssertionRelease` | nothing: "no special privileges are necessary" |
-//! | Toggle Wi‑Fi | CoreWLAN `-[CWInterface setPower:error:]` | nothing, measured on macOS 26.7.1 — unless the user turned on Wi‑Fi's "require administrator" option, when macOS refuses or asks, and the toast says where |
+//! | Toggle Wi‑Fi | CoreWLAN `-[CWInterface setPower:error:]` | nothing, measured on macOS 26.7.1, unless the user turned on Wi‑Fi's "require administrator" option, when macOS refuses or asks, and the toast says where |
 //! | Start Screen Saver | `NSWorkspace` opens `/System/Library/CoreServices/ScreenSaverEngine.app` | nothing |
 //!
 //! None spawns a process, so none declares `Permission::Shell`.
@@ -55,7 +55,7 @@ impl KeepAwake {
         self.held.lock().unwrap().is_some()
     }
 
-    /// Release it, if held — every way out (`lib.rs`'s `on_exit`).
+    /// Release it, if held, every way out (`lib.rs`'s `on_exit`).
     pub fn release(&self) {
         if let Some((assertion, _)) = self.held.lock().unwrap().take() {
             if let Err(err) = self.extras.release_awake(assertion) {

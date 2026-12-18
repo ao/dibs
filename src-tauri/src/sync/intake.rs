@@ -2,22 +2,22 @@
 //!
 //! A hook reports what the user did ([`LocalChange`]); [`queue`] decides, against the lattice as
 //! this Mac last committed it and the changes still queued, whether it is queued, unchanged, or
-//! kept on this Mac — and queues it durably. The round stamps what is queued (`engine.rs`, step 4)
+//! kept on this Mac, and queues it durably. The round stamps what is queued (`engine.rs`, step 4)
 //! and asks [`local::admit`] once more against the lattice as it is then.
 //!
-//! # A HIDE OR A DELETE TAKES BACK WHAT IS STILL QUEUED — AND A HIDE, WHAT WAITS TO LEAVE
+//! # A HIDE OR A DELETE TAKES BACK WHAT IS STILL QUEUED: AND A HIDE, WHAT WAITS TO LEAVE
 //!
-//! A clip copied and hidden — or deleted — before the round that would have published it must
+//! A clip copied and hidden, or deleted, before the round that would have published it must
 //! publish nothing: not its text, not a name it was given in between. So hiding or deleting a clip
 //! first drops every queued change that would introduce it or edit it. It is then queued itself if
-//! the Nest may have heard of the clip — the lattice holds it, as committed, or the queue held
-//! something for it — and kept here otherwise, so a hide of a clip that never synced names it to
+//! the Nest may have heard of the clip, the lattice holds it, as committed, or the queue held
+//! something for it, and kept here otherwise, so a hide of a clip that never synced names it to
 //! nobody. Whether there is anything to tell is decided again when it is stamped. A note's removal,
 //! a board's and a snippet's do the same for their item: a note made and deleted before a round is
 //! never published, and a save queued before the delete never lands after it.
 //!
 //! A hide goes further (security #2): a capture already STAMPED, waiting in the outbox because
-//! publishing was blocked — a full disk, a folder gone, a cloned disk — is rewritten to a stub that
+//! publishing was blocked, a full disk, a folder gone, a cloned disk, is rewritten to a stub that
 //! carries no text, and its large flavours waiting to be published leave the queue of blobs. Before,
 //! the hide followed the capture out, and the capture took the text with it the moment the folder
 //! came back. (A delete needs none of this here: the round that stamps its tombstone prunes what the
@@ -37,14 +37,14 @@
 //!
 //! The lattice a change is judged against is a [`Held`]: the engine's own, in memory, for a change
 //! the engine queues; the database's rows, as the last round committed them, for one a hook queues
-//! (`persist::SyncDb`) — so the service's door holds no copy of the lattice, and never one a round
+//! (`persist::SyncDb`), so the service's door holds no copy of the lattice, and never one a round
 //! behind. The changes still queued are read once and kept ([`QueueCache`]) as an index, so a change
 //! queued beside a seed of a long history costs what it costs beside an empty queue (re-check c).
 //!
 //! # WHY THIS IS NOT THE ENGINE'S
 //!
-//! The service queues from the app's hooks on a connection of its own, while a round — which reads
-//! and writes a synced folder and can take seconds on iCloud Drive — holds the engine. A copy made
+//! The service queues from the app's hooks on a connection of its own, while a round, which reads
+//! and writes a synced folder and can take seconds on iCloud Drive, holds the engine. A copy made
 //! during a round waits for nothing. The engine queues through here too ([`Engine::record`]), so
 //! there is one front door.
 //!
@@ -75,7 +75,7 @@ pub struct Summary {
     seq: i64,
     /// The clip it introduces to the Nest, if any: a capture, a seed, an un-hide that publishes.
     introduces: Option<String>,
-    /// The clip it edits, if any — a pin, a name, a letter, an un-hide, a hidden clip's seed.
+    /// The clip it edits, if any, a pin, a name, a letter, an un-hide, a hidden clip's seed.
     edits: Option<String>,
     values: Vec<QueuedValue>,
 }
@@ -162,7 +162,7 @@ impl QueueCache {
         self.index = None;
     }
 
-    /// After a round: it stamped — and dropped — the oldest part of the queue, so what is loaded
+    /// After a round: it stamped, and dropped, the oldest part of the queue, so what is loaded
     /// keeps what is still there, and is read again only if that does not add up.
     pub fn after_round(&mut self, db: &SyncDb<'_>) {
         let Some(loaded) = self.loaded.as_mut() else { return };
@@ -203,8 +203,8 @@ fn push(db: &SyncDb<'_>, cache: &mut QueueCache, change: &LocalChange) -> Result
     Ok(())
 }
 
-/// A hidden clip as a seed queues it: its hash and that it is hidden, and nothing of its content
-/// — what the round needs to tell the Nest its hide, if the Nest shows it then (re-check g,
+/// A hidden clip as a seed queues it: its hash and that it is hidden, and nothing of its content,
+/// what the round needs to tell the Nest its hide, if the Nest shows it then (re-check g,
 /// `local::to_records`).
 pub fn seed_of_hidden(clip: &LocalClip) -> LocalClip {
     LocalClip {
@@ -263,7 +263,7 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
     let committed = |hash: &str| -> Result<bool, SyncError> { Ok(db.knows_hash(hash).map_err(sql)? || held.hash(hash).is_some()) };
 
     // A hide or a delete: take back what is queued for the clip, then queue it if the Nest may
-    // have heard of it (the module comment says why) — and a hide, what waits to leave. An undone
+    // have heard of it (the module comment says why), and a hide, what waits to leave. An undone
     // import takes back its seed the same way (F5-2).
     if let LocalChange::Hidden { hash, secret: true, .. } | LocalChange::Deleted { hash, .. } | LocalChange::ImportUndone { hash, .. } =
         change
@@ -280,8 +280,8 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
         return Ok(Admission::Queued);
     }
 
-    // "Erase everything" takes back every clip still queued — every capture, seed, revival and
-    // edit not yet stamped — so a clip copied and erased before a round publishes nothing at all.
+    // "Erase everything" takes back every clip still queued, every capture, seed, revival and
+    // edit not yet stamped, so a clip copied and erased before a round publishes nothing at all.
     // Its tombstones are built at the round from the lattice, which a clip that never left this
     // Mac is not in, so it is named to nobody. Notes and settings stay queued: an erase keeps notes.
     if let LocalChange::ErasedEverything { .. } | LocalChange::ErasedCarried { .. } = change {
@@ -292,8 +292,8 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
         return Ok(Admission::Queued);
     }
 
-    // A hidden clip's seed: queued as its hash alone, whatever the Nest holds now, and told — as a
-    // hide — at the round, if the Nest shows it then (re-check g).
+    // A hidden clip's seed: queued as its hash alone, whatever the Nest holds now, and told, as a
+    // hide, at the round, if the Nest shows it then (re-check g).
     if let LocalChange::Seeded { clip, copies, imported } = change {
         if clip.secret {
             push(db, cache, &LocalChange::Seeded { clip: seed_of_hidden(clip), copies: *copies, imported: *imported })?;
@@ -301,7 +301,7 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
         }
     }
 
-    // A board or a snippet gone, or a snippet hidden: take back what is still queued for it — a
+    // A board or a snippet gone, or a snippet hidden: take back what is still queued for it, a
     // snippet made and hidden before a round publishes nothing, not even its name, and a board
     // made and deleted before one names nothing to anyone. What the Nest already holds is told
     // below, by `narrow` (design §5.4).
@@ -316,7 +316,7 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
         cache.take_back(db, &doomed)?;
     }
 
-    // A note deleted: what is still queued of it goes first — a note made and deleted before a
+    // A note deleted: what is still queued of it goes first, a note made and deleted before a
     // round stamped it, sync on or off in between, is never published, and a save queued before its
     // delete never lands after it (rc-s1). Then the removal is queued if the Nest may have heard of
     // the note: the lattice holds it, or the queue held something for it, which a round may be
@@ -332,7 +332,7 @@ pub fn queue(db: &SyncDb<'_>, policy: &Policy, held: &dyn Held, change: &LocalCh
     }
 
     // An edit of a clip the lattice has never heard of is admitted only if a queued capture
-    // introduces it — read from the queue only then.
+    // introduces it, read from the queue only then.
     let edited = match change {
         LocalChange::Pinned { hash, .. }
         | LocalChange::Renamed { hash, .. }
@@ -383,8 +383,8 @@ pub fn queued_items(db: &SyncDb<'_>, cache: &mut QueueCache) -> Result<BTreeSet<
         .collect())
 }
 
-/// Drop every queued change that introduces or edits a clip — a capture, a seed, a pin, a name, a
-/// letter, an un-hide — keeping notes and settings: what an erase on this Mac takes back from the
+/// Drop every queued change that introduces or edits a clip, a capture, a seed, a pin, a name, a
+/// letter, an un-hide, keeping notes and settings: what an erase on this Mac takes back from the
 /// queue, whose rows hold a clip's text sealed. Returns how many went.
 pub fn drop_clip_intents(db: &SyncDb<'_>) -> Result<usize, PersistError> {
     let queued = db.intents()?;
@@ -401,7 +401,7 @@ pub fn drop_clip_intents(db: &SyncDb<'_>) -> Result<usize, PersistError> {
 
 /// Queue many changes in one durable transaction, all of them or none; and `done`, if given, is
 /// written to `sync_state` in the same transaction, so "this history was seeded" is true exactly
-/// when it was. `cache` is the caller's, kept in step — so a seed queued a page at a time
+/// when it was. `cache` is the caller's, kept in step, so a seed queued a page at a time
 /// (`service::SyncService`) reads the queue once, not once a page.
 pub fn queue_batch(
     db: &SyncDb<'_>,
@@ -491,7 +491,7 @@ mod tests {
     }
 
     /// Recheck (c), upgrade #6: a note or a board queued while a large seed is still in the queue is
-    /// judged against the queue in time that does not grow with it — the queue's values were copied
+    /// judged against the queue in time that does not grow with it, the queue's values were copied
     /// for every change, and scanned again for every member of a board: minutes at the caps.
     #[test]
     fn a_change_queued_beside_a_large_seed_does_not_scan_the_whole_queue() {

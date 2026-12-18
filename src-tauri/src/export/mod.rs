@@ -12,11 +12,11 @@
 //!
 //! - **Only inside a folder it creates**, named by the local time, ` 2`, ` 3`… when taken, readable
 //!   by this user alone; every file `create_new`. A failed or stopped export removes that folder and
-//!   nothing else, so nothing half-written is left looking like an export — and when it cannot (a
+//!   nothing else, so nothing half-written is left looking like an export, and when it cannot (a
 //!   pulled stick, a dropped share), the report says so, and where the folder is.
 //! - **Hidden clips and hidden snippets are never written** (§1.4, DIBS-111): they are counted, and
 //!   the report says how many; their size and names are not.
-//! - The index carries when, how often and from where — never a preview or any text: the content is
+//! - The index carries when, how often and from where, never a preview or any text: the content is
 //!   in the files. No settings, boards or Ask conversations: the export is what was copied and written.
 
 pub mod commands;
@@ -209,7 +209,7 @@ fn write_all(
             if done % crate::import::run::PROGRESS_EVERY == 0 {
                 progress(TransferProgress { done, total });
             }
-            // Hidden, or with metadata that cannot be read — which `clip.meta` reads as `{}`, so
+            // Hidden, or with metadata that cannot be read, which `clip.meta` reads as `{}`, so
             // "not hidden": "I cannot tell" must not resolve to "write it to a file" (review I1).
             let left_out_as_hidden = !clips::may_index_contents(&meta_json);
             if left_out_as_hidden {
@@ -375,7 +375,7 @@ fn write_clip(
     })))
 }
 
-/// The clip's own name — `meta.label`, or a `pin_alias` longer than the one ⌥ letter.
+/// The clip's own name: `meta.label`, or a `pin_alias` longer than the one ⌥ letter.
 fn clip_name(clip: &Clip) -> Option<String> {
     clip.meta
         .get(clips::META_LABEL_KEY)
@@ -421,7 +421,7 @@ fn local(t: SystemTime, zone: &jiff::tz::TimeZone, format: &str) -> String {
         .unwrap_or_else(|_| "1970-01-01".to_owned())
 }
 
-/// A new folder `base`, or `base 2`, `base 3`… in `parent` — never one already there — readable by
+/// A new folder `base`, or `base 2`, `base 3`… in `parent`, never one already there, readable by
 /// this user alone, since it holds their history. A Drop Box may grant write and search without
 /// granting the read permission an [`Anchor`] needs on the parent. That path creates only the new
 /// private child, then anchors the child before any content is written.

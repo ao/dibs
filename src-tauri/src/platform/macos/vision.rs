@@ -1,4 +1,4 @@
-//! Apple Vision's text recognition — `VNRecognizeTextRequest` — and the two readers built on it:
+//! Apple Vision's text recognition, `VNRecognizeTextRequest`, and the two readers built on it:
 //! [`MacRecognizer`], behind `recall::ocr::Recognizer` (an image clip's text, for search), and
 //! `vision_text::MacTextRecognizer`, behind `actions::structure::image::TextRecognizer` (each
 //! line with its place, for a table in a screenshot).
@@ -7,22 +7,22 @@
 //! in how Vision is asked. What differs is chosen per call:
 //!
 //! - **Language correction**: on for search, where a misread word is worse than a "corrected"
-//!   one; off for tables, where it "fixes" codes, IDs and part numbers towards dictionary words —
+//!   one; off for tables, where it "fixes" codes, IDs and part numbers towards dictionary words,
 //!   and off for the text a user takes out of a picture (`MacRecognizer::recognize_exact`, behind
 //!   "Copy text from image" and its note), for the same reason.
 //! - **What is kept**: search joins the text; tables keep each line's `boundingBox`.
 //!
 //! The accurate level and automatic language detection (macOS 13, Dibs's minimum) for both:
 //! each is a pass over an image the user already copied, so accuracy is worth the time. Runs off
-//! the main thread — the recall worker's, or the blocking pool for a table verb — and each call
+//! the main thread, the recall worker's, or the blocking pool for a table verb, and each call
 //! drains its own autorelease pool, because neither thread has a run loop to drain one.
 //!
-//! **Uncompiled on the Linux builder** — this directory is macOS-only. Checked line by line
+//! **Uncompiled on the Linux builder**: this directory is macOS-only. Checked line by line
 //! against `objc2-vision` 0.3.2's generated `VNRequestHandler.rs` (`initWithData_options`,
 //! `performRequests_error`), `VNRecognizeTextRequest.rs` (`new`, `setRecognitionLevel`,
 //! `setUsesLanguageCorrection`, `setAutomaticallyDetectsLanguage`, `results`) and
-//! `VNObservation.rs` (`topCandidates`, `VNRecognizedText::string` and `::confidence` — the
-//! latter behind `VNTypes` — and `VNDetectedObjectObservation::boundingBox`, an `unsafe fn`
+//! `VNObservation.rs` (`topCandidates`, `VNRecognizedText::string` and `::confidence`, the
+//! latter behind `VNTypes`, and `VNDetectedObjectObservation::boundingBox`, an `unsafe fn`
 //! behind the `objc2-core-foundation` feature that returns a `CGRect`).
 
 use crate::recall::ocr::Recognizer;
@@ -31,7 +31,7 @@ use objc2::AllocAnyThread;
 use objc2_foundation::{NSArray, NSData, NSDictionary};
 use objc2_vision::{VNImageRequestHandler, VNRecognizeTextRequest, VNRequest, VNRequestTextRecognitionLevel};
 
-/// One line Vision read: its best candidate's text and confidence, and where it sat — Vision's
+/// One line Vision read: its best candidate's text and confidence, and where it sat: Vision's
 /// own `boundingBox`, normalised to 0…1 per axis with its origin at the image's bottom-left.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct VisionLine {
@@ -91,7 +91,7 @@ pub(crate) fn read_lines(image: &[u8], language_correction: bool) -> Result<Vec<
     })
 }
 
-/// Vision's reader: the text alone, one line per recognised line — with language correction for
+/// Vision's reader: the text alone, one line per recognised line, with language correction for
 /// search, without it for the text a user takes out of a picture.
 pub struct MacRecognizer;
 
@@ -176,7 +176,7 @@ mod tests {
         out.into_inner()
     }
 
-    /// On a Mac only: Vision itself reads words drawn in a picture — through `MacRecognizer`, and
+    /// On a Mac only: Vision itself reads words drawn in a picture, through `MacRecognizer`, and
     /// through "Copy text from image"'s read of an image clip (`recall::image_text`).
     #[test]
     fn rendered_words_are_read_by_vision_and_by_the_image_text_verbs() {
@@ -206,17 +206,17 @@ mod tests {
         assert!(words.contains("HELLO") && words.contains("WORLD"), "the verbs read {words:?}");
     }
 
-    /// On a Mac only: a code comes back exactly as drawn — the reason "Copy text from image" reads
+    /// On a Mac only: a code comes back exactly as drawn, the reason "Copy text from image" reads
     /// with language correction off (`recognize_exact`), which tables measured "fixing" codes, IDs
     /// and part numbers towards dictionary words.
     ///
-    /// Not `AB12CD34`: this 5×7 `D` is a `0` to anyone — Vision read "AB12C034" — and the test is
+    /// Not `AB12CD34`: this 5×7 `D` is a `0` to anyone, Vision read "AB12C034", and the test is
     /// about correction, not about a glyph that is ambiguous as drawn.
     #[test]
     fn a_code_in_a_picture_is_read_back_exactly() {
         let png = rendered_png("AB12CE34", 12);
         let exact = MacRecognizer.recognize_exact(&png).unwrap().expect("Vision read no text in the picture");
-        // Printed, not asserted — what the corrected reader makes of the same picture, so a run with
+        // Printed, not asserted, what the corrected reader makes of the same picture, so a run with
         // `--nocapture` shows whether this test tells the two readers apart.
         eprintln!("corrected: {:?}, exact: {exact:?}", MacRecognizer.recognize(&png));
         assert_eq!(exact.trim(), "AB12CE34", "Vision, uncorrected, read {exact:?}");

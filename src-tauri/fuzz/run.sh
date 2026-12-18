@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Dibs's fuzz targets and run them — several at once, each for a fixed time.
+# Build Dibs's fuzz targets and run them, several at once, each for a fixed time.
 #
 #   src-tauri/fuzz/run.sh list                          the targets
 #   src-tauri/fuzz/run.sh build                         build them all (nightly, cargo-fuzz)
@@ -41,7 +41,7 @@ max_len() {
 }
 
 # After a build, delete the builds it superseded. Nightly cargo keeps each unit in
-# build/<package>/<hash>/, and a new hash — a version bump, a lock-file change, a new nightly — is a
+# build/<package>/<hash>/, and a new hash, a version bump, a lock-file change, a new nightly, is a
 # new ~200 MB copy of every target while the last one stays: 351 copies, 48 GB, on the builder on
 # 2026-10-29. The current build of a target is the one its uplifted binary in $bin is a hard link
 # of; every other dibs-fuzz unit is an old one. Old builds of the dibs library itself are those
@@ -104,8 +104,8 @@ case "${1:-}" in
     [ $# -gt 0 ] || set -- $(all_targets)
     build
     mkdir -p "$home/logs"
-    # Hard links, run from a directory of their own, so a build started while this runs — a repro,
-    # the next round — replaces the binaries in target/ without touching the ones fuzzing: the linker
+    # Hard links, run from a directory of their own, so a build started while this runs, a repro,
+    # the next round, replaces the binaries in target/ without touching the ones fuzzing: the linker
     # writes a new file and cargo links it into place, so the old inode stays the running one's.
     # They were copies, ~200 MB a target and 5.5 GB a round, and a killed round left them behind.
     # libFuzzer's fork mode puts its per-job corpora under TMPDIR (1.6 GB each, seen in /tmp): here

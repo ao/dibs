@@ -4,8 +4,8 @@
  * What a latched choice points at.
  *
  * A target is `(kind, id)` rather than an id alone because the id spaces are not
- * shared — a clip id is a uuid, an app id is a bundle identifier, an action id is a
- * dotted name — and the ranker has to compare candidates *across* kinds to decide
+ * shared, a clip id is a uuid, an app id is a bundle identifier, an action id is a
+ * dotted name, and the ranker has to compare candidates *across* kinds to decide
  * what goes first in a mixed list.
  */
 export type LatchTargetKind = "clip" | "note" | "app" | "action" | "chat";

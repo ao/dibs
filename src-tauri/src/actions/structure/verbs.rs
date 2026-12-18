@@ -10,8 +10,8 @@
 //!
 //! ## Why "Paste as" opens a preview rather than pasting
 //!
-//! A conversion is a guess about what the user copied — which row is the header, where a
-//! column ends, whether `02134` is a number — and a paste is the one action that sends the
+//! A conversion is a guess about what the user copied, which row is the header, where a
+//! column ends, whether `02134` is a number, and a paste is the one action that sends the
 //! guess somewhere the user cannot take it back from inside Dibs. So the paste verbs
 //! name a view (`ActionResult::Reveal`, `structure` or `structure:<format>`), the panel
 //! shows the converted text, and ↵ there pastes through `paste_structure`, which converts
@@ -48,7 +48,7 @@ pub struct Deps {
 }
 
 impl Deps {
-    /// The text verbs alone — no HTML flavour, no model, no recogniser.
+    /// The text verbs alone: no HTML flavour, no model, no recogniser.
     pub fn text_only() -> Deps {
         Deps {
             html: Arc::new(|_| Ok(None)),
@@ -137,7 +137,7 @@ impl Verdicts {
 
 /// Whether the clip's preview is the start of a longer text. The preview is an exact
 /// prefix of the plain text (`capture::pipeline::preview_text`), so it is partial exactly
-/// when the plain flavour is longer — the rule `format.ts`'s `previewIsPartial` uses.
+/// when the plain flavour is longer, the rule `format.ts`'s `previewIsPartial` uses.
 fn preview_is_partial(clip: &Clip) -> bool {
     clip.flavors
         .iter()
@@ -312,7 +312,7 @@ async fn read_html(read: &HtmlReader, clip_id: &str) -> Result<Option<String>> {
 
 // ─── From an image ───────────────────────────────────────────────────────────
 
-/// `structure.fromImage`: a picture of a table, read into a Markdown table clip — which
+/// `structure.fromImage`: a picture of a table, read into a Markdown table clip, which
 /// the text verbs then convert to anything else.
 struct FromImage {
     recognizer: Arc<dyn TextRecognizer>,
@@ -340,7 +340,7 @@ impl Action for FromImage {
     }
 
     fn applies_to(&self, clip: &Clip) -> bool {
-        // As `image.save`: not hidden, and an image the gated read can hand out — within the bound
+        // As `image.save`: not hidden, and an image the gated read can hand out, within the bound
         // the text verbs read to (`recall::image_text::readable_picture`), so a picture too large to
         // read is not offered a verb that would only refuse.
         !crate::store::clips::is_secret(clip) && crate::recall::image_text::readable_picture(clip).is_some()
@@ -359,8 +359,8 @@ impl Action for FromImage {
             return Err(ActionError::Failed(crate::recall::image_text::too_large()));
         }
         let (read, recognizer, id) = (self.read.clone(), self.recognizer.clone(), clip.id.clone());
-        // A database read and a recognition pass — hundreds of milliseconds on a big
-        // screenshot — on a blocking thread.
+        // A database read and a recognition pass, hundreds of milliseconds on a big
+        // screenshot, on a blocking thread.
         let lines = tokio::task::spawn_blocking(move || {
             let Some((_, bytes)) = read(&id).map_err(ActionError::Failed)? else {
                 return Err(ActionError::Failed("that clip has no image to read".to_owned()));
@@ -462,7 +462,7 @@ mod tests {
     use crate::contracts::ClipFlavor;
     use serde_json::json;
 
-    /// A clip whose preview is the whole text — unlike `actions::testing::clip`, which
+    /// A clip whose preview is the whole text, unlike `actions::testing::clip`, which
     /// keeps 64 characters.
     fn clip(kind: ClipKind, text: &str) -> Clip {
         let mut clip = crate::actions::test_support::clip(kind, text);
@@ -628,7 +628,7 @@ mod tests {
         assert!(matches!(result, ActionResult::Toast { .. }), "{result:?}");
     }
 
-    /// The re-check of img-text (#7): the text verbs' bound, here too — not offered on a picture
+    /// The re-check of img-text (#7): the text verbs' bound, here too, not offered on a picture
     /// over it, and, run anyway, refused before a byte is read, saying why.
     #[test]
     fn a_picture_over_the_bound_is_neither_offered_nor_read_for_a_table() {

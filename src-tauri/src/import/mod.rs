@@ -1,5 +1,5 @@
 //! Bring another clipboard manager's history into Dibs: Maccy, Clipy (1.3 and later) and Flycut
-//! (spec 0.5.0 §6.4) — the switching path from Maccy's base.
+//! (spec 0.5.0 §6.4), the switching path from Maccy's base.
 //!
 //! **Each item goes through the capture pipeline** (`capture::record_import`), as the pasteboard it
 //! would have been (`snapshot`), copied from the app the source names. So the privacy gate, the
@@ -28,7 +28,7 @@
 //! 1.3 moves it into `sqlite.db` the first time it opens, so the row says to update Clipy.
 //!
 //! **Nothing in the source changes.** SQLite sources are opened read-only, `query_only` and with
-//! `trusted_schema` off, inside one read transaction — and `immutable` when the app is not running
+//! `trusted_schema` off, inside one read transaction, and `immutable` when the app is not running
 //! (no `-wal`, `-shm` or `-journal` beside the file), so not even those are made in its folder. **Nothing inside `~/Library/Containers/` is
 //! opened or listed before the user clicks Import**: since macOS 14 reading another developer's
 //! container asks the user, and a refusal becomes a "Choose Maccy's folder…" button, since a folder
@@ -51,7 +51,7 @@ use std::path::{Path, PathBuf};
 
 /// Why an import could not start, or stopped. Each has its own sentence on screen
 /// (`transferCopy.ts`'s `failure`), keyed by [`ImportError::kind`]; none carries the source's
-/// content, and only `NotPermitted` a path — the folder to choose, which is the source's own.
+/// content, and only `NotPermitted` a path, the folder to choose, which is the source's own.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ImportError {
     #[error("no history where this app keeps it")]
@@ -73,7 +73,7 @@ pub enum ImportError {
     TooLarge,
     #[error("Dibs is already importing or exporting")]
     Busy,
-    /// Capture is paused (`tray::paused_in`) — by the user, or by the settings safe mode, which
+    /// Capture is paused (`tray::paused_in`), by the user, or by the settings safe mode, which
     /// pauses it because the apps and patterns the user excluded are not known. An import records
     /// as a copy does, so it waits for the pause as the poller does (finding F4-2).
     #[error("capture is paused")]
@@ -131,7 +131,7 @@ impl From<rusqlite::Error> for ImportError {
 
 /// The checks every source file gets before it is opened: it is there, it is a regular file and not
 /// a link (`symlink_metadata`, so a link is seen and never followed), it is at most `cap` bytes, and
-/// this process may read it — opened once with `O_NOFOLLOW`, so a refusal from macOS is a
+/// this process may read it, opened once with `O_NOFOLLOW`, so a refusal from macOS is a
 /// [`ImportError::NotPermitted`] and not SQLite's vaguer "unable to open".
 pub fn check_source_file(path: &Path, cap: Option<u64>) -> Result<std::fs::File, ImportError> {
     check_source_file_with(path, cap, &|| {})
@@ -182,11 +182,11 @@ fn check_source_file_with(
 
 /// A SQLite source, opened so that nothing in it changes: read-only, `query_only`, with the
 /// schema's own SQL (triggers, views, generated columns) not trusted, and inside one read
-/// transaction, so every row comes from one consistent moment even while the other app writes —
+/// transaction, so every row comes from one consistent moment even while the other app writes,
 /// a WAL's uncheckpointed rows included.
 ///
 /// **And nothing beside it is made.** A read-only connection to a WAL database whose app closed it
-/// cleanly — no `-wal`, no `-shm` — creates both in the app's folder, and cannot checkpoint them
+/// cleanly, no `-wal`, no `-shm`, creates both in the app's folder, and cannot checkpoint them
 /// away (SQLite's `wal.html`, "Read-Only Databases"): a write into Maccy's container that stays,
 /// and an open that fails outright where the folder may be read but not written (review I5). So
 /// with neither there, nor a `-journal`, the app is not writing it and it is opened `immutable`,

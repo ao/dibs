@@ -9,21 +9,21 @@
 //! # THE ORDER OF A ROUND, AND WHY EACH STEP IS WHERE IT IS
 //!
 //! 1. **Retired?** A Nest some Mac chose "Erase synced data" on is not written to again.
-//! 2. **Pull** every object not yet read to its end — this device's own included, which is how a Mac
+//! 2. **Pull** every object not yet read to its end, this device's own included, which is how a Mac
 //!    restored from a backup learns what it had already published.
 //! 3. **Merge** the new records into the lattice.
 //! 4. **Stamp** this Mac's queued changes, AFTER the pull: every stamp is issued above everything
 //!    the Nest holds, including stamps this Mac issued before a backup restore took its counter back.
 //! 5. **Commit durably**, in one transaction with `F_FULLFSYNC`: the lattice, the counter, the
-//!    records and the segment number they will be published as — the ruling of 2026-10-28, "the
+//!    records and the segment number they will be published as, the ruling of 2026-10-28, "the
 //!    counter is persisted durably before publishing". A crash after this re-publishes the same
 //!    records under the same number (`publish` sees the same plaintext and calls it success); a
 //!    crash before it re-stamps them, above everything, from the queue that is still there.
 //! 6. **Publish** blobs, then segments, then this Mac's registry entry.
 //! 7. **Apply** what changed to this Mac's history.
 //!
-//! Steps 3 to 5 fold into the lattice IN PLACE — a lattice of the whole history, which a clone per
-//! record made quadratic — and only the entries they touched are written. A failure anywhere
+//! Steps 3 to 5 fold into the lattice IN PLACE, a lattice of the whole history, which a clone per
+//! record made quadratic, and only the entries they touched are written. A failure anywhere
 //! between the first fold and the commit reloads the lattice from the database, which still holds
 //! the last commit; what the round read is read again next round, because its resume points were
 //! not committed either (`a_round_that_fails_after_its_pull_loses_nothing_it_read`).
@@ -32,7 +32,7 @@
 //! restored, with its old log evicted, cannot know what its counter already issued until it has
 //! read it (`while_this_macs_own_segments_are_still_in_icloud_it_stamps_nothing`).
 //!
-//! # THE GIVE-UP POLICY — bounded counts, never a clock
+//! # THE GIVE-UP POLICY: bounded counts, never a clock
 //!
 //! An object that is not whole is one of four things, and the reader tells them apart by what it
 //! can count:
@@ -48,18 +48,18 @@
 //!   during both read attempts. No mixed bytes are used; the visible status says the object remains
 //!   pending, and the next round reads it again.
 //! * **Short and authentic** (`crypto::Stop::Truncated`, a record cut mid-way): a download in flight.
-//!   Not read again while the folder lists it at the same length and stamp — the round counts it
+//!   Not read again while the folder lists it at the same length and stamp, the round counts it
 //!   from the listing. Only when its length has not moved for [`Config::stall_polls`] rounds IN
-//!   A ROW while the provider says it is on this Mac is it given up on — a file that is downloaded
+//!   A ROW while the provider says it is on this Mac is it given up on, a file that is downloaded
 //!   and short is not "still arriving", and its declared length, which an attacker without the
 //!   secret can forge to look perpetually in flight, is not believed forever.
 //! * **A chunk with all its bytes present that fails its tag**: damage or tampering. No download in
-//!   flight explains it, so it gets [`Config::failure_polls`] chances — one more read, in case the
-//!   provider was mid-replace — and is then given up on, with a reason.
+//!   flight explains it, so it gets [`Config::failure_polls`] chances, one more read, in case the
+//!   provider was mid-replace, and is then given up on, with a reason.
 //!
 //! **NONE OF A SEGMENT IS APPLIED UNTIL IT IS WHOLE** (the 0.4.0 security review, item #3). Its
 //! prefix authenticates, and until 2026-10-29 it was folded as it arrived; but a cut or a changed
-//! byte needs no secret, and what it takes off may be the undoing of what it leaves — the hide of a
+//! byte needs no secret, and what it takes off may be the undoing of what it leaves, the hide of a
 //! clip the segment copies. So a cut segment, and a damaged one, contribute nothing.
 //!
 //! A given-up object is reported (`Problem::Damaged` names it) and not read again until its length
@@ -73,15 +73,15 @@
 //!   retirement statements are read again only when their length or stamp moves.
 //! * **Nothing deleted passes for nothing written.** Each Mac's registry entry carries its HEAD
 //!   (`devices::Head`): how many log segments it published, and a keyed chain over them. A reader
-//!   keeps the highest head it has seen — an older copy of the file put back lowers nothing — and
+//!   keeps the highest head it has seen, an older copy of the file put back lowers nothing, and
 //!   expects every segment it counts; one missing is waited for like a file iCloud has not brought
 //!   ([`Config::download_polls`] rounds, the clips only that Mac copied held back), then named. A
 //!   recomputed chain that is not the head's means a segment was replaced under its own number:
 //!   that Mac's segments are read again, once, then it is said. A retirement statement seen and
-//!   then removed before it could be read is said too — and one at the name of a Mac this one knows
+//!   then removed before it could be read is said too, and one at the name of a Mac this one knows
 //!   in its Nest STOPS the round at once, with no wait and no "Forget that Mac": seen, it was no file
 //!   on its way (the re-check of the 0.4.0 integration). And a Mac this one has seen whose files are
-//!   ALL gone — no registry entry, no segment, no retirement statement, no word that it left — is
+//!   ALL gone, no registry entry, no segment, no retirement statement, no word that it left, is
 //!   what an "Erase synced data" looks like with its statement taken away: from the first round it
 //!   is seen, this Mac sends nothing (it still reads and applies), and after the same bounded wait
 //!   the round STOPS and says so, rather than publish on into a Nest the user may have retired. A
@@ -90,17 +90,17 @@
 //!   a copy of its old files put back, and anything written by a holder of the secret.
 //! * **A Mac that left keeps a floor.** "Join another Mac" removes this Mac's segments from the Nest
 //!   it leaves and leaves its registry entry as `left`, past every number it used and at the
-//!   counter it reached; joining again — over a fresh database, as a rejoin has — starts above both
+//!   counter it reached; joining again, over a fresh database, as a rejoin has, starts above both
 //!   ([`Engine::remove_own_objects`]).
 //! * **A folder renamed by case is never silently passed over** (`keys::recognise_folded`).
 //! * **A Nest the service set aside is passed over without a word**: segments sealed under a key id
-//!   in [`Config::set_aside_keys`] — a retired Nest, or the one the user started beside — or one
+//!   in [`Config::set_aside_keys`], a retired Nest, or the one the user started beside, or one
 //!   another Mac of this Nest tells it set aside (`devices::Tells`, so a Mac that joins later sets
 //!   aside what it never held the key to) are not counted as another key's, and no segment under
 //!   another key is read past its header, or again while it does not change. But never one at a number a head of THIS Nest counts: a Mac's
 //!   directory is named by this Nest's secret, so nothing under another key belongs there, and a
 //!   header naming a set-aside key (public, in every one of that Nest's files) is no way to make a
-//!   segment vanish — it is missing, and said, as a deleted one is.
+//!   segment vanish, it is missing, and said, as a deleted one is.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -126,7 +126,7 @@ use super::{DeviceUuid, SyncError};
 /// The format this build writes, as the registry reports it.
 pub const NEST_FORMAT: u16 = 1;
 
-/// How the engine behaves. Every number is a count of rounds or records — but one: how long a file
+/// How the engine behaves. Every number is a count of rounds or records, but one: how long a file
 /// another Mac counted as published may be missing before it is named, or before a Mac whose files
 /// have all gone stops the round ([`Config::missing_wait`]), which is a duration on the engine's
 /// wait clock with a count of rounds as its floor.
@@ -148,7 +148,7 @@ pub struct Config {
     pub download_polls: u32,
     /// How long, on the engine's WAIT CLOCK ([`Engine::set_wait_clock`]), a segment another Mac's
     /// head counts may be missing before it is named, and a Mac whose files have all gone before
-    /// the round stops — and never fewer than [`Config::download_polls`] rounds. A duration, not
+    /// the round stops, and never fewer than [`Config::download_polls`] rounds. A duration, not
     /// rounds alone: the service runs a round for every change, so twenty rounds can pass in a
     /// minute of copying while iCloud has not yet brought a registry entry's segment.
     pub missing_wait: std::time::Duration,
@@ -164,9 +164,9 @@ pub struct Config {
     pub blob_attempts: u32,
     /// Key ids of the synced copies this Mac knows are not the one it syncs, and sets aside without
     /// a word: retired (here, or by a retirement statement it read) and the ones the user chose to
-    /// sync beside with "Start a new synced copy here" — the service keeps them in `sync-nests.json`
+    /// sync beside with "Start a new synced copy here", the service keeps them in `sync-nests.json`
     /// (`service::Nests`). A segment sealed under one is that copy's, never "a different sync key"
-    /// ([`Problem::WrongKey`]) — which, for a copy whose Macs are gone, would be a problem for ever —
+    /// ([`Problem::WrongKey`]), which, for a copy whose Macs are gone, would be a problem for ever,
     /// and is not read again while it does not change. Never one at a number a head of THIS Nest
     /// counts: a Mac's directory is named by this Nest's secret, so that one is missing, and said.
     pub set_aside_keys: BTreeSet<crypto::KeyId>,
@@ -253,57 +253,57 @@ pub enum Problem {
     /// "Erase everything" on this Mac could not be queued for the other Macs, and why. No round
     /// runs until it is (`service::UnsentErase`).
     EraseNotSent { why: String },
-    /// This Mac's changes — its history being seeded, a change the user made — could not be saved
+    /// This Mac's changes, its history being seeded, a change the user made, could not be saved
     /// for the other Macs, and why: a full disk, the sync database refusing a write. Tried again
     /// each round; until then nothing is "Synced" (upgrade #6).
     NotSaved { why: String },
-    /// Changes from the other Macs that wait here — a board at the most boards this Mac keeps, a
-    /// name another board here still holds — and why, the first of them. NOT A FAILURE (re-check b):
+    /// Changes from the other Macs that wait here, a board at the most boards this Mac keeps, a
+    /// name another board here still holds, and why, the first of them. NOT A FAILURE (re-check b):
     /// said as information, and alone it leaves the state what it is; tried again as things change.
     Waiting { count: usize, why: String },
-    /// Every file of a Mac this one has seen has gone from the folder — no registry entry, no
-    /// segment, no retirement statement, no word that it left — so this Mac stopped sending: the
+    /// Every file of a Mac this one has seen has gone from the folder, no registry entry, no
+    /// segment, no retirement statement, no word that it left, so this Mac stopped sending: the
     /// shape of an "Erase synced data" whose statement was taken away. `device` is its id, for
     /// "Forget that Mac" ([`Engine::forget_mac`]); `name` what it was called, when this Mac knew.
     Vanished { device: String, name: String },
-    /// The provider made a second copy of one of Dibs's folders — `devices 2`, `devices (1)` — when
+    /// The provider made a second copy of one of Dibs's folders, `devices 2`, `devices (1)`, when
     /// two Macs created it at about the same time (providers.md R17). What is in it is not read, and
     /// may be a Mac's history: said, never silently passed over. `folder` is its path in the sync
     /// folder.
     DuplicateFolder { folder: String },
     /// Conflict copies the provider made of Dibs's files (providers.md R25): `log-000042 2.dibs`,
     /// `… (Ann's conflicted copy …)`, `….sync-conflict-…`, `-MacBook Pro`, `.Conflict`. Never read,
-    /// never deleted. `segments` of them are copies of another Mac's sealed segments — two Macs
-    /// wrote as one (a copy of this Mac's own is [`Problem::IdentityConflict`]) — and only those make
+    /// never deleted. `segments` of them are copies of another Mac's sealed segments, two Macs
+    /// wrote as one (a copy of this Mac's own is [`Problem::IdentityConflict`]), and only those make
     /// it a failure: a copy of a blob or a registry entry is harmless, said as information.
     ConflictCopies { count: usize, segments: usize },
     /// Resilio Sync shows files of the folder as placeholders (Selective Sync, providers.md R22), so
     /// this Mac cannot read them. Never deleted: deleting a placeholder deletes the file everywhere.
     SelectiveSync { count: usize },
-    /// A Mac this one synced with says, in its own entry, that it left this folder — it moved to
-    /// another, or joined another synced copy — so it no longer syncs with this Mac (the final
+    /// A Mac this one synced with says, in its own entry, that it left this folder, it moved to
+    /// another, or joined another synced copy, so it no longer syncs with this Mac (the final
     /// round's L15). Said by the service until the user says they meant it.
     LeftFolder { device: String, name: String },
-    /// The service carrying the folder stopped taking this Mac's files — its storage is full, or
-    /// it refused the upload — and why, in its words (the final round's L9). Said by the service.
+    /// The service carrying the folder stopped taking this Mac's files, its storage is full, or
+    /// it refused the upload, and why, in its words (the final round's L9). Said by the service.
     NotUploading { why: String },
     /// One of THIS Mac's own files could not be put in the folder, and why. Tried again each round;
     /// nothing newer of this Mac's is sent until it is there. Not [`Problem::Damaged`], whose remedy
     /// is another Mac's (the providers re-check's C6).
     NotPublished { key: String, why: String },
     /// A statement that sync was ended on this folder, seen listed, was removed before this Mac could
-    /// read it. `stopped`: it was at the name of a Mac in this synced copy, so THE ROUND STOPS —
+    /// read it. `stopped`: it was at the name of a Mac in this synced copy, so THE ROUND STOPS,
     /// nothing is stamped, published or applied until the user erases here or joins the copy that
     /// followed (C6). Otherwise another copy's, and said.
     StatementRemoved { key: String, stopped: bool },
     /// macOS will not let this Mac list the sync folder, or its `devices/` (providers.md R35): read
-    /// as empty, every other Mac would look gone. `privacy`: refused by Privacy & Security (EPERM —
+    /// as empty, every other Mac would look gone. `privacy`: refused by Privacy & Security (EPERM:
     /// Files & Folders, a File Provider's grant); otherwise by the folder's own permissions.
     NotPermitted { privacy: bool },
 }
 
 impl Problem {
-    /// Whether this is something wrong — everything but a wait, and conflict copies of nothing
+    /// Whether this is something wrong, everything but a wait, and conflict copies of nothing
     /// that matters.
     pub fn is_failure(&self) -> bool {
         match self {
@@ -322,12 +322,12 @@ pub enum SyncNote {
     AliasMoved { id: String, letter: String, from_hash: String, to_hash: String },
     /// "History was erased on <device>": the other Macs were told, as decided on 2026-10-28.
     HistoryErased { id: String, device_name: String, erased_at: String },
-    /// Two live boards (or snippets) whose names fold to one — two Macs each had a `;sig` when one
-    /// joined — and this one is shown by the suffix rule as `shown_as`, `;sig-2` (design §5.2: "a
+    /// Two live boards (or snippets) whose names fold to one, two Macs each had a `;sig` when one
+    /// joined, and this one is shown by the suffix rule as `shown_as`, `;sig-2` (design §5.2: "a
     /// notice says so once", final-upgrade-firstrun #5). `collection` is `boards` or `snippets`.
     NameTaken { id: String, collection: String, name: String, shown_as: String },
     /// A change of this item could not be sent and stays on this Mac alone (D14): `collection` and
-    /// `item` name it — a note by id, a clip by hash — and `why` says why. Until it is dismissed, or
+    /// `item` name it, a note by id, a clip by hash, and `why` says why. Until it is dismissed, or
     /// a later change of the item goes.
     NotSent { id: String, collection: String, item: String, why: String },
 }
@@ -404,7 +404,7 @@ pub struct RoundReport {
     pub not_sent: usize,
 }
 
-/// What [`Engine::record`] did with a change — `intake`'s, named here too for the engine's callers.
+/// What [`Engine::record`] did with a change: `intake`'s, named here too for the engine's callers.
 pub use super::intake::Admission;
 
 fn sql(e: PersistError) -> SyncError {
@@ -454,10 +454,10 @@ pub struct Engine {
     /// wait is bounded per seed, as a clip's hold-back is per clip (`held_rounds`).
     seed_waited: u32,
     /// Whether this Mac publishes: false, nothing is stamped or written to the Nest but this Mac's
-    /// registry entry — the owner's ruling 1, a Mac alone uploads nothing (`service`). True for
+    /// registry entry, the owner's ruling 1, a Mac alone uploads nothing (`service`). True for
     /// an engine on its own.
     publishing: bool,
-    /// The apply step left boards or snippets waiting (re-check b): how many, and why the first —
+    /// The apply step left boards or snippets waiting (re-check b): how many, and why the first,
     /// said every round as `Problem::Waiting`, and planned again every [`WAITS_EVERY`] rounds, not
     /// every round, when nothing else changed.
     waits: Option<(usize, String)>,
@@ -486,24 +486,24 @@ pub struct Engine {
     /// The Macs whose files have all gone that the last round stopped for: the ones
     /// [`Engine::forget_mac`] may forget.
     vanished: BTreeSet<String>,
-    /// Blobs step 6b answered — sent again, or passed over (hidden here, not held here) — with the
+    /// Blobs step 6b answered, sent again, or passed over (hidden here, not held here), with the
     /// folder's listing of each (length and stamp, `None` for not listed) as it was after: a report
     /// still standing is not answered again until the blob has changed in the folder. The outer
     /// `None` is "sent this round, not listed since". In memory: a restart answers one at most once more.
     sent_again: BTreeMap<String, Option<Listing>>,
-    /// The Macs whose files have all gone that the last round waited for, sending nothing, by name
-    /// — a folder tidied by hand looks like this for the whole wait ([`Engine::holding_for`]).
+    /// The Macs whose files have all gone that the last round waited for, sending nothing, by name,
+    /// a folder tidied by hand looks like this for the whole wait ([`Engine::holding_for`]).
     holding_for: Vec<String>,
-    /// The Macs whose own entry in the folder says they left it — joined another copy, or moved to
-    /// another folder — by id, with the name this Mac last knew ([`Engine::left_here`]).
+    /// The Macs whose own entry in the folder says they left it, joined another copy, or moved to
+    /// another folder, by id, with the name this Mac last knew ([`Engine::left_here`]).
     left_here: BTreeMap<String, String>,
     /// Conflict copies of sealed segments, opened under the key once each (`providers::Findings::verify`).
     copy_verdicts: super::providers::CopyVerdicts,
-    /// Which clip's flavour each blob name is — `(hash, uti, size)` — as this Mac's cached content
+    /// Which clip's flavour each blob name is, `(hash, uti, size)`, as this Mac's cached content
     /// names them: what step 6b looks a blob up in (the final hunt's D4). Built from every content
     /// row the first time a round has a blob to send again, and kept in step with each row a round
     /// writes after, so a folder writer who cuts a blob every round costs a lookup a round, not a
-    /// read of every clip's content. An entry may be stale — the clip hidden, gone or erased since:
+    /// read of every clip's content. An entry may be stale, the clip hidden, gone or erased since:
     /// what is sent is checked against the lattice and this Mac's history first, as before.
     blob_sources: Option<BlobSources>,
     /// A round has pulled the folder and committed what it folded since this engine opened
@@ -514,7 +514,7 @@ pub struct Engine {
 /// Blob name → the clip, type and size it is a flavour of (`Engine`'s `blob_sources`).
 type BlobSources = BTreeMap<String, (String, String, u64)>;
 
-/// What the folder lists of an object — its length and stamp — or `None` for not listed.
+/// What the folder lists of an object, its length and stamp, or `None` for not listed.
 type Listing = Option<(u64, Option<u64>)>;
 
 /// A registry entry or a retirement statement as last read.
@@ -555,8 +555,8 @@ const RELIED: &str = "relied_blobs";
 /// (`persist::SEALED_STATE`): a clip's is named by its hash.
 pub const NOT_SENT: &str = "not_sent";
 
-/// A change that would not encode (D14): the item it was of — `clips` and a hash, `notes` and an
-/// id — why, and the stamp it would have had, which makes each failure a note of its own.
+/// A change that would not encode (D14): the item it was of, `clips` and a hash, `notes` and an
+/// id, why, and the stamp it would have had, which makes each failure a note of its own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct NotSent {
     collection: String,
@@ -595,8 +595,8 @@ fn subject_of(change: &LocalChange) -> (String, String) {
 ///
 /// The chain is recomputed here from the segments themselves (`NestKey::chain_step`), so a reader
 /// whose recomputed chain reaches the head's end with a different value knows the segments in the
-/// folder are not the ones the device published — one replaced under its own number, the reuse
-/// review item #7 found — and reads that device's segments again, once, before it says so.
+/// folder are not the ones the device published, one replaced under its own number, the reuse
+/// review item #7 found, and reads that device's segments again, once, before it says so.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct Tracked {
     /// The highest head seen, by [`Head::rank`]. An older copy of the registry file lowers nothing.
@@ -621,8 +621,8 @@ struct Tracked {
     /// whose files have all gone calls it ([`Problem::Vanished`]).
     #[serde(default)]
     name: String,
-    /// `head.left` was set by a FORGET — this Mac's "Forget that Mac", or one another Mac told
-    /// (`devices::Tells::forgotten`) — and not by the device's own word that it left: taken back
+    /// `head.left` was set by a FORGET, this Mac's "Forget that Mac", or one another Mac told
+    /// (`devices::Tells::forgotten`), and not by the device's own word that it left: taken back
     /// the moment the device has a file in the folder again (the final hunt's D3).
     #[serde(default)]
     forgot: bool,
@@ -634,8 +634,8 @@ struct Tracked {
 }
 
 impl Tracked {
-    /// Take a higher head. A device whose range now starts past where this Mac's chain is — it left
-    /// and came back, or this Mac never read its first segments — is followed from the head's base.
+    /// Take a higher head. A device whose range now starts past where this Mac's chain is, it left
+    /// and came back, or this Mac never read its first segments, is followed from the head's base.
     fn adopt(&mut self, key: &NestKey, device: &[u8; 16], head: &Head) {
         self.head = head.clone();
         if head.from > self.next {
@@ -663,8 +663,8 @@ impl Tracked {
         }
     }
 
-    /// The head this Mac publishes for itself: the segments it has chained, or — if a segment of
-    /// its own is missing and its chain stopped short — what it published before, never less.
+    /// The head this Mac publishes for itself: the segments it has chained, or, if a segment of
+    /// its own is missing and its chain stopped short, what it published before, never less.
     fn own_head(&self, lamport: u64) -> Head {
         let (count, chain) = if self.next >= self.head.end() {
             (self.next.saturating_sub(self.head.from), self.chain.clone())
@@ -703,8 +703,8 @@ fn miscased_dir(key: &str) -> Option<String> {
     Some(dirs[..=at].join("/"))
 }
 
-/// How often, in rounds, the apply step tries again what only waits — a board at the cap, a name
-/// another board here still holds — when nothing else has changed: a wait is not a failure, and the
+/// How often, in rounds, the apply step tries again what only waits, a board at the cap, a name
+/// another board here still holds, when nothing else has changed: a wait is not a failure, and the
 /// whole history is not planned again every round for one.
 pub const WAITS_EVERY: u32 = 10;
 
@@ -717,14 +717,14 @@ impl fmt::Debug for Engine {
 impl Engine {
     /// Open the engine over `conn` (whose `sync_*` tables exist), the Nest, and the Nest's secret.
     ///
-    /// Rows sealed for a different secret are forgotten — they belong to a Nest this Mac no longer
+    /// Rows sealed for a different secret are forgotten, they belong to a Nest this Mac no longer
     /// holds the key to, and nobody can read them. A lattice with unreadable rows is rebuilt from the
     /// Nest by forgetting every resume point.
     pub fn open(conn: Connection, nest: Box<dyn Nest>, key: NestKey, mut cfg: Config) -> Result<Self, SyncError> {
         // A Nest's own key is never set aside in it, whatever a list says.
         cfg.set_aside_keys.remove(&key.key_id());
         let _ = conn.busy_timeout(std::time::Duration::from_secs(5));
-        // What a prune deletes — an erased clip's cached content, its text in the lattice — is
+        // What a prune deletes, an erased clip's cached content, its text in the lattice, is
         // overwritten in the file, as the store's own connection does for an erase
         // (`store::Store::open`), not left in a free page; the WAL is emptied after (`round`).
         let _ = conn.pragma_update(None, "secure_delete", true);
@@ -832,7 +832,7 @@ impl Engine {
         &self.lattice
     }
 
-    /// The lattice as this Mac's database holds it — what a restart would load. Equal to
+    /// The lattice as this Mac's database holds it, what a restart would load. Equal to
     /// [`Engine::lattice`] after every round; the tests assert so after each one.
     pub fn stored_lattice(&self) -> Result<MergeState, SyncError> {
         Ok(self.db().load_lattice().map_err(sql)?.state)
@@ -859,8 +859,8 @@ impl Engine {
     }
 
     /// Whether a round has pulled the folder and committed what it folded since this engine opened:
-    /// until one has, the lattice is what this Mac last knew, and what another Mac did meanwhile —
-    /// while sync was off here — is not in it (the reconcile's Items phase waits for it, the final
+    /// until one has, the lattice is what this Mac last knew, and what another Mac did meanwhile,
+    /// while sync was off here, is not in it (the reconcile's Items phase waits for it, the final
     /// re-check #9).
     pub fn has_pulled(&self) -> bool {
         self.pulled
@@ -874,7 +874,7 @@ impl Engine {
 
     /// The set-aside copies this Mac's entry tells, at most [`devices::MAX_TOLD`] of `set_aside`
     /// (the final hunt's D2). Chosen by what a Mac joining later needs, never by key id: thirty-two
-    /// ids smaller than a real one — told by a Mac of this Nest, and so set aside here too — pushed
+    /// ids smaller than a real one, told by a Mac of this Nest, and so set aside here too, pushed
     /// the real one out of every entry, and a Mac that joined later called that copy's files still
     /// in the folder "a different sync key". So first the copies whose files are in the folder now
     /// (`in_folder`, this round's), then the ones this Mac set aside on its own word (retired here,
@@ -895,8 +895,8 @@ impl Engine {
     }
 
     /// The engine's WAIT CLOCK: how much time has passed since the engine opened. The default is
-    /// the process's monotonic clock — which stops while the Mac sleeps, when iCloud brings nothing
-    /// either — and a test sets its own. Its reading is kept with the sync state each round and the
+    /// the process's monotonic clock, which stops while the Mac sleeps, when iCloud brings nothing
+    /// either, and a test sets its own. Its reading is kept with the sync state each round and the
     /// next run goes on from it, so it never goes back, and a wall clock set back or forward moves
     /// no wait.
     pub fn set_wait_clock(&mut self, clock: Box<dyn Fn() -> std::time::Duration + Send>) {
@@ -912,14 +912,14 @@ impl Engine {
     /// "Forget that Mac": the user says the Mac whose files have all gone ([`Problem::Vanished`])
     /// was theirs and is gone. This Mac stops waiting for its files, as for a Mac that left, and
     /// TELLS the others so in its registry entry, sealed under the Nest's secret
-    /// (`devices::Tells::forgotten`), at the head it last saw of it — published at the next round,
+    /// (`devices::Tells::forgotten`), at the head it last saw of it, published at the next round,
     /// which the stop no longer stops. A Mac that reads it does the same. The way out of the stop
     /// that is not "Erase synced data", the end of the Nest.
     ///
     /// `Ok(false)`, and nothing changed, for a Mac the last round did not stop for: one whose files
     /// are here is never forgotten. And never while a retirement statement of this Nest was seen
-    /// and not read ([`Engine::retirement_seen`]): what the confirmation advises against — forgetting
-    /// the Mac that chose "Erase synced data" — is then refused, not left to the user's reading.
+    /// and not read ([`Engine::retirement_seen`]): what the confirmation advises against, forgetting
+    /// the Mac that chose "Erase synced data", is then refused, not left to the user's reading.
     pub fn forget_mac(&mut self, device: &DeviceUuid) -> Result<bool, SyncError> {
         if self.retirement_seen() || !self.vanished.remove(device.as_str()) {
             return Ok(false);
@@ -947,7 +947,7 @@ impl Engine {
         Ok(true)
     }
 
-    /// Whether this Mac saw a retirement statement of its Nest — at the name of a Mac it knows in it —
+    /// Whether this Mac saw a retirement statement of its Nest, at the name of a Mac it knows in it,
     /// listed, and has not read it: still on its way, or removed before it came. "Forget that Mac"
     /// is refused while it has ([`Engine::forget_mac`]); a removed one stops the round.
     pub fn retirement_seen(&self) -> bool {
@@ -957,7 +957,7 @@ impl Engine {
     }
 
     /// Publish or not: off, a round still reads the Nest, applies what it brings and publishes this
-    /// Mac's registry entry — so a second Mac finds this Nest and asks for its code — and stamps and
+    /// Mac's registry entry, so a second Mac finds this Nest and asks for its code, and stamps and
     /// publishes nothing else (`publishing`).
     pub fn set_publishing(&mut self, publishing: bool) {
         self.publishing = publishing;
@@ -984,7 +984,7 @@ impl Engine {
         intake::queue_many(&self.db(), &self.cfg.policy, &self.lattice, changes, None)
     }
 
-    /// Whether this Mac's history has been seeded into this Nest — false until [`Engine::seed`]
+    /// Whether this Mac's history has been seeded into this Nest, false until [`Engine::seed`]
     /// commits, so a seed a crash cut short is done again at the next start.
     pub fn seeded(&self) -> Result<bool, SyncError> {
         Ok(self.db().state("seeded").map_err(sql)?.as_deref() == Some(self.key.key_id().to_hex().as_str()))
@@ -997,11 +997,11 @@ impl Engine {
     }
 
     /// Read every object in the Nest from the start next round: the Nest is in another folder now.
-    /// The lattice is kept — every record is folded again, which changes nothing it already holds.
+    /// The lattice is kept, every record is folded again, which changes nothing it already holds.
     ///
     /// What the OLD folder's files led this Mac to expect goes too (the re-check of FX-T): the head
     /// of every other Mac, and the retirement statements it saw arriving there. Kept, they were
-    /// expectations of files the new folder never held — the Mac that moved first stopped sending,
+    /// expectations of files the new folder never held, the Mac that moved first stopped sending,
     /// every file of a Mac that had not moved yet being "gone", and each then named the segments
     /// left behind as missing. This Mac's own head goes on from where its chain is, so it counts
     /// what it publishes from here and re-uses no number: the floor is kept.
@@ -1022,8 +1022,8 @@ impl Engine {
         db.set_state(RETIRED_PENDING, "[]").map_err(sql)
     }
 
-    /// Note the folder this engine syncs through, and say whether it is another one than last time
-    /// — `false` the first time. Kept with the sync state, so a folder changed while Dibs was
+    /// Note the folder this engine syncs through, and say whether it is another one than last time:
+    /// `false` the first time. Kept with the sync state, so a folder changed while Dibs was
     /// not running is seen too.
     pub fn note_folder(&self, folder: &str) -> Result<bool, SyncError> {
         let db = self.db();
@@ -1043,7 +1043,7 @@ impl Engine {
     }
 
     /// One round. `now` is the caller's wall clock as an ISO 8601 string, used only for what the
-    /// registry and the notices SAY — no decision here reads it.
+    /// registry and the notices SAY, no decision here reads it.
     pub fn round(&mut self, local: &mut dyn LocalHistory, now: &str) -> Result<RoundReport, SyncError> {
         let mut report = RoundReport::default();
         if self.paused.is_some() {
@@ -1057,7 +1057,7 @@ impl Engine {
         self.rounds += 1;
         let mut problems: Vec<Problem> = Vec::new();
         // "Forget that Mac" is for a Mac THIS round stops for, and no other (`Engine::forget_mac`):
-        // a round that ends before it decides — the folder gone, the Nest retired — stops for none.
+        // a round that ends before it decides, the folder gone, the Nest retired, stops for none.
         self.vanished.clear();
         self.holding_for.clear();
 
@@ -1106,25 +1106,25 @@ impl Engine {
         // One of this Mac's own segments not yet on this Mac: see step 4.
         let mut own_unread = false;
         // Per other Mac: the segments read (or read before), and those still in iCloud and not yet
-        // given up on — for the hold-back in step 7.
+        // given up on, for the hold-back in step 7.
         let mut read_from: BTreeMap<String, u32> = BTreeMap::new();
         let mut awaited_from: BTreeMap<String, u32> = BTreeMap::new();
         // Per device: the log segments listed, the ones skipped as read before, and the digests of
-        // the ones read whole this round — for the heads below.
+        // the ones read whole this round, for the heads below.
         let mut listed_logs: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
         let mut skipped_complete: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
         let mut completed: Vec<(DeviceUuid, u32, [u8; 32])> = Vec::new();
-        // This Mac's own registry entry is listed and not on this Mac yet: what it says — the floor
-        // a rejoining Mac must stay above — is not known, so nothing is stamped or published over it.
+        // This Mac's own registry entry is listed and not on this Mac yet: what it says, the floor
+        // a rejoining Mac must stay above, is not known, so nothing is stamped or published over it.
         let mut own_registry_waiting = false;
         // Every device with a file in the folder that is still its own: one that opens under this
         // Nest's secret, or one on its way (an iCloud placeholder). A Mac with none has vanished
         // (below). Not merely LISTED: a file at one of its names that does not open is not one of
-        // its files, and junk there — no secret needed — kept a Mac publishing into a Nest whose
+        // its files, and junk there, no secret needed, kept a Mac publishing into a Nest whose
         // retirement had been taken away (the re-check of FX-T).
         let mut alive: BTreeSet<String> = BTreeSet::new();
         // Per device: its log segments sealed under another key. No Mac of this Nest writes under
-        // another key into its own directory — the directory's name comes from this Nest's secret —
+        // another key into its own directory, the directory's name comes from this Nest's secret,
         // so one there is not another Nest's: it is that Mac's segment, replaced, and the head that
         // counts it still expects it (the re-check of FX-T).
         let mut foreign_logs: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
@@ -1145,7 +1145,7 @@ impl Engine {
             });
         }
         // A second copy of one of Dibs's folders, made by the provider (R17): what is in it is
-        // listed under the copy's name and never read — and said, because it may be a Mac's history.
+        // listed under the copy's name and never read, and said, because it may be a Mac's history.
         let mut found = super::providers::findings(&keys, &self.cfg.device);
         found.verify(self.nest.as_ref(), &self.key, &listed, &mut self.copy_verdicts);
         problems.extend(found.problems());
@@ -1278,8 +1278,8 @@ impl Engine {
             }
         }
         if retired {
-            // Another Mac chose "Erase synced data". This Mac does its part — removes its own
-            // objects, forgets its sync state — and stops; its local history is untouched. The
+            // Another Mac chose "Erase synced data". This Mac does its part, removes its own
+            // objects, forgets its sync state, and stops; its local history is untouched. The
             // caller turns the setting off and forgets the secret.
             let _ = self.remove_own_segments_and_entry();
             let _ = self.remove_blobs();
@@ -1301,7 +1301,7 @@ impl Engine {
         let wait_now = self.wait_now(kept_clock);
         let missing_wait = u64::try_from(self.cfg.missing_wait.as_millis()).unwrap_or(u64::MAX);
         // This Mac's own entry still in iCloud matters only when this database does not know what
-        // it published — a fresh one, after a rejoin or a reinstall. Then nothing is stamped (step 4)
+        // it published, a fresh one, after a rejoin or a reinstall. Then nothing is stamped (step 4)
         // and the entry is not replaced until it has been read.
         let own_floor_unknown = own_registry_waiting && heads.get(&own_id).is_none_or(|t| t.head == Head::default() && t.next == 0);
         if own_floor_unknown {
@@ -1365,11 +1365,11 @@ impl Engine {
                 std::cmp::Ordering::Equal => {}
             }
         }
-        // "Forget that Mac" (`Engine::forget_mac`), told by any Mac of this Nest — this one's own
+        // "Forget that Mac" (`Engine::forget_mac`), told by any Mac of this Nest, this one's own
         // entry included: no wait for a Mac its user confirmed is gone, as for one that left. ONLY
         // WHILE IT HAS NO FILE IN THE FOLDER (the final hunt's D1 and D3), whatever head of it this
-        // Mac saw: one with a file here came back, and is followed again — every forget told of it
-        // is spent, and what one did here is taken back — so no forget, at any rank, turns off what
+        // Mac saw: one with a file here came back, and is followed again, every forget told of it
+        // is spent, and what one did here is taken back, so no forget, at any rank, turns off what
         // is expected of a Mac that is here. Never this Mac, which is plainly here.
         let told_forgets: Vec<(String, &Forgotten)> = registry
             .devices
@@ -1425,7 +1425,7 @@ impl Engine {
             let ours = |k: &u32| present.is_some_and(|p| p.contains(k)) && !foreign.is_some_and(|f| f.contains(k));
             let have = present.map_or(0, |p| p.range(head.from..head.end()).filter(|k| ours(k)).count());
             // A Mac this one has seen, with no registry entry, none of its segments and no
-            // retirement statement in the folder — none that opens, or is on its way — and no word
+            // retirement statement in the folder, none that opens, or is on its way, and no word
             // that it left: what an "Erase synced data" looks like when its statement has been
             // taken away. Waited for like a missing segment, then the round stops (FX-S2's ask on
             // item #3). A copy of its old files put back is not told from a Mac that is offline.
@@ -1437,14 +1437,14 @@ impl Engine {
             }
             // PUBLISHED SINCE THIS ROUND LISTED, not missing (the after-0.5.1 spec's item 12). The
             // folder is listed first (step 1) and each registry entry read after it, and a Mac
-            // publishes a segment before the entry that counts it — so a Mac that publishes between
+            // publishes a segment before the entry that counts it, so a Mac that publishes between
             // the two hands this round an entry counting a segment the listing was too early to
             // hold, though it is in the folder. Counted as missing, a Mac publishing in step with
             // this one opened a new gap every round, `missing_rounds` ran on across them, and a
             // file that was there was named missing: CI's two-process test, its child at round 28.
             // So a gap is checked against a listing taken after the entries were read. A segment
-            // in it is read next round and waited for meanwhile — its Mac's clips held back, as for
-            // a file iCloud is still bringing — but the wait for what is missing does not count it.
+            // in it is read next round and waited for meanwhile, its Mac's clips held back, as for
+            // a file iCloud is still bringing, but the wait for what is missing does not count it.
             // What that listing lacks too is missing as before: iCloud delivering an entry before
             // its segment among it. A listing that fails finds nothing late.
             let late: BTreeSet<u32> = if have < head.count as usize {
@@ -1505,7 +1505,7 @@ impl Engine {
                     }
                     // A Mac whose files have ALL gone: what the wait is for is a statement on its
                     // way (iCloud can bring the deletions of an "Erase synced data" before it), so
-                    // this Mac sends nothing while it waits — it says so only after (the re-check
+                    // this Mac sends nothing while it waits, it says so only after (the re-check
                     // of the 0.4.0 integration). Publishing on through the wait published into the
                     // copy the user may have ended, and after "A Mac was lost…" to the lost Mac.
                     holding |= gone_entirely;
@@ -1518,7 +1518,7 @@ impl Engine {
                 tracked.missing_since = None;
             }
             // Read whole before this Mac kept digests (or before a glitch lost them): read again.
-            // (A chain already past the head — a head not republished yet — has nothing to catch up.)
+            // (A chain already past the head, a head not republished yet, has nothing to catch up.)
             if let Some(skipped) = skipped_complete.get(id).filter(|_| tracked.next < head.end()) {
                 for k in skipped.range(tracked.next..head.end()) {
                     if !tracked.pending.contains_key(k) {
@@ -1550,11 +1550,11 @@ impl Engine {
 
         // A retirement statement this Mac saw listed and could not read yet, gone from the folder
         // (review item #3): deleting it is how a folder writer would keep this Mac publishing
-        // under a key the user retired. One at the name of a Mac this one knows in its Nest — a
-        // name only this Nest's secret makes — STOPS the round at once (the re-check of the 0.4.0
+        // under a key the user retired. One at the name of a Mac this one knows in its Nest, a
+        // name only this Nest's secret makes, STOPS the round at once (the re-check of the 0.4.0
         // integration): it was seen, so it is not a file on its way, which is all the wait for a
         // Mac whose files have gone is for, and nothing more is sent into a Nest whose end this Mac
-        // saw arrive. One of a Mac it never knew here — another copy's, left in the folder — is
+        // saw arrive. One of a Mac it never knew here, another copy's, left in the folder, is
         // said, and stops nothing.
         let mut statement_removed = false;
         for key in &retired_pending {
@@ -1598,7 +1598,7 @@ impl Engine {
         // database before it is read again (the module comment says why).
         report.records_folded = new_records.len();
         // Another Mac's file still on its way: a seed waits for it (`merge_stamp_commit`). A segment a
-        // Mac's head counts that the folder does not list yet — iCloud brought the entry first — is
+        // Mac's head counts that the folder does not list yet, iCloud brought the entry first, is
         // one too, as much as a placeholder is (`suspect`, the re-check of the 0.4.0 integration).
         let awaiting = !awaited_from.is_empty() || !suspect.is_empty();
         let shown_here = |hash: &str| local.may_publish(hash);
@@ -1637,12 +1637,12 @@ impl Engine {
         db.set_state(RETIRED_PENDING, &serde_json::to_string(&retired_pending).unwrap_or_default()).map_err(sql)?;
 
         // 6. Publish: blobs first, so a reader that sees a segment can fetch what it names. Not
-        // while this Mac does not publish (`publishing`) — but its registry entry, below.
+        // while this Mac does not publish (`publishing`), but its registry entry, below.
         let mut publish_blocked = false;
         let mut still_pending: Vec<StoredBlob> = Vec::new();
         // Blob names published this round: the listing above was taken before them (step 6b).
         let mut published_now: BTreeSet<String> = BTreeSet::new();
-        // A copy another Mac published that this Mac has not given up on — in the folder this round.
+        // A copy another Mac published that this Mac has not given up on, in the folder this round.
         let covered = |name: &str| {
             blob_copies.get(name).is_some_and(|copies| copies.iter().any(|copy| db.object(copy).is_ok_and(|state| state.verdict.is_none())))
         };
@@ -1659,8 +1659,8 @@ impl Engine {
                 continue;
             }
             // ONE COPY IN THE FOLDER IS ENOUGH (the providers re-check, #8). Each Mac publishes
-            // under its own `devices/<uuid>/blobs/` (providers.md R15), so a re-seed — after "A Mac
-            // was lost…", an erase and sync on again, a folder change — had every Mac upload its
+            // under its own `devices/<uuid>/blobs/` (providers.md R15), so a re-seed, after "A Mac
+            // was lost…", an erase and sync on again, a folder change, had every Mac upload its
             // own copy of every image another Mac had sent already, up to `sync.maxBlobBytes` each.
             // A copy any Mac published that this Mac has not given up on is what a reader fetches
             // (`blob_copy`); one given up on is told, and a Mac that holds the flavour sends it
@@ -1699,8 +1699,8 @@ impl Engine {
                     publish_blocked = true;
                     still_pending.push(b);
                 }
-                // The folder refused the write itself — a link or a file where a folder of Dibs's
-                // belongs (review item #14), a volume without hard links, one that failed — which no
+                // The folder refused the write itself, a link or a file where a folder of Dibs's
+                // belongs (review item #14), a volume without hard links, one that failed, which no
                 // blob can get past: said, nothing more is sent this round, and not counted against
                 // the blob, which a refusal would otherwise drop with every other image queued.
                 Err(SyncError::Backend(NestError::Io { why })) => {
@@ -1728,7 +1728,7 @@ impl Engine {
         // (`devices::Tells::given_up`: cut short, damaged, unreadable), one this Mac published
         // that the folder lists at another length or not at all (its own check), or one it did not
         // send because another Mac's copy was there, now gone (step 6, `RELIED`), is sealed again
-        // from the flavour this Mac holds — whichever Mac holds it — and published, which replaces
+        // from the flavour this Mac holds, whichever Mac holds it, and published, which replaces
         // one that does not open (`publish::Published::Repaired`). Only what may be published: the
         // clip still here and not hidden, its bytes the ones its name was made from. Once per
         // change in the folder, however long a report stands; a bounded number a round.
@@ -1769,7 +1769,7 @@ impl Engine {
             due.truncate(self.cfg.blobs_per_round.max(1));
             if !due.is_empty() {
                 // Which clip's flavour each is, from the index of what this Mac's cached content
-                // names (D4: built once a run) — and only a clip the Nest still shows and does not
+                // names (D4: built once a run), and only a clip the Nest still shows and does not
                 // hide, the lattice as this round's fold left it. A hide or a delete another Mac sent
                 // this round reaches this Mac's history only when the round applies (step 7), after
                 // this step, so `may_publish` alone still said yes to it (the re-check of the 0.4.0
@@ -1780,8 +1780,8 @@ impl Engine {
                     self.blob_sources = Some(index);
                 }
                 let index = self.blob_sources.as_ref();
-                // A blob relied on another Mac's copy for whose clip is gone everywhere — its content
-                // pruned with it — is forgotten: the list holds no more than the images the Nest does.
+                // A blob relied on another Mac's copy for whose clip is gone everywhere, its content
+                // pruned with it, is forgotten: the list holds no more than the images the Nest does.
                 let before = relied.len();
                 let alive_here = |name: &String| {
                     index.and_then(|i| i.get(name)).is_some_and(|(hash, _, _)| self.lattice.hashes.get(hash).is_some_and(|slot| !prune::is_dead(slot)))
@@ -1796,7 +1796,7 @@ impl Engine {
                     .filter_map(|name| index.and_then(|i| i.get(name)).filter(|(hash, _, _)| shown(hash)).map(|s| (name.clone(), s.clone())))
                     .collect();
                 for name in due {
-                    // Passed over — not a clip this Mac knows, hidden or gone here, not held here —
+                    // Passed over, not a clip this Mac knows, hidden or gone here, not held here,
                     // until the folder's copy changes.
                     let pass = Some(listing_of(&name));
                     let Some((hash, uti, size)) = sources.get(&name) else {
@@ -1891,11 +1891,11 @@ impl Engine {
             }
         }
 
-        // The registry entry: on the first round, then every `registry_every` — and whenever a
+        // The registry entry: on the first round, then every `registry_every`, and whenever a
         // segment went out, so the head it carries counts it (review item #3), or an older copy of
         // it was found in the folder. Never while this Mac's own entry, or one of its own segments
         // it has not read, is still in iCloud: until it has read them it does not know what it last
-        // published, and an entry from what it knows would replace a newer one — a Mac restored
+        // published, and an entry from what it knows would replace a newer one, a Mac restored
         // from a backup, whose iCloud Drive starts as placeholders, had every other Mac say "an
         // older copy of this Mac's sync entry was put back" (the re-check of FX-T).
         // And whenever what it tells the others changed (`devices::Tells`).
@@ -1961,12 +1961,12 @@ impl Engine {
 
         // 7a. THE HOLD-BACK (phase 2, item 5): a Mac whose later file is still in iCloud, past one
         // already read, may have erased in it what any Mac copied before. A clip new here waits
-        // while one does (`apply::waiting_clips`) — so an erase a file behind its copy, the copier's
+        // while one does (`apply::waiting_clips`), so an erase a file behind its copy, the copier's
         // or a third Mac's, is not preceded by the
         // copy, shown whole and pasteable (`../dibs-spec/app-docs/superpowers/sync-two-mac-test-plan.md`, 6b.10).
         // Bounded twice: a file asked for `download_polls` times is given up on (`Read::Waiting { over
         // }`), the footer says so, and the clips show; and a clip waits at most `download_polls - 1`
-        // rounds, as long as a file is waited for, whatever comes after it — a Mac that goes on
+        // rounds, as long as a file is waited for, whatever comes after it, a Mac that goes on
         // writing while iCloud is slow always has a later file on its way (`apply::waiting_clips`).
         // The same for a Mac whose head counts a segment the folder does not have, or whose segments
         // are being read again (review item #3).
@@ -1977,7 +1977,7 @@ impl Engine {
             .collect();
         held_back.extend(suspect);
 
-        // 7. Apply — when something could have changed what it would do: records folded or stamped
+        // 7. Apply, when something could have changed what it would do: records folded or stamped
         // this round, or work an earlier round left (a blob still to come, an apply that failed).
         // An idle round over a large history used to resolve and fingerprint every clip, every
         // round, to find nothing to do.
@@ -1997,7 +1997,7 @@ impl Engine {
             let window: Vec<String> = wanted.iter().cycle().skip(start).take(per_round.min(wanted.len())).cloned().collect();
             // A BLOB is given up on as a segment is (review item #13): one cut short and not growing
             // for `stall_polls` rounds, or one that does not open for `failure_polls`, is named in
-            // the status and not read again until its length or stamp moves — which is what a
+            // the status and not read again until its length or stamp moves, which is what a
             // publish of it repairing it looks like (`publish::Published::Repaired`). Until then it
             // is in flight, not silently "still arriving".
             let window_set: BTreeSet<String> = window.iter().cloned().collect();
@@ -2083,7 +2083,7 @@ impl Engine {
                     in_flight += 1;
                 }
             }
-            // A blob given up on that no clip wants any more — every copy of it — is no longer a
+            // A blob given up on that no clip wants any more, every copy of it, is no longer a
             // problem.
             for (key, _) in db.given_up().map_err(sql)? {
                 if matches!(keys::recognise(&key), Some(Shape::Blob { name, .. }) if !wanted.contains(&name)) {
@@ -2106,7 +2106,7 @@ impl Engine {
             let mut plan =
                 apply::plan_with(&view, &content, &|name: &str| fetched.get(name).cloned(), &applied, local.names(), &held, &print_key);
             // A setting is applied only where THIS Mac chose to sync it, never one of
-            // `local::NEVER_SYNCED`, and the ignored apps only as their pair — whatever another Mac
+            // `local::NEVER_SYNCED`, and the ignored apps only as their pair, whatever another Mac
             // sent (`a_setting_this_mac_does_not_sync_is_never_applied_from_another`,
             // `tests/sync_scope.rs`).
             let policy = &self.cfg.policy;
@@ -2115,10 +2115,10 @@ impl Engine {
                 _ => true,
             });
             // A NOTE THIS MAC COULD NOT SEND (D14, the final re-check #8) keeps its words here: the
-            // Nest's body is the one this Mac's change never replaced, so another Mac's later edit —
-            // a new title, carrying that older body — wrote this Mac's unsent words away. Its title
+            // Nest's body is the one this Mac's change never replaced, so another Mac's later edit,
+            // a new title, carrying that older body, wrote this Mac's unsent words away. Its title
             // and pin are applied onto the words this Mac has; a removal from another Mac waits
-            // (planned again each round) until a change of the note goes from here — an edit above
+            // (planned again each round) until a change of the note goes from here, an edit above
             // the removal, which brings it back whole, as the notes rule has it.
             let unsent: BTreeSet<String> =
                 load_not_sent(&db).into_iter().filter(|n| n.collection == local::NOTES).map(|n| n.item).collect();
@@ -2250,7 +2250,7 @@ impl Engine {
     /// `shown_here(hash)` is this Mac's history NOW: the clip is on this Mac and not hidden
     /// (`LocalHistory::may_publish`). A queued change that would publish a clip's content is
     /// stamped only while it is (final-regressions #4): the queue holds what a hook said when it
-    /// ran, and two hooks can land in another order than their writes — a "show" built before a
+    /// ran, and two hooks can land in another order than their writes, a "show" built before a
     /// hide and queued after it published the hidden clip's text.
     #[allow(clippy::too_many_arguments)]
     fn merge_stamp_commit(
@@ -2274,7 +2274,7 @@ impl Engine {
             join_into(&mut self.lattice, &delta);
         }
 
-        // 4. Stamp this Mac's queued changes — after the pull, and not while its own log is out.
+        // 4. Stamp this Mac's queued changes, after the pull, and not while its own log is out.
         let db = SyncDb::new(&self.conn, self.key.at_rest());
         let floor = db.next_segment_floor().map_err(sql)?;
         let mut clock = Clock::above(db.lamport().map_err(sql)?, &self.lattice);
@@ -2353,8 +2353,8 @@ impl Engine {
                 let applied_a_delete =
                     |hash: &str| db.applied(&format!("clip {hash}")).ok().flatten().is_some_and(|print| apply::applied_a_delete(&print));
                 let translated = local::to_records(&change, &self.lattice, &mut clock, &own, &self.key, &self.cfg.policy, &applied_a_delete);
-                // WHOLE OR NOT AT ALL, AND SAID (D14). A record that will not encode — a note whose
-                // escaped JSON is over `record::MAX_RECORD_BYTES` — was skipped without a word, and
+                // WHOLE OR NOT AT ALL, AND SAID (D14). A record that will not encode, a note whose
+                // escaped JSON is over `record::MAX_RECORD_BYTES`, was skipped without a word, and
                 // the change's other records went: a note's new title without its body, which the
                 // apply then wrote back over this Mac's own note with the body the Nest held. Now
                 // the change sends nothing, the round goes on, and what was not sent is kept and
@@ -2418,8 +2418,8 @@ impl Engine {
         let mut erased_rows = false;
         db.durably(|db| {
             // TAKEN BACK MEANWHILE (security #2, its last stage): a hide, a delete or an erase a hook
-            // queued while this round stamped — after it read the queue, on a connection of its own
-            // (`intake`) — took the clip's changes back from the queue, and found nothing of them in
+            // queued while this round stamped, after it read the queue, on a connection of its own
+            // (`intake`), took the clip's changes back from the queue, and found nothing of them in
             // the outbox to rewrite. What this round stamped for them is rewritten here, before the
             // outbox is published, as the hide would have rewritten it a moment later: stubs, with
             // no text, and none of their flavours sent.
@@ -2508,14 +2508,14 @@ impl Engine {
     /// Read one sealed segment, and decide what its state is.
     ///
     /// WHOLE OR NOT AT ALL (review item #3): a segment's records are folded only once it opens
-    /// complete and its seal trailer verifies. A prefix authenticates, but cutting a file short —
-    /// or changing one byte of a later chunk — needs no secret, and what it removes may be the
+    /// complete and its seal trailer verifies. A prefix authenticates, but cutting a file short,
+    /// or changing one byte of a later chunk, needs no secret, and what it removes may be the
     /// undoing of what it leaves: the hide of a clip the segment copies, the delete of a note it
     /// saves. A download in flight costs only the wait.
     ///
     /// The folder's listing decides whether to read it at all (review item #1): a segment whose
-    /// length and stamp are what they were last round is not read again — a stall is counted from
-    /// the listing, and a given-up one stays given up — and a complete one whose length or stamp
+    /// length and stamp are what they were last round is not read again, a stall is counted from
+    /// the listing, and a given-up one stays given up, and a complete one whose length or stamp
     /// moved has its HEADER read, because a different salt is a different object under the same key.
     fn read_segment(
         &mut self,
@@ -2576,7 +2576,7 @@ impl Engine {
             match crypto::salt_of(&header) {
                 // A whole header that is not a sync file's any more, at the length it was read at or
                 // longer: something else was put in its place (the re-check of FX-T). Read again,
-                // so that what it is now is said — a Mac joining later will not get what it held.
+                // so that what it is now is said, a Mac joining later will not get what it held.
                 None if header.len() >= crypto::HEADER_BYTES => state = ObjectState::default(),
                 None => return Ok(Read::Skip { complete: true }),
                 Some(salt) => match &state.salt {
@@ -2652,7 +2652,7 @@ impl Engine {
                 return Ok(Read::Records { records: Vec::new(), content: Vec::new(), state, whole: true, digest: None });
             }
         };
-        // A different salt is a different object under the same key — this device lost its
+        // A different salt is a different object under the same key, this device lost its
         // prefix and a number was re-used. Read it from the start.
         if bytes.len() >= crypto::HEADER_BYTES {
             let salt = opened.salt.to_vec();
@@ -2678,7 +2678,7 @@ impl Engine {
         let mut content = Vec::new();
         let mut digest = None;
         if complete {
-            // Whole, so every record is folded — past any a build before this one folded from a
+            // Whole, so every record is folded, past any a build before this one folded from a
             // prefix (`state.records`), which are in the lattice already.
             for r in replay.records.iter().skip(state.records as usize) {
                 let decoded = codec::decode(r);
@@ -2729,7 +2729,7 @@ impl Engine {
         Read::OtherKey(id)
     }
 
-    /// Read a registry entry or a retirement statement — unless its length and stamp are what they
+    /// Read a registry entry or a retirement statement, unless its length and stamp are what they
     /// were when it was last read, when the last read is the answer (review item #1). Bounded by
     /// its kind's ceiling, and never through a link.
     fn read_meta(&mut self, key: &str, shape: &Shape, listed: &NestObject, report: &mut RoundReport) -> Meta {
@@ -2772,7 +2772,7 @@ impl Engine {
     ///
     /// RETIRED, NOT EMPTIED, and the difference is a convergence argument. This Mac cannot remove
     /// another Mac's objects (each has one writer), and removing only its own would let a Mac that
-    /// joins later read the other Macs' inserts without this Mac's tombstones — a clip deleted here
+    /// joins later read the other Macs' inserts without this Mac's tombstones, a clip deleted here
     /// would come back there. So the statement is "this Nest is over": every Mac that reads it stops
     /// syncing with the folder and removes its own objects, and the folder empties as they do. To
     /// sync again, turn sync on: it starts a new Nest under a new secret.
@@ -2780,7 +2780,7 @@ impl Engine {
         self.retire_because(now, None)
     }
 
-    /// [`Engine::retire`], saying why — `"lost"`, for a Mac that was lost or stolen — so that the
+    /// [`Engine::retire`], saying why, `"lost"`, for a Mac that was lost or stolen, so that the
     /// Macs that read the statement can say what happened ([`Engine::last_retirement`]).
     pub fn retire_because(&mut self, now: &str, reason: Option<&str>) -> Result<usize, SyncError> {
         let statement = Retirement { retired_at: now.to_owned(), by: self.cfg.device_name.clone(), reason: reason.map(str::to_owned) };
@@ -2797,19 +2797,19 @@ impl Engine {
         Ok(removed)
     }
 
-    /// Remove this Nest's blobs. Only for a RETIRED Nest: a blob has no single writer — any Mac
-    /// holding the same flavour may have published it — so no Mac removes one while the Nest lives;
+    /// Remove this Nest's blobs. Only for a RETIRED Nest: a blob has no single writer, any Mac
+    /// holding the same flavour may have published it, so no Mac removes one while the Nest lives;
     /// once it is retired no Mac reads it again, and "Erase synced data" means the large flavours
     /// too (the images, the long texts), not only each Mac's own logs. Done by the Mac that retires
     /// it and again by each that reads the retirement, so one cut short is finished.
     ///
     /// ONLY BLOBS SEALED WITH THIS NEST'S KEY, judged by the key id in each one's header. A folder
-    /// can hold a NEW Nest beside a retired one — turning sync on again after "Erase synced data"
-    /// starts one there — and a Mac of the old Nest that comes back online and reads the retirement
+    /// can hold a NEW Nest beside a retired one, turning sync on again after "Erase synced data"
+    /// starts one there, and a Mac of the old Nest that comes back online and reads the retirement
     /// must not take the new Nest's images with it. A blob this Mac cannot read (still in iCloud,
     /// unreadable) is not known to be this Nest's, and is left.
     ///
-    /// A blob this Mac's own sync state names — the content of every clip it holds — is this
+    /// A blob this Mac's own sync state names, the content of every clip it holds, is this
     /// Nest's by its name (an HMAC under this Nest's key), so it is removed without being read:
     /// that is what reaches the ones still in iCloud, never downloaded here. Call it before the
     /// sync state is forgotten.
@@ -2832,7 +2832,7 @@ impl Engine {
     }
 
     /// "Clear history on quit", or "Erase everything" with sync off: this Mac's own history is gone,
-    /// and so must be its sync state's copy of it — while the other Macs keep theirs.
+    /// and so must be its sync state's copy of it, while the other Macs keep theirs.
     /// [`forget_here_in`] says how. Returns how many clips were forgotten.
     pub fn forget_here(&mut self) -> Result<usize, SyncError> {
         let db = SyncDb::new(&self.conn, self.key.at_rest());
@@ -2843,12 +2843,12 @@ impl Engine {
     }
 
     /// Leave this Nest: remove every object under this Mac's own prefix, and replace its registry
-    /// entry with a FLOOR (review item #7) — `left`, starting past every segment number this Mac
-    /// used and carrying the counter it reached — so that joining this Nest again, even over a
+    /// entry with a FLOOR (review item #7), `left`, starting past every segment number this Mac
+    /// used and carrying the counter it reached, so that joining this Nest again, even over a
     /// fresh database, re-uses no number another Mac has read to its end and no stamp it issued.
     /// What the service calls on "Join another Mac" for the Nest it leaves.
     ///
-    /// Only while another Mac is in the Nest — the only one that can have read this one's segments
+    /// Only while another Mac is in the Nest, the only one that can have read this one's segments
     /// or hold its stamps. The last Mac to leave removes its entry, as before: a folder of nothing
     /// but floors would still look like somebody's Nest to a Mac setting up there
     /// (`service::owners_of` reads registry headers, which say whose key, not whether it left).
@@ -2937,7 +2937,7 @@ impl Engine {
         Ok(false)
     }
 
-    /// Remove every object under this Mac's own prefix and its registry file — what a Mac does when
+    /// Remove every object under this Mac's own prefix and its registry file, what a Mac does when
     /// the Nest is retired, here or on another Mac: the folder empties, and a Mac that kept its
     /// head sees this one's segments gone if the retirement statement is taken away.
     fn remove_own_segments_and_entry(&self) -> Result<usize, SyncError> {
@@ -2986,7 +2986,7 @@ impl Engine {
 }
 
 /// Which listed copy of a blob to read (R15: one per Mac that published it): the first, by key,
-/// not given up on — or, every one given up on, the first, which is looked at again when it moves.
+/// not given up on, or, every one given up on, the first, which is looked at again when it moves.
 fn blob_copy(db: &SyncDb<'_>, copies: Option<&Vec<String>>) -> Result<Option<String>, SyncError> {
     let Some(copies) = copies else { return Ok(None) };
     for key in copies {
@@ -3025,18 +3025,18 @@ enum Read {
 }
 
 /// Forget, on this Mac alone, every clip `lattice` holds: the history here was erased and the
-/// other Macs keep theirs. In one durable transaction —
+/// other Macs keep theirs. In one durable transaction:
 ///
 /// * each live clip is marked "erased here" at the highest stamp it carries (`apply::erased_here`):
 ///   this Mac shows it again only for a copy above that stamp, made anywhere;
-/// * its text in the lattice is emptied at or below that stamp (`prune::prune_hash_below`) — the
+/// * its text in the lattice is emptied at or below that stamp (`prune::prune_hash_below`), the
 ///   property the tombstone's prune has holds with a fixed horizon, so a re-read or a late record
 ///   is emptied again in the commit that folds it;
 /// * its cached content, its queued blobs, its records waiting in the outbox (rewritten to stubs:
-///   stamps kept, text gone — `rewrite_outbox`) and its changes still queued go.
+///   stamps kept, text gone: `rewrite_outbox`) and its changes still queued go.
 ///
 /// What remains, sealed with the at-rest key: each clip's content hash, ids, stamps, times, types,
-/// source app, copy counts and letter — the lattice entry its tombstone or its next copy joins.
+/// source app, copy counts and letter, the lattice entry its tombstone or its next copy joins.
 pub fn forget_here_in(db: &SyncDb<'_>, lattice: &mut MergeState) -> Result<usize, PersistError> {
     let marks: Vec<(String, u64)> = lattice
         .hashes
@@ -3045,7 +3045,7 @@ pub fn forget_here_in(db: &SyncDb<'_>, lattice: &mut MergeState) -> Result<usize
         .map(|(h, slot)| (h.clone(), prune::highest_stamp(slot)))
         .collect();
     // And every clip a board names that never arrived here: erased here at the stamp the board
-    // named it at, so its copy — made before it was put on the board — is not shown when it
+    // named it at, so its copy, made before it was put on the board, is not shown when it
     // arrives, and the board here does not get it back (`apply::plan_with`).
     let mut unarrived: BTreeMap<String, u64> = BTreeMap::new();
     for (_, item) in lattice.items.iter().filter(|(key, item)| key.collection == local::BOARDS && item.is_live()) {
@@ -3091,12 +3091,12 @@ pub fn forget_here_in(db: &SyncDb<'_>, lattice: &mut MergeState) -> Result<usize
 impl Engine {
     /// What the size and count budgets (`clipboard.historySize`, `clipboard.maxTotalBytes`) evicted
     /// from this Mac goes from this Mac's sync state too (final-upgrade-firstrun #13, D12): the
-    /// cached content of each clip `hashes` names — every Mac's inline text and flavours, which
-    /// nothing pruned, so the database grew past what the budget let the history keep — and its
+    /// cached content of each clip `hashes` names, every Mac's inline text and flavours, which
+    /// nothing pruned, so the database grew past what the budget let the history keep, and its
     /// text in the lattice, as "Clear history on quit" forgets a clip here
     /// ([`forget_here_in`]): marked "erased here" at the highest stamp it carries, so it is shown
     /// here again only for a copy made after, anywhere, which brings its content with it. What waits
-    /// to be published of it still goes — a size eviction is this Mac's alone, and stays local.
+    /// to be published of it still goes, a size eviction is this Mac's alone, and stays local.
     /// Returns how many were forgotten.
     pub fn forget_evicted(&mut self, hashes: &[String]) -> Result<usize, SyncError> {
         let marks: Vec<(String, u64)> = hashes
@@ -3132,8 +3132,8 @@ impl Engine {
     }
 }
 
-/// Drop the cached content of every hash in `dead`, and say which blob names it — or this round's
-/// incoming content for it — named, so the queue drops them too; the empty name is in the answer
+/// Drop the cached content of every hash in `dead`, and say which blob names it, or this round's
+/// incoming content for it, named, so the queue drops them too; the empty name is in the answer
 /// when a content row was deleted. Inside the caller's transaction.
 fn forget_dead_content(
     db: &SyncDb<'_>,
@@ -3172,7 +3172,7 @@ const PRUNED_AT: &str = "1";
 /// The `sync_state` key a quit sets when its erase on this Mac alone could not be done at once.
 pub const FORGET_HERE_PENDING: &str = "forget_here_pending";
 
-/// The clip a queued change brings to the Nest or edits — a capture, a seed, an un-hide that
+/// The clip a queued change brings to the Nest or edits, a capture, a seed, an un-hide that
 /// publishes, a pin, a name, a letter: what a hide, a delete or an erase of it takes back from the
 /// queue (`intake`'s take-back).
 fn clip_of(change: &LocalChange) -> Option<&str> {
@@ -3187,7 +3187,7 @@ fn clip_of(change: &LocalChange) -> Option<&str> {
 }
 
 /// Every blob name this Mac's cached content names, with the clip, type and size it is a flavour
-/// of — [`Engine`]'s `blob_sources` — and how many content rows that read: one per clip the
+/// of, [`Engine`]'s `blob_sources`, and how many content rows that read: one per clip the
 /// lattice holds.
 fn index_blob_sources(db: &SyncDb<'_>, lattice: &MergeState) -> Result<(BlobSources, usize), PersistError> {
     let mut index = BTreeMap::new();

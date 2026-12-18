@@ -1,4 +1,4 @@
-//! How large a copy may be — decided from sizes, before a byte is stored.
+//! How large a copy may be, decided from sizes, before a byte is stored.
 //!
 //! Two limits, and they answer different questions:
 //!
@@ -10,25 +10,25 @@
 //! **Plain text is never cut and never shed** (`DIBS-065`, *"a copy of any size is kept in
 //! full"*). Its rendition is the one a paste reproduces, so keeping part of it would be a
 //! corrupted copy that looks like a successful one. The per-type ceiling therefore does not
-//! apply to it at all, and the only thing that can stop it is the user's own total budget —
+//! apply to it at all, and the only thing that can stop it is the user's own total budget,
 //! in which case the copy is refused **whole**, never truncated.
 //!
 //! ## Why a copy is refused rather than stored and then evicted (`TKT-057`)
 //!
 //! Before this module, a copy larger than `clipboard.maxTotalBytes` was inserted and then
-//! deleted by the eviction pass its own capture triggered — after that pass had deleted every
+//! deleted by the eviction pass its own capture triggered, after that pass had deleted every
 //! other unpinned clip trying to make room. The row appeared and vanished, nothing was said, and
 //! the only remedy was setting the budget to `0`. Three shapes were on the table:
 //!
 //! - **Exempt the newest.** Keeps the copy, but only by deleting the rest of the history to make
-//!   room it still does not fit in — and the next copy evicts it anyway, because it is then the
+//!   room it still does not fit in, and the next copy evicts it anyway, because it is then the
 //!   oldest unpinned clip. Data loss moved one copy later, with the history wiped first.
 //! - **Keep today's behaviour and say so.** Still deletes everything; telling the user does not
 //!   give them their clips back.
 //! - **Refuse up front, and say so.** Chosen. Nothing is deleted, the user is told before they go
 //!   looking, and the message carries the budget that would have kept it.
 //!
-//! "Up front" means before anything is stored or evicted — and **after** the copy has been
+//! "Up front" means before anything is stored or evicted, and **after** the copy has been
 //! deduped and checked against `clipboard.ignoredRegexps`. A copy already in the history needs
 //! no room (it bumps the clip it is), and a copy the user asked never to record must stay
 //! silent; a refusal that ran first overruled both, telling the user to raise a budget for a
@@ -38,12 +38,12 @@
 //! "Fits" is measured in the byte budget's own measure, a clip's cost (`store::cost`): the copy's
 //! cost must fit the **room**, the budget less what pinned clips cost it, because eviction never
 //! removes a pin (`DIBS-080`) and so that part of the budget can never be freed for a new copy.
-//! Costs add, so a copy that fits the room fits once every other unpinned clip is gone — exactly,
+//! Costs add, so a copy that fits the room fits once every other unpinned clip is gone, exactly,
 //! which no margin made true while the budget measured pages. A history whose pins alone exceed
 //! the budget used to delete every new copy silently; it now refuses each one and says why.
 //!
 //! The plan decides from lengths, before the copy's preview and metadata exist, so it charges
-//! the copy an estimate of those ([`copy_overhead`]) — exact for the text, an upper bound for the
+//! the copy an estimate of those ([`copy_overhead`]), exact for the text, an upper bound for the
 //! metadata. The pipeline checks the copy's exact cost once they are built and before anything
 //! is written (`store::clips::predicted_cost`), and refuses one the estimate let through.
 //!
@@ -52,8 +52,8 @@
 //! `NSPasteboard` has no way to ask how large a type is without fetching it: `types` returns
 //! names, `NSPasteboardItem` offers only `dataForType:`/`stringForType:`/`propertyListForType:`,
 //! and `detectMetadataForTypes:` (macOS 15.4) reports a content type and nothing about size. So
-//! the transfer from the pasteboard server — and, for promised data, the source app encoding it
-//! — is the price of learning the number. What [`crate::platform::Clipboard::read_at_most`]
+//! the transfer from the pasteboard server, and, for promised data, the source app encoding it,
+//! is the price of learning the number. What [`crate::platform::Clipboard::read_at_most`]
 //! avoids is everything after it: copying the bytes into Rust, hashing, decoding a thumbnail and
 //! writing a blob. An over-limit type is measured, then dropped.
 //!
@@ -68,16 +68,16 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 use ts_rs::TS;
 
-/// `clipboard.maxFlavorBytes` — the per-type ceiling.
+/// `clipboard.maxFlavorBytes`: the per-type ceiling.
 pub const KEY_MAX_FLAVOR_BYTES: &str = "clipboard.maxFlavorBytes";
-/// `clipboard.maxTotalBytes` — the history's total budget, owned by `DIBS-079`.
+/// `clipboard.maxTotalBytes`: the history's total budget, owned by `DIBS-079`.
 pub const KEY_MAX_TOTAL_BYTES: &str = "clipboard.maxTotalBytes";
 
 /// Whether a clipboard type is exempt from the per-type ceiling, and therefore never shed.
 ///
 /// Only the plain text. Rich text (`public.rtf`, `public.html`) is a *formatting* of the same
 /// characters, and a 300 MB RTF beside its plain text loses the formatting and keeps every
-/// character — which is what `DIBS-065` promises. Exempting it too would leave a whole web page's
+/// character, which is what `DIBS-065` promises. Exempting it too would leave a whole web page's
 /// HTML unbounded, which is the stall this module exists to prevent.
 pub fn is_kept_whole(uti: &str) -> bool {
     uti == UTI_TEXT
@@ -93,14 +93,14 @@ pub struct CopyLimits {
     /// What pinned clips and clips on boards cost the budget, which no eviction pass can free
     /// (`store::clips::pinned_bytes`).
     pub pinned: u64,
-    /// What the copy costs beyond its flavours' own charges ([`flavor_charge`]) — its row,
+    /// What the copy costs beyond its flavours' own charges ([`flavor_charge`]), its row,
     /// preview, metadata and index entry ([`copy_overhead`]). Once every other unpinned clip is
     /// gone these are still there, so they are no room.
     pub overhead: u64,
 }
 
 impl CopyLimits {
-    /// Neither limit — what a `0` in both settings means.
+    /// Neither limit: what a `0` in both settings means.
     pub const UNLIMITED: Self = Self {
         per_flavor: None,
         total: None,
@@ -127,7 +127,7 @@ impl CopyLimits {
     }
 
     /// What a new copy's flavours may cost at most ([`flavor_charge`]): the budget less what
-    /// eviction can never free — the pins, and the copy's own overhead.
+    /// eviction can never free, the pins, and the copy's own overhead.
     ///
     /// Saturating, so pins larger than the whole budget leave **no** room rather than wrapping
     /// into an enormous amount of it.
@@ -156,7 +156,7 @@ impl CopyLimits {
     /// Plain text is read whole because it is the type the identity and the patterns are both
     /// computed on, and `DIBS-065` keeps it whole anyway. Any other type over the ceiling is
     /// dropped by [`plan`] whatever else happens, so reading it would be a copy made to be
-    /// thrown away — the one exception is the dedupe identity, which the pipeline reads only
+    /// thrown away, the one exception is the dedupe identity, which the pipeline reads only
     /// when the history already holds a flavour of exactly that type and length.
     pub fn read_bound(&self, uti: &str) -> u64 {
         if is_kept_whole(uti) {
@@ -174,14 +174,14 @@ pub fn flavor_charge(bytes: u64) -> u64 {
     cost::flavor(bytes, bytes >= INLINE_BLOB_MAX_BYTES)
 }
 
-/// What a copy costs beyond its flavours' own charges, estimated from what the plan knows — its
-/// text, and whether it carries an image or files — before its preview and metadata are built.
+/// What a copy costs beyond its flavours' own charges, estimated from what the plan knows, its
+/// text, and whether it carries an image or files, before its preview and metadata are built.
 ///
 /// The preview and the index's body are the text's, exactly as `clips::insert` will store them
 /// (`clips::index_body_len`), so a text copy's estimate is exact but for its metadata. The
 /// metadata is bounded: [`META_GUESS_BYTES`] for the fields every copy gets, the largest
 /// thumbnail (`thumbnail::MAX_DATA_URL_BYTES`) for an image, and `paths` for files: the bytes
-/// `classify` lists their paths from — the file URLs, or the text for a copy with none
+/// `classify` lists their paths from, the file URLs, or the text for a copy with none
 /// (`classify::file_meta_paths`), and 0 for a copy with no files. A URL is at least seven bytes
 /// longer than the path it decodes to, which pays for the path's quotes and comma in the list.
 /// A copy with no text gets a synthesized preview of at most [`PREVIEW_GUESS_BYTES`], which is
@@ -212,13 +212,13 @@ pub fn copy_overhead(text: &str, image: bool, paths: u64) -> u64 {
     cost::clip(preview, meta, [], body)
 }
 
-/// The metadata every copy is stored with, at most — `charCount`, `lineCount`, a link's host, an
+/// The metadata every copy is stored with, at most, `charCount`, `lineCount`, a link's host, an
 /// image's format and dimensions, `richFlavors`, `droppedFlavors`, and a screenshot's
-/// `rebuiltFlavors` (about 280 bytes: two digests) or `rebuildRefused` (`capture::rebuild`) —
+/// `rebuiltFlavors` (about 280 bytes: two digests) or `rebuildRefused` (`capture::rebuild`),
 /// besides a thumbnail and file paths, which [`copy_overhead`] adds for the copies that have them.
 pub const META_GUESS_BYTES: u64 = 512;
 
-/// The synthesized preview of a copy with no text — "TIFF image 2880×1800", "file" — at most.
+/// The synthesized preview of a copy with no text, "TIFF image 2880×1800", "file", at most.
 pub const PREVIEW_GUESS_BYTES: u64 = 64;
 
 /// Which limit a type or a copy ran into. The setting it names is the one the user can change.
@@ -258,7 +258,7 @@ pub struct DroppedFlavor {
     pub limit: SizeLimit,
 }
 
-/// Why a whole copy was refused — sizes only. Never content: nothing here was read as text.
+/// Why a whole copy was refused, sizes only. Never content: nothing here was read as text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SizeRefusal {
     /// The smallest form of the copy Dibs could have kept: its plain text if it has one,
@@ -270,7 +270,7 @@ pub struct SizeRefusal {
     pub total_limit: Option<u64>,
     /// What pinned clips hold of that budget.
     pub pinned: u64,
-    /// What the copy would have cost beyond its `bytes` — so `pinned + overhead + bytes` is the
+    /// What the copy would have cost beyond its `bytes`, so `pinned + overhead + bytes` is the
     /// smallest budget that keeps it.
     pub overhead: u64,
 }
@@ -288,7 +288,7 @@ pub enum CopyPlan {
     Refuse(SizeRefusal),
 }
 
-/// Decide which of a copy's types to keep — the whole judgement, pure.
+/// Decide which of a copy's types to keep, the whole judgement, pure.
 ///
 /// `measured` is `(uti, length)` for every non-empty type the gate cleared, in pasteboard order.
 /// Empty input keeps nothing and refuses nothing; the caller has already decided that is "no
@@ -314,7 +314,7 @@ pub fn plan(measured: &[(&str, u64)], limits: &CopyLimits) -> CopyPlan {
     }
 
     if keep.is_empty() && !measured.is_empty() {
-        // Every type was over the ceiling. The smallest is the remedy's number — and it may not
+        // Every type was over the ceiling. The smallest is the remedy's number, and it may not
         // fit the budget either, in which case the user is told both, not one at a time.
         let smallest = measured.iter().map(|&(_, n)| n).min().unwrap_or(0);
         let charge = flavor_charge(smallest);
@@ -377,13 +377,13 @@ pub fn plan(measured: &[(&str, u64)], limits: &CopyLimits) -> CopyPlan {
 ///
 /// Carried to the webview the way `HotkeyConflict` is (`AGENTS.md` §1.1): a Rust struct, one
 /// command, one banner. A copy that disappeared is indistinguishable from a capture that never
-/// happened, so the log is not enough — and the banner has to work when the panel is opened
+/// happened, so the log is not enough, and the banner has to work when the panel is opened
 /// minutes later, which is why it names the time and the app rather than saying "your last copy".
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct CaptureRefusal {
-    /// Its place in this session's refusals, assigned by [`LastRefusal::record`] — `0` until
+    /// Its place in this session's refusals, assigned by [`LastRefusal::record`]: `0` until
     /// then. The identity dismissal is keyed on, rather than `at`: `at` has second precision
     /// (`clips::now_iso8601`), so two copies refused in one second shared it, and dismissing
     /// the first would have cleared the second unseen.
@@ -407,7 +407,7 @@ pub struct CaptureRefusal {
     /// copy still could not take it.
     #[ts(type = "number")]
     pub pinned_bytes: u64,
-    /// The smallest `clipboard.maxTotalBytes` that would have kept it — `pinned_bytes + bytes`
+    /// The smallest `clipboard.maxTotalBytes` that would have kept it: `pinned_bytes + bytes`
     /// and the copy's own overhead (`CopyLimits::overhead`), without which a budget raised to
     /// the number named would still refuse it.
     /// Computed here so the number the banner tells the user to type has one home (`TKT-057`
@@ -455,14 +455,14 @@ impl fmt::Display for CaptureRefusal {
     }
 }
 
-/// The refusal waiting for the panel, if any — managed state, read by `capture_refusal`.
+/// The refusal waiting for the panel, if any, managed state, read by `capture_refusal`.
 ///
 /// One slot rather than a list: two refused copies have the same remedy, and the newer one is
 /// the one the user is about to go looking for.
 #[derive(Debug, Clone, Default)]
 pub struct LastRefusal(Arc<Mutex<RefusalSlot>>);
 
-/// The slot, and the last id handed out — one lock, so an id and the refusal it names are
+/// The slot, and the last id handed out, one lock, so an id and the refusal it names are
 /// always written together.
 #[derive(Debug, Default)]
 struct RefusalSlot {
@@ -471,7 +471,7 @@ struct RefusalSlot {
 }
 
 impl LastRefusal {
-    /// Hold `refusal` for the panel, stamped with the next id, and return it as stamped — the
+    /// Hold `refusal` for the panel, stamped with the next id, and return it as stamped, the
     /// form the `capture:refused` event must carry, so the banner it draws dismisses this one.
     pub fn record(&self, refusal: CaptureRefusal) -> CaptureRefusal {
         let mut slot = self.0.lock().unwrap_or_else(|e| e.into_inner());
@@ -488,7 +488,7 @@ impl LastRefusal {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).shown.clone()
     }
 
-    /// Clear the refusal the user dismissed — **only** if it is still the one shown.
+    /// Clear the refusal the user dismissed: **only** if it is still the one shown.
     ///
     /// Keyed on the id, because a copy can be refused between the banner rendering and the
     /// click: clearing unconditionally would dismiss a refusal the user never saw.
@@ -558,7 +558,7 @@ mod tests {
     #[test]
     fn plain_text_over_the_ceiling_is_kept_whole() {
         // DIBS-065: a copy of any size is kept in full. The ceiling is per *kind*, and plain text
-        // is the kind it does not touch — the RTF beside it goes, the characters stay.
+        // is the kind it does not touch, the RTF beside it goes, the characters stay.
         let measured = [(UTI_TEXT, 900 * MB), (RTF, 1_200 * MB)];
         let plan = plan(&measured, &limits(Some(256 * MB), None, 0));
 
@@ -636,7 +636,7 @@ mod tests {
     #[test]
     fn the_room_leaves_out_the_copys_own_place_in_the_history_and_the_remedy_counts_it() {
         // A copy stored costs its row, preview, metadata and index entry as well as its
-        // flavours, and each flavour its row (`store::cost`) — none of which eviction can free
+        // flavours, and each flavour its row (`store::cost`), none of which eviction can free
         // once every other unpinned clip is gone. So the room is the budget less the pins less
         // that overhead, measured in flavour charges, and the number the banner tells the user
         // to type is one that really keeps the copy: exactly, not one byte more.
@@ -687,7 +687,7 @@ mod tests {
     #[test]
     fn pins_larger_than_the_whole_budget_leave_no_room_rather_than_wrapping() {
         // `total - pinned` in unsigned arithmetic would wrap to ~18 EB of room and accept
-        // everything — the same silent self-eviction, now on every copy.
+        // everything, the same silent self-eviction, now on every copy.
         let l = limits(None, Some(100), 300);
 
         assert_eq!(l.room(), Some(0));
@@ -782,8 +782,8 @@ mod tests {
     fn the_read_bound_is_the_type_ceiling_alone_and_plain_text_is_read_whole() {
         // The room is deliberately not part of it: a copy is deduped and checked against the
         // ignore patterns before it is measured against the room, and both need its bytes. A
-        // 5-byte room under a 10-byte ceiling still reads a 10-byte PNG, and plain text — the
-        // identity and the thing the patterns match — is read whatever its length.
+        // 5-byte room under a 10-byte ceiling still reads a 10-byte PNG, and plain text, the
+        // identity and the thing the patterns match, is read whatever its length.
         let l = limits(Some(10), Some(5), 0);
 
         assert_eq!(l.read_bound(UTI_TEXT), u64::MAX);
@@ -816,8 +816,8 @@ mod tests {
         // The thumbnailer's pixel budget was raised to a 6K frame because a full-screen grab on
         // this machine is 6016×3384, and a budget that excluded it read as "image did not paste"
         // (`thumbnail::MAX_SOURCE_PIXELS`). A byte ceiling that shed that same grab's TIFF would
-        // repeat the mistake one module over. Eight bytes a pixel — 16-bit RGBA, the same width
-        // the decoder's own allocation limit allows for — so a wide-colour grab fits too.
+        // repeat the mistake one module over. Eight bytes a pixel, 16-bit RGBA, the same width
+        // the decoder's own allocation limit allows for, so a wide-colour grab fits too.
         let ceiling = shipped_default(KEY_MAX_FLAVOR_BYTES);
         let full_6k_tiff = crate::capture::thumbnail::MAX_SOURCE_PIXELS * 8;
 
@@ -830,7 +830,7 @@ mod tests {
 
     #[test]
     fn the_default_ceiling_is_at_most_an_eighth_of_the_default_budget() {
-        // So no single type of one copy can take more than an eighth of a default history —
+        // So no single type of one copy can take more than an eighth of a default history,
         // otherwise the per-type ceiling would never fire before the total budget did, and it
         // would be a setting that bounds nothing.
         let ceiling = shipped_default(KEY_MAX_FLAVOR_BYTES);

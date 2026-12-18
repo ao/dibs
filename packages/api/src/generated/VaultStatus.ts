@@ -42,7 +42,7 @@ watching: boolean,
  */
 dataless: number, 
 /**
- * Another vault Obsidian has opened more recently than the one Dibs uses — offered,
+ * Another vault Obsidian has opened more recently than the one Dibs uses, offered,
  * never switched to.
  */
 otherVault: string | null, useMarkdownLinks: boolean, daily: VaultDaily | null, 

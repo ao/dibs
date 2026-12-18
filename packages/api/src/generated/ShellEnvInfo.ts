@@ -3,6 +3,6 @@ import type { ShellEnvSource } from "./ShellEnvSource";
 
 export type ShellEnvInfo = { source: ShellEnvSource, shell: string, capturedAt: number, 
 /**
- * How many folders `PATH` has — enough for Settings to say "your PATH, 14 folders".
+ * How many folders `PATH` has, enough for Settings to say "your PATH, 14 folders".
  */
 pathFolders: number, };

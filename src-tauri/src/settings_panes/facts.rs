@@ -1,10 +1,10 @@
-//! What a pane's `Info.plist` says decides whether it is offered — never its id.
+//! What a pane's `Info.plist` says decides whether it is offered, never its id.
 //!
 //! A pane declares `representations`, each with a `predicate` such as `device.trackpad != YES`,
 //! and a `hidden` one is how System Settings leaves out Trackpad on a Mac with none. Dibs
 //! evaluates the same predicates on the facts it can read with public APIs and no prompt
 //! ([`Facts`], `platform/macos/system_settings.rs`), and **a predicate it cannot evaluate is
-//! unknown, never true or false** — so a pane hidden by one is hidden here (design §2.4: a row
+//! unknown, never true or false**, so a pane hidden by one is hidden here (design §2.4: a row
 //! that opens nothing is a control that silently does nothing).
 //!
 //! The grammar is the one every predicate on macOS 26.7.1 uses: `<key> == YES` or
@@ -40,7 +40,7 @@ impl Facts {
     }
 }
 
-/// A predicate's value: `Some(true)`, `Some(false)`, or `None` for one Dibs cannot evaluate —
+/// A predicate's value: `Some(true)`, `Some(false)`, or `None` for one Dibs cannot evaluate,
 /// an unknown grammar, an unknown key, or a fact this Mac cannot read.
 ///
 /// `preference` answers keys a representation names in its own `values_from_preferences` (the

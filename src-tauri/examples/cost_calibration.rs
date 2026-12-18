@@ -1,10 +1,10 @@
-//! `cost_calibration` — how closely the byte budget's additive cost (`store::cost`) tracks what
+//! `cost_calibration`: how closely the byte budget's additive cost (`store::cost`) tracks what
 //! the clipboard history really occupies.
 //!
 //! The budget is a sum of per-clip costs so that every computation on it is exact arithmetic;
 //! the price is that a clip's database pages are estimated rather than counted. This measures
 //! the estimate against the truth: SQLite's own page count for the history's b-trees (`dbstat`,
-//! the clipboard tables and their indexes — not notes, not chats) plus the bytes of the files
+//! the clipboard tables and their indexes, not notes, not chats) plus the bytes of the files
 //! under `blobs/`.
 //!
 //! ```text
@@ -14,16 +14,16 @@
 //! Three tables:
 //!
 //! 1. **Per shape** (`--shapes`): one kind of clip at one length, a few hundred of them over a
-//!    small history — what each costs against what each occupies, so the spread the one
+//!    small history, what each costs against what each occupies, so the spread the one
 //!    `INDEX_BYTES_PER_BYTE` stands for is visible.
 //! 2. **Per mix**, at each size (`--mixes realistic,text,random,prose`): a history filled from
-//!    empty, then the same history churned — twice as many clips again copied in at a byte budget
+//!    empty, then the same history churned, twice as many clips again copied in at a byte budget
 //!    equal to its cost, measured every half, so eviction removes the oldest after every copy and
 //!    the pages it leaves behind, and the search index's merge cycle, are in the measure.
 //! 3. **The backfill**: migration 9's `UPDATE clips SET cost = …` over the largest history.
 //!
 //! `--residue` instead churns one text history three times over and prints each b-tree, then
-//! what an FTS5 `optimize` gives back — where the gap between the costs and the pages lives
+//! what an FTS5 `optimize` gives back, where the gap between the costs and the pages lives
 //! (the index's unmerged segments; `--automerge N` and `--merge-after N` try FTS5's knobs).
 //!
 //! Every store is created under `std::env::temp_dir()` (run it with `TMPDIR` pointed at
@@ -184,7 +184,7 @@ enum Mix {
     Realistic,
     /// The same text, no images: the database alone.
     TextOnly,
-    /// Random printable ASCII of every length — the shape the index costs most for.
+    /// Random printable ASCII of every length, the shape the index costs most for.
     Random,
     /// Documents: prose of 4 KB to 1 MB.
     LongProse,
@@ -208,7 +208,7 @@ fn run_mix(root: &Path, mix: Mix, n: u64) {
     report(&store, &dir, mix, n, "filled", empty);
 
     // Churn: the budget is what the history costs now, and twice as many again are copied in,
-    // each followed by the eviction a capture runs, to rest — measured every half.
+    // each followed by the eviction a capture runs, to rest, measured every half.
     let (budget, _) = costs(&store);
     let policy = EvictionPolicy {
         max_total_bytes: budget,
@@ -307,7 +307,7 @@ fn trees(store: &Store) -> Vec<(String, u64)> {
     rows.map(|r| r.unwrap()).collect()
 }
 
-/// A text history of `n` at its budget, churned 3n, its b-trees after each n/2 — and then what
+/// A text history of `n` at its budget, churned 3n, its b-trees after each n/2, and then what
 /// an FTS5 `optimize` gives back.
 fn residue(root: &Path, n: u64) {
     let dir = root.join("residue");

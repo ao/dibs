@@ -3,21 +3,21 @@
 //! > *"A fake must not accept what production refuses. `FakeBundles` duplicates
 //! > the URL scheme allowlist deliberately, because a lenient double lets a
 //! > test assert a verb 'works' on input the real thing rejects."*
-//! > — `AGENTS.md:97`
+//! >: `AGENTS.md:97`
 //!
 //! That rule is the reason this file is longer than a `HashMap` wrapper needs
 //! to be, and it binds hardest on one method. **[`FakeNest::link`] must fail
 //! [`NestError::AlreadyExists`] when the target key is present.** A `FakeNest`
 //! whose `link` overwrote would let `DIBS-M56` criterion 3 and `DIBS-M58`
 //! criterion 6 both go green while the real backend destroyed a sealed segment
-//! of a user's real history — which is the exact failure both criteria were
+//! of a user's real history, which is the exact failure both criteria were
 //! written to prevent. `a_lenient_link_would_have_let_the_worst_bug_through`
 //! asserts the strictness directly, so a future simplification of this file
 //! fails a test rather than quietly weakening every test above it.
 //!
 //! Gated on `any(test, debug_assertions)` where it is declared (`backend/mod.rs`), for the same
 //! reason `Secrets::in_memory` is: integration tests under `tests/` link the library *without*
-//! `cfg(test)`, so a fake that only exists under `cfg(test)` is a fake they cannot reach — and a
+//! `cfg(test)`, so a fake that only exists under `cfg(test)` is a fake they cannot reach, and a
 //! release build, which is what a user runs, compiles none of it.
 //!
 //! # The faults, and why they are the substrate rather than a luxury
@@ -25,13 +25,13 @@
 //! Several criteria describe states no real folder will produce on demand, and
 //! a fake that cannot produce them leaves those criteria untestable:
 //!
-//! * a key visible to `list` but erroring on `get` — an iCloud `.icloud`
+//! * a key visible to `list` but erroring on `get`, an iCloud `.icloud`
 //!   placeholder, i.e. a file evicted to the cloud;
-//! * a `get` returning a short prefix — a partially-uploaded file, which is
+//! * a `get` returning a short prefix, a partially-uploaded file, which is
 //!   the state `DIBS-M57`'s whole truncated-tail argument is about;
 //! * `list` returning keys in an arbitrary order, and returning the same key
-//!   twice — `DIBS-M66`'s commutativity and idempotence;
-//! * an unrecognised object in the root — `DIBS-M56` criterion 7's `.DS_Store`
+//!   twice, `DIBS-M66`'s commutativity and idempotence;
+//! * an unrecognised object in the root, `DIBS-M56` criterion 7's `.DS_Store`
 //!   and `log-000042 2.dibs`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -45,7 +45,7 @@ use crate::sync::{crypto::NestKey, HostIdentity, KeyStorage, SyncError, SyncSecr
 
 /// One thing a backend did, in the order it did it.
 ///
-/// `DIBS-M58` criterion 6 asserts over a **recorded sequence** — *"the recorded
+/// `DIBS-M58` criterion 6 asserts over a **recorded sequence**: *"the recorded
 /// sequence is exactly: one write to a temporary key, then one `link`"*, with
 /// *"no `rename` to the target key at any point"* and *"no write to the target
 /// key at any point"*. Those are statements about operations, not about final
@@ -80,7 +80,7 @@ pub struct Faults {
     /// Keys that `list` reports and `get` refuses for a reason waiting will not fix.
     pub unreadable: Vec<String>,
     /// Keys that are iCloud placeholders: `list` reports them, `get` says
-    /// [`NestError::NotDownloaded`], and each [`Nest::request_download`] brings one closer — the
+    /// [`NestError::NotDownloaded`], and each [`Nest::request_download`] brings one closer, the
     /// value is how many requests until the bytes are here. `u32::MAX` never arrives (offline).
     /// A bounded count rather than a clock, so a test of "evicted, then downloaded" is exact.
     pub not_downloaded: BTreeMap<String, u32>,
@@ -116,7 +116,7 @@ pub struct FakeNest {
 struct State {
     objects: BTreeMap<String, Vec<u8>>,
     /// Each object's modification stamp: a counter bumped by every write, which is all a reader
-    /// may assume of a real folder's mtime — that it changes when the object does.
+    /// may assume of a real folder's mtime, that it changes when the object does.
     versions: BTreeMap<String, u64>,
     clock: u64,
     ops: Vec<Op>,
@@ -200,7 +200,7 @@ impl FakeNest {
         self.lock().downloads.clone()
     }
 
-    /// Remove an object as a provider or a person would — no operation recorded.
+    /// Remove an object as a provider or a person would, no operation recorded.
     pub fn evict(&self, key: &str) {
         let mut state = self.lock();
         state.objects.remove(key);
@@ -636,8 +636,8 @@ impl HostIdentity for FakeHostIdentity {
 /// A secret store in memory.
 ///
 /// Modelled on `Secrets::in_memory()`. It holds the key and hands it back, and reports the storage
-/// a test chose, so the setup flow's two branches — "your other Macs will get it through iCloud
-/// Keychain" and "type this code on your other Mac" — are both reachable without a Keychain.
+/// a test chose, so the setup flow's two branches, "your other Macs will get it through iCloud
+/// Keychain" and "type this code on your other Mac", are both reachable without a Keychain.
 #[derive(Debug)]
 pub struct MemorySyncSecrets {
     stored: Mutex<Option<NestKey>>,
@@ -653,7 +653,7 @@ impl Default for MemorySyncSecrets {
 }
 
 impl MemorySyncSecrets {
-    /// An empty store — sync has never been turned on.
+    /// An empty store: sync has never been turned on.
     pub fn new() -> Self {
         Self::default()
     }
@@ -701,7 +701,7 @@ impl SyncSecrets for MemorySyncSecrets {
 pub type FakeBoard = (String, String, Vec<(String, String)>);
 
 /// One Mac's clipboard history, in memory: what [`crate::sync::apply::LocalHistory`] writes to, so
-/// an engine can be driven end to end — and two of them compared — with no `dibs.db`.
+/// an engine can be driven end to end, and two of them compared, with no `dibs.db`.
 ///
 /// It applies operations the way the store will: an upsert of a hidden clip keeps no preview but
 /// its name, a removal removes, a flavour attaches to the clip it names and to nothing else.
@@ -724,7 +724,7 @@ pub struct FakeHistory {
     pub snippets: BTreeMap<String, (String, String, bool)>,
     /// Clips erased because another Mac erased them, in the order they went.
     pub erased: Vec<String>,
-    /// Clips whose flavours may not be published from here — hidden or gone since they were stamped
+    /// Clips whose flavours may not be published from here, hidden or gone since they were stamped
     /// (`LocalHistory::may_publish`).
     pub unpublishable: BTreeSet<String>,
 }
@@ -1002,7 +1002,7 @@ mod tests {
             .expect_err("must fail");
         assert!(matches!(err, SyncError::HardwareIdUnreadable(_)));
         // And it fails the same way every time, rather than succeeding with
-        // something new — which is the behaviour the real one must not have.
+        // something new, which is the behaviour the real one must not have.
         let fake = FakeHostIdentity::unreadable("ioreg not found");
         assert_eq!(fake.hardware_id(), fake.hardware_id());
     }

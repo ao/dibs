@@ -1,10 +1,10 @@
-//! "New snippet from clip…" — a clip's verb, by → and ⌘K (design §4.3).
+//! "New snippet from clip…", a clip's verb, by → and ⌘K (design §4.3).
 //!
 //! Names a view; the panel then asks `snippet_from_clip`, which reads the clip's whole text **in
 //! Rust**, by id, and checks the hidden flag again (census row C1, `tests/privacy.rs`).
 //!
-//! Snippets sync, as notes do: a clip sync keeps on this Mac — copied from an app kept out of sync,
-//! made from one, or made from something that never leaves (`stickies::from_clip::kept_here`) — is
+//! Snippets sync, as notes do: a clip sync keeps on this Mac, copied from an app kept out of sync,
+//! made from one, or made from something that never leaves (`stickies::from_clip::kept_here`), is
 //! neither offered the verb nor made a snippet, as it is not made a note (the re-check of img-text).
 
 use async_trait::async_trait;
@@ -67,7 +67,7 @@ impl Action for FromClip {
     }
 
     /// A clip with text that is not hidden, and that sync does not keep on this Mac. A hidden
-    /// clip's text would become a visible, findable snippet — and one that syncs; an excluded app's
+    /// clip's text would become a visible, findable snippet, and one that syncs; an excluded app's
     /// would be carried to the other Macs in it.
     fn applies_to(&self, clip: &Clip) -> bool {
         !crate::store::clips::is_secret(clip) && carries_text(clip.kind)
@@ -119,7 +119,7 @@ mod tests {
     }
 
     /// The re-check of img-text (#1): a snippet syncs, so a clip sync keeps on this Mac is not offered
-    /// the verb — copied from an app kept out of sync, made from one (the text "Copy text from image"
+    /// the verb, copied from an app kept out of sync, made from one (the text "Copy text from image"
     /// took out of such an app's picture), or made from something that never leaves. A clip from
     /// another app is the control.
     #[test]

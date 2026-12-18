@@ -1,4 +1,4 @@
-//! Stacks — mark a set of clips, then spend it (spec §9).
+//! Stacks: mark a set of clips, then spend it (spec §9).
 //!
 //! This is Maccy #239 (31 👍, "paste/delete multiple items", reported by a user
 //! filling separate address fields from separate sources) and #582 ("cycle
@@ -25,7 +25,7 @@
 //!
 //! Draining deliberately does **not** grab `⌘V` globally. Intercepting the
 //! system paste key app-wide is invasive and fails in ways users blame on the
-//! OS — a stuck stack would make every paste in every app produce the wrong
+//! OS, a stuck stack would make every paste in every app produce the wrong
 //! text, and the user has no reason to suspect the clipboard manager they
 //! installed a week ago. One extra modifier buys never being the reason
 //! someone's `⌘V` feels broken. Do not "improve" this by taking `⌘V`.
@@ -34,7 +34,7 @@
 //!
 //! Nothing here touches the pasteboard, the store, or the settings file. A
 //! transition takes a state and an event and returns the next state plus a
-//! [`StackEffect`] describing what the caller should *do* — so every rule below
+//! [`StackEffect`] describing what the caller should *do*, so every rule below
 //! is a table-driven unit test rather than an integration test with a real
 //! pasteboard in it. The IPC layer owns the doing; this module owns the deciding.
 
@@ -57,7 +57,7 @@ pub const DEFAULT_JOIN_SEPARATOR: &str = "\n";
 /// The settings key holding the join separator.
 ///
 /// Named here so the UI, the command layer and this module cannot disagree
-/// about it. **Not yet declared in `settings/schema.rs`** — the orchestrator
+/// about it. **Not yet declared in `settings/schema.rs`**, the orchestrator
 /// appends it (see the stream report); until then callers fall back to
 /// [`DEFAULT_JOIN_SEPARATOR`].
 pub const JOIN_SEPARATOR_SETTING_KEY: &str = "stacks.joinSeparator";
@@ -85,7 +85,7 @@ pub enum Phase {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "phase", rename_all = "camelCase")]
 pub enum StackState {
-    /// Nothing marked. `⌘⇧V` and `⌥⌘V` do nothing at all here — see
+    /// Nothing marked. `⌘⇧V` and `⌥⌘V` do nothing at all here, see
     /// [`StackEffect::Nothing`].
     #[default]
     Idle,
@@ -109,7 +109,7 @@ pub enum StackEffect {
     /// key the user pressed for a stack that does not exist yet, and the honest
     /// response is to do nothing rather than to invent a paste.
     Nothing,
-    /// `id` joined the stack at 1-based `position` — the badge a row shows.
+    /// `id` joined the stack at 1-based `position`, the badge a row shows.
     Marked { id: ClipId, position: usize },
     /// `id` left the stack (`⇥` again, or the clip was deleted).
     Unmarked { id: ClipId },
@@ -122,7 +122,7 @@ pub enum StackEffect {
         ids: Vec<ClipId>,
         separator: String,
     },
-    /// The stack was abandoned. `was` is how many items went with it — the
+    /// The stack was abandoned. `was` is how many items went with it, the
     /// number a confirmation toast needs.
     Cleared { was: usize },
 }
@@ -130,11 +130,11 @@ pub enum StackEffect {
 /// Something the user (or the store) did to the stack.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StackEvent {
-    /// `⇥` — toggle this clip's mark.
+    /// `⇥`: toggle this clip's mark.
     Mark(ClipId),
-    /// `⌥⌘V` — join everything still pending and spend the stack.
+    /// `⌥⌘V`: join everything still pending and spend the stack.
     Join { separator: String },
-    /// `⌘⇧V` — paste the next pending item.
+    /// `⌘⇧V`: paste the next pending item.
     DrainNext,
     /// Esc, or the tray's "clear stack".
     Clear,
@@ -200,7 +200,7 @@ impl StackState {
         self.pending().is_empty()
     }
 
-    /// 1-based position of a clip among the pending items — the number a
+    /// 1-based position of a clip among the pending items, the number a
     /// clipboard row draws in its badge. `None` when the clip is not pending
     /// (never marked, or already drained).
     pub fn position_of(&self, id: &str) -> Option<usize> {
@@ -246,7 +246,7 @@ impl StackState {
             StackState::Draining { mut items, next } => {
                 // Only the *pending* tail is toggleable. An id that appears
                 // solely in the drained head has already been pasted, so `⇥`
-                // means "queue it again" — which is how you paste the same clip
+                // means "queue it again", which is how you paste the same clip
                 // into two fields without re-finding it.
                 match items[next..].iter().position(|i| *i == id) {
                     Some(offset) => {
@@ -344,7 +344,7 @@ impl StackState {
 /// Join clip texts for `⌥⌘V`.
 ///
 /// Empty texts are dropped rather than joined, because a clip whose flavor
-/// failed to load would otherwise contribute a doubled separator — a blank line
+/// failed to load would otherwise contribute a doubled separator, a blank line
 /// in the middle of a joined address, which reads as a bug in the paste rather
 /// than a missing clip.
 pub fn join_texts(texts: &[String], separator: &str) -> String {
@@ -388,7 +388,7 @@ pub fn unescape_separator(raw: &str) -> String {
 
 /// The live stack, for `app.manage()`.
 ///
-/// A thin lock around [`StackState`] — every decision still happens in the pure
+/// A thin lock around [`StackState`], every decision still happens in the pure
 /// machine above, so this type has no behaviour of its own to test beyond
 /// "it hands the event to the state and keeps the answer".
 #[derive(Debug, Default)]
@@ -491,7 +491,7 @@ mod tests {
 
     #[test]
     fn marks_keep_the_order_they_were_made_in() {
-        // Mark order is the paste order — the reported use case is filling
+        // Mark order is the paste order, the reported use case is filling
         // address fields in sequence (Maccy #239), so a set would be useless.
         let state = marked(&["c", "a", "b"]);
         assert_eq!(pending(&state), ["c", "a", "b"]);
@@ -529,7 +529,7 @@ mod tests {
                 remaining: 2
             }
         );
-        // `a` has been spent, so it is no longer pending — but it stays in
+        // `a` has been spent, so it is no longer pending, but it stays in
         // `items`, which is what lets the UI grey it out instead of dropping it.
         assert_eq!(pending(&state), ["b", "c"]);
         assert_eq!(ids(&state), ["a", "b", "c"]);
@@ -594,7 +594,7 @@ mod tests {
     #[test]
     fn marking_an_already_drained_clip_queues_it_again() {
         // `a` has been pasted, so ⇥ on it cannot mean "unmark": there is
-        // nothing left to unmark. It means "I need that one again" — which is
+        // nothing left to unmark. It means "I need that one again", which is
         // how the same clip reaches two fields without being re-found.
         let (state, _) = drain(marked(&["a", "b"]));
         let (state, effect) = mark(state, "a");
@@ -738,7 +738,7 @@ mod tests {
         // `a` is both drained and pending after a requeue. A delete must not
         // leave the pending copy behind.
         let (state, _) = drain(marked(&["a", "b"]));
-        let (state, _) = mark(state, "a"); // items: a, b, a — cursor at `b`
+        let (state, _) = mark(state, "a"); // items: a, b, a, cursor at `b`
         assert_eq!(ids(&state), ["a", "b", "a"]);
 
         let (state, _) = state.apply(StackEvent::Forget("a".into()));
@@ -758,7 +758,7 @@ mod tests {
     #[test]
     fn join_texts_skips_empty_clips_rather_than_doubling_the_separator() {
         // A clip whose flavor failed to load would otherwise show up as a blank
-        // line in the middle of a joined address — indistinguishable from a
+        // line in the middle of a joined address, indistinguishable from a
         // formatting bug.
         assert_eq!(
             join_texts(&["a".into(), String::new(), "b".into()], "\n"),
@@ -784,7 +784,7 @@ mod tests {
     fn the_serialized_state_is_the_shape_the_ui_reads() {
         // `StackState` has no ts-rs binding: it is not a §5 frozen contract, so
         // the TypeScript mirror in src/surfaces/actions/types.ts is hand-written.
-        // This test is what stops the two from drifting — change the shape here
+        // This test is what stops the two from drifting, change the shape here
         // and this assertion, not a runtime `undefined` in the panel, tells you.
         let (state, _) = drain(marked(&["a", "b"]));
         assert_eq!(

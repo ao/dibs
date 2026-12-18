@@ -9,7 +9,7 @@
 use dibs_lib::links;
 use std::path::Path;
 
-/// Catches a prefix changed on one side only — the scheme moved at 0.5.1, and the web view's copy
+/// Catches a prefix changed on one side only, the scheme moved at 0.5.1, and the web view's copy
 /// is the one no Rust build would notice going stale.
 #[test]
 fn the_web_view_spells_every_link_as_rust_does() {

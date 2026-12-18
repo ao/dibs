@@ -17,7 +17,7 @@ pub fn encode(s: &str) -> String {
 }
 
 /// A link path inside a Markdown link: spaces and the characters that would end the link are
-/// encoded, `/` is kept — what Obsidian itself writes for `[x](Folder/My%20Note.md)`.
+/// encoded, `/` is kept, what Obsidian itself writes for `[x](Folder/My%20Note.md)`.
 fn encode_path(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -43,7 +43,7 @@ pub fn open_uri(vault: &str, rel: &str) -> String {
     format!("obsidian://open?vault={}&file={}", encode(vault), encode(file))
 }
 
-/// `obsidian://daily?vault=…&silent=true` — Obsidian creates today's note with its own
+/// `obsidian://daily?vault=…&silent=true`: Obsidian creates today's note with its own
 /// template machinery (Templater included) when it does not exist. `silent`, which the URI
 /// actions that create notes accept, asks it not to open the note in front of the user: Dibs
 /// is about to write to it.
@@ -54,7 +54,7 @@ pub fn daily_uri(vault: &str) -> String {
 /// A link to a note, as the user's own settings would write it.
 ///
 /// - Wikilinks (the default): `[[Title]]` when no other note shares the title, else
-///   `[[Folder/Title]]` — Obsidian's "shortest path when possible". `absolute` always writes
+///   `[[Folder/Title]]`: Obsidian's "shortest path when possible". `absolute` always writes
 ///   the path. `relative` has no note to be relative to here, so it is written from the root.
 /// - Markdown links (`useMarkdownLinks`): `[Title](Folder/Title.md)`, encoded as Obsidian
 ///   encodes them.

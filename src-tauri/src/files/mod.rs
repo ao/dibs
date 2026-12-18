@@ -4,26 +4,26 @@
 //!   terminal's folder), pinned places, Home and its standard folders, every cloud folder by its
 //!   friendly name, Finder's sidebar favourites and recents, the folders you go to often
 //!   (`places.db`), volumes and the vault. **`~onedrive`** finds a place by its name.
-//! - **A path** — `~/src/mag`, `/usr/lo` — is completed from the folder it names
+//! - **A path**: `~/src/mag`, `/usr/lo`, is completed from the folder it names
 //!   ([`complete`]): prefix, then the start of a word, then anywhere, then letters in order
 //!   ([`matcher`]); and a path whose folders are not there is read as fuzzy segments, so
 //!   `~/s/di/rea` is `~/src/dibs/README.md`. Bounded per keystroke, and never a guess into a
-//!   cloud folder ([`cloud`]) — nor into Desktop, Documents, Downloads, a disk or apps' data,
+//!   cloud folder ([`cloud`]), nor into Desktop, Documents, Downloads, a disk or apps' data,
 //!   which a guess offers and does not list ([`fence`]).
-//! - **A name** — `~ invoice`, `/invoice` — is asked of Spotlight: `mdfind -name`, inside home
+//! - **A name**: `~ invoice`, `/invoice`, is asked of Spotlight: `mdfind -name`, inside home
 //!   for `~`, everywhere for `/`, as a plain process with nothing inherited and a 1.5 s limit,
 //!   and the latest search wins ([`spotlight`]).
 //!
 //! The rows sit **above** All's results, never instead of them (`prefix.ts`): a copied
-//! `/api/v1/users` still finds the clip. Rows show friendly names — *OneDrive (contoso.com) ›
-//! Customers* — and the field is always the real path ([`FileHit::field`]).
+//! `/api/v1/users` still finds the clip. Rows show friendly names, *OneDrive (contoso.com) ›
+//! Customers*, and the field is always the real path ([`FileHit::field`]).
 //!
 //! **↵ never runs anything** ([`Files::open`]): an app, a script, an installer, a disk image, a
 //! `.command` or `.webloc`, a binary with an execute bit, anything that is not a regular file or
-//! a folder, and a **Finder alias** — anything that would run code or reach out when opened
-//! ([`runs_when_opened`]) — is *revealed* in Finder instead. An alias is the one a name cannot
+//! a folder, and a **Finder alias**, anything that would run code or reach out when opened
+//! ([`runs_when_opened`]), is *revealed* in Finder instead. An alias is the one a name cannot
 //! give away: `Report.pdf` can be an alias to an app, and opening it opens the app, so it is told
-//! by its bytes and its Finder flags ([`is_finder_alias`]) — the bytes read only then, on ↵.
+//! by its bytes and its Finder flags ([`is_finder_alias`]), the bytes read only then, on ↵.
 //!
 //! **A listing never reads a file** ([`disk`] counts it): a row is judged from metadata alone,
 //! because on a OneDrive or iCloud placeholder (`SF_DATALESS`) a read is a download.
@@ -96,7 +96,7 @@ pub struct FileHit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub place: Option<PlaceKind>,
-    /// The cloud it is in — "OneDrive (contoso.com)" — when it is in one: its files may be
+    /// The cloud it is in, "OneDrive (contoso.com)", when it is in one: its files may be
     /// placeholders, and trashing one deletes it online.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -112,7 +112,7 @@ pub struct FileHit {
     pub field: Option<String>,
 }
 
-/// Bundles that are programs, and files that run, install, mount or reach out when opened —
+/// Bundles that are programs, and files that run, install, mount or reach out when opened,
 /// by extension, lower case.
 const RUNNABLE_BUNDLES: &[&str] = &[
     "app", "prefpane", "saver", "workflow", "action", "bundle", "plugin", "kext", "qlgenerator", "mdimporter", "xpc",
@@ -121,7 +121,7 @@ const RUNNABLE_BUNDLES: &[&str] = &[
     "sparsebundle", "pkg", "mpkg",
 ];
 
-/// Folders macOS shows as one document — Finder opens them, and never goes in: a Keynote deck, an
+/// Folders macOS shows as one document: Finder opens them, and never goes in: a Keynote deck, an
 /// RTF with pictures, a Photos library. With [`RUNNABLE_BUNDLES`], every package the field knows
 /// ([`is_package`]).
 const DOCUMENT_PACKAGES: &[&str] = &[
@@ -130,7 +130,7 @@ const DOCUMENT_PACKAGES: &[&str] = &[
     "dsym", "docset", "mlpackage", "mlmodelc", "download",
 ];
 
-/// Whether the folder at `path` is a package — by its extension, as Finder's own list of package
+/// Whether the folder at `path` is a package, by its extension, as Finder's own list of package
 /// types reads (no disk access). A package behaves as a file everywhere a folder would be gone
 /// into: → opens its actions, ↵ opens it, a copy of it is named as a file's (`Deck copy.key`), and
 /// nothing is made inside it.
@@ -138,7 +138,7 @@ pub fn is_package(path: &Path) -> bool {
     ext_of(path).is_some_and(|e| DOCUMENT_PACKAGES.contains(&e.as_str()) || RUNNABLE_BUNDLES.contains(&e.as_str()))
 }
 
-/// Whether the folder at `path` is a document package — one an app opens as a document (a deck,
+/// Whether the folder at `path` is a document package, one an app opens as a document (a deck,
 /// a library), not one that runs, mounts or installs ([`RUNNABLE_BUNDLES`]). *Open with…* is for
 /// these: on one that runs, `files_op` refuses every app it could be opened with.
 pub fn is_document_package(path: &Path) -> bool {
@@ -167,8 +167,8 @@ const DOCUMENTS: &[&str] = &[
 
 /// Whether opening `path` would run code rather than show a document, judged **without reading
 /// it**: anything that is neither a regular file nor a folder (a FIFO, a socket, a device), a
-/// program bundle or a script or installer by its extension — the link's name and its target's
-/// both — a file with an execute bit, and a file whose Finder flags say it is an alias.
+/// program bundle or a script or installer by its extension, the link's name and its target's
+/// both, a file with an execute bit, and a file whose Finder flags say it is an alias.
 ///
 /// `link` is the entry as listed (`lstat`), `target` what it resolves to (`stat`; the same
 /// metadata when it is not a symlink), `real` the target's path.
@@ -199,7 +199,7 @@ fn runs_at_a_glance(path: &Path, real: &Path, target: &Metadata) -> bool {
 /// binary, a script without an extension), and anything that is not a regular file or a folder.
 /// Followed through a symlink, and both names checked.
 ///
-/// The one judgement that reads a file — an alias told by its bytes — is made here, when the
+/// The one judgement that reads a file, an alias told by its bytes, is made here, when the
 /// user has pressed ↵ on it, and only of a regular file, opened without blocking
 /// ([`disk::open_regular`]). A row in a list is judged by [`runs_at_a_glance`], which reads
 /// nothing: listing a folder of OneDrive placeholders must download none of them.
@@ -217,7 +217,7 @@ const ALIAS_MAGIC: (&[u8; 4], &[u8; 4]) = (b"book", b"mark");
 /// `kIsAlias` in the Finder flags of `com.apple.FinderInfo` (bytes 8–9, big-endian).
 const K_IS_ALIAS: u16 = 0x8000;
 
-/// Whether `path` is a Finder alias — opened, it opens whatever it points at, which can be an
+/// Whether `path` is a Finder alias, opened, it opens whatever it points at, which can be an
 /// app. Two signs, either enough: the bytes begin as an alias does, or the Finder flags say so.
 /// Reads the file's first bytes, so it is asked only of a file the user chose.
 pub fn is_finder_alias(path: &Path) -> bool {
@@ -274,14 +274,14 @@ pub enum FileQuery {
     Places,
     /// `~onedrive`: the places named so ([`places::named`]).
     PlaceNamed { name: String },
-    /// Complete `partial` among the entries of `dir` — or, when `dir` is not a folder, read it as
+    /// Complete `partial` among the entries of `dir`, or, when `dir` is not a folder, read it as
     /// fuzzy segments ([`complete::path`]).
     Complete { dir: PathBuf, partial: String },
     /// Ask Spotlight for `name`, inside `within` (or everywhere).
     Named { name: String, within: Option<PathBuf> },
 }
 
-/// Read the field's text — which starts with `~` or `/` — as one query or two: a single segment
+/// Read the field's text, which starts with `~` or `/`, as one query or two: a single segment
 /// after `/` is both a root completion and a Spotlight name, and `~word` both a place name and a
 /// Spotlight name inside home.
 pub fn parse(text: &str, home: &Path) -> Vec<FileQuery> {
@@ -320,7 +320,7 @@ pub fn parse(text: &str, home: &Path) -> Vec<FileQuery> {
     Vec::new()
 }
 
-/// `path` with `.` dropped and each `..` taking the name before it, never above `/` — read the
+/// `path` with `.` dropped and each `..` taking the name before it, never above `/`, read the
 /// way `cd` reads it, without asking the disk. So `~/src/../Documents/` lists `~/Documents/`, and
 /// every row's path is one a verb accepts (`FileNoun::from_wire` refuses a `..`).
 pub fn lexical(path: &Path) -> PathBuf {
@@ -390,22 +390,22 @@ pub fn friendly(path: &Path, home: &Path) -> String {
     cloud::friendly_path(path, home).unwrap_or_else(|| display(path, home))
 }
 
-/// A row for `path`, from its metadata alone — at most three `stat`s (the entry, where it really
+/// A row for `path`, from its metadata alone, at most three `stat`s (the entry, where it really
 /// is, and for a symlink its target) and one extended attribute, and **never its bytes**.
 /// `None` when the entry is not there to show.
 fn hit(path: PathBuf, home: &Path, volumes: &Path, source: &str) -> Option<FileHit> {
     let link = disk::symlink_metadata(&path).ok()?;
     // Where it really is: a link's target, or the entry itself under a folder that is a link
-    // (`~/Dropbox/Q3.pdf`) — which cloud it is in is judged there. Not for a row on a disk in
+    // (`~/Dropbox/Q3.pdf`), which cloud it is in is judged there. Not for a row on a disk in
     // `/Volumes`, which no cloud is on: `realpath` asks the disk once per folder of the path, and a
-    // network disk answers each over the network — for every row of a listing, every keystroke.
+    // network disk answers each over the network, for every row of a listing, every keystroke.
     let cloud_by_name = cloud::cloud_of(&path, home);
     let real = if link.file_type().is_symlink() || (cloud_by_name.is_none() && !places::on_a_disk(&path, volumes)) {
         disk::canonicalize(&path).unwrap_or_else(|_| path.clone())
     } else {
         path.clone()
     };
-    // A dangling symlink is listed as what it is — a link to nothing — and ↵ only shows it.
+    // A dangling symlink is listed as what it is, a link to nothing, and ↵ only shows it.
     let target = if link.file_type().is_symlink() { disk::metadata(&real).unwrap_or_else(|_| link.clone()) } else { link };
     let reveals = runs_at_a_glance(&path, &real, &target);
     // A package is a document: → does not go into it, and its field has no `/`.
@@ -425,7 +425,7 @@ fn hit(path: PathBuf, home: &Path, volumes: &Path, source: &str) -> Option<FileH
     })
 }
 
-/// A row for a folder on a disk in `/Volumes`, made **without asking the disk** — a `stat` under a
+/// A row for a folder on a disk in `/Volumes`, made **without asking the disk**, a `stat` under a
 /// network volume whose server has gone waits for it, and `~` must not. What the place's source
 /// knew (a folder) is what it shows; ↵ on one that is not there says so then.
 fn hit_on_a_disk(path: PathBuf, home: &Path, source: &str) -> FileHit {
@@ -465,11 +465,11 @@ fn place_hit(place: places::Place, home: &Path, volumes: &Path) -> Option<FileHi
 /// At most this many entries of one folder are read for one keystroke.
 pub use complete::MAX_ENTRIES_PER_DIR;
 
-/// The entries of `dir` that match `partial` — prefix, word start, anywhere, letters in order —
+/// The entries of `dir` that match `partial`, prefix, word start, anywhere, letters in order,
 /// folders first within each, at most `limit`, `dir` listed exactly as given.
 ///
 /// Sorted by the listing's own entry types (`DirEntry::file_type`, which `readdir` returns with
-/// the name and costs no `stat`), then cut to `limit` — and only the rows kept are looked at
+/// the name and costs no `stat`), then cut to `limit`, and only the rows kept are looked at
 /// more closely ([`hit`]).
 pub fn complete(dir: &Path, partial: &str, home: &Path, limit: usize) -> Vec<FileHit> {
     let mut budget = complete::Budget::KEYSTROKE;
@@ -506,8 +506,8 @@ pub struct Files {
     volumes: PathBuf,
     finder_lists: bool,
     vault: Box<dyn Fn() -> Option<PathBuf> + Send + Sync>,
-    /// Dibs's own folders as they are NOW, when the list can change while Dibs runs — a sync
-    /// folder chosen in Settings › Sync — with the lists already handed out ([`Files::own_folders`]).
+    /// Dibs's own folders as they are NOW, when the list can change while Dibs runs, a sync
+    /// folder chosen in Settings › Sync, with the lists already handed out ([`Files::own_folders`]).
     live_own: Option<LiveOwnFolders>,
     own: Vec<PathBuf>,
     /// "Where you just were", asked once and kept for a moment: `~` is asked twice a keystroke (the
@@ -526,7 +526,7 @@ struct Here {
 /// How long one answer to "where you just were" is kept: the panel's open, not the session's.
 const HERE_FOR: Duration = Duration::from_secs(3);
 
-/// The configured vault's root, as `vault::shared` has it — no I/O.
+/// The configured vault's root, as `vault::shared` has it, no I/O.
 fn shared_vault_root() -> Option<PathBuf> {
     match crate::vault::shared()?.root_grant()? {
         crate::contracts::Permission::Fs(root) => Some(PathBuf::from(root)),
@@ -560,7 +560,7 @@ impl Files {
     }
 
     /// Dibs's own folders, read live from [`Files::with_live_own_folders`]'s source when there is
-    /// one — so a folder that becomes Dibs's while it runs is refused from the next call on.
+    /// one, so a folder that becomes Dibs's while it runs is refused from the next call on.
     ///
     /// A borrowed slice, as every caller takes, so each distinct list is kept for the life of the
     /// process once handed out: a few hundred bytes each time the sync folder changes, which is the
@@ -593,13 +593,13 @@ impl Files {
         fence::Fence::new(&self.home, &self.volumes)
     }
 
-    /// The app the user is in, under the panel — for the terminal the verbs open.
+    /// The app the user is in, under the panel, for the terminal the verbs open.
     pub fn frontmost(&self) -> Option<String> {
         self.probe.as_ref().and_then(|p| p.frontmost_bundle())
     }
 
     /// *Pin as a place*, or unpin it if it is pinned. Whether it is pinned now. A cloud's root keeps
-    /// its friendly name — *OneDrive (contoso.com)*, not `OneDrive-contoso.com`.
+    /// its friendly name: *OneDrive (contoso.com)*, not `OneDrive-contoso.com`.
     pub fn toggle_pin(&self, folder: &Path) -> Result<bool, String> {
         let db = self.db().ok_or("Places cannot be saved right now.")?;
         let pinned = !db.is_pinned(folder);
@@ -611,7 +611,7 @@ impl Files {
         Ok(pinned)
     }
 
-    /// A Spotlight other than `mdfind` — a test's script.
+    /// A Spotlight other than `mdfind`, a test's script.
     pub fn with_spotlight(mut self, spotlight: spotlight::Spotlight) -> Self {
         self.spotlight = spotlight;
         self
@@ -623,21 +623,21 @@ impl Files {
         self
     }
 
-    /// The folder `places.db` lives in — Dibs's data folder, beside `dibs.db`. Opened the
+    /// The folder `places.db` lives in: Dibs's data folder, beside `dibs.db`. Opened the
     /// first time it is needed, so a launch pays nothing for it.
     pub fn with_data_dir(mut self, dir: PathBuf) -> Self {
         self.data_dir = Some(dir);
         self
     }
 
-    /// A folder standing in for `/Volumes`, and Finder's lists on or off — for tests.
+    /// A folder standing in for `/Volumes`, and Finder's lists on or off, for tests.
     pub fn with_volumes(mut self, volumes: PathBuf, finder_lists: bool) -> Self {
         self.volumes = volumes;
         self.finder_lists = finder_lists;
         self
     }
 
-    /// Where the vault's root is asked — for tests.
+    /// Where the vault's root is asked, for tests.
     pub fn with_vault(mut self, vault: Box<dyn Fn() -> Option<PathBuf> + Send + Sync>) -> Self {
         self.vault = vault;
         self
@@ -656,7 +656,7 @@ impl Files {
         (self.vault)()
     }
 
-    /// `places.db`, opened once; `None` when there is no data folder or it will not open — the
+    /// `places.db`, opened once; `None` when there is no data folder or it will not open, the
     /// field goes on without its "often" rows.
     pub fn db(&self) -> Option<&Arc<places_db::PlacesDb>> {
         self.db
@@ -669,7 +669,7 @@ impl Files {
             .as_ref()
     }
 
-    /// "Where you just were", from the probe — kept for [`HERE_FOR`].
+    /// "Where you just were", from the probe, kept for [`HERE_FOR`].
     ///
     /// Asked **without the lock held**: Finder's folder is an AppleScript round trip, and a search
     /// that waited on another's would wait on Finder. While one search is asking, another goes on
@@ -690,7 +690,7 @@ impl Files {
             }
             here.asking = true;
         }
-        /// Clears `asking` however the probe ends — a panic in it included — so one bad answer
+        /// Clears `asking` however the probe ends, a panic in it included, so one bad answer
         /// does not leave every later search without the row.
         struct Asked<'a>(&'a std::sync::Mutex<Here>);
         impl Drop for Asked<'_> {
@@ -720,7 +720,7 @@ impl Files {
     }
 
     /// The user went into `folder` (→) or opened it (↵): remembered for `~`'s "often" rows. Best
-    /// effort — a sidecar that cannot write costs those rows, nothing else.
+    /// effort, a sidecar that cannot write costs those rows, nothing else.
     pub fn visit(&self, folder: &Path) {
         if let Some(db) = self.db() {
             if let Err(e) = db.visit(folder, places_db::now_secs()) {
@@ -729,7 +729,7 @@ impl Files {
         }
     }
 
-    /// Spotlight's rows for `name` — the latest search's, or none ([`spotlight::Spotlight`]) —
+    /// Spotlight's rows for `name`, the latest search's, or none ([`spotlight::Spotlight`]),
     /// each judged from its metadata alone, like a completion's.
     fn spotlight(&self, name: &str, within: Option<&Path>, limit: usize) -> Vec<FileHit> {
         self.spotlight
@@ -739,7 +739,7 @@ impl Files {
             .collect()
     }
 
-    /// Completion at once; Spotlight too when `spotlight_too` is asked for. Blocking — the
+    /// Completion at once; Spotlight too when `spotlight_too` is asked for. Blocking, the
     /// command runs it off the async runtime.
     pub fn search(&self, text: &str, spotlight_too: bool) -> Vec<FileHit> {
         let mut hits = Vec::new();
@@ -791,13 +791,13 @@ impl Files {
     }
 
     /// ↵ (open) and ⌘R (reveal). Something that would run code is revealed even on ↵. Returns
-    /// whether it was revealed, so the panel can say why nothing opened. A folder opened — not
-    /// revealed, and not a package — is remembered as one gone to.
+    /// whether it was revealed, so the panel can say why nothing opened. A folder opened, not
+    /// revealed, and not a package, is remembered as one gone to.
     ///
     /// The path is checked as every verb's is (`FileNoun::from_wire`): never one of Dibs's own
     /// files, so a row typed into its folder opens neither `dibs.db` nor a hidden clip's image.
-    /// A dangling link, which that check refuses, is still revealed — it is a row, and Finder shows
-    /// it — when the folder it is in passes. Only one that points at nothing: a link that resolves
+    /// A dangling link, which that check refuses, is still revealed, it is a row, and Finder shows
+    /// it, when the folder it is in passes. Only one that points at nothing: a link that resolves
     /// was judged where it leads, and a refusal there (`~/history` → `dibs.db`) stands.
     pub fn open(&self, path: &str, reveal: bool) -> Result<bool, String> {
         // `own_folders`, never `self.own`: the app reads its own folders live and leaves that empty.
@@ -927,7 +927,7 @@ mod tests {
         let sleep = ["/bin/sh", "-c", "sleep 30"].map(OsString::from);
         assert!(run_capped(&sleep, dir.path(), 3, Duration::from_millis(200)).is_empty());
         assert!(started.elapsed() < Duration::from_secs(5), "{:?}", started.elapsed());
-        // Nothing of this process's environment goes along — `cargo test` sets this one.
+        // Nothing of this process's environment goes along: `cargo test` sets this one.
         let env = ["/bin/sh", "-c", "echo \"[${CARGO_MANIFEST_DIR:-}]\""].map(OsString::from);
         assert_eq!(run_capped(&env, dir.path(), 3, Duration::from_secs(5)), ["[]"]);
         // A program that is not there is no rows, not an error.
@@ -971,7 +971,7 @@ mod tests {
         assert!(!files.open(&hits[1].path, false).unwrap());
         assert!(files.open(&hits[0].path, true).unwrap());
         // An app, a script, a `.command`, a binary, a symlink to an app, and a Finder alias
-        // whose name says PDF: revealed, never opened — searched for or not.
+        // whose name says PDF: revealed, never opened, searched for or not.
         std::fs::create_dir_all(home.join("Evil.app/Contents")).unwrap();
         std::fs::write(home.join("run.command"), "#!/bin/sh\n").unwrap();
         std::fs::write(home.join("tool"), "\x7fELF").unwrap();
@@ -1033,7 +1033,7 @@ mod tests {
         assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0, "mkfifo");
     }
 
-    /// Bug 1: completion read 12 bytes of every entry it listed, to sniff a Finder alias — and on
+    /// Bug 1: completion read 12 bytes of every entry it listed, to sniff a Finder alias, and on
     /// a OneDrive or iCloud placeholder (`SF_DATALESS`) a read is a download. A listing is the
     /// user looking, not asking: it may read names and metadata, never a file's bytes.
     #[test]
@@ -1052,7 +1052,7 @@ mod tests {
 
     /// Bug 2: opening a FIFO blocks until something writes to it, and a FIFO named `pipe.pdf` is
     /// one `mkfifo` away. Told without a clock: if anything opens the FIFO to read, a non-blocking
-    /// writer can open it too (it fails with `ENXIO` while there is no reader) — so the writer
+    /// writer can open it too (it fails with `ENXIO` while there is no reader), so the writer
     /// frees the stuck reader and the open is counted.
     #[test]
     fn a_fifo_is_never_opened_by_a_listing_or_by_enter() {
@@ -1084,7 +1084,7 @@ mod tests {
     }
 
     /// Bug 3: `complete` asked the disk whether every match was a folder before it cut the list to
-    /// twelve — five hundred `stat`s for `~/Downloads/i`. The listing's own entry types sort it;
+    /// twelve, five hundred `stat`s for `~/Downloads/i`. The listing's own entry types sort it;
     /// only the rows returned are looked at more closely.
     #[test]
     fn completion_looks_closely_only_at_the_rows_it_returns() {
@@ -1234,7 +1234,7 @@ mod tests {
 
     /// The hunt's 8 and its nits: → went into a Keynote deck or a Photos library as into a folder,
     /// and a disk image or an installer that is a folder (`.sparsebundle`, a bundle `.pkg`) opened
-    /// on ↵ — mounting or installing. A package is a file to the field, and those only shown.
+    /// on ↵, mounting or installing. A package is a file to the field, and those only shown.
     #[test]
     fn a_package_is_a_file_to_the_field_and_one_that_mounts_or_installs_is_only_revealed() {
         let (_root, home) = tree();
@@ -1254,8 +1254,8 @@ mod tests {
         assert!(row("v1.2").is_dir, "a folder with a dot in its name is still a folder");
     }
 
-    /// The re-check of the hunt's 1: every row came to cost a `realpath` — one look per folder of
-    /// its path — to find a link into a cloud above it; on a network disk each of those is a round
+    /// The re-check of the hunt's 1: every row came to cost a `realpath`, one look per folder of
+    /// its path, to find a link into a cloud above it; on a network disk each of those is a round
     /// trip, for every row of a listing on every keystroke. No cloud is on a disk in `/Volumes`: a
     /// row there costs its `lstat`, and its link's target only when it is a link.
     #[test]
@@ -1273,7 +1273,7 @@ mod tests {
         assert!(stats <= 10 + 2, "{stats} stats for 10 rows: {:?}", disk::counts());
     }
 
-    /// The hunt's 10: `~` checked a place on a network volume with a `stat` — and a `stat` under a
+    /// The hunt's 10: `~` checked a place on a network volume with a `stat`, and a `stat` under a
     /// server that has gone away waits for it. Places on a mounted disk are offered without one.
     #[test]
     fn places_on_a_disk_are_offered_without_asking_the_disk() {
@@ -1293,7 +1293,7 @@ mod tests {
     }
 
     /// The hunt's 15: ↵ and ⌘R checked only that the path was absolute and there, so a row typed
-    /// into Dibs's own folder opened `dibs.db` — or a hidden clip's image — and remembered the
+    /// into Dibs's own folder opened `dibs.db`, or a hidden clip's image, and remembered the
     /// folder in `places.db`. And a nit: ⌘R, or ↵ on an app, was remembered as a folder gone to.
     #[test]
     fn enter_and_reveal_never_act_on_dibs_own_files_and_only_an_opened_folder_is_remembered() {
@@ -1319,7 +1319,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 15: the way through for a dangling link asked only whether the
-    /// path *was* a link — so `~/history`, a link to `dibs.db`, was refused by the check and then
+    /// path *was* a link, so `~/history`, a link to `dibs.db`, was refused by the check and then
     /// opened anyway, and a link to `blobs/` showed a hidden clip's images. Only a link to nothing
     /// is let through, and only to be shown in Finder.
     #[test]
@@ -1346,7 +1346,7 @@ mod tests {
     /// The app's `Files` reads its own folders live (`with_live_own_folders`, 0.4.0's sync) and
     /// is never given a launch-time list. ↵ and ⌘R judged a path against that launch-time list
     /// alone, which the app leaves empty, so in the app they opened `dibs.db` and a hidden clip's
-    /// images again — and a sync folder chosen while Dibs runs was opened as anyone's.
+    /// images again, and a sync folder chosen while Dibs runs was opened as anyone's.
     #[test]
     fn enter_and_reveal_refuse_dibs_own_folders_when_they_are_read_live() {
         let (_root, home) = tree();
@@ -1397,8 +1397,8 @@ mod tests {
         }
     }
 
-    /// I7 of the hunt: `~` held the cache's lock while Finder was asked — an AppleScript round
-    /// trip, up to 15 s with the Automation prompt up behind the panel — so every other `~` search
+    /// I7 of the hunt: `~` held the cache's lock while Finder was asked, an AppleScript round
+    /// trip, up to 15 s with the Automation prompt up behind the panel, so every other `~` search
     /// waited on it. A second search goes on without "where you just were", and Finder is asked once.
     #[test]
     fn a_second_search_never_waits_for_finder_to_answer_the_first() {

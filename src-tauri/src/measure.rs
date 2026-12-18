@@ -1,5 +1,5 @@
 //! Measurement mode: when Dibs started, opened its history, began capturing, and when the panel
-//! reached the screen — written to a file the launcher names, so the published numbers
+//! reached the screen, written to a file the launcher names, so the published numbers
 //! (`docs/numbers.md`) are measured rather than felt.
 //!
 //! **Off unless asked for.** Only a launch with `DIBS_MEASURE=<absolute path>` in its
@@ -7,7 +7,7 @@
 //! [`enabled`] answers false, [`mark`] does nothing, and the page installs no listener
 //! (`src/surfaces/clipboard/measure.ts`). The precedent is `DIBS_SHOW_ON_START` in `lib.rs`: a
 //! test hook in a release build, read once from the environment, because the build that is
-//! measured has to be the build that ships — a debug build's numbers describe nothing a user runs.
+//! measured has to be the build that ships, a debug build's numbers describe nothing a user runs.
 //!
 //! **Names and numbers, never content.** A line is one JSON object: the mark's name, from
 //! [`Mark`] or [`PAGE_MARKS`]; the wall time; the pid; and for the page's marks only numbers,
@@ -54,11 +54,11 @@ impl Mark {
 }
 
 /// The marks the page may write (`measure_mark`), and no others. camelCase like the line's other
-/// keys — and so no snake_case literal in the front end reads as a command (`tests/ipc_contract.rs`).
+/// keys, and so no snake_case literal in the front end reads as a command (`tests/ipc_contract.rs`).
 pub const PAGE_MARKS: [&str; 3] = ["listPainted", "shownPainted", "keystrokePainted"];
 
 /// The fields a page mark may carry, each a finite number, and no others. `queryLength` is how
-/// long the query was — the one fact about it a mark may hold.
+/// long the query was, the one fact about it a mark may hold.
 pub const PAGE_FIELDS: [&str; 5] = ["typedAt", "paintedAt", "queryLength", "rows", "pageMs"];
 
 /// What [`commands::measure_mark`] answers while measurement is off, so a stray caller is seen in
@@ -247,7 +247,7 @@ pub mod commands {
     use super::{enabled, live_sink, page_line, OFF};
     use std::collections::BTreeMap;
 
-    /// Whether this launch is being measured — the page asks once, and installs its listeners only
+    /// Whether this launch is being measured, the page asks once, and installs its listeners only
     /// on `true`.
     #[tauri::command]
     pub async fn measure_enabled() -> bool {
@@ -285,8 +285,8 @@ pub enum SeedRefusal {
     /// A copy of Dibs runs under this account, and would be writing the history too.
     Running,
     NotEmpty { clips: u64, notes: u32, snippets: u32 },
-    /// The seeder was built where git could not name its commit — a `git archive` tree, a source
-    /// download — so `.seeded.json` could not say which build seeded the history, and the harness
+    /// The seeder was built where git could not name its commit, a `git archive` tree, a source
+    /// download, so `.seeded.json` could not say which build seeded the history, and the harness
     /// would refuse it at the first seeded launch: after the seed, in a history no longer empty.
     NoCommit,
 }
@@ -324,7 +324,7 @@ pub fn seed_target(dir: &Path, counts: (u64, u32, u32), running: bool, commit: &
 
 /// A history's `(clips, notes, snippets)`, counted through a **read-only** connection, for
 /// [`seed_target`] to judge before anything opens it to write. `Store::open` would set WAL and run
-/// migrations first — a write into a history the seeder is about to refuse (review M6). A database
+/// migrations first, a write into a history the seeder is about to refuse (review M6). A database
 /// that is not there counts as empty and is not created; one that cannot be read is an error.
 pub fn history_counts(db: &Path) -> Result<(u64, u32, u32), String> {
     if !db.exists() {
@@ -409,7 +409,7 @@ mod tests {
         assert_eq!(value["wallMs"].as_f64(), Some(1_762_264_000_123.4));
     }
 
-    // A page mark carries its own fields and the three fixed keys — and a field cannot replace
+    // A page mark carries its own fields and the three fixed keys, and a field cannot replace
     // one of those, so `pid` is always this process's.
     #[test]
     fn a_page_mark_carries_its_fields_and_the_fixed_keys_only() {
@@ -519,7 +519,7 @@ mod tests {
 
     // The one folder a seed may go into is the one Dibs opens, Tauri's for the bundle id. Any other
     // is refused, and the refusal names that one: a folder named nearly like it, and a sibling with
-    // another name — a seed into either would be measured as an empty history, because the launch
+    // another name, a seed into either would be measured as an empty history, because the launch
     // opens neither.
     #[test]
     fn a_seed_into_any_folder_but_the_bundle_id_s_is_refused() {
@@ -586,8 +586,8 @@ mod tests {
         db
     }
 
-    // Review M6: run by mistake against a real history, with Dibs quit, the seeder opened the history read-write —
-    // WAL, and a migration if it was newer — and only then refused it.
+    // Review M6: run by mistake against a real history, with Dibs quit, the seeder opened the history read-write,
+    // WAL, and a migration if it was newer, and only then refused it.
     #[test]
     fn the_seeder_counts_a_history_without_writing_to_it() {
         let dir = tempfile::tempdir().unwrap();

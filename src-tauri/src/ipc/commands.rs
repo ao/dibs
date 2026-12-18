@@ -1,4 +1,4 @@
-//! Tauri commands — the webview's only inbound route to the core.
+//! Tauri commands: the webview's only inbound route to the core.
 //!
 //! Commands are thin: validate, delegate, return. Business logic lives in the
 //! modules they call, so it stays testable without a running Tauri app.
@@ -52,7 +52,7 @@ pub struct AppState {
 /// One global accelerator the OS would not give Dibs.
 ///
 /// The whole point of carrying this to the UI: hotkey registration is
-/// first-come-first-served, and **every new user is a switcher** — Raycast, Alfred or
+/// first-come-first-served, and **every new user is a switcher**: Raycast, Alfred or
 /// Spotlight is still holding the chord. Logging it and moving on produces the worst
 /// possible first impression, which is an app that launches, looks fine, and does
 /// nothing when you press the key it told you to press. Tinycast has the same bug
@@ -64,7 +64,7 @@ pub struct AppState {
 pub struct HotkeyConflict {
     /// Which surface lost its chord.
     pub surface: crate::contracts::SurfaceId,
-    /// The accelerator, as stored — so the UI can render it with `formatAccelerator`
+    /// The accelerator, as stored, so the UI can render it with `formatAccelerator`
     /// and the user recognises the keys they pressed.
     pub accelerator: String,
     /// The platform's own words. Never a generic "failed": the user has to decide
@@ -78,7 +78,7 @@ pub struct HotkeyConflict {
 /// A settings definition flattened for the UI.
 ///
 /// `SettingDef` holds `&'static str` and a non-serialisable default, so it gets
-/// a DTO rather than deriving Serialize on the schema type — which would tie the
+/// a DTO rather than deriving Serialize on the schema type, which would tie the
 /// schema's shape to the wire format.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -146,8 +146,8 @@ pub fn set_setting(
     answered("set_setting", || {
         // Only a value the store rejected stops here. One the disk refused is in effect
         // for the session (`Settings::set` publishes before it persists, so a privacy key
-        // fails closed), and everything below — retitling the tray, re-registering a
-        // hotkey, telling every surface — has to happen for it like for any other.
+        // fails closed), and everything below, retitling the tray, re-registering a
+        // hotkey, telling every surface, has to happen for it like for any other.
         // `shell.enabled` goes on only through `shell_enable`'s native dialog: nothing the page sends
         // here turns commands on.
         if let Some(refusal) = crate::shell::refuses_setting(&key, &value, &state.settings) {
@@ -199,7 +199,7 @@ pub fn set_setting(
             }
             // The menu bar item has to be retitled, not merely stored. The tray's own click
             // arm is the key's other writer and retitles there; without this arm a pause
-            // toggled from the Privacy pane left the menu bar saying the opposite — and
+            // toggled from the Privacy pane left the menu bar saying the opposite, and
             // since `tray::build` reads the stored key, the opposite now includes "Resume
             // capturing" over a session that is recording. `DIBS-054` criterion 8 and
             // `DIBS-M19` criterion 6 both assert Pause -> click -> Resume and never the
@@ -212,7 +212,7 @@ pub fn set_setting(
             // Without this the field wrote a value nothing read until the next launch: the
             // chord the user had just recorded did nothing, and the *old* one still opened
             // the panel. Two chords disagreeing about which one works is the kind of bug a
-            // user cannot diagnose and does not report — they conclude the setting is
+            // user cannot diagnose and does not report, they conclude the setting is
             // broken and stop using it.
             key if surface_for_hotkey_key(key).is_some() => {
                 let surface = surface_for_hotkey_key(key).expect("guarded by the arm");
@@ -224,7 +224,7 @@ pub fn set_setting(
             // - the Ask chord, which `configured_accelerator` withholds while AI is off;
             // - the status item's "Ask AI" entry;
             // - any answer still streaming. Switching AI off is a request to stop talking to
-            //   the provider, and an in-flight turn is a request that is still running —
+            //   the provider, and an in-flight turn is a request that is still running:
             //   `ai::build` refuses new ones, and this ends the ones already sent.
             crate::ai::ENABLED_KEY => {
                 let on = crate::ai::enabled(&state.settings);
@@ -296,7 +296,7 @@ pub fn set_setting(
             Some(crate::sync::local::LocalChange::SettingChanged { key: key.clone(), value_json: value.to_string() })
         });
 
-        // Emit so every open surface reacts without polling — a hotkey change must
+        // Emit so every open surface reacts without polling, a hotkey change must
         // reach the clipboard panel even though settings changed it.
         events::emit(
             &app,
@@ -305,8 +305,8 @@ pub fn set_setting(
         );
         // Last, after the arms and the event: a value that could not be saved, or whose
         // rename was not flushed, is still in effect, so everything above had to happen.
-        // What the pane shows is what is true — in effect for this session but not saved,
-        // or saved but not yet safe from a power loss — the same distinction
+        // What the pane shows is what is true, in effect for this session but not saved,
+        // or saved but not yet safe from a power loss, the same distinction
         // `rebind_surface` draws between a write and a registration.
         match warning {
             Some(said) => Err(said),
@@ -346,7 +346,7 @@ fn rebind_surface(state: &AppState, surface: crate::contracts::SurfaceId, key: &
 /// [`rebind_surface`]'s whole body, over parts a test can build.
 ///
 /// Split out so the claim "a chord refused when it is re-registered reaches the banner" is
-/// tested end to end — the refusal *and* the `HotkeyConflict` the banner reads — rather
+/// tested end to end, the refusal *and* the `HotkeyConflict` the banner reads, rather
 /// than as two halves that each pass on their own.
 fn rebind_and_record(
     hotkeys: &crate::hotkeys::registry::HotkeyRegistry,
@@ -356,13 +356,13 @@ fn rebind_and_record(
     key: &str,
 ) {
     // `configured_accelerator`, the function startup binds from, so a live rebind and the
-    // next launch cannot disagree — and so Ask stays unbound while Ask AI is off however
+    // next launch cannot disagree, and so Ask stays unbound while Ask AI is off however
     // the user edits its chord. Read, bound and recorded in one turn of the registry
     // (`HotkeyRegistry::rebind_configured`): two rebinds at once, Ask AI on then off, must
     // end as the later one says, banner included (final hunt 040 #8).
     //
     // Cleared first either way. An accelerator the user has *emptied* must stop working
-    // immediately — leaving the old registration live would mean "unbound" was a lie.
+    // immediately, leaving the old registration live would mean "unbound" was a lie.
     hotkeys.rebind_configured(surface, settings, |accelerator, outcome| {
         let mut conflicts = conflicts.lock().unwrap();
         conflicts.retain(|c| c.surface != surface);
@@ -387,7 +387,7 @@ fn rebind_and_record(
     });
 }
 
-/// The answer row for a typed query, or `None` — `answers::route` and its grammars: calc, then
+/// The answer row for a typed query, or `None`: `answers::route` and its grammars: calc, then
 /// arithmetic in words, currency, time zones, dates and weather. It replaced `calc_eval`, whose
 /// engine is its first grammar, unchanged.
 ///
@@ -398,13 +398,13 @@ fn rebind_and_record(
 /// A command of its own rather than a `Query` action, and that is a finding rather than a
 /// preference: the launcher's list is assembled in TypeScript from `list_clips`,
 /// `list_notes`, `list_actions` and `list_conversations`, and `list_actions` is the **⌘K verb
-/// palette** — a different list. A `Query` action would therefore appear only there, never
+/// palette**, a different list. A `Query` action would therefore appear only there, never
 /// as the answer row above the results, which is the one place an answer belongs.
 ///
 /// Never waits on the network. A currency or weather answer comes from cache; one that needs a
 /// fetch comes back `pending` at once, so the row is reserved, and `answers:ready` says when to
 /// ask again (`answers::live`). `locale` and `hour12` are the webview's (`navigator.language`,
-/// `Intl`'s `hourCycle`): the readings that are a preference — °F, the 12-hour clock — follow
+/// `Intl`'s `hourCycle`): the readings that are a preference, °F, the 12-hour clock, follow
 /// them, and the ones that depend on place follow the Mac's time zone.
 ///
 /// `async`, so it runs on the async runtime and never on the main thread: nothing in it needs
@@ -429,7 +429,7 @@ pub async fn answer_query(
 
 // ─── Files from the field (`files.rs`) ───────────────────────────────────────
 
-/// `/…` and `~…` in the field: completions of the path typed, and — with `spotlight` — what
+/// `/…` and `~…` in the field: completions of the path typed, and, with `spotlight`, what
 /// Spotlight finds by that name (1.5 s at most, `files::run_capped`). Off the async runtime's
 /// threads: a `read_dir` and a process are blocking work.
 #[tauri::command]
@@ -459,7 +459,7 @@ fn refuse_unless_files_on(settings: &Settings) -> Result<(), String> {
     }
 }
 
-/// ↵ opens a file row, ⌘R reveals it — and anything that would run code when opened, a Finder
+/// ↵ opens a file row, ⌘R reveals it, and anything that would run code when opened, a Finder
 /// alias included, is revealed on ↵ too (`Files::open`). Returns whether it was revealed.
 #[tauri::command(async)]
 pub fn files_open(
@@ -472,11 +472,11 @@ pub fn files_open(
     files.open(&path, reveal.unwrap_or(false))
 }
 
-/// Paste the answer to `query` where the user was typing — ↵ on the answer row.
+/// Paste the answer to `query` where the user was typing: ↵ on the answer row.
 ///
 /// **It takes the query, not the text.** Rust works the answer out again and pastes only that
-/// (`Service::paste_value`): a webview that sent text could send a stale row's — `2+2`'s `4`
-/// after `2+20` was typed — or anything at all (the re-check, 2026-10-27).
+/// (`Service::paste_value`): a webview that sent text could send a stale row's, `2+2`'s `4`
+/// after `2+20` was typed, or anything at all (the re-check, 2026-10-27).
 ///
 /// Then `paste_clip`'s second phase with one flavour, plain text: the same queue (`PASTING`), the
 /// same main-thread write and keystroke (`deliver`), the same `behavior.pasteAutomatically` (off,
@@ -529,14 +529,14 @@ pub fn hotkey_conflicts(state: State<'_, AppState>) -> Vec<HotkeyConflict> {
 
 /// The damaged database this launch had to move aside, if it had to.
 ///
-/// `None` on every ordinary launch, like `hotkey_conflicts` — and read off the
+/// `None` on every ordinary launch, like `hotkey_conflicts`, and read off the
 /// `Store` rather than out of a second piece of managed state, because the store is
 /// the thing that knows: `store::recovery::open_or_recover` is what quarantined the
 /// file, and carrying the answer on the store it returned means `lib.rs` needs no
 /// wiring to keep the two together.
 ///
 /// Cannot change after startup, since a database is opened exactly once, so the
-/// hook that reads this needs no event subscription — unlike `hotkey_conflicts`,
+/// hook that reads this needs no event subscription, unlike `hotkey_conflicts`,
 /// which a rebind can create or resolve at any time. Except in one direction: an erase of
 /// everything removes the quarantined file, and then the banner's "kept the damaged file at…"
 /// would name nothing (`recovery::still_kept`).
@@ -551,7 +551,7 @@ pub fn database_recovery(
 /// any has been (`store::integrity`).
 ///
 /// `None` in every ordinary session. Unlike `database_recovery` it can change while the window is
-/// up — the daily check, or a query, finds it — so the hook reads it on mount and takes
+/// up, the daily check, or a query, finds it, so the hook reads it on mount and takes
 /// `database:damaged` after.
 #[tauri::command]
 pub fn database_damage(state: State<'_, AppState>) -> Option<crate::store::integrity::DatabaseDamage> {
@@ -570,7 +570,7 @@ pub fn capture_refusal(
     refusals.get()
 }
 
-/// Dismiss the refusal the banner drew, identified by its `id` — so a newer one that
+/// Dismiss the refusal the banner drew, identified by its `id`, so a newer one that
 /// arrived after the banner rendered is not cleared unseen, even within the same second.
 #[tauri::command]
 pub fn dismiss_capture_refusal(
@@ -583,8 +583,8 @@ pub fn dismiss_capture_refusal(
 /// Search the clipboard history, in the mode the request names.
 ///
 /// An empty query lists everything, newest first, pinned above unpinned. A
-/// non-empty one is interpreted by `mode` — `exact`, `fuzzy`, `regex` or `mixed`,
-/// the four `clipboard.searchMode` offers — and, for the modes a trigram index can
+/// non-empty one is interpreted by `mode`, `exact`, `fuzzy`, `regex` or `mixed`,
+/// the four `clipboard.searchMode` offers, and, for the modes a trigram index can
 /// serve, answered from `clip_search` rather than by scanning the table.
 ///
 /// Thin on purpose, and thinner than it was: the query used to be built here
@@ -598,8 +598,8 @@ pub fn dismiss_capture_refusal(
 /// `SearchMode::from_settings(&state.settings)` and read the mode **out of band**,
 /// which let the renderer and this side disagree about which mode a given query ran
 /// in. The live consequence: the in-panel mode chip writes `clipboard.searchMode`
-/// through `useSettings.setSetting`, which is optimistic and fire-and-forget — the
-/// panel's own state flips at once and the refetch is scheduled 60 ms later — so a
+/// through `useSettings.setSetting`, which is optimistic and fire-and-forget, the
+/// panel's own state flips at once and the refetch is scheduled 60 ms later, so a
 /// `set_setting` that had not committed yet meant this command answered the new
 /// query in the *old* mode. Worse, the `settings:changed` that followed then carried
 /// a value the renderer already held, so no state changed, nothing refetched, and
@@ -618,8 +618,8 @@ pub fn dismiss_capture_refusal(
 /// decides this query's order. Both are required and parsed from closed tables, so paging cannot
 /// mix rows from two orders and an unknown value is refused by name.
 ///
-/// `Err` is the *user's* error as often as ours — a half-typed regular expression
-/// arrives here as `SearchError::Pattern`, an unknown mode as the message above —
+/// `Err` is the *user's* error as often as ours, a half-typed regular expression
+/// arrives here as `SearchError::Pattern`, an unknown mode as the message above,
 /// and the surface already renders it (`useClips.error`), which is the difference
 /// between "your pattern is unfinished" and a panel that looks empty.
 #[tauri::command(async)]
@@ -646,11 +646,11 @@ pub fn list_clips(
 ///
 /// `SurfaceId` has several panels; a window comparison covers one of them, so a check written
 /// against an `NSWindow` would pass for the clipboard panel and silently stop covering the
-/// next surface somebody adds. A bundle-id equality covers all of them at once — including
+/// next surface somebody adds. A bundle-id equality covers all of them at once, including
 /// surfaces that do not exist yet, which is the half a window comparison cannot have.
 ///
 /// `None` from `frontmost()`, or an `AppInfo` with no `bundle_id`, is **not** a refusal. Those
-/// are ordinary — Wayland cannot report it at all, and some processes have no bundle — and a
+/// are ordinary, Wayland cannot report it at all, and some processes have no bundle, and a
 /// paste refused on "we could not tell" would break paste-back everywhere the fact is simply
 /// unavailable, which is the reverse of this guard's purpose.
 ///
@@ -691,7 +691,7 @@ pub fn refuse_answer_into_ourselves(
     ))
 }
 
-/// The bundle id seen in front when it is Dibs's own, or `None` — the one decision both
+/// The bundle id seen in front when it is Dibs's own, or `None`, the one decision both
 /// refusals share (see [`refuse_if_target_is_ourselves`] for why `None` is never a refusal).
 fn frontmost_is_ourselves(focused: &dyn crate::platform::FocusedApp, own_bundle_id: &str) -> Option<String> {
     let seen = focused.frontmost().and_then(|app| app.bundle_id)?;
@@ -726,29 +726,29 @@ fn paste_target(
 /// for a paste that never happened.
 ///
 /// **Two phases, on two threads.** Reading the clip and rebuilding a screenshot's TIFF
-/// (`capture::rebuild`) — 45–51 ms of AppKit and hashing for a Retina screenshot in a debug
-/// build, about 250 ms for the largest — run on the blocking pool, so the panel does not freeze
+/// (`capture::rebuild`), 45–51 ms of AppKit and hashing for a Retina screenshot in a debug
+/// build, about 250 ms for the largest, run on the blocking pool, so the panel does not freeze
 /// for them. Writing the pasteboard, hiding the panel and pressing ⌘V run **on the main thread**
 /// ([`deliver`]): ⌘V needs the layout's key, and Text Input Services on macOS 26 traps
 /// (`islGetInputSourceListWithAdditions` → `dispatch_assert_queue_fail`, SIGTRAP) when it is
-/// asked off the main thread while its input-source list refreshes — after a layout switch,
+/// asked off the main thread while its input-source list refreshes, after a layout switch,
 /// say. Tests never see it, because nothing refreshes the list in a test; keeping TIS on the
 /// main thread is pinned by `keylayout::with_current_source` and `tests/architecture.rs`.
 ///
 /// **The panel lets go of the keyboard before ⌘V is pressed.** A synthetic ⌘V goes to the key
-/// window, and Dibs's non-activating panel *is* the key window while it is up — that is how it
+/// window, and Dibs's non-activating panel *is* the key window while it is up, that is how it
 /// takes typing without deactivating the app behind it. The keystroke used to be posted first
 /// and the panel hidden after, so with `behavior.keepOpenAfterPaste` on the ⌘V reached Dibs
 /// every time (the clip landed in its own search field and the app got nothing), and on the
-/// default path the paste raced the hide. Now the panel is hidden — or, kept open, stepped aside
-/// — and the ⌘V waits until no Dibs panel is key ([`press_step`]).
+/// default path the paste raced the hide. Now the panel is hidden, or, kept open, stepped aside,
+/// and the ⌘V waits until no Dibs panel is key ([`press_step`]).
 ///
 /// **One paste at a time, in the order they were pressed** (`PASTING`, a FIFO lock held across
 /// both phases): two ↵ a few milliseconds apart must neither interleave one's write with the
 /// other's keystroke nor finish in the wrong order because the first clip was a screenshot.
 ///
-/// `Ok(Some(message))` is a paste that went out, but not whole — a screenshot whose TIFF macOS no
-/// longer rebuilds exactly went out as its PNG — for the surface to say so (§1.1).
+/// `Ok(Some(message))` is a paste that went out, but not whole, a screenshot whose TIFF macOS no
+/// longer rebuilds exactly went out as its PNG, for the surface to say so (§1.1).
 #[tauri::command]
 pub async fn paste_clip(
     app: AppHandle,
@@ -808,16 +808,16 @@ pub async fn paste_clip(
     Ok(warning)
 }
 
-/// Paste an Ask answer from the field's inline card — the way [`paste_clip`] pastes a clip: the
+/// Paste an Ask answer from the field's inline card, the way [`paste_clip`] pastes a clip: the
 /// same refusal, the same queue and the same delivery.
 ///
 /// Its own command because an answer has no clip id to hand `paste_clip`, and filing it as a clip
 /// first (`push_clip`) would put an answer the user may only have glanced at into their history
 /// and race the capture poller for its id. Written as Dibs's own write (`deliver` →
-/// `self_write`), so pasting it records nothing — exactly what pasting a clip does.
+/// `self_write`), so pasting it records nothing, exactly what pasting a clip does.
 ///
 /// **Only the answer of a finished turn.** `turn_id` names the Ask turn the card drew, and the
-/// text must be drawn from the answer Rust streamed for it (`ai::answered`) — so the webview
+/// text must be drawn from the answer Rust streamed for it (`ai::answered`), so the webview
 /// cannot type arbitrary text into the app in front, only an answer the user was shown.
 #[tauri::command]
 pub async fn paste_text(app: AppHandle, state: State<'_, AppState>, turn_id: String, text: String) -> Result<(), String> {
@@ -855,7 +855,7 @@ fn text_to_write(text: String) -> Result<Vec<(String, Vec<u8>)>, String> {
     Ok(vec![(crate::capture::classify::UTI_TEXT.to_owned(), text.into_bytes())])
 }
 
-/// Paste text Rust is holding — a Shortcut's output (`shortcuts::commands::shortcuts_paste`) —
+/// Paste text Rust is holding, a Shortcut's output (`shortcuts::commands::shortcuts_paste`),
 /// where the user was typing: [`paste_text`]'s refusal, queue and delivery, for text no Ask turn
 /// names. The caller looked the text up by its own run id; the webview never sends it.
 pub(crate) async fn paste_owned_text(app: &AppHandle, state: &AppState, text: String) -> Result<(), String> {
@@ -868,7 +868,7 @@ pub(crate) async fn paste_owned_text(app: &AppHandle, state: &AppState, text: St
     .await
 }
 
-/// Paste `to_write` where the user was typing — `paste_text`'s second phase for a caller that has
+/// Paste `to_write` where the user was typing: `paste_text`'s second phase for a caller that has
 /// worked out its own flavours (a file row's *Paste as…*, `files::commands`). The same queue, the
 /// same main-thread write and keystroke, the same refusal to paste into Dibs itself.
 pub(crate) async fn paste_flavours(app: &AppHandle, state: &AppState, to_write: Vec<(String, Vec<u8>)>) -> Result<(), String> {
@@ -924,7 +924,7 @@ pub(crate) fn copy_owned_text(state: &AppState, text: String) -> Result<(), Stri
 static PASTING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// What goes on the pasteboard: every flavour, or the plain text alone for "paste without
-/// formatting" — the keystroke is identical, the clipboard contents are not.
+/// formatting", the keystroke is identical, the clipboard contents are not.
 fn flavors_to_write(
     flavors: Vec<(String, Vec<u8>)>,
     id: &str,
@@ -992,19 +992,19 @@ const RELEASE_POLL: std::time::Duration = std::time::Duration::from_millis(10);
 /// The longest a paste waits for Dibs's panel to stop being the key window before refusing.
 ///
 /// In practice the first look finds it free. A panel still key after this is one the hide did not
-/// reach, and a ⌘V now would type the clip into Dibs — so the paste is refused, by name.
+/// reach, and a ⌘V now would type the clip into Dibs, so the paste is refused, by name.
 const PANEL_RELEASE_WAIT: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// The longest a paste waits for the user to let go of ⇧ and ⌥ before pressing ⌘V anyway.
 ///
 /// ⇧↵ and ⌘⇧↵ choose a paste with a modifier down, and a key still held when the ⌘V goes out
-/// reaches the app with it — ⇧⌘V is "Paste and Match Style" in most apps. A press of ↵ lasts
+/// reaches the app with it: ⇧⌘V is "Paste and Match Style" in most apps. A press of ↵ lasts
 /// about a tenth of a second, so this covers letting go of the chord, and a user who keeps ⇧ held
 /// on purpose waits no longer than this for their paste. ⌘ is not waited for: the keystroke
 /// carries it anyway.
 const MODIFIER_RELEASE_WAIT: std::time::Duration = std::time::Duration::from_millis(150);
 
-/// The longest a paste waits for ⌃ — longer, because ⌃ is the one that turns the paste into
+/// The longest a paste waits for ⌃, longer, because ⌃ is the one that turns the paste into
 /// something else of Dibs's own: ⌃⌘V is the chord that opens the panel, so a ⌃ still held from
 /// it (⌃⌘V, then ↵ before ⌃ is up) made the "paste" reopen Dibs. Past this it goes anyway with
 /// its flags set to ⌘ alone (`MacPaster::post_command_v`).
@@ -1012,14 +1012,14 @@ const CONTROL_RELEASE_WAIT: std::time::Duration = std::time::Duration::from_secs
 
 /// How long after the ⌘V a kept-open panel takes the keyboard back.
 ///
-/// Brought back without it — at once, the panel could take the ⌘V back before the app it was for
-/// had read it — but left without it, a keyboard user's next ↓ and ↵ went into their document
+/// Brought back without it, at once, the panel could take the ⌘V back before the app it was for
+/// had read it, but left without it, a keyboard user's next ↓ and ↵ went into their document
 /// instead of the list. The window server routes a posted key in a few milliseconds; this is
 /// several times that, and short enough that the next keystroke reaches the panel.
 const KEYBOARD_BACK_AFTER: std::time::Duration = std::time::Duration::from_millis(75);
 
 /// `paste_clip`'s second phase: write, step aside, then press ⌘V once nothing of Dibs's holds
-/// the keyboard. Every step runs on `main` — in the app, the main thread (`paste_clip`'s docs).
+/// the keyboard. Every step runs on `main`, in the app, the main thread (`paste_clip`'s docs).
 async fn deliver(main: &MainThread<'_>, delivery: Delivery) -> Result<(), String> {
     let Delivery {
         store,
@@ -1090,7 +1090,7 @@ async fn deliver(main: &MainThread<'_>, delivery: Delivery) -> Result<(), String
     }
 }
 
-/// A kept-open panel, back on screen after its paste, takes the keyboard again — unless the user
+/// A kept-open panel, back on screen after its paste, takes the keyboard again, unless the user
 /// has closed it in the meantime, or it already has it.
 ///
 /// **Through a show, at the last position, and not a bare `make_key`.** Over a full-screen app the
@@ -1098,7 +1098,7 @@ async fn deliver(main: &MainThread<'_>, delivery: Delivery) -> Result<(), String
 /// key there: invisible, holding the keyboard, so the next ↵ pasted again into a hub nobody could
 /// see. `Surfaces::show` reaches `Panel::show`, whose panel-already-up-on-the-active-Space branch
 /// is the same order-front and make-key, and whose other branch puts the panel on the active
-/// Space first — the clear-then-set of its Space flags and the repair after it (`MacPanel::show`).
+/// Space first, the clear-then-set of its Space flags and the repair after it (`MacPanel::show`).
 /// The last position, so it comes back where it stepped aside from.
 fn give_the_keyboard_back(panels: &crate::surfaces::Surfaces) {
     if let Some(panel) = panels.get(SurfaceId::Clipboard) {
@@ -1118,7 +1118,7 @@ enum AfterWrite {
     Press { reshow: bool },
 }
 
-/// The write, and the panel out of the keyboard's way. **On the main thread only** — it hides a
+/// The write, and the panel out of the keyboard's way. **On the main thread only**, it hides a
 /// panel, and asks Text Input Services for the layout's key (`paste_clip`'s docs say why).
 fn write_and_release(
     store: &Store,
@@ -1170,7 +1170,7 @@ fn write_and_release(
     Ok(AfterWrite::Press { reshow: keep_open })
 }
 
-/// Whether a Dibs panel — any surface — is the key window, so a ⌘V now would reach Dibs.
+/// Whether a Dibs panel, any surface, is the key window, so a ⌘V now would reach Dibs.
 fn dibs_holds_keyboard(panels: &crate::surfaces::Surfaces) -> bool {
     // Through a `match` with no wildcard, so a new `SurfaceId` does not compile until whoever
     // adds it has looked here.
@@ -1183,8 +1183,8 @@ fn dibs_holds_keyboard(panels: &crate::surfaces::Surfaces) -> bool {
         .any(|panel| panel.is_key())
 }
 
-/// How a refusal that left the clip on the clipboard ends, word for word — the sentence
-/// `refusedPasteBack` (`ClipboardSurface.tsx`) recognises, so the toast says "Copied — press ⌘V"
+/// How a refusal that left the clip on the clipboard ends, word for word, the sentence
+/// `refusedPasteBack` (`ClipboardSurface.tsx`) recognises, so the toast says "Copied, press ⌘V"
 /// rather than a red "Paste failed" over a copy that happened. The layout and grant refusals have
 /// sentences of their own; this is the one for the rest.
 const COPIED_NOT_PRESSED: &str = "the clip is on the clipboard; press ⌘V";
@@ -1194,7 +1194,7 @@ const COPIED_TARGET_CHANGED: &str =
     "Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.";
 
 /// Whether a paste's error came **after** its write: what was pasted is on the clipboard and only
-/// the ⌘V was not pressed — no Accessibility grant, a layout with no `v` (`PasteKeyUnavailable`,
+/// the ⌘V was not pressed, no Accessibility grant, a layout with no `v` (`PasteKeyUnavailable`,
 /// "the clip is on the clipboard; paste it from the app's Edit menu"), Dibs still holding the
 /// keyboard ([`COPIED_NOT_PRESSED`]), or the intended target no longer in front
 /// ([`COPIED_TARGET_CHANGED`]). The four `refusedPasteBack` (`pasteRefusal.ts`) tells from a
@@ -1241,7 +1241,7 @@ fn verified_press_step(
 
 /// The decision, pure, so its edges are a table rather than a timing test.
 ///
-/// Dibs's own panel holding the keyboard is a refusal once the wait runs out — a ⌘V then would
+/// Dibs's own panel holding the keyboard is a refusal once the wait runs out, a ⌘V then would
 /// type into Dibs. The user's modifiers are not: past [`MODIFIER_RELEASE_WAIT`] (⇧, ⌥) or
 /// [`CONTROL_RELEASE_WAIT`] (⌃) the paste goes ahead, because it is still the paste they chose.
 fn press_step(
@@ -1311,7 +1311,7 @@ fn press_when_released(
     };
     // Kept open, the panel comes back. After a refusal or a failed press it comes back on the
     // default path too: the toast saying the clip is on the clipboard is drawn in it, and a toast
-    // in a hidden panel is never read. Without the keyboard either way — after a refusal the
+    // in a hidden panel is never read. Without the keyboard either way, after a refusal the
     // user's next step is ⌘V in their own document.
     if reshow || pressed.is_err() {
         if let Some(panel) = panels.get(SurfaceId::Clipboard) {
@@ -1344,7 +1344,7 @@ pub struct PasteReadiness {
     ///
     /// A name rather than a flag, because naming it *is* the message.
     /// `com.apple.keylayout.Turkmen` ships with macOS and the Turkmen alphabet has no `v`,
-    /// so there is no ⌘V to send and no permission that would change that — "paste failed"
+    /// so there is no ⌘V to send and no permission that would change that: "paste failed"
     /// would send the user hunting for a grant they already have (§1.1).
     pub layout_without_v: Option<String>,
 }
@@ -1353,7 +1353,7 @@ impl PasteReadiness {
     /// Ask a paster both questions.
     ///
     /// Takes the trait object rather than `State`, so it is reachable from a unit test with
-    /// `FakePaster` — a `#[tauri::command]` needs a running app and the decision here is
+    /// `FakePaster`: a `#[tauri::command]` needs a running app and the decision here is
     /// worth more than the wiring around it (§1.5).
     fn read(paster: &dyn Paster) -> Self {
         Self {
@@ -1379,7 +1379,7 @@ impl PasteReadiness {
 #[tauri::command]
 pub fn paste_readiness(state: State<'_, AppState>) -> PasteReadiness {
     // Through the `Paster`, not the platform module, so the banner and every paste read the
-    // same source — a banner that consulted a second implementation could say "ready" over a
+    // same source, a banner that consulted a second implementation could say "ready" over a
     // paste path that disagrees.
     PasteReadiness::read(state.paster.as_ref())
 }
@@ -1392,16 +1392,16 @@ pub fn paste_readiness(state: State<'_, AppState>) -> PasteReadiness {
 ///
 /// It also retires a bug class rather than one bug. A separate settings window had
 /// to become the frontmost window of a menu-bar app that deliberately never
-/// activates, and it failed at that twice for unrelated reasons — once because the
+/// activates, and it failed at that twice for unrelated reasons, once because the
 /// activation policy kept the app from coming forward at all, and once because the
 /// panel it was launched from is `alwaysOnTop` and covered it. A pane inside the
 /// panel cannot be behind the panel.
 ///
 /// Reached from the footer button, from ⌘, in-panel, and from the status item.
 /// That third route matters: a status item can be invisible for reasons the app
-/// cannot detect — under a MacBook's notch on a crowded menu bar (macOS does not
+/// cannot detect, under a MacBook's notch on a crowded menu bar (macOS does not
 /// reflow around it), swallowed by a menu-bar manager, or switched off via
-/// `general.showInStatusBar` — and each left the user unable to reach the setting
+/// `general.showInStatusBar`, and each left the user unable to reach the setting
 /// that would have fixed it.
 ///
 /// ⌘, is handled in-panel rather than as a global accelerator.
@@ -1412,7 +1412,7 @@ pub fn open_settings(app: AppHandle, state: State<'_, AppState>, pane: Option<St
     crate::surfaces::open_settings(&app, &state.panels, &state.settings, pane.as_deref());
 }
 
-/// The pane Rust held for the hub until its page could listen — the first-run Tour — once.
+/// The pane Rust held for the hub until its page could listen, the first-run Tour, once.
 ///
 /// Asked by the page on mount. See [`crate::surfaces::PendingPane`] for why setup cannot simply
 /// emit it. Taking the Tour does not spend its flag; [`tour_shown`] does.
@@ -1423,7 +1423,7 @@ pub fn take_pending_pane(pending: State<'_, crate::surfaces::PendingPane>) -> Op
 
 /// The first-run Tour is on screen: spend `general.showTourOnLaunch`.
 ///
-/// Sent by the page once the Tour has mounted — see [`crate::surfaces::spend_tour_flag`] for why
+/// Sent by the page once the Tour has mounted, see [`crate::surfaces::spend_tour_flag`] for why
 /// then, and not when the request was made or taken.
 #[tauri::command]
 pub fn tour_shown(state: State<'_, AppState>) {
@@ -1435,7 +1435,7 @@ pub fn tour_shown(state: State<'_, AppState>) {
 /// What macOS has and has not let Dibs do.
 ///
 /// One struct rather than three commands, because the Permissions pane redraws all
-/// of it together and three round trips could report three different moments — the
+/// of it together and three round trips could report three different moments, the
 /// user revokes Accessibility in System Settings while the pane is open, and half
 /// the pane updates.
 #[derive(Debug, Serialize, serde::Deserialize, ts_rs::TS, PartialEq, Eq)]
@@ -1452,7 +1452,7 @@ pub struct PermissionsReport {
     /// This is the question being asked, and the UI says what it implies rather
     /// than inventing an answer.
     pub pasteboard_gated: bool,
-    /// `"26.6"` — so the pane can name the OS whose rules it is describing.
+    /// `"26.6"`, so the pane can name the OS whose rules it is describing.
     pub os_version: String,
 }
 
@@ -1487,7 +1487,7 @@ pub fn permissions_state(state: State<'_, AppState>) -> PermissionsReport {
 ///
 /// Four facts rather than one verdict, because each has its own sentence and its own
 /// remedy: switched off; waiting for Accessibility (the taps are only watched once it is
-/// granted — `platform::macos::double_tap`); starting (granted, monitors not installed yet,
+/// granted: `platform::macos::double_tap`); starting (granted, monitors not installed yet,
 /// up to one poll); or paused because an app is protecting the keyboard, where only the chord
 /// works. Which sentence to show is the front end's call (`DoubleTapStatus.tsx`).
 #[derive(Debug, Serialize, serde::Deserialize, ts_rs::TS, PartialEq, Eq)]
@@ -1530,7 +1530,7 @@ pub fn double_tap_status(state: State<'_, AppState>) -> DoubleTapStatus {
 ///
 /// Materially better than sending the user to System Settings: the prompt adds
 /// Dibs to the list already selected, where the pane leaves them hunting for a
-/// `+` and a file picker — the step most people abandon.
+/// `+` and a file picker, the step most people abandon.
 ///
 /// Returns the trust state *now*, which is normally `false` on success: the prompt
 /// is asynchronous and nobody has clicked yet. The pane keeps polling
@@ -1539,13 +1539,13 @@ pub fn double_tap_status(state: State<'_, AppState>) -> DoubleTapStatus {
 /// System Settings route as well.
 #[tauri::command]
 pub fn request_accessibility(state: State<'_, AppState>) -> bool {
-    // **Get out of the way before asking**, and this is not politeness — it is the difference
+    // **Get out of the way before asking**, and this is not politeness, it is the difference
     // between a prompt the user can answer and an app that looks hung.
     //
     // The panel is an `alwaysOnTop` floating `NSPanel`, which outranks an ordinary window at
     // *every* level including a system dialog's. The TCC prompt this call raises would appear
     // *behind* it: the user sees a frozen Dibs, no dialog, and nothing to click. Sol hit
-    // exactly this (ospfranco/sol#67) — its always-on-top window occluded the macOS permission
+    // exactly this (ospfranco/sol#67), its always-on-top window occluded the macOS permission
     // dialog and the reporter force-quit the app, having concluded it had hung.
     //
     // Hiding every panel is safe here because the user has just clicked a button in a settings
@@ -1574,15 +1574,15 @@ pub fn request_accessibility(state: State<'_, AppState>) -> bool {
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub enum PrivacyPane {
     Accessibility,
-    /// "Paste from Other Apps" — macOS 15.4+ only. Absent on older systems, where
+    /// "Paste from Other Apps", macOS 15.4+ only. Absent on older systems, where
     /// opening it lands on the Privacy & Security root, which is still the right
     /// neighbourhood.
     Pasteboard,
     /// Where Dibs's own login item lives, for "start at login".
     LoginItems,
-    /// Calendars, for the field's `next meeting` and `agenda` (`agenda/`) — after a no.
+    /// Calendars, for the field's `next meeting` and `agenda` (`agenda/`), after a no.
     Calendars,
-    /// Reminders, for `remind me …` (`agenda/`) — after a no.
+    /// Reminders, for `remind me …` (`agenda/`), after a no.
     Reminders,
 }
 
@@ -1619,9 +1619,9 @@ pub fn open_privacy_pane(pane: PrivacyPane) -> Result<(), String> {
 /// user reads back in a bug report is the number that was actually built.
 ///
 /// **`version` alone was not enough, and that was the defect.** It is the Tauri
-/// package version — `[package] version` in `Cargo.toml`, its one home since
+/// package version, `[package] version` in `Cargo.toml`, its one home since
 /// `tauri.conf.json` stopped carrying a copy (`scripts/release.sh` refuses a release
-/// where package.json disagrees) — and between releases it is byte-identical in every
+/// where package.json disagrees), and between releases it is byte-identical in every
 /// build, which is why the user
 /// could rebuild twice and say *"i dont see the new version running"*. It is kept,
 /// because it is the thing a release is called; `build_label` is the thing that tells
@@ -1639,11 +1639,11 @@ pub struct AppInfo {
     pub build_label: String,
     /// `2026-10-06 14:23`, local, or empty when the clock could not be read.
     pub built_at: String,
-    /// Clips currently stored — the one number an About panel can show that is
+    /// Clips currently stored: the one number an About panel can show that is
     /// about *this* user rather than about the build.
     pub clip_count: u32,
     /// The live log file (`~/Library/Logs/Dibs/dibs.log`), or empty when this session
-    /// has no file log — and then the panel draws no "Reveal" control, because it would
+    /// has no file log, and then the panel draws no "Reveal" control, because it would
     /// reveal nothing (AGENTS.md §1.1). See `diagnostics.rs`.
     pub log_path: String,
     /// About what the history occupies on disk: `store::clips::total_bytes`, the sum of its
@@ -1678,13 +1678,13 @@ pub struct AppInfo {
 /// | git could not answer | `build 00042 · commit unknown` |
 ///
 /// `env!` rather than `option_env!` deliberately: these are set by `build.rs` on
-/// every build, so an absent one means the build script did not run — and that must
+/// every build, so an absent one means the build script did not run, and that must
 /// fail the compile loudly rather than degrade into a label that looks fine.
 /// `pub(crate)` because the log needs it too: a panic report and the startup line carry the
 /// same identity the About panel shows, so a log can be matched to the build that wrote it.
 pub(crate) fn build_label() -> String {
     let number: u64 = env!("DIBS_BUILD_NUMBER").trim().parse().unwrap_or(0);
-    // 0 is `build.rs` saying it could not claim a number nobody else is using — see
+    // 0 is `build.rs` saying it could not claim a number nobody else is using, see
     // `next_build_number` there. "unnumbered" is deliberately not a number.
     let numbered = if number == 0 {
         "build unnumbered".to_string()
@@ -1744,10 +1744,10 @@ pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
     }
 }
 
-/// Show the log file in Finder, selected — the About panel's "Reveal log in Finder".
+/// Show the log file in Finder, selected, the About panel's "Reveal log in Finder".
 ///
 /// Takes no path: the webview names nothing, it asks for *the* log, and Rust reveals the one
-/// file it is writing. Then hides the hub, for the reason `ActionResult::Close` exists — the
+/// file it is writing. Then hides the hub, for the reason `ActionResult::Close` exists, the
 /// panel floats above Finder's window, and a reveal that opened behind it looked like nothing
 /// happening (that was a reported bug, `platform/macos/bundles.rs`).
 #[tauri::command]
@@ -1795,7 +1795,7 @@ pub struct DeleteOutcome {
     pub removed: u32,
     /// Of those, how many ⌘Z can put back. The rest were hidden and are gone.
     pub recoverable: u32,
-    /// How many days the recoverable ones are held — `clipboard.keepDeletedForDays` at
+    /// How many days the recoverable ones are held: `clipboard.keepDeletedForDays` at
     /// the moment of the delete, so the toast cannot name a stale number.
     pub keep_days: u32,
 }
@@ -1815,7 +1815,7 @@ impl DeleteOutcome {
 ///
 /// `keep_pinned` is not optional and has no default here on purpose. Since naming
 /// a clip pins it, a pinned clip is usually a credential the user saved and
-/// named — so "did you mean to destroy those too?" is a question the caller must
+/// named, so "did you mean to destroy those too?" is a question the caller must
 /// have already answered, not one this command should guess at.
 ///
 /// The cleared clips go into the delete window as one batch, so one ⌘Z puts the
@@ -1844,7 +1844,7 @@ pub fn clear_history(
     // One event, not one per clip: a list that has just lost 900 rows should
     // reload, not process 900 removals.
     events::emit(&app, DibsEvent::HISTORY_CLEARED, ());
-    // A Clear is the user's delete, so the other Macs delete too — held and erased alike, queued a
+    // A Clear is the user's delete, so the other Macs delete too, held and erased alike, queued a
     // page at a time. A delete of a clip the Nest never had tells it nothing (`sync::intake`).
     crate::sync::service::deleted(&app, report.removed_ids().filter_map(|id| hashes.get(id).cloned()).collect());
 
@@ -1867,7 +1867,7 @@ pub fn clear_history(
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct UndoOutcome {
-    /// As the list draws them, so the panel puts the rows back without a refetch — all of
+    /// As the list draws them, so the panel puts the rows back without a refetch, all of
     /// them when `restored_count` is at most a page (`trash::UNDO_PAGE`), and none when it is
     /// more: the panel reloads its first page then. Every clip of a 100,000-clip Clear was
     /// 54.6 MB of JSON.
@@ -1875,12 +1875,12 @@ pub struct UndoOutcome {
     /// How many clips were put back.
     pub restored_count: u32,
     /// Still in the window, under the same stamp: the next ⌘Z tries them again, so raising
-    /// a limit in Settings › Storage is what brings them back. Never silent — the toast says
+    /// a limit in Settings › Storage is what brings them back. Never silent, the toast says
     /// how many, because a restore the next copy undid was the failure this replaces.
     pub still_held: u32,
     /// `clipboard.keepDeletedForDays`, for the sentence about the ones still held.
     pub keep_days: u32,
-    /// Live clips the history's limits evicted to make room for the restored ones — the
+    /// Live clips the history's limits evicted to make room for the restored ones, the
     /// ones it would have evicted had the user never deleted. Their rows are dropped by
     /// `clip:removed`; the count is for the toast, so the room is never made silently.
     pub evicted: u32,
@@ -1889,7 +1889,7 @@ pub struct UndoOutcome {
     pub earlier_delete_at: Option<String>,
 }
 
-/// Put back the most recent delete or clear — ⌘Z in the panel — as far as the history's
+/// Put back the most recent delete or clear, ⌘Z in the panel, as far as the history's
 /// limits have room for it.
 ///
 /// Empty `restored` and zero `still_held` when the window holds nothing, which the panel
@@ -1932,7 +1932,7 @@ pub fn undo_delete(app: AppHandle, state: State<'_, AppState>) -> Result<UndoOut
     })
 }
 
-/// How many clips this launch erased to finish a quit's erase that was cut short — once, for the
+/// How many clips this launch erased to finish a quit's erase that was cut short, once, for the
 /// panel's one notice; `None` after that and on every ordinary launch
 /// (`store::trash::finish_pending_forget`).
 #[tauri::command]
@@ -1940,7 +1940,7 @@ pub fn forget_notice(state: State<'_, AppState>) -> Option<u64> {
     crate::store::trash::take_forget_notice(&state.store)
 }
 
-/// How many clips this launch cleared to finish a Clear that was cut short — once, for the
+/// How many clips this launch cleared to finish a Clear that was cut short, once, for the
 /// panel's one notice; `None` after that and on every ordinary launch
 /// (`store::trash::finish_pending_clear`).
 #[tauri::command]
@@ -1948,8 +1948,8 @@ pub fn clear_notice(state: State<'_, AppState>) -> Option<u64> {
     crate::store::trash::take_clear_notice(&state.store)
 }
 
-/// Erase the whole history now — every clip, pinned and named ones included, everything in the
-/// delete window, and Ask's kept conversations — the Clear sheet's "Erase everything now". Returns
+/// Erase the whole history now, every clip, pinned and named ones included, everything in the
+/// delete window, and Ask's kept conversations, the Clear sheet's "Erase everything now". Returns
 /// how many clips went.
 ///
 /// The one way to make a history *gone* at once, which a window of at least a day otherwise
@@ -1959,7 +1959,7 @@ pub fn clear_notice(state: State<'_, AppState>) -> Option<u64> {
 /// **Ask's conversations** (the owner's decision of 2026-11-05,
 /// `conversations::ERASE_EVERYTHING_ERASES_CONVERSATIONS`) go in the order ⌘Y's delete takes one
 /// (`delete_conversation`): every turn already begun is forgotten (`ai::kept`), every turn still
-/// streaming is stopped, and then the erase deletes them, before its scrub — so a stopped turn's
+/// streaming is stopped, and then the erase deletes them, before its scrub, so a stopped turn's
 /// `finished` cannot write its thread back. A turn begun after this is kept, as a new thread. The
 /// panel is told with an event a Clear never sends, and drops the thread it holds.
 #[tauri::command(async)]
@@ -2032,7 +2032,7 @@ pub async fn reset_shell_history(app: AppHandle, state: State<'_, AppState>) -> 
     Ok(())
 }
 
-/// How much the delete window holds — what Settings › Storage and the panel's ⌘Z hint name.
+/// How much the delete window holds, what Settings › Storage and the panel's ⌘Z hint name.
 #[derive(Debug, Clone, Copy, Serialize, serde::Deserialize, ts_rs::TS, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -2044,9 +2044,9 @@ pub struct DeletedItems {
     pub bytes: u64,
     /// `clipboard.keepDeletedForDays`.
     pub keep_days: u32,
-    /// Deleted boards in the window — what ⌘Z in `@boards` reaches (final hunt 040 #5).
+    /// Deleted boards in the window, what ⌘Z in `@boards` reaches (final hunt 040 #5).
     pub boards: u32,
-    /// Deleted snippets in the window, bodies and all — what ⌘Z in `;` reaches.
+    /// Deleted snippets in the window, bodies and all, what ⌘Z in `;` reaches.
     pub snippets: u32,
 }
 
@@ -2066,7 +2066,7 @@ impl DeletedItems {
 /// What the delete window holds right now.
 ///
 /// `async`: it reads the store under its lock, and the boards and snippets hooks ask it after each
-/// of their deletes and ⌘Zs (final hunt 040 #5) — on the main thread it would wait out any long
+/// of their deletes and ⌘Zs (final hunt 040 #5), on the main thread it would wait out any long
 /// write holding that lock, a Clear's chunks among them.
 #[tauri::command(async)]
 pub fn deleted_items(state: State<'_, AppState>) -> Result<DeletedItems, String> {
@@ -2076,7 +2076,7 @@ pub fn deleted_items(state: State<'_, AppState>) -> Result<DeletedItems, String>
     Ok(DeletedItems::of(held, keep_days))
 }
 
-/// Erase everything in the delete window now — Settings' "Erase deleted items now", which
+/// Erase everything in the delete window now: Settings' "Erase deleted items now", which
 /// asks first. Returns what was erased, measured in the same transaction's terms as
 /// [`deleted_items`] so the confirmation can say exactly what went.
 ///
@@ -2107,7 +2107,7 @@ pub fn erase_deleted_items(state: State<'_, AppState>) -> Result<DeletedItems, S
 /// Quit.
 ///
 /// Dibs has no Dock icon (`ActivationPolicy::Accessory`), so before this the
-/// only way out was the menu bar item — and a status item can be invisible under
+/// only way out was the menu bar item, and a status item can be invisible under
 /// a notch or behind a menu-bar manager. "I cannot quit this app" is a worse
 /// first impression than any missing feature.
 #[tauri::command]
@@ -2116,7 +2116,7 @@ pub fn quit_app(app: AppHandle) -> Result<(), String> {
     quit_by_user(&app)
 }
 
-/// Quit because the user asked to — the tray's Quit, the footer's Quit and ⌘Q (the last two
+/// Quit because the user asked to, the tray's Quit, the footer's Quit and ⌘Q (the last two
 /// arrive as [`quit_app`]). With `clipboard.clearHistoryOnQuit` on, the history is erased
 /// first, the delete window included (`trash::forget_on_quit`).
 ///
@@ -2129,7 +2129,7 @@ pub fn quit_app(app: AppHandle) -> Result<(), String> {
 pub fn quit_by_user(app: &AppHandle) -> Result<(), String> {
     use tauri::Manager;
     // Before anything: an open sticky may hold typing it has not written. Each is asked to write it,
-    // and this quit goes on — on the main thread, through here again — once they have answered;
+    // and this quit goes on, on the main thread, through here again, once they have answered;
     // one that cannot write keeps Dibs running and says why (`stickies::commands`, re-check #3).
     if crate::stickies::commands::hold_quit_for_stickies(app) {
         return Ok(());
@@ -2197,13 +2197,13 @@ pub fn quit_by_user(app: &AppHandle) -> Result<(), String> {
 
 /// Hide a surface. Used by Escape and by click-away.
 ///
-/// `Ask` is redirected to the hub, because Ask is no longer a window — it is ⌘3
+/// `Ask` is redirected to the hub, because Ask is no longer a window, it is ⌘3
 /// inside the clipboard window. Its own ⎋ handler asks to hide `ask`, which used
 /// to hide the ask panel and now hides a panel nobody can see, leaving the hub on
 /// screen with a dismissed-looking Ask inside it.
 ///
 /// Redirected here rather than fixed in the Ask surface deliberately: Ask is
-/// self-contained and correct about its own intent — "dismiss me" — and it is this
+/// self-contained and correct about its own intent, "dismiss me", and it is this
 /// layer that knows "me" is now a mode of something else. A surface that had to
 /// know whether it was currently a window would be a surface that breaks the next
 /// time that changes.
@@ -2222,7 +2222,7 @@ pub fn hide_surface(state: State<'_, AppState>, surface: SurfaceId) {
 /// ⌘K palette asks "what can I do to this clip", and its source deliberately
 /// offers nothing for an empty filter so that `→` shows six verbs rather than six
 /// hundred applications. Apps mode asks "what can I launch", where an empty filter
-/// is the *first* thing it shows — and routing it through the palette's rule left
+/// is the *first* thing it shows, and routing it through the palette's rule left
 /// ⌘3 blank on arrival, which reads as broken rather than as empty.
 ///
 /// Frecency-ordered, so the applications you actually open are at the top before
@@ -2239,11 +2239,11 @@ pub fn hide_surface(state: State<'_, AppState>, surface: SurfaceId) {
 /// caller: the empty branch is bounded only by `limit`, while the typed branch goes
 /// through `rank_all` and is therefore *also* bounded by
 /// `ranking::MAX_DISCOVERED_ROWS`, which is 12. So an empty filter can answer with
-/// 140 rows and `"a"` can answer with 12 — a list that visibly shrinks below the
+/// 140 rows and `"a"` can answer with 12, a list that visibly shrinks below the
 /// number of matches. Nothing in the app reaches that today: Apps mode browses once
 /// and narrows in the webview (`launcherIpc::filterApps`), so the typed branch has no
 /// production caller. It is kept because the command's signature promises it, and the
-/// cap is right for the surface `rank_all` was written for — but a caller that wants
+/// cap is right for the surface `rank_all` was written for, but a caller that wants
 /// Rust's fuzzy ranking over *all* applications needs a ranking path that does not
 /// apply a cap built to stop discovered rows displacing registry verbs, and this
 /// command returns no verbs at all.
@@ -2257,7 +2257,7 @@ pub fn list_apps(
     // behaviour below has tests: `State` cannot be constructed outside a running Tauri
     // app, so anything written inside this signature is unreachable from `cargo test`.
     // The staleness refresh lived here and could be deleted with all five gates still
-    // green — found by mutation, which is the only way an absence of coverage shows up.
+    // green, found by mutation, which is the only way an absence of coverage shows up.
     apps_to_list(
         &state.apps,
         state.frecency.as_ref(),
@@ -2277,7 +2277,7 @@ pub(crate) fn apps_to_list(
 ) -> Vec<crate::actions::ranking::RankedAction> {
     let limit = limit.unwrap_or(50).max(1) as usize;
 
-    // The browse is one call per mode entry — the same cadence `list_actions`'
+    // The browse is one call per mode entry, the same cadence `list_actions`'
     // catalogue fetch has, and the same argument applies, now with more force. This is
     // the only place the application list is read in bulk, so it is the right place to
     // notice that it is stale and the wrong place to wait for a fresh one: a user who
@@ -2289,7 +2289,7 @@ pub(crate) fn apps_to_list(
     // `refresh_if_stale` rather than `is_stale` plus a `spawn` here, because two of its
     // three refusals are ones this call site kept getting wrong: a disabled launcher is
     // stale permanently, and "stale" stays true for the whole duration of the walk that
-    // is about to clear it — so the Launcher's cold-open retries each spawned their own
+    // is about to clear it, so the Launcher's cold-open retries each spawned their own
     // walk of several hundred `read_dir` calls.
     apps.refresh_if_stale(now);
 
@@ -2324,7 +2324,7 @@ pub(crate) fn apps_to_list(
 /// command rather than a field on `RankedAction`, and that is the whole design: the
 /// launcher is a full IPC round trip per keystroke, so an icon inlined into the list would
 /// be re-serialised on every key for up to twelve rows. The row paints with its glyph
-/// immediately and asks for the picture afterwards — the same split `get_clip_image` makes
+/// immediately and asks for the picture afterwards, the same split `get_clip_image` makes
 /// against a clip's thumbnail.
 ///
 /// **An id, never a path.** `appicon::for_app` resolves through `AppCatalog::noun`, which
@@ -2335,7 +2335,7 @@ pub(crate) fn apps_to_list(
 /// `async` so Tauri takes it off the main thread, and `spawn_blocking` for the extraction
 /// itself: the first rasterisation of a bundle is 13–50 ms of AppKit, which has no
 /// business on the thread that answers the next keystroke. A cache hit never gets that
-/// far — it is a hash lookup, answered inline.
+/// far, it is a hash lookup, answered inline.
 #[tauri::command]
 pub async fn get_app_icon(
     state: State<'_, AppState>,
@@ -2360,8 +2360,8 @@ pub async fn get_app_icon(
 /// The applications installed where the launcher looks, by name, with their bundle ids: what
 /// Settings offers for `clipboard.ignoredApps` and `sync.excludeApps`, which store the ids.
 ///
-/// Read when Settings asks (`actions::apps::installed_apps`), whether or not the launcher is on —
-/// listing a bundle is not launching it — and off the main thread: it walks the search paths and
+/// Read when Settings asks (`actions::apps::installed_apps`), whether or not the launcher is on,
+/// listing a bundle is not launching it, and off the main thread: it walks the search paths and
 /// reads each bundle's `Info.plist`. Each `id` is the launcher's for that bundle, so a row's icon is
 /// `get_app_icon`'s, the same boundary as the launcher's rows.
 #[tauri::command]
@@ -2376,8 +2376,8 @@ pub async fn list_installed_apps(state: State<'_, AppState>) -> Result<Vec<crate
 //
 // These commands were all being called by the front end and none of them existed. They are
 // also, between them, most of what made Ask and Clipboard feel like two unrelated apps: without
-// a selection read there is no context chip — `ask_selection` now, which replaced
-// `get_selected_text` and its ungated read (0.3.0) — and without `push_clip` an answer cannot
+// a selection read there is no context chip, `ask_selection` now, which replaced
+// `get_selected_text` and its ungated read (0.3.0), and without `push_clip` an answer cannot
 // become a clip.
 
 pub(crate) fn announce_new_clip(app: &AppHandle, store: &Store, outcome: crate::capture::CaptureOutcome) {
@@ -2593,8 +2593,8 @@ pub async fn push_clip(
     Ok(outcome)
 }
 
-/// "Copy text from image" (`recall::image_text`): the text in image `clip_id`, read here by id —
-/// by Vision now, as written — put on the clipboard as a new clip made from the image
+/// "Copy text from image" (`recall::image_text`): the text in image `clip_id`, read here by id,
+/// by Vision now, as written, put on the clipboard as a new clip made from the image
 /// (`image_text::copy`, which notes it so the clip inherits the image's sync exclusion). The lines
 /// copied; `0` when the picture has no text, and nothing was copied. Refused, with a sentence, for a
 /// hidden image, one too large, and where there is no Vision.
@@ -2691,7 +2691,7 @@ pub fn open_url(url: String) -> Result<(), String> {
         .map_err(|e| format!("could not open the link: {e}"))
 }
 
-/// Recent Ask conversations, newest first — what ⌘Y lists, and All's chat rows.
+/// Recent Ask conversations, newest first, what ⌘Y lists, and All's chat rows.
 ///
 /// `questions_only` is All's: it searches on every keystroke, so it reads titles and questions and
 /// leaves the answers to ⌘Y (`conversations::Within`). `async`, off the main thread, because the
@@ -2759,7 +2759,7 @@ pub fn get_conversation(
     }))
 }
 
-/// Delete a kept conversation and its messages, for good — ⌘Y's delete, after it has asked.
+/// Delete a kept conversation and its messages, for good: ⌘Y's delete, after it has asked.
 /// `true` if there was one.
 ///
 /// Forgotten first (`ai::kept::forget`), then its turn stopped, then deleted: the open thread may
@@ -2772,7 +2772,7 @@ pub fn delete_conversation(state: State<'_, AppState>, id: String) -> Result<boo
     crate::store::conversations::delete(&state.store, &id).map_err(|e| e.to_string())
 }
 
-/// How many kept Ask conversations cite a clip — asked by the hub just before it hides one, so
+/// How many kept Ask conversations cite a clip, asked by the hub just before it hides one, so
 /// its toast can say what hiding took out of them (`conversations::redact_clip_on`, which runs in
 /// `set_clip_secret`'s own transaction). Off the main thread: it reads the archive.
 #[tauri::command(async)]
@@ -2793,8 +2793,8 @@ pub fn list_saved_prompts(
 //
 // Six commands over `store::notes`, deliberately shaped like the clip commands
 // rather than like a document API: list returns previews, and the body is fetched
-// by id only when an editor opens. The alternative — one `notes` command returning
-// every body — would send the user's entire written corpus on every keystroke of
+// by id only when an editor opens. The alternative, one `notes` command returning
+// every body, would send the user's entire written corpus on every keystroke of
 // the shared search field.
 
 /// Notes for the ⌘4 list, pinned first then most recently edited.
@@ -2821,7 +2821,7 @@ pub fn list_notes(
     })
 }
 
-/// One note with its full body — what opening the editor costs. Off AppKit's thread because it
+/// One note with its full body, what opening the editor costs. Off AppKit's thread because it
 /// waits for the same history connection as a long hide.
 #[tauri::command(async)]
 pub fn get_note(
@@ -2842,12 +2842,12 @@ pub fn create_note(state: State<'_, AppState>) -> Result<crate::store::notes::No
     })
 }
 
-/// Save a note's title and body — a compare-and-set when the editor says which copy it started
+/// Save a note's title and body, a compare-and-set when the editor says which copy it started
 /// from (`base`, that copy's `updated_at`; `store::notes::update_if_unchanged`).
 ///
 /// `Gone` when the id is gone, which the editor treats as "it was deleted elsewhere" rather than
-/// as an error, and `Changed` when someone else wrote the note after `base` — the main notes
-/// view, a sticky, Ask, another Mac — with the note as it is now, and nothing written. Both are
+/// as an error, and `Changed` when someone else wrote the note after `base`, the main notes
+/// view, a sticky, Ask, another Mac, with the note as it is now, and nothing written. Both are
 /// races, not failures: an `Err` would make one look like a failed write and invite the UI to
 /// retry it, and a retry from the same copy would be refused again. Without a `base` the write is
 /// unguarded, the last writer's (`store::notes::update`).
@@ -2889,7 +2889,7 @@ pub fn delete_note(app: AppHandle, state: State<'_, AppState>, id: String) -> Re
     })
 }
 
-/// Pin or unpin a note — ordering only. Notes are never evicted.
+/// Pin or unpin a note, ordering only. Notes are never evicted.
 #[tauri::command(async)]
 pub fn set_note_pinned(
     app: AppHandle,
@@ -2962,7 +2962,7 @@ pub fn set_ai_key(
     Ok(())
 }
 
-/// Forget a provider's key, then announce `ai:providers-changed` — after the delete, for
+/// Forget a provider's key, then announce `ai:providers-changed`, after the delete, for
 /// [`set_ai_key`]'s reason.
 #[tauri::command]
 pub fn delete_ai_key(
@@ -3003,7 +3003,7 @@ pub struct AiProviderDto {
 }
 
 /// `for_settings` is Settings › Ask on screen, where Amazon Bedrock's row says whether its AWS
-/// profile exists. Everyone else — the Ask tab at launch, ⌘M — leaves it out, and then `~/.aws`
+/// profile exists. Everyone else, the Ask tab at launch, ⌘M, leaves it out, and then `~/.aws`
 /// is read only if Bedrock is the provider Ask uses (`ai::service::ListedFor`).
 #[tauri::command]
 pub async fn list_ai_providers(
@@ -3042,7 +3042,7 @@ pub async fn list_ai_providers(
 /// Send a turn and stream the answer back as `ai:delta` / `ai:done` / `ai:error`.
 ///
 /// Returns as soon as the request is in flight. `begin` fails **only** on
-/// pre-flight problems — no key, an unknown model, a refused endpoint — and
+/// pre-flight problems, no key, an unknown model, a refused endpoint, and
 /// leaves the event sink untouched when it does, so rejecting here cannot
 /// double-report a failure the panel is also about to hear about.
 ///
@@ -3122,7 +3122,7 @@ pub async fn ask_send(
     // Recording each finished answer under its turn, which is what `paste_text` checks against.
     let sink = crate::ai::answered::Recording::new(crate::ai::service::TauriEventSink::new(app, turn_id.clone()), turn_id);
     let sink = CitingHanded::new(sink, state.store.clone(), handed.clone());
-    // Kept for ⌘Y when the turn ends (`ai::kept`) — outermost, so a turn that could not be kept
+    // Kept for ⌘Y when the turn ends (`ai::kept`), outermost, so a turn that could not be kept
     // says so on the answer before the panel hears it end. The write is in the turn's own task.
     let sink: Arc<dyn crate::ai::service::AiEventSink> = match question {
         Some(question) => Arc::new(crate::ai::kept::Keeping::new(
@@ -3140,14 +3140,14 @@ pub async fn ask_send(
     state.ai.begin(turn, sink).map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// The clips a question handed over, shown on its answer as a card with a way back to each — the
+/// The clips a question handed over, shown on its answer as a card with a way back to each, the
 /// answer's citation of them (the UI re-check, #25).
 ///
 /// "Ask AI about this" sends the clip as the question's context, and the model used to see its link
 /// and could cite it, which drew a chip in the answer. The provider is not shown Dibs's ids any
 /// more (`without_handed_clip_links`), so it cannot; the card says instead what the model was given
 /// from the user's own clips, as a search's card does, and it is drawn whatever the model writes.
-/// Before the turn's first event, from the turn's own task — so it never blocks
+/// Before the turn's first event, from the turn's own task, so it never blocks
 /// the command executor, and never arrives after `ai:done`, which the panel would
 /// no longer hear it for.
 /// A clip gone or hidden since is not shown.
@@ -3231,8 +3231,8 @@ fn handed_citation(store: &Store, handed: &[String]) -> Option<crate::ai::tools:
 /// panel draws it with the context chip's glyph (`ToolCards.tsx`).
 const HANDED_TOOL: &str = "handed_clip";
 
-/// A tool that notes, as the turn's sources, the clips its look-ups hand to the model — its result's
-/// items' `dibs://clip/<id>` cites — so an answer kept as a clip inherits their sync exclusion
+/// A tool that notes, as the turn's sources, the clips its look-ups hand to the model, its result's
+/// items' `dibs://clip/<id>` cites, so an answer kept as a clip inherits their sync exclusion
 /// (`sync::derived`). A note tool refuses a turn made from what sync keeps here ([`note_refusal`]).
 /// Everything else is the wrapped tool's.
 struct NotingTool {
@@ -3248,9 +3248,9 @@ struct NotingTool {
 const NOTE_WRITING_TOOLS: &[&str] = &["create_note", "append_note", "append_to_obsidian"];
 
 /// Why a note tool refuses `turn`, if it does: made from anything sync keeps on this Mac, by the rule
-/// a note made from one clip follows (`stickies::from_clip::kept_here` — a password manager's or a
+/// a note made from one clip follows (`stickies::from_clip::kept_here`, a password manager's or a
 /// marked clip, one made from a clip kept here, one from an app in `sync.excludeApps`; a copied
-/// file's paths allowed), or hidden — or a turn whose sources cannot be told at all, which sync
+/// file's paths allowed), or hidden, or a turn whose sources cannot be told at all, which sync
 /// also keeps here (`sync::derived`'s unknown provenance): a thread reopened after a relaunch, or
 /// one the registry's bounds have let go of.
 ///
@@ -3279,7 +3279,7 @@ impl NotingTool {
         NOTE_WRITING_TOOLS.contains(&self.inner.spec().name.as_str())
     }
 
-    /// [`note_refusal`], off the executor — it reads the store. A read that cannot finish refuses,
+    /// [`note_refusal`], off the executor, it reads the store. A read that cannot finish refuses,
     /// and so does a turn with no id: nothing was noted under it, so its sources cannot be told
     /// (fix round 4, the principle of round 3's ruling 1).
     async fn refused_as_kept_here(&self) -> Option<&'static str> {
@@ -3320,7 +3320,7 @@ impl crate::ai::tools::LocalTool for NotingTool {
         let mut out = self.inner.run(input).await;
         if let (Ok(output), Some(turn)) = (&mut out, &self.turn) {
             // The clips it handed the model: its items' cites. Not every clip link in the text it
-            // returned — a note or a vault file citing a clip hands over the note, not the clip, and
+            // returned, a note or a vault file citing a clip hands over the note, not the clip, and
             // one evicted since would make every later note of the turn refuse (fix round 3).
             let found = crate::sync::derived::cited_clips(output.items.iter().filter_map(|item| item.cite.as_deref()));
             output.source_clips = found.clone();
@@ -3400,7 +3400,7 @@ fn refuse_handed_clips(store: &Store, handed: &[String]) -> Result<(), String> {
 /// this, the next follow-up sent the hidden clip to the provider again (the 0.5.0 bug hunt's
 /// release blocker; the privacy page says Ask sends "Never a hidden clip").
 ///
-/// A clip whose secrecy is uncertain counts as hidden here — Ask never reads one, and no question
+/// A clip whose secrecy is uncertain counts as hidden here: Ask never reads one, and no question
 /// should have held one. One whose flags cannot be read counts too, as the archive counts it; one
 /// gone for good cannot be hidden, and its text stays, as it does in the archive. The newest
 /// question is the user's own and is not rewritten: what it hands over or attaches is refused
@@ -3464,7 +3464,7 @@ fn prepare_ask_send(
 ///
 /// Defence in depth: `AiService::resolve` refuses with Ask AI off too, and that is the check
 /// that matters. This one is at the command, ahead of everything, so the switch holds even if a
-/// later change reorders or bypasses the service's own — a question must never leave the Mac
+/// later change reorders or bypasses the service's own, a question must never leave the Mac
 /// while the user has Ask AI off.
 fn refuse_unless_ai_on(settings: &Settings) -> Result<(), String> {
     if crate::ai::enabled(settings) {
@@ -3489,7 +3489,7 @@ pub(crate) fn copy_provenance_for_turn(
     })
 }
 
-/// The tools an Ask question may use ([`question_tools`]) — each part found in the app's state
+/// The tools an Ask question may use ([`question_tools`]), each part found in the app's state
 /// now, per question.
 fn ask_tools(
     app: &AppHandle,
@@ -3532,12 +3532,12 @@ fn ask_tools(
 
 /// What one question may call.
 ///
-/// - **Always** (Ask AI is on, or there is no question): the offline calculators — `calculate`,
+/// - **Always** (Ask AI is on, or there is no question): the offline calculators: `calculate`,
 ///   `convert` and `time_in` ([`with_calculators`]). They reveal nothing but the question
 ///   itself, which is already going to the provider: arithmetic, units, zones and dates are
 ///   worked out on the Mac, and currency only from the day's rate table with `answers.live` on.
-/// - **With look-ups on** (`ai.tools`, off by default): everything else — Dibs's own searches
-///   and writes (`standard`) and the other parts' ([`with_next_tools`]) — because what those find
+/// - **With look-ups on** (`ai.tools`, off by default): everything else, Dibs's own searches
+///   and writes (`standard`) and the other parts' ([`with_next_tools`]), because what those find
 ///   or change is the user's own data.
 pub fn question_tools(
     look_ups: bool,
@@ -3595,7 +3595,7 @@ pub fn with_next_tools(registry: crate::ai::tools::Registry, next: NextTools) ->
     registry
 }
 
-/// The user's ✓ (`approved`) or ✗ on an ask-first tool call — the card's buttons.
+/// The user's ✓ (`approved`) or ✗ on an ask-first tool call, the card's buttons.
 ///
 /// `false` when nothing is waiting on `approval_id`: it was answered already, it timed out, or
 /// its turn was stopped. Never an error, for `ask_cancel`'s reason: a late click is ordinary.
@@ -3637,7 +3637,7 @@ const ATTACHMENT_MAX_CHARS: usize = 64 * 1024;
 /// Read here, in Rust, rather than from what the webview holds, so that **a hidden clip cannot
 /// be attached**: the picker leaves them out, and this refuses one by id whatever asked. A vault
 /// note is read from its file the same way, so a note marked private is refused and a passage
-/// that looks like a credential is left out (`Vault::attachment`) — the picker shows the field's
+/// that looks like a credential is left out (`Vault::attachment`), the picker shows the field's
 /// own search, which has neither rule because it never leaves the Mac.
 ///
 /// `file` (with `id`, the file's path) reads a file from the field's `~`/`/` rows
@@ -3821,7 +3821,7 @@ fn attachment(
 /// Everything [`ask_send`] does before it hands the turn to a sink: resolve the provider
 /// and model, translate the messages, attach the system prompt.
 ///
-/// Split out so the command's own route — not a reconstruction of it — can be tested
+/// Split out so the command's own route, not a reconstruction of it, can be tested
 /// without an `AppHandle`, which is the only thing the sink needs.
 fn ask_turn(
     ai: &crate::ai::service::AiService,
@@ -3858,7 +3858,7 @@ fn ask_turn(
                 "assistant" => Message::assistant(m.content),
                 "system" => Message::system(m.content),
                 // Anything unrecognised is treated as the user's own words. The
-                // alternative — rejecting the turn — would lose a question over a
+                // alternative, rejecting the turn, would lose a question over a
                 // typo'd role, and a provider will not care.
                 _ => Message::user(without_handed_clip_links(&m.content).text),
             }
@@ -3878,13 +3878,13 @@ fn ask_turn(
 }
 
 /// A user message as the provider reads it: without the link `composeUserContent`
-/// (`src/surfaces/ask/context.ts`) gives a clip handed to Ask (final hunt 040 nit) — and which
+/// (`src/surfaces/ask/context.ts`) gives a clip handed to Ask (final hunt 040 nit), and which
 /// clips those links named.
 ///
 /// The link is there for Rust: [`ask_send`] reads the clips it names as the answer's sources
 /// before it gets here ([`asked_about_clips`]), so an answer kept as a clip stays on this Mac when
-/// the clip it was made from does. It told the model nothing it could use — the clip's
-/// text is in the message — and it put Dibs's own ids in front of the provider. The answer is
+/// the clip it was made from does. It told the model nothing it could use, the clip's
+/// text is in the message, and it put Dibs's own ids in front of the provider. The answer is
 /// given its citation of the handed clip by Rust instead ([`handed_citation`]).
 ///
 /// **Found by the composer's own layout, from the end** (the UI re-check, #18). The composer writes
@@ -3901,7 +3901,7 @@ fn ask_turn(
 /// An @-chip's `Attached clip “…” (dibs://clip/<id>, …):` keeps its link: an answer cites the clip
 /// by it (`ai::system_prompt`), and the citation drawn in the answer is made from that. Its id is
 /// read too ([`ForTheProvider::attached`]). What the user typed, and what is inside a fence, goes as
-/// it is — and is never read for a clip.
+/// it is, and is never read for a clip.
 #[derive(Default)]
 struct ForTheProvider {
     text: String,
@@ -3985,8 +3985,8 @@ fn without_handed_clip_links(content: &str) -> ForTheProvider {
     ForTheProvider { text: lines.join("\n"), handed, attached }
 }
 
-/// The clip an @-chip's header names — `Attached clip “…” (dibs://clip/<id>):`, or with `, <detail>`
-/// after the id (`composeAttachments`) — or `None` for any other line, an `@note`'s included.
+/// The clip an @-chip's header names, `Attached clip “…” (dibs://clip/<id>):`, or with `, <detail>`
+/// after the id (`composeAttachments`), or `None` for any other line, an `@note`'s included.
 fn attached_clip(header: &str) -> Option<String> {
     let rest = header.strip_prefix("Attached clip “")?;
     let (_, after) = rest.split_once(&format!(" ({}", crate::links::CLIP))?;
@@ -3995,7 +3995,7 @@ fn attached_clip(header: &str) -> Option<String> {
     (!id.is_empty() && closed && header.ends_with(':')).then_some(id)
 }
 
-/// Stop a streaming answer. `None` stops every one of them — what ⎋ in a panel
+/// Stop a streaming answer. `None` stops every one of them, what ⎋ in a panel
 /// that has lost track of its conversation id should do.
 ///
 /// Returns whether anything was actually streaming, never an error: cancelling a
@@ -4010,12 +4010,12 @@ pub fn ask_cancel(state: State<'_, AppState>, conversation_id: Option<String>) -
 
 // ─── Ask: Apple's on-device model, the selection, the one-key verbs (0.3.0) ──────
 
-/// Ask's state on this Mac's own model — what the Tour's first-run card (under its Ask AI switch),
+/// Ask's state on this Mac's own model, what the Tour's first-run card (under its Ask AI switch),
 /// Settings › Ask and Ask's card draw (`ai::on_device`). Looks at the model again first, so a model that became ready since
 /// launch turns Ask on now, and the screen is never a launch old.
 ///
-/// Never refused while Ask AI is off: it reads the model's availability — a property, no model
-/// loaded — and sends nothing. `take_notice` is the hub's alone: it takes the one-time sentence
+/// Never refused while Ask AI is off: it reads the model's availability, a property, no model
+/// loaded, and sends nothing. `take_notice` is the hub's alone: it takes the one-time sentence
 /// Dibs leaves when it turned Ask on by itself, which is then never said again.
 #[tauri::command(async)]
 pub fn ask_on_device_status(
@@ -4042,9 +4042,9 @@ pub fn ask_setting_writer(app: &AppHandle) -> impl Fn(&str, Value) -> Result<(),
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum AskSettingsPane {
-    /// System Settings › Apple Intelligence & Siri — where Apple Intelligence is switched on.
+    /// System Settings › Apple Intelligence & Siri, where Apple Intelligence is switched on.
     AppleIntelligence,
-    /// System Settings › General › Language & Region — where Translation Languages are downloaded.
+    /// System Settings › General › Language & Region, where Translation Languages are downloaded.
     TranslationLanguages,
 }
 
@@ -4072,8 +4072,8 @@ pub fn ask_open_settings_pane(pane: AskSettingsPane) -> Result<(), String> {
 /// is on, behind every gate in `ai::selection` (an ignored app, a secure field, a credential, 32
 /// KiB), and dropped when the panel hides.
 ///
-/// `fresh` is the panel's `surface:shown`: an opening that did not follow a hide — the panel
-/// brought back from behind another app — is a new opening all the same. Every other caller in
+/// `fresh` is the panel's `surface:shown`: an opening that did not follow a hide, the panel
+/// brought back from behind another app, is a new opening all the same. Every other caller in
 /// the same opening gets the same answer without a second read. Off the main thread (`async`):
 /// the read is Accessibility messages to another application, which may be hung.
 #[tauri::command(async)]
@@ -4122,7 +4122,7 @@ fn ask_selection_read(
     }
 }
 
-/// What a one-key verb works on, as the webview names it — never the text of a clip or a note,
+/// What a one-key verb works on, as the webview names it, never the text of a clip or a note,
 /// which Rust reads itself so a hidden clip cannot be handed in.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -4138,7 +4138,7 @@ pub enum AskVerbSource {
     },
     /// This opening's selection, as `ask_selection` read it.
     Selection,
-    /// Text the user typed or was shown — the field's own words, an answer.
+    /// Text the user typed or was shown, the field's own words, an answer.
     Text {
         text: String,
         #[serde(default)]
@@ -4185,7 +4185,7 @@ pub enum AskVerbResult {
     Blocked(AskVerbBlocked),
 }
 
-/// The sentence a verb on a hidden clip gets — the same as `@clip`'s, because it is the same
+/// The sentence a verb on a hidden clip gets, the same as `@clip`'s, because it is the same
 /// promise.
 const ASK_VERB_HIDDEN: &str = "Hidden clips are never sent to an AI provider.";
 
@@ -4199,7 +4199,7 @@ const ASK_VERB_HIDDEN: &str = "Hidden clips are never sent to an AI provider.";
 /// a hidden clip, a source with no text, Ask off, or no model; `started: false` for a refusal with
 /// a System Settings door (a translation language not downloaded), and for a translation this Mac
 /// cannot make that would go to a model off it: the card says why and offers the model, and only
-/// `via_model` — the user's ↵ — sends it (`ask_verb_model_consent`). Apple's model is not asked about.
+/// `via_model`: the user's ↵, sends it (`ask_verb_model_consent`). Apple's model is not asked about.
 // Each argument is a field of the command's wire shape, which Tauri matches by name.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command(async)]
@@ -4229,7 +4229,7 @@ pub fn ask_verb(
     if let AskVerbSource::Clip { id } = &source {
         crate::sync::derived::shared().note_ask(&conversation_id, &turn_id, std::slice::from_ref(id), false);
     }
-    // Recorded under its turn for `paste_text`, and — while Ask and its history switch are on —
+    // Recorded under its turn for `paste_text`, and, while Ask and its history switch are on,
     // kept for ⌘Y as "<title>: <source>", the two strings the card is handed (`ai::kept`). Who
     // answers is known only once the route is, so each branch below names its own.
     let recording = crate::ai::answered::Recording::new(
@@ -4377,7 +4377,7 @@ fn verb_vault_segments(
 }
 
 /// The question a one-key verb's thread is kept with (`ai::kept`): the two strings its card is
-/// handed, "Summary: <source>" — and, for a clip, the clip's link on the quoted line
+/// handed, "Summary: <source>", and, for a clip, the clip's link on the quoted line
 /// `composeUserContent` writes, so hiding the clip finds the thread (`conversations::redact_clip_on`).
 /// The label alone is the clip's first sixty characters, which is exactly what must not outlive the
 /// hide. `unfold.ts` hides the line on resume, and `without_handed_clip_links` keeps it from the
@@ -4389,7 +4389,7 @@ fn kept_verb_question(title: &str, label: &str, source: &AskVerbSource) -> Strin
     }
 }
 
-/// The refusal a verb for Apple's model gets when the model cannot answer — with the System
+/// The refusal a verb for Apple's model gets when the model cannot answer, with the System
 /// Settings button where the user can fix it (Apple Intelligence off), and without one where they
 /// cannot. `None` when it can answer.
 fn ask_verb_blocked_on_device(availability: &crate::ai::apple::Availability) -> Option<AskVerbBlocked> {
@@ -4403,11 +4403,11 @@ fn ask_verb_blocked_on_device(availability: &crate::ai::apple::Availability) -> 
 }
 
 /// A translation this Mac cannot make, about to go to a model instead: the card that asks first,
-/// or `None` when it may go now — the user said so with `via_model`, or the model is Apple's,
+/// or `None` when it may go now, the user said so with `via_model`, or the model is Apple's,
 /// which answers on this Mac too.
 ///
 /// It says where the text goes: a hosted provider by name; an OpenAI-compatible server by the
-/// address in `compatible_url` — "the local server at localhost:11434", which the text does not
+/// address in `compatible_url`: "the local server at localhost:11434", which the text does not
 /// leave this Mac for (`compatible::is_local_base_url`), or the host of any other.
 fn ask_verb_model_consent(
     why: &str,
@@ -4513,11 +4513,11 @@ fn ask_verb_text(store: &Store, source: &AskVerbSource) -> Result<AskVerbText, S
 }
 
 /// A verb's turn to a model: the saved provider and model, the verb's instructions alone, and an
-/// answer cap that fits it — and, for Apple's on-device model, the characters it is given when
+/// answer cap that fits it, and, for Apple's on-device model, the characters it is given when
 /// that is less than the text (`None` when it is all of it).
 ///
 /// Apple's model reads about 4,096 tokens, instructions, text and answer together, and a rewrite
-/// is as long as what it rewrites — so its text is capped where the rewrite still fits
+/// is as long as what it rewrites, so its text is capped where the rewrite still fits
 /// (`ON_DEVICE_VERB_TOKENS`) **before** the prompt is made, rather than cut by the budget from the
 /// end: the card can then say exactly how much was worked on, and the model never sees a cut
 /// marker it would rewrite into the answer.
@@ -4548,9 +4548,9 @@ fn ask_verb_turn(
     } else {
         format!("{} · {}", selection.model, selection.provider.display_name())
     };
-    // A model that thinks before it answers spends the thinking out of the same cap — Claude and
+    // A model that thinks before it answers spends the thinking out of the same cap, Claude and
     // GPT-5 at their own default effort, Gemini 2.5 and 3 (asked to think briefly, `gemini::
-    // thinking_ladder`), a local Qwen — so the cap is the answer's room and the thinking's.
+    // thinking_ladder`), a local Qwen, so the cap is the answer's room and the thinking's.
     // Apple's model does not think, and its window has to hold the cap.
     //
     // Never past `DEFAULT_MAX_TOKENS`, what every Ask question asks for: a model whose output
@@ -4579,7 +4579,7 @@ const ON_DEVICE_VERB_TOKENS: usize = 1_300;
 const ON_DEVICE_SUMMARY_TOKENS: usize = 3_000;
 
 /// A translation made on the Mac: on a thread of its own, then the whole of it as one `ai:delta`
-/// and `ai:done` — the events an ask ends with, so the card and `paste_text` treat it as one.
+/// and `ai:done`, the events an ask ends with, so the card and `paste_text` treat it as one.
 fn ask_verb_on_device(
     translator: Arc<dyn crate::translate::Translator>,
     sink: Arc<dyn crate::ai::service::AiEventSink>,
@@ -4663,13 +4663,13 @@ pub fn toggle_pin(app: AppHandle, state: State<'_, AppState>, clip_id: String, p
     })
 }
 
-/// Give a clip a name — the feature that makes a pinned API token read
+/// Give a clip a name, the feature that makes a pinned API token read
 /// "Prod deploy token" instead of forty characters of base64.
 ///
 /// The name goes in `meta.label`, deliberately **not** in `pin_alias`.
 /// `pin_alias` is specified as a single character invoked with `⌥<letter>`
 /// (`contracts.rs`, spec §5.1), and the frontend's `pinAliasLetter` only ever
-/// yields one letter — so putting a sentence there would silently cost the clip
+/// yields one letter, so putting a sentence there would silently cost the clip
 /// its ⌥ shortcut and make the contract's own comment false. Naming and
 /// shortcut-assignment are two features; they get two fields.
 ///
@@ -4711,8 +4711,8 @@ pub fn set_clip_label(
 /// wrong way whenever the list the user is looking at is one event behind. `toggle_pin`
 /// predated that lesson, and takes the state too now.
 ///
-/// What it does to the stored row — and, importantly, what it does *not* do (this is not
-/// encryption at rest) — is in `store::clips::set_secret`.
+/// What it does to the stored row, and, importantly, what it does *not* do (this is not
+/// encryption at rest), is in `store::clips::set_secret`.
 #[tauri::command(async)]
 pub fn set_clip_secret(
     app: AppHandle,
@@ -4744,7 +4744,7 @@ pub fn set_clip_secret(
     })
 }
 
-/// Assign a clip its `⌥<letter>` shortcut. The other half of `set_clip_label` —
+/// Assign a clip its `⌥<letter>` shortcut. The other half of `set_clip_label`,
 /// this one is the accelerator, not the name (spec §7.3 lists ⌥+letter aliases
 /// as their own parity item).
 #[tauri::command(async)]
@@ -4763,7 +4763,7 @@ pub fn set_clip_alias(
     Ok(updated)
 }
 
-/// Delete one clip — ⌥⌫.
+/// Delete one clip: ⌥⌫.
 ///
 /// Into the delete window (`store::trash`), where ⌘Z can put it back for
 /// `clipboard.keepDeletedForDays`; a hidden clip is erased, row and blobs, at once.
@@ -4806,7 +4806,7 @@ pub fn delete_clip(
 ///
 /// Separate from the 48 px thumbnail in `meta.thumbnail` on purpose. That one is
 /// bounded at 16 KiB precisely because it is carried in `meta_json` for *every*
-/// row of every `list_clips` — re-serialised on each search keystroke. The
+/// row of every `list_clips`, re-serialised on each search keystroke. The
 /// preview wants real pixels, and it wants them for exactly one clip, so it asks
 /// for them separately rather than making the list pay.
 ///
@@ -4821,7 +4821,7 @@ pub fn get_clip_image(state: State<'_, AppState>, clip_id: String) -> Result<Opt
 ///
 /// Split out so the gate below can be held by a test. `privacy.rs`'s census recorded this
 /// command for weeks as the one read of a hidden clip's contents that **nothing** gated, and
-/// its `held_by` column said `NOTHING` — a gate nothing asserts is the same defect one step
+/// its `held_by` column said `NOTHING`, a gate nothing asserts is the same defect one step
 /// later, so the gate and the test arrive together.
 pub fn clip_image_data_url(store: &Store, clip_id: &str) -> Result<Option<String>, String> {
     let Some((uti, bytes)) = clip_image_bytes(store, clip_id)? else {
@@ -4834,7 +4834,7 @@ pub fn clip_image_data_url(store: &Store, clip_id: &str) -> Result<Option<String
     )))
 }
 
-/// The one image an image clip shows, as `(uti, bytes)` — what the preview pane paints and
+/// The one image an image clip shows, as `(uti, bytes)`, what the preview pane paints and
 /// what *Save image as…* writes, so the two cannot disagree about which picture it is, and
 /// so the gate on a hidden clip below covers both.
 pub fn clip_image_bytes(store: &Store, clip_id: &str) -> Result<Option<(String, Vec<u8>)>, String> {
@@ -4845,7 +4845,7 @@ pub fn clip_image_bytes(store: &Store, clip_id: &str) -> Result<Option<(String, 
 
     // **The gate on a clip the user hid.** `DIBS-111` criterion 10: every read of a clip's
     // contents that reaches a surface is gated on `meta.secret`. This one is the
-    // full-resolution original, fetched for exactly one clip, and the pane paints it — so
+    // full-resolution original, fetched for exactly one clip, and the pane paints it, so
     // marking a screenshot of a password vault drew a lock on the row and the picture in the
     // pane.
     //
@@ -4861,8 +4861,8 @@ pub fn clip_image_bytes(store: &Store, clip_id: &str) -> Result<Option<(String, 
         return Ok(None);
     }
 
-    // The first image flavour in the copy's order — the order `extract_meta` drew the row's
-    // thumbnail from — except that a screenshot's 17 MB TIFF gives way to its PNG, the same
+    // The first image flavour in the copy's order, the order `extract_meta` drew the row's
+    // thumbnail from, except that a screenshot's 17 MB TIFF gives way to its PNG, the same
     // picture (`capture::rebuild::image_to_show`).
     let Some(flavor) = crate::capture::rebuild::image_to_show(&clip.flavors, shown_image_uti)
     else {
@@ -4873,7 +4873,7 @@ pub fn clip_image_bytes(store: &Store, clip_id: &str) -> Result<Option<(String, 
     Ok(bytes.map(|bytes| (flavor.uti.clone(), bytes)))
 }
 
-/// Whether a flavour is one [`clip_image_bytes`] will hand out — the preview pane's picture,
+/// Whether a flavour is one [`clip_image_bytes`] will hand out, the preview pane's picture,
 /// and what *Save image as…* can write. Public so the verb is offered only on a clip this
 /// read can serve (`actions::save`), rather than offered and then failing.
 pub fn shown_image_uti(uti: &str) -> bool {
@@ -4929,7 +4929,7 @@ fn read_flavor_bytes(
 
 // ─── ⌘K action panel ─────────────────────────────────────────────────────────
 
-/// One clip by id — the ⌘K panel's noun.
+/// One clip by id: the ⌘K panel's noun.
 ///
 /// The panel is opened on a specific clip and must keep acting on *that* clip
 /// even as the list reorders underneath it, so it resolves by id rather than
@@ -4948,7 +4948,7 @@ pub fn get_clip(state: State<'_, AppState>, id: String) -> Result<Clip, String> 
 // NOTE: there is deliberately no `list_action_usage` / `record_action_use`.
 //
 // Frecency is read and written entirely inside `list_actions` / `run_action`,
-// because ranking lives in Rust — `applies_to` is arbitrary Rust that cannot
+// because ranking lives in Rust: `applies_to` is arbitrary Rust that cannot
 // cross IPC, so a client-side ranking would always be working from less
 // information. A frontend `record_action_use` would additionally double-count
 // every run against `run_action`'s own record. Both calls are best-effort on the
@@ -5008,7 +5008,7 @@ pub(crate) fn own_folders_from(
 /// A file noun's path and Dibs's own folders, accepted from the panel's page and no other.
 ///
 /// The same gate as the `files_*` commands (`require_panel`): a file noun is a path the
-/// clipboard panel's field found, and no other page has a file row to name one from — Ask's
+/// clipboard panel's field found, and no other page has a file row to name one from: Ask's
 /// draws model output, which must not be able to point a verb at the disk. Nothing is asked
 /// of Tauri's path resolver when there is no file, so a call without one is the call it was.
 fn file_request(
@@ -5033,8 +5033,8 @@ enum ClipText {
     Full,
     /// None, for a verdict. `Action::applies_to` judges the `Clip` row, and the ranking
     /// reads the clip's kind and the query; nothing that decides what the palette offers
-    /// reads the text. `list_actions` used to read it anyway — the whole of it, megabytes
-    /// for a large clip, in a sync command, which Tauri runs on the main thread — and
+    /// reads the text. `list_actions` used to read it anyway, the whole of it, megabytes
+    /// for a large clip, in a sync command, which Tauri runs on the main thread, and
     /// threw it away.
     Unread,
 }
@@ -5044,12 +5044,12 @@ enum ClipText {
 /// One place, because `list_actions` and `run_action` must agree exactly: if the
 /// palette ranks against a context with a clip and the run uses one without, an
 /// action can be offered and then refuse itself. `applies_to` is consulted on
-/// both sides from the same inputs — the clip row, which both read; only the run
+/// both sides from the same inputs, the clip row, which both read; only the run
 /// reads the text as well (`ClipText`).
 ///
 /// `Grants::none()` is deliberate. Every registered built-in is a pure text
 /// transform needing no permission, so nothing is granted until there is a
-/// consent flow to grant it — a `needs`-carrying action refuses rather than
+/// consent flow to grant it, a `needs`-carrying action refuses rather than
 /// silently acquiring capability.
 fn action_context(
     store: &Store,
@@ -5063,7 +5063,7 @@ fn action_context(
     use crate::actions::ActionContext;
 
     // A file noun: the one noun named by a path from the webview, so it is *checked* here
-    // rather than resolved — absolute, no `..`, there, and not one of Dibs's own files
+    // rather than resolved, absolute, no `..`, there, and not one of Dibs's own files
     // (`FileNoun::from_wire`). Alone, too: one context with a file and a clip would be a verb
     // list for neither, and a caller that sends both has a bug worth hearing about.
     if let Some(file) = file {
@@ -5075,7 +5075,7 @@ fn action_context(
         return Ok(ActionContext::for_file(noun).with_query(query));
     }
 
-    // An application noun, resolved **by id against the catalogue** — never from a path
+    // An application noun, resolved **by id against the catalogue**, never from a path
     // sent over the wire. That is the whole boundary: `app.trash` moves a directory to
     // the Trash, and the set of directories it can be pointed at must be the set the
     // launcher itself found under the configured search paths. A `path` parameter here
@@ -5108,7 +5108,7 @@ fn action_context(
     Ok(ActionContext::for_clip(clip, text).with_query(query))
 }
 
-/// The palette minus any verb it must hold back right now — today, the `ai.*` verbs
+/// The palette minus any verb it must hold back right now, today, the `ai.*` verbs
 /// while Ask AI is off ([`crate::ai::withholds_verb`]).
 ///
 /// Applied to both of `list_actions`' answers, the catalogue and the ranked list,
@@ -5141,17 +5141,17 @@ fn refuse_withheld_verb(id: &str, settings: &crate::settings::Settings) -> Resul
 
 /// The ⌘K palette: every action that applies, already ordered.
 ///
-/// The returned order **is** the answer — `score` rides along for a debug view,
+/// The returned order **is** the answer: `score` rides along for a debug view,
 /// not for the UI to sort on. Ranking lives in Rust because `applies_to` is
 /// arbitrary Rust that cannot cross IPC, so any client-side reordering would be
 /// working from strictly less information.
 /// Called two ways, and both are legitimate:
 ///
-/// - **No arguments** — the catalog. The panel fetches once on open and then
+/// - **No arguments**: the catalog. The panel fetches once on open and then
 ///   narrows locally as the user types, because ranking every keystroke over IPC
 ///   would put a round trip between the key and the list. Every descriptor
 ///   carries `appliesToKinds` so that local narrowing is honest.
-/// - **With a clip and/or a filter** — the ranked answer, `applies_to` applied
+/// - **With a clip and/or a filter**: the ranked answer, `applies_to` applied
 ///   for real, for a caller that wants Rust's full judgement.
 ///
 /// Optional arguments rather than two commands because the two differ only in how
@@ -5181,7 +5181,7 @@ pub fn list_actions(
     // is exactly what made the panel come back empty.
     if clip_id.is_none() && app_id.is_none() && file.is_none() && query.is_none() && filter.is_none() {
         // The catalogue fetch is the one call per panel open, so it is the right
-        // place to notice a stale application list — and the wrong place to wait
+        // place to notice a stale application list, and the wrong place to wait
         // for one. The refresh goes to its own thread; this open uses whatever is
         // already there and the next keystroke picks up the new set.
         //
@@ -5279,7 +5279,7 @@ pub async fn run_action(
     //
     // The grant must not go on the context. `ActionSource::grants` exists exactly
     // so that permitting the launcher to start applications does not also hand
-    // `Shell` to the next *registry* action that declares it — `json.jq` runs an
+    // `Shell` to the next *registry* action that declares it: `json.jq` runs an
     // arbitrary binary over clipboard content, and it must stay refused until
     // there is a consent flow of its own. `actions` has a test named for that:
     // `a_registry_action_never_inherits_a_capability_granted_for_a_source`.
@@ -5290,7 +5290,7 @@ pub async fn run_action(
         .ok_or_else(|| format!("no action with id '{id}'"))?;
 
     // The `system.*` verbs that spawn a helper declare `Permission::Shell`, and `resolve`
-    // hands every registry action `Grants::none()` — so without this the seven of them
+    // hands every registry action `Grants::none()`, so without this the seven of them
     // refuse themselves. Scoped to the namespace on purpose rather than granted to the
     // registry at large: a future `json.jq`, which runs an arbitrary binary over clipboard
     // content, must stay refused until it has a consent flow of its own. That is what
@@ -5324,11 +5324,11 @@ pub async fn run_action(
         .await
         .map_err(|e| e.to_string())?;
 
-    // Made from a clip — a transform, a shortcut's output on it: direct insertion below receives
+    // Made from a clip: a transform, a shortcut's output on it: direct insertion below receives
     // that source id and commits its sync/privacy inheritance with the row. A file's contents are
     // not a clip, so a file verb's new clip is ordinary.
     use tauri::Manager;
-    // Where a large result's bytes go — the capture poller's own folder. Not found, it is an error
+    // Where a large result's bytes go, the capture poller's own folder. Not found, it is an error
     // said, never the current folder (`deliver::history_folder`).
     let blobs = crate::shortcuts::deliver::history_folder(crate::data_dir::current(&webview));
     let source_clips: Vec<String> = clip_id.iter().cloned().collect();
@@ -5428,7 +5428,7 @@ fn apply_stack_with_write(
     })
 }
 
-/// `⌘⇧V` — paste the next pending item and advance the cursor.
+/// `⌘⇧V`: paste the next pending item and advance the cursor.
 #[tauri::command(async)]
 pub fn stack_drain_next(state: State<'_, AppState>) -> Result<StackApplied, String> {
     apply_stack_with_write(
@@ -5448,7 +5448,7 @@ pub fn stack_drain_next(state: State<'_, AppState>) -> Result<StackApplied, Stri
     )
 }
 
-/// `⌥⌘V` — join everything still pending and spend the stack.
+/// `⌥⌘V`: join everything still pending and spend the stack.
 #[tauri::command(async)]
 pub fn stack_join(
     state: State<'_, AppState>,
@@ -5519,8 +5519,8 @@ fn write_text_to_clipboard(state: &AppState, text: &str, source_clips: &[String]
 //
 // `list_query_latches` returns an **ordinal rank per target and no score**, and that
 // is a deliberate constraint on the caller rather than a convenience. The same bug is
-// open in three shipping competitors — Sol #315, Cerebro #313 (since May 2017),
-// Kunkun #131 — and in every case it is a learned signal compared *before* the match
+// open in three shipping competitors, Sol #315, Cerebro #313 (since May 2017),
+// Kunkun #131, and in every case it is a learned signal compared *before* the match
 // score, so one historical pick outranks every exact prefix match forever: typing
 // `cal` puts "Cap" above Calendar. Naive learning is worse than no learning.
 //
@@ -5529,14 +5529,14 @@ fn write_text_to_clipboard(state: &AppState, text: &str, source_clips: &[String]
 // because a number that can be added is a number that can jump a tier.
 //
 // Recording is a separate command rather than folded into `paste_clip` and
-// `run_action`, unlike `record_action_use` — which is deliberately unregistered
+// `run_action`, unlike `record_action_use`, which is deliberately unregistered
 // because `run_action` already records it. A latch needs the *query the row was
 // chosen from*, and only the webview knows that: by the time Rust is asked to paste a
 // clip, the search field is not part of the request.
 
 /// Learn that `query` led to this target being chosen.
 ///
-/// `false` when there was nothing to learn — an empty query, or an empty id. Reported
+/// `false` when there was nothing to learn, an empty query, or an empty id. Reported
 /// rather than swallowed so a caller is not told a latch exists where none does.
 #[tauri::command]
 pub fn record_query_choice(
@@ -5570,7 +5570,7 @@ pub fn list_query_latches(
 /// The escape hatch, and it is load-bearing: Raycast ships "Reset Ranking" per row
 /// because one mis-aimed ↵ teaches the wrong answer, and a learned ranking with no way
 /// to unlearn it is a permanent wrong answer the user can neither explain nor fix.
-/// Scoped to the exact query — see `store::latch::clear` for why it deliberately does
+/// Scoped to the exact query, see `store::latch::clear` for why it deliberately does
 /// not also clear the prefixes that query inherits from.
 #[tauri::command]
 pub fn clear_query_latches(state: State<'_, AppState>, query: String) -> Result<u32, String> {
@@ -5581,7 +5581,7 @@ pub fn clear_query_latches(state: State<'_, AppState>, query: String) -> Result<
 //
 // Four commands over one managed `Arc<Updates>`, which `lib.rs` manages on macOS only. Elsewhere
 // Tauri answers each of these with "state not managed", which the surface's hooks treat as
-// "this build has no updater" and draw nothing for — the same silence-on-absence rule
+// "this build has no updater" and draw nothing for, the same silence-on-absence rule
 // `useDatabaseRecovery` follows.
 
 /// What the updater knows, for About and the hub's banner.
@@ -5592,7 +5592,7 @@ pub fn update_status(
     updates.status()
 }
 
-/// The About panel's "Check for updates". Never an `Err` for a failed check — that is a state
+/// The About panel's "Check for updates". Never an `Err` for a failed check, that is a state
 /// the status carries, and a rejected promise would turn it into a toast.
 #[tauri::command]
 pub async fn check_for_updates(
@@ -5601,7 +5601,7 @@ pub async fn check_for_updates(
     Ok(updates.check(crate::updates::Trigger::Manual).await)
 }
 
-/// "Restart to update": download, verify and install — the old copy moved aside — then hand
+/// "Restart to update": download, verify and install, the old copy moved aside, then hand
 /// over to the new version through `instance::hand_over`, the only way Dibs restarts, with the
 /// moved-aside copy as the build to come back to if the new one never reports capturing. Returns
 /// only if something failed, and by then the failure is on the banner.
@@ -5617,8 +5617,8 @@ pub async fn install_update(
     {
         let reason = format!("installed Dibs {}", installed.version);
         if let Err(e) = crate::instance::hand_over(&app, crate::updates::update_handover(&installed, &reason)) {
-            // Every way the handover can refuse — already under way, the waiter would not
-            // start, a bundle it would not accept — leaves the new version on disk and this
+            // Every way the handover can refuse, already under way, the waiter would not
+            // start, a bundle it would not accept, leaves the new version on disk and this
             // process, the old one, running. Quitting and reopening finishes the job, and the
             // banner says exactly that (`InstallFailure::Relaunch`).
             let detail = e.to_string();
@@ -5657,7 +5657,7 @@ pub async fn screenshots_stored_twice(
 
 /// Settings › Storage's "Reclaim", which asks first (`ReclaimRow.tsx`): keep each screenshot's PNG
 /// alone where its TIFF is exactly the PNG's rebuild, a clip at a time (`store::reclaim` says what
-/// it touches and in what order). Off the main thread — a Retina screenshot's check is tens of
+/// it touches and in what order). Off the main thread, a Retina screenshot's check is tens of
 /// milliseconds of AppKit, and a history holds hundreds.
 ///
 /// `clip:updated` for each clip it changed, so a panel already open lists its types truthfully.
@@ -5692,7 +5692,7 @@ pub async fn reclaim_screenshots(
 // ─── Recall (`recall/`, `next`'s G5) ─────────────────────────────────────────
 
 /// The All list's "by meaning" group: the history searched by words, meaning, and plain date and
-/// app words ("yesterday", "from Slack") — `recall::hybrid` — and the vault's notes by meaning.
+/// app words ("yesterday", "from Slack"), `recall::hybrid`, and the vault's notes by meaning.
 /// Off the main thread: the query is embedded and every vector is scanned.
 ///
 /// Meaning is used only while `recall.semantic` is on; the words and filters answer either way.
@@ -5724,7 +5724,7 @@ pub fn semantic_search(
     Ok(results)
 }
 
-/// ⌘O — *Open where I copied this*: the clip's page, scrolled to the copied text
+/// ⌘O: *Open where I copied this*: the clip's page, scrolled to the copied text
 /// (`recall::back::link_for`). Through [`open_url`], so its scheme allowlist is the last word on
 /// what reaches Launch Services. A hidden clip, or one with no page, says why instead.
 #[tauri::command]
@@ -5733,8 +5733,8 @@ pub fn open_clip_source(state: State<'_, AppState>, clip_id: String) -> Result<(
     open_url(link)
 }
 
-/// *Paste as quote with link*: `> the text` and `— [host](page#:~:text=…)`, pasted where the user
-/// was typing, exactly as [`paste_clip`] pastes — same turn, same write, same keystroke — and as
+/// *Paste as quote with link*: `> the text` and `, [host](page#:~:text=…)`, pasted where the user
+/// was typing, exactly as [`paste_clip`] pastes, same turn, same write, same keystroke, and as
 /// Dibs's own write, so the quote is not recorded as a copy.
 #[tauri::command]
 pub async fn paste_clip_as_quote(app: AppHandle, state: State<'_, AppState>, clip_id: String) -> Result<(), String> {
@@ -5760,7 +5760,7 @@ pub async fn paste_clip_as_quote(app: AppHandle, state: State<'_, AppState>, cli
     .await
 }
 
-/// How far recall's background work has got, and whether its engines are on this Mac — for
+/// How far recall's background work has got, and whether its engines are on this Mac, for
 /// Settings › Search and for checking a build on a Mac.
 #[tauri::command]
 pub fn recall_status(
@@ -5772,7 +5772,7 @@ pub fn recall_status(
 
 // ─── Paste as structure ──────────────────────────────────────────────────────
 
-/// A clip's `public.html` flavour as text, for the table verbs (`actions::structure`) —
+/// A clip's `public.html` flavour as text, for the table verbs (`actions::structure`):
 /// `None` when it has none, when it is larger than the HTML reader will parse, or when the
 /// clip is hidden or gone.
 ///
@@ -5804,7 +5804,7 @@ pub fn clip_html(store: &Store, clip_id: &str) -> Result<Option<String>, String>
 /// Here rather than in `lib.rs` because `lib.rs`'s setup is macOS-only and no Linux builder
 /// compiles it; this is the same construction, compiled and type-checked everywhere.
 ///
-/// With a `recognizer` — on macOS, `platform::macos::vision_text::MacTextRecognizer` —
+/// With a `recognizer`, on macOS, `platform::macos::vision_text::MacTextRecognizer`,
 /// `structure.fromImage` joins the family, reading the picture through [`clip_image_bytes`],
 /// the same gated read the preview pane paints from. Without one it is not offered at all.
 pub fn structure_deps(
@@ -5826,7 +5826,7 @@ pub fn structure_deps(
     }
 }
 
-/// The table in one clip, read whole — what both the preview and the paste convert.
+/// The table in one clip, read whole, what both the preview and the paste convert.
 ///
 /// Refuses a hidden clip by name: the verbs that lead here are never offered on one, and
 /// this holds against a stale panel or a hand-typed command. The full plain text, never the
@@ -5880,7 +5880,7 @@ pub async fn structure_preview(
 /// Converted here from the clip itself, never from text the webview sends: the preview the
 /// user looked at is the same function over the same clip, and a paste command that took
 /// text would let the webview type anything into any application. Then `paste_clip`'s second
-/// phase exactly — its lock, its refusal to paste into Dibs, its write as Dibs's own (so the
+/// phase exactly, its lock, its refusal to paste into Dibs, its write as Dibs's own (so the
 /// converted table does not land in the history as a copy), and its ⌘V once the panel has let
 /// go of the keyboard.
 #[tauri::command]
@@ -5926,7 +5926,7 @@ pub async fn paste_structure(
 
 /// The shell's clip reads: a clip's text for stdin and `{clipboard}`, refusing what the user hid.
 ///
-/// A hidden (secret) clip is never handed to a command — the same rule as every verb and Ask
+/// A hidden (secret) clip is never handed to a command, the same rule as every verb and Ask
 /// (AGENTS.md §1.4): its contents reach nothing but the paste the user asks for.
 pub struct ShellClips {
     pub store: Arc<Store>,
@@ -5963,7 +5963,7 @@ impl crate::shell::ClipText for ShellClips {
     }
 
     /// Hidden now: what a run given it records is the hide's sentence, not its output
-    /// (`Shell::finish`). Gone or unreadable is not hidden — a hide of it already took its runs'.
+    /// (`Shell::finish`). Gone or unreadable is not hidden, a hide of it already took its runs'.
     fn hidden(&self, clip_id: &str) -> bool {
         matches!(crate::store::clips::get(&self.store, clip_id), Ok(Some(clip)) if crate::store::clips::is_secret(&clip))
     }
@@ -5989,7 +5989,7 @@ fn never_sent_to_ai(clip: &Clip) -> bool {
     crate::store::clips::is_secret(clip) || crate::capture::secrecy::clip_is_uncertain(clip)
 }
 
-/// The system clipboard's text, for a command that would run it (`pbpaste | sh`) — read only after
+/// The system clipboard's text, for a command that would run it (`pbpaste | sh`), read only after
 /// its types say it is not a password manager's copy, the capture pipeline's rule (§1.3).
 fn pasteboard_text(clipboard: &dyn crate::platform::Clipboard) -> Result<String, String> {
     let types = clipboard.types();
@@ -6012,7 +6012,7 @@ fn pasteboard_text(clipboard: &dyn crate::platform::Clipboard) -> Result<String,
 }
 
 /// Shell commands, file opens and their output are accepted from the clipboard panel's page and
-/// no other — not Ask's, which draws model output, and not Settings'.
+/// no other, not Ask's, which draws model output, and not Settings'.
 pub(crate) fn require_panel(label: &str) -> Result<(), String> {
     if label == crate::contracts::SurfaceId::Clipboard.label() {
         Ok(())
@@ -6030,7 +6030,7 @@ fn shell_clip_text(store: &Store, clip: &Clip) -> Result<String, String> {
         .ok_or_else(|| "That clip has no text to hand a command.".into())
 }
 
-/// What a command would do — the badge and the second-↵ rule, decided by local rules
+/// What a command would do, the badge and the second-↵ rule, decided by local rules
 /// (`shell::classify`). Pure, so the field can ask on every keystroke.
 #[tauri::command]
 pub fn shell_classify(
@@ -6042,7 +6042,7 @@ pub fn shell_classify(
 
 /// Run a command. Returns once it has started; its output, and how it ended, go to `on_event`
 /// (a Tauri `Channel`, ordered and per call, so two runs' output can never interleave in one
-/// listener). Refuses — before anything runs — with the shell off, an interactive command, and a
+/// listener). Refuses, before anything runs, with the shell off, an interactive command, and a
 /// command that needed a second ↵ it did not get (`Shell::start`).
 #[tauri::command]
 pub async fn shell_run(
@@ -6060,7 +6060,7 @@ pub async fn shell_run(
 }
 
 /// The first ↵: the verdict for where the command really came from, what it would run that the
-/// field does not show (in full), and — when one ↵ is not enough — the token the second must
+/// field does not show (in full), and, when one ↵ is not enough, the token the second must
 /// carry (`Shell::arm`). Off the main thread: it may read a clip, a run's output or the clipboard.
 #[tauri::command(async)]
 pub fn shell_arm(
@@ -6072,7 +6072,7 @@ pub fn shell_arm(
     shell.arm(&request).map_err(|e| e.to_string())
 }
 
-/// Turn shell commands on, after macOS's own dialog says yes — the one way on (`set_setting`
+/// Turn shell commands on, after macOS's own dialog says yes, the one way on (`set_setting`
 /// refuses). From the panel or Settings. `false` when the user said no.
 #[tauri::command(async)]
 pub fn shell_enable(
@@ -6119,7 +6119,7 @@ pub fn shell_history(
     shell.history(&query, limit.unwrap_or(50) as usize).map_err(|e| e.to_string())
 }
 
-/// A run with its output and its `|` thread — held in memory while recent, else from `commands.db`.
+/// A run with its output and its `|` thread, held in memory while recent, else from `commands.db`.
 #[tauri::command(async)]
 pub fn shell_get_run(
     webview: tauri::Webview,
@@ -6130,14 +6130,14 @@ pub fn shell_get_run(
     shell.detail(&run_id).map_err(|e| e.to_string())
 }
 
-/// `!!`: the last command, for the field to hold — never to run.
+/// `!!`: the last command, for the field to hold, never to run.
 #[tauri::command(async)]
 pub fn shell_last(webview: tauri::Webview, shell: State<'_, Arc<crate::shell::Shell>>) -> Result<Option<String>, String> {
     require_panel(webview.label())?;
     shell.last_command().map_err(|e| e.to_string())
 }
 
-/// ⌥P on a history row — or on a command never run, which is how one is saved.
+/// ⌥P on a history row, or on a command never run, which is how one is saved.
 #[tauri::command(async)]
 pub fn shell_pin(
     webview: tauri::Webview,
@@ -6212,7 +6212,7 @@ pub fn shell_expand(
     shell.expand(&command, query.as_deref().unwrap_or(""), &selection).map_err(|e| e.to_string())
 }
 
-/// ↵ on a finished run: its stdout pasted where the user was typing — [`paste_clip`]'s turn,
+/// ↵ on a finished run: its stdout pasted where the user was typing: [`paste_clip`]'s turn,
 /// write and keystroke, and Dibs's own write, so it is not recorded as a copy.
 #[tauri::command]
 pub async fn shell_paste(
@@ -6252,7 +6252,7 @@ pub async fn shell_paste(
     .await
 }
 
-/// ⌘C (the output) and ⌘⇧C (the command), as Dibs's own write — what [`copy_text`] does, from
+/// ⌘C (the output) and ⌘⇧C (the command), as Dibs's own write, what [`copy_text`] does, from
 /// the text Rust holds rather than the panel's possibly shortened view of it.
 #[tauri::command(async)]
 pub fn shell_copy(
@@ -6280,7 +6280,7 @@ pub fn shell_copy(
     .map_err(|e| e.to_string())
 }
 
-/// ⌘↵ on a finished run: what goes to Ask with "why did this fail?" or "what does this mean?" —
+/// ⌘↵ on a finished run: what goes to Ask with "why did this fail?" or "what does this mean?",
 /// the command, folder, result and last 4 KB of output, secrets taken out (`Shell::ask_context`).
 #[tauri::command(async)]
 pub fn shell_ask_context(
@@ -6294,7 +6294,7 @@ pub fn shell_ask_context(
 
 /// The runs attributable to `clip_id`: all ids whose cards may need clearing, and how many still
 /// have output the next hide will remove. Off the main thread: it reads `commands.db`. With the
-/// shell off too — the file outlives the switch — and it never makes the file.
+/// shell off too, the file outlives the switch, and it never makes the file.
 #[tauri::command(async)]
 pub fn shell_runs_given_clip(
     webview: tauri::Webview,
@@ -6305,7 +6305,7 @@ pub fn shell_runs_given_clip(
     shell.runs_given_clip(&clip_id).map_err(|e| e.to_string())
 }
 
-/// ⌘T: the command in the user's terminal, in the chip's folder — classified and armed like a
+/// ⌘T: the command in the user's terminal, in the chip's folder, classified and armed like a
 /// run, one line only (`Shell::open_terminal`). Returns the terminal's name.
 #[tauri::command(async)]
 pub fn shell_open_terminal(
@@ -6466,7 +6466,7 @@ mod tests {
     }
 
     /// `/` and `~` are search text while Files is off (`prefix.ts`'s `routeField`); this is the
-    /// command's half, so a field rendered before the switch moved — or any page at all — cannot
+    /// command's half, so a field rendered before the switch moved, or any page at all, cannot
     /// list a folder or ask Spotlight for a name meanwhile. The refusal names the switch, so the
     /// way back is in the sentence.
     #[test]
@@ -6507,7 +6507,7 @@ mod tests {
         let flat = src.split_whitespace().collect::<Vec<_>>().join(" ");
         let signature = "pub async fn ask_send(";
         let command = flat.find(signature).expect("ask_send is gone");
-        // Bounded to the function — up to the next ` fn ` after its own signature — so the
+        // Bounded to the function, up to the next ` fn ` after its own signature, so the
         // literals in this test cannot satisfy it.
         let rest = &flat[command..];
         let end = rest[signature.len()..].find(" fn ").map_or(rest.len(), |i| i + signature.len());
@@ -6821,7 +6821,7 @@ mod tests {
     }
 
     /// The re-check of #3: the thinking room went on top of a cap already at its 4,096 ceiling, so a
-    /// long rewrite or translation asked a hosted model for 6,144 tokens — a 400 from every model
+    /// long rewrite or translation asked a hosted model for 6,144 tokens, a 400 from every model
     /// whose output stops at 4,096 (OpenAI's gpt-4-turbo and gpt-3.5-turbo, Anthropic's
     /// claude-3-haiku, many an OpenAI-compatible server), the same models that answer Ask's own
     /// questions, which are asked for `DEFAULT_MAX_TOKENS`.
@@ -6849,8 +6849,8 @@ mod tests {
         }
     }
 
-    /// The bug hunt's #3: a verb's cap was the answer's alone, and a model that thinks first —
-    /// Claude by default, GPT-5, Gemini 2.5 and 3, a local Qwen — spends its thinking out of the
+    /// The bug hunt's #3: a verb's cap was the answer's alone, and a model that thinks first,
+    /// Claude by default, GPT-5, Gemini 2.5 and 3, a local Qwen, spends its thinking out of the
     /// same cap, so a summary capped at 600 could end with no answer at all.
     #[test]
     fn a_verb_for_a_model_that_thinks_first_leaves_room_for_its_thinking() {
@@ -6907,7 +6907,7 @@ mod tests {
     const ANY_URL: &str = "http://localhost:11434/v1";
 
     /// The re-check of #4's card: for an OpenAI-compatible server it said the text "is sent to
-    /// OpenAI-compatible" — for Ollama on this Mac too, where nothing leaves it, and for a remote
+    /// OpenAI-compatible", for Ollama on this Mac too, where nothing leaves it, and for a remote
     /// one without saying where.
     #[test]
     fn a_translation_offered_to_a_local_server_says_it_stays_on_this_mac_and_a_remote_one_names_its_host() {
@@ -6965,7 +6965,7 @@ mod tests {
         &src[..src.find("#[cfg(test)]\nmod tests {").expect("the tests module")]
     }
 
-    /// A command's body, whitespace folded, up to the next ` fn ` after its own signature — so the
+    /// A command's body, whitespace folded, up to the next ` fn ` after its own signature, so the
     /// literals in the test asking cannot satisfy it (`ask_send_refuses_at_the_command_while_ai_is_off`).
     fn command_body(signature: &str) -> String {
         let src = production_source();
@@ -7052,7 +7052,7 @@ mod tests {
     #[test]
     fn ask_verb_keeps_its_answers_when_history_is_on() {
         // ⌘⇧S / ⌘⇧R / ⌘⇧T answers are kept as "Summary: <source>". A translation made on this Mac
-        // is kept as well — with Ask on — so its sink is wrapped before that branch hands it over,
+        // is kept as well, with Ask on, so its sink is wrapped before that branch hands it over,
         // and the model's turn gets the wrapped sink too.
         let body = command_body("pub fn ask_verb(");
         let switch = body.find("keep_history(&state.settings)").expect("ask_verb does not read the switch");
@@ -7290,7 +7290,7 @@ mod tests {
     #[test]
     fn the_question_kept_is_the_last_user_message_as_sent() {
         // The panel resends the whole thread with every follow-up; only the newest question is
-        // the turn. As sent — with the handed clip's link — so a resumed thread's next follow-up
+        // the turn. As sent, with the handed clip's link, so a resumed thread's next follow-up
         // still names its sources (`asked_about_clips`).
         let message = |role: &str, content: &str| AskMessage { role: role.into(), content: content.into(), vault: Vec::new(), vault_offsets: Vec::new() };
         let thread = [
@@ -7414,7 +7414,7 @@ mod tests {
     }
 
     /// The privacy census's shell row (the bug hunt, F2-5): a hidden clip is never handed to a command,
-    /// on stdin (`!|`) or in `{clipboard}` — `shell_clip_text`, which `ShellClips::text` and `newest`
+    /// on stdin (`!|`) or in `{clipboard}`: `shell_clip_text`, which `ShellClips::text` and `newest`
     /// both read through. The shell's own tests use a fake, so nothing held this gate.
     #[test]
     fn a_hidden_clip_is_never_handed_to_a_command() {
@@ -7445,8 +7445,8 @@ mod tests {
     }
 
     /// Review I4: a clip copied from a password manager or marked concealed by its app is never sent
-    /// to an AI provider — not by `@clip`, not among `@recent`, not by a one-key verb, and not handed
-    /// over by "Ask AI about this" — whichever provider answers.
+    /// to an AI provider, not by `@clip`, not among `@recent`, not by a one-key verb, and not handed
+    /// over by "Ask AI about this", whichever provider answers.
     #[test]
     fn a_clip_whose_secrecy_is_uncertain_is_never_attached_handed_or_worked_on() {
         let store = Store::open_in_memory().unwrap();
@@ -7535,7 +7535,7 @@ mod tests {
 
     /// The 0.5.0 bug hunt's release blocker: the panel resends its thread from memory, and hiding a
     /// clip scrubbed only the kept archive, so the next follow-up sent the hidden clip to the
-    /// provider again — under a privacy page that says Ask sends "Never a hidden clip". A follow-up
+    /// provider again, under a privacy page that says Ask sends "Never a hidden clip". A follow-up
     /// now sends what the same thread resumed from ⌘Y sends: the archive's own sentences in place
     /// of every earlier message the hide took out, and nothing else changed.
     #[test]
@@ -7663,13 +7663,13 @@ mod tests {
         assert!(attached < resent, "the thread is redacted before its newest attachment is refused");
     }
 
-    /// Review I4 (a), ruling: a note tool — `create_note`, `append_note`, `append_to_obsidian` —
+    /// Review I4 (a), ruling: a note tool, `create_note`, `append_note`, `append_to_obsidian`,
     /// refuses, before any approval card, in a turn made from anything sync keeps on this Mac, by the
     /// rule sync uses (`derived::inherited`, `sync::local::source_kept_here`): a clip whose secrecy
     /// is uncertain, one made from a clip kept here, one from an app in `sync.excludeApps`. Notes
     /// sync, and a vault is a note the user may sync by other means. An ordinary source is the control.
-    /// Fix round 3, ruling 1: a turn whose provenance is unknown — a thread reopened after a
-    /// relaunch, whose first questions this run never saw — fails closed, as sync does
+    /// Fix round 3, ruling 1: a turn whose provenance is unknown, a thread reopened after a
+    /// relaunch, whose first questions this run never saw, fails closed, as sync does
     /// (`sync::derived`), with a sentence that says why and what to do instead.
     #[tokio::test]
     async fn a_note_tool_refuses_a_reopened_thread_it_cannot_trace_and_says_so() {
@@ -7689,8 +7689,8 @@ mod tests {
         assert!(!UNKNOWN_TO_NOTE.contains("reopened") && !UNKNOWN_TO_NOTE.contains("ask again"), "{UNKNOWN_TO_NOTE}");
     }
 
-    /// Fix round 4, out of scope ruled in: a note tool given no turn id cannot be traced — nothing
-    /// was noted under it — so it refuses, by round 3's ruling 1, rather than skip the check as it
+    /// Fix round 4, out of scope ruled in: a note tool given no turn id cannot be traced, nothing
+    /// was noted under it, so it refuses, by round 3's ruling 1, rather than skip the check as it
     /// did. The webview always sends one today; this is the floor under that. A look-up is the control.
     #[tokio::test]
     async fn a_note_tool_with_no_turn_to_trace_refuses_and_a_look_up_does_not() {
@@ -7707,7 +7707,7 @@ mod tests {
 
     /// Fix round 4, ruling 6: a question's sources are the clips its hand-over and @-chip headers
     /// name, not every clip link in it. "@Parcels add today's tracking number" writes the note's body
-    /// in verbatim, and Parcels — a note Ask made — cites a clip evicted since: counting that link
+    /// in verbatim, and Parcels, a note Ask made, cites a clip evicted since: counting that link
     /// refused `append_note` with "made from something sync keeps on this Mac", about a note. The
     /// same clip attached by @clip is a source, and gone, so it is refused: the control.
     #[tokio::test]
@@ -7730,7 +7730,7 @@ mod tests {
             let wrapped = noting_tools(registry, store.clone(), settings.clone(), conversation, Some(turn.to_owned()));
             let said = wrapped.get("append_note").unwrap().preflight(&input).await;
             // Exactly: "not refused as made from what sync keeps" would pass on any other refusal
-            // too — `UNKNOWN_TO_NOTE`, say (REREVIEW4). The tests here note ten turns in all, under
+            // too: `UNKNOWN_TO_NOTE`, say (REREVIEW4). The tests here note ten turns in all, under
             // `TURNS_KEPT`, so none is pushed out of the shared registry by another.
             assert_eq!(said.as_deref(), refused.then_some(UNCERTAIN_TO_NOTE), "{turn}");
         }
@@ -7742,7 +7742,7 @@ mod tests {
     }
 
     /// Fix round 3, ruling 2: a turn's sources are the clips a look-up handed the model (its items'
-    /// cites), not every clip link in the text it returned — a note or a vault file that cites an
+    /// cites), not every clip link in the text it returned, a note or a vault file that cites an
     /// evicted clip hands the model the note, not the clip. And a copied file's clip is allowed, as
     /// "Make a note" allows it: a note of paths is text the user chose to keep.
     #[tokio::test]
@@ -7907,7 +7907,7 @@ mod tests {
         let searches = || {
             crate::ai::tools::Registry::new().with(Arc::new(crate::ai::tools::fake::FakeTool::auto("search_clips", "x")))
         };
-        // Everything is running, and still: no search, no write — the user has not allowed look-ups.
+        // Everything is running, and still: no search, no write, the user has not allowed look-ups.
         let off = question_tools(false, searches, running());
         assert_eq!(tool_names(&off), ["calculate", "convert", "time_in"]);
         assert!(off.specs().iter().all(|t| t.policy == crate::ai::tools::Policy::Auto));
@@ -7943,7 +7943,7 @@ mod tests {
     fn the_browse_notices_a_stale_application_list_and_rebuilds_it() {
         // `list_apps` is now the only bulk read of the catalogue, so it is the only
         // thing that can notice an application installed while Dibs was running.
-        // Asserted through `apps_to_list` — the command's whole body — because
+        // Asserted through `apps_to_list`, the command's whole body, because
         // `State` cannot be built outside a running app, and the version of this
         // welded into the `#[tauri::command]` signature could be deleted with every
         // gate still green.
@@ -7961,7 +7961,7 @@ mod tests {
         // Emptiness is only a PROXY for "did not wait", and the proxy holds only while the
         // walk is slower than the call. Walking a one-bundle `TempDir` is not slow: on the
         // Linux CI runner added in `edba4f5` the walk finished first, `first` came back
-        // already populated, and this was the single failure in the whole suite — "1345
+        // already populated, and this was the single failure in the whole suite: "1345
         // passed; 1 failed". It passes on macOS by luck of timing and would have flaked
         // there eventually for the same reason.
         //
@@ -8006,7 +8006,7 @@ mod tests {
     #[test]
     fn the_browse_sends_every_application_and_the_typed_path_still_ranks() {
         // The bound is on one payload, so it is the caller's number and not a cap the
-        // command invents — and `limit: None` must not silently become "everything",
+        // command invents, and `limit: None` must not silently become "everything",
         // because 50 is the documented floor for a caller that did not think about it.
         let dir = tempfile::TempDir::new().unwrap();
         for name in ["Safari", "Slack", "Sublime Text"] {
@@ -8027,8 +8027,8 @@ mod tests {
         );
 
         assert_eq!(apps_to_list(&apps, &frecency, "", Some(2), now).len(), 2);
-        // The typed branch has no production caller — the webview narrows the held
-        // list — but it is still the command's promise, and it still ranks in Rust.
+        // The typed branch has no production caller, the webview narrows the held
+        // list, but it is still the command's promise, and it still ranks in Rust.
         let typed = apps_to_list(&apps, &frecency, "slack", Some(2000), now);
         assert_eq!(
             typed.iter().map(|row| row.title.as_str()).collect::<Vec<_>>(),
@@ -8040,7 +8040,7 @@ mod tests {
     fn every_surface_hotkey_key_routes_back_to_its_surface() {
         // `set_setting` decides "is this a global accelerator?" by asking
         // `surface_for_hotkey_key`. If a surface's key stopped resolving, that surface's
-        // hotkey would silently go back to needing a restart — which is the bug this
+        // hotkey would silently go back to needing a restart, which is the bug this
         // function exists to fix, reappearing without a compile error.
         use crate::contracts::SurfaceId;
         for surface in [SurfaceId::Clipboard, SurfaceId::Ask, SurfaceId::Settings] {
@@ -8073,19 +8073,19 @@ mod tests {
     use crate::platform::{Clipboard, Panel, PanelPosition, PasteKey};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    /// A paster that records what the hub looked like at the moment ⌘V was pressed — the one
+    /// A paster that records what the hub looked like at the moment ⌘V was pressed, the one
     /// fact the keystroke depends on, and one no return value carries.
     struct WatchingPaster {
         panel: Arc<FakePanel>,
         /// `(visible, key)` at each press.
         seen: std::sync::Mutex<Vec<(bool, bool)>>,
-        /// What is held, and for how many more looks — the ⇧ of ⇧↵ on its way up.
+        /// What is held, and for how many more looks, the ⇧ of ⇧↵ on its way up.
         held: crate::platform::HeldModifiers,
         held_for_looks: std::sync::Mutex<usize>,
         pressed_while_held: std::sync::atomic::AtomicBool,
         /// When the paste began (this double is made just before it), and how long after that the
         /// press came. A press with the modifier still down is right once the wait's bound has
-        /// passed — and the bound counts from the start of the paste, so on a throttled Mac (a
+        /// passed, and the bound counts from the start of the paste, so on a throttled Mac (a
         /// background-priority test run coalesces the 10 ms sleeps, and the wait for the panel to
         /// let go comes first) it can pass before the looks run out. So the tests judge the press
         /// against the clock, not against a count of looks.
@@ -8109,7 +8109,7 @@ mod tests {
             }
         }
 
-        /// Whether a press made with the modifier still down came only after `bound` — the one
+        /// Whether a press made with the modifier still down came only after `bound`, the one
         /// case in which it is correct.
         fn held_press_waited_out(&self, bound: std::time::Duration) -> bool {
             !self.pressed_while_held.load(Ordering::SeqCst)
@@ -8161,7 +8161,7 @@ mod tests {
         }
     }
 
-    /// The hub as it is when ↵ is pressed — up, and holding the keyboard — behind a `Surfaces`
+    /// The hub as it is when ↵ is pressed, up, and holding the keyboard, behind a `Surfaces`
     /// that counts the hides it announces (`surface:hidden` is what empties the search field).
     struct Hub {
         panel: Arc<FakePanel>,
@@ -8294,7 +8294,7 @@ mod tests {
         assert!(hub.panel.is_visible(), "the refusal was left in a hidden panel");
     }
 
-    /// Paste one text clip through `deliver`, on a runtime of its own — synchronous, so the
+    /// Paste one text clip through `deliver`, on a runtime of its own, synchronous, so the
     /// process-wide self-write marker's test lock is never held across an `.await`.
     fn paste_into(hub: &Hub, clipboard: Arc<FakeClipboard>, paster: Arc<dyn Paster>) -> Result<(), String> {
         paste_into_target(
@@ -8334,7 +8334,7 @@ mod tests {
     }
 
     /// The default path: the keystroke used to be posted and the panel hidden after, a race the
-    /// panel could win — and while it is key, the ⌘V is Dibs's.
+    /// panel could win, and while it is key, the ⌘V is Dibs's.
     #[test]
     fn the_keystroke_waits_for_the_panel_to_let_go_of_the_keyboard() {
         let _marker = crate::self_write::serialise_tests();
@@ -8608,7 +8608,7 @@ mod tests {
         );
     }
 
-    /// The refusals the user can act on come with the panel still up to show them — and after the
+    /// The refusals the user can act on come with the panel still up to show them, and after the
     /// copy, which is what the toast says happened.
     #[test]
     fn a_refused_paste_copies_and_leaves_the_panel_up_to_say_so() {
@@ -8711,7 +8711,7 @@ mod tests {
     }
 
     /// The order is the fix: out of the way, ⌘V, back on screen without the keyboard, and only
-    /// a moment later the keyboard — never at once, which could take the ⌘V back.
+    /// a moment later the keyboard, never at once, which could take the ⌘V back.
     #[test]
     fn kept_open_the_keyboard_comes_back_a_moment_after_the_keystroke_not_with_it() {
         let _marker = crate::self_write::serialise_tests();
@@ -8737,7 +8737,7 @@ mod tests {
     }
 
     /// Kept open over a full-screen app, the panel brought back without the keyboard can land on
-    /// the desktop's Space. `make_key` then made it key there — out of sight, holding the keyboard —
+    /// the desktop's Space. `make_key` then made it key there, out of sight, holding the keyboard,
     /// and the next ↵ pasted again into a hub nobody could see. The show that gives the keyboard
     /// back moves it to the active Space first.
     #[test]
@@ -8873,7 +8873,7 @@ mod tests {
         );
     }
 
-    /// ⌃⌘V opens Dibs, so a ⌃ still held from it turned ↵ into ⌃⌘V — the panel again, not a
+    /// ⌃⌘V opens Dibs, so a ⌃ still held from it turned ↵ into ⌃⌘V, the panel again, not a
     /// paste. It is waited for longer than ⇧, and still not for ever.
     #[test]
     fn a_held_control_is_waited_for_longer_than_shift() {
@@ -8887,7 +8887,7 @@ mod tests {
     }
 
     /// ⇧↵ ("paste without formatting") pressed ⌘V a few milliseconds after the ↵, with the ⇧
-    /// often still down — so the app saw ⇧⌘V.
+    /// often still down, so the app saw ⇧⌘V.
     #[test]
     fn the_keystroke_waits_for_the_shift_of_shift_return_to_come_up() {
         let _marker = crate::self_write::serialise_tests();
@@ -8915,7 +8915,7 @@ mod tests {
         assert_eq!(paster.seen().len(), 1);
         assert!(
             paster.held_press_waited_out(CONTROL_RELEASE_WAIT),
-            "⌘V was pressed with ⌃ still down, before the wait's bound — ⌃⌘V, which reopens Dibs \
+            "⌘V was pressed with ⌃ still down, before the wait's bound: ⌃⌘V, which reopens Dibs \
              instead of pasting"
         );
     }
@@ -8959,7 +8959,7 @@ mod tests {
 
     #[test]
     fn both_failure_modes_survive_being_true_at_once() {
-        // A real machine can be both, and a verdict that picked one would lose the other —
+        // A real machine can be both, and a verdict that picked one would lose the other,
         // which is how a user grants the permission, finds paste still broken, and has
         // nothing new to read. Reporting both facts is this layer's job; choosing which
         // sentence the banner says is `usePasteReadiness.ts`'s.
@@ -8980,7 +8980,7 @@ mod tests {
     /// generating the type definitions: one source of truth, and staleness becomes
     /// a diff rather than a bug.
     ///
-    /// Written as a test because that is what `cargo test` already runs — the same
+    /// Written as a test because that is what `cargo test` already runs, the same
     /// mechanism ts-rs uses.
     #[test]
     fn export_settings_schema_fixture() {
@@ -9053,7 +9053,7 @@ mod tests {
     ///
     /// These have no ts-rs binding: their TypeScript types are written by hand in
     /// `src/surfaces/ask/types.ts`, so nothing compared the two sides, and they disagreed.
-    /// `get_conversation` answers `LoadedConversation` — `{ conversation, messages }`, nested —
+    /// `get_conversation` answers `LoadedConversation`, `{ conversation, messages }`, nested,
     /// while the type and every double but one said a flat `Conversation`, so a resumed thread's
     /// `id` was `undefined` and its next question forked a new conversation. And
     /// `get_selected_text` answered a bare string where the type said an object (it is gone; its
@@ -9112,7 +9112,7 @@ mod tests {
 
     /// `list_actions({clipId})` read the clip's whole text to decide what to offer, and
     /// nothing in that decision reads it. Every verb of the shipped registry is judged here
-    /// both ways, over clips whose verdicts differ — a long text, a URL, a hidden one — and
+    /// both ways, over clips whose verdicts differ, a long text, a URL, a hidden one, and
     /// the verdict without the text must be the verdict with it.
     #[test]
     fn the_palette_judges_a_clip_without_reading_its_text_and_judges_it_the_same() {
@@ -9192,7 +9192,7 @@ mod tests {
     #[test]
     fn a_file_path_becomes_the_palettes_noun_and_is_offered_no_verb_for_another_noun() {
         // The seam the File verbs (stream F) land on: today no verb is `ActionKind::File`, so
-        // a file context must be offered nothing that needs a clip or an application —
+        // a file context must be offered nothing that needs a clip or an application:
         // *Pretty-print JSON* on `invoice.pdf` is the failure `ActionKind::App` was made to
         // stop, one noun along.
         let store = Store::open_in_memory().unwrap();
@@ -9303,7 +9303,7 @@ mod tests {
     /// Behind the platform *fakes*, which is the only reason this can run in a unit test:
     /// the real `MacBundles` puts a live `NSFileManager` behind every verb, and
     /// `MacSystemControls` can put the machine to sleep. Neither is needed to ask what the
-    /// palette *contains* (AGENTS.md §1.5 — the decisions are testable with no Mac).
+    /// palette *contains* (AGENTS.md §1.5, the decisions are testable with no Mac).
     #[cfg(test)]
     fn shipped_registry() -> crate::actions::Registry {
         use crate::actions::system::fake::{FakeSystem, FakeWindows};
@@ -9357,7 +9357,7 @@ mod tests {
             registry.register(verb).expect("the system verb list is malformed");
         }
         // With an asker, so `ai.structure` is in the catalogue the harness serves, and with a
-        // recogniser and an image reader, so `structure.fromImage` is too — as `lib.rs` builds
+        // recogniser and an image reader, so `structure.fromImage` is too, as `lib.rs` builds
         // it with Vision's `MacTextRecognizer`.
         let image: crate::actions::save::ImageReader = Arc::new(|_: &str| Ok(None));
         for verb in crate::actions::structure::all(crate::actions::structure::Deps {
@@ -9397,10 +9397,10 @@ mod tests {
     ///
     /// Same argument as `export_settings_schema_fixture` above, and the same mechanism: a
     /// hand-written roster in `src/ipc/mock.ts` would drift from the registry the first
-    /// time a verb was added or renamed — and it already had, in the *other* direction.
+    /// time a verb was added or renamed, and it already had, in the *other* direction.
     /// `src/surfaces/actions/devBackend.ts` carries 28 hand-written descriptors none of
-    /// which are `source: 'registry'`, so `launcherIpc::commandsOnly` — which filters on
-    /// exactly that field — found nothing in a browser tab. A fixture generated from
+    /// which are `source: 'registry'`, so `launcherIpc::commandsOnly`, which filters on
+    /// exactly that field, found nothing in a browser tab. A fixture generated from
     /// `RankedAction` cannot make that mistake, because the field is on the wire or the
     /// serialisation does not compile.
     ///
@@ -9436,7 +9436,7 @@ mod tests {
         // `shipped_registry` above is a second copy of `lib.rs:307-333`, and a second copy
         // is exactly what rots: a fifth `actions::<family>::all()` added to the real
         // assembly would leave the harness serving a palette that is missing it, with
-        // nothing failing. So the copy is checked against the original as source text —
+        // nothing failing. So the copy is checked against the original as source text,
         // the technique `tests/ipc_contract.rs` uses on the IPC seam, for the same reason.
         let lib = include_str!("../lib.rs");
         let registered: std::collections::BTreeSet<String> = lib
@@ -9536,7 +9536,7 @@ mod tests {
         assert_eq!(withhold_verbs(catalog.clone(), &settings).len(), catalog.len());
     }
 
-    /// I6 of the 0.3.0 integration hunt: a file's *Ask about this* was offered with Ask off — it
+    /// I6 of the 0.3.0 integration hunt: a file's *Ask about this* was offered with Ask off, it
     /// is `files.ask`, outside the `ai.` namespace the palette held back.
     #[test]
     fn a_files_ask_about_this_is_not_offered_while_ask_is_off() {
@@ -9581,8 +9581,8 @@ mod tests {
 
     #[test]
     fn the_palette_withholds_shell_verbs_while_the_shell_is_off() {
-        // "Pipe into command…" with the shell off would open a scope that refuses to run anything
-        // — a verb that silently does nothing (AGENTS.md §1.1). Over the shipped registry, so the
+        // "Pipe into command…" with the shell off would open a scope that refuses to run anything,
+        // a verb that silently does nothing (AGENTS.md §1.1). Over the shipped registry, so the
         // test cannot pass by there being no shell verb.
         let catalog = crate::actions::ranking::catalog_descriptors(
             &shipped_registry(),
@@ -9622,9 +9622,9 @@ mod tests {
     #[test]
     fn the_frontmost_selection_is_not_read_while_ai_is_off() {
         // `ask_selection` reads another application's selection over Accessibility, and its
-        // callers are Ask's chip and the hub's Selection row — the hub mounts at every launch,
+        // callers are Ask's chip and the hub's Selection row, the hub mounts at every launch,
         // so it would run whether or not the user ever used Ask. With AI off it must read
-        // nothing — counted, because `None` alone also passes for a body that reads the selection
+        // nothing, counted, because `None` alone also passes for a body that reads the selection
         // and then throws it away.
         let focused = crate::platform::fake::FakeFocusedApp::with_app("com.apple.TextEdit", "TextEdit");
         focused.set_selection(Some("a sentence in a text field"));
@@ -9645,8 +9645,8 @@ mod tests {
     fn the_clip_a_question_handed_over_is_cited_on_its_answer_before_anything_else_the_turn_says() {
         // The UI re-check, #25: the model is not shown a handed clip's id any more, so it can no
         // longer cite the clip "Ask AI about this" asked about. Rust does: a card with a way back to
-        // it, before the turn's first event — so the panel, which stops listening at `ai:done`,
-        // always hears it — and once.
+        // it, before the turn's first event, so the panel, which stops listening at `ai:done`,
+        // always hears it, and once.
         use crate::ai::service::{AiEventSink, TurnOutcome};
         #[derive(Default)]
         struct Heard(std::sync::Mutex<Vec<String>>);
@@ -9697,7 +9697,7 @@ mod tests {
     fn a_clip_handed_to_ask_reaches_the_provider_without_its_link_and_is_still_the_answers_source() {
         // Final hunt 040 nit: "Ask AI about this" cites the clip it hands over by its link
         // (`composeUserContent`, `src/surfaces/ask/context.ts`) so an answer kept as a clip inherits
-        // where it came from (`sync::derived`) — and the provider was sent that link and a
+        // where it came from (`sync::derived`), and the provider was sent that link and a
         // "(Quoted above…)" line, so the model saw Dibs's ids. The thread keeps them for Rust; the
         // provider gets the question and the context alone. An @-chip's attachment keeps its link:
         // that is what an answer cites it by (`ai::system_prompt`), and the citation is drawn from it.
@@ -9735,8 +9735,8 @@ mod tests {
         assert_eq!(sent[5], format!("See [the parcel]({CLIP}c1)."), "an answer is the model's own words");
         assert_eq!(sent[6], attached, "an attachment keeps the link its answer cites");
 
-        // The UI re-check, #18: a `"""` line in the user's own words — a fence they typed, or one
-        // left open — is not the composer's, and the header after it still loses its link.
+        // The UI re-check, #18: a `"""` line in the user's own words, a fence they typed, or one
+        // left open, is not the composer's, and the header after it still loses its link.
         let stray = |content: &str| without_handed_clip_links(content);
         let opened = stray(&format!("look:\n\"\"\"\nsummarise this\n\nContext from Deploy notes ({CLIP}c7):\n\"\"\"\nconst x = 1;\n\"\"\""));
         assert_eq!(opened.text, "look:\n\"\"\"\nsummarise this\n\nContext from Deploy notes:\n\"\"\"\nconst x = 1;\n\"\"\"");
@@ -9759,7 +9759,7 @@ mod tests {
     #[test]
     fn a_question_sent_while_ai_is_off_is_told_so_even_when_no_model_is_set() {
         // `ask_send`'s own route: `resolve` ran before anything asked about the switch, so
-        // with AI off and `ai.defaultModel` emptied the answer was "pick one with ⌘M" — a
+        // with AI off and `ai.defaultModel` emptied the answer was "pick one with ⌘M", a
         // control that is not drawn while AI is off. The switch is the first thing wrong.
         let (_dir, settings) = settings_as_shipped();
         settings.set("ai.defaultModel", serde_json::json!("")).unwrap();
@@ -9797,7 +9797,7 @@ mod tests {
         // no Ask row is drawn and Rust registers nothing for Ask. Turning AI on then asks
         // the OS for ⌥Space a second time; Carbon refuses a combination this process already
         // holds (`FakeHotkeys` mirrors that), and the refusal has to become the
-        // `HotkeyConflict` that `HotkeyConflictBanner` draws — naming Ask's own setting, so
+        // `HotkeyConflict` that `HotkeyConflictBanner` draws, naming Ask's own setting, so
         // the banner's fix goes to the row that can resolve it.
         let (_dir, settings) = settings_as_shipped();
         settings
@@ -9942,7 +9942,7 @@ mod tests {
         copy_recovery_code(&store, &board, &code).expect("copied");
         let types = board.types();
         assert!(types.iter().any(|t| t == crate::capture::classify::UTI_TEXT));
-        // ConcealedType itself — the marker that says "a password" to every clipboard manager —
+        // ConcealedType itself, the marker that says "a password" to every clipboard manager,
         // not only one of the markers Dibs's own capture skips (AutoGeneratedType is one too).
         assert!(
             types.iter().any(|t| t == crate::snippets::commands::CONCEALED_UTI),
@@ -10037,7 +10037,7 @@ mod tests {
 
     /// Owner decision (2026-11-05): a run records the hide's sentence rather than its output when a
     /// clip it was given is hidden by the time it is recorded (`Shell::finish`), asked through
-    /// `ShellClips::hidden` — hidden only: not a clip Ask merely never reads (one marked private by
+    /// `ShellClips::hidden`: hidden only: not a clip Ask merely never reads (one marked private by
     /// its app), whose run keeps what it printed, nor one that is gone.
     #[test]
     fn the_shell_asks_whether_a_clip_it_was_given_is_hidden_and_only_a_hide_counts() {

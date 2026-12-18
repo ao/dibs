@@ -4,7 +4,7 @@
 //! | File | Holds |
 //! |---|---|
 //! | `store::boards` | the tables, the one write path, the limits, the purge, sync's executors |
-//! | [`order`] | the fractional keys a board list and a board's clips are ordered by — pure |
+//! | [`order`] | the fractional keys a board list and a board's clips are ordered by, pure |
 //! | [`index`] | which clips are on a board, in memory, for the ⌘K verbs' `applies_to` |
 //! | [`verbs`] | "Add to board…" and "Remove from board…" |
 //! | [`commands`] | the panel's IPC |

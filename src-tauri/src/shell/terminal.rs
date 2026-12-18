@@ -1,23 +1,23 @@
-//! Handing a command to the user's terminal — ⌘T, and the only way an interactive command runs.
+//! Handing a command to the user's terminal: ⌘T, and the only way an interactive command runs.
 //!
 //! Dibs gives every child `/dev/null` for stdin and never handles a password (safety rule 5), so
 //! `sudo`, `ssh`, an editor, a pager or a REPL is opened in a terminal instead, in the same folder:
 //!
-//! - **iTerm2**: a new window, `cd` run, and the command *typed without Return* — the user reads
+//! - **iTerm2**: a new window, `cd` run, and the command *typed without Return*, the user reads
 //!   it in the terminal and presses ↵ there.
 //! - **Terminal.app**: `do script`, which runs it in a new window.
 //! - **Ghostty**: a new window with `-e`, the command then the user's shell, so the window stays.
 //!   Found and opened by its bundle id (`open -nb`), never by a name another app could have.
 //!
 //! **One line only** ([`handoff`] refuses more). Terminal.app and iTerm2 read what they are sent
-//! as typed input, so a second line would run the moment it arrived — before the user read it,
+//! as typed input, so a second line would run the moment it arrived, before the user read it,
 //! and past the second ↵ the first line got.
 //!
 //! Each is a fixed program (`osascript` or `open`) with the command passed as an **argument**, never
 //! spliced into AppleScript source: `on run argv` reads it as data, so a quote in the command
 //! cannot end the script's string and run AppleScript of its own. The shell side is quoted with
 //! [`sh_quote`]. Terminal.app and iTerm2 need Automation permission, which macOS asks for the first
-//! time — only when the user presses ⌘T.
+//! time, only when the user presses ⌘T.
 
 use std::ffi::OsString;
 use std::path::Path;
@@ -80,7 +80,7 @@ pub struct Handoff {
     pub args: Vec<OsString>,
 }
 
-/// Refused for a command of more than one line — see the module's "One line only".
+/// Refused for a command of more than one line, see the module's "One line only".
 pub fn handoff(terminal: ShellTerminal, command: &str, cwd: &Path, shell: &Path) -> Result<Handoff, String> {
     if command.contains(['\n', '\r']) || command.chars().any(|c| matches!(c, '\u{85}' | '\u{2028}' | '\u{2029}')) {
         return Err("A command of more than one line can't go to a terminal: it would run each line as it arrived.".into());

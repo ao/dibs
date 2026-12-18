@@ -10,7 +10,7 @@ export type VaultHit = {
  */
 path: string, 
 /**
- * The file name without `.md` — what Obsidian calls the note.
+ * The file name without `.md`, what Obsidian calls the note.
  */
 title: string, 
 /**

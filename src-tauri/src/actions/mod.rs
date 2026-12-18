@@ -1,7 +1,7 @@
-//! The action registry — spec §9, and the reason the project exists (§15.2).
+//! The action registry: spec §9, and the reason the project exists (§15.2).
 //!
-//! Maccy carries a label named `shortcuts` — "Can be implemented with
-//! Shortucts" [sic] — that it uses to close requests for verbs: trim
+//! Maccy carries a label named `shortcuts`, "Can be implemented with
+//! Shortucts" [sic], that it uses to close requests for verbs: trim
 //! whitespace, rewrite text on paste, diff two clips. Users keep asking for
 //! verbs and keep being told to go build them in another app. This module is the
 //! answer: one `Action` shape that built-ins, and later extensions and AI
@@ -13,10 +13,10 @@
 //! |---|---|
 //! | `mod.rs` | The [`Action`] trait, [`ActionContext`], [`Grants`], the error taxonomy, the [`Registry`], and the [`ActionSource`] seam. |
 //! | `codec.rs` · `json_fmt.rs` · `text.rs` · `color.rs` · `urls.rs` | **Pure functions over a `&str`.** No I/O, no clock, no state. This is where nearly all the value is, and it is 100% unit-testable. |
-//! | `builtin.rs` | Thin [`Action`] impls over those functions, plus [`builtin::DEFERRED`] — the actions from spec §9 that are named but deliberately not shipped. |
+//! | `builtin.rs` | Thin [`Action`] impls over those functions, plus [`builtin::DEFERRED`], the actions from spec §9 that are named but deliberately not shipped. |
 //! | `ranking.rs` | `fuzzy × typeAffinity × frecency` (spec §9). |
 //! | `frecency.rs` | The persistence seam ranking needs, with an in-memory fake. |
-//! | `apps.rs` | The application launcher: filesystem discovery, and one [`Action`] per installed app. **Not** in the [`Registry`] — see [`ActionSource`]. |
+//! | `apps.rs` | The application launcher: filesystem discovery, and one [`Action`] per installed app. **Not** in the [`Registry`], see [`ActionSource`]. |
 //! | `ranking_fixture.rs` | The synthetic catalogue and the one seeded generator ranking is *tested* with. Not `#[cfg(test)]`, and its module docs say why. |
 //!
 //! The split is deliberate: the transform modules are where bugs are both likely
@@ -31,26 +31,26 @@
 //!    already decided what a clip is and wrote its `meta`; an action's job is
 //!    only to say whether it applies to that.
 //! 2. **A transform never destroys the original.** Every built-in returns
-//!    [`ActionResult::NewClip`], not `ReplaceClip` — see
+//!    [`ActionResult::NewClip`], not `ReplaceClip`, see
 //!    [`builtin`]'s module docs for why, and
 //!    `no_builtin_replaces_the_clip_it_was_run_on` for the assertion.
 //! 3. **One palette, not three modes.** [`ActionContext`] is a bag of nouns and
-//!    [`ActionContext::supports`] answers which `ActionKind`s it can satisfy —
+//!    [`ActionContext::supports`] answers which `ActionKind`s it can satisfy,
 //!    plural. [`Registry::candidates`] returns the *union*, so a selected clip
 //!    does not hide the global verbs and typing a question does not hide the
 //!    clip's verbs. Spec §5.2 calls `kind: 'query'` "the generalization that
 //!    makes 'Ask AI' just another action rather than a special case"; disjoint
 //!    contexts would have put the special case straight back.
 //! 4. **Ranking happens in Rust, and the panel receives an ordered list.**
-//!    `applies_to` is arbitrary Rust — one built-in reads `meta.lineCount`, and an
-//!    extension's predicate will run in a worker — so it cannot cross the IPC
+//!    `applies_to` is arbitrary Rust, one built-in reads `meta.lineCount`, and an
+//!    extension's predicate will run in a worker, so it cannot cross the IPC
 //!    boundary. Any front-end re-implementation is therefore strictly weaker than
 //!    this one. [`ranking::rank`] returns the order; the UI recomputes only the
 //!    fuzzy *spans* it needs for highlighting, from
 //!    [`ranking::RankedAction::reason`].
 //! 5. **The [`Registry`] holds only actions that exist at compile time.**
-//!    Everything discovered at runtime — installed applications now, extensions
-//!    later — arrives through [`ActionSource`] instead. The dividing line is
+//!    Everything discovered at runtime, installed applications now, extensions
+//!    later, arrives through [`ActionSource`] instead. The dividing line is
 //!    *membership*: a registered action is offered whenever the context supports
 //!    its kind, whereas a source decides per query. See [`ActionSource`] for the
 //!    three properties of the `Registry` that make that distinction structural
@@ -85,7 +85,7 @@ use std::sync::Arc;
 /// Whether a clip of this kind has text worth transforming.
 ///
 /// `Image` and `File` are excluded. An image has no text at all, and a `File`
-/// clip's text is a list of paths — "uppercase this" on a path is a mistake
+/// clip's text is a list of paths: "uppercase this" on a path is a mistake
 /// waiting to happen, not a feature. Everything else (`Number`, `GitSha`,
 /// `Email`, `Rtf`, `Html`, …) is text a user may reasonably want to hash,
 /// encode, or re-case.
@@ -102,7 +102,7 @@ pub fn carries_text(kind: ClipKind) -> bool {
 /// The capabilities the caller has granted for this invocation.
 ///
 /// Exists now, before the extension host does, because the [`Registry`] is the
-/// single choke point every action passes through — built-in, extension, or AI.
+/// single choke point every action passes through, built-in, extension, or AI.
 /// Putting the check anywhere else later would mean auditing N call sites
 /// instead of one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -141,12 +141,12 @@ impl Grants {
     ///
     /// Scoped permissions are compared by containment, not equality:
     ///
-    /// * `Fs("/Users/me")` covers `Fs("/Users/me/notes.md")` — a granted
+    /// * `Fs("/Users/me")` covers `Fs("/Users/me/notes.md")`: a granted
     ///   directory covers what is under it. It does **not** cover
     ///   `Fs("/Users/mel")`: prefix matching without a separator check is the
     ///   classic path-escape bug, so the boundary is asserted by a test.
     /// * `Net("api.example.com")` covers only that host, case-insensitively.
-    ///   Hosts are not hierarchical in the direction that would matter here —
+    ///   Hosts are not hierarchical in the direction that would matter here,
     ///   granting `example.com` must not grant `evil.example.com`.
     pub fn allows(&self, wanted: &Permission) -> bool {
         if self.unrestricted {
@@ -193,7 +193,7 @@ fn is_within(root: &str, path: &str) -> bool {
 /// `PermissionDenied` needs a prompt, an `Input` needs the text explained, a
 /// `NotFound` is a bug in the caller.
 ///
-/// **No variant carries clip content.** `Input` is the one that is tempting —
+/// **No variant carries clip content.** `Input` is the one that is tempting:
 /// "invalid base64: hunter2" is a very natural error message and it would put a
 /// password in a log line. Every constructor in this module describes *where*
 /// and *what class* of problem, never the offending text, and
@@ -213,8 +213,8 @@ pub enum ActionError {
     /// nothing typed, or a `Clip` action with nothing selected.
     ///
     /// Separate from [`ActionError::NotApplicable`] because the remedy is
-    /// different — "type something" rather than "this is the wrong kind of clip"
-    /// — and because a single palette now offers all three `ActionKind`s at once
+    /// different, "type something" rather than "this is the wrong kind of clip",
+    /// and because a single palette now offers all three `ActionKind`s at once
     /// (see [`ActionContext::supports`]), so this is a state a user can reach
     /// rather than only a caller bug.
     #[error("action '{id}' needs {needs}, and this context has none")]
@@ -223,7 +223,7 @@ pub enum ActionError {
     #[error("action '{id}' needs a permission that has not been granted: {needed}")]
     PermissionDenied { id: String, needed: String },
 
-    /// The input was not what the action needs — not valid JSON, not valid
+    /// The input was not what the action needs, not valid JSON, not valid
     /// base64, not a colour. The message describes the shape of the problem and
     /// never quotes the input.
     #[error("{0}")]
@@ -257,11 +257,11 @@ pub type Result<T> = std::result::Result<T, ActionError>;
 /// 1. **`text` is the clip's *full* text, not `clip.preview_text`.**
 ///    `preview_text` is truncated to 4 KB (`contracts::PREVIEW_TEXT_MAX_BYTES`)
 ///    so the list stays fast. An action that hashed the preview would return a
-///    digest of a truncation — correct-looking and wrong. The caller reads the
+///    digest of a truncation, correct-looking and wrong. The caller reads the
 ///    real flavor and passes it here, which is why this is a separate field
 ///    rather than something derived from `clip`.
-/// 2. **Its `Debug` redacts the content.** A clip is arbitrary user data —
-///    including whatever got past the privacy gate — and `tracing::debug!("{ctx:?}")`
+/// 2. **Its `Debug` redacts the content.** A clip is arbitrary user data,
+///    including whatever got past the privacy gate, and `tracing::debug!("{ctx:?}")`
 ///    is a one-line change away at all times. Same reasoning as
 ///    `ai::provider::ApiKey`.
 /// 3. **Fields are private.** So the redacting `Debug` cannot be sidestepped by
@@ -269,7 +269,7 @@ pub type Result<T> = std::result::Result<T, ActionError>;
 /// 4. **A clip and a query can both be present.** The ⌘K palette is one list, not
 ///    three disjoint modes: with a clip selected you can still type a question and
 ///    invoke a `Query` action on it. So this is not a tagged union of three
-///    contexts — it is a bag of nouns, and [`ActionContext::supports`] answers
+///    contexts, it is a bag of nouns, and [`ActionContext::supports`] answers
 ///    which `ActionKind`s the bag can satisfy.
 #[derive(Clone)]
 pub struct ActionContext {
@@ -287,17 +287,17 @@ pub struct ActionContext {
 /// narrowing is the point: an app verb may act on the bundle the launcher found and on
 /// nothing else. `DiscoveredApp` carries the fuzzy-match `alias`, which is search
 /// machinery no verb has any business reading, and this type carries the three things a
-/// verb needs — what to call it, where it is, and the id to record a use against.
+/// verb needs, what to call it, where it is, and the id to record a use against.
 ///
 /// **`path` is not sanitised here and does not need to be.** It is not user input: it
 /// comes from `AppCatalog`'s own scan of the configured search paths, and the only way
 /// a caller can name one is by handing `run_action` an id the catalogue already knows.
-/// A verb therefore cannot be pointed at `/System` by anything the webview says — which
+/// A verb therefore cannot be pointed at `/System` by anything the webview says, which
 /// is why the resolution happens in `ipc::commands::action_context` against the
 /// catalogue, and never from a path sent over the wire.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppNoun {
-    /// `app.<slug>` — the same id the launcher row carries and the frecency key.
+    /// `app.<slug>`: the same id the launcher row carries and the frecency key.
     pub id: String,
     /// What Finder shows: the bundle's filename without `.app`.
     pub name: String,
@@ -311,7 +311,7 @@ pub struct AppNoun {
 /// the whole reason it is built only by [`FileNoun::from_wire`]. An application is named by an
 /// id the catalogue resolves (`AppNoun`); a clip by an id the store resolves. A file row is a
 /// path the field completed or Spotlight found, and there is no catalogue of every file to
-/// look it up in — so instead of resolving the name, the boundary checks it, once, here, for
+/// look it up in, so instead of resolving the name, the boundary checks it, once, here, for
 /// every file verb that will ever exist.
 ///
 /// No file verb is registered yet. The noun lands first so that the verbs (stream F) are
@@ -319,7 +319,7 @@ pub struct AppNoun {
 ///
 /// **Its folder's ancestors are nouns.** `~/Library` passes [`FileNoun::from_wire`], and so
 /// does `~`: they are not *inside* Dibs's folders, they contain them. A verb that acts on a
-/// folder's contents — trash it, attach it to a question, zip it — must therefore not descend
+/// folder's contents, trash it, attach it to a question, zip it, must therefore not descend
 /// into Dibs's folders on its own, and that is the verb's check to make, not this one's.
 #[derive(Clone, PartialEq, Eq)]
 pub struct FileNoun {
@@ -327,7 +327,7 @@ pub struct FileNoun {
     /// something that exists outside Dibs's own folders. Not canonicalised: a symlink the
     /// user picked is the thing they picked, and Finder reveals the link, not its target.
     pub path: std::path::PathBuf,
-    /// Whether it is a folder — following a symlink, as Finder does.
+    /// Whether it is a folder, following a symlink, as Finder does.
     pub is_dir: bool,
 }
 
@@ -349,8 +349,8 @@ pub enum FileRefusal {
     #[error("That is not a full path to a file.")]
     NotAbsolute,
     /// `..` is refused outright rather than resolved. A path that climbs is never what a
-    /// file row holds — `files.rs` builds them from `read_dir` and `mdfind`, which do not
-    /// emit one — so a `..` here is a hand-made path, and resolving it is how a check on
+    /// file row holds, `files.rs` builds them from `read_dir` and `mdfind`, which do not
+    /// emit one, so a `..` here is a hand-made path, and resolving it is how a check on
     /// "where is this" is talked into the wrong answer.
     #[error("A path that climbs with `..` is not accepted.")]
     Climbs,
@@ -358,7 +358,7 @@ pub enum FileRefusal {
     Missing,
     /// Dibs's history, settings, blobs, indexes and logs. A verb that could be pointed at
     /// `dibs.db` could trash the history, attach it to a question for a cloud model, or
-    /// paste a secret clip's blob — so none may be.
+    /// paste a secret clip's blob, so none may be.
     #[error("That is one of Dibs's own files, and its verbs do not act on those.")]
     DibsOwn,
 }
@@ -370,9 +370,9 @@ impl FileNoun {
     ///
     /// 1. **Absolute.** A relative path means "relative to the process's directory", which
     ///    is nothing the user chose.
-    /// 2. **No `..`** — see [`FileRefusal::Climbs`].
+    /// 2. **No `..`**: see [`FileRefusal::Climbs`].
     /// 3. **Not under one of `own_folders` by name** (Dibs's data and cache folders,
-    ///    `ipc::commands::dibs_own_folders`), before the disk is touched — so a path into
+    ///    `ipc::commands::dibs_own_folders`), before the disk is touched, so a path into
     ///    Dibs's folder is refused without so much as a `stat` inside it.
     /// 4. **It exists**, symlinks followed: `canonicalize` answers that and where it really
     ///    is in one call. A dangling symlink is refused, because its target could be created
@@ -381,7 +381,7 @@ impl FileNoun {
     ///    through, by device and inode, against each folder's own. This is what catches a
     ///    symlink into the folder, a symlinked parent, and a different spelling of the same
     ///    folder on a case-insensitive disk
-    ///    (`~/Library/Application Support/COM.ATAIVA.DIBS/dibs.db` on APFS) — none of which
+    ///    (`~/Library/Application Support/COM.ATAIVA.DIBS/dibs.db` on APFS), none of which
     ///    step 3's comparison of names can see.
     ///
     /// What it cannot see, stated rather than discovered: a **hard link** to one of Dibs's
@@ -404,7 +404,7 @@ impl FileNoun {
             return Err(FileRefusal::Climbs);
         }
         // `Path::starts_with` compares whole components, so `…/com.ataiva.dibster` is
-        // not inside `…/com.ataiva.dibs` — the prefix bug `is_within` above exists to avoid.
+        // not inside `…/com.ataiva.dibs`, the prefix bug `is_within` above exists to avoid.
         if own_folders.iter().any(|own| given.starts_with(own)) {
             return Err(FileRefusal::DibsOwn);
         }
@@ -467,7 +467,7 @@ impl ActionContext {
     ///
     /// The launcher's own rows are not built through here: launching Safari is an action
     /// the [`apps::AppCatalog`] source produced, and it reads its path from itself. This
-    /// is for the *verbs about* an application — reveal it, size it, trash it — which are
+    /// is for the *verbs about* an application, reveal it, size it, trash it, which are
     /// ordinary registry entries and therefore need the noun handed to them.
     pub fn for_app(app: AppNoun) -> Self {
         Self {
@@ -482,7 +482,7 @@ impl ActionContext {
 
     /// A context for an action operating on a file or folder.
     ///
-    /// The noun is a [`FileNoun`], which only [`FileNoun::from_wire`] makes — so a context
+    /// The noun is a [`FileNoun`], which only [`FileNoun::from_wire`] makes, so a context
     /// built here carries a path that has already been checked.
     pub fn for_file(file: FileNoun) -> Self {
         Self {
@@ -499,7 +499,7 @@ impl ActionContext {
     ///
     /// This is the ⌘K palette's normal state: a clip is the noun for `case.upper`
     /// *and* the same keystrokes are the noun for `ai.ask`. Without this, asking a
-    /// question about typed text would mean deselecting the clip first — which is
+    /// question about typed text would mean deselecting the clip first, which is
     /// exactly the "special case" spec §5.2's `kind: 'query'` exists to remove.
     pub fn with_query(mut self, query: impl Into<String>) -> Self {
         self.query = query.into();
@@ -560,17 +560,17 @@ impl ActionContext {
     ///
     /// Not "which kind of context is this": all three can be true at once, and
     /// that is the point. One ⌘K palette offers the clip's verbs, the global
-    /// verbs, and — as soon as there is text — the query verbs, because spec §5.2
+    /// verbs, and, as soon as there is text, the query verbs, because spec §5.2
     /// makes `kind: 'query'` "the generalization that makes 'Ask AI' just another
     /// action rather than a special case". Disjoint contexts would put it back.
     ///
-    /// * `Clip` — a clip is selected.
-    /// * `Query` — something non-whitespace has been typed. Whitespace does not
+    /// * `Clip`: a clip is selected.
+    /// * `Query`: something non-whitespace has been typed. Whitespace does not
     ///   count: "Ask AI about ' '" is not a question, and offering it would put a
     ///   dead row in the list every time the user hit the space bar.
-    /// * `App` — an application is selected.
-    /// * `File` — a file or folder is selected.
-    /// * `Global` — always. A global action needs nothing.
+    /// * `App`: an application is selected.
+    /// * `File`: a file or folder is selected.
+    /// * `Global`: always. A global action needs nothing.
     pub fn supports(&self, kind: ActionKind) -> bool {
         match kind {
             ActionKind::Clip => self.clip.is_some(),
@@ -631,7 +631,7 @@ impl fmt::Debug for ActionContext {
 /// the pure functions underneath stay synchronous and are tested as such.
 #[async_trait]
 pub trait Action: Send + Sync {
-    /// Namespaced, stable, and used as the frecency key — `json.pretty`.
+    /// Namespaced, stable, and used as the frecency key: `json.pretty`.
     ///
     /// Stability matters more than it looks: renaming an id silently resets
     /// every user's learned ranking for that action.
@@ -670,7 +670,7 @@ pub trait Action: Send + Sync {
     /// result. A pure transform needs nothing: it reads a `&str` and returns a
     /// `String`. Declaring `ClipboardWrite` on it because the *panel* later
     /// writes the clipboard would train users to approve prompts that buy no
-    /// safety — see `no_pure_text_action_requires_a_permission`.
+    /// safety, see `no_pure_text_action_requires_a_permission`.
     fn needs(&self) -> &[Permission] {
         &[]
     }
@@ -680,7 +680,7 @@ pub trait Action: Send + Sync {
     /// Default `true`, matching the contract's optional `appliesTo?`. Consulted
     /// only for `ActionKind::Clip`.
     ///
-    /// This is arbitrary Rust — `multiline_text` in `builtin.rs` reads
+    /// This is arbitrary Rust: `multiline_text` in `builtin.rs` reads
     /// `meta.lineCount`, and an extension's predicate will one day run in a
     /// worker. It therefore cannot cross the IPC boundary, which is why the panel
     /// receives an already-filtered, already-ordered list rather than the raw
@@ -689,7 +689,7 @@ pub trait Action: Send + Sync {
         true
     }
 
-    /// Whether this verb is for this file or folder — `applies_to`, one noun along. Consulted
+    /// Whether this verb is for this file or folder: `applies_to`, one noun along. Consulted
     /// only for `ActionKind::File`, and like `applies_to` it must do no I/O: the palette asks it
     /// of every file verb. *Eject* is for a volume, *Copy text from PDF* for a PDF.
     fn applies_to_file(&self, _file: &FileNoun) -> bool {
@@ -711,13 +711,13 @@ pub trait Action: Send + Sync {
     /// Declared by the action and carried to the panel, so the confirmation step is
     /// **one** piece of UI keyed off a property rather than a list of ids the panel
     /// has to keep in step with this module. The first is `app.trash`: moving an
-    /// application bundle to the Trash is recoverable but not free — a reinstall, an
-    /// admin password, or a re-download — and a verb like that must not be one
+    /// application bundle to the Trash is recoverable but not free, a reinstall, an
+    /// admin password, or a re-download, and a verb like that must not be one
     /// mistaken `↵` away in a list you are typing to filter.
     ///
     /// It is advisory in exactly one direction: a `false` here promises nothing is
     /// lost, and a `true` obliges the panel to ask first. Rust does not enforce the
-    /// asking, because the ask is a screen and this layer has none — the panel test
+    /// asking, because the ask is a screen and this layer has none, the panel test
     /// `every_destructive_verb_asks_before_it_runs` is what holds that end up.
     fn destructive(&self) -> bool {
         false
@@ -736,7 +736,7 @@ pub enum RegistryError {
     /// A hard error, not a last-one-wins, because the id is the frecency key:
     /// a collision would silently pool two different actions' usage counts and
     /// make the ranking learn nonsense. It is also unfixable by the user.
-    #[error("duplicate action id '{id}' — ids are the frecency key and must be unique")]
+    #[error("duplicate action id '{id}': ids are the frecency key and must be unique")]
     DuplicateId { id: String },
 
     /// An id that is not `namespace.verb`. Enforced so the panel can group by
@@ -813,17 +813,17 @@ impl Registry {
     /// clip selected this returns the clip's applicable verbs *and* the global
     /// verbs *and*, once something has been typed, the query verbs. That is what
     /// makes "Ask AI about this" reachable without deselecting the clip first, and
-    /// what lets an action like `clips.diff` — global, but only interesting while
-    /// you are looking at the history — appear at all.
+    /// what lets an action like `clips.diff`, global, but only interesting while
+    /// you are looking at the history, appear at all.
     ///
     /// Two filters, in this order:
     ///
-    /// 1. [`ActionContext::supports`] — does the context carry the noun this kind
+    /// 1. [`ActionContext::supports`]: does the context carry the noun this kind
     ///    of action needs?
     /// 2. For `ActionKind::Clip` only, `applies_to` (spec §5.2). A global action
     ///    is not asked about the clip, because it is not operating on it.
     ///
-    /// Nothing here looks at the typed text as a *filter* — that is [`ranking`]'s
+    /// Nothing here looks at the typed text as a *filter*, that is [`ranking`]'s
     /// job, and keeping the two separate is what lets a caller ask "what could
     /// apply at all?" without a search string.
     pub fn candidates(&self, ctx: &ActionContext) -> Vec<Arc<dyn Action>> {
@@ -838,7 +838,7 @@ impl Registry {
     /// first.
     ///
     /// Registry lookup plus [`run_checked`]. An action that came from an
-    /// [`ActionSource`] is not in `self` and so is `NotFound` here — use
+    /// [`ActionSource`] is not in `self` and so is `NotFound` here, use
     /// [`resolve`] followed by [`run_checked`] for a caller that can be handed
     /// either kind of id.
     pub async fn run(&self, id: &str, ctx: &ActionContext) -> Result<ActionResult> {
@@ -855,7 +855,7 @@ impl Registry {
 ///
 /// Two filters, in this order:
 ///
-/// 1. [`ActionContext::supports`] — does the context carry the noun this kind of
+/// 1. [`ActionContext::supports`]: does the context carry the noun this kind of
 ///    action needs?
 /// 2. For `ActionKind::Clip` only, `applies_to` (spec §5.2). A global action is
 ///    not asked about the clip, because it is not operating on it.
@@ -874,7 +874,7 @@ pub fn is_candidate(action: &dyn Action, ctx: &ActionContext) -> bool {
     match (action.kind(), ctx.clip(), ctx.file()) {
         (ActionKind::Clip, Some(clip), _) => action.applies_to(clip),
         (ActionKind::File, _, Some(file)) => action.applies_to_file(file),
-        // `(Clip, None)` cannot reach here — `supports` already refused it — and a
+        // `(Clip, None)` cannot reach here, `supports` already refused it, and a
         // Query or Global action is not operating on the clip, so its `applies_to`
         // is not consulted.
         _ => true,
@@ -887,8 +887,8 @@ pub fn is_candidate(action: &dyn Action, ctx: &ActionContext) -> bool {
 /// permissions, then execution. A permission check that ran after `run` would be
 /// decoration.
 ///
-/// This is the *only* place those checks live, and every caller — [`Registry::run`]
-/// and any caller holding an action from an [`ActionSource`] — goes through it. An
+/// This is the *only* place those checks live, and every caller, [`Registry::run`]
+/// and any caller holding an action from an [`ActionSource`], goes through it. An
 /// action reached by a second route that re-implemented the checks would be one
 /// forgotten `first_missing` away from executing ungranted.
 pub async fn run_checked(action: &dyn Action, ctx: &ActionContext) -> Result<ActionResult> {
@@ -941,7 +941,7 @@ pub async fn run_checked(action: &dyn Action, ctx: &ActionContext) -> Result<Act
 /// 1. **A registry is immutable once built.** `register` takes `&mut self`, and
 ///    `AppState` holds an `Arc<Registry>`. Applications appear and disappear while
 ///    Dibs runs, so they would need the whole registry behind a lock that the
-///    ranking pass — which runs on every keystroke — would then contend on.
+///    ranking pass, which runs on every keystroke, would then contend on.
 /// 2. **A duplicate id is a hard error** (`RegistryError::DuplicateId`), correctly:
 ///    for a compile-time table a collision is a programming error. Two bundles
 ///    with the same name in different search paths is an ordinary Tuesday, and it
@@ -951,7 +951,7 @@ pub async fn run_checked(action: &dyn Action, ctx: &ActionContext) -> Result<Act
 ///    because 23 rows is a list a panel can hold and narrow locally. Six hundred
 ///    applications is not: it is a six-figure JSON payload on every panel open, and
 ///    it hands the ordering of the launcher to a front-end re-ranker that cannot
-///    see `applies_to`. A source is asked per query and can answer "nothing" —
+///    see `applies_to`. A source is asked per query and can answer "nothing",
 ///    which is what an app catalogue answers when the filter is empty.
 ///
 /// Implementors decide their own membership rule. What they may *not* decide is
@@ -961,7 +961,7 @@ pub trait ActionSource: Send + Sync {
     ///
     /// Returns a shared snapshot rather than a fresh `Vec` so that a source with
     /// hundreds of entries costs one atomic increment per keystroke instead of
-    /// hundreds. **Must not do I/O** — this runs on the keystroke path.
+    /// hundreds. **Must not do I/O**, this runs on the keystroke path.
     fn candidates(&self, filter: &str) -> Arc<Vec<Arc<dyn Action>>>;
 
     /// Look up one action by id, for the run path. Independent of the filter,
@@ -982,7 +982,7 @@ pub trait ActionSource: Send + Sync {
 /// The shared empty candidate list.
 ///
 /// One allocation for the process rather than one per keystroke per source that
-/// has nothing to offer — which is the common case, since an app catalogue offers
+/// has nothing to offer, which is the common case, since an app catalogue offers
 /// nothing until something has been typed.
 pub fn no_candidates() -> Arc<Vec<Arc<dyn Action>>> {
     static EMPTY: std::sync::LazyLock<Arc<Vec<Arc<dyn Action>>>> =
@@ -1017,7 +1017,7 @@ pub struct Resolved {
 ///
 /// The order is deliberate: the registry is the audited compile-time table, so a
 /// discovered action can never shadow a built-in id. (App ids are `app.<slug>`, so
-/// today it cannot collide anyway — but "the trusted list wins" should not depend
+/// today it cannot collide anyway, but "the trusted list wins" should not depend
 /// on a naming convention holding forever.)
 ///
 /// Returns the grants alongside the action because the caller must not have to
@@ -1089,7 +1089,7 @@ pub(crate) mod test_support {
         }
     }
 
-    /// A context on a clip, with everything granted — the core's own built-ins
+    /// A context on a clip, with everything granted, the core's own built-ins
     /// run trusted.
     pub fn ctx(kind: ClipKind, text: &str) -> ActionContext {
         ActionContext::for_clip(clip(kind, text), text).with_grants(Grants::everything())
@@ -1351,7 +1351,7 @@ mod tests {
     #[test]
     fn a_context_reports_every_kind_of_action_it_can_run_not_just_one() {
         // The palette is one list. A context is a bag of nouns, and more than one
-        // kind can be satisfiable at once — which is what stops "Ask AI" from
+        // kind can be satisfiable at once, which is what stops "Ask AI" from
         // being a mode you have to switch into.
         let clip_only = ActionContext::for_clip(clip(ClipKind::Text, "x"), "x");
         assert!(clip_only.supports(ActionKind::Clip));
@@ -1398,7 +1398,7 @@ mod tests {
 
     // ── The file noun ────────────────────────────────────────────────────
 
-    /// A home with a file and a folder in it, and Dibs's two folders beside them — named as
+    /// A home with a file and a folder in it, and Dibs's two folders beside them, named as
     /// the real ones are, so a prefix that is one character longer is a real neighbour.
     struct Disk {
         _root: tempfile::TempDir,
@@ -1504,7 +1504,7 @@ mod tests {
             Err(FileRefusal::DibsOwn)
         );
         // Refused by name before the disk is asked, so a file that is not there yet is still
-        // Dibs's rather than "missing" — nothing inside the folder is so much as stat-ed.
+        // Dibs's rather than "missing", nothing inside the folder is so much as stat-ed.
         assert_eq!(
             noun(&disk, &disk.own[0].join("not-yet.db")),
             Err(FileRefusal::DibsOwn)
@@ -1534,7 +1534,7 @@ mod tests {
     fn dibs_folder_spelled_in_another_case_is_refused_on_any_disk() {
         // On APFS, case-insensitive by default, `COM.ATAIVA.DIBS` *is* Dibs's folder and the
         // inode comparison refuses it; on a case-sensitive disk (CI's) it is a path to
-        // nothing and is refused as missing. Either way it is never a noun — which is the
+        // nothing and is refused as missing. Either way it is never a noun, which is the
         // claim, and the one that holds on the machine the app actually runs on.
         let disk = disk();
         let shouted = disk
@@ -2073,7 +2073,7 @@ mod tests {
     fn a_registry_action_never_inherits_a_capability_granted_for_a_source() {
         // The failure this prevents: granting `Shell` in `ipc::commands` because a
         // launcher needs it, and thereby handing it to the next registry action that
-        // declares `Shell` — `json.jq`, which runs an arbitrary binary over
+        // declares `Shell`: `json.jq`, which runs an arbitrary binary over
         // clipboard content. Grants come from the *source*, so there is no context
         // in which one action's capability becomes another's.
         let mut registry = Registry::new();
@@ -2117,8 +2117,8 @@ mod tests {
 
     #[test]
     fn the_empty_candidate_list_is_shared_rather_than_allocated_per_keystroke() {
-        // A source with nothing to offer is the common case — an app catalogue
-        // answers that for every empty filter — and this runs on the keystroke path.
+        // A source with nothing to offer is the common case, an app catalogue
+        // answers that for every empty filter, and this runs on the keystroke path.
         assert!(Arc::ptr_eq(&no_candidates(), &no_candidates()));
     }
 
@@ -2126,7 +2126,7 @@ mod tests {
     fn a_source_action_is_offered_only_when_the_context_supports_its_kind() {
         // `is_candidate` is applied to source candidates too. A source is not
         // trusted to have filtered correctly, because `run_checked` will apply the
-        // same test anyway — and a row that is offered and then refuses itself is
+        // same test anyway, and a row that is offered and then refuses itself is
         // worse than one that never appeared.
         let clip_only = FakeAction::new("app.thing", "Thing").arc();
 

@@ -1,22 +1,22 @@
 //! Watches the keyboard for ⌘ tapped twice, and calls back when it happens.
 //!
 //! The rules live in `hotkeys::double_tap`; this file only feeds them. It uses AppKit's
-//! event monitors, which observe and cannot change or swallow anything — the cheapest
+//! event monitors, which observe and cannot change or swallow anything, the cheapest
 //! way to watch modifier keys, and the only one that needs no permission beyond the
 //! Accessibility grant paste-back already asks for. (A Core Graphics event tap would
 //! need Input Monitoring as well, a second and more alarming prompt.)
 //!
 //! Two monitors, because AppKit splits the stream: the *global* one sees what is sent to
 //! every other application, and the *local* one what is sent to Dibs itself, so a
-//! double-tap with the panel open — to close it — and typing in the panel are both seen.
+//! double-tap with the panel open, to close it, and typing in the panel are both seen.
 //!
 //! # Only once Accessibility is granted
 //!
 //! Without the grant, AppKit delivers no key events to a global monitor. Modifier
 //! changes alone would then be a hazard, not a feature: ⌘C then ⌘V is two quick ⌘
 //! presses, and only the C and the V say it was not a double-tap. So nothing is
-//! installed until the grant is there — polled every few seconds, so granting it in
-//! System Settings switches double-tap on without a relaunch — and the callback is not
+//! installed until the grant is there, polled every few seconds, so granting it in
+//! System Settings switches double-tap on without a relaunch, and the callback is not
 //! made if the grant has since been revoked.
 //!
 //! # What can blind it
@@ -24,8 +24,8 @@
 //! Secure keyboard entry (a password field, a terminal's "Secure Keyboard Entry") stops
 //! the system passing key events to observers (Apple TN2150). The chord is a Carbon
 //! hotkey and still works there, which is why double-tap is offered in addition to it.
-//! A pair the shield was up for is not acted on, so ⌘C⌘V in a secure terminal — two ⌘ changes
-//! with the C and the V hidden — cannot open Dibs; the first one is logged, once.
+//! A pair the shield was up for is not acted on, so ⌘C⌘V in a secure terminal, two ⌘ changes
+//! with the C and the V hidden, cannot open Dibs; the first one is logged, once.
 //!
 //! The system also takes some chords before any application, monitors included: ⌘Tab, ⌘Space,
 //! ⌘`. So each modifier change is read with the HID system's key-down counter and the time of
@@ -47,7 +47,7 @@ use tauri::AppHandle;
 /// webview's banner always (`start`).
 const GRANT_POLL: Duration = Duration::from_secs(3);
 
-// How many keys have gone down, counted by the HID system — where the hardware's events enter,
+// How many keys have gone down, counted by the HID system, where the hardware's events enter,
 // before a system shortcut or another app's hotkey takes them. `core-graphics` 0.24 does not bind
 // it. The state id is the crate's own `#[repr(C)]` enum, as its `CGEventSourceCreate` binding
 // passes; the event type goes as the `uint32_t` it is.
@@ -63,7 +63,7 @@ extern "C" {
 /// What the system says about the keyboard now: the key-down count, when the newest key went
 /// down, and the shield.
 ///
-/// The time is put on `NSEvent::timestamp`'s clock — seconds of uptime, not counting sleep — by
+/// The time is put on `NSEvent::timestamp`'s clock, seconds of uptime, not counting sleep, by
 /// subtracting it from `CLOCK_UPTIME_RAW`, which is that clock (it is `mach_absolute_time`, which
 /// event timestamps are taken from), read in the same breath.
 fn keyboard_now() -> Keyboard {
@@ -98,7 +98,7 @@ fn keyboard_now() -> Keyboard {
 /// Whether the one log line about a double-tap the shield hid has been written.
 static SHIELD_NOTED: AtomicBool = AtomicBool::new(false);
 
-/// Whether both monitors are installed — what Settings shows as "on" (`double_tap_status`).
+/// Whether both monitors are installed, what Settings shows as "on" (`double_tap_status`).
 static WATCHING: AtomicBool = AtomicBool::new(false);
 
 /// Whether the monitors are installed and seeing taps (when nothing is protecting the keyboard).
@@ -106,8 +106,8 @@ pub fn is_watching() -> bool {
     WATCHING.load(Ordering::Relaxed)
 }
 
-/// Whether some application has secure keyboard entry on right now — a password field, or a
-/// terminal's "Secure Keyboard Entry" — which hides key events from every observer, these
+/// Whether some application has secure keyboard entry on right now, a password field, or a
+/// terminal's "Secure Keyboard Entry", which hides key events from every observer, these
 /// monitors included. The chord, a Carbon hotkey, is not affected.
 ///
 /// Read through the paste path's reader, not a second one: two readers of the shield could
@@ -117,11 +117,11 @@ pub fn keyboard_protected() -> bool {
     super::paster::keyboard_shielded()
 }
 
-/// Start watching, now if Accessibility is granted, otherwise as soon as it is — and tell the
+/// Start watching, now if Accessibility is granted, otherwise as soon as it is, and tell the
 /// webview whenever the grant changes.
 ///
 /// `on_double_tap` runs on the main thread, after the event that completed the
-/// double-tap has been dispatched — never from inside AppKit's monitor callback.
+/// double-tap has been dispatched, never from inside AppKit's monitor callback.
 ///
 /// The grant poll runs for the life of the process, not just until the grant first lands: it is
 /// also what emits `perm:accessibility-changed` (`ipc::events::GrantWatch`), and a grant can be
@@ -179,7 +179,7 @@ fn input_of(event: &NSEvent) -> Input {
     }
 }
 
-/// Install both monitors. Main thread only — AppKit's monitors are main-thread API.
+/// Install both monitors. Main thread only: AppKit's monitors are main-thread API.
 ///
 /// Installed once, for the life of the process: the setting is read when a double-tap
 /// fires (in the caller), so switching it off needs nothing removed here.
@@ -190,7 +190,7 @@ fn install(app: AppHandle, on_double_tap: Arc<dyn Fn() + Send + Sync>) {
     let observe: Arc<dyn Fn(&NSEvent)> = {
         let rules = rules.clone();
         Arc::new(move |event: &NSEvent| {
-            // `timestamp` is seconds since the system started — a clock that only moves
+            // `timestamp` is seconds since the system started, a clock that only moves
             // forward, which is all the rules ask of one.
             let at = Duration::from_secs_f64(event.timestamp().max(0.0));
             let tapped = rules

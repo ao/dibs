@@ -8,8 +8,8 @@
 //! `1793038715297511817`, 2026-10-26): 1,318 bytes of garbage over part of a page, which left a row
 //! missing from both `idx_clips_pinned_*` indexes and a census that no longer added up, and one
 //! flipped bit, which left a row missing from `sqlite_autoindex_clip_flavors_1` and a broken
-//! foreign key. Both opened as sound, took the next copy, and ran on until a query met the damage
-//! — at an arbitrary keystroke, with the launch's recovery path long behind it.
+//! foreign key. Both opened as sound, took the next copy, and ran on until a query met the damage,
+//! at an arbitrary keystroke, with the launch's recovery path long behind it.
 //!
 //! So the launch keeps `quick_check` (decided 2026-10-26), and this module runs
 //! `PRAGMA integrity_check` **once a day, while Dibs is idle** ([`run_daily`]). Anything a query
@@ -17,7 +17,7 @@
 //!
 //! ## How it stays out of capture's way
 //!
-//! - **Its own connection, read-only** — never [`Store::conn`], whose mutex every copy and every
+//! - **Its own connection, read-only**: never [`Store::conn`], whose mutex every copy and every
 //!   keystroke in the panel waits on. `integrity_check` is one statement, and SQLite cannot pause
 //!   one and resume it later, so on the store's connection it would hold that mutex for all of it:
 //!   seconds, on a large history. Under WAL a reader and the writer never wait for each other, so
@@ -25,19 +25,19 @@
 //!   cannot look like damage.
 //! - **The one thing a reader holds up** is a checkpoint that has to empty the log, and Dibs
 //!   runs one: `Store::scrub`'s `TRUNCATE`, the last step of every erase, which waits for readers
-//!   for `BUSY_TIMEOUT_MS` and then fails — and with it the sentence telling the user the bytes are
+//!   for `BUSY_TIMEOUT_MS` and then fails, and with it the sentence telling the user the bytes are
 //!   gone. So `scrub` asks the check to stand aside ([`Watch::yield_now`]) under the store's mutex,
 //!   the check reads where it started under the same mutex (microseconds, and the only time it
 //!   takes it), and its progress handler gives up within one interval. It is tried again at the
 //!   next idle moment. `scrub_is_never_held_up_by_a_check_in_flight` holds this.
 //! - **Paced**: it rests twice as long as it works ([`PACE`]), and on macOS its thread runs in the
 //!   background band, whose CPU and I/O the system throttles.
-//! - **Idle**: it starts only after [`IDLE_FOR`] in which nothing took the store's connection — no
+//! - **Idle**: it starts only after [`IDLE_FOR`] in which nothing took the store's connection, no
 //!   copy, no panel, no eviction.
 //!
 //! The cost, measured on the EC2 builder (2026-10-26, histories filled through `clips::insert`):
 //! 2.1 s of work for 247 MiB, 6.5 s at this pace; 9.3 s for 1.06 GiB, 27 s paced. A copy every
-//! 20 ms through the paced check took 0.39 ms at the median, 2.5 ms at p99 and 33 ms at worst —
+//! 20 ms through the paced check took 0.39 ms at the median, 2.5 ms at p99 and 33 ms at worst,
 //! no slower than with no check running (worst 159 ms, an ordinary checkpoint). A `scrub` started
 //! mid-check finished in 23 ms, the check standing aside. None of it is on a path anyone waits on.
 //!
@@ -48,7 +48,7 @@
 //! marker is written beside the database ([`MARKER_SUFFIX`]), the hub says so
 //! (`database:damaged`, [`DatabaseDamage`]), and the **next launch** moves the file aside by the
 //! path a failed `quick_check` takes (`recovery::open_or_recover`), with the marker in the set it
-//! moves — before anything has opened the file, with one copy of Dibs per login, and after any
+//! moves, before anything has opened the file, with one copy of Dibs per login, and after any
 //! predecessor has exited (a handover waits for its pid to be gone, `instance.rs`). The marker is
 //! the verdict rather than a request for another check: a check at launch is what the decision
 //! above keeps off the launch path.
@@ -84,10 +84,10 @@ pub const EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 /// a gap most days have many of, and longer than the panel is usually left open between keys.
 pub const IDLE_FOR: Duration = Duration::from_secs(5 * 60);
 
-/// How often the loop wakes to ask whether a check is due — and to announce damage a query met.
+/// How often the loop wakes to ask whether a check is due, and to announce damage a query met.
 const TICK: Duration = Duration::from_secs(60);
 
-/// How many of SQLite's steps between calls of the progress handler — virtual-machine opcodes
+/// How many of SQLite's steps between calls of the progress handler, virtual-machine opcodes
 /// while the indexes are compared with their rows, pages while the b-trees are walked
 /// (`checkProgress` in sqlite3.c, which `integrity_check`'s single long opcode calls). A thousand
 /// pages is about 4 MB, tens of milliseconds: the longest a stand-aside can wait.
@@ -103,7 +103,7 @@ pub struct Pace {
     pub rest: fn(Duration) -> Duration,
 }
 
-/// Twice as long resting as working — the drain's ratio (`clips::run_drain`), for the same
+/// Twice as long resting as working, the drain's ratio (`clips::run_drain`), for the same
 /// reason: work that nobody is waiting for should leave the machine to the person using it.
 pub const PACE: Pace = Pace { slice: Duration::from_millis(25), rest: |worked| worked * 2 };
 
@@ -121,7 +121,7 @@ pub const DAILY: Schedule = Schedule { every: EVERY, idle_for: IDLE_FOR, tick: T
 
 /// Damage found while Dibs was running, which the next launch repairs by moving the file aside.
 ///
-/// Carried to the hub as its banner, like `recovery::DatabaseRecovery` — that one says a launch
+/// Carried to the hub as its banner, like `recovery::DatabaseRecovery`, that one says a launch
 /// moved a file aside, this one says the next will, so the user hears it from Dibs before they
 /// find an empty history. Read with `database_damage`, and sent as `database:damaged` when it is
 /// found with the panel open.
@@ -143,7 +143,7 @@ pub enum Verdict {
     /// A writer needed the log to itself (`Store::scrub`), or the loop was stopped. Not a verdict;
     /// the check runs again at the next idle moment.
     Interrupted,
-    /// The check could not run — no file (a history in memory), a folder gone, an I/O error, a
+    /// The check could not run, no file (a history in memory), a folder gone, an I/O error, a
     /// lock that outlasted the timeout. Nothing is concluded from it, and nothing is marked.
     Unavailable(String),
 }
@@ -151,14 +151,14 @@ pub enum Verdict {
 /// What a store knows about damage found while it is open, and the signals its daily check needs.
 /// One per [`Store`], shared with the thread that runs the check.
 pub(crate) struct Watch {
-    /// Where the marker goes, set once the store is open (`Store::open`). Until then — and for
-    /// ever, for a store in memory — damage met is the open's to report and `recovery`'s to act
+    /// Where the marker goes, set once the store is open (`Store::open`). Until then, and for
+    /// ever, for a store in memory, damage met is the open's to report and `recovery`'s to act
     /// on, and must never leave a marker beside the replacement a recovery is about to create.
     marker: OnceLock<PathBuf>,
     /// The history itself, set with `marker`: what [`Self::schema_is_not_dibs`] reads.
     db: OnceLock<PathBuf>,
-    /// Whether this history's schema is the one Dibs writes at its version — unknown, being
-    /// looked at, Dibs's, or not — asked once a session, by the first plain error a query meets.
+    /// Whether this history's schema is the one Dibs writes at its version, unknown, being
+    /// looked at, Dibs's, or not, asked once a session, by the first plain error a query meets.
     schema: AtomicU8,
     /// The damage found this session, once its marker is on disk.
     found: Mutex<Option<DatabaseDamage>>,
@@ -170,7 +170,7 @@ pub(crate) struct Watch {
     yields: AtomicU64,
     /// The loop is to end.
     stopped: AtomicBool,
-    /// A check's statement is running — the progress handler has been called.
+    /// A check's statement is running, the progress handler has been called.
     checking: AtomicBool,
     /// Wakes a resting check or a sleeping loop for a stand-aside or a stop.
     wake: (Mutex<()>, Condvar),
@@ -207,7 +207,7 @@ impl Watch {
     }
 
     /// Whether this history's schema is not the one Dibs writes at its version
-    /// (`recovery::schema_contradicts`) — looked at once a session, because nothing in Dibs
+    /// (`recovery::schema_contradicts`), looked at once a session, because nothing in Dibs
     /// changes a schema once the history is open. `false` while another thread is looking, and on
     /// the look's own errors, whose conversion comes back through [`notice`]: the state is taken
     /// before the look, so that re-entry answers at once instead of looking again.
@@ -246,7 +246,7 @@ impl Watch {
         self.notify();
     }
 
-    /// Whether a reader's statement has begun (its progress handler has been called) — for the
+    /// Whether a reader's statement has begun (its progress handler has been called), for the
     /// tests that act while a check is in flight.
     #[cfg(test)]
     pub(crate) fn is_checking(&self) -> bool {
@@ -268,7 +268,7 @@ impl Watch {
         }
         let Some(marker) = self.marker.get() else {
             tracing::debug!(
-                "damage met with no marker to write — an open under way, which reports it itself, \
+                "damage met with no marker to write, an open under way, which reports it itself, \
                  or a history in memory: {reason}"
             );
             return;
@@ -279,7 +279,7 @@ impl Watch {
             Ok(_) => {
                 tracing::error!(
                     "the history is damaged ({reason}); it will be moved aside, and kept, the next \
-                     time Dibs starts — {}",
+                     time Dibs starts: {}",
                     marker.display()
                 );
                 *found = Some(DatabaseDamage { reason });
@@ -294,7 +294,7 @@ impl Watch {
         }
     }
 
-    /// The finding, the first time it is asked for — for the loop to send to the hub once.
+    /// The finding, the first time it is asked for, for the loop to send to the hub once.
     fn unannounced(&self) -> Option<DatabaseDamage> {
         let found = self.damage()?;
         (!self.announced.swap(true, Ordering::SeqCst)).then_some(found)
@@ -360,7 +360,7 @@ pub fn marker_path(db: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// What the marker beside `db` says, if there is one — for the launch (`recovery`). A marker that
+/// What the marker beside `db` says, if there is one, for the launch (`recovery`). A marker that
 /// is there and cannot be read is still a marker: its being there is the verdict.
 pub(super) fn read_marker(db: &Path) -> Option<String> {
     match std::fs::read_to_string(marker_path(db)) {
@@ -377,8 +377,8 @@ pub(super) fn read_marker(db: &Path) -> Option<String> {
 // ── A query that meets the damage ───────────────────────────────────────────────────────────────
 
 thread_local! {
-    /// The store whose connection this thread holds — set by [`Store::conn`] and put back when its
-    /// guard drops — so an error converted while it is held is that store's.
+    /// The store whose connection this thread holds, set by [`Store::conn`] and put back when its
+    /// guard drops, so an error converted while it is held is that store's.
     static HOLDING: RefCell<Option<Arc<Watch>>> = const { RefCell::new(None) };
 }
 
@@ -390,10 +390,10 @@ pub(super) fn hold(to: Option<Arc<Watch>>) -> Option<Arc<Watch>> {
 
 /// Every `rusqlite::Error` a store function turns into a `StoreError` passes through here
 /// (`StoreError::from`). One that says the file is damaged, met while this thread holds a store's
-/// connection, is that store's finding — whichever query met it, the capture's, the panel's, the
+/// connection, is that store's finding, whichever query met it, the capture's, the panel's, the
 /// drain's. Classified by result code, never by message, like the launch (`recovery::classify`).
 ///
-/// So is a plain `SQLITE_ERROR` met on a schema that is not the one Dibs writes at its version —
+/// So is a plain `SQLITE_ERROR` met on a schema that is not the one Dibs writes at its version,
 /// damage to the schema's text that still parses, as the launch reads it (`recovery::second_look`):
 /// a flipped byte in a trigger's body names a table that is not there, the file opens and checks
 /// as sound, and every copy that fires the trigger fails. A plain error on Dibs's own schema is
@@ -401,7 +401,7 @@ pub(super) fn hold(to: Option<Arc<Watch>>) -> Option<Arc<Watch>> {
 /// error.
 ///
 /// A conversion after the guard has dropped is missed. Damage stays where it is, so the next query
-/// to meet it — or tomorrow's check — has it. And damage met while a store is being opened marks
+/// to meet it, or tomorrow's check, has it. And damage met while a store is being opened marks
 /// nothing: its watch is armed only once the open succeeds (`Store::open`), because every error an
 /// open meets reaches `recovery`, which moves the file aside itself and must not leave a marker
 /// beside the replacement it creates.
@@ -420,12 +420,12 @@ pub(super) fn notice(err: &rusqlite::Error) {
     }
 }
 
-/// How a finding [`notice`] made on the schema's verdict, not on SQLite's code, ends — in its marker
+/// How a finding [`notice`] made on the schema's verdict, not on SQLite's code, ends, in its marker
 /// too. The launch reads it back (`recovery::open_or_recover`): that verdict is the one an earlier
 /// build can have reached wrongly, on a schema a pre-release build wrote that it did not know
 /// (`migrations::PRERELEASE_10`), and a build that knows the schema withdraws it rather than move a
 /// sound history aside.
-pub(super) const ON_A_SCHEMA_NOT_DIBS: &str = " — and the schema it met is not one Dibs wrote";
+pub(super) const ON_A_SCHEMA_NOT_DIBS: &str = " \u{2014} and the schema it met is not one Dibs wrote";
 
 /// Whether `found`, a marker's finding ([`read_marker`]), is the schema's verdict. Only in these
 /// words: 0.3.0 to 0.4.1 wrote it under the name before 0.5.1, and the first launch of 0.5.0, which
@@ -473,14 +473,14 @@ pub fn check_paced(store: &Store, pace: Pace) -> Verdict {
 }
 
 /// The history's file on a read-only connection of its own, whose statements work at `pace` and
-/// give up as soon as a writer needs the log to itself ([`Watch::yield_now`]) — what the daily
+/// give up as soon as a writer needs the log to itself ([`Watch::yield_now`]), what the daily
 /// check reads on, and the census check ([`check_census_paced`]). `None` for a history in memory,
 /// which has no file to open.
 fn paced_reader(store: &Store, pace: Pace) -> Option<rusqlite::Result<Connection>> {
     let path = store.path()?;
     let watch = store.watch.clone();
-    // Where this read starts, taken under the store's mutex — which `Store::scrub` holds while it
-    // asks a reader to stand aside and empties the log — so a scrub is either wholly before this
+    // Where this read starts, taken under the store's mutex, which `Store::scrub` holds while it
+    // asks a reader to stand aside and empties the log, so a scrub is either wholly before this
     // or is seen by the handler below. Taken directly, not by `Store::conn`: a check is not use of
     // the history, and must not keep it from being idle.
     let seen = {
@@ -525,7 +525,7 @@ pub enum CensusCheck {
     /// A writer needed the log to itself (`Store::scrub`), or the loop was stopped: the look runs
     /// again at the loop's next tick.
     Interrupted,
-    /// It could not look — a history in memory, an I/O error, a lock that outlasted the timeout, a
+    /// It could not look: a history in memory, an I/O error, a lock that outlasted the timeout, a
     /// damaged page (marked as any query's is: [`notice`]'s rule). Nothing was concluded.
     Unavailable(String),
 }
@@ -536,7 +536,7 @@ pub fn check_census(store: &Store) -> CensusCheck {
 }
 
 /// [`check_census`] at `pace`: both censuses and their counts read in one snapshot on a paced
-/// reader of their own, and only a census that drifted written — rebuilt on the store's connection,
+/// reader of their own, and only a census that drifted written, rebuilt on the store's connection,
 /// in one transaction, and logged with its numbers (never a clip's content: there is none in them).
 pub fn check_census_paced(store: &Store, pace: Pace) -> CensusCheck {
     let watch = store.watch.clone();
@@ -637,13 +637,13 @@ fn record_checked(store: &Store, at: SystemTime, verdict: &Verdict) {
 }
 
 /// The daily check's loop, until the store's [`Watch`] is stopped (never, in the app: the process
-/// ends around it). `announce` is told, once, of damage found — by a check here, or by a query
+/// ends around it). `announce` is told, once, of damage found, by a check here, or by a query
 /// anywhere ([`notice`]), which this loop's tick is what carries to the hub.
 pub fn run_daily(store: &Store, schedule: Schedule, announce: &dyn Fn(&DatabaseDamage)) {
     let watch = store.watch.clone();
     let mut last = last_checked(store);
-    // The censuses (`store::census`): looked at as the loop starts — at launch, without waiting for
-    // the history to be idle, because eviction reads them on the first copy — and again after every
+    // The censuses (`store::census`): looked at as the loop starts, at launch, without waiting for
+    // the history to be idle, because eviction reads them on the first copy, and again after every
     // daily check that finds the file sound. A history in memory has none worth the look.
     let mut census_due = store.path().is_some();
     loop {
@@ -690,7 +690,7 @@ pub fn run_daily(store: &Store, schedule: Schedule, announce: &dyn Fn(&DatabaseD
     }
 }
 
-/// Start the daily check on a thread of its own — background priority on macOS — with
+/// Start the daily check on a thread of its own, background priority on macOS, with
 /// `announce` sending damage to the hub.
 pub fn spawn(
     store: Arc<Store>,
@@ -703,8 +703,8 @@ pub fn spawn(
 }
 
 /// The calling thread, into macOS's background band: lower CPU priority, and disk I/O the system
-/// throttles behind everyone else's — the check reads the whole file, and a user's other apps
-/// should not wait on that. Elsewhere — the Linux builder, which runs the tests — nothing: the
+/// throttles behind everyone else's, the check reads the whole file, and a user's other apps
+/// should not wait on that. Elsewhere, the Linux builder, which runs the tests, nothing: the
 /// pace alone keeps it quiet, and Dibs ships for macOS only.
 fn into_the_background() {
     #[cfg(target_os = "macos")]
@@ -730,7 +730,7 @@ mod tests {
     use tempfile::TempDir;
 
     /// A history with `n` clips whose two copy times differ, so an index on one is not an index on
-    /// the other — through `store.conn()`, so every trigger runs.
+    /// the other, through `store.conn()`, so every trigger runs.
     fn history(db: &Path, n: usize) -> Store {
         let store = Store::open(db).unwrap();
         {
@@ -753,7 +753,7 @@ mod tests {
         store
     }
 
-    /// An index out of step with its rows — the class of damage `quick_check` cannot see, and the
+    /// An index out of step with its rows, the class of damage `quick_check` cannot see, and the
     /// two files `scripts/chaos.sh` found were. Made with SQL rather than with bytes, because the
     /// bytes a real one needs depend on where pages fall (`tests/chaos_store.rs` carries the two
     /// real ones): build `idx_clips_pinned_last_copied` temporarily over `first_copied_at`, then
@@ -793,7 +793,7 @@ mod tests {
         assert!(changed.contains("last_copied_at"), "the schema was not restored: {changed}");
     }
 
-    /// The databases moved aside — not the sidecars and markers moved with them.
+    /// The databases moved aside, not the sidecars and markers moved with them.
     fn quarantines(dir: &Path) -> Vec<PathBuf> {
         let mut found: Vec<PathBuf> = fs::read_dir(dir)
             .unwrap()
@@ -808,7 +808,7 @@ mod tests {
     }
 
     /// The decision this module exists for, end to end: a history the launch check passes and the
-    /// daily check does not is marked while it runs — nothing moved — and the next launch moves it
+    /// daily check does not is marked while it runs, nothing moved, and the next launch moves it
     /// aside, marker and all, and starts on one that the launch after leaves alone. Before, it ran
     /// on until a query met the damage.
     #[test]
@@ -847,7 +847,7 @@ mod tests {
         assert_eq!(quarantines(dir.path()).len(), 1);
     }
 
-    /// The other half of the promise: a sound history is never marked — a false verdict here is a
+    /// The other half of the promise: a sound history is never marked, a false verdict here is a
     /// whole history moved aside at the next launch.
     #[test]
     fn a_sound_history_is_never_marked() {
@@ -863,7 +863,7 @@ mod tests {
     }
 
     /// A page damaged under a running history, met by an ordinary query: the error that query gets
-    /// is the finding, whichever query it is — here the item count every capture reads.
+    /// is the finding, whichever query it is, here the item count every capture reads.
     #[test]
     fn a_query_that_meets_damage_while_running_marks_the_history() {
         let dir = TempDir::new().unwrap();
@@ -899,7 +899,7 @@ mod tests {
         assert!(repaired.recovery().is_some(), "the next launch did not repair it");
     }
 
-    /// The lock design, held: a check in flight — resting, its snapshot open — must not hold up the
+    /// The lock design, held: a check in flight, resting, its snapshot open, must not hold up the
     /// checkpoint an erase ends with. Without the stand-aside the erase's `scrub` waits out the
     /// busy timeout and fails, and the user is told their erased clips may still be on disk.
     #[test]
@@ -933,7 +933,7 @@ mod tests {
     }
 
     /// A check never takes the store's connection the way use does, so it cannot keep the history
-    /// from being idle — and it holds the store's mutex only to read where it starts.
+    /// from being idle, and it holds the store's mutex only to read where it starts.
     #[test]
     fn a_check_is_not_use_of_the_history() {
         let dir = TempDir::new().unwrap();
@@ -947,7 +947,7 @@ mod tests {
     }
 
     /// The loop: it waits for idle, checks once, says so once, and does not check again inside its
-    /// interval — and a history in use is never checked.
+    /// interval, and a history in use is never checked.
     #[test]
     fn the_loop_checks_only_when_idle_and_announces_damage_once() {
         let dir = TempDir::new().unwrap();

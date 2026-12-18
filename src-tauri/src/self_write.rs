@@ -1478,7 +1478,7 @@ mod tests {
     /// R13G-3, rewritten for after-0.5.1 item 1. The clash notice is the production classifier's
     /// verdict on the counts AppKit produces, and only another app's copy between Dibs's clear and
     /// its publish earns it. This test used to wrap the fake in a double whose write moved the count
-    /// and to assert `classify(40, 41)` was Dibs's own — the belief that `writeObjects:` moves
+    /// and to assert `classify(40, 41)` was Dibs's own, the belief that `writeObjects:` moves
     /// `changeCount`. macOS 26.6.2 does not (only `clearContents` does), so every paste from the
     /// history reported a clash while this stayed green. The fake now clears and writes the way
     /// AppKit does and hands its counts to the classifier, so one double makes both states.

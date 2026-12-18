@@ -2,12 +2,12 @@
 //!
 //! Two sources, both read-only and both tolerant:
 //!
-//! 1. **`~/Library/Application Support/obsidian/obsidian.json`** — Obsidian's own list of the
+//! 1. **`~/Library/Application Support/obsidian/obsidian.json`**: Obsidian's own list of the
 //!    vaults it has opened, each with the time it was last opened (`ts`, milliseconds). The most
 //!    recent one is "the vault" unless `vault.path` names another. Its key is the vault's id,
-//!    which `obsidian://` URIs accept in place of the name — and which, unlike the name, two
+//!    which `obsidian://` URIs accept in place of the name, and which, unlike the name, two
 //!    vaults cannot share.
-//! 2. **`<vault>/.obsidian/*.json`** — `app.json` (excluded files, where new notes and
+//! 2. **`<vault>/.obsidian/*.json`**: `app.json` (excluded files, where new notes and
 //!    attachments go, wikilinks or Markdown links), `daily-notes.json` and `templates.json`
 //!    (the core plugins), `core-plugins.json` (which of those are on), and Periodic Notes'
 //!    `data.json` when that community plugin is installed and enabled.
@@ -28,7 +28,7 @@ use unicode_normalization::UnicodeNormalization;
 /// One vault Obsidian knows about.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KnownVault {
-    /// The key in `obsidian.json` — what `obsidian://open?vault=` accepts besides the name.
+    /// The key in `obsidian.json`: what `obsidian://open?vault=` accepts besides the name.
     pub id: String,
     pub root: PathBuf,
     /// Milliseconds since the epoch, when Obsidian last opened it. 0 when not recorded.
@@ -91,7 +91,7 @@ pub(crate) fn same_dir(a: &Path, b: &Path) -> bool {
     }
 }
 
-/// One entry of `userIgnoreFilters` — Settings › Files and links › Excluded files.
+/// One entry of `userIgnoreFilters`: Settings › Files and links › Excluded files.
 #[derive(Debug, Clone)]
 pub enum IgnoreFilter {
     /// `Archive/` or `Inbox/scratch.md`: a path from the vault root and everything under it.
@@ -157,7 +157,7 @@ impl IgnoreFilter {
         match self {
             Self::Pattern(re) => re.is_match(rel),
             // Obsidian's own test is a plain prefix, so `Templates` also hides
-            // `TemplatesOld/` — and excluding more than asked is the direction that keeps a
+            // `TemplatesOld/`, and excluding more than asked is the direction that keeps a
             // private folder private. A trailing `/` is how its folder picker writes one.
             Self::Prefix(prefix) => rel.starts_with(prefix.as_str()) || rel == prefix.trim_end_matches('/'),
         }
@@ -182,7 +182,7 @@ fn canonical(text: &str) -> String {
     text.nfc().collect()
 }
 
-/// Where a new note goes — `newFileLocation` and `newFileFolderPath`.
+/// Where a new note goes: `newFileLocation` and `newFileFolderPath`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NewFileLocation {
     /// The vault root. Also what `"current"` (beside the open note) means for Dibs, which
@@ -212,7 +212,7 @@ pub struct DailyConfig {
     pub source: &'static str,
     /// Whether `obsidian://daily` would create **this** note: the core Daily notes plugin is on
     /// and these are its settings. With Periodic Notes in charge, the URI still opens the core
-    /// plugin's note — another folder, another name, another template — so it is never used.
+    /// plugin's note, another folder, another name, another template, so it is never used.
     pub hand_off: bool,
 }
 
@@ -245,8 +245,8 @@ impl Default for TemplatesConfig {
 /// Templater, when it is installed and switched on (`plugins/templater-obsidian/data.json`).
 ///
 /// What matters to Dibs is one switch: **"Trigger Templater on new file creation"**. With it
-/// on, Templater runs every `<% %>` it finds in a file that appears in the vault — a note
-/// Dibs creates included — as JavaScript, with the user's permissions. So nothing Dibs
+/// on, Templater runs every `<% %>` it finds in a file that appears in the vault, a note
+/// Dibs creates included, as JavaScript, with the user's permissions. So nothing Dibs
 /// creates may hold `<%` while it is on, and a note Dibs creates empty is given time to be
 /// filled by a folder template before anything is appended to it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -298,7 +298,7 @@ pub struct ObsidianSettings {
     pub daily: DailyConfig,
     pub templates: TemplatesConfig,
     pub templater: TemplaterConfig,
-    /// What could not be read, in words — never a file's contents.
+    /// What could not be read, in words, never a file's contents.
     pub warnings: Vec<String>,
 }
 
@@ -484,7 +484,7 @@ impl ObsidianSettings {
         }
     }
 
-    /// The same, from already-parsed files — the testable half.
+    /// The same, from already-parsed files, the testable half.
     pub fn from_values(
         app: Option<&Value>,
         daily: Option<&Value>,

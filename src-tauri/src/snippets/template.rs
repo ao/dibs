@@ -3,7 +3,7 @@
 //! ## The one rule that decides everything else
 //!
 //! **Only known placeholder names are special.** `{clipboard}`, `{date}`, `{time}`, `{datetime}` and
-//! `{input}` — lowercase, exactly — and nothing else. Every other brace is text and is pasted as
+//! `{input}`: lowercase, exactly, and nothing else. Every other brace is text and is pasted as
 //! written: `{"a": 1}`, `function () { … }`, `{{name}}`, `{Date}`. That is what lets a snippet hold
 //! JSON or code or a Mustache template without escaping anything, which is the irritation other
 //! tools' users report (Espanso's rules change with the quoting; Raycast's and Alfred's are not
@@ -21,11 +21,11 @@
 //! - **Escape:** a run of *k* backslashes directly before a token pastes ⌊k/2⌋ of them, and when
 //!   *k* is odd the token is pasted as written: `\{date}` is `{date}`, `\\{date}` is `\` and the
 //!   date. A backslash anywhere else is a backslash.
-//! - **A known name used wrongly is a problem** — `{clipboard:x}`, `{date:%Y}`, `{time+1}` — and a
+//! - **A known name used wrongly is a problem**: `{clipboard:x}`, `{date:%Y}`, `{time+1}`, and a
 //!   snippet with one cannot be pasted until it is fixed (`Template::blocked`): pasting half of
 //!   what the user wrote would put the wrong text into someone's email.
 //! - **Names kept for later** (`cursor`, `snippet`, `uuid`, `selection`, `random`, `argument`) are
-//!   pasted as written, with a note that they are not supported yet — so a snippet that uses one
+//!   pasted as written, with a note that they are not supported yet, so a snippet that uses one
 //!   keeps its meaning when it is.
 //!
 //! Linear and total: a scan that stops at the next brace, so no input is quadratic, and no input
@@ -43,7 +43,7 @@ pub const MAX_INPUTS: usize = 8;
 pub const MAX_ARG_CHARS: usize = 64;
 /// The longest label an input may have.
 pub const MAX_LABEL_CHARS: usize = 40;
-/// The longest default an input may have — within `MAX_ARG_CHARS`, which bounds it first.
+/// The longest default an input may have, within `MAX_ARG_CHARS`, which bounds it first.
 pub const MAX_OFFSET_DAYS: i64 = 3650;
 /// The furthest back `{clipboard:N}` reaches.
 pub const MAX_CLIPBOARD_BACK: u8 = 99;
@@ -153,7 +153,7 @@ impl Template {
         out
     }
 
-    /// The body's text with no placeholder filled — what a template with none of them pastes.
+    /// The body's text with no placeholder filled, what a template with none of them pastes.
     pub fn is_plain(&self) -> bool {
         self.pieces.iter().all(|p| matches!(p, Piece::Text(_)))
     }
@@ -186,7 +186,7 @@ struct Shape<'a> {
     end: usize,
 }
 
-/// The token shape at `start` (which is a `{`), or `None` — and when the letters after the brace
+/// The token shape at `start` (which is a `{`), or `None`, and when the letters after the brace
 /// are a placeholder name written in the wrong case, or followed by something no token has, a note
 /// for the editor. Scans no further than the next brace or line end.
 fn shape_at(body: &str, start: usize) -> (Option<Shape<'_>>, Option<String>) {
@@ -346,7 +346,7 @@ fn is_live_name(name: &str) -> bool {
 
 /// Where a note about the brace at `start` ends: just past the next `}`, or at the end of the line
 /// or the next `{`, whichever comes first. **Never past the next brace**, so notes never overlap and
-/// reading a body full of near misses stays linear — a note that ran to the next `}` anywhere in the
+/// reading a body full of near misses stays linear, a note that ran to the next `}` anywhere in the
 /// body made `{date:` written 10,000 times a quadratic read, which the scan count did not see.
 fn note_end(body: &str, start: usize) -> usize {
     let bytes = body.as_bytes();
@@ -436,7 +436,7 @@ fn read(shape: &Shape<'_>, span: Range<usize>) -> Result<Placeholder, Problem> {
 
 /// `text` written so that [`parse`] reads it back as exactly `text`: every backslash run that sits
 /// before a placeholder is doubled and one more backslash makes the placeholder text. What an
-/// importer, or a "paste as written" toggle, would need — and the property test's other half.
+/// importer, or a "paste as written" toggle, would need, and the property test's other half.
 pub fn escape(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = String::with_capacity(text.len());
@@ -471,7 +471,7 @@ pub fn escape(text: &str) -> String {
 }
 
 /// `body` as it reads once the escapes are gone: every backslash run before a placeholder halved,
-/// as [`parse`] halves it, and nothing else touched — a placeholder stays as written. What the `;`
+/// as [`parse`] halves it, and nothing else touched, a placeholder stays as written. What the `;`
 /// list shows (a body made by [`escape`] reads as the text it came from), and what the body cap
 /// counts, so the backslashes an escape adds never make a body too long. The inverse of
 /// [`escape`] on any text (`unescaped_undoes_escape`).
@@ -504,7 +504,7 @@ pub fn unescaped(body: &str) -> std::borrow::Cow<'_, str> {
     std::borrow::Cow::Owned(out)
 }
 
-/// What a template pastes when nothing is filled — the text pieces joined, each placeholder as
+/// What a template pastes when nothing is filled, the text pieces joined, each placeholder as
 /// written. For tests and the fuzz target's "text survives" property.
 pub fn text_of(t: &Template) -> Option<String> {
     let mut out = String::new();
@@ -650,7 +650,7 @@ mod tests {
     }
 
     /// Linear, by a bounded count rather than a clock: the bytes the token scan looks at grow with
-    /// the body and not with its square, for the shapes that would make a careless scan quadratic —
+    /// the body and not with its square, for the shapes that would make a careless scan quadratic,
     /// unclosed arguments, starts with no end, and a long argument that never closes.
     #[test]
     fn a_pathological_body_is_read_in_linear_time() {
@@ -673,7 +673,7 @@ mod tests {
 
     /// A note's span is what was read to place it, so together they say how much a body full of
     /// near misses costs: never more than the body itself. Each note used to run to the next `}`
-    /// anywhere after it — the end of the body when there was none — so `{date:` written n times
+    /// anywhere after it, the end of the body when there was none, so `{date:` written n times
     /// read n²/2 bytes, out of sight of the scan count above, on every `;` listing and every
     /// keystroke in the editor.
     #[test]

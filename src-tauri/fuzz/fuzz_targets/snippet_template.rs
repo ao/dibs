@@ -1,12 +1,12 @@
 //! A snippet's body (`snippets::template::parse`), filled in (`snippets::expand::expand`), and the
-//! date patterns in it (`snippets::tr35`) — what every snippet the user writes, and every one a
+//! date patterns in it (`snippets::tr35`), what every snippet the user writes, and every one a
 //! later build imports or another Mac syncs, goes through before a byte is pasted.
 //!
 //! Properties, at a fixed moment (Thursday 29 October 2026, 14:05:09 in Dubai), with three fake
 //! clips behind `{clipboard}` and every question answered from the input:
 //! - nothing panics, and reading and filling are functions of their input;
 //! - every span the editor is handed lies inside the body, on character boundaries;
-//! - a body with no placeholder in it pastes exactly as written — braces, backslashes and all;
+//! - a body with no placeholder in it pastes exactly as written, braces, backslashes and all;
 //! - `escape` is undone by `parse`: escaped text reads back as itself;
 //! - a body that has a blocking problem is never filled in, and nothing filled in passes the cap;
 //! - any pattern is drawn or refused, never a panic, and the editor's check agrees with the drawing.

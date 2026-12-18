@@ -1,5 +1,5 @@
-//! Ask on by default, answered by Apple's on-device model, wherever that model can answer — the
-//! owner's decision of 2026-10-28 — and the state the tour, Settings › Ask and Ask's own card
+//! Ask on by default, answered by Apple's on-device model, wherever that model can answer, the
+//! owner's decision of 2026-10-28, and the state the tour, Settings › Ask and Ask's own card
 //! show everywhere else.
 //!
 //! ## Why "on by default" is a write and not a default
@@ -7,7 +7,7 @@
 //! `ai.enabled` ships `false` in the schema and stays that way (`ai::tests::
 //! ai_is_off_until_the_user_turns_it_on`): on an Intel Mac, or a Mac without Apple Intelligence,
 //! nothing is sent anywhere until the user turns Ask on and picks a provider. Where Apple's model
-//! *can* answer, nothing it is asked leaves the Mac, so the reason for "off" does not apply — and
+//! *can* answer, nothing it is asked leaves the Mac, so the reason for "off" does not apply, and
 //! Dibs turns the switch on **by itself**, once, at the launch (or the moment while running)
 //! the model is first available. That is a write of the setting, through the same path the
 //! Settings pane takes (`set_setting`: the tray item and the Ask chord move with it), so every
@@ -15,21 +15,21 @@
 //!
 //! ## Never over the user
 //!
-//! [`decide`] turns Ask on only while `ai.enabled` has **never been set** — `Settings::is_set`,
+//! [`decide`] turns Ask on only while `ai.enabled` has **never been set**: `Settings::is_set`,
 //! because "off because nobody chose" and "off because the user switched it off" read the same
-//! through `get_bool`, and only the first may be overruled — and only when Apple will be what
+//! through `get_bool`, and only the first may be overruled, and only when Apple will be what
 //! answers: `ai.defaultProvider` never set (Dibs then chooses Apple) or set to Apple. Ask is
 //! never turned on with a hosted provider under a sentence saying nothing leaves the Mac.
 //!
 //! One more case, the one adding a key would otherwise break: Ask turned on by the user while the
 //! model was not ready, with no provider ever chosen. The model answered by default; the first
 //! key added would have taken the questions off the Mac. So when the model can answer and no
-//! provider was ever chosen, Dibs chooses Apple — told once, changeable in Settings › Ask. A
+//! provider was ever chosen, Dibs chooses Apple, told once, changeable in Settings › Ask. A
 //! provider the user chose is never replaced. While `settings.json` could not be read (safe mode)
 //! nothing is written at all.
 //!
 //! **Nor one the user set up and never chose by name** (the bug hunt's #5): 0.2.1 asked the
-//! shipped `anthropic` — or whichever provider had a key — without writing it down, so "never
+//! shipped `anthropic`, or whichever provider had a key, without writing it down, so "never
 //! chosen" is also how a user of Anthropic for months reads. A key stored for a hosted provider,
 //! or Amazon Bedrock's profile or an OpenAI-compatible endpoint set to something of the user's
 //! own, means a provider in use ([`Choices::set_up`]): Apple is not chosen over it, and Ask is not
@@ -39,7 +39,7 @@
 //! ## Said once
 //!
 //! Turning Ask on leaves one sentence, [`NOTICE`], for the panel to show the next time it is up
-//! (`status(take_notice: true)`), recorded in `ai-on-device.json` beside `settings.json` — and
+//! (`status(take_notice: true)`), recorded in `ai-on-device.json` beside `settings.json`, and
 //! once shown it is never shown again, even if a reset settings file has Dibs turn Ask on a
 //! second time. No banner, no badge: "tell the user once, never nag".
 //!
@@ -47,7 +47,7 @@
 //!
 //! Apple Intelligence can be switched on, and the model can finish downloading, while Dibs
 //! runs ([`Reason::can_change`]). [`OnDevice::start`] checks at launch and then every
-//! [`WATCH_EVERY`] — a property read, no model loaded — announcing a change so an open tour or
+//! [`WATCH_EVERY`], a property read, no model loaded, announcing a change so an open tour or
 //! Settings pane follows it. A reason that cannot change (an Intel Mac, an older macOS, no bridge)
 //! ends the watch.
 
@@ -83,7 +83,7 @@ pub const RECORD_FILE: &str = "ai-on-device.json";
 pub struct Record {
     /// Dibs turned Ask on by itself at least once.
     pub turned_on: bool,
-    /// The sentence waiting for the panel — [`NOTICE`] or [`NOTICE_CHOSE_APPLE`].
+    /// The sentence waiting for the panel: [`NOTICE`] or [`NOTICE_CHOSE_APPLE`].
     pub notice_pending: Option<String>,
     /// A notice has been shown, and none ever will be again.
     pub notice_shown: bool,
@@ -94,11 +94,11 @@ pub struct Record {
 pub struct Choices {
     /// `ai.enabled` as the user set it, or `None` when it has never been set.
     pub ask: Option<bool>,
-    /// `ai.defaultProvider` as it was set — by the user, or by Dibs choosing Apple — or `None`
+    /// `ai.defaultProvider` as it was set, by the user, or by Dibs choosing Apple, or `None`
     /// when it has never been set.
     pub provider: Option<String>,
     /// Another provider is set up: a key stored for a hosted one, or Amazon Bedrock's profile or an
-    /// OpenAI-compatible endpoint configured. Someone who set one up was using it — 0.2.1 asked
+    /// OpenAI-compatible endpoint configured. Someone who set one up was using it: 0.2.1 asked
     /// the shipped `anthropic` unless ⌘M said otherwise, and never wrote it down.
     pub set_up: bool,
 }
@@ -107,7 +107,7 @@ pub struct Choices {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
     Leave,
-    /// Turn Ask on, answered by Apple — choosing Apple as the provider when none was ever chosen.
+    /// Turn Ask on, answered by Apple, choosing Apple as the provider when none was ever chosen.
     TurnOn { choose_apple: bool },
     /// Ask is on (the user turned it on) and no provider was ever chosen: choose Apple, so what the
     /// model has been answering stays on the Mac when a key is added.
@@ -163,7 +163,7 @@ pub struct OnDeviceStatus {
 pub struct Facts {
     pub ask_on: bool,
     pub apple_chosen: bool,
-    /// Ask will turn on by itself when the model is ready — `ai.enabled` has never been set.
+    /// Ask will turn on by itself when the model is ready: `ai.enabled` has never been set.
     pub turns_on_by_itself: bool,
 }
 
@@ -184,8 +184,8 @@ pub fn status(availability: &Availability, facts: Facts, notice: Option<String>)
                 .into(),
         ),
         // With Apple chosen, the promise holds. Otherwise Ask turned on answers with the provider it
-        // has — one chosen, or Anthropic for a key stored before any choice (`decide`'s `Leave`),
-        // which these facts cannot see while Ask is off (no Keychain read) — so the sentence says
+        // has, one chosen, or Anthropic for a key stored before any choice (`decide`'s `Leave`),
+        // which these facts cannot see while Ask is off (no Keychain read), so the sentence says
         // what keeps the questions here instead of promising it (the bug hunt).
         None if facts.apple_chosen => (
             State::Available,
@@ -239,15 +239,15 @@ pub fn status(availability: &Availability, facts: Facts, notice: Option<String>)
     }
 }
 
-/// Writes a setting the way the Settings pane does — `ipc::commands::set_setting` in the app, so
-/// the tray item and the Ask chord move with the switch — or straight into `Settings` in a test.
+/// Writes a setting the way the Settings pane does, `ipc::commands::set_setting` in the app, so
+/// the tray item and the Ask chord move with the switch, or straight into `Settings` in a test.
 pub type Writer = dyn Fn(&str, Value) -> Result<(), String> + Send + Sync;
 
 /// Tells open surfaces the state moved ([`CHANGED_EVENT`] in the app).
 pub type Announce = dyn Fn(&OnDeviceStatus) + Send + Sync;
 
 /// The decision's state for one install: the model, the settings, and the record.
-/// Whether a provider other than Apple's has a key stored — a Keychain query per provider (never a
+/// Whether a provider other than Apple's has a key stored, a Keychain query per provider (never a
 /// read of the key: `Secrets::stored`), so
 /// asked only while Ask is on and only when the answer decides something (`Choices::set_up`).
 pub type KeysStored = dyn Fn() -> bool + Send + Sync;
@@ -255,9 +255,9 @@ pub type KeysStored = dyn Fn() -> bool + Send + Sync;
 pub struct OnDevice {
     model: Arc<dyn OnDeviceModel>,
     settings: Arc<Settings>,
-    /// `None`: no Keychain to ask — a test's, or a build without one.
+    /// `None`: no Keychain to ask, a test's, or a build without one.
     keys_stored: Option<Arc<KeysStored>>,
-    /// `None` keeps the record in memory — a test's, or an install with no config directory.
+    /// `None` keeps the record in memory, a test's, or an install with no config directory.
     path: Option<PathBuf>,
     inner: Mutex<Inner>,
 }
@@ -276,7 +276,7 @@ pub struct Checked {
     pub availability: Availability,
     /// The availability differs from the last look's.
     pub changed: bool,
-    /// Ask was turned on by this look, or Apple chosen as its provider — a change to announce.
+    /// Ask was turned on by this look, or Apple chosen as its provider, a change to announce.
     pub turned_on: bool,
 }
 
@@ -315,7 +315,7 @@ impl OnDevice {
         }
     }
 
-    /// The user's choices, as the settings file holds them — and, when `ask_keychain`, whether a
+    /// The user's choices, as the settings file holds them, and, when `ask_keychain`, whether a
     /// hosted provider has a key, which only matters (and is only asked) with Ask on and no
     /// provider chosen.
     fn choices(&self, ask_keychain: bool) -> Choices {
@@ -391,7 +391,7 @@ impl OnDevice {
         Checked { availability, changed, turned_on: turned_on || chose }
     }
 
-    /// The state as it is now — availability read again — with [`NOTICE`] if `take_notice` and
+    /// The state as it is now, availability read again, with [`NOTICE`] if `take_notice` and
     /// it is waiting. Taking it marks it shown, for good.
     pub fn status(&self, take_notice: bool) -> OnDeviceStatus {
         let availability = self.model.availability();
@@ -407,14 +407,14 @@ impl OnDevice {
     }
 
     fn facts(&self) -> Facts {
-        // No Keychain: `turns_on_by_itself` is about a switch never touched — Ask off — when no key
+        // No Keychain: `turns_on_by_itself` is about a switch never touched, Ask off, when no key
         // is read.
         let choices = self.choices(false);
         let will = decide(&Availability::Available, &choices, self.settings.unreadable().is_some());
         Facts {
             ask_on: super::enabled(&self.settings),
             apple_chosen: self.settings.get_str(super::DEFAULT_PROVIDER_KEY).as_deref() == Some(super::apple::ID),
-            // Only what `decide` would do once the model is ready: turn Ask on — never while
+            // Only what `decide` would do once the model is ready: turn Ask on, never while
             // `settings.json` could not be read, or with another provider set up.
             turns_on_by_itself: matches!(will, Decision::TurnOn { .. }),
         }
@@ -436,7 +436,7 @@ impl OnDevice {
 
     /// The notice, if one is waiting and still true. Both sentences say Ask answers on this Mac
     /// with Apple's model: with Ask switched off since, another provider chosen, or the model gone,
-    /// the sentence is dropped unsaid — not shown false, and not kept for a later show.
+    /// the sentence is dropped unsaid, not shown false, and not kept for a later show.
     fn take_notice(&self, availability: &Availability, facts: Facts) -> Option<String> {
         let still_true = facts.ask_on && facts.apple_chosen && availability.is_available();
         let (record, sentence) = {
@@ -457,7 +457,7 @@ impl OnDevice {
         self.start_every(WATCH_EVERY, write, announce);
     }
 
-    /// [`Self::start`], every `interval` — a test's few milliseconds.
+    /// [`Self::start`], every `interval`, a test's few milliseconds.
     pub fn start_every(self: &Arc<Self>, interval: Duration, write: Arc<Writer>, announce: Arc<Announce>) {
         let this = self.clone();
         let spawned = std::thread::Builder::new().name("dibs-on-device".into()).spawn(move || {
@@ -488,7 +488,7 @@ impl OnDevice {
 }
 
 /// Bedrock's profile or Region, or the OpenAI-compatible endpoint, set to something of the user's
-/// own — a provider set up without a key Dibs would have to read the Keychain to find.
+/// own, a provider set up without a key Dibs would have to read the Keychain to find.
 fn configured_elsewhere(settings: &Settings) -> bool {
     [super::bedrock::PROFILE_KEY, super::bedrock::REGION_KEY, super::COMPATIBLE_BASE_URL_KEY].iter().any(|key| {
         let shipped = crate::settings::schema::SCHEMA.iter().find(|d| d.key == *key).map(|d| d.default.clone());
@@ -537,7 +537,7 @@ mod tests {
         // Apple already chosen: on, with it.
         assert_eq!(decide(&available, &chose(None, Some("apple")), false), Decision::TurnOn { choose_apple: false });
         // A hosted provider chosen and the switch never touched: Dibs does not turn Ask on with
-        // it — the notice would say nothing leaves the Mac, and it would be false.
+        // it, the notice would say nothing leaves the Mac, and it would be false.
         assert_eq!(decide(&available, &chose(None, Some("anthropic")), false), Decision::Leave);
         // Every reason the model cannot answer leaves the switch alone.
         for reason in [
@@ -575,7 +575,7 @@ mod tests {
     }
 
     /// The bug hunt's #5 / I2: upgrading from 0.2.1, where the provider in use was the shipped
-    /// `anthropic` — never written down — with its key stored, moved the user onto Apple's model
+    /// `anthropic`: never written down, with its key stored, moved the user onto Apple's model
     /// the moment it was ready, and so did the model finishing its download. A provider set up is
     /// a provider in use: it is left alone.
     #[test]
@@ -781,7 +781,7 @@ mod tests {
 
     #[test]
     fn with_ask_never_touched_no_key_is_looked_for() {
-        // Ask off — never set — reads no Keychain item (`service::with_ai_off_no_keychain_item_is_read`).
+        // Ask off, never set, reads no Keychain item (`service::with_ai_off_no_keychain_item_is_read`).
         let (dir, settings) = settings();
         let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let count = asked.clone();
@@ -794,7 +794,7 @@ mod tests {
         assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0);
     }
 
-    /// The bug hunt's #6: the notice was taken as it was left — so Ask switched off, or another
+    /// The bug hunt's #6: the notice was taken as it was left, so Ask switched off, or another
     /// provider chosen, before the panel next showed still read "Ask is on now… Nothing you ask
     /// leaves this Mac".
     #[test]

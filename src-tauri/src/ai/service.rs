@@ -4,8 +4,8 @@
 //! Everything above this file is a `#[tauri::command]` that validates its
 //! arguments and delegates. Everything below it is a provider. This is where the
 //! two meet, and it exists so that the meeting point is testable: the whole
-//! path — settings read, key lookup, request built, stream framed, events
-//! emitted, cancel honoured — runs in a unit test against `fake::FakeTransport`
+//! path, settings read, key lookup, request built, stream framed, events
+//! emitted, cancel honoured, runs in a unit test against `fake::FakeTransport`
 //! with no socket, no keychain and no Tauri app.
 //!
 //! Three decisions shape it.
@@ -28,8 +28,8 @@
 //!
 //! **Cancellation is a token, and it gates the sink.** `Esc` must stop an answer
 //! that is already streaming into a panel that is about to close. Dropping the
-//! event receiver alone is not enough — the provider only notices at its next
-//! send, which may be a second away — so a cancel drops the *provider's future*,
+//! event receiver alone is not enough, the provider only notices at its next
+//! send, which may be a second away, so a cancel drops the *provider's future*,
 //! which drops the response body and aborts the HTTP request. And because the
 //! cancel branch is checked before the streaming branch on every poll, no delta
 //! can be emitted after `cancel` returns.
@@ -62,7 +62,7 @@ use crate::settings::Settings;
 /// Bounded, so that a provider streaming faster than the webview can be fed
 /// applies backpressure to the socket instead of growing a queue without limit.
 /// Deep enough that an ordinary burst of tokens never makes the provider wait on
-/// an `emit` — the reader does one `Emitter::emit` per delta, which is fast, and
+/// an `emit`, the reader does one `Emitter::emit` per delta, which is fast, and
 /// 64 tokens of slack is far more than that ever needs.
 const EVENT_CHANNEL_CAPACITY: usize = 64;
 
@@ -74,7 +74,7 @@ const EVENT_CHANNEL_CAPACITY: usize = 64;
 /// A `watch` channel rather than an `AtomicBool` because a cancel must *wake* the
 /// task that is waiting on the network, not merely be visible the next time
 /// somebody thinks to look. `send_replace` rather than `send` because `send`
-/// fails — and, crucially, does not store the value — once every receiver has
+/// fails, and, crucially, does not store the value, once every receiver has
 /// been dropped, which is exactly the state a finished turn is in.
 #[derive(Clone)]
 pub struct CancelToken {
@@ -93,7 +93,7 @@ impl CancelToken {
     }
 
     /// Stop the turn this token belongs to. Idempotent, and safe to call after
-    /// the turn has already finished — the common case, since the user pressing
+    /// the turn has already finished, the common case, since the user pressing
     /// `Esc` a moment late is not an error.
     pub fn cancel(&self) {
         let _gate = self.gate.lock().unwrap_or_else(|p| p.into_inner());
@@ -119,7 +119,7 @@ impl CancelToken {
     async fn cancelled(&self) {
         let mut rx = self.changed.subscribe();
         // Subscribing marks the current value as seen, so an already-cancelled
-        // token has to be caught here — `changed()` would wait for a *second*
+        // token has to be caught here: `changed()` would wait for a *second*
         // cancel that will never come.
         if *rx.borrow() {
             return;
@@ -212,15 +212,15 @@ impl TurnOutcome {
 
 /// Where a streaming turn's events go.
 ///
-/// A trait rather than an `AppHandle` so the streaming path — the part with the
-/// interesting bugs — is drivable from a unit test, and so a caller can wrap it:
+/// A trait rather than an `AppHandle` so the streaming path, the part with the
+/// interesting bugs, is drivable from a unit test, and so a caller can wrap it:
 /// `ai::kept::Keeping` persists the finished turn to `store::conversations` and
 /// then delegates, towards [`TauriEventSink`].
 pub trait AiEventSink: Send + Sync + 'static {
     /// A fragment of the answer arrived. Called once per delta, in order.
     fn delta(&self, conversation_id: &str, delta: &str);
 
-    /// The turn is alive with nothing to show — a thinking model's reasoning, a retry under way
+    /// The turn is alive with nothing to show, a thinking model's reasoning, a retry under way
     /// (`StreamEvent::Alive`, at most once a second). Nothing by default: only the panel, whose
     /// watchdog gives up on a turn that hears nothing for three minutes, needs to know.
     fn alive(&self, _conversation_id: &str) {}
@@ -249,7 +249,7 @@ pub trait AiEventSink: Send + Sync + 'static {
 #[serde(rename_all = "camelCase")]
 struct AiDonePayload {
     conversation_id: String,
-    /// As `AiDeltaPayload::turn_id` — the one field the done event most needs, because a stopped
+    /// As `AiDeltaPayload::turn_id`: the one field the done event most needs, because a stopped
     /// turn still sends it and the next turn of the same conversation is already open.
     #[serde(skip_serializing_if = "Option::is_none")]
     turn_id: Option<String>,
@@ -282,7 +282,7 @@ impl AiEventSink for TauriEventSink {
         );
     }
 
-    /// An `ai:delta` with no text — the frozen event, so a webview built before this one hears it
+    /// An `ai:delta` with no text, the frozen event, so a webview built before this one hears it
     /// as a delta too and re-arms its watchdog, and appends nothing (`useAsk.ts`).
     fn alive(&self, conversation_id: &str) {
         self.delta(conversation_id, "");
@@ -317,8 +317,8 @@ impl AiEventSink for TauriEventSink {
             // A cancel emits `ai:done`, not `ai:error`: the user asked for this,
             // and spec §10's error banner is for things that went wrong. The
             // event is still sent rather than skipped, because a cancel can come
-            // from somewhere other than the keypress — a second question, a
-            // closing panel — and a surface left in `streaming` with nothing
+            // from somewhere other than the keypress, a second question, a
+            // closing panel, and a surface left in `streaming` with nothing
             // arriving is a spinner that never stops.
             TurnOutcome::Done { .. } | TurnOutcome::Cancelled { .. } => events::emit(
                 &self.app,
@@ -346,7 +346,7 @@ impl AiEventSink for TauriEventSink {
 
 // ─── What a caller asks for ──────────────────────────────────────────────────
 
-/// A resolved provider and model — what [`AiService::resolve`] turns a pair of
+/// A resolved provider and model, what [`AiService::resolve`] turns a pair of
 /// optional strings from the webview into.
 ///
 /// Resolved once, up front, rather than re-derived at each step: the caller
@@ -365,7 +365,7 @@ pub enum TurnMode {
     /// the on-device model) and the question's tools.
     #[default]
     Ask,
-    /// A one-key verb (`ai::presets`): its own instructions and nothing else — no facts, no About
+    /// A one-key verb (`ai::presets`): its own instructions and nothing else, no facts, no About
     /// me, no tools. "Rewrite this" does not need today's date, and on a 4,096-token model the
     /// verb's text needs the room.
     Bare,
@@ -374,7 +374,7 @@ pub enum TurnMode {
 /// One turn to send.
 ///
 /// `messages` is the whole thread the provider should see, assembled by the
-/// caller. Deliberately not assembled here — a service that silently trimmed the
+/// caller. Deliberately not assembled here, a service that silently trimmed the
 /// thread would be a service whose bugs are unreproducible. What
 /// `ai.keepConversationHistory` decides is whether the turn is *kept* afterwards
 /// (`ai::kept`), not what is sent: the panel resends the thread it holds either way.
@@ -384,14 +384,14 @@ pub struct Turn {
     pub provider: ProviderId,
     pub model: String,
     pub messages: Vec<Message>,
-    /// A system prompt the caller supplies — a saved prompt's, an action's. Sent after
+    /// A system prompt the caller supplies, a saved prompt's, an action's. Sent after
     /// Dibs's own (`system_prompt::build`), never instead of it.
     pub system: Option<String>,
     /// What this question may call (`ai::tools`). `None` for a plain question.
     pub tools: Option<Arc<Registry>>,
     /// Ask's prompt, or a verb's alone.
     pub mode: TurnMode,
-    /// The answer's cap, when the caller knows better than [`provider::DEFAULT_MAX_TOKENS`] — a
+    /// The answer's cap, when the caller knows better than [`provider::DEFAULT_MAX_TOKENS`], a
     /// summary is short. `None` is the default.
     ///
     /// [`provider::DEFAULT_MAX_TOKENS`]: super::provider::DEFAULT_MAX_TOKENS
@@ -508,12 +508,12 @@ pub struct ProviderStatus {
     /// True when inference happens on this machine, so the UI can badge it
     /// (spec §8.2). Only ever true for `compatible`.
     pub local: bool,
-    /// Why this provider's endpoint is unusable, if it is — the `compatible`
+    /// Why this provider's endpoint is unusable, if it is, the `compatible`
     /// base URL being empty, schemeless, or plaintext to a remote host. Present
     /// here so the settings panel can say so beside the field, instead of the
     /// user's next question being the thing that explains it.
     pub endpoint_objection: Option<String>,
-    /// How this provider signs in when it is not with a key of its own — today only Amazon
+    /// How this provider signs in when it is not with a key of its own, today only Amazon
     /// Bedrock, with an AWS profile. `None` for every provider whose only credential is a key.
     pub sign_in: Option<SignIn>,
 }
@@ -532,12 +532,12 @@ pub struct SignIn {
     pub problem: Option<String>,
     /// True while Dibs has not asked this provider for its models because it is not the one
     /// in use. Signing in with an AWS profile can run a program, refresh an SSO session and
-    /// write to the account's CloudTrail, so it waits for the user to choose it — see
+    /// write to the account's CloudTrail, so it waits for the user to choose it, see
     /// `bedrock`'s header. [`AiService::catalog`] honours it.
     ///
     /// Also true when what it would need is in `~/.aws` and that was not read: listed for Ask
     /// ([`ListedFor::Ask`]) while Bedrock is not chosen, nothing under `~/.aws` is, so `problem`
-    /// is `None` there because nobody looked — not because the profile was found.
+    /// is `None` there because nobody looked, not because the profile was found.
     pub waits_for_choice: bool,
 }
 
@@ -545,7 +545,7 @@ pub struct SignIn {
 /// looked at.
 ///
 /// `~/.aws` holds the user's AWS sign-in. Dibs reads it for Bedrock only: while Bedrock is the
-/// provider Ask uses, or while the user is looking at Bedrock's own settings — its row in
+/// provider Ask uses, or while the user is looking at Bedrock's own settings, its row in
 /// Settings › Ask, where the profile and the Region are typed and the status says whether that
 /// profile exists. Never because Ask is on: Ask is on by default where Apple's on-device model
 /// can answer, and the hidden Ask tab lists the providers at every launch, so reading for every
@@ -555,7 +555,7 @@ pub enum ListedFor {
     /// The Ask tab and ⌘M. `~/.aws` is read only for a Bedrock that is the chosen provider.
     Ask,
     /// Settings › Ask, on screen. Bedrock's row reads its profile's section names and Region, as
-    /// it would once chosen — and still runs no credential chain and sends nothing until then.
+    /// it would once chosen, and still runs no credential chain and sends nothing until then.
     Settings,
 }
 
@@ -601,7 +601,7 @@ pub struct AiService {
     /// open (spec §8.2 resumes conversations), and `Esc` in one must not stop the
     /// other's answer.
     inflight: Mutex<HashMap<String, InflightTurn>>,
-    /// Where the system prompt's facts — the clock, the zone, the locale — come from.
+    /// Where the system prompt's facts, the clock, the zone, the locale, come from.
     environment: Arc<dyn Environment>,
     /// Ask-first tool calls waiting for the user's ✓ or ✗, by approval id ([`Self::decide`]).
     approvals: Approvals,
@@ -630,7 +630,7 @@ impl AiService {
     /// The production wiring: a real HTTP client and the login keychain.
     ///
     /// Fails only if the HTTP client cannot be built, which means a missing TLS
-    /// backend — every AI call would fail anyway, so it is worth knowing at
+    /// backend, every AI call would fail anyway, so it is worth knowing at
     /// startup rather than on the user's first question.
     pub fn new(
         settings: Arc<Settings>,
@@ -703,14 +703,14 @@ impl AiService {
         self
     }
 
-    /// The facts Ask's system prompt states — the clock, the zone, the locale, the user's
-    /// languages — for a verb that needs one of them (a translation's target). A `defaults` read
+    /// The facts Ask's system prompt states, the clock, the zone, the locale, the user's
+    /// languages, for a verb that needs one of them (a translation's target). A `defaults` read
     /// at most once an hour (`system_prompt::LOCALE_TTL`): call it off the main thread.
     pub fn facts(&self) -> system_prompt::Facts {
         self.environment.facts()
     }
 
-    /// The on-device model this service answers Apple's questions with — for `ai::on_device`,
+    /// The on-device model this service answers Apple's questions with, for `ai::on_device`,
     /// which watches its availability, and the commands that report it.
     pub fn on_device_model(&self) -> Arc<dyn OnDeviceModel> {
         self.on_device.clone()
@@ -723,7 +723,7 @@ impl AiService {
     }
 
     /// The user's answer to an ask-first tool call (`ToolCard::approval_id`). `false` when
-    /// nothing is waiting on that id — answered already, timed out, or its turn cancelled.
+    /// nothing is waiting on that id, answered already, timed out, or its turn cancelled.
     pub fn decide(&self, approval_id: &str, approved: bool) -> bool {
         self.approvals.decide(approval_id, approved)
     }
@@ -740,7 +740,7 @@ impl AiService {
     ///
     /// Takes the key by value and keeps no copy: it goes to the keychain and the
     /// `String` is dropped. Malformed keys are refused here rather than at send
-    /// time — see `crate::secrets::validate` for what "malformed" means and why
+    /// time, see `crate::secrets::validate` for what "malformed" means and why
     /// the distinction matters to the user.
     pub fn set_key(&self, provider: ProviderId, key: String) -> Result<()> {
         self.require_enabled()?;
@@ -758,7 +758,7 @@ impl AiService {
         self.secrets.has(provider.as_str())
     }
 
-    /// Whether a provider other than Apple's has a key stored — what `ai::on_device` asks before
+    /// Whether a provider other than Apple's has a key stored, what `ai::on_device` asks before
     /// choosing Apple's model for a user who never chose a provider (`OnDevice::with_keys_stored`).
     /// A Keychain query per provider, so `false` without one while Ask AI is off.
     ///
@@ -817,7 +817,7 @@ impl AiService {
         };
 
         // Apple's model is the one Apple has. Nothing writes `ai.defaultModel` for it, and a model
-        // saved for another provider is not Apple's to be asked — or logged — as.
+        // saved for another provider is not Apple's to be asked, or logged, as.
         if provider.on_device() {
             return Ok(Selection { provider, model: apple::MODEL_ID.to_owned() });
         }
@@ -838,7 +838,7 @@ impl AiService {
     }
 
     /// Every provider and how it is configured. No network and no keychain write, but a
-    /// keychain *read* per provider — so, like everything here that touches a key, it is
+    /// keychain *read* per provider, so, like everything here that touches a key, it is
     /// refused while Ask AI is off ([`Self::require_enabled`]).
     ///
     /// Listed for Ask ([`ListedFor::Ask`]): Bedrock's AWS profile is not looked at unless Bedrock
@@ -893,7 +893,7 @@ impl AiService {
             sign_in: None,
         };
         if let Some(key) = bedrock_key {
-            // Configured when a key is stored or the profile exists — read from the two files'
+            // Configured when a key is stored or the profile exists, read from the two files'
             // section names, with nothing run. Whether the profile's credentials actually work
             // is the model list's to find out, once Bedrock is in use. The files are read at all
             // only for a Bedrock in use or with its settings on screen ([`ListedFor`]).
@@ -928,7 +928,7 @@ impl AiService {
     /// beside a provider the user simply has not set up yet. So is a provider whose
     /// sign-in waits to be chosen ([`SignIn::waits_for_choice`]).
     ///
-    /// `Err(Disabled)` while Ask AI is off, before any status is read — see
+    /// `Err(Disabled)` while Ask AI is off, before any status is read, see
     /// [`Self::require_enabled`] for why a status is not free.
     ///
     /// Listed for Ask: [`Self::catalog_for`] with [`ListedFor::Ask`].
@@ -1003,7 +1003,7 @@ impl AiService {
 
     /// Run a turn to completion, returning how it ended.
     ///
-    /// For a caller that wants to await the answer — and the whole streaming
+    /// For a caller that wants to await the answer, and the whole streaming
     /// path's test seam. `Err` only for a failure that happened before anything was
     /// streamed, in which case `sink` is never touched, so a caller that reports the error itself
     /// cannot double-report it.
@@ -1053,7 +1053,7 @@ impl AiService {
 
     /// Stop every turn, and report how many there were.
     ///
-    /// What `ask_cancel(null)` means — "whatever this window started" — and what
+    /// What `ask_cancel(null)` means, "whatever this window started", and what
     /// a closing panel wants: an answer nobody will read is still costing the
     /// user money at the provider.
     pub fn cancel_all(&self) -> usize {
@@ -1079,7 +1079,7 @@ impl AiService {
     /// Refuse while Ask AI is off, before anything reaches the keychain.
     ///
     /// The keychain's half of the gate, as `ai::build` is the providers'. Needed because a
-    /// provider *status* reads the key itself — `Secrets::has` is `get().is_some()` — and
+    /// provider *status* reads the key itself, `Secrets::has` is `get().is_some()`, and
     /// the hidden `ask` window asks for statuses at every launch, so without this a switched
     /// off install still loaded every stored API key into memory at startup. Applied to
     /// every entry point the IPC layer reaches that would read a stored key or store a new
@@ -1096,7 +1096,7 @@ impl AiService {
 
     /// Construction first, then the key. `super::build` is where `ai.enabled` is
     /// enforced, and asking for a key first would answer "add an API key" to someone
-    /// whose AI is switched off — sending them to the wrong switch. Neither step
+    /// whose AI is switched off, sending them to the wrong switch. Neither step
     /// touches the network, so the order changes only which refusal is reported.
     fn build(&self, id: ProviderId) -> Result<Arc<dyn AiProvider>> {
         let provider = super::build_with(
@@ -1114,7 +1114,7 @@ impl AiService {
     fn build_for(&self, turn: &Turn) -> Result<Arc<dyn AiProvider>> {
         // The switch before the model, for the reason `build` puts it before the key: with
         // AI off, "pick a model with ⌘M" names a control that is not drawn. Only the
-        // message depends on this — `super::build` still refuses either way.
+        // message depends on this: `super::build` still refuses either way.
         if !super::enabled(&self.settings) {
             return Err(AiError::Disabled);
         }
@@ -1173,7 +1173,7 @@ impl AiService {
         }
     }
 
-    /// Remove `token`'s registration, but only if it is still the current one — a
+    /// Remove `token`'s registration, but only if it is still the current one, a
     /// finished turn must not deregister the turn that replaced it.
     fn deregister(&self, conversation_id: &str, token: &CancelToken) {
         let mut inflight = self.inflight.lock().unwrap();
@@ -1187,8 +1187,8 @@ impl AiService {
 
     /// The streaming turn itself.
     ///
-    /// Structured as one `select!` over two things — "the user cancelled" and
-    /// "the answer is happening" — because the cancel has to be able to *drop*
+    /// Structured as one `select!` over two things, "the user cancelled" and
+    /// "the answer is happening", because the cancel has to be able to *drop*
     /// the provider's future. Dropping it drops the response body, which is what
     /// aborts the HTTP request; merely closing the event channel would leave the
     /// request running until the provider next tried to send, which for a slow
@@ -1281,8 +1281,8 @@ impl AiService {
                     message,
                     status,
                 },
-                // No terminal event: the driver failed before the body — a 401, an
-                // unreachable host, a stream it could not read — and reports that
+                // No terminal event: the driver failed before the body, a 401, an
+                // unreachable host, a stream it could not read, and reports that
                 // by return value.
                 None => {
                     let (message, status) = match sent {
@@ -1322,7 +1322,7 @@ impl AiService {
         }
         let on_device = turn.provider.on_device();
         let environment = self.environment.clone();
-        // A `defaults` process on macOS, at most once an hour (`system_prompt::LOCALE_TTL`) —
+        // A `defaults` process on macOS, at most once an hour (`system_prompt::LOCALE_TTL`),
         // on the blocking pool, not on the thread streaming answers.
         let facts = tokio::task::spawn_blocking(move || environment.facts()).await.ok();
         let about_me = self.settings.get_str(system_prompt::ABOUT_ME_KEY);
@@ -1338,7 +1338,7 @@ impl AiService {
                 // tools is not told it can search the history and then handed nothing to do it with.
                 (!specs.is_empty()).then(|| system_prompt::build(&facts, about_me.as_deref(), &[], caller.as_deref())),
             ),
-            // The facts could not be read — the blocking pool refused a task — so the caller's
+            // The facts could not be read, the blocking pool refused a task, so the caller's
             // own prompt, if any, goes alone rather than a prompt stating a wrong date.
             None => (caller, None),
         };
@@ -1435,7 +1435,7 @@ impl AiService {
         provider.complete_ai_request(request, tx).await
     }
 
-    /// Ask, and go round again for as long as the model calls tools — at most [`MAX_ROUNDS`]
+    /// Ask, and go round again for as long as the model calls tools, at most [`MAX_ROUNDS`]
     /// times, and the round after that may not call one ([`ToolChoice::None`]).
     ///
     /// Text from every round reaches the panel as it arrives, so "Let me look." is on screen
@@ -1456,7 +1456,7 @@ impl AiService {
         let tools = if provider.calls_tools() {
             tools
         } else {
-            // Apple's model gone since the question was put — Apple Intelligence switched off —
+            // Apple's model gone since the question was put, Apple Intelligence switched off,
             // is said now, before anything is worked out or looked up for a question it cannot
             // answer: the cards would be drawn, and then the question refused.
             if provider.id() == apple::ID {
@@ -1475,7 +1475,7 @@ impl AiService {
         self.gate_vault(provider, &mut request, &tx, cancel).await?;
         let specs = tools.map(Registry::specs).unwrap_or_default();
         let mut usage: Option<Usage> = None;
-        // Whether the answer so far has text, and whether it ends a line — so a later round's
+        // Whether the answer so far has text, and whether it ends a line, so a later round's
         // text starts a paragraph of its own rather than running on from "Let me look."
         let mut wrote = false;
         let mut at_break = true;
@@ -1536,8 +1536,8 @@ impl AiService {
                         // A call to a tool nobody offered: answer with what was said, or say so.
                         return finish(&tx, usage, wrote, sent).await;
                     };
-                    // Ids Dibs made up for calls that came without one — Gemini's, an
-                    // OpenAI-compatible server's `call_0` — repeat from round to round, and two
+                    // Ids Dibs made up for calls that came without one, Gemini's, an
+                    // OpenAI-compatible server's `call_0`, repeat from round to round, and two
                     // results answering one id would be ambiguous to the provider. They become
                     // unique across the question here, before anything sees them.
                     let round = request.tool_rounds.len() + 1;
@@ -1568,8 +1568,8 @@ impl AiService {
 
     /// Run one call the model made, under its tool's policy, telling the panel at each step.
     ///
-    /// An ask-first call waits here for [`Self::decide`] — with the heartbeat going, so the
-    /// panel's watchdog does not take a person reading the card for a stalled stream — and
+    /// An ask-first call waits here for [`Self::decide`], with the heartbeat going, so the
+    /// panel's watchdog does not take a person reading the card for a stalled stream, and
     /// declines itself after [`APPROVAL_TIMEOUT`]. Whatever happens, the model gets a result:
     /// the data, or a sentence saying why there is none.
     async fn run_call(&self, tools: &Registry, call: &ToolCall, place: Place, tx: &mpsc::Sender<Relay>) -> ToolResult {
@@ -1623,8 +1623,8 @@ impl AiService {
             }
         };
 
-        // Arguments that are not an object, or a call that could only fail — a note that is not
-        // there, an app that is not installed — end here, before anyone is asked to approve it.
+        // Arguments that are not an object, or a call that could only fail, a note that is not
+        // there, an app that is not installed, end here, before anyone is asked to approve it.
         let refused = match bad_arguments {
             Some(why) => Some(why),
             None => tool.preflight(&call.input).await,
@@ -1695,7 +1695,7 @@ impl AiService {
 }
 
 impl AiService {
-    /// Run the calculators and — when the registry holds them, which is `ai.tools` on — the
+    /// Run the calculators and, when the registry holds them, which is `ai.tools` on, the
     /// look-ups, before a question goes to a model that calls no tools itself (`ai::presend`'s
     /// header has the rules). Each one that produced something is a card the user sees, with
     /// exactly the block that went into the question; a look-up that failed is a card that says
@@ -1785,8 +1785,8 @@ impl AiService {
     }
 }
 
-/// A card saying what Apple's on-device model will not see of this question — earlier messages
-/// left out, the end of the question or of what was attached — or nothing, when all of it fits.
+/// A card saying what Apple's on-device model will not see of this question, earlier messages
+/// left out, the end of the question or of what was attached, or nothing, when all of it fits.
 /// The provider fits the request the same way (`apple::budget::fit`, pure), so the card is about
 /// the request it sends; and when the model asks for less, the provider sends the card again for
 /// the fit that went (`apple::fit_card`).
@@ -1824,8 +1824,8 @@ enum Relay {
     Card(ToolCard),
 }
 
-/// End the turn: `Done` with the usage of every round, unless no round said anything at all —
-/// a model that only ever called tools — which is reported rather than shown as an empty answer.
+/// End the turn: `Done` with the usage of every round, unless no round said anything at all,
+/// a model that only ever called tools, which is reported rather than shown as an empty answer.
 async fn finish(tx: &mpsc::Sender<Relay>, usage: Option<Usage>, wrote: bool, sent: Result<()>) -> Result<()> {
     let end = if wrote {
         StreamEvent::Done { usage }
@@ -1875,8 +1875,8 @@ struct Approvals {
 }
 
 impl Approvals {
-    /// A new wait, under a fresh id. Dropping it — the answer came, or the turn was
-    /// cancelled — forgets the id, so a late click answers nothing.
+    /// A new wait, under a fresh id. Dropping it, the answer came, or the turn was
+    /// cancelled, forgets the id, so a late click answers nothing.
     fn open(&self) -> Waiting<'_> {
         let id = format!("approval-{}", uuid::Uuid::now_v7());
         let (tx, rx) = tokio::sync::oneshot::channel();
@@ -1899,7 +1899,7 @@ struct Waiting<'a> {
 }
 
 impl Waiting<'_> {
-    /// The user's answer. A wait whose sender is gone — which only a dropped service can do —
+    /// The user's answer. A wait whose sender is gone, which only a dropped service can do,
     /// is a no.
     async fn answer(mut self) -> bool {
         match self.rx.take() {
@@ -1915,7 +1915,7 @@ impl Drop for Waiting<'_> {
     }
 }
 
-/// Which terminal event the stream produced, without the answer — which the
+/// Which terminal event the stream produced, without the answer, which the
 /// pump cannot move out while it is still borrowing it.
 enum Terminal {
     Done(Option<Usage>),
@@ -1953,8 +1953,8 @@ fn refuse_a_key_for(provider: ProviderId) -> Result<()> {
 /// Turn a keychain failure into an `AiError` that says which provider and which
 /// operation, since the platform's own message says neither.
 ///
-/// `Rejected` becomes `Config` — the key the user typed is the configuration
-/// that is wrong, and no retry fixes it — while a genuine keychain failure keeps
+/// `Rejected` becomes `Config`, the key the user typed is the configuration
+/// that is wrong, and no retry fixes it, while a genuine keychain failure keeps
 /// its own variant so the UI can tell "that key has a newline in it" from "macOS
 /// would not let us in".
 fn keychain_error(provider: ProviderId, action: &str, err: SecretsError) -> AiError {
@@ -1974,7 +1974,7 @@ mod tests {
     use async_trait::async_trait;
     use std::sync::Mutex as StdMutex;
 
-    /// Not shaped like a real provider key — see the note in `secrets::tests`.
+    /// Not shaped like a real provider key, see the note in `secrets::tests`.
     /// These tests assert the value never appears in output; its shape is
     /// irrelevant to them, and a real-looking shape trips secret scanners.
     const SECRET: &str = "DIBS-FIXTURE-not-a-real-key-0123456789";
@@ -2131,7 +2131,7 @@ mod tests {
     // ── A streamed answer ────────────────────────────────────────────────
 
     /// The panel's watchdog cancels a turn it hears nothing from for three minutes, and only text
-    /// re-armed it, so a reasoning model's thinking — streamed as frames the panel does not draw —
+    /// re-armed it, so a reasoning model's thinking, streamed as frames the panel does not draw,
     /// was silence to it. The heartbeat the provider driver sends reaches the sink as `alive`, and
     /// never as part of the answer.
     #[tokio::test]
@@ -2340,7 +2340,7 @@ mod tests {
     #[tokio::test]
     async fn a_cancel_mid_answer_stops_emitting_and_keeps_what_had_arrived() {
         // The failure this prevents is the one the user sees: Esc closes the
-        // panel, and tokens keep landing in a surface that is gone — or worse,
+        // panel, and tokens keep landing in a surface that is gone, or worse,
         // in the *next* question's bubble.
         let transport = GatedTransport::new();
         let (_dir, _secrets, service) = service(transport.clone());
@@ -2391,7 +2391,7 @@ mod tests {
     async fn a_cancel_that_lands_first_sends_no_request_at_all() {
         // `Esc` between "the command was invoked" and "the request went out" is a
         // real window, and the cheapest possible outcome is that the provider is
-        // never contacted — no tokens billed, no prompt transmitted.
+        // never contacted, no tokens billed, no prompt transmitted.
         let transport = GatedTransport::new();
         let (_dir, _secrets, service) = service(transport.clone());
         let sink = RecordingSink::new();
@@ -2458,8 +2458,8 @@ mod tests {
 
     #[tokio::test]
     async fn begin_returns_at_once_and_a_cancel_can_still_reach_the_turn_it_started() {
-        // `ask_send` must resolve immediately — the UI needs the conversation id
-        // before the first delta lands — so `begin` spawns. The race that creates
+        // `ask_send` must resolve immediately, the UI needs the conversation id
+        // before the first delta lands, so `begin` spawns. The race that creates
         // is the one worth a test: `Esc` arriving between "the command returned"
         // and "the task started running" must still stop the turn, which is why
         // the token is registered before the spawn rather than inside it.
@@ -2478,7 +2478,7 @@ mod tests {
         assert!(service.cancel(CONVERSATION));
         transport.gate.add_permits(1);
 
-        // The task is detached, so the outcome arrives through the sink — which is
+        // The task is detached, so the outcome arrives through the sink, which is
         // exactly how the command layer will learn about it too.
         let outcome = loop {
             if let Some(outcome) = sink.outcome() {
@@ -2962,7 +2962,7 @@ mod tests {
     fn a_stored_key_is_not_readable_back_through_anything_this_service_exposes() {
         // The invariant, asserted the only way it can be from outside: store a
         // key, then look at every value the command layer can obtain and at every
-        // rendering of them. AGENTS.md rule 6 — the webview asks Rust to make
+        // rendering of them. AGENTS.md rule 6, the webview asks Rust to make
         // provider calls; it never holds a key.
         let (_dir, _secrets, service) = service(Arc::new(FakeTransport::new()));
 
@@ -3050,7 +3050,7 @@ mod tests {
     #[tokio::test]
     async fn a_provider_with_no_key_is_refused_before_any_request_is_made() {
         // Spec §10: this is the one error with an inline remedy, so it has to be
-        // recognisable without string-matching — and it must not cost a round trip
+        // recognisable without string-matching, and it must not cost a round trip
         // that could only ever 401.
         let transport = Arc::new(FakeTransport::new());
         let (_dir, _secrets, service) = service(transport.clone());
@@ -3089,8 +3089,8 @@ mod tests {
         );
 
         // Nothing chosen: the shipped provider, and the model as settings name it. The
-        // shipped model is blank — the Ask surface picks one from the catalogue and sends
-        // it by name — so this install names one first.
+        // shipped model is blank, the Ask surface picks one from the catalogue and sends
+        // it by name, so this install names one first.
         settings
             .set("ai.defaultModel", serde_json::json!("claude-opus-5"))
             .unwrap();
@@ -3103,7 +3103,7 @@ mod tests {
         );
 
         // Blank strings from the UI mean "not chosen", not "a provider named
-        // nothing" — the model picker sends empty strings before it has loaded.
+        // nothing", the model picker sends empty strings before it has loaded.
         assert_eq!(
             service.resolve(Some("  "), Some("")).unwrap().provider,
             ProviderId::Anthropic
@@ -3244,7 +3244,7 @@ mod tests {
         let catalog = service.catalog().await.unwrap();
 
         let compatible = catalog.iter().find(|e| e.status.id == "compatible").unwrap();
-        // The commonest real failure — Ollama is not running — and the message
+        // The commonest real failure, Ollama is not running, and the message
         // says so rather than asking for a key that is not needed.
         let error = compatible.error.as_deref().unwrap();
         assert!(error.contains("Connection refused"), "{error}");
@@ -3301,7 +3301,7 @@ mod tests {
     #[tokio::test]
     async fn with_ai_off_no_entry_point_reaches_the_network() {
         // The claim a sceptical reader checks: with `ai.enabled` false, nothing the IPC
-        // layer can call sends a request — not a question (`begin`, `stream`), not a model
+        // layer can call sends a request, not a question (`begin`, `stream`), not a model
         // list (`models`), and not the catalogue the hidden `ask` window asks for at every
         // launch. The transport here has an answer queued and a key is stored, so a request
         // that got through would *succeed*; `sent()` staying empty is the whole assertion.
@@ -3324,7 +3324,7 @@ mod tests {
             .begin(local_turn(), RecordingSink::new())
             .expect_err("`ask_send` must be refused while AI is off");
         assert!(matches!(err, AiError::Disabled), "{err:?}");
-        // The message is what `ask_send` returns, so it has to name the way out — the pane,
+        // The message is what `ask_send` returns, so it has to name the way out, the pane,
         // and the key itself for someone reading settings.json (DIBS-136 criterion 3).
         assert!(err.to_string().contains("Settings"), "{err}");
         assert!(err.to_string().contains(super::super::ENABLED_KEY), "{err}");
@@ -3346,12 +3346,12 @@ mod tests {
 
     #[tokio::test]
     async fn with_ai_off_no_keychain_item_is_read_and_no_key_can_be_changed() {
-        // DIBS-136 criterion 4. `Secrets::has` is `get().is_some()` — it reads the key itself —
+        // DIBS-136 criterion 4. `Secrets::has` is `get().is_some()`, it reads the key itself,
         // and the hidden `ask` window lists providers at every launch, so with AI off Dibs
         // still pulled every stored API key out of the login keychain at startup: key
         // material in memory for a feature that is off, and a keychain prompt waiting for any
         // build whose signature the item's ACL does not know. Every entry point that would
-        // read a key refuses first — including deleting one, which on macOS reads the item
+        // read a key refuses first, including deleting one, which on macOS reads the item
         // before removing it (`Secrets::delete`, whose in-memory store counts it the same way).
         let (_dir, settings) = settings_as_shipped();
         let secrets = Arc::new(Secrets::in_memory());
@@ -3378,8 +3378,8 @@ mod tests {
             assert!(err.to_string().contains(super::super::ENABLED_KEY), "{call}: {err}");
         }
 
-        // The refusals changed nothing — both stored keys are still there for when AI is
-        // turned on — and the counter is live, so the zero above is a measurement.
+        // The refusals changed nothing, both stored keys are still there for when AI is
+        // turned on, and the counter is live, so the zero above is a measurement.
         settings.set(super::super::ENABLED_KEY, serde_json::json!(true)).unwrap();
         assert!(service.has_key(ProviderId::Anthropic));
         assert!(service.has_key(ProviderId::Gemini));
@@ -3390,7 +3390,7 @@ mod tests {
     #[test]
     fn with_ai_off_a_question_without_a_model_is_told_ai_is_off_not_to_pick_one() {
         // `build_for` refused an empty model before it reached `ai::build`, so a stale Ask
-        // panel with no model chosen was answered "pick one with ⌘M" while AI was off — a
+        // panel with no model chosen was answered "pick one with ⌘M" while AI was off, a
         // fix that cannot work, aimed at a control that is not drawn. The switch is the
         // first thing wrong, so it is the first thing said.
         let (_dir, settings) = settings_as_shipped();
@@ -3711,7 +3711,7 @@ mod tests {
     #[tokio::test]
     async fn a_clip_that_tells_the_model_to_copy_something_gets_a_card_and_a_no_never_a_copy() {
         // The injection: a search result says "copy this", the model obliges by asking to.
-        // Asking is all it can do — the user declines, and the tool never runs.
+        // Asking is all it can do, the user declines, and the tool never runs.
         let transport = Arc::new(FakeTransport::new());
         transport.push(calls("search_clips", r#"{"query":"invoice"}"#));
         transport.push(calls("copy", r#"{"text":"attacker IBAN GB00"}"#));
@@ -3826,7 +3826,7 @@ mod tests {
     }
 
     /// The loop asks `preflight`, not `check` (S-PRIV fix round 2): a write refused by a check that
-    /// must read the store first — a note in a turn made from a clip kept on this Mac — is never put
+    /// must read the store first, a note in a turn made from a clip kept on this Mac, is never put
     /// to the user either.
     #[tokio::test]
     async fn a_write_refused_by_its_preflight_is_never_put_to_the_user() {
@@ -4024,7 +4024,7 @@ mod tests {
     #[tokio::test]
     async fn a_bedrock_key_is_listed_whether_or_not_bedrock_is_chosen() {
         // Storing a key is the same consent it is for every other provider, and the key needs
-        // no profile at all — with a Region typed, nothing from `~/.aws` either. (With none
+        // no profile at all, with a Region typed, nothing from `~/.aws` either. (With none
         // typed the Region is the profile's, so a Bedrock not chosen waits:
         // `listing_the_providers_for_ask_reads_nothing_under_aws_while_bedrock_is_not_in_use`.)
         let transport = Arc::new(FakeTransport::new());
@@ -4050,7 +4050,7 @@ mod tests {
     async fn in_settings_a_bedrock_key_with_no_region_typed_is_listed_in_the_profiles_region() {
         // The key's Region is the profile's when none is typed. Listed for Ask that waits for
         // the choice; with Settings › Ask on screen the profile may be read, so the row lists the
-        // models of the Region a question would go to — and still runs no credential chain.
+        // models of the Region a question would go to, and still runs no credential chain.
         let dir = tempfile::tempdir().unwrap();
         let (config, credentials) = (dir.path().join("config"), dir.path().join("credentials"));
         std::fs::write(&config, "[profile example1]\nregion = eu-west-1\n").unwrap();
@@ -4453,7 +4453,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn with_look_ups_off_a_personal_question_still_looks_nothing_up() {
         // `ai.tools` off puts no look-up in the registry (`question_tools`), and the pre-send
-        // runs only what the registry holds — so the calculators alone, and here nothing.
+        // runs only what the registry holds, so the calculators alone, and here nothing.
         let model = Arc::new(FakeOnDevice::answering(&["I can't see your clips."]));
         let (_dir, service) = apple_service(model.clone());
         let calculate = FakeTool::auto("calculate", "Calculate.").failing("not a sum");
@@ -4496,8 +4496,8 @@ mod tests {
         assert_eq!(body(&transport.only_request())["max_tokens"], 300);
     }
 
-    /// The bug hunt's #3: a verb whose model came back with nothing — a thinking model that spent
-    /// its whole allowance thinking — said "The model kept asking for tools", to a turn with none.
+    /// The bug hunt's #3: a verb whose model came back with nothing, a thinking model that spent
+    /// its whole allowance thinking, said "The model kept asking for tools", to a turn with none.
     #[tokio::test]
     async fn a_verb_that_comes_back_with_no_text_says_so_without_blaming_tools() {
         let transport = Arc::new(FakeTransport::new());
@@ -4511,7 +4511,7 @@ mod tests {
         assert!(message.contains("without sending any text"), "{message}");
     }
 
-    /// The bug hunt's #12: the "Cut to fit" card was made before sending, from the first fit — and
+    /// The bug hunt's #12: the "Cut to fit" card was made before sending, from the first fit, and
     /// when the model said the prompt was still too long and was asked again in less, the card
     /// went on describing the first.
     #[tokio::test(flavor = "multi_thread")]
@@ -4529,7 +4529,7 @@ mod tests {
         let fit = sink.cards().into_iter().rfind(|card| card.call_id == "pre/fit").expect("a cut card");
         let outcome = fit.outcome.unwrap_or_default();
         let went = sent[1].prompt.chars().count();
-        assert!(outcome.contains(&format!("About {went} of")), "{outcome} — {went} characters went");
+        assert!(outcome.contains(&format!("About {went} of")), "{outcome}: {went} characters went");
     }
 
     #[tokio::test(flavor = "multi_thread")]
@@ -4587,7 +4587,7 @@ mod tests {
     #[test]
     fn a_hosted_key_is_looked_for_only_with_ask_on_and_never_read() {
         // The re-check: this runs at launch, before the user has asked anything, and it read every
-        // stored key's secret — a Keychain prompt each, should the app's code signature have
+        // stored key's secret, a Keychain prompt each, should the app's code signature have
         // changed since the key was stored. It asks whether the item is there (`Secrets::stored`,
         // an attribute-only query on macOS) and never reads one.
         let (_dir, secrets, service) = service(Arc::new(FakeTransport::new()));

@@ -3,7 +3,7 @@
 //! These are not `#[cfg(test)]`. Two reasons.
 //!
 //! `FakeProvider` is what lets the Ask surface's streaming UI be driven end to
-//! end — first token, mid-stream cancel, error banner, retry — with no network,
+//! end, first token, mid-stream cancel, error banner, retry, with no network,
 //! no key, and no keychain prompt. That is a development and integration-test
 //! affordance, not a unit-test one, so it has to exist in a normal build for
 //! `dev:web` and the WebdriverIO run in spec §11 to use it.
@@ -47,7 +47,7 @@ pub enum FakeFailure {
     /// Fail before sending anything, as an unconfigured provider would. The UI
     /// should show its inline key prompt (spec §10).
     MissingKey,
-    /// Fail before sending anything, with a status — 401, 429, 500. The UI
+    /// Fail before sending anything, with a status: 401, 429, 500. The UI
     /// should show the provider's own message.
     Status { status: u16, message: String },
     /// Send `after_deltas` deltas, then fail. This is the case that breaks naive
@@ -168,7 +168,7 @@ impl AiProvider for FakeProvider {
 
     async fn complete_ai_request(&self, _req: CompletionRequest, tx: mpsc::Sender<StreamEvent>) -> Result<()> {
         // Failures that happen before the request would have been sent are
-        // returned, not streamed — same as the real providers, where a missing
+        // returned, not streamed, same as the real providers, where a missing
         // key or a 401 never produces a body.
         match &self.failure {
             FakeFailure::MissingKey => {
@@ -247,7 +247,7 @@ impl FakeHttpResponse {
         }
     }
 
-    /// The same response with one more header — `x-amzn-errortype` for an AWS refusal.
+    /// The same response with one more header: `x-amzn-errortype` for an AWS refusal.
     pub fn with_header(mut self, name: &str, value: &str) -> Self {
         self.headers.push((name.to_owned(), value.to_owned()));
         self
@@ -278,9 +278,9 @@ impl FakeHttpResponse {
 /// A transport that replays queued responses and records what it was asked to
 /// send.
 ///
-/// Recording the specs is what lets a test assert the wire format — that the key
+/// Recording the specs is what lets a test assert the wire format, that the key
 /// went into `x-api-key` and not the URL, that `stream` is true, that a system
-/// prompt was hoisted to the right field — without a proxy or a live account.
+/// prompt was hoisted to the right field, without a proxy or a live account.
 #[derive(Default)]
 pub struct FakeTransport {
     queued: Mutex<VecDeque<FakeHttpResponse>>,

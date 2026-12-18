@@ -1,6 +1,6 @@
 //! Chaos for the updater's own half: the swap that puts a verified download where the running
-//! copy is (`updates::swap_in`). The network half — `latest.json`, the download, its minisign
-//! check — is tauri-plugin-updater's, reached only through an `AppHandle` on macOS
+//! copy is (`updates::swap_in`). The network half, `latest.json`, the download, its minisign
+//! check, is tauri-plugin-updater's, reached only through an `AppHandle` on macOS
 //! (`updates/macos.rs`), and is in `../dibs-spec/app-docs/superpowers/chaos-native-checklist.md` for a Mac.
 //!
 //! The promise here is the one that matters most to a user: **whatever goes wrong, there is a
@@ -23,14 +23,14 @@ fn version_of(at: &Path) -> Option<String> {
     std::fs::read_to_string(at.join("Contents/Info.plist")).ok()
 }
 
-/// Each step of the swap failing in turn — no room for the previous copy, the previous copy's
-/// slot taken, the download gone before it could be moved in — must leave the running copy
+/// Each step of the swap failing in turn, no room for the previous copy, the previous copy's
+/// slot taken, the download gone before it could be moved in, must leave the running copy
 /// where it was and the download where it was.
 ///
 /// Against stab-fix-updater's swap (e87419a): one atomic exchange (`renamex_np(RENAME_SWAP)` on
 /// macOS, `renameat2(RENAME_EXCHANGE)` here), then the old copy renamed to `previous`. So the
-/// slot being taken is the case that exercises the way back — the exchange is made and then
-/// undone — and the other two fail before anything moves.
+/// slot being taken is the case that exercises the way back, the exchange is made and then
+/// undone, and the other two fail before anything moves.
 #[test]
 fn a_swap_that_fails_at_any_step_leaves_the_running_copy_where_it_was() {
     type Breaks = fn(&Path, &Path, &Path);
@@ -68,8 +68,8 @@ fn a_swap_that_fails_at_any_step_leaves_the_running_copy_where_it_was() {
 }
 
 /// A download unpacked on another volume than the copy it replaces. With two renames, the second
-/// crossed devices and failed after the first had moved the running copy aside — the one point
-/// in that swap where Applications was empty — and the copy had to be put back. With the atomic
+/// crossed devices and failed after the first had moved the running copy aside, the one point
+/// in that swap where Applications was empty, and the copy had to be put back. With the atomic
 /// exchange, the exchange itself is what crosses devices (`EXDEV`), so it is refused before
 /// anything moves, and Applications is never empty.
 #[test]

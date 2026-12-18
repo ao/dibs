@@ -1,7 +1,7 @@
 //! The clipboard database: one SQLite connection, guarded by a mutex,
 //! opened with the pragmas the rest of M1 assumes are already on.
 //!
-//! Rust owns all state (spec's global constraint) — this is where the
+//! Rust owns all state (spec's global constraint), this is where the
 //! clipboard half of that state lives. Everything above this module talks to
 //! SQLite only through `Store`, never by opening its own `Connection`, so the
 //! pragmas below apply to every read and write in the app. The one other
@@ -54,7 +54,7 @@ pub enum StoreError {
     #[error("hidden clip deletion requires explicit confirmation")]
     HiddenDeleteConfirmationRequired,
     /// Distinguished from a bare `Sqlite` error so a failed migration can
-    /// report which version it was trying to reach — critical for a bug
+    /// report which version it was trying to reach, critical for a bug
     /// report, since the same underlying SQLite error means something
     /// different at version 1 than at version 4.
     #[error("migration failed at version {version}: {source}")]
@@ -66,7 +66,7 @@ pub enum StoreError {
     /// storage, not an implementation detail of one caller. Kept distinct from
     /// `Sqlite` because "the database is fine, the blob is gone" is a different
     /// problem with a different fix, and because a reader must be able to tell
-    /// "this clip has no text" from "I could not read this clip's text" — folding
+    /// "this clip has no text" from "I could not read this clip's text", folding
     /// the second into `Ok(None)` turns a disk fault into a silently empty
     /// answer.
     #[error("blob io failed: {0}")]
@@ -77,8 +77,8 @@ pub enum StoreError {
     /// reached, not one SQLite handed us: a damaged page only reports itself when a
     /// query happens to touch it, so a database that *opens* is not yet a database
     /// that can be trusted (`recovery::verify_integrity`). `report` carries
-    /// SQLite's own lines — "Tree 2 page 21: btreeInitPage() returns error code 11"
-    /// — because that is what a hand recovery starts from.
+    /// SQLite's own lines, "Tree 2 page 21: btreeInitPage() returns error code 11",
+    /// because that is what a hand recovery starts from.
     #[error("integrity check failed for {path}: {report}")]
     IntegrityCheckFailed { path: PathBuf, report: String },
     /// The database could not be opened and the cause was **not** corruption, so
@@ -86,10 +86,10 @@ pub enum StoreError {
     ///
     /// Distinguished from a bare `Sqlite` error because the whole point of
     /// [`recovery::classify`] is that `SQLITE_BUSY`, a read-only volume, a full
-    /// disk and a missing directory have different remedies — and because none of
+    /// disk and a missing directory have different remedies, and because none of
     /// them may ever reach the quarantine path. Carries the classification so a
     /// caller does not have to re-derive it from the message.
-    #[error("{path} is unavailable ({cause}): {source} — {}", .cause.remedy())]
+    #[error("{path} is unavailable ({cause}): {source}: {}", .cause.remedy())]
     Unavailable {
         path: PathBuf,
         cause: recovery::FailureCause,
@@ -99,15 +99,15 @@ pub enum StoreError {
     /// Corruption was found but the damaged file could not be moved aside.
     ///
     /// Fatal on purpose, and the one place this module refuses to "keep going": a
-    /// fresh database created next to a file we failed to move — or next to its
-    /// orphaned `-wal` — is how a rename failure becomes data loss.
+    /// fresh database created next to a file we failed to move, or next to its
+    /// orphaned `-wal`, is how a rename failure becomes data loss.
     #[error("could not move the damaged database at {path} aside: {source}")]
     QuarantineFailed {
         path: PathBuf,
         #[source]
         source: std::io::Error,
     },
-    /// The database's `PRAGMA user_version` is past the last migration this build has — a
+    /// The database's `PRAGMA user_version` is past the last migration this build has, a
     /// newer version of Dibs has opened it.
     ///
     /// Refused, never opened: the runner used to skip every migration at or below the
@@ -117,7 +117,7 @@ pub enum StoreError {
     /// the update waiter bringing the previous version back when an update does not start,
     /// `install.sh` with an older `DIBS_VERSION`, a Homebrew tap that lags the release, and
     /// every worktree or development build, which share the installed one's data folder
-    /// (`data_dir`). Dormant until a release ships migration 10, and silent from then on — so
+    /// (`data_dir`). Dormant until a release ships migration 10, and silent from then on, so
     /// it is refused now.
     ///
     /// `backup` is the copy of the history from before that upgrade that this build can open
@@ -135,7 +135,7 @@ pub enum StoreError {
     /// An eviction pass failed after it had already removed clips (`clips::evict`).
     ///
     /// Each budget's phase commits on its own, so a later phase's failure came after earlier
-    /// deletions were final — and returning only the error threw their ids away: no
+    /// deletions were final, and returning only the error threw their ids away: no
     /// `clip:removed`, rows still on screen whose files were gone, and no trim notice.
     /// `done` is what the pass did, for the caller to announce.
     #[error("eviction stopped after removing {} clips: {source}", .done.removed_ids.len())]
@@ -148,7 +148,7 @@ pub enum StoreError {
 
 /// By hand rather than `#[from]`, for one line: every SQLite error a store function returns with
 /// `?` passes through here, which makes this the one place a `SQLITE_CORRUPT` met while Dibs
-/// runs is noticed whichever query met it (`integrity::notice`) — and the next launch repairs it.
+/// runs is noticed whichever query met it (`integrity::notice`), and the next launch repairs it.
 impl From<rusqlite::Error> for StoreError {
     fn from(source: rusqlite::Error) -> Self {
         integrity::notice(&source);
@@ -171,7 +171,7 @@ const BUSY_TIMEOUT_MS: u64 = 5_000;
 ///
 /// SQLite serializes writers regardless, and the capture pipeline (200ms
 /// poller) and the UI's query paths are both low-volume enough that a mutex
-/// never becomes the bottleneck — WAL mode is what actually buys concurrency
+/// never becomes the bottleneck: WAL mode is what actually buys concurrency
 /// here, by letting readers proceed without waiting on an in-progress write.
 pub struct Store {
     conn: Mutex<Connection>,
@@ -186,12 +186,12 @@ pub struct Store {
     /// Held for the whole of one eviction pass, so the capture's pass and the
     /// drain's (`clips::run_drain`) never compute over the same rows at once.
     eviction: Mutex<()>,
-    /// The byte budget's running notice, for the banner that says what it removed —
+    /// The byte budget's running notice, for the banner that says what it removed,
     /// kept here so a trim made while no window was open is still there to read.
     trims: clips::TrimLedger,
     /// How the background eviction (`clips::run_drain`) is woken and stopped.
     drain: clips::DrainSignal,
-    /// Held for the whole of one change to the delete window — a delete or a Clear, a ⌘Z, the
+    /// Held for the whole of one change to the delete window, a delete or a Clear, a ⌘Z, the
     /// purge, an erase (`store::trash`). Those run in chunks that release the connection
     /// between them, so the panel's reads and the captures go on during a Clear of a long
     /// history; this is what keeps two of them from interleaving, so a ⌘Z pressed mid-Clear
@@ -203,10 +203,10 @@ pub struct Store {
     /// nothing, so an erase that looked then took the files of a copy whose row landed a moment
     /// later: a clip on the list that could not paste.
     blobs: Mutex<()>,
-    /// The directory the database lives in — `None` for an in-memory store — for the files a
+    /// The directory the database lives in, `None` for an in-memory store, for the files a
     /// store keeps beside it: `store::trash`'s marker that an erase on quit is under way.
     dir: Option<PathBuf>,
-    /// The database file itself, `None` in memory — whose name the copies taken before a
+    /// The database file itself, `None` in memory, whose name the copies taken before a
     /// migration are named after (`migrations::back_up_before_migrating`).
     path: Option<PathBuf>,
     /// How many clips the launch erased to finish a quit's erase that was cut short, until the
@@ -223,7 +223,7 @@ pub struct Store {
     secrecy_listener: Mutex<Option<SecrecyListener>>,
 }
 
-/// [`Store::conn`]'s guard: the connection, locked — and, while it is held, the store a
+/// [`Store::conn`]'s guard: the connection, locked, and, while it is held, the store a
 /// `SQLITE_CORRUPT` this thread meets is reported against (`integrity::notice`).
 pub struct Conn<'a> {
     guard: MutexGuard<'a, Connection>,
@@ -260,11 +260,11 @@ impl Store {
     /// the startup path want [`recovery::open_or_recover`], which turns the
     /// damaged case into a working store plus something to tell the user.
     pub fn open(path: &Path) -> Result<Self> {
-        // Created 0600 here rather than by SQLite, which would make it 0644 — and the
+        // Created 0600 here rather than by SQLite, which would make it 0644, and the
         // `-wal` and `-shm` SQLite creates later take this file's mode, so this one call
         // is what makes all three owner-only (`private_files` says why that is the
-        // mechanism). A failure is deliberately dropped: whatever stopped the create —
-        // a missing or read-only directory — stops SQLite's open too, and SQLite's
+        // mechanism). A failure is deliberately dropped: whatever stopped the create,
+        // a missing or read-only directory, stops SQLite's open too, and SQLite's
         // result code is the one `recovery::classify` knows how to read.
         let _ = crate::private_files::create_file(path);
         // Before anything writes: `journal_mode=WAL` below is what turns a copy put back by hand
@@ -275,7 +275,7 @@ impl Store {
         // The order here is the whole point: the timeout (which writes nothing),
         // then the read-only integrity check, and only then the pragmas that
         // *change* the file. A file we are about to declare damaged must not have
-        // been written to first — `journal_mode=WAL` rewrites the header and
+        // been written to first: `journal_mode=WAL` rewrites the header and
         // creates a `-wal`, and doing that to a suspect file before reading it is
         // how a recovery attempt gets harder rather than easier.
         Self::set_busy_timeout(&conn)?;
@@ -323,7 +323,7 @@ impl Store {
         self.recovery.as_ref()
     }
 
-    /// Damage found while this store has been open — by the daily check or by a query — which the
+    /// Damage found while this store has been open, by the daily check or by a query, which the
     /// next launch repairs (`integrity`). `None` in every ordinary session.
     pub fn damage(&self) -> Option<integrity::DatabaseDamage> {
         self.watch.damage()
@@ -332,8 +332,8 @@ impl Store {
     /// Whether this store's rows are the record of the blob files beside it, so that a file
     /// none of them names is an orphan (`clips::sweep_blobs`).
     ///
-    /// `false` for a store in memory — a test's, or one standing in for a history that could
-    /// not be opened — and for one that replaced a database [`recovery`] moved aside: its rows
+    /// `false` for a store in memory, a test's, or one standing in for a history that could
+    /// not be opened, and for one that replaced a database [`recovery`] moved aside: its rows
     /// are empty, and the quarantined history is what names the files. A sweep that trusted
     /// either deleted every image and long text the user had. Derived from what the store
     /// already knows (where it lives, and whether it is a replacement) rather than set by the
@@ -352,7 +352,7 @@ impl Store {
         self.eviction.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// The eviction lock if no pass holds it — the capture's, which gives way.
+    /// The eviction lock if no pass holds it, the capture's, which gives way.
     pub(crate) fn try_eviction_lock(&self) -> Option<MutexGuard<'_, ()>> {
         match self.eviction.try_lock() {
             Ok(guard) => Some(guard),
@@ -396,13 +396,13 @@ impl Store {
     }
 
     /// Stop the background eviction (`clips::run_drain`): it finishes the pass it is
-    /// in — at most `clips::EVICT_MAX_PER_PASS` deletes, one transaction — returns, and
+    /// in, at most `clips::EVICT_MAX_PER_PASS` deletes, one transaction, returns, and
     /// starts no other. Idempotent; a capture after it still runs its own pass.
     ///
     /// **Both ways this process stops owning the history call it:** the handover's
     /// stop-capture path, when another copy of Dibs takes the database over
     /// (`instance::finish_handover`), and `RunEvent::Exit` (`lib.rs::on_exit`). Otherwise
-    /// the drain could begin a pass of deletes after capture has stopped — in a process
+    /// the drain could begin a pass of deletes after capture has stopped, in a process
     /// that has handed the file to another, or is on its way out.
     /// `tests/architecture.rs::both_ways_this_process_stops_owning_the_history_stop_the_drain`
     /// holds both calls.
@@ -419,11 +419,11 @@ impl Store {
     /// Wait for another process's lock instead of failing on it.
     ///
     /// Its own step because it is the one pragma that must be in place before
-    /// anything else touches the file — including the integrity check — and because
+    /// anything else touches the file, including the integrity check, and because
     /// it writes nothing, so it is safe on a database we have not yet trusted.
     ///
-    /// Without it, another process holding the database for a few milliseconds — a
-    /// `sqlite3` session, a backup tool, a second copy of Dibs during an upgrade —
+    /// Without it, another process holding the database for a few milliseconds, a
+    /// `sqlite3` session, a backup tool, a second copy of Dibs during an upgrade,
     /// turns into an immediate `SQLITE_BUSY`, which on the startup path means an app
     /// that does not launch. Tinycast ships no `busy_timeout` on either of its
     /// connections and its own import path sets 5000ms while naming the risk
@@ -440,7 +440,7 @@ impl Store {
         // blocking on the writer (spec §7.1).
         conn.pragma_update(None, "journal_mode", "WAL")?;
         // Off by default in SQLite for historical reasons. Required for the
-        // clip_flavors `ON DELETE CASCADE` to actually fire — without this,
+        // clip_flavors `ON DELETE CASCADE` to actually fire, without this,
         // deleting a clip silently orphans its flavor rows instead of
         // cleaning them up.
         conn.pragma_update(None, "foreign_keys", true)?;
@@ -448,23 +448,23 @@ impl Store {
         // that buys and costs, exactly (sqlite.org/pragma.html#pragma_synchronous):
         // every committed transaction survives Dibs crashing or being killed, because
         // a commit has reached the OS; a kernel panic or power loss can roll back every
-        // transaction since the last checkpoint — the newest clips, not merely the
-        // newest one — while the file stays consistent. An acceptable trade for a
+        // transaction since the last checkpoint, the newest clips, not merely the
+        // newest one, while the file stays consistent. An acceptable trade for a
         // clipboard history: making each capture power-loss durable on macOS would take
         // FULL *and* `fullfsync`, an `F_FULLFSYNC` (~3 ms measured here) per copy.
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         // "Stays consistent" leans on the checkpoint's syncs actually reaching the
-        // disk, and on macOS SQLite issues a plain `fsync` for them unless this is on —
+        // disk, and on macOS SQLite issues a plain `fsync` for them unless this is on,
         // which hands the pages to the drive without making the drive write them, in
         // order or at all (sqlite.org/howtocorrupt.html §3.1). Apple's own SQLite ships
         // with it on (`/usr/bin/sqlite3` reports `checkpoint_fullfsync` = 1); the one
-        // rusqlite bundles does not. It costs up to three `F_FULLFSYNC`s per checkpoint
-        // — the WAL before its pages are copied back, the database after, and the WAL
+        // rusqlite bundles does not. It costs up to three `F_FULLFSYNC`s per checkpoint,
+        // the WAL before its pages are copied back, the database after, and the WAL
         // header when the next write restarts the log (sqlite3.c 3.50.2 :68137, :68191,
-        // :69976) — and a checkpoint runs once per ~1000 pages of WAL, the default
+        // :69976), and a checkpoint runs once per ~1000 pages of WAL, the default
         // `wal_autocheckpoint`, which nothing here changes. Not per write, but not on a
         // thread of its own either: the commit that crosses the threshold runs it, on
-        // whichever thread made that commit, and every write shares this one connection —
+        // whichever thread made that commit, and every write shares this one connection,
         // the capture poller, and just as readily a synchronous IPC command such as
         // `toggle_pin`, which Tauri runs on the main thread. That commit
         // pays ~8 ms (three ~2.7 ms flushes) once per ~1000 pages.
@@ -474,7 +474,7 @@ impl Store {
         // readable with `strings`, after "Erase everything now" said it was gone.
         // **ON, not FAST**: FAST zeroes deleted cells only where that costs no extra
         // I/O and leaves freelist pages as they were, and erasing a history frees whole
-        // pages — which is precisely the case FAST leaves readable.
+        // pages, which is precisely the case FAST leaves readable.
         conn.pragma_update(None, "secure_delete", true)?;
         Ok(())
     }
@@ -495,16 +495,16 @@ impl Store {
             watch: Arc::new(integrity::Watch::default()),
             secrecy_listener: Mutex::new(None),
         };
-        // The search index's half of `secure_delete` (DIBS-M55) — FTS5's own
+        // The search index's half of `secure_delete` (DIBS-M55), FTS5's own
         // `secure-delete`, which removes a deleted row's terms when the row goes rather
-        // than leaving them in the old segment behind a tombstone — is a persistent option
+        // than leaving them in the old segment behind a tombstone, is a persistent option
         // of the index, and migration 8 sets it. s-undo set it here on every open too;
         // once 8 existed that was a second home for one fact, and a write on every launch.
         migrations::run_migrations(&store.conn())?;
         Ok(store)
     }
 
-    /// Fold the write-ahead log into the database and empty it — the last step of every
+    /// Fold the write-ahead log into the database and empty it, the last step of every
     /// erasure that tells the user the bytes are gone (`store::trash`).
     ///
     /// `secure_delete` overwrites what an erase freed, but under WAL the frames that still
@@ -515,7 +515,7 @@ impl Store {
     /// user was about to read would otherwise be false.
     ///
     /// A daily check reading on its own connection would hold the log open, and the checkpoint
-    /// waits for readers only as long as the busy timeout — so a check in flight is asked to
+    /// waits for readers only as long as the busy timeout, so a check in flight is asked to
     /// stand aside first, under this lock, which is the one it reads its starting point under
     /// (`integrity::check`).
     pub fn scrub(&self) -> Result<()> {
@@ -557,7 +557,7 @@ impl Store {
     ///
     /// Panics on a poisoned mutex rather than propagating the poison,
     /// because a panicked holder means some prior query left the connection
-    /// in a state nobody has audited — surfacing that immediately beats
+    /// in a state nobody has audited, surfacing that immediately beats
     /// quietly limping on with a maybe-corrupt handle.
     ///
     /// Taking it is also what "the history is in use" means to the daily check, which waits for
@@ -586,7 +586,7 @@ mod tests {
 
     /// The pragmas are the contract the rest of the module assumes, and one of them
     /// is new: without `busy_timeout`, a lock held by another process for a
-    /// millisecond becomes an immediate `SQLITE_BUSY` — which on the startup path is
+    /// millisecond becomes an immediate `SQLITE_BUSY`, which on the startup path is
     /// an app that does not launch (§16.2 #5).
     #[test]
     fn every_connection_waits_for_a_lock_instead_of_failing_immediately() {
@@ -630,7 +630,7 @@ mod tests {
     }
 
     /// `synchronous = NORMAL` under WAL syncs only at a checkpoint, and SQLite on
-    /// macOS issues a plain `fsync` there unless told otherwise — which hands the
+    /// macOS issues a plain `fsync` there unless told otherwise, which hands the
     /// pages to the drive without making the drive write them. Apple's own SQLite
     /// ships with this pragma on (`sqlite3 :memory: 'pragma checkpoint_fullfsync'`
     /// prints 1 from `/usr/bin/sqlite3`); the bundled one rusqlite compiles does not.
@@ -648,7 +648,7 @@ mod tests {
     #[test]
     fn the_page_cache_has_a_ceiling_so_memory_does_not_follow_the_history() {
         // `examples/depth_probe.rs` measured peak RSS 10-11 MiB above baseline at
-        // 100,000 clips and at 1,000,000 — memory that does not grow with the
+        // 100,000 clips and at 1,000,000, memory that does not grow with the
         // history, which is what lets the history default to unlimited. It is flat
         // structurally, not luckily: `apply_pragmas` sets neither `cache_size` nor
         // `mmap_size`, so SQLite's default page cache bounds the resident pages
@@ -662,7 +662,7 @@ mod tests {
         let page: i64 = conn.query_row("PRAGMA page_size", [], |r| r.get(0)).unwrap();
         let mmap: i64 = conn.query_row("PRAGMA mmap_size", [], |r| r.get(0)).unwrap();
 
-        // Negative is KiB, positive is pages — SQLite's own convention.
+        // Negative is KiB, positive is pages: SQLite's own convention.
         let cache_bytes = if cache < 0 { -cache * 1024 } else { cache * page };
         assert!(
             cache_bytes <= 2_048_000,

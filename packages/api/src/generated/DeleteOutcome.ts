@@ -18,7 +18,7 @@ removed: number,
  */
 recoverable: number, 
 /**
- * How many days the recoverable ones are held — `clipboard.keepDeletedForDays` at
+ * How many days the recoverable ones are held: `clipboard.keepDeletedForDays` at
  * the moment of the delete, so the toast cannot name a stale number.
  */
 keepDays: number, };

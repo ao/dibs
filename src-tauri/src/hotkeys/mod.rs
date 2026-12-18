@@ -11,7 +11,7 @@ use tauri_plugin_global_shortcut::Shortcut;
 /// silently: the hotkey registered, the keypress arrived, and nothing happened.
 ///
 /// The two sides spell the same chord differently. Settings store what a human
-/// wrote and what `global-hotkey` parses — `"CmdOrCtrl+Shift+M"`. The handler
+/// wrote and what `global-hotkey` parses: `"CmdOrCtrl+Shift+M"`. The handler
 /// receives a `Shortcut`, whose `to_string()` goes through
 /// `HotKey::into_string()` (global-hotkey 0.8.0, src/hotkey.rs:117) and emits
 /// `"shift+super+KeyM"`. Three differences, each enough on its own:
@@ -54,7 +54,7 @@ mod tests {
         let fired: Shortcut = "CmdOrCtrl+Shift+M".parse().unwrap();
 
         // If this ever becomes equal, string comparison would start working and
-        // this module could go — but silently, so assert it rather than assume it.
+        // this module could go, but silently, so assert it rather than assume it.
         assert_ne!(
             fired.to_string(),
             "CmdOrCtrl+Shift+M",
@@ -82,7 +82,7 @@ mod tests {
 
     /// macOS only, and for the same reason as `appicon.rs`'s bundle test: the assertion is
     /// that `Command`, `Cmd`, `Super` and `CmdOrCtrl` are ONE modifier, which is true on
-    /// macOS and false elsewhere — `tauri-plugin-global-shortcut` parses `Super` to the
+    /// macOS and false elsewhere: `tauri-plugin-global-shortcut` parses `Super` to the
     /// Windows/Linux key. So this is a statement about the platform, and gating it is what
     /// lets the Rust suite run in a Linux container at all.
     #[cfg(target_os = "macos")]

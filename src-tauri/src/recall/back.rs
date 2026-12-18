@@ -3,8 +3,8 @@
 //!
 //! | Verb | Key | Does |
 //! |---|---|---|
-//! | `recall.openSource` — *Open where I copied this* | ⌘O (`hotkey.openSource`, in the panel only) | opens `page#:~:text=…` in the browser |
-//! | `recall.pasteQuote` — *Paste as quote with link* | ⌘K → | pastes `> text` and `— [host](link)` where you were typing |
+//! | `recall.openSource`: *Open where I copied this* | ⌘O (`hotkey.openSource`, in the panel only) | opens `page#:~:text=…` in the browser |
+//! | `recall.pasteQuote`: *Paste as quote with link* | ⌘K → | pastes `> text` and `: [host](link)` where you were typing |
 //!
 //! Both refuse a hidden clip ([`super::source::of_clip`] is `None` for one), so neither a page
 //! address nor a hidden clip's text can leave through them.
@@ -21,7 +21,7 @@ use std::sync::Arc;
 pub const NO_PAGE: &str = "This clip has no page to go back to. Dibs keeps the page for copies \
      from Chrome, Edge, Brave, Arc and Safari, and never for a hidden clip.";
 
-/// The clip's page, opened at its text — for ⌘O.
+/// The clip's page, opened at its text, for ⌘O.
 pub fn link_for(store: &Store, clip_id: &str) -> Result<String, String> {
     let clip = clips::get(store, clip_id)
         .map_err(|e| e.to_string())?
@@ -104,7 +104,7 @@ impl Action for OpenSource {
 struct PasteQuote;
 
 /// The view the panel turns into a paste of the quote (`ClipboardSurface`'s `reveal`): a verb
-/// cannot press ⌘V itself — that is `paste_clip`'s machinery, on the main thread — so it names
+/// cannot press ⌘V itself, that is `paste_clip`'s machinery, on the main thread, so it names
 /// what it wants done, as `"image"` and `"ask"` do.
 pub const PASTE_QUOTE_VIEW: &str = "pasteQuote";
 

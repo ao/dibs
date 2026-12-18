@@ -8,7 +8,7 @@ import type { PreviewStamp } from "./PreviewStamp";
  */
 export type AgendaPreview = { 
 /**
- * The text this reads, trimmed — so a reply that lands after another keystroke is not drawn.
+ * The text this reads, trimmed, so a reply that lands after another keystroke is not drawn.
  */
 query: string, kind: AgendaKind, 
 /**

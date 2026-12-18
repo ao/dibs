@@ -1,13 +1,13 @@
 //! The history search (`store::search::search`), end to end over a real in-memory store: the
 //! trigram index, the fold (`store::normalize`), the scan, and the four modes.
 //!
-//! Property — the one `DIBS-M54` is named for, *the four modes must not disagree about membership*:
+//! Property: the one `DIBS-M54` is named for, *the four modes must not disagree about membership*:
 //! a clip whose text contains the query literally is found by `exact`, `fuzzy` and `mixed`, and by
 //! `regex` given the query escaped. No mode may answer with a storage error for any query; only
 //! `regex` may refuse one, and only as a pattern error.
 //!
 //! The query sits between spaces in the clip, so no character of it can compose with a neighbour
-//! that is not part of it — a combining mark at the start of a query is a different string from
+//! that is not part of it, a combining mark at the start of a query is a different string from
 //! the same mark after the clip's last letter, and that is not what this asks.
 #![no_main]
 

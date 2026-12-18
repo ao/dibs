@@ -7,7 +7,7 @@ export type AiErrorPayload = { conversationId: string,
 turnId?: string, 
 /**
  * The provider's real message, never swallowed or replaced with something
- * generic — a 401 and a rate limit need different responses from the user
+ * generic, a 401 and a rate limit need different responses from the user
  * (spec §10).
  */
 message: string, status: number | null, };

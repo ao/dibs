@@ -2,7 +2,7 @@
 //!
 //! ## What a board is
 //!
-//! A row in `boards` and a set of **references** in `board_clips`, keyed by the clip's `hash` —
+//! A row in `boards` and a set of **references** in `board_clips`, keyed by the clip's `hash`,
 //! never a copy of a clip. A clip is content-addressed (`clips.hash UNIQUE`), so the same bytes
 //! on two boards are one clip, and a re-copy that dedupes into it is still on both (DIBS-M80).
 //!
@@ -22,7 +22,7 @@
 //! ## The one write path
 //!
 //! Every write to either table is in this file (DIBS-M78 criterion 10's lint, in spirit): the
-//! limits — 64 boards, 1,000 clips a board, a 64-character name unique by its fold — are checked
+//! limits, 64 boards, 1,000 clips a board, a 64-character name unique by its fold, are checked
 //! here and nowhere else.
 
 use std::collections::{HashMap, HashSet};
@@ -37,7 +37,7 @@ use super::{clips, trash, Result, Store, StoreError};
 use crate::boards::order;
 use crate::contracts::Clip;
 
-/// Migration 10's boards half, verbatim — the text `store/migrations.rs` appends after the sync
+/// Migration 10's boards half, verbatim, the text `store/migrations.rs` appends after the sync
 /// half. `a_store_at_the_latest_version_holds_every_board_and_snippet_table` holds the two to one
 /// another on a migrated store, as `sync::persist::SYNC_SCHEMA` is held for the sync half.
 pub const SCHEMA: &str = r#"
@@ -134,7 +134,7 @@ pub const MAX_CLIPS_PER_BOARD: usize = 1_000;
 /// A board's name is a clip's name in length (`clips::NAME_MAX_CHARS`): truncated, not refused.
 pub const NAME_MAX_CHARS: usize = clips::NAME_MAX_CHARS;
 
-/// **Erase everything erases the boards and the snippets too; notes are kept** — the owner's
+/// **Erase everything erases the boards and the snippets too; notes are kept**: the owner's
 /// ruling 3 of 2026-10-29, which reversed the coordinator's first answer to design question 2
 /// ("keep them, as notes are"): "everything" means everything the panel holds but the notes. This
 /// constant is the whole of the decision: `true` makes [`forget_with_history`] keep the live
@@ -144,7 +144,7 @@ pub const NAME_MAX_CHARS: usize = clips::NAME_MAX_CHARS;
 pub const ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS: bool = false;
 
 /// **"Clear history when Dibs quits" erases the history, and keeps the boards' names and the
-/// snippets** — owner ruling 3 is Erase everything's alone (the coordinator, 2026-10-30). The quit
+/// snippets**, owner ruling 3 is Erase everything's alone (the coordinator, 2026-10-30). The quit
 /// empties every board, as it always has: its clips are the history. But a board's name and a
 /// snippet are the user's own writing, as a note is, and a setting that only promised to forget
 /// the clipboard must not take them on every quit. `false` makes the quit's erase
@@ -154,7 +154,7 @@ pub const CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPETS: bool = true;
 /// The tooltip of "Clear history when Dibs quits" (`trash::forget_on_quit`): what it takes and
 /// what it keeps, from [`CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPETS`], so flipping that constant
 /// changes this sentence too. It begins with sync's ruling 8, that the quit's erase is this Mac's
-/// alone (`tests/sync_scope.rs`'s `clear_history_on_quit_says_it_erases_this_mac_only`) — and
+/// alone (`tests/sync_scope.rs`'s `clear_history_on_quit_says_it_erases_this_mac_only`), and
 /// what this Mac already sent stays in the sync folder, which only "Erase synced data" empties.
 pub const CLEAR_ON_QUIT_TOOLTIP: &str = if CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPETS {
     "Erases this Mac's history only: with sync on, your other Macs keep theirs, and a clip changed \
@@ -168,7 +168,7 @@ pub const CLEAR_ON_QUIT_TOOLTIP: &str = if CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPE
      and your snippets are removed too. Notes and Ask conversations are kept."
 };
 
-/// "This row's clip is on a board" — `table` is the alias the clip row has in the statement.
+/// "This row's clip is on a board": `table` is the alias the clip row has in the statement.
 ///
 /// The second half of every eviction predicate (design §3.2), as a macro so each statement stays a
 /// `const` string and the predicate is written once. Membership of a board in its undo window
@@ -187,7 +187,7 @@ pub(crate) use on_a_board;
 pub struct BoardSummary {
     pub id: String,
     pub name: String,
-    /// The clips on it that are in the history now — not ones in the delete window, and not a
+    /// The clips on it that are in the history now, not ones in the delete window, and not a
     /// membership whose clip has not arrived from another Mac yet.
     pub clip_count: u32,
     /// Its first clip's `preview_text`, on one line. A hidden clip's is its name (`set_secret`),
@@ -282,7 +282,7 @@ pub type BoardResult<T> = std::result::Result<T, BoardError>;
 /// SQLite's clock, as `notes` uses it: one clock for every row.
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-/// The name as kept: trimmed, cut to at most [`NAME_MAX_CHARS`] characters — between graphemes, so
+/// The name as kept: trimmed, cut to at most [`NAME_MAX_CHARS`] characters, between graphemes, so
 /// a family emoji or a flag at the cut goes whole rather than in halves. `None` for a blank one.
 pub fn clean_name(name: &str) -> Option<String> {
     use unicode_segmentation::UnicodeSegmentation;
@@ -330,7 +330,7 @@ fn live_board_count(tx: &Transaction<'_>) -> Result<usize> {
     Ok(n.max(0) as usize)
 }
 
-/// The board list's keys, in order — live boards only.
+/// The board list's keys, in order, live boards only.
 fn board_keys(tx: &Transaction<'_>) -> Result<Vec<(String, String)>> {
     let mut stmt = tx.prepare("SELECT id, position FROM boards WHERE deleted_at IS NULL ORDER BY position, id")?;
     let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -506,7 +506,7 @@ pub fn delete(store: &Store, id: &str, now: SystemTime) -> BoardResult<DeletedBo
     Ok(DeletedBoard { id: board.id, name: board.name, clip_count: board.clip_count })
 }
 
-/// `name`, or `name (2)`, `name (3)` … — the first a live board does not hold. For a board coming
+/// `name`, or `name (2)`, `name (3)` …, the first a live board does not hold. For a board coming
 /// back into a list that has since gained its name (⌘Z, or sync's collision rule, design §5.2).
 fn free_name(tx: &Transaction<'_>, name: &str, except: Option<&str>) -> Result<String> {
     if holder(tx, &fold_name(name), except)?.is_none() {
@@ -550,7 +550,7 @@ pub fn undo_delete(store: &Store) -> BoardResult<BoardSummary> {
 }
 
 /// The boards the user deleted that are still in the undo window, by id: a delete sync may not
-/// have heard of — made while it was off — and the reconcile tells (`sync::service`). One an erase
+/// have heard of, made while it was off, and the reconcile tells (`sync::service`). One an erase
 /// took has no row at all.
 pub fn held_ids(store: &Store) -> Result<HashSet<String>> {
     let conn = store.conn();
@@ -574,7 +574,7 @@ fn board_name(tx: &rusqlite::Connection, id: &str) -> Result<Option<String>> {
         .optional()?)
 }
 
-/// A board's clips that are in the history now, in its order, flavours read — as `search` hands
+/// A board's clips that are in the history now, in its order, flavours read, as `search` hands
 /// a page of the history to the panel.
 ///
 /// **Three statements, whatever the board holds**: the board, its clips, and every one of their
@@ -626,7 +626,7 @@ pub fn clips(store: &Store, board_id: &str) -> BoardResult<Vec<Clip>> {
     Ok(out)
 }
 
-/// Every membership of a board, in order, `(hash, position)` — dangling ones included.
+/// Every membership of a board, in order, `(hash, position)`, dangling ones included.
 fn member_keys(tx: &rusqlite::Connection, board_id: &str) -> Result<Vec<(String, String)>> {
     let mut stmt = tx.prepare("SELECT clip_hash, position FROM board_clips WHERE board_id = ?1 ORDER BY position, clip_hash")?;
     let rows = stmt.query_map([board_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -649,7 +649,7 @@ fn live_hash(tx: &rusqlite::Connection, clip_id: &str) -> Result<Option<String>>
         .optional()?)
 }
 
-/// Put clips on a board, at the top, in the order given — one transaction, so all of them or none
+/// Put clips on a board, at the top, in the order given, one transaction, so all of them or none
 /// of them. A clip already on it stays where it is with its first `added_at`; past
 /// [`MAX_CLIPS_PER_BOARD`] the rest are refused and counted, never made room for.
 pub fn add(store: &Store, board_id: &str, clip_ids: &[String]) -> BoardResult<BoardAddOutcome> {
@@ -700,7 +700,7 @@ pub fn add(store: &Store, board_id: &str, clip_ids: &[String]) -> BoardResult<Bo
     Ok(BoardAddOutcome { board, added: fresh.len() as u32, already, refused, missing })
 }
 
-/// Take a clip off a board — the clip stays in the history. `None` when it was not on it.
+/// Take a clip off a board, the clip stays in the history. `None` when it was not on it.
 pub fn remove(store: &Store, board_id: &str, clip_id: &str) -> BoardResult<Option<RemovedMember>> {
     let mut guard = store.conn();
     let tx = guard.transaction()?;
@@ -722,7 +722,7 @@ pub fn remove(store: &Store, board_id: &str, clip_id: &str) -> BoardResult<Optio
 }
 
 /// ⌘Z inside a board: the clip just taken off, back where it was. Refused when the board is gone
-/// or full, or when the clip has been erased since — off the board it was evictable, and a
+/// or full, or when the clip has been erased since, off the board it was evictable, and a
 /// membership put back for it would wait for the next copy of the same text and put *that* on the
 /// board, kept from eviction, which nobody asked for (design §5.2: a re-copy after an erasure is
 /// not on the board, as a re-copy is not pinned). A position that is no longer a valid key goes to
@@ -789,7 +789,7 @@ pub fn move_clip(store: &Store, board_id: &str, clip_id: &str, direction: Direct
     Ok(true)
 }
 
-/// The live boards a clip is on, in board order — the preview pane's line and "Remove from board…".
+/// The live boards a clip is on, in board order, the preview pane's line and "Remove from board…".
 pub fn boards_for_clip(store: &Store, clip_id: &str) -> Result<Vec<BoardRef>> {
     let conn = store.conn();
     let mut stmt = conn.prepare(
@@ -807,7 +807,7 @@ pub fn boards_for_clip(store: &Store, clip_id: &str) -> Result<Vec<BoardRef>> {
 ///
 /// **Ids, not hashes**, though a membership is keyed by hash: a clip keeps its id through a re-key
 /// (a screenshot's caption re-hashes it, and its memberships follow it), and an erased clip's id
-/// is never given to another (uuidv7) — so Erase everything, the delete window's purge and a
+/// is never given to another (uuidv7), so Erase everything, the delete window's purge and a
 /// re-key, which move memberships without a board command, cannot leave the set naming a clip
 /// that is not on a board, or missing one that is. The same text copied again after an erase has
 /// the old hash and a new id.
@@ -824,7 +824,7 @@ pub fn boarded_clip_ids(store: &Store) -> Result<HashSet<String>> {
 
 /// Erase everything's half here (`trash::forget_everything`), in one transaction:
 ///
-/// - every membership — the trigger has already taken those of erased clips, and this takes the
+/// - every membership: the trigger has already taken those of erased clips, and this takes the
 ///   ones whose clip never arrived;
 /// - **every board and snippet waiting in its undo window**, whatever the constant says: the sheet
 ///   promises that what is kept for ⌘Z is erased, and a deleted snippet's body is exactly that;
@@ -854,7 +854,7 @@ fn forget(store: &Store, every_membership: bool, keep_live: bool) -> Result<()> 
     if every_membership {
         tx.execute("DELETE FROM board_clips", [])?;
     } else {
-        // A membership whose clip is not here — synced in before a clip that never arrived — goes
+        // A membership whose clip is not here, synced in before a clip that never arrived, goes
         // as it does with Erase everything: it names a history the erase took.
         tx.execute("DELETE FROM board_clips WHERE NOT EXISTS (SELECT 1 FROM clips c WHERE c.hash = board_clips.clip_hash)", [])?;
     }
@@ -874,7 +874,7 @@ fn forget(store: &Store, every_membership: bool, keep_live: bool) -> Result<()> 
 // The planner (`sync/apply.rs`, S3's) decides *what*; these only write it.
 
 /// A board as another Mac left it: its name (already suffixed by the planner if two live boards
-/// fold to one, design §5.2), its key, and its members `(hash, key)` — with the members stamped at
+/// fold to one, design §5.2), its key, and its members `(hash, key)`, with the members stamped at
 /// or below a clip's tombstone already left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SyncedBoard {
@@ -884,10 +884,10 @@ pub struct SyncedBoard {
     pub members: Vec<(String, String)>,
 }
 
-/// Write a board as sync resolved it: the row, live, and its members replaced by `members` —
+/// Write a board as sync resolved it: the row, live, and its members replaced by `members`:
 /// **except** this Mac's memberships of hidden clips, which never left this Mac (design §3.3) and
 /// so are in no other Mac's view of the board, and any hash in `local_only` (a clip the Nest never
-/// had — an excluded app's). Members may name clips not here yet; they show when the clip arrives.
+/// had, an excluded app's). Members may name clips not here yet; they show when the clip arrives.
 pub fn apply_synced(store: &Store, board: &SyncedBoard, local_only: &HashSet<String>) -> Result<()> {
     let mut guard = store.conn();
     let tx = guard.transaction()?;
@@ -940,7 +940,7 @@ pub fn apply_synced(store: &Store, board: &SyncedBoard, local_only: &HashSet<Str
 }
 
 /// A live board as sync publishes it: its name, its key and every membership `(hash, key)`, clips
-/// not arrived yet included — `None` for a board that is not live. What a board's hook reports.
+/// not arrived yet included: `None` for a board that is not live. What a board's hook reports.
 pub fn synced_view(store: &Store, id: &str) -> Result<Option<SyncedBoard>> {
     let conn = store.conn();
     let row: Option<(String, String)> = conn
@@ -1184,7 +1184,7 @@ mod tests {
     }
 
     /// Taken off a board, a clip is evictable; erased before ⌘Z, it is not put back as a membership
-    /// with nothing behind it — which would have put the next copy of the same text on the board.
+    /// with nothing behind it, which would have put the next copy of the same text on the board.
     #[test]
     fn a_clip_erased_after_it_was_taken_off_is_not_put_back_as_a_ghost() {
         let s = Store::open_in_memory().unwrap();
@@ -1320,7 +1320,7 @@ mod tests {
         assert_eq!(names(&s), if ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS { vec!["Acme".to_owned()] } else { vec![] });
     }
 
-    /// Owner ruling 3 (2026-10-29): Erase everything takes the boards — names and all — and the
+    /// Owner ruling 3 (2026-10-29): Erase everything takes the boards, names and all, and the
     /// snippets, hidden ones included; the notes stay, as they always have.
     #[test]
     fn erase_everything_erases_board_names_and_snippets_and_keeps_the_notes() {
@@ -1344,7 +1344,7 @@ mod tests {
         assert_eq!(notes::list(&s, "", 100).unwrap().len(), notes_before, "the notes are kept");
     }
 
-    /// How many statements `f` prepares on `s` — SELECTs, by SQLite's authorizer, which is asked
+    /// How many statements `f` prepares on `s`: SELECTs, by SQLite's authorizer, which is asked
     /// once for each statement as it is prepared: a count of round trips to the store, the same on
     /// every machine.
     pub(crate) fn selects_prepared<T>(s: &Store, f: impl FnOnce() -> T) -> (T, u64) {
@@ -1364,7 +1364,7 @@ mod tests {
         (out, n.load(Ordering::Relaxed))
     }
 
-    /// Bug hunt 040 #20: a board's clips came with one flavour read per clip — 1,001 statements for
+    /// Bug hunt 040 #20: a board's clips came with one flavour read per clip: 1,001 statements for
     /// a full board, on every open and on every `clip:updated` while it was open. Now a full board
     /// costs what an empty one does.
     #[test]
@@ -1385,7 +1385,7 @@ mod tests {
     }
 
     /// Bug hunt 040 #6: a move says whether it gave every board a fresh key, so sync is told of the
-    /// one board that moved — and of all of them only when they all changed.
+    /// one board that moved, and of all of them only when they all changed.
     #[test]
     fn a_move_says_whether_it_respread_the_list() {
         let s = Store::open_in_memory().unwrap();
@@ -1399,7 +1399,7 @@ mod tests {
         assert_eq!(keys.len(), 3, "the respread gave every board its own key");
     }
 
-    /// Bug hunt 040 (nit): a name cut at 64 characters is cut between graphemes — never through a
+    /// Bug hunt 040 (nit): a name cut at 64 characters is cut between graphemes, never through a
     /// family emoji's joiners or a flag's two halves, which drew a lone person or a letter in a box.
     #[test]
     fn a_long_name_is_cut_between_graphemes() {
@@ -1454,7 +1454,7 @@ mod tests {
         assert_eq!(snippets::list(&s).unwrap().len(), live, "the live snippet is the constant's to keep");
     }
 
-    /// "Clear history when Dibs quits" says what its erase takes and keeps — from its own
+    /// "Clear history when Dibs quits" says what its erase takes and keeps, from its own
     /// constant, so the flip stays one line.
     #[test]
     fn the_quit_clear_tooltip_says_what_the_erase_keeps() {
@@ -1468,7 +1468,7 @@ mod tests {
     }
 
     /// Owner ruling 3 is Erase everything's alone: the clear-on-quit tooltip says the quit keeps the
-    /// boards' names and the snippets — and that what this Mac has already sent stays in the sync
+    /// boards' names and the snippets, and that what this Mac has already sent stays in the sync
     /// folder until "Erase synced data", which a quit never touches (sync's ruling 8).
     #[test]
     fn the_quit_clear_tooltip_says_it_keeps_names_and_snippets_and_what_sync_still_holds() {
@@ -1526,7 +1526,7 @@ mod tests {
             /// Design §3.2, the property the one-predicate-in-many-places risk is held by: under any
             /// of the three budgets, alone or together, **no clip on a board is ever evicted**, and
             /// among the clips that may be, eviction takes the oldest and stops when the budget is
-            /// met — so being on a board costs the history nothing but the board's own clips.
+            /// met, so being on a board costs the history nothing but the board's own clips.
             #[test]
             fn no_budget_ever_takes_a_clip_on_a_board(
                 clips_spec in proptest::collection::vec((0u64..30, 1usize..400, any::<bool>(), 0u8..4), 1..40),
@@ -1588,7 +1588,7 @@ mod tests {
             }
         }
 
-        /// The same history, its board clips put on boards or pinned instead — what is left after
+        /// The same history, its board clips put on boards or pinned instead, what is left after
         /// eviction comes to rest, by hash.
         fn kept_after_eviction(
             clips_spec: &[(u64, usize, bool, u8)],
@@ -1628,8 +1628,8 @@ mod tests {
             #![proptest_config(ProptestConfig::with_cases(96))]
 
             /// Design §3.2's other half, as an oracle: **to every budget, being on a board is being
-            /// pinned.** The same history evicted twice — its board clips on boards, then pinned
-            /// instead with no boards — keeps exactly the same clips. The property above bounds
+            /// pinned.** The same history evicted twice, its board clips on boards, then pinned
+            /// instead with no boards, keeps exactly the same clips. The property above bounds
             /// what eviction takes from above; this one also catches it taking more than it must:
             /// a count that forgot to leave the boards' clips out evicts loose clips the budget
             /// never needed gone, and every clip on a board still survives it.
@@ -1665,14 +1665,14 @@ mod tests {
             assert_eq!(clips::pinned_bytes(&s).unwrap(), cost("p") + cost("two") + cost("both"));
         }
 
-        /// An eviction pass over a history whose oldest thousand clips are on a board — the worst
-        /// place for them, since every walk passes over them first — against the same history with
+        /// An eviction pass over a history whose oldest thousand clips are on a board, the worst
+        /// place for them, since every walk passes over them first, against the same history with
         /// those thousand pinned instead. The boards' share of the count and of the kept bytes is
         /// the census, one row; what is left is one probe of `idx_board_clips_hash` for each board
         /// clip a walk passes over, which a pin, in the other half of `idx_clips_pinned_last_copied`,
         /// never costs. Measured at 1.51× (79,541 steps against 52,541). Going lower needs the walks
-        /// to skip board clips by index — a column on `clips` and an index rebuilt over the whole
-        /// history in the migration — which this does not buy; the bound holds it where it is.
+        /// to skip board clips by index, a column on `clips` and an index rebuilt over the whole
+        /// history in the migration, which this does not buy; the bound holds it where it is.
         #[test]
         fn an_eviction_pass_costs_about_what_it_costs_with_pins() {
             let pass = |on_a_board: bool| -> (usize, u64) {
@@ -1702,7 +1702,7 @@ mod tests {
         }
 
         /// What `board_census` must always hold, read the slow way: the live unpinned clips on any
-        /// board, each once, and their cost — the reads it replaced, kept as its oracle.
+        /// board, each once, and their cost, the reads it replaced, kept as its oracle.
         fn census_by_reading(s: &Store) -> (u64, u64) {
             s.conn()
                 .query_row(
@@ -1761,7 +1761,7 @@ mod tests {
             #![proptest_config(ProptestConfig::with_cases(128))]
 
             /// The census is never a number the boards do not bear out, whatever order the writes
-            /// come in — a membership before its clip, a clip re-keyed onto a waiting membership, a
+            /// come in, a membership before its clip, a clip re-keyed onto a waiting membership, a
             /// board purged under its clips, a pin set on a board clip and taken off again.
             #[test]
             fn the_board_census_is_always_what_the_boards_hold(ops in proptest::collection::vec(op(), 1..48)) {
@@ -1881,8 +1881,8 @@ mod tests {
         }
 
         /// The lint that keeps the predicate from being forgotten at the next site: every statement
-        /// that spares pins — `pinned = 0`, and the other ways SQL says it (`NOT pinned`,
-        /// `pinned <> 1`, `pinned IS 0`) — asks about boards beside it, through [`on_a_board!`] or
+        /// that spares pins, `pinned = 0`, and the other ways SQL says it (`NOT pinned`,
+        /// `pinned <> 1`, `pinned IS 0`), asks about boards beside it, through [`on_a_board!`] or
         /// by reading `board_clips` itself. In **every** file of `store/`, `capture/` and `sync/`,
         /// not only the two that have such statements today: the next eviction site is as likely
         /// to be a new file as a new line, and `NOT pinned` read as "no statement here" before.
@@ -1915,7 +1915,7 @@ mod tests {
                     continue;
                 }
                 let source = std::fs::read_to_string(&path).unwrap();
-                // Up to the test module — not the first `#[cfg(test)]`, which in `clips.rs` is a
+                // Up to the test module, not the first `#[cfg(test)]`, which in `clips.rs` is a
                 // test-only method 300 lines above the age and count budgets' statements, so the
                 // lint never read either of them.
                 let code = source.find("\n#[cfg(test)]\nmod ").map_or(source.as_str(), |at| &source[..at]);
@@ -1927,7 +1927,7 @@ mod tests {
                     }
                     found_in.push(format!("{file}:{}", i + 1));
                     // The statement's own lines: a doc comment two lines up that names
-                    // `on_a_board!` — every site has one — is not the statement asking it.
+                    // `on_a_board!`: every site has one, is not the statement asking it.
                     let near = lines[i.saturating_sub(3)..(i + 4).min(lines.len())]
                         .iter()
                         .filter(|l| !l.trim_start().starts_with("//") && !l.trim_start().starts_with("--"))
@@ -1941,7 +1941,7 @@ mod tests {
                     );
                 }
             }
-            // The age, count and byte walks in `clips.rs` — the kept-clip reads are `board_census`
+            // The age, count and byte walks in `clips.rs`, the kept-clip reads are `board_census`
             // now, whose triggers are in `migrations.rs` and `store::boards::SCHEMA`; Clear and the
             // two restore-fit reads in `trash.rs`. Fewer is a lint that stopped reading.
             for (file, at_least) in [("src/store/clips.rs", 3), ("src/store/migrations.rs", 6), ("src/store/trash.rs", 3)] {
@@ -1975,8 +1975,8 @@ mod tests {
         }
 
         /// Capture asks what no eviction can free on every copy (`clips::pinned_bytes`, through
-        /// `capture::limits`), and the count budget asks how many clips it may take. At the cap —
-        /// 64 boards of 1,000 clips — both cost what they cost with no boards at all: the boards'
+        /// `capture::limits`), and the count budget asks how many clips it may take. At the cap,
+        /// 64 boards of 1,000 clips, both cost what they cost with no boards at all: the boards'
         /// part is a census the writes keep, not a read of every membership on every copy.
         #[test]
         fn the_kept_bytes_and_count_cost_the_same_at_the_boards_cap_as_with_none() {
@@ -2007,7 +2007,7 @@ mod tests {
         }
 
         /// Design §9's bound: erasing a history with a thousand clips on boards costs at most 1.5×
-        /// erasing the same history as 0.3.0 had it — no boards, and no erasure trigger running once
+        /// erasing the same history as 0.3.0 had it, no boards, and no erasure trigger running once
         /// a row. The trigger's `DELETE` is one probe of `idx_board_clips_hash` a clip.
         #[test]
         fn erasing_a_history_with_board_clips_costs_at_most_half_as_much_again() {

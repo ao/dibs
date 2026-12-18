@@ -6,7 +6,7 @@
 //! The reader is the one `pandas.read_fwf` uses to infer its column specs: lay the lines
 //! on a grid of display columns (so `山田` takes four), mark a position as a *gutter* when
 //! it is blank in every line, and the runs of non-gutter between the gutters are the
-//! columns. It finds a column whatever its alignment — `ps` right-aligns `PID` and
+//! columns. It finds a column whatever its alignment: `ps` right-aligns `PID` and
 //! left-aligns `TTY`, and both are runs of non-space bounded by all-space.
 //!
 //! Two refinements, each from a real output:
@@ -15,11 +15,11 @@
 //!   over `0:00.05` and `CMD` is left-aligned after it, so no position is blank in every
 //!   line between them and the gutter rule sees one column. When a run's header holds `k`
 //!   words and every data line has at least `k` words in that run, the run is split into
-//!   `k` columns, the last taking the rest — so `CMD`'s `/usr/bin/foo --flag` stays whole.
+//!   `k` columns, the last taking the rest, so `CMD`'s `/usr/bin/foo --flag` stays whole.
 //!   `df`'s `Mounted on` is two header words over one-word data, and stays one column.
 //! - **A run that starts past the end of the first line is part of the cell before.**
 //!   Positions past the end of a short line count as blank, which is what lets a
-//!   left-aligned last column vary in length — but it also means one long command line
+//!   left-aligned last column vary in length, but it also means one long command line
 //!   with spaces in it has "gutters" no other line contradicts. Nothing in the header is
 //!   over them, so they are folded back into the last column.
 //! - **One gutter must be two spaces wide.** Two lines of prose with words of matching
@@ -47,7 +47,7 @@ pub struct AlignedTable {
     /// Every header cell is upper case: `NAME  READY  STATUS`. The house style of
     /// kubectl, docker and ps, and strong evidence the first line is a header.
     pub shouting_header: bool,
-    /// Every row has exactly one filled cell — a column of words that happens to align.
+    /// Every row has exactly one filled cell, a column of words that happens to align.
     pub one_cell_rows: bool,
     /// Some column holds the same lone operator in every row (`=`, `:`, `=>`): aligned
     /// assignments, which are code rather than data.
@@ -144,7 +144,7 @@ pub fn parse(text: &str) -> Option<AlignedTable> {
         spans.push((start, col));
     }
     // A run that starts past the end of the first line is the inside of a long last
-    // cell — `ps`'s command line, with its own spaces — and not a column of its own: no
+    // cell, `ps`'s command line, with its own spaces, and not a column of its own: no
     // header names it. Fold it into the run before.
     let first_end = grid[0].filled.len();
     let mut columns: Vec<(usize, usize)> = Vec::new();
@@ -359,11 +359,11 @@ mod tests {
     #[test]
     fn many_columns_on_many_lines_read_in_bounded_time() {
         // 500 columns × 1,000 lines: each cell's text used to be found by walking the whole
-        // line, so this was a billion steps — quadratic in the columns. A wall-clock bound
+        // line, so this was a billion steps, quadratic in the columns. A wall-clock bound
         // failed on slow cores (684 ms against 400 on a Mac's efficiency cores, under
         // background QoS), so this compares 500 columns with 125: the old walk is about 16×
-        // the time. Today's parser is not linear either — measured on a Mac, doubling the
-        // columns costs 2.6–3.3× (about n^1.5), so 4× the columns is about 9× — so the bound
+        // the time. Today's parser is not linear either, measured on a Mac, doubling the
+        // columns costs 2.6–3.3× (about n^1.5), so 4× the columns is about 9×, so the bound
         // is 12×, between the two. Best of five each, against scheduling noise.
         let table = |cols: usize| format!("{}\n", "ab  ".repeat(cols).trim_end()).repeat(1_000);
         let (small, large) = (table(125), table(500));

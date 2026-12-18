@@ -1,8 +1,8 @@
 //! Tables drawn with pipes: GitHub-flavoured Markdown, and the bordered tables terminals
 //! print (psql, mysql, sqlite's box mode, anything drawn with `│` and `─`).
 //!
-//! One reader for all of them because they are one idea — a cell is what lies between
-//! two `|` — and differ only in their decoration: GFM's delimiter row under the header,
+//! One reader for all of them because they are one idea, a cell is what lies between
+//! two `|`, and differ only in their decoration: GFM's delimiter row under the header,
 //! psql's `----+----`, mysql's `+----+----+`, a box drawing's `├────┼────┤`. Decoration is
 //! recognised and skipped; what is left must be rows of pipes.
 //!
@@ -14,7 +14,7 @@
 use super::table::{first_row_is_header, looks_numeric, Table};
 use super::width::{display_width, pad_end, pad_start};
 
-/// Which kind of pipe table was found — detection scores them differently.
+/// Which kind of pipe table was found, detection scores them differently.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PipeKind {
     /// A GitHub-flavoured Markdown table: a header row and a delimiter row of `---`.
@@ -182,7 +182,7 @@ fn is_border(line: &str) -> bool {
             >= 3
 }
 
-/// `|---|:--:|` — a GFM delimiter row, which [`is_border`] would also accept.
+/// `|---|:--:|`: a GFM delimiter row, which [`is_border`] would also accept.
 fn is_gfm_delimiter(line: &str) -> bool {
     line.contains('|') || line.contains('-') && !line.contains('+')
 }
@@ -216,7 +216,7 @@ pub fn split_cells(line: &str) -> Vec<String> {
     let chars: Vec<char> = trimmed.chars().collect();
     let mut cells = Vec::new();
     let mut cell = String::new();
-    // Whether the last thing read was a pipe that splits — a trailing one is decoration.
+    // Whether the last thing read was a pipe that splits, a trailing one is decoration.
     let mut ended_on_pipe = false;
     let mut i = 0;
     while i < chars.len() {
@@ -269,7 +269,7 @@ fn br_at(chars: &[char]) -> Option<usize> {
         .map(|tag| tag.len())
 }
 
-/// An entity at the start of `chars` — `&amp;`, `&#60;` — decoded (`None` inside for a control
+/// An entity at the start of `chars`, `&amp;`, `&#60;`, decoded (`None` inside for a control
 /// character, which is dropped), and its length.
 fn entity_at(chars: &[char]) -> Option<(Option<char>, usize)> {
     let semi = chars.iter().take(33).position(|c| *c == ';')?;
@@ -290,7 +290,7 @@ const MAX_PADDED_WIDTH: usize = 60;
 
 /// Write a table as GitHub-flavoured Markdown.
 ///
-/// - `|` in a cell is escaped as `\|`, and a line break becomes `<br>` — the only two
+/// - `|` in a cell is escaped as `\|`, and a line break becomes `<br>`, the only two
 ///   ways to keep a cell's content inside its cell.
 /// - Columns are padded to line up (by display width, so CJK and emoji align too), up
 ///   to [`MAX_PADDED_WIDTH`].
@@ -373,11 +373,11 @@ fn push_row(out: &mut String, row: &[String], widths: &[usize], right: &[bool]) 
     }
 }
 
-/// A cell's text, made safe to sit between two pipes on one line — and to be read as text,
+/// A cell's text, made safe to sit between two pipes on one line, and to be read as text,
 /// not as Markdown or HTML, by whatever renders it.
 ///
 /// - `|` and a line break, which would end the cell: `\|` and `<br>`.
-/// - `<`, which would start an HTML tag a renderer runs — Obsidian renders `<img onerror=…>`:
+/// - `<`, which would start an HTML tag a renderer runs: Obsidian renders `<img onerror=…>`:
 ///   `&lt;`. And `&` where it would start an entity, so `&lt;` written in a cell stays the four
 ///   characters rather than becoming `<`: `\&`.
 /// - `*`, `` ` ``, `[`, `]`, `~` and a backslash, which start emphasis, code, links and

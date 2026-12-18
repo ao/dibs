@@ -2,7 +2,7 @@
 import type { ShellProvenance } from "./ShellProvenance";
 
 /**
- * A saved command's placeholders, filled — as positional arguments, never spliced into the text.
+ * A saved command's placeholders, filled, as positional arguments, never spliced into the text.
  * Crosses IPC.
  */
 export type ShellExpansion = { 
@@ -19,6 +19,6 @@ args: Array<string>,
  */
 filled: Array<string>, 
 /**
- * `clip` when text from the clipboard or a selection went in — a second ↵, like a paste.
+ * `clip` when text from the clipboard or a selection went in, a second ↵, like a paste.
  */
 provenance: ShellProvenance, };

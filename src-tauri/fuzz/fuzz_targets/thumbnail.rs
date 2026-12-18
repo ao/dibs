@@ -2,7 +2,7 @@
 //! budget, all run on the capture path for any image an app puts on the pasteboard.
 //!
 //! The decoders' panics are caught by design (`thumbnail.rs` says why), so a caught panic is not a
-//! finding here — `tolerating_caught_panics`. What `catch_unwind` cannot catch is a decode that
+//! finding here: `tolerating_caught_panics`. What `catch_unwind` cannot catch is a decode that
 //! never ends or one that asks for gigabytes, and those stall or kill capture for good; the
 //! fuzzer's `-timeout` and `-rss_limit_mb` are what this target is for.
 //!

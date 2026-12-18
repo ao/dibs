@@ -1,9 +1,9 @@
-//! What happened on this Mac, as the records that say so — and the gate that decides what may leave.
+//! What happened on this Mac, as the records that say so, and the gate that decides what may leave.
 //!
 //! The app tells the engine what the user did (a [`LocalChange`]); the engine queues it durably
 //! (`persist::SyncDb::push_intent`), and at the next round turns it into stamped records with
 //! [`to_records`]. Stamping happens at the ROUND and not at the edit, so every stamp is issued after
-//! the round's pull has raised the counter past everything the Nest holds — including this Mac's
+//! the round's pull has raised the counter past everything the Nest holds, including this Mac's
 //! own segments, re-read after a backup restore or a power cut took the counter back.
 //!
 //! # SECRET AND HIDDEN CLIPS NEVER LEAVE THE MAC
@@ -11,20 +11,20 @@
 //! "Hidden" and "secret" are one flag in Dibs (`meta.secret`), and concealed, transient and
 //! auto-generated pasteboard types never become rows at all (`capture/filter.rs`). [`admit`] is the
 //! gate, a pure function, and `tests/sync_engine.rs` (end to end, with a plaintext scan of the
-//! Nest) and `tests/sync_scope.rs` (the gate itself) are its census — every way a hidden clip's
+//! Nest) and `tests/sync_scope.rs` (the gate itself) are its census, every way a hidden clip's
 //! content could reach a record, each asserted closed:
 //!
-//! * a clip captured while hidden publishes NOTHING — no insert, no preview, no blob;
+//! * a clip captured while hidden publishes NOTHING, no insert, no preview, no blob;
 //! * an edit to a hidden clip (pin, name, ⌥-letter) publishes nothing;
 //! * hiding a clip the Nest already has publishes ONE record, `secret = true`, which carries the
-//!   hash and a boolean and no content — it is what makes the other Macs hide their copy;
+//!   hash and a boolean and no content, it is what makes the other Macs hide their copy;
 //! * un-hiding a clip that never synced publishes it then, as a capture, because it is an ordinary
 //!   clip from that moment;
 //! * a concealed type, or a clip from an app in `sync.excludeApps`, publishes nothing, even if a
-//!   caller passes one (capture should never have made the row — this is the second line);
+//!   caller passes one (capture should never have made the row, this is the second line);
 //! * a clip whose secrecy Dibs cannot judge publishes nothing (`capture::secrecy::uncertain`): a
 //!   copy from a password manager, which capture lets in only with "Never capture from password
-//!   managers" off, and a copy its app marked concealed that an exception let in — and nothing
+//!   managers" off, and a copy its app marked concealed that an exception let in, and nothing
 //!   made from either.
 //!
 //! # STAMPS ARE ISSUED HERE AND NOWHERE ELSE
@@ -70,7 +70,7 @@ pub const SETTINGS: &str = "settings";
 /// The collection "history was erased on that Mac" travels in: what the other Macs are told.
 pub const NOTICES: &str = "notices";
 /// The collection boards travel in: `name`, `position`, and a `clip:<hash>` field per member
-/// holding its key — cleared, it is not a member (the boards and snippets design, §5.1).
+/// holding its key, cleared, it is not a member (the boards and snippets design, §5.1).
 pub const BOARDS: &str = "boards";
 /// The collection snippets travel in: `name`, `body`, and `secret`, always `"true"` or `"false"`
 /// and never cleared, so a tie between a hide and a show resolves to hidden (design §5.2).
@@ -95,7 +95,7 @@ fn id_tail(id: &str) -> String {
 
 /// A name for a board or a snippet from another Mac to wait under, for a round, while another item
 /// on this Mac still holds `name` (`store_history`'s executors): it, cut to fit, with the last
-/// characters of the item's id — which no plan gives, because the suffix rule's are numbers.
+/// characters of the item's id, which no plan gives, because the suffix rule's are numbers.
 pub fn waiting_name(name: &str, id: &str, max_chars: usize, joiner: &str) -> String {
     let suffix = format!("{joiner}{}", id_tail(id));
     let room = max_chars.saturating_sub(suffix.chars().count());
@@ -124,7 +124,7 @@ pub struct BoardNow {
 pub struct MemberNow {
     pub hash: String,
     pub position: String,
-    /// The clip is hidden here, so its membership never leaves this Mac (design §3.3) — or it is
+    /// The clip is hidden here, so its membership never leaves this Mac (design §3.3), or it is
     /// not live here: held in the delete window, where the board keeps it only for ⌘Z, or not on
     /// this Mac at all (`service::board_changed`, `service::SyncService::record`). Either way the
     /// membership is neither published nor taken off, and stays as the Nest has it.
@@ -158,7 +158,7 @@ pub struct LocalFlavor {
     /// The bytes, hex, when the flavour is held inline in `clip_flavors`.
     #[serde(default)]
     pub inline_hex: Option<String>,
-    /// The file holding the bytes, when it is on disk under `blobs/` — read at publish time.
+    /// The file holding the bytes, when it is on disk under `blobs/`, read at publish time.
     #[serde(default)]
     pub path: Option<String>,
 }
@@ -215,14 +215,14 @@ impl fmt::Debug for LocalClip {
 #[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClipFacts {
     /// `meta.filePaths`: the files a file-reference clip names (`capture::classify`). What tells a
-    /// Finder copy's plain text — the files' names — from text of its own (see [`shareable`]).
+    /// Finder copy's plain text, the files' names, from text of its own (see [`shareable`]).
     #[serde(default)]
     pub file_paths: Vec<String>,
     /// `meta.fileCount`: how many files it names, which can be more than `file_paths` lists.
     #[serde(default)]
     pub file_count: usize,
-    /// Made from another clip — a rewrite, a summary, a translation, an answer about it, a
-    /// shortcut's output on it (`sync::derived`) — and what it inherited.
+    /// Made from another clip, a rewrite, a summary, a translation, an answer about it, a
+    /// shortcut's output on it (`sync::derived`), and what it inherited.
     #[serde(default)]
     pub derived: Option<Derivation>,
     /// `meta.markedConcealed`: an app marked the copy concealed and an exception let it in
@@ -254,7 +254,7 @@ pub struct Derivation {
     /// stands when the derived clip is published, not as it stood when it was made.
     #[serde(default)]
     pub apps: Vec<String>,
-    /// A source never leaves this Mac — hidden, a file reference, itself kept here, or gone — so
+    /// A source never leaves this Mac, hidden, a file reference, itself kept here, or gone, so
     /// neither does this.
     #[serde(default)]
     pub kept_here: bool,
@@ -270,7 +270,7 @@ pub enum LocalChange {
     /// with the copies it already counts (`copies`, its `copy_count`), not as one more copy.
     ///
     /// `imported`: a row an import added (Settings › Storage › Import), told as the old history it
-    /// is — never a copy made now — whose seed rule no delete applied here lifts (F5-2, [`capture`]).
+    /// is, never a copy made now, whose seed rule no delete applied here lifts (F5-2, [`capture`]).
     /// Absent in what an earlier build queued, which never told an import as a seed.
     Seeded {
         clip: LocalClip,
@@ -283,27 +283,27 @@ pub enum LocalChange {
     Aliased { hash: String, letter: Option<String>, secret: bool },
     /// Hidden or un-hidden. `clip` is the row, needed when un-hiding a clip that never synced.
     Hidden { hash: String, secret: bool, clip: Option<LocalClip> },
-    /// Deleted by the user — NOT evicted by the history limit, which tells the other Macs nothing.
+    /// Deleted by the user: NOT evicted by the history limit, which tells the other Macs nothing.
     Deleted { hash: String, at: String },
     /// "Undo this import" took this Mac's row `id` of the clip back (F5-2). A delete on the other
     /// Macs only where the import brought the clip to them: decided when it is stamped, against the
-    /// lattice then ([`to_records`]) — a clip another Mac holds of its own stays there.
+    /// lattice then ([`to_records`]), a clip another Mac holds of its own stays there.
     ImportUndone { hash: String, id: String, at: String },
     /// "Erase everything". See [`to_records`] for what the other Macs are told.
     ErasedEverything { at: String, device_name: String },
     /// An "Erase everything" the other Macs were never told of, carried out of a synced copy this
-    /// Mac then retired ("A Mac was lost…") into the copy that replaced it — FIRST, before any
+    /// Mac then retired ("A Mac was lost…") into the copy that replaced it: FIRST, before any
     /// other Mac joins it (`sync::service`). What it erases is named, as the old copy held it
     /// ([`erase_scope`]): the new copy's lattice knows none of it, and a Mac joining with those
     /// clips would otherwise seed them back.
     ErasedCarried { at: String, device_name: String, hashes: Vec<String>, boards: Vec<String>, snippets: Vec<String> },
     /// A note saved. Each field is `Some` when it CHANGED: the hook passes all three and
-    /// [`narrow`] — run when the change is queued — clears the ones the Nest already holds.
+    /// [`narrow`], run when the change is queued, clears the ones the Nest already holds.
     NoteSaved { id: String, title: Option<String>, body: Option<String>, pinned: Option<bool> },
     NoteRemoved { id: String },
     SettingChanged { key: String, value_json: String },
-    /// A board changed here — made, renamed, moved, a clip put on it, moved or taken off, deleted,
-    /// brought back — as it is now, `None` once it is not live. Never queued as it is: [`narrow`]
+    /// A board changed here, made, renamed, moved, a clip put on it, moved or taken off, deleted,
+    /// brought back, as it is now, `None` once it is not live. Never queued as it is: [`narrow`]
     /// makes it the [`LocalChange::BoardEdited`] or [`LocalChange::BoardRemoved`] of what changed.
     /// `seed`: a board that was here when this Mac joined, published only if the Nest has never
     /// heard of it, so joining renames nothing another Mac renamed.
@@ -392,7 +392,7 @@ impl Policy {
         })
     }
 
-    /// Whether `key` — a setting's key, or a pair's ([`IGNORED_APPS_PAIR`]) — syncs on this Mac.
+    /// Whether `key`, a setting's key, or a pair's ([`IGNORED_APPS_PAIR`]), syncs on this Mac.
     ///
     /// ONE ANSWER FOR THE PUBLISH AND THE APPLY. A key in [`NEVER_SYNCED`] never does, whatever
     /// the user put in `sync.settings` and whatever another Mac sends; a key that travels only as
@@ -417,27 +417,27 @@ impl Policy {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Which settings sync — the rulings of 2026-10-29
+// Which settings sync, the rulings of 2026-10-29
 // ---------------------------------------------------------------------------------------------
 
 /// Settings that NEVER sync, even if the user adds them to `sync.settings`. An entry ending in `.`
 /// is a prefix.
 ///
-/// Each belongs to one Mac, and a synced value would be wrong on the other — or worse, would look
+/// Each belongs to one Mac, and a synced value would be wrong on the other, or worse, would look
 /// like the user's own choice there:
 ///
-/// * `hotkey.` — keyboards and layouts differ, and a chord one Mac's OS refuses is a broken hotkey;
-/// * `ai.` — a key lives in one Mac's Keychain, and a synced `ai.enabled` or `ai.defaultProvider`
+/// * `hotkey.`: keyboards and layouts differ, and a chord one Mac's OS refuses is a broken hotkey;
+/// * `ai.`: a key lives in one Mac's Keychain, and a synced `ai.enabled` or `ai.defaultProvider`
 ///   would count as "the user's choice" on the other Mac, which then never turns Apple's on-device
 ///   model on by itself and may send questions to a provider that Mac never chose;
-/// * `shell.` — what runs and how is that Mac's;
-/// * `agenda.`, `shortcuts.` — that Mac's Calendar, Reminders and Shortcuts library, and the
+/// * `shell.`: what runs and how is that Mac's;
+/// * `agenda.`, `shortcuts.`, that Mac's Calendar, Reminders and Shortcuts library, and the
 ///   permissions it granted for them;
-/// * `clipboard.capturePaused` — a pause is said to one Mac;
-/// * `sync.` — one Mac must not be able to turn sync off, or move it, on another;
-/// * folders and paths — `vault.path`, `launcher.searchPaths` (and `sync.folder`, above): paths
+/// * `clipboard.capturePaused`, a pause is said to one Mac;
+/// * `sync.`: one Mac must not be able to turn sync off, or move it, on another;
+/// * folders and paths, `vault.path`, `launcher.searchPaths` (and `sync.folder`, above): paths
 ///   name one Mac's disk;
-/// * `general.launchAtLogin` — a login item is one Mac's.
+/// * `general.launchAtLogin`, a login item is one Mac's.
 ///
 /// Boards' one setting, `hotkey.addToBoard`, is a hotkey, above, and never syncs. Snippets' date
 /// and time formats DO sync, by default (the ruling of 2026-10-29, phase 2): they are how the
@@ -495,7 +495,7 @@ pub fn ignored_apps_pair(apps_json: &str, inverted_json: &str) -> Option<LocalCh
 }
 
 /// The settings to write for one synced setting item: one key, or both halves of the pair. `Err`
-/// for a pair that is not whole — it is never applied half.
+/// for a pair that is not whole, it is never applied half.
 pub fn settings_to_write(key: &str, value_json: &str) -> Result<Vec<(String, serde_json::Value)>, String> {
     if key != IGNORED_APPS_PAIR {
         let value = serde_json::from_str(value_json).map_err(|e| e.to_string())?;
@@ -515,7 +515,7 @@ pub fn settings_to_write(key: &str, value_json: &str) -> Result<Vec<(String, ser
 }
 
 // ---------------------------------------------------------------------------------------------
-// File references — the ruling of 2026-10-29
+// File references, the ruling of 2026-10-29
 // ---------------------------------------------------------------------------------------------
 
 /// The pasteboard types that name a file rather than carry content: what Finder's ⌘C and "Copy the
@@ -568,8 +568,8 @@ fn percent_decoded(s: &str) -> String {
 
 /// Whether `text` says nothing but which files a reference names: each of its lines is one of the
 /// files' paths, `~` paths, `file://` URLs or names. A Finder copy's plain text is the files'
-/// names; "Copy the file"'s is its path. With no path to judge against — no `meta.filePaths` and
-/// no file URL this Mac can read — the text is taken as the reference's: the direction that keeps
+/// names; "Copy the file"'s is its path. With no path to judge against, no `meta.filePaths` and
+/// no file URL this Mac can read, the text is taken as the reference's: the direction that keeps
 /// a file's name on this Mac rather than the one that sends it.
 fn is_reference_text(text: &str, paths: &[String]) -> bool {
     let lines: Vec<&str> = text.split(['\n', '\r']).map(str::trim).filter(|l| !l.is_empty()).collect();
@@ -593,9 +593,9 @@ fn is_reference_text(text: &str, paths: &[String]) -> bool {
 
 /// The clip as it may travel, or `None` when its only content is a reference to a file.
 ///
-/// THE RULING: a clip whose only content is a file reference does not sync — the other Mac has no
+/// THE RULING: a clip whose only content is a file reference does not sync, the other Mac has no
 /// such file. A clip that also carries text of its own syncs WITHOUT its file-reference flavours.
-/// A path copied as text — no file-reference flavour at all — is text, and syncs as text.
+/// A path copied as text, no file-reference flavour at all, is text, and syncs as text.
 pub fn shareable(clip: &LocalClip) -> Option<LocalClip> {
     let references = clip.utis.iter().chain(clip.flavors.iter().map(|f| &f.uti)).any(|u| is_file_reference(u));
     if !references {
@@ -608,8 +608,8 @@ pub fn shareable(clip: &LocalClip) -> Option<LocalClip> {
     let rest: Vec<LocalFlavor> = clip.flavors.iter().filter(|f| !is_file_reference(&f.uti)).cloned().collect();
     let only_reference_text = rest.iter().all(|f| {
         // Finder's icon for the file is the reference's, not content of the clip's own. Only that
-        // type: an image carrying a file URL or a file promise — Photos' ⌘C, a screenshot tool's
-        // Copy — is a picture, and travels without its reference.
+        // type: an image carrying a file URL or a file promise, Photos' ⌘C, a screenshot tool's
+        // Copy, is a picture, and travels without its reference.
         if f.uti == "com.apple.icns" {
             return true;
         }
@@ -618,7 +618,7 @@ pub fn shareable(clip: &LocalClip) -> Option<LocalClip> {
         }
         match f.inline_hex.as_ref().and_then(|h| hex::decode(h).ok()) {
             Some(bytes) => paths_short || is_reference_text(&String::from_utf8_lossy(&bytes), &paths),
-            // Held in a file, not inline: too long to judge here, so it is the reference's — the
+            // Held in a file, not inline: too long to judge here, so it is the reference's, the
             // direction that keeps a list of file names on this Mac.
             None => true,
         }
@@ -649,7 +649,7 @@ pub const CONCEALED_UTIS: &[&str] = &[
 
 /// The gate. Pure: the same change, policy and `known` always answer the same.
 ///
-/// `known(hash)` is "the Nest has heard of this clip" — in the lattice (a clip, a tombstone or a
+/// `known(hash)` is "the Nest has heard of this clip", in the lattice (a clip, a tombstone or a
 /// carried edit for the hash), or, when a change is queued, introduced by a capture still in the
 /// queue. AN EDIT OR A DELETE OF A CLIP THE NEST NEVER HAD TELLS IT NOTHING: a clip refused at
 /// capture (an excluded app, a concealed type) stays refused when it is renamed, pinned, given a
@@ -707,8 +707,8 @@ pub fn admit(change: &LocalChange, policy: &Policy, known: &dyn Fn(&str) -> bool
 /// Whether a clip copied from `bundle_id` stays on this Mac by its app alone: a password manager
 /// (`capture::secrecy`), or an app in `sync.excludeApps` ([`Policy::excludes_app`]).
 ///
-/// One home for the rule, so a path that moves or reads a clip's source app — `admit`, the note
-/// verbs (`stickies::from_clip::kept_here`), a re-copy that would correct the app — cannot apply
+/// One home for the rule, so a path that moves or reads a clip's source app, `admit`, the note
+/// verbs (`stickies::from_clip::kept_here`), a re-copy that would correct the app, cannot apply
 /// one half of it.
 pub fn source_kept_here(policy: &Policy, bundle_id: &str) -> bool {
     crate::capture::secrecy::password_manager(bundle_id).is_some() || policy.excludes_app(bundle_id)
@@ -765,7 +765,7 @@ fn admit_clip(clip: &LocalClip, policy: &Policy) -> Result<(), Refusal> {
 /// will hold once the queue is stamped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QueuedValue {
-    /// `(collection, id, field)` will hold this value, or — `None` — the item is being removed.
+    /// `(collection, id, field)` will hold this value, or, `None`, the item is being removed.
     Field { collection: String, id: String, field: String, value: Option<String> },
     /// A capture of this clip is queued: the Nest will have heard of it, so a board may name it.
     Introduces(String),
@@ -868,7 +868,7 @@ impl HashFacts {
 }
 
 /// The lattice a change is judged against: the engine's, in memory, or as committed in the
-/// database (`persist::SyncDb`) — the queue's door holds no lattice of its own, so it reads what a
+/// database (`persist::SyncDb`), the queue's door holds no lattice of its own, so it reads what a
 /// change needs, and reads it as the last round COMMITTED it: never a copy taken a round before.
 pub trait Held {
     /// The item, if the lattice has an entry for it.
@@ -888,8 +888,8 @@ impl Held for MergeState {
 }
 
 /// The changes still queued, as [`narrow`] reads them: what the Nest will hold once they are
-/// stamped, found by key. It was a scan of the queue — which a seed of a long history makes tens of
-/// thousands long — once for every change queued beside it, and once more for every member of a
+/// stamped, found by key. It was a scan of the queue, which a seed of a long history makes tens of
+/// thousands long, once for every change queued beside it, and once more for every member of a
 /// board, which was minutes at the caps (re-check c).
 #[derive(Debug, Clone, Default)]
 pub struct QueueIndex {
@@ -990,13 +990,13 @@ impl QueueIndex {
     }
 }
 
-/// Keep only what CHANGED, judged against what the Nest will hold when the change is made — the
-/// lattice, with the changes still queued on top — and not when it is stamped. `None` when nothing
+/// Keep only what CHANGED, judged against what the Nest will hold when the change is made, the
+/// lattice, with the changes still queued on top, and not when it is stamped. `None` when nothing
 /// did.
 ///
 /// THE ORDER IS THE FIX. A note saved here is stamped at the next round, after that round's pull. If
 /// "what changed" were judged then, a title another Mac renamed in the meantime would read as
-/// changed HERE — this Mac's save still carries the old title — and the old title would be stamped
+/// changed HERE, this Mac's save still carries the old title, and the old title would be stamped
 /// above the rename and undo it: an edit nobody made, beating one somebody did. Measured by
 /// `notes_and_chosen_settings_sync_and_other_settings_stay_here`, which failed exactly so.
 ///
@@ -1077,7 +1077,7 @@ impl<'a> Facts<'a> {
 
 /// [`narrow`] of a board: what changed of it, judged as `narrow` judges a note. A membership of a
 /// hidden clip is neither published nor taken off (design §3.3); one of a clip the Nest does not
-/// hold live — an excluded app's, a file reference, one only a tombstone names (re-check i) — is
+/// hold live, an excluded app's, a file reference, one only a tombstone names (re-check i), is
 /// not published (§5.4).
 #[allow(clippy::too_many_arguments)]
 fn narrow_board(
@@ -1120,7 +1120,7 @@ fn narrow_board(
 
 /// The key the Nest will hold for `hash` on board `id`, if it will hold it as a member: what the
 /// queue says last ([`QueueIndex::member`]); else the lattice's, if the board is live and the field
-/// is stamped above the clip's tombstone — a member stamped at or below it is not one (design §5.2),
+/// is stamped above the clip's tombstone, a member stamped at or below it is not one (design §5.2),
 /// wherever the field still says it is.
 fn member_held(id: &str, hash: &str, item: Option<&ItemState>, facts: &Facts<'_>, queued: &QueueIndex) -> Option<String> {
     if let Some(queued) = queued.member(id, hash) {
@@ -1135,7 +1135,7 @@ fn member_held(id: &str, hash: &str, item: Option<&ItemState>, facts: &Facts<'_>
 }
 
 /// [`narrow`] of a snippet. A hidden one publishes its hide, once, if the Nest has it shown, and
-/// nothing else — not its name, not its body, not an edit (design §5.4). Shown again, what the
+/// nothing else, not its name, not its body, not an edit (design §5.4). Shown again, what the
 /// Nest does not hold is published with `secret = "false"`.
 ///
 /// A SEED of a hidden snippet is decided again when it is stamped, after the round's pull: a Mac
@@ -1163,7 +1163,7 @@ fn narrow_snippet(id: String, now: Option<SnippetNow>, seed: bool, live: bool, h
 pub struct Clock(pub u64);
 
 impl Clock {
-    /// A round's counter: at or above the durable value and every stamp `lattice` holds — read
+    /// A round's counter: at or above the durable value and every stamp `lattice` holds, read
     /// ONCE, after the pull. (`merge::highest_stamp_seen` of the resolved view is this same number:
     /// every stamp the view shows comes from the lattice.)
     pub fn above(durable: u64, lattice: &MergeState) -> Self {
@@ -1184,7 +1184,7 @@ pub struct PendingBlob {
     pub name: String,
     /// Where the bytes are: inline, or a file read at publish time.
     pub source: BlobSource,
-    /// The clip it is a flavour of: asked about again at publish time — hidden or gone from this
+    /// The clip it is a flavour of: asked about again at publish time, hidden or gone from this
     /// Mac since, it is not published (`LocalHistory::may_publish`).
     pub hash: String,
 }
@@ -1220,10 +1220,10 @@ fn label_meta(label: &Option<String>) -> String {
 /// over `sync.maxBlobBytes`.
 ///
 /// A blob is named `NestKey::blob_name` of `(clip hash, uti, size)`: deterministic without reading a
-/// file that may be megabytes, the same on every Mac that holds the same clip — so a Mac that finds
+/// file that may be megabytes, the same on every Mac that holds the same clip, so a Mac that finds
 /// another Mac's copy of a name in the folder does not send its own (each Mac publishes under its
 /// own `devices/<uuid>/blobs/`, providers.md R15, so a second publish would be a second copy:
-/// `engine::Engine::round`, step 6) — and an HMAC, so the folder never shows a content hash. Two
+/// `engine::Engine::round`, step 6), and an HMAC, so the folder never shows a content hash. Two
 /// Macs holding DIFFERENT bytes under one name (a rich flavour that differs, which `DIBS-M62`
 /// criterion 8 allows) keep each their own locally, and a reader takes the copy in the folder.
 pub fn blob_name_for(key: &NestKey, hash: &str, uti: &str, size: u64) -> String {
@@ -1267,8 +1267,8 @@ fn content_of(clip: &LocalClip, key: &NestKey, max_blob_bytes: u64) -> (ClipCont
 
 /// Turn one admitted change into stamped records. `own` is this device's merge id; `lattice` is
 /// the lattice as the round holds it, with every record stamped before this one already in it.
-/// `applied_a_delete(hash)`: this Mac applied a delete of the clip — another Mac's delete or erase
-/// took it off this Mac (`sync_applied`, `apply::applied_a_delete`) — which the seed rule reads
+/// `applied_a_delete(hash)`: this Mac applied a delete of the clip, another Mac's delete or erase
+/// took it off this Mac (`sync_applied`, `apply::applied_a_delete`), which the seed rule reads
 /// ([`capture`]).
 ///
 /// Refused changes must not reach here; the engine calls [`admit`] first and drops what it refuses.
@@ -1287,7 +1287,7 @@ pub fn to_records(
     };
     match change {
         LocalChange::Captured { clip } => capture(clip, None, lattice, clock, own, key, policy, applied_a_delete, &mut out),
-        // A clip hidden here and seeded — hidden while sync could not hear, or before this Mac
+        // A clip hidden here and seeded, hidden while sync could not hear, or before this Mac
         // joined: its HIDE, if the Nest shows it by now, and never its content (re-check g). What
         // was queued for it carries none ([`seed_of_hidden`]).
         LocalChange::Seeded { clip, .. } if clip.secret => {
@@ -1296,7 +1296,7 @@ pub fn to_records(
             }
         }
         // AN IMPORT IS AN OLD HISTORY (F5-2): what another app held, from before any delete made
-        // since — so a delete or an erase another Mac made wins over it even where this Mac applied
+        // since, so a delete or an erase another Mac made wins over it even where this Mac applied
         // that delete, which for a seed means a copy made here after it. An import is no copy.
         LocalChange::Seeded { clip, copies, imported } => {
             let no_delete_lifts_it = |_: &str| false;
@@ -1328,7 +1328,7 @@ pub fn to_records(
             ));
         }
         // UNDO AN IMPORT, NOT ANOTHER MAC'S COPY (F5-2): a tombstone only where the import's row
-        // alone keeps the clip live in the Nest — the import brought it there. A clip another Mac
+        // alone keeps the clip live in the Nest, the import brought it there. A clip another Mac
         // copied, or this Mac copied before the import under another row, stays on the other Macs;
         // one the Nest holds dead, or never heard of, needs nothing (its seed, still queued, was
         // taken back with the undo, or is not stamped: the row is gone here).
@@ -1343,8 +1343,8 @@ pub fn to_records(
         LocalChange::ErasedEverything { at, device_name } => {
             // TELL THE OTHER MACS, decided 2026-10-28. "Erase everything" is a privacy act, and a
             // history that survives on the laptop and syncs back to the desktop is an erase that
-            // did not happen. So every clip this Mac knows is tombstoned at one stamp — the same
-            // records a delete writes, so the other Macs need no new rule to obey it — and one
+            // did not happen. So every clip this Mac knows is tombstoned at one stamp, the same
+            // records a delete writes, so the other Macs need no new rule to obey it, and one
             // notice says who erased and when, which is what they show. Clips copied on another
             // Mac AFTER it saw this (a higher stamp) survive, as a re-copy after a delete does.
             // Notes are not touched, matching `trash::forget_everything`. What it names is
@@ -1358,7 +1358,7 @@ pub fn to_records(
             erase_records(at, device_name, &scope, clock, own, &mut out);
         }
         LocalChange::NoteSaved { id, title, body, pinned } => {
-            // Only the fields `narrow` kept — the ones that changed when the user saved.
+            // Only the fields `narrow` kept, the ones that changed when the user saved.
             let item = ItemKey::new(NOTES, id);
             let pinned = pinned.map(|p| if p { "true".to_owned() } else { "false".to_owned() });
             for (field, value) in [("title", title), ("body", body), ("pinned", &pinned)] {
@@ -1404,7 +1404,7 @@ pub fn to_records(
             if let Some(position) = position {
                 edit("position".to_owned(), Some(position.clone()), clock);
             }
-            // Asked again now: a member must be a clip the Nest holds live, and not hidden there —
+            // Asked again now: a member must be a clip the Nest holds live, and not hidden there,
             // not one a tombstone alone names (re-check i).
             for (hash, member_key) in set {
                 if lattice.hashes.get(hash).map(HashFacts::of).is_some_and(|f| f.live && !f.secret) {
@@ -1420,7 +1420,7 @@ pub fn to_records(
         }
         LocalChange::SnippetEdited { id, name, body, secret, seed } => {
             let item = ItemKey::new(SNIPPETS, id);
-            // A seed of a snippet the Nest knows says nothing — the Nest's is the snippet — but a
+            // A seed of a snippet the Nest knows says nothing, the Nest's is the snippet, but a
             // hide, made here while sync could not hear (re-check g): that is told if the Nest
             // shows it. A hide-only seed of one the Nest never had tells nobody anything.
             let hide_only = *secret == Some(true) && name.is_none() && body.is_none();
@@ -1452,7 +1452,7 @@ pub fn to_records(
     out
 }
 
-/// Whether an import's row `row_id` alone keeps `slot`'s clip live in the Nest — what undoing that
+/// Whether an import's row `row_id` alone keeps `slot`'s clip live in the Nest, what undoing that
 /// import may tombstone ([`LocalChange::ImportUndone`]): some claim lives above the tombstone, every
 /// one that does is that row's, and no Mac but this one (`own`) has counted a copy of the clip. The
 /// copies are asked too because a Mac that applied the import's insert keeps its id for its own row
@@ -1470,9 +1470,9 @@ fn holds_now<T>(register: &super::merge::Stamped<FieldValue<T>>, incarnation: u6
     !matches!(register.value, FieldValue::NeverSet) && register.stamp.counter > incarnation
 }
 
-/// What "Erase everything" names, as `lattice` holds it: every clip — live, and already deleted,
+/// What "Erase everything" names, as `lattice` holds it: every clip, live, and already deleted,
 /// through `view.pending`, which carries a dead hash's registers, so another Mac's held copy of it
-/// is erased (`apply::plan`) — and every clip a board names, arrived here or not, so a membership
+/// is erased (`apply::plan`), and every clip a board names, arrived here or not, so a membership
 /// synced in before its clip neither outlives the erase nor shows the clip when it arrives. And
 /// the live boards and snippets, where the erase takes them (the owner's ruling 3 of 2026-10-29,
 /// `store::boards::ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS`), by id.
@@ -1505,7 +1505,7 @@ pub fn erase_scope(lattice: &MergeState) -> EraseScope {
 /// An erase's records: each clip of the scope tombstoned at one stamp, `at` its time; each board
 /// and snippet of it removed at that stamp, so the next round does not bring a board or a snippet back
 /// from the other Macs (an edit made on another Mac after it read this is above it, and that
-/// board comes back whole, as a note does); and the notice that says who erased and when — which
+/// board comes back whole, as a note does); and the notice that says who erased and when, which
 /// is also what makes the other Macs ERASE what the tombstones name rather than hold it for ⌘Z
 /// (`apply::plan`'s `erases`). Clear history on quit is this Mac's alone and sends none of this.
 fn erase_records(at: &str, device_name: &str, scope: &EraseScope, clock: &mut Clock, own: &str, out: &mut Translated) {
@@ -1530,9 +1530,9 @@ fn erase_records(at: &str, device_name: &str, scope: &EraseScope, clock: &mut Cl
 ///
 /// AN INSERT SAYS WHAT A COPY SAYS, AND NO MORE. Its pin, name and letter come from this Mac's row
 /// only where the lattice holds nothing for the clip's current life; where it does, the insert
-/// repeats the lattice's pin and says nothing about the name or the letter. Otherwise a copy —
+/// repeats the lattice's pin and says nothing about the name or the letter. Otherwise a copy,
 /// or a Mac joining with a history of its own, whose seed is stamped after the pull that brought
-/// the other Mac's pins — would carry this Mac's stale row above them, and unpin what the user
+/// the other Mac's pins, would carry this Mac's stale row above them, and unpin what the user
 /// pinned elsewhere. Measured by `a_mac_joining_with_history_unpins_nothing_the_other_mac_pinned`.
 /// Pinning, naming and lettering are their own changes, stamped in their own records.
 ///
@@ -1559,11 +1559,11 @@ fn capture(
     let tombstone = slot.and_then(|s| s.tombstone.as_ref());
     let incarnation = tombstone.map_or(0, |t| t.existence_lamport);
     let live = slot.is_some_and(|s| s.claims.values().any(|c| tombstone.is_none_or(|t| c.existence_lamport() > t.existence_lamport)));
-    // A SEED IS NOT A COPY MADE NOW (security #6). It is what this Mac already had — a history from
-    // before it joined, a `dibs.db` restored from before sync, a folder changed — and it is
+    // A SEED IS NOT A COPY MADE NOW (security #6). It is what this Mac already had, a history from
+    // before it joined, a `dibs.db` restored from before sync, a folder changed, and it is
     // stamped after the round's pull, so above every tombstone that pull folded. A clip deleted or
     // erased everywhere stays so: THE TOMBSTONE WINS, and the row stays on this Mac, which never
-    // asked for it to go — unless this Mac APPLIED that delete (`sync_applied` says sync took the
+    // asked for it to go, unless this Mac APPLIED that delete (`sync_applied` says sync took the
     // clip off it), when a copy live here now was made after it: a new life, published. Not for an
     // import (F5-2): its row is another app's old history, made after nothing, and `to_records`
     // asks this rule with an `applied_a_delete` that never says yes. No clock
@@ -1575,7 +1575,7 @@ fn capture(
     }
     // THE RULING OF 2026-10-28: a new life's first copy is this one. A clip nobody has brought back
     // is plainly a new life; one another Mac brought back first is too, for a row of this Mac's that
-    // dates from before the delete — a revival from the delete window keeps its old first copy.
+    // dates from before the delete, a revival from the delete window keeps its old first copy.
     let new_life = tombstone.is_some_and(|t| !live || clip.first_copied_at.as_str() <= t.deleted_at.as_str());
     let own_count = slot.and_then(|s| s.copies.components().get(&(own.to_owned(), incarnation)).copied()).unwrap_or(0);
     let copy_count = match seeded {
@@ -1617,17 +1617,17 @@ fn capture(
 }
 
 /// The settings that sync unless the user chooses otherwise: how Dibs looks and behaves, and
-/// nothing that names this Mac — no folder, no path, no login item, no hotkey (keyboards differ),
+/// nothing that names this Mac, no folder, no path, no login item, no hotkey (keyboards differ),
 /// no AI provider (a key lives in this Mac's Keychain), and no `sync.*` key, which would let one
-/// Mac turn sync off on another. None of it is in [`NEVER_SYNCED`] — asserted, with every key of
+/// Mac turn sync off on another. None of it is in [`NEVER_SYNCED`], asserted, with every key of
 /// the schema given a decision, by `tests/sync_scope.rs`.
 ///
 /// 0.3.0's settings stay out (the ruling of 2026-10-29): `shortcuts.*` and `agenda.*` are one
 /// Mac's library and permissions, and the `ai.*` keys 0.3.0 changed would count as the user's
 /// choice on the other Mac. The ignored-apps list and its polarity are both here, and travel as
 /// one pair ([`IGNORED_APPS_PAIR`]). The other capture filters sync only when chosen (the
-/// orchestrator's ruling, same day): `clipboard.ignoredRegexps` holds literal secrets — a pattern
-/// is often the very token it refuses — and `clipboard.concealedTypeExceptions` would let another
+/// orchestrator's ruling, same day): `clipboard.ignoredRegexps` holds literal secrets, a pattern
+/// is often the very token it refuses, and `clipboard.concealedTypeExceptions` would let another
 /// Mac weaken what this one refuses to record.
 pub const DEFAULT_SYNCED_SETTINGS: &[&str] = &[
     "appearance.highlightMatches",

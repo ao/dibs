@@ -6,7 +6,7 @@
 //! ## The governing rule: a false positive is much worse than a false negative
 //!
 //! Removing a parameter that turns out to be load-bearing produces a URL that
-//! 404s, loses a search query, or lands on the wrong page — and the user finds
+//! 404s, loses a search query, or lands on the wrong page, and the user finds
 //! out *after* pasting it into a message. A tracking parameter that survives
 //! costs them nothing they can perceive. So the list below is deliberately short
 //! and every entry is a parameter with no function other than attribution.
@@ -18,11 +18,11 @@
 //! |---|---|
 //! | `ref` | GitHub, Substack and countless CMSs use it for routing. |
 //! | `s` | The near-universal spelling of "search". |
-//! | `t` | Timestamp on video sites — removing it discards the moment you linked to. |
+//! | `t` | Timestamp on video sites: removing it discards the moment you linked to. |
 //! | `si` | Spotify and YouTube share-id, but also a real parameter elsewhere. |
 //!
 //! `s`, `t` and `si` *are* stripped, but only on the hosts where they are known
-//! to be share identifiers — see [`HOST_SCOPED`]. Host-scoping is what makes it
+//! to be share identifiers, see [`HOST_SCOPED`]. Host-scoping is what makes it
 //! safe to strip the three parameters people most want gone.
 
 use crate::capture::classify::url_host;
@@ -69,7 +69,7 @@ const GLOBAL: &[&str] = &[
 ///
 /// Kept separate from [`GLOBAL`] so that
 /// `no_global_parameter_is_redundant_with_a_prefix` can assert the two lists do
-/// not overlap — a duplicate entry would be dead code hiding in a table nobody
+/// not overlap, a duplicate entry would be dead code hiding in a table nobody
 /// re-reads.
 const GLOBAL_PREFIXES: &[&str] = &["utm_", "mtm_"];
 
@@ -118,7 +118,7 @@ impl Stripped {
 ///
 /// Everything else is preserved byte-for-byte: the scheme, the authority, the
 /// path, the order and encoding of the surviving parameters, and the fragment.
-/// This is a subtractive edit, not a re-serialisation — a URL normaliser would
+/// This is a subtractive edit, not a re-serialisation, a URL normaliser would
 /// change things nobody asked it to.
 ///
 /// Input with no query comes back unchanged with nothing removed, rather than
@@ -141,7 +141,7 @@ pub fn strip_tracking(url: &str) -> Stripped {
 
     // The host is the one before the query. Read from the whole string, `url_host` takes the
     // first `://` it finds, and when the URL's own is not before the `?` that is text inside a
-    // parameter — which this function edits — so a second pass could find another host, and
+    // parameter, which this function edits, so a second pass could find another host, and
     // another host's rules: `a?utm_x=://e.com/&b=://youtu.be/&si=1` lost `si` only on the second
     // strip. Found by the `urls` fuzz target, whose first property is that stripping twice is
     // stripping once.
@@ -413,7 +413,7 @@ mod tests {
     #[test]
     fn an_empty_query_string_is_left_exactly_as_it_was() {
         // `https://example.com/?` has an empty query. There is nothing to strip,
-        // so nothing changes — including the `?`.
+        // so nothing changes, including the `?`.
         let url = "https://example.com/?";
 
         let stripped = strip_tracking(url);
@@ -438,7 +438,7 @@ mod tests {
         // reachable from the CLI. Doing nothing is the only safe answer.
         for input in ["", "not a url", "hello?world", "?utm_source=x"] {
             let stripped = strip_tracking(input);
-            // A bare `?utm_source=x` has no host, so no host rule applies — but
+            // A bare `?utm_source=x` has no host, so no host rule applies, but
             // the global list still does, which is correct: `utm_` is never
             // load-bearing.
             if input == "?utm_source=x" {
@@ -480,7 +480,7 @@ mod tests {
     #[test]
     fn no_host_scoped_parameter_is_already_in_the_global_list() {
         // A duplicate would mean the host rule is dead code, and the *reason*
-        // it is host-scoped — that removing it globally is unsafe — has been
+        // it is host-scoped, that removing it globally is unsafe, has been
         // quietly violated somewhere else in the table.
         for (host, params) in HOST_SCOPED {
             for param in *params {

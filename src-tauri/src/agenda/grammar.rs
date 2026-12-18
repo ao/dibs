@@ -9,28 +9,28 @@
 //!
 //! The rule calc's module docs give, with more at stake here: ↵ on this row *writes to the user's
 //! Reminders*. So every phrase is matched whole, the verbs are fixed (`remind me`, not
-//! `reminder` or `please remind me`), and the near misses stay searches — `meeting notes`,
+//! `reminder` or `please remind me`), and the near misses stay searches: `meeting notes`,
 //! `calendar app`, `agenda for the offsite`, `remind me` on its own, `remind me at 5` with
 //! nothing to be reminded of, `tomorrow never dies`.
 //!
 //! ## Times, read the way the row shows them
 //!
-//! The clock is [`Env::now`] — the Mac's own zone — so every test says what time it is, and the
+//! The clock is [`Env::now`], the Mac's own zone, so every test says what time it is, and the
 //! row always prints the moment it resolved to, so a reading the user did not mean is seen before
 //! ↵ rather than after.
 //!
-//! - `in 20 minutes`, `in 2 hours`, `in an hour`, `in half an hour`, `in 20m` — from now, up to a
+//! - `in 20 minutes`, `in 2 hours`, `in an hour`, `in half an hour`, `in 20m`, from now, up to a
 //!   week.
 //! - `at 5:30pm`, `at 17:30`, `at noon`, `at midnight`. **A bare hour** (`at 8`) on a 12-hour
 //!   clock is **the next time the clock reads it**, morning or evening: at 19:00, `at 8` is in an
-//!   hour, not 8 AM tomorrow (bug hunt 030, mini #11) — and at 10:00, `at 9` is tonight. On a
+//!   hour, not 8 AM tomorrow (bug hunt 030, mini #11), and at 10:00, `at 9` is tonight. On a
 //!   24-hour clock it is the hour as written, and with no day the next time that comes: `at 8`
 //!   after eight is tomorrow's 08:00.
 //! - `today` / `tomorrow`, with or without `at …`. With no time it is a reminder for the day, not
-//!   for a moment in it. `today at 9am` when nine has passed is not a reminder — no row — rather
+//!   for a moment in it. `today at 9am` when nine has passed is not a reminder, no row, rather
 //!   than one that fires the moment it is made; `today at 9` then is tonight's, as above, and
 //!   `today at midnight` is the midnight that ends today. `tomorrow at 5`, on a 12-hour clock with
-//!   no half said, is the daytime reading — 7 to 11 in the morning, 12 to 6 in the afternoon —
+//!   no half said, is the daytime reading, 7 to 11 in the morning, 12 to 6 in the afternoon,
 //!   because a day named ahead is not "the next time the clock reads it".
 //!
 //! The title keeps the user's own case and spacing between words: `call Sam`, not `call sam`.
@@ -40,7 +40,7 @@ use jiff::{Span, Zoned};
 
 use crate::answers::Env;
 
-/// Queries longer than this are not questions — calc's bound, for calc's reason.
+/// Queries longer than this are not questions, calc's bound, for calc's reason.
 pub const MAX_QUERY_BYTES: usize = crate::actions::calc::MAX_QUERY_BYTES;
 
 /// The longest reminder title, in characters.
@@ -61,7 +61,7 @@ pub enum Day {
 pub enum Due {
     /// At a moment, in the Mac's zone.
     At(Zoned),
-    /// On a day, with no time — Reminders' all-day reminder.
+    /// On a day, with no time: Reminders' all-day reminder.
     On(Date),
 }
 
@@ -144,7 +144,7 @@ const TODAY: &[&str] = &[
     "my schedule today",
 ];
 
-/// Tomorrow's agenda, whole — and `tomorrow` on its own, which a launcher sees rarely enough as a
+/// Tomorrow's agenda, whole, and `tomorrow` on its own, which a launcher sees rarely enough as a
 /// search and which the plan names as the question.
 const TOMORROW: &[&str] = &[
     "tomorrow",
@@ -164,7 +164,7 @@ const TOMORROW: &[&str] = &[
 enum When {
     /// `in 20 minutes`.
     In(i64),
-    /// `[today|tomorrow] [at 5pm]` — at least one of the two.
+    /// `[today|tomorrow] [at 5pm]`: at least one of the two.
     At(Option<Day>, Option<Clock>),
 }
 
@@ -206,7 +206,7 @@ fn reminder(typed: &[&str], words: &[String], env: &Env) -> Option<Intent> {
     Some(Intent::Remind { title, due })
 }
 
-/// The title as typed, words joined by one space — refused when it has nothing in it to read, or
+/// The title as typed, words joined by one space, refused when it has nothing in it to read, or
 /// is longer than [`MAX_TITLE_CHARS`].
 fn title_of(words: &[&str]) -> Option<String> {
     let title = words.join(" ");
@@ -244,7 +244,7 @@ fn day_word(word: &str) -> Option<Day> {
     }
 }
 
-/// `20 minutes`, `20 mins`, `20m`, `2 hours`, `an hour`, `half an hour` — in minutes, 1 to
+/// `20 minutes`, `20 mins`, `20m`, `2 hours`, `an hour`, `half an hour`, in minutes, 1 to
 /// [`MAX_AHEAD_MINUTES`].
 fn duration(words: &[&str]) -> Option<i64> {
     let minutes = match words {
@@ -322,7 +322,7 @@ fn half_of(word: &str) -> Option<bool> {
 }
 
 /// The 24-hour hour a clock means, on this user's clock: with a half, as written; with none, on a
-/// 24-hour clock as written, and on a 12-hour one the daytime reading (module docs) — the reading
+/// 24-hour clock as written, and on a 12-hour one the daytime reading (module docs), the reading
 /// for a named day ahead. With no day, or today, [`readings`] gives both halves instead.
 fn hour_24(clock: Clock, twelve: bool) -> i8 {
     match (clock.pm, clock.hour) {
@@ -346,7 +346,7 @@ fn readings(clock: Clock, twelve: bool) -> Vec<i8> {
     }
 }
 
-/// When it is due, on the Mac's clock — or `None` when that moment has already passed today.
+/// When it is due, on the Mac's clock, or `None` when that moment has already passed today.
 fn resolve(when: When, env: &Env) -> Option<Due> {
     let now = &env.now;
     match when {
@@ -375,7 +375,7 @@ fn resolve(when: When, env: &Env) -> Option<Due> {
                     .min()
             };
             match day {
-                // Today at midnight is the midnight that ends today — the one that began it has
+                // Today at midnight is the midnight that ends today, the one that began it has
                 // always passed.
                 Some(Day::Today) if readings(clock, twelve) == [0] && clock.minute == 0 => at(tomorrow, 0).map(Due::At),
                 Some(Day::Today) => next(&[today]).map(Due::At),
@@ -607,7 +607,7 @@ pub(crate) mod tests {
 
     #[test]
     fn in_the_evening_a_bare_hour_is_tonight_and_not_tomorrow_morning() {
-        // At 19:00, "at 8" is in an hour — not 8 AM tomorrow, thirteen hours away.
+        // At 19:00, "at 8" is in an hour, not 8 AM tomorrow, thirteen hours away.
         let evening = env_at("2026-10-27T19:00:00[Asia/Dubai]");
         let intent = parse("remind me at 8 to call Sam", &evening).unwrap();
         assert_eq!(describe(&intent, &evening), "remind “call Sam” Tue 27 Oct 8:00 PM");

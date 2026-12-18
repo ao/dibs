@@ -10,7 +10,7 @@
 //! - **`O_NOFOLLOW | O_NONBLOCK`**: a link at the last component is refused, and a FIFO swapped
 //!   in opens without waiting for a writer and is then refused as not a regular file.
 //! - **A plist's expansion is bounded too** ([`plist_bounded`]). A binary plist can share one
-//!   object between many parents, and `plist`'s reader follows every reference — a few hundred
+//!   object between many parents, and `plist`'s reader follows every reference, a few hundred
 //!   bytes can name a tree of billions of nodes (the reason `recall::source` walks its archives
 //!   itself). So its values, and the bytes of text and data they name, are counted first, and a
 //!   plist over [`MAX_EVENTS`] values or [`EXPANSION`] × its own size is refused before any tree is
@@ -25,7 +25,7 @@ use std::path::Path;
 /// events. Ten times that is room for a release with more languages and nothing like a bomb.
 pub const MAX_EVENTS: usize = 2_000_000;
 
-/// The bytes of the regular file at `path`, if it is at most `max` bytes — or `None` for a file
+/// The bytes of the regular file at `path`, if it is at most `max` bytes, or `None` for a file
 /// that is missing, larger, a link, a FIFO, a device or a directory.
 pub fn bounded(path: &Path, max: u64) -> Option<Vec<u8>> {
     let meta = fs::symlink_metadata(path).ok()?;
@@ -54,10 +54,10 @@ pub fn plist_at(path: &Path, max: u64) -> Option<plist::Value> {
 
 /// How many bytes of text and data a plist may name for each byte of the file: [`EXPANSION`] ×
 /// the file, and never less than [`MIN_TEXT_BYTES`]. Apple's writer shares a string every table
-/// repeats (a key in each of 42 languages), so a real loctable names more than it holds — measured
+/// repeats (a key in each of 42 languages), so a real loctable names more than it holds, measured
 /// on macOS 26.7.1, at most 6.4× for an `InfoPlist` or `Localizable` table, 16.7× for any loctable
 /// in the extensions folder, and under 2.5× for every one over 64 KB;
-/// a shared-reference bomb names thousands of times more — 20 KB naming 67 MB, or a half-megabyte
+/// a shared-reference bomb names thousands of times more: 20 KB naming 67 MB, or a half-megabyte
 /// `Info.plist` naming 38 GB, each under [`MAX_EVENTS`] (re-check #6). So a user-writable
 /// `Info.plist` (512 KB at most) can name 16 MB, never gigabytes.
 pub const EXPANSION: usize = 32;
@@ -67,8 +67,8 @@ pub const MIN_TEXT_BYTES: usize = 1024 * 1024;
 /// past [`EXPANSION`] × its own size in text and data.
 ///
 /// Two passes: the values are counted first, through `plist`'s own deserializer, which is where a
-/// shared-reference bomb shows itself — both counts stop at their bounds, before the tree it names
-/// is ever built (`plist`'s binary reader copies a shared object again for every reference) — and
+/// shared-reference bomb shows itself, both counts stop at their bounds, before the tree it names
+/// is ever built (`plist`'s binary reader copies a shared object again for every reference), and
 /// only a plist that passed is built into a [`plist::Value`].
 pub fn plist_bounded(bytes: &[u8], max_events: usize) -> Option<plist::Value> {
     BUDGET.with(|left| left.set(max_events));

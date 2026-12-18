@@ -9,7 +9,7 @@ import type { Offer } from "./Offer";
  */
 export type UpdateStatus = { 
 /**
- * The running version — `Cargo.toml`'s, the only place a version is written.
+ * The running version: `Cargo.toml`'s, the only place a version is written.
  */
 currentVersion: string, 
 /**

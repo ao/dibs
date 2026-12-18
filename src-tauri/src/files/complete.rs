@@ -1,6 +1,6 @@
 //! A path, completed: the entries of the folder it names that match what follows its last `/`
-//! ([`super::matcher`]'s tiers, folders first within a tier), and — when that folder is not there
-//! — the path read as **fuzzy segments**: `~/s/di/rea` is `~/src/dibs/README.md`.
+//! ([`super::matcher`]'s tiers, folders first within a tier), and, when that folder is not there,
+//! the path read as **fuzzy segments**: `~/s/di/rea` is `~/src/dibs/README.md`.
 //!
 //! ## Bounded per keystroke
 //!
@@ -8,7 +8,7 @@
 //! read, shared by every segment of one path: a folder of 100 000 files costs at most
 //! [`MAX_ENTRIES_PER_DIR`] entries, a path of many segments at most [`Budget::KEYSTROKE`]'s
 //! listings, and a guess that would cost more stops and shows what it has. A name typed whole is
-//! still found past the cap — that is one `stat` of the name itself.
+//! still found past the cap, that is one `stat` of the name itself.
 //!
 //! ## Never a guess into a cloud, a private folder, a disk or an app's data
 //!
@@ -18,7 +18,7 @@
 //! a cloud folder offers the folder itself and stops there (→ then makes it exact). Judged where
 //! the folder really is, so a link to one (`~/Dropbox`) is one.
 //!
-//! The same for the other folders the [`Fence`] stands at — Desktop, Documents, Downloads, a disk
+//! The same for the other folders the [`Fence`] stands at: Desktop, Documents, Downloads, a disk
 //! in `/Volumes`, apps' containers, iCloud: a guess that lands on one offers it, and lists nothing
 //! in it, so `~/d/` is three rows and not three privacy prompts. Typed whole, each is listed.
 
@@ -118,7 +118,7 @@ fn matches_in(dir: &Path, typed: &str, dirs_only: bool, budget: &mut Budget) -> 
     found.into_iter().map(|(c, _)| c).collect()
 }
 
-/// The entries of `dir` matching `partial`, best first, at most `limit` — `dir` listed exactly
+/// The entries of `dir` matching `partial`, best first, at most `limit`: `dir` listed exactly
 /// as typed, so a cloud folder too.
 pub fn in_dir(dir: &Path, partial: &str, limit: usize, budget: &mut Budget) -> Vec<Candidate> {
     let mut found = matches_in(dir, partial, false, budget);
@@ -145,7 +145,7 @@ fn offer(folder: PathBuf) -> Candidate {
     Candidate { path: folder, score: Score { tier: matcher::Tier::InOrder, at: 0, len: 0 }, is_dir: true }
 }
 
-/// Whether the walk through a path's segments stops at `folder` — offers it, and neither lists it
+/// Whether the walk through a path's segments stops at `folder`, offers it, and neither lists it
 /// nor looks for a name in it: a guess (`guessed`) that landed on a folder the fence stands at, or
 /// a cloud folder however it was reached. Where it really is, when its name says neither (one
 /// `realpath`).
@@ -320,8 +320,8 @@ mod tests {
         assert_eq!(names(&got), ["zz-target"]);
     }
 
-    /// The hunt's 1: `~/OneDrive` — a link into `~/Library/CloudStorage`, as some providers and
-    /// some people make one — was not a cloud by its name, so `~/OneDrive/cu/x` listed inside it
+    /// The hunt's 1: `~/OneDrive`, a link into `~/Library/CloudStorage`, as some providers and
+    /// some people make one, was not a cloud by its name, so `~/OneDrive/cu/x` listed inside it
     /// on a guess. Judged where it really is, it is offered and nothing in it is listed.
     #[test]
     fn a_link_into_a_cloud_is_a_cloud_and_nothing_in_it_is_guessed_at() {
@@ -334,7 +334,7 @@ mod tests {
         assert_eq!(got.iter().map(|c| c.path.clone()).collect::<Vec<_>>(), [home.join("OneDrive")]);
     }
 
-    /// The hunt's 2: `~/d/` names no folder, so it is a guess — and the guess listed Desktop,
+    /// The hunt's 2: `~/d/` names no folder, so it is a guess, and the guess listed Desktop,
     /// Documents and Downloads, three privacy prompts at once for folders the user never named.
     /// Offered, and listed when typed; and app data and iCloud the same.
     #[test]

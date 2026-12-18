@@ -4,7 +4,7 @@
  * What macOS has and has not let Dibs do.
  *
  * One struct rather than three commands, because the Permissions pane redraws all
- * of it together and three round trips could report three different moments — the
+ * of it together and three round trips could report three different moments, the
  * user revokes Accessibility in System Settings while the pane is open, and half
  * the pane updates.
  */
@@ -24,6 +24,6 @@ accessibility: boolean,
  */
 pasteboardGated: boolean, 
 /**
- * `"26.6"` — so the pane can name the OS whose rules it is describing.
+ * `"26.6"`, so the pane can name the OS whose rules it is describing.
  */
 osVersion: string, };

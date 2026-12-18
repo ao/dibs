@@ -17,12 +17,12 @@
 //! | Prefix matching, tiers, two per pane and five in All | `matching` |
 //! | **The webview holds an opaque id; Rust writes every URL** from its own catalogue | `ids`, [`SettingsPanes::target`] |
 //! | Opened with `NSWorkspace`, no process, no AppleScript, no prompt | `platform/macos/system_settings.rs` |
-//! | Never read: System Settings' group container (TCC) or System Settings by Apple Events | — |
+//! | Never read: System Settings' group container (TCC) or System Settings by Apple Events | - |
 //! | Built off the main thread; a keystroke reads the snapshot only | [`SettingsPanes::warm`], [`SettingsPanes::search`] |
 //! | `launcher.systemSettings` off: nothing is read, offered or opened | every entry point |
 //!
-//! The "similar things" from design §7 that are verbs rather than panes — Keep Awake, Wi‑Fi on and
-//! off, Start Screen Saver — are `system.*` commands in [`extras`].
+//! The "similar things" from design §7 that are verbs rather than panes, Keep Awake, Wi‑Fi on and
+//! off, Start Screen Saver, are `system.*` commands in [`extras`].
 
 pub mod catalogue;
 pub mod commands;
@@ -58,13 +58,13 @@ pub fn enabled(settings: &Settings) -> bool {
     settings.get_bool(KEY_ENABLED) != Some(false)
 }
 
-/// How long a catalogue is trusted before a panel open checks it again — the languages, the
+/// How long a catalogue is trusted before a panel open checks it again, the languages, the
 /// third-party folders, the facts (a mouse plugged in), an administrator's list. The system
 /// volume itself is sealed and changes only with an OS update, which restarts Dibs.
 pub const STALE_AFTER: Duration = Duration::from_secs(5 * 60);
 
-/// What a refusal says. One sentence for every id that names nothing here — unknown, gone, or
-/// not an id at all — because the user can do the same thing about each: nothing.
+/// What a refusal says. One sentence for every id that names nothing here, unknown, gone, or
+/// not an id at all, because the user can do the same thing about each: nothing.
 pub const GONE: &str = "That setting isn't on this Mac any more.";
 pub const OFF: &str = "System Settings are switched off in Settings › General.";
 /// A third-party `.prefPane`'s second line.
@@ -88,7 +88,7 @@ pub struct SettingsPaneRow {
     pub is_pane: bool,
     /// → shows its pages (or, for General, its panes).
     pub has_pages: bool,
-    /// ⌘C copies its link — every system pane and page; never a third-party `.prefPane`.
+    /// ⌘C copies its link: every system pane and page; never a third-party `.prefPane`.
     pub copyable: bool,
 }
 
@@ -120,8 +120,8 @@ pub struct Snapshot {
     key: Freshness,
 }
 
-/// What a catalogue was built against. A panel open after [`STALE_AFTER`] reads this again —
-/// a handful of cheap calls — and rebuilds only when it changed.
+/// What a catalogue was built against. A panel open after [`STALE_AFTER`] reads this again,
+/// a handful of cheap calls, and rebuilds only when it changed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Freshness {
     os: Option<String>,
@@ -193,7 +193,7 @@ impl SettingsPanes {
         self.builds.load(Ordering::SeqCst)
     }
 
-    /// The current snapshot — `None` while switched off, whatever was built before.
+    /// The current snapshot: `None` while switched off, whatever was built before.
     pub fn snapshot(&self) -> Option<Arc<Snapshot>> {
         if !self.is_enabled() {
             return None;
@@ -202,7 +202,7 @@ impl SettingsPanes {
     }
 
     /// Start a build on a thread of its own when there is no catalogue yet, or when the one there
-    /// is older than [`STALE_AFTER`] — which then rebuilds only if what it was built against
+    /// is older than [`STALE_AFTER`], which then rebuilds only if what it was built against
     /// changed. Returns whether a thread started. Never blocks; never while switched off.
     pub fn warm(self: &Arc<Self>) -> bool {
         if !self.is_enabled() {
@@ -221,7 +221,7 @@ impl SettingsPanes {
         let me = self.clone();
         let started = std::thread::Builder::new().name("settings-panes".into()).spawn(move || me.refresh_now());
         if started.is_err() {
-            // No thread, no rows — said in the log, and the next panel open tries again.
+            // No thread, no rows, said in the log, and the next panel open tries again.
             tracing::warn!("settings panes: could not start the catalogue's thread");
             self.state.lock().unwrap().building = false;
             return false;
@@ -232,7 +232,7 @@ impl SettingsPanes {
     /// Build now, on this thread, if what the catalogue was built against changed (or there is
     /// none). `warm`'s thread body, and the tests' synchronous door.
     ///
-    /// However it ends — a panic in a reader included — `building` is cleared ([`Building`]), so a
+    /// However it ends, a panic in a reader included, `building` is cleared ([`Building`]), so a
     /// panicked build leaves the next panel open free to try again instead of waiting for good on a
     /// thread that is gone (re-check #17).
     pub fn refresh_now(&self) {
@@ -306,7 +306,7 @@ impl SettingsPanes {
         SettingsPanesReply { rows, ready: true }
     }
 
-    /// What an id opens — a URL Rust writes, or a third-party pane's path — or why nothing.
+    /// What an id opens, a URL Rust writes, or a third-party pane's path, or why nothing.
     pub fn target(&self, id: &str) -> Result<OpenTarget, &'static str> {
         if !self.is_enabled() {
             return Err(OFF);

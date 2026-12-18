@@ -21,7 +21,7 @@
 //! # PUBLISHING WITHOUT A HARD LINK (providers.md R9–R13, the orchestrator's ruling 5)
 //!
 //! A sealed object is published by an EXCLUSIVE RENAME of a whole temporary: atomic, `EEXIST` on an
-//! existing name like `link(2)`, and — unlike a hard link — never two directory entries for one
+//! existing name like `link(2)`, and, unlike a hard link, never two directory entries for one
 //! file, which Box Drive refuses to sync [B5]; FAT, exFAT and SMB have no hard links at all
 //! (measured, [N1]). Where the volume lacks it, the ladder of [`PublishMethod`] steps down, chosen
 //! once per folder by a probe in the staging folder: a hard link then an unlink; on a network share
@@ -30,15 +30,15 @@
 //! `tests/sync_disk_images.rs`.
 //!
 //! And the temporary is STAGED OUTSIDE the Nest whenever this Mac's own folder for it is on the
-//! Nest's volume (R12) — iCloud Drive and every `~/Library/CloudStorage` provider — so no `.tmp`
+//! Nest's volume (R12), iCloud Drive and every `~/Library/CloudStorage` provider, so no `.tmp`
 //! ever enters a folder Dropbox, Google Drive or Syncthing would upload. A Nest on another volume
 //! stages inside, in this device's own `devices/<uuid>/staging.tmp/` (never at the root, which
 //! every Mac would make: R15), marked for File Providers to ignore.
 //!
 //! # THE FOLDER IS NOT TRUSTED (the 0.4.0 security review, items #1, #4 and #14)
 //!
-//! Anyone who can write the folder — a shared Dropbox or OneDrive folder's other members, a NAS, a
-//! sync client gone wrong — can put anything in it. Nobody without the secret can make an object
+//! Anyone who can write the folder, a shared Dropbox or OneDrive folder's other members, a NAS, a
+//! sync client gone wrong, can put anything in it. Nobody without the secret can make an object
 //! that OPENS (`sync/crypto.rs`), so what is left is what a file can do to a reader before it is
 //! opened, and to a writer:
 //!
@@ -52,9 +52,9 @@
 //!   its `fstat` checked, for one swapped in between.
 //! * **Every read is bounded** ([`Nest::get_bounded`]), refused on the file's length before a byte
 //!   is read; a sparse gigabyte at a retirement statement's name costs one `lstat`.
-//! * **The walk enters only Dibs's own shapes** — `devices/<dir>/` and `devices/<dir>/blobs/`,
+//! * **The walk enters only Dibs's own shapes**: `devices/<dir>/` and `devices/<dir>/blobs/`,
 //!   and a provider's copy of either (`devices 2`, R17), listed under the copy's name for the engine
-//!   to report — never a staging folder, and refuses a folder of more than [`MAX_LISTED_ENTRIES`].
+//!   to report, never a staging folder, and refuses a folder of more than [`MAX_LISTED_ENTRIES`].
 //! * **A case-only rename** (`devices` → `Devices`) on a case-insensitive volume is the same
 //!   directory, and is listed under Dibs's own lowercase name, so nothing stops; on a
 //!   case-sensitive volume it is another directory, listed under its own name, which the engine
@@ -68,7 +68,7 @@
 //! # No execute bit, ever
 //!
 //! `DIBS-M71` criterion 6 requires that no file `LocalFolder` writes carry an
-//! execute bit, and the hazard is sourced against Google Drive — one of the
+//! execute bit, and the hazard is sourced against Google Drive, one of the
 //! four providers the setup flow names. This file satisfies it **by
 //! construction rather than by chmod**: [`std::fs::File::create`] and
 //! `OpenOptions::create_new` never set an execute bit on any platform, so there
@@ -93,7 +93,7 @@ use crate::sync::{keys, DeviceUuid, NestFolderReason, SyncError};
 /// user's year is tens of thousands of segments and images), and short of a folder someone filled.
 pub const MAX_LISTED_ENTRIES: usize = 1_000_000;
 
-/// What a sync provider knows about a file that a filesystem does not say — the one part of a
+/// What a sync provider knows about a file that a filesystem does not say, the one part of a
 /// folder transport that is iCloud's and not POSIX's.
 ///
 /// A trait so the folder stays portable and so the faults are testable:
@@ -170,7 +170,7 @@ pub trait FolderProvider: Send + Sync + fmt::Debug {
     }
 
     /// Whether the service carrying the folder has taken `path` (the final round's L9): on iCloud
-    /// Drive and the File Provider services, what macOS says of the file's upload — done, still to
+    /// Drive and the File Provider services, what macOS says of the file's upload, done, still to
     /// come, or refused and why (a full iCloud storage plan, say). A plain folder knows nothing.
     fn upload_state(&self, _path: &Path) -> UploadState {
         UploadState::Unknown
@@ -190,7 +190,7 @@ pub enum UploadState {
     Refused(String),
 }
 
-/// `EDQUOT`: over a quota — a share's, a provider volume's.
+/// `EDQUOT`: over a quota, a share's, a provider volume's.
 fn is_over_quota(e: &io::Error) -> bool {
     e.raw_os_error() == Some(libc::EDQUOT)
 }
@@ -233,7 +233,7 @@ impl PublishMethod {
 pub struct Volume {
     /// `f_fstypename` on macOS (`apfs`, `hfs`, `msdos`, `exfat`, `smbfs`…); empty where unknown.
     pub fs: String,
-    /// A network volume: SMB, AFP, NFS, WebDAV — not `MNT_LOCAL`.
+    /// A network volume: SMB, AFP, NFS, WebDAV, not `MNT_LOCAL`.
     pub network: bool,
     /// Where it is mounted (`/Volumes/<name>` for a drive), where known.
     pub mount: Option<PathBuf>,
@@ -241,7 +241,7 @@ pub struct Volume {
     pub case_sensitive: Option<bool>,
 }
 
-/// `from` to `to`, refusing an existing `to`, by the kernel — or an `Unsupported` error where the
+/// `from` to `to`, refusing an existing `to`, by the kernel, or an `Unsupported` error where the
 /// system has no such rename.
 pub fn rename_exclusive(from: &Path, to: &Path) -> io::Result<()> {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -410,7 +410,7 @@ pub struct LocalFolder {
     /// [`MAX_LISTED_ENTRIES`], or lower in a test.
     entry_limit: usize,
     /// A folder of this Mac's own, outside the Nest, to stage temporaries in when it is on the
-    /// Nest's volume (R12) — so no `.tmp` ever enters a folder Dropbox, Google Drive or Syncthing
+    /// Nest's volume (R12), so no `.tmp` ever enters a folder Dropbox, Google Drive or Syncthing
     /// would upload. `None`: staged inside, in this device's `staging.tmp/`.
     outside_staging: Option<PathBuf>,
     /// Whether a hard link may publish here at all (not on Box Drive, [B5]).
@@ -473,7 +473,7 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 /// A read the provider could not satisfy yet (R18): `ETIMEDOUT` (offline, or slow), `EDEADLK` (this
-/// process may not materialise a placeholder). "Not downloaded yet", retried — never damage.
+/// process may not materialise a placeholder). "Not downloaded yet", retried, never damage.
 fn not_on_this_mac_yet(e: &io::Error) -> bool {
     #[cfg(unix)]
     {
@@ -610,21 +610,21 @@ impl LocalFolder {
         self
     }
 
-    /// A lower limit on what a listing walks than [`MAX_LISTED_ENTRIES`] — for a test, which cannot
+    /// A lower limit on what a listing walks than [`MAX_LISTED_ENTRIES`], for a test, which cannot
     /// make a million files.
     pub fn with_entry_limit(mut self, limit: usize) -> Self {
         self.entry_limit = limit.min(MAX_LISTED_ENTRIES);
         self
     }
 
-    /// Stage temporaries in `dir` — a folder of this Mac's own, beside `dibs.db` — whenever it is
+    /// Stage temporaries in `dir`, a folder of this Mac's own, beside `dibs.db`, whenever it is
     /// on the Nest's volume (R12); inside the Nest otherwise.
     pub fn with_outside_staging(mut self, dir: impl Into<PathBuf>) -> Self {
         self.outside_staging = Some(dir.into());
         self
     }
 
-    /// A Mac that JOINED this Nest: it never makes the shared `devices/` folder (R8, R15) — the
+    /// A Mac that JOINED this Nest: it never makes the shared `devices/` folder (R8, R15), the
     /// Mac that started the Nest made it, and the provider brings it. Its own folder inside, it makes.
     pub fn as_joiner(mut self) -> Self {
         self.makes_skeleton = false;
@@ -642,13 +642,13 @@ impl LocalFolder {
         *lock(&self.method)
     }
 
-    /// Whether temporaries are staged outside the Nest — known once one has been written.
+    /// Whether temporaries are staged outside the Nest, known once one has been written.
     pub fn stages_outside(&self) -> Option<bool> {
         lock(&self.staged).as_ref().map(|s| matches!(s, Staged::Outside(_)))
     }
 
-    /// Where temporaries go (R12): this Mac's own folder when it is on the Nest's volume — iCloud
-    /// Drive and every `~/Library/CloudStorage` provider on the boot volume — so no `.tmp` ever
+    /// Where temporaries go (R12): this Mac's own folder when it is on the Nest's volume, iCloud
+    /// Drive and every `~/Library/CloudStorage` provider on the boot volume, so no `.tmp` ever
     /// enters a folder Dropbox, Google Drive or Syncthing would upload; otherwise (a drive, a share,
     /// a provider on an external disk) inside, in this device's own `staging.tmp/`. Decided once
     /// the Nest exists, and an earlier run's leftovers in either are swept then (R30).
@@ -720,8 +720,8 @@ impl LocalFolder {
         Ok(from)
     }
 
-    /// How this folder publishes: probed once, in the folder its temporaries are staged in — the
-    /// Nest's own volume either way — and remembered (R10–R11). The probe's names are temporaries
+    /// How this folder publishes: probed once, in the folder its temporaries are staged in, the
+    /// Nest's own volume either way, and remembered (R10–R11). The probe's names are temporaries
     /// of this device's, in the staging folder, which no reader looks at, and they are removed.
     fn method_in(&self, staging_dir: &Path, anchored: Option<&fs::File>) -> io::Result<PublishMethod> {
         let mut slot = lock(&self.method);
@@ -860,8 +860,8 @@ impl LocalFolder {
     /// The nonce started as a bare in-process counter, which made the name
     /// unique per (device, attempt-within-this-process). **A container run
     /// found that insufficient.** Two Dibs processes holding the same device
-    /// id — which is the Migration-Assistant case this whole design exists to
-    /// survive — both start their counter at 0, so both mint
+    /// id, which is the Migration-Assistant case this whole design exists to
+    /// survive, both start their counter at 0, so both mint
     /// `…log-000000.dibs.<uuid>.0.tmp` and the second one's `create_new` fails
     /// on the *temporary* key. The publish then fails for the wrong reason: a
     /// backend I/O error about a temporary file, instead of the
@@ -871,7 +871,7 @@ impl LocalFolder {
     /// `DIBS-M58:66` states the requirement: two of the app's processes on two
     /// Macs share no mutex, so one fixed temporary name in a shared folder is
     /// the one place `DIBS-M56`'s exclusive-path property could be broken by
-    /// this row's own mechanism — and a per-process counter is a fixed name
+    /// this row's own mechanism, and a per-process counter is a fixed name
     /// once you have two processes.
     ///
     /// `std::process::id()` is `std` on all three targets, so this costs no
@@ -890,7 +890,7 @@ impl LocalFolder {
 
     /// Resolve a key to a path, refusing anything that could escape the root.
     ///
-    /// Keys come from [`keys`], which composes only safe shapes — but this is a
+    /// Keys come from [`keys`], which composes only safe shapes, but this is a
     /// `pub` type whose `&str` argument any caller can supply, and "the only
     /// caller is careful" is the kind of claim that stops being true in a year.
     /// So the check is here, where the path is built, rather than relied upon
@@ -952,7 +952,7 @@ impl LocalFolder {
         // ENOSPC is 28 on macOS and Linux; Windows says ERROR_DISK_FULL (112) or
         // ERROR_HANDLE_DISK_FULL (39). `ErrorKind::StorageFull` would say it portably and is
         // newer than this crate's MSRV.
-        // EDQUOT too — 69 on macOS, 122 on Linux — the "disk" a quota'd share or a provider's
+        // EDQUOT too, 69 on macOS, 122 on Linux, the "disk" a quota'd share or a provider's
         // volume says is full (the final round's L9): the remedy is the same, room.
         if matches!(e.raw_os_error(), Some(28) | Some(39) | Some(112)) || is_over_quota(e) {
             return NestError::DiskFull;
@@ -983,8 +983,8 @@ impl LocalFolder {
         Self::io(key, error)
     }
 
-    /// The first directory between the root and `key`'s object that is not a real directory — a
-    /// link, or a file — if there is one. A directory that does not exist ends the check: nothing
+    /// The first directory between the root and `key`'s object that is not a real directory, a
+    /// link, or a file, if there is one. A directory that does not exist ends the check: nothing
     /// below it exists either.
     fn crooked_parent(&self, key: &str) -> Option<PathBuf> {
         let mut dir = self.root.clone();
@@ -1205,8 +1205,8 @@ impl LocalFolder {
     /// Every object in the shapes Dibs writes, and the files beside them. Shape-bounded, so a
     /// directory planted anywhere else is never entered (review item #1).
     fn walk(&self) -> Result<Vec<NestObject>, NestError> {
-        // R29: a stamp is given only once it is older than the coarsest clock a volume keeps — FAT32
-        // rounds down to two seconds (measured), HFS+ and the providers' APIs to one — because two
+        // R29: a stamp is given only once it is older than the coarsest clock a volume keeps, FAT32
+        // rounds down to two seconds (measured), HFS+ and the providers' APIs to one, because two
         // writes inside one tick share it, and a reader that trusted an unchanged length and stamp
         // kept what it read before the second. Younger, or in the future: no stamp, read again.
         let now = (self.clock)();
@@ -1231,13 +1231,13 @@ impl LocalFolder {
         };
         for (top, top_path, meta) in self.entries_of(&self.root, &mut budget, true)? {
             if let Some(meta) = meta {
-                // A stray file at the root — a `.DS_Store` — is reported, and declined above.
+                // A stray file at the root, a `.DS_Store`, is reported, and declined above.
                 out.push(object(top, &meta));
                 continue;
             }
             // `devices/`, the one folder of Dibs's at the root (providers.md R15), chosen
-            // case-insensitively — a renamed `Devices` on a case-sensitive volume is still walked,
-            // under its own name, for the engine to report — and a copy of it a provider made
+            // case-insensitively, a renamed `Devices` on a case-sensitive volume is still walked,
+            // under its own name, for the engine to report, and a copy of it a provider made
             // (`devices 2`, R17), walked under the copy's name for the engine to report, never read.
             let lower = top.to_ascii_lowercase();
             let of = |name: &str| crate::sync::providers::duplicate_of(name).map(str::to_ascii_lowercase);
@@ -1401,13 +1401,13 @@ impl LocalFolder {
         if facts.kind != crate::fs_anchor::EntryKind::Regular {
             return Err(NestError::Unreadable { key: key.to_owned(), why: "it is not a regular file".into() });
         }
-        // Refused on the length the folder lists — for an iCloud placeholder, the length it would
-        // download to — before anything is read or asked for.
+        // Refused on the length the folder lists, for an iCloud placeholder, the length it would
+        // download to, before anything is read or asked for.
         if facts.len > at_most {
             return Err(NestError::TooLarge { key: key.to_owned(), len: facts.len });
         }
         // ASKED BEFORE READING. A read of a dataless file blocks this thread until iCloud has
-        // downloaded it, or fails when offline — so the poll loop would stall on the first evicted
+        // downloaded it, or fails when offline, so the poll loop would stall on the first evicted
         // segment. A placeholder is reported, a download requested by the caller, and the object
         // read on a later poll.
         if self.provider.is_placeholder_checked(&path, facts) {
@@ -1473,8 +1473,8 @@ fn probe_publish_beneath(
     found
 }
 
-/// The publish method `dir`'s volume allows (R10–R11): probed in `dir` — a folder on that volume
-/// this Mac may write, its staging folder — with temporaries' names no reader looks at, removed
+/// The publish method `dir`'s volume allows (R10–R11): probed in `dir`, a folder on that volume
+/// this Mac may write, its staging folder, with temporaries' names no reader looks at, removed
 /// after. What [`LocalFolder::publish_method`] records, and what checking a folder before it is
 /// chosen says will happen there (`SyncService::check_folder`).
 pub fn probe_publish(dir: &Path, provider: &dyn FolderProvider, links_allowed: bool) -> io::Result<PublishMethod> {
@@ -1545,8 +1545,8 @@ fn sweep_stale_temporaries_beneath(
     }
 }
 
-/// R30, DIBS-M58 c5: an earlier run's temporaries in a staging folder of this Mac's — over `floor`
-/// old and written by another process — are removed. This process's own are never touched: a
+/// R30, DIBS-M58 c5: an earlier run's temporaries in a staging folder of this Mac's, over `floor`
+/// old and written by another process, are removed. This process's own are never touched: a
 /// publish of this run may be writing one. In the Nest (`owner`), only this device's: a peer's
 /// temporary is the peer's to sweep, and an hour is far longer than any write of this device's.
 fn sweep_stale_temporaries(dir: &Path, floor: std::time::Duration, owner: Option<&DeviceUuid>) {
@@ -1557,8 +1557,8 @@ fn sweep_stale_temporaries(dir: &Path, floor: std::time::Duration, owner: Option
         if temporary_writer(&name).is_none_or(|writer| writer == ours) {
             continue;
         }
-        // In the Nest only this device's own — its temporaries, and the publish probes that run in
-        // its own staging folder (`probe_publish`'s names, #12) — never a peer's.
+        // In the Nest only this device's own, its temporaries, and the publish probes that run in
+        // its own staging folder (`probe_publish`'s names, #12), never a peer's.
         let probe = name.starts_with("probe-");
         if owner.is_some_and(|device| !probe && keys::temp_owner(&name).as_ref() != Some(device)) {
             continue;
@@ -1576,8 +1576,8 @@ fn sweep_stale_temporaries(dir: &Path, floor: std::time::Duration, owner: Option
     }
 }
 
-/// A staging folder inside the Nest is marked for every File Provider to ignore —
-/// `com.apple.fileprovider.ignore#P`, which Dropbox documents [D10] — so a provider on an external
+/// A staging folder inside the Nest is marked for every File Provider to ignore,
+/// `com.apple.fileprovider.ignore#P`, which Dropbox documents [D10], so a provider on an external
 /// drive does not upload a temporary. On the folder only, never on a file: the attribute travels
 /// with a file, and one moved into place would be deleted from the server and every other Mac.
 fn ignore_for_file_providers(dir: &Path) {
@@ -1820,7 +1820,7 @@ impl Nest for LocalFolder {
             file.sync_all()
         });
         if let Err(e) = result {
-            // A write that failed part-way — the disk filled, the volume went away — leaves a
+            // A write that failed part-way, the disk filled, the volume went away, leaves a
             // fragment. It is under a name no reader looks at, and it is removed here rather than
             // left for a sweep, because a full disk is exactly when its bytes matter.
             #[cfg(unix)]
@@ -1955,8 +1955,8 @@ impl Nest for LocalFolder {
         self.provider.request_download_file(&path, file).map_err(|error| Self::io(key, &error))
     }
 
-    /// This device's `devices/<uuid>/staging.tmp/`: its regular files — temporaries and probes a
-    /// crashed run left — then the folder. Never through a link, and never another device's.
+    /// This device's `devices/<uuid>/staging.tmp/`: its regular files, temporaries and probes a
+    /// crashed run left, then the folder. Never through a link, and never another device's.
     fn clear_staging(&self) -> Result<(), NestError> {
         #[cfg(unix)]
         {
@@ -2013,7 +2013,7 @@ impl Nest for LocalFolder {
 /// `DIBS-M71` criterion 2 be tested in a temporary directory.
 #[derive(Debug, Clone, Default)]
 pub struct FolderGuards {
-    /// Dibs's own support directory — a folder a reinstall deletes.
+    /// Dibs's own support directory: a folder a reinstall deletes.
     pub app_support_dir: Option<PathBuf>,
     /// The directory holding `settings.json`.
     pub settings_dir: Option<PathBuf>,
@@ -2024,7 +2024,7 @@ pub struct FolderGuards {
 /// `DIBS-M71` criterion 2's five rejections, plus one the criterion implies
 /// without naming. Each rejection says **which** one it is, because
 /// criterion 4 requires the surface to tell the user the reason and name the
-/// folder — and forbids offering "turn the Nest off" as the remedy.
+/// folder, and forbids offering "turn the Nest off" as the remedy.
 ///
 /// The last two of the five are the ones a builder omits, and they are the two
 /// that actually destroy something:
@@ -2032,7 +2032,7 @@ pub struct FolderGuards {
 /// * a Nest **inside** the app's own support directory is a folder a reinstall
 ///   deletes, so the user's synced history goes with the app;
 /// * a Nest **containing** `settings.json` is a replicating folder writing into
-///   the file the settings store renames into place — a sync daemon and
+///   the file the settings store renames into place, a sync daemon and
 ///   Dibs's own configuration writer fighting over one path.
 pub fn validate_folder(path: &Path, guards: &FolderGuards) -> Result<(), SyncError> {
     validate_folder_with(path, guards, true, false)
@@ -2046,7 +2046,7 @@ pub fn validate_folder_unwritten(path: &Path, guards: &FolderGuards) -> Result<(
 }
 
 /// [`validate_folder_unwritten`] of the folder a Nest is to be MADE in (the final re-check's P9): it
-/// is not the Nest, so a `settings.json` of the user's in it — in a whole Dropbox, say — is no
+/// is not the Nest, so a `settings.json` of the user's in it, in a whole Dropbox, say, is no
 /// reason to refuse; the Nest inside it holds none. Dibs's own support folder still is.
 pub fn validate_parent_of_nest(path: &Path, guards: &FolderGuards) -> Result<(), SyncError> {
     validate_folder_with(path, guards, false, true)
@@ -2086,15 +2086,15 @@ fn validate_folder_with(path: &Path, guards: &FolderGuards, probe: bool, parent:
     // rejections, and requires that each rejection name **which** of the five
     // it is. On a real machine those two cases are **the same directory**:
     // `SettingsStore::persist` writes `settings.json` into `app_config_dir()`,
-    // beside `dibs.db`. So a product that passes its honest guards — the same
-    // path for both — can only ever report one of the two reasons for that
+    // beside `dibs.db`. So a product that passes its honest guards, the same
+    // path for both, can only ever report one of the two reasons for that
     // directory, and the criterion's five-distinct-reasons requirement is
     // unsatisfiable on the natural reading unless the order is chosen
     // deliberately. The spec does not notice this.
     //
     // Settings first, because when both apply the settings reason names a
-    // concrete immediate harm — a sync daemon and Dibs's own configuration
-    // writer fighting over one file, across machines, silently — where the
+    // concrete immediate harm, a sync daemon and Dibs's own configuration
+    // writer fighting over one file, across machines, silently, where the
     // support-directory reason names a category of future harm. A
     // *subdirectory* of the support directory holds no `settings.json`, so it
     // still reports `InsideAppSupport`, and both reasons stay reachable.
@@ -2123,7 +2123,7 @@ fn validate_folder_with(path: &Path, guards: &FolderGuards, probe: bool, parent:
         return if writable(&resolved) { Ok(()) } else { reject(NestFolderReason::NotWritable) };
     }
 
-    // Writability, probed rather than inferred from mode bits — which is both
+    // Writability, probed rather than inferred from mode bits, which is both
     // portable and the only honest test, since an ACL can contradict a mode.
     let probe = resolved.join(".dibs-write-probe.tmp");
     match fs::OpenOptions::new()
@@ -2146,8 +2146,8 @@ fn validate_folder_with(path: &Path, guards: &FolderGuards, probe: bool, parent:
 
 /// What a failed listing of a directory says: nothing below a Mac's own folder (`strict` off),
 /// where one unreadable directory must not make the whole history unreadable; at the root and its
-/// `devices/`, every error but "not there yet" — a refusal said as one (R35), any other failure as
-/// the folder's (the final re-check's P6) — because an empty listing there reads as every other Mac
+/// `devices/`, every error but "not there yet", a refusal said as one (R35), any other failure as
+/// the folder's (the final re-check's P6), because an empty listing there reads as every other Mac
 /// gone.
 fn listing_refused(e: &io::Error, strict: bool) -> Option<NestError> {
     if !strict || e.kind() == io::ErrorKind::NotFound {
@@ -2250,7 +2250,7 @@ mod tests {
         assert!(!policy.active_on_current_thread(), "a refused read leaked into the next sync round");
     }
 
-    /// The final round's L9: a write refused over a quota — a share's, a provider volume's — is a
+    /// The final round's L9: a write refused over a quota, a share's, a provider volume's, is a
     /// full disk, said as one with its remedy, never a damaged file.
     #[test]
     fn a_write_over_its_quota_is_a_full_disk() {
@@ -2345,7 +2345,7 @@ mod tests {
     }
 
     /// The temporary name must be unique per **process**, not merely per
-    /// attempt — and this test exists because a mutation proved the stronger
+    /// attempt, and this test exists because a mutation proved the stronger
     /// property was untested.
     ///
     /// The nonce began as a bare in-process counter. A container run with two
@@ -2425,7 +2425,7 @@ mod tests {
     }
 
     /// Review item #1: a folder writer can plant directories anywhere in the Nest. The walk descends
-    /// only into the shapes Dibs writes — `devices/<uuid>/` and `devices/<uuid>/blobs/` — so a
+    /// only into the shapes Dibs writes, `devices/<uuid>/` and `devices/<uuid>/blobs/`, so a
     /// planted tree costs nothing to list.
     #[test]
     fn a_listing_does_not_walk_directories_dibs_never_writes() {
@@ -2460,7 +2460,7 @@ mod tests {
     }
 
     /// R15, R17: the walk lists a device's blobs, and what is in a provider's copy of `devices/` or
-    /// of a device's `blobs/`, under the copy's name — for the engine to say, never to read.
+    /// of a device's `blobs/`, under the copy's name, for the engine to say, never to read.
     #[test]
     fn a_listing_names_the_blobs_and_what_is_in_a_copied_folder() {
         let dir = scratch();
@@ -2618,7 +2618,7 @@ mod tests {
     /// DIBS-M71 criterion 2: all five rejections, each naming which one it is,
     /// plus the accept clause.
     ///
-    /// The guards are configured the way the product will configure them —
+    /// The guards are configured the way the product will configure them:
     /// **one path for both**, because `settings.json` lives in
     /// `app_config_dir()` beside `dibs.db`. That is what makes two of the
     /// five reasons collide on one directory, and it is why `validate_folder`
@@ -2779,7 +2779,7 @@ mod tests {
         assert_eq!(listed, vec![key], "one object, and nothing else");
     }
 
-    /// R9: a publish consumes its temporary — one directory entry for the file, at once — where a
+    /// R9: a publish consumes its temporary, one directory entry for the file, at once, where a
     /// hard link leaves a second name until it is unlinked (Box Drive skips such a file [B5]); and
     /// on a volume with an exclusive rename no hard link is made at all.
     #[test]
@@ -2829,7 +2829,7 @@ mod tests {
         assert_eq!(method, PublishMethod::CreateExclusive, "a network descriptor was classified from its replaced local path");
     }
 
-    /// R10, rung 2: no exclusive rename, but hard links — published by a link, the temporary
+    /// R10, rung 2: no exclusive rename, but hard links, published by a link, the temporary
     /// unlinked, an existing object never replaced.
     #[test]
     fn without_an_exclusive_rename_a_hard_link_publishes_and_never_replaces() {
@@ -2841,7 +2841,7 @@ mod tests {
         assert_eq!(nest.publish_method(), Some(PublishMethod::LinkThenUnlink));
     }
 
-    /// R10, rung 3 on a local volume: neither (exFAT, measured) — checked, then renamed, under this
+    /// R10, rung 3 on a local volume: neither (exFAT, measured), checked, then renamed, under this
     /// process's lock; an existing object never replaced.
     #[test]
     fn with_neither_on_a_local_volume_a_checked_rename_publishes_and_never_replaces() {
@@ -2894,7 +2894,7 @@ mod tests {
     }
 
     /// R12: with a staging folder of this Mac's own on the Nest's volume, a temporary is never in the
-    /// Nest — not while it is written, not after it is published, the probe's included — so no
+    /// Nest, not while it is written, not after it is published, the probe's included, so no
     /// provider uploads one; a registry's rename comes from there too.
     #[test]
     fn with_staging_outside_the_nest_no_temporary_is_ever_in_it() {
@@ -2921,7 +2921,7 @@ mod tests {
     }
 
     /// R12, the other side: a Nest on another volume stages inside it, in this device's own
-    /// `staging.tmp/` — never at the Nest's root, where every Mac would make the same folder (R15) —
+    /// `staging.tmp/`: never at the Nest's root, where every Mac would make the same folder (R15),
     /// and the probe leaves nothing there.
     #[test]
     fn staged_inside_the_nest_the_temporaries_are_in_this_devices_own_staging_folder() {
@@ -2935,8 +2935,8 @@ mod tests {
         assert_eq!(on_disk, vec![PathBuf::from(&key)], "the staging folder is not empty, or something is at the root");
     }
 
-    /// R30: a temporary an earlier run left in the outside staging — over an hour old, from another
-    /// process — is swept; this process's own, and a recent one, are not.
+    /// R30: a temporary an earlier run left in the outside staging, over an hour old, from another
+    /// process, is swept; this process's own, and a recent one, are not.
     #[test]
     fn an_earlier_runs_temporary_is_swept_from_the_outside_staging_and_no_other() {
         let nest_dir = scratch();
@@ -2967,7 +2967,7 @@ mod tests {
     }
 
     /// R30, DIBS-M58 c5: staged inside the Nest (a drive, a share), an earlier run's temporary of
-    /// THIS device, over the age floor, is swept when this run first stages — by its owner only:
+    /// THIS device, over the age floor, is swept when this run first stages, by its owner only:
     /// another device's, this process's own and a young one stay.
     #[test]
     fn an_earlier_runs_temporary_is_swept_from_this_devices_own_staging_in_the_nest_and_no_other() {
@@ -3015,8 +3015,8 @@ mod tests {
         assert_eq!(stale_after(&local("exfat")), std::time::Duration::from_secs(2 * 3600 + 2));
     }
 
-    /// P6 (the final re-check's #14): at the root and its `devices/`, every listing error is an error
-    /// — EIO, ETIMEDOUT, ENOTCONN, EDEADLK as well as a refusal — never an empty folder, in which
+    /// P6 (the final re-check's #14): at the root and its `devices/`, every listing error is an error,
+    /// EIO, ETIMEDOUT, ENOTCONN, EDEADLK as well as a refusal, never an empty folder, in which
     /// every other Mac would look gone. A `devices/` not there yet is empty; below a Mac's own
     /// folder, an unreadable directory is still passed over.
     #[test]
@@ -3031,7 +3031,7 @@ mod tests {
         assert_eq!(listing_refused(&io::Error::from_raw_os_error(libc::EIO), false), None);
     }
 
-    /// R8, R15: a Mac that joined a Nest never makes its shared `devices/` folder — the one a
+    /// R8, R15: a Mac that joined a Nest never makes its shared `devices/` folder, the one a
     /// provider duplicates (`devices 2`) when two Macs make it before either sees the other's. Once
     /// the provider has brought it, the joiner makes its own folder inside.
     #[test]
@@ -3054,8 +3054,8 @@ mod tests {
         }
     }
 
-    /// R18: a read of a File Provider's placeholder that cannot finish yet — `ETIMEDOUT` offline,
-    /// `EDEADLK` where this process may not materialise it — is "not downloaded yet", asked for again
+    /// R18: a read of a File Provider's placeholder that cannot finish yet, `ETIMEDOUT` offline,
+    /// `EDEADLK` where this process may not materialise it, is "not downloaded yet", asked for again
     /// on a later round, and never named as damage.
     #[test]
     #[cfg(unix)]
@@ -3068,8 +3068,8 @@ mod tests {
         assert!(!not_on_this_mac_yet(&io::Error::from(io::ErrorKind::PermissionDenied)));
     }
 
-    /// R29: a listing never vouches for a stamp younger than the coarsest clock a volume keeps —
-    /// FAT32 rounds down to two seconds (measured), HFS+ and the providers' APIs to one — because two
+    /// R29: a listing never vouches for a stamp younger than the coarsest clock a volume keeps,
+    /// FAT32 rounds down to two seconds (measured), HFS+ and the providers' APIs to one, because two
     /// writes inside one tick share a stamp. Such an object is listed with no stamp, which makes a
     /// reader look again; once the tick has passed, its stamp is given.
     #[test]

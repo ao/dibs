@@ -2,7 +2,7 @@
 //!
 //! The owner lives in an Obsidian vault (580 notes, Syncthing-synced, Templater, Dataview,
 //! Tasks), and the app was blind to it. This module makes the vault one more thing the field
-//! finds, and one more place a clip can go — with **direct file access**, so it works with
+//! finds, and one more place a clip can go, with **direct file access**, so it works with
 //! Obsidian closed and needs no community plugin.
 //!
 //! | File | Holds |
@@ -39,9 +39,9 @@
 //! [`Vault::open_link`]. [`shared`] is the running vault, or `None` when there is none. Ask never
 //! searches the vault by itself (decision 12). The calls underneath:
 //!
-//! - [`Vault::append`]`(&scope, AppendTarget::Today | Note { path }, text)` — "Save answer
+//! - [`Vault::append`]`(&scope, AppendTarget::Today | Note { path }, text)`: "Save answer
 //!   to Obsidian" and the `append_to_obsidian` tool; always appended to the end.
-//! - [`Vault::create_note`]`(&scope, NewNote { .. })` — a new note from an answer.
+//! - [`Vault::create_note`]`(&scope, NewNote { .. })`: a new note from an answer.
 //!
 //! `scope` is [`Vault::scope`], taken when the user asks (before any approval wait), so the
 //! write lands in the vault the request was made in. A second write to the same note while one
@@ -87,10 +87,10 @@ pub const CHOICE_FILE: &str = "vault-choice.json";
 
 /// Where the vault keeps what it keeps.
 ///
-/// - `cache` — `~/Library/Caches/com.ataiva.dibs/`: the index, a copy of the vault's text that
+/// - `cache`: `~/Library/Caches/com.ataiva.dibs/`: the index, a copy of the vault's text that
 ///   can be rebuilt from the vault at any time. Time Machine leaves `~/Library/Caches` out by
 ///   default, so the copy does not end up in every backup the user makes.
-/// - `data` — `~/Library/Application Support/com.ataiva.dibs/`: what must survive a cache purge
+/// - `data`: `~/Library/Application Support/com.ataiva.dibs/`: what must survive a cache purge
 ///   (`notes_files`' map, the erase marker).
 #[derive(Debug, Clone)]
 pub struct Dirs {
@@ -99,7 +99,7 @@ pub struct Dirs {
 }
 
 impl Dirs {
-    /// One directory for both — tests.
+    /// One directory for both: tests.
     pub fn in_one(dir: &Path) -> Self {
         Self { data: dir.to_path_buf(), cache: dir.to_path_buf() }
     }
@@ -123,7 +123,7 @@ pub fn shared() -> Option<Arc<Vault>> {
     SHARED.get().cloned()
 }
 
-/// Delete the index now — the Clear sheet's "Erase everything now". A no-op before the vault
+/// Delete the index now: the Clear sheet's "Erase everything now". A no-op before the vault
 /// service has started.
 pub fn erase_index_now() {
     if let Some(vault) = shared() {
@@ -140,11 +140,11 @@ pub fn set_cache_dir(dir: &Path) {
     let _ = CACHE_DIR.set(dir.to_path_buf());
 }
 
-/// The index goes with the history — every erase of everything (`store::trash`: "Erase
+/// The index goes with the history, every erase of everything (`store::trash`: "Erase
 /// everything now", both quit doors' "Clear history when Dibs quits", the launch that finishes
 /// one a logout cut short). Its files are deleted, in place when the service is running and from
 /// the caches folder when it has not started; unlike [`erase_index_now`] nothing is remembered,
-/// so the next launch indexes the vault again — the setting clears what Dibs kept, it does not
+/// so the next launch indexes the vault again, the setting clears what Dibs kept, it does not
 /// switch Obsidian off.
 pub fn forget_index_with_history() {
     match shared() {
@@ -239,7 +239,7 @@ pub enum VaultError {
 
 /// The vault a write was started in, and the grant to write there: `Fs(<that root>)`.
 ///
-/// Taken when the user starts — the sheet opening, Ask's tool call — so a write that waits (a
+/// Taken when the user starts, the sheet opening, Ask's tool call, so a write that waits (a
 /// Templater hand-off, a picker left open) lands in the vault it was started in even if the
 /// configured vault changes meanwhile, and the grant, not only `Target::resolve`, has to allow
 /// the note it names.
@@ -305,7 +305,7 @@ pub enum AppendTarget {
     Note { path: String },
 }
 
-/// What a write did — for the toast and its "Open".
+/// What a write did: for the toast and its "Open".
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -377,7 +377,7 @@ pub struct VaultStatus {
     pub watching: bool,
     /// Notes in iCloud and not on this Mac, which Dibs does not download to read.
     pub dataless: u32,
-    /// Another vault Obsidian has opened more recently than the one Dibs uses — offered,
+    /// Another vault Obsidian has opened more recently than the one Dibs uses, offered,
     /// never switched to.
     pub other_vault: Option<String>,
     pub use_markdown_links: bool,
@@ -512,7 +512,7 @@ impl Vault {
         })
     }
 
-    /// The system folder chooser, for "Choose folder…" — macOS only.
+    /// The system folder chooser, for "Choose folder…", macOS only.
     pub fn set_folder_dialog(&self, dialog: Arc<dyn crate::platform::FolderDialog>) {
         *lock(&self.folder_dialog) = Some(dialog);
     }
@@ -530,7 +530,7 @@ impl Vault {
         let _ = SHARED.set(self.clone());
     }
 
-    /// Called with the new status whenever it changes — `lib.rs` emits `vault:changed`.
+    /// Called with the new status whenever it changes: `lib.rs` emits `vault:changed`.
     pub fn on_change(&self, f: ChangeListener) {
         *lock(&self.on_change) = Some(f);
     }
@@ -664,7 +664,7 @@ impl Vault {
             ));
         }
         drop(current);
-        // Off means the vault is not read — and the copy of it already made is not kept.
+        // Off means the vault is not read, and the copy of it already made is not kept.
         if turned_off {
             self.drop_index();
         }
@@ -982,7 +982,7 @@ impl Vault {
         Ok(WriteScope::for_root(root))
     }
 
-    /// The scope of a write the user started in the vault at `root` — what the sheet was
+    /// The scope of a write the user started in the vault at `root`, what the sheet was
     /// opened on. Still a folder, and Obsidian still on; it need not still be the configured
     /// vault.
     pub fn scope_for(&self, root: &str) -> Result<WriteScope, VaultError> {
@@ -1026,7 +1026,7 @@ impl Vault {
         Ok((root, vault_ref, c.obsidian.clone()))
     }
 
-    /// Whether there is a vault to act on, without any I/O — for `applies_to`.
+    /// Whether there is a vault to act on, without any I/O, for `applies_to`.
     pub fn is_available(&self) -> bool {
         let c = lock(&self.current);
         c.enabled && c.root.is_some()
@@ -1140,7 +1140,7 @@ impl Vault {
         Ok(written(&note.rel, created))
     }
 
-    /// Create a note — from a clip or an Ask answer — never overwriting one.
+    /// Create a note, from a clip or an Ask answer, never overwriting one.
     pub fn create_note(&self, scope: &WriteScope, new: NewNote) -> Result<VaultWrite, VaultError> {
         let (root, _, obsidian) = self.in_scope(scope)?;
         let stem = write::file_stem(&new.title);
@@ -1176,7 +1176,7 @@ impl Vault {
             contents.push_str(body);
             contents.push('\n');
         }
-        // Templater set to run new files: a `<%` here — in a clip, an answer, a URL — would be
+        // Templater set to run new files: a `<%` here, in a clip, an answer, a URL, would be
         // run as code with the user's permissions the moment the note appeared.
         if obsidian.templater.runs_on_create() && contents.contains("<%") {
             return Err(daily::DailyError::TemplaterWouldRun.into());
@@ -1242,7 +1242,7 @@ impl Vault {
         Ok(out)
     }
 
-    /// Tell the index about a note just written — when it is in the vault being indexed.
+    /// Tell the index about a note just written, when it is in the vault being indexed.
     fn touched(&self, root: &Path, rel: &str) {
         let current = lock(&self.current);
         if current.root.as_deref() != Some(root) {
@@ -1273,7 +1273,7 @@ impl Vault {
         index::remove_files(&self.index_path);
         *lock(&self.runtime) = Runtime::default();
         // Not indexed again in this process either way: the erases that do not remember are the
-        // history's own — on the way out, or before this service started — and the next launch
+        // history's own, on the way out, or before this service started, and the next launch
         // indexes the vault afresh.
         tracing::info!("vault: index erased");
         self.emit();
@@ -1294,12 +1294,12 @@ impl Vault {
         self.reconcile(true);
     }
 
-    /// Whether the index file exists — for tests and Settings.
+    /// Whether the index file exists, for tests and Settings.
     pub fn index_exists(&self) -> bool {
         self.index_path.exists()
     }
 
-    /// A vault that is "there" and does nothing — no folder, no index, no thread — for the
+    /// A vault that is "there" and does nothing, no folder, no index, no thread, for the
     /// action catalogue fixture, which asks the `obsidian.*` verbs what they apply to.
     #[cfg(test)]
     pub fn fixture() -> Arc<Self> {
@@ -1321,7 +1321,7 @@ impl Vault {
 }
 
 /// A folder the user chose, if it is a vault: it holds `.obsidian/`, and it is not the home
-/// folder or the disk's root — a vault "chosen" there would index everything the user owns.
+/// folder or the disk's root, a vault "chosen" there would index everything the user owns.
 pub fn vault_folder(chosen: &Path, home: Option<&Path>) -> Result<PathBuf, String> {
     let folder = chosen.canonicalize().map_err(|_| "that folder is not there".to_owned())?;
     let home = home.and_then(|h| h.canonicalize().ok());

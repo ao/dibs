@@ -7,13 +7,13 @@
 //!   it the way the Templates plugin does and creates the note from it.
 //! - **A Templater template, with Templater on**: Dibs cannot run Templater, and a note
 //!   created from the raw template would keep its `<% %>` for good. So creation is handed to
-//!   Obsidian — `obsidian://daily`, in the background — but only when that URI makes **this**
+//!   Obsidian, `obsidian://daily`, in the background, but only when that URI makes **this**
 //!   note: the core Daily notes plugin on, and its settings the ones Dibs read
 //!   (`DailyConfig::hand_off`). With Periodic Notes in charge it is refused instead. Dibs then
 //!   waits, at most [`HANDOFF_WAIT`], for the note to appear *and settle*: none of the
 //!   template's own `<% %>` tags left in it, and unchanged for [`SETTLE`]. Templater replaces
 //!   the whole file after Obsidian creates it, so an append that landed in between would be
-//!   overwritten. Only the template's tags are waited out — a note may hold `<% %>` text of its
+//!   overwritten. Only the template's tags are waited out, a note may hold `<% %>` text of its
 //!   own (an EJS snippet, say) and still be done.
 //! - **A Templater template with Templater off** is what Obsidian itself would write: the core
 //!   placeholders filled, the rest kept. Dibs creates it the same way.
@@ -27,8 +27,8 @@
 //!
 //! ## The naming check
 //!
-//! A daily note is found by computing its name, and only a pattern with **words** in it —
-//! month and day names, ordinals, AM/PM — can come out differently in Obsidian's language
+//! A daily note is found by computing its name, and only a pattern with **words** in it,
+//! month and day names, ordinals, AM/PM, can come out differently in Obsidian's language
 //! than in Dibs's English. For those, before **creating** a note, Dibs looks for its
 //! own name for any of the last [`NAMING_LOOKBACK_DAYS`] days; if none exists but the folder holds
 //! names the pattern could have written (`moment::pattern`), the two disagree, and it refuses
@@ -120,8 +120,8 @@ fn read_template_with(root: &Path, rel: &str, user_named: bool) -> Result<String
 }
 
 /// Fill a core-Templates template: `{{title}}`, `{{date}}`, `{{time}}`, and `{{date:FMT}}` /
-/// `{{time:FMT}}` with a Moment pattern. A placeholder this cannot fill — an unknown name or
-/// a pattern `moment.rs` refuses — is left exactly as written, which is what the Templates
+/// `{{time:FMT}}` with a Moment pattern. A placeholder this cannot fill, an unknown name or
+/// a pattern `moment.rs` refuses, is left exactly as written, which is what the Templates
 /// plugin does with a name it does not know.
 pub fn fill(template: &str, title: &str, now: &LocalTime, cfg: &TemplatesConfig) -> String {
     let mut out = String::with_capacity(template.len() + 32);
@@ -154,7 +154,7 @@ pub fn fill(template: &str, title: &str, now: &LocalTime, cfg: &TemplatesConfig)
     out
 }
 
-/// Templater's own tags in a template — `<% … %>`, `<%* … %>` — which a processed note no
+/// Templater's own tags in a template, `<% … %>`, `<%* … %>`, which a processed note no
 /// longer holds.
 pub fn templater_tags(template: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -175,12 +175,12 @@ pub fn templater_tags(template: &str) -> Vec<String> {
 pub enum Plan {
     /// It exists: write to it.
     Existing(Target),
-    /// It exists, made from a Templater template within [`FRESH`] — a second "append to today"
+    /// It exists, made from a Templater template within [`FRESH`], a second "append to today"
     /// right after the first, a retry after a timed-out hand-off, a note Obsidian opened on its
     /// own at launch: wait until none of the template's `tags` are left, then write.
     Settling { target: Target, tags: Vec<String> },
-    /// It does not: create it holding `contents` (`O_EXCL`), then — when Templater runs on
-    /// creation — leave it [`SETTLE_CREATED`] for a folder template, then write.
+    /// It does not: create it holding `contents` (`O_EXCL`), then, when Templater runs on
+    /// creation, leave it [`SETTLE_CREATED`] for a folder template, then write.
     Create { target: Target, contents: String, then_settle: bool },
     /// It does not, and its template is Templater's: ask Obsidian, wait out the `tags`, write.
     HandOff { target: Target, tags: Vec<String> },
@@ -521,7 +521,7 @@ mod tests {
         assert!(!created);
         assert!(started.elapsed() >= Duration::from_millis(300) + SETTLE - Duration::from_millis(50));
         assert_eq!(fs::read_to_string(&target.path).unwrap(), "# 2026-10-27\n");
-        // An hour later the same note — `<% %>` text and all — is simply written to.
+        // An hour later the same note, `<% %>` text and all, is simply written to.
         fs::write(root.join("Daily/2026-10-27.md"), "a note that quotes <% tp.file.title %>\n").unwrap();
         let later = Today { wall: SystemTime::now() + Duration::from_secs(3600), ..at(&root, &s) };
         assert!(matches!(plan(&later), Ok(Plan::Existing(_))));

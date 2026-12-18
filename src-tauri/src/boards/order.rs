@@ -1,7 +1,7 @@
 //! Order keys: strings whose byte order is the order of a board list or of a board's clips.
 //!
 //! A fractional index rather than an integer position, because a position that has to be rewritten
-//! for every item below the one that moved is a write per item for every move — and, once boards
+//! for every item below the one that moved is a write per item for every move, and, once boards
 //! sync (design §5), a published edit per item, so two Macs that each moved one clip would
 //! rewrite each other's whole board. A key between two others is minted without touching either.
 //!
@@ -18,7 +18,7 @@
 //!   is their midpoint, which grows by one character for every ~6 halvings of the same gap.
 //!
 //! Pure: no clock, no randomness, no I/O. `between` is total over valid input and reports invalid
-//! input rather than panicking, because keys arrive from the database and — later — from another
+//! input rather than panicking, because keys arrive from the database and, later, from another
 //! Mac, and a damaged one must not take the process down.
 
 /// The digits, in value order. ASCII order agrees, which is what makes a key's `Ord` its order.
@@ -34,10 +34,10 @@ pub const MAX_KEY_LEN: usize = 48;
 /// Why a key could not be minted.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrderError {
-    /// A neighbour is not a key this scheme writes — damaged, or from a newer build.
+    /// A neighbour is not a key this scheme writes, damaged, or from a newer build.
     #[error("not an order key: {0:?}")]
     Invalid(String),
-    /// The lower neighbour is not below the upper one — two Macs minted the same key, or the list
+    /// The lower neighbour is not below the upper one, two Macs minted the same key, or the list
     /// was read out of order. The caller gives the list fresh keys ([`spread`]).
     #[error("{0:?} is not below {1:?}")]
     NotBelow(String, String),
@@ -273,7 +273,7 @@ pub fn spread(n: usize) -> Vec<String> {
     out
 }
 
-/// The key for an item placed between `below` and `above` — or `None` when the list needs fresh
+/// The key for an item placed between `below` and `above`, or `None` when the list needs fresh
 /// keys first ([`spread`]): the neighbours are out of order or equal, one of them is damaged, or
 /// the key would be longer than [`MAX_KEY_LEN`].
 pub fn place(below: Option<&str>, above: Option<&str>) -> Option<String> {
@@ -328,7 +328,7 @@ mod tests {
         assert!(keys.iter().all(|k| is_valid(k) && k.len() <= MAX_KEY_LEN));
     }
 
-    /// The pattern design §3.1 chose on purpose — every new clip at the top of its board — must
+    /// The pattern design §3.1 chose on purpose, every new clip at the top of its board, must
     /// not grow keys with the number of additions. 10,000 prepends stay short.
     #[test]
     fn ten_thousand_additions_at_the_top_stay_short_and_sorted() {
@@ -369,8 +369,8 @@ mod tests {
         assert!(minted > 100, "the cap was reached after only {minted} insertions");
     }
 
-    /// A list of keys reached by a random walk of real operations — prepend, append, insert between
-    /// neighbours — so every key in it is one the scheme writes.
+    /// A list of keys reached by a random walk of real operations, prepend, append, insert between
+    /// neighbours, so every key in it is one the scheme writes.
     fn arb_keys() -> impl Strategy<Value = Vec<String>> {
         proptest::collection::vec((0u8..3, any::<u16>()), 1..60).prop_map(|ops| {
             let mut keys = vec![between(None, None).unwrap()];

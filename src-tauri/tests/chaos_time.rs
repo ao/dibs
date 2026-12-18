@@ -1,4 +1,4 @@
-//! Chaos for time: the wall clock jumping backwards and forwards while Dibs runs — an NTP
+//! Chaos for time: the wall clock jumping backwards and forwards while Dibs runs, an NTP
 //! correction, a Mac whose battery died, a user fixing the date, a VM restored from a snapshot.
 //!
 //! Every decision that reads the clock takes it as an argument (`evict_at`, `purge_trash_at`,
@@ -54,11 +54,11 @@ fn history(n: usize) -> (tempfile::TempDir, Store, Vec<String>) {
 
 // ── Retention ──────────────────────────────────────────────────────────────────────────────────
 
-/// A clock that jumps backwards — by a day or by decades, to before 1970 — must not make the age
+/// A clock that jumps backwards, by a day or by decades, to before 1970, must not make the age
 /// budget or the delete window's purge take anything: every clip is then "from the future", and
 /// the only safe reading of that is "young". A jump forwards takes what the age budget says is
 /// old at the new time, and never a pinned clip. That is the budget doing what it was set to do
-/// with the time it was given — which is why `clipboard.purgeAfterDays` is off by default.
+/// with the time it was given, which is why `clipboard.purgeAfterDays` is off by default.
 #[test]
 fn a_clock_jump_never_makes_retention_take_a_pinned_clip_or_anything_at_all_going_backwards() {
     let (_dir, store, ids) = history(30);
@@ -78,7 +78,7 @@ fn a_clock_jump_never_makes_retention_take_a_pinned_clip_or_anything_at_all_goin
     }
     assert_eq!(chaos::ids(&store).len(), 30);
 
-    // Forwards a year: the age budget takes the unpinned live clips, the purge the held ones —
+    // Forwards a year: the age budget takes the unpinned live clips, the purge the held ones,
     // and never the pin. Run to completion, as the drain would.
     let later = at(now + 365 * DAY as i64);
     while !clips::evict_at(&store, &aged, later).unwrap().removed_ids.is_empty() {}
@@ -90,12 +90,12 @@ fn a_clock_jump_never_makes_retention_take_a_pinned_clip_or_anything_at_all_goin
 }
 
 /// ⌘Z puts back the newest delete. With the clock gone back between two deletes, the one the
-/// user made a moment ago carries the *earlier* stamp — so a ⌘Z that read "newest" off the
+/// user made a moment ago carries the *earlier* stamp, so a ⌘Z that read "newest" off the
 /// stamps would bring back the older delete and leave the one they meant in the window.
 ///
 /// **A known defect, not fixed, and why.** It fails today: `store::trash` uses one wall-clock
 /// stamp per batch as both its order and its expiry. Ordering by anything else without
-/// lengthening the window a deleted clip is held — the promise DIBS-M55 makes — needs a batch
+/// lengthening the window a deleted clip is held, the promise DIBS-M55 makes, needs a batch
 /// sequence beside the stamp, which is a migration, and the next migration number is held for
 /// sync (`lib.rs`). Stamping the new batch after the newest one instead would hold it as long
 /// past its window as the clock jumped. Needs a decision; recorded in
@@ -151,7 +151,7 @@ impl UpdateSource for Counting {
 }
 
 /// The scheduler wakes every ten minutes and asks `is_due`. Over a simulated year of ticks with
-/// the clock jumping by minutes to decades in both directions, a check may follow a jump — one —
+/// the clock jumping by minutes to decades in both directions, a check may follow a jump, one,
 /// but two ticks in a row with no jump between them must never both check: that would be the
 /// loop `RETRY_AFTER_UNREACHABLE` exists to prevent, against a server the user did not ask
 /// Dibs to hammer.
@@ -196,8 +196,8 @@ fn the_update_scheduler_checks_at_most_once_per_clock_jump_and_never_in_a_loop()
     assert!(checks < 365 * 13, "{checks} checks in a simulated year");
 }
 
-/// A clock that reads before 1970 — a Mac whose clock battery died, before it reaches a time
-/// server — is still one check and then the ordinary wait, not a check on every tick.
+/// A clock that reads before 1970, a Mac whose clock battery died, before it reaches a time
+/// server, is still one check and then the ordinary wait, not a check on every tick.
 #[test]
 fn a_clock_before_1970_does_not_turn_the_update_check_into_a_loop() {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();

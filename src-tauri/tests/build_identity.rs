@@ -157,8 +157,8 @@ fn every_path_the_build_script_names_exists() {
     );
 }
 
-/// Catches a new compile-time input — an `include_str!` from outside `src/`, a frontend embedded
-/// from a new place, an `env!` of a new variable — that would rebuild the binary without re-minting
+/// Catches a new compile-time input, an `include_str!` from outside `src/`, a frontend embedded
+/// from a new place, an `env!` of a new variable, that would rebuild the binary without re-minting
 /// its identity.
 #[test]
 fn everything_rustc_compiles_the_app_library_from_is_named_by_the_build_script() {

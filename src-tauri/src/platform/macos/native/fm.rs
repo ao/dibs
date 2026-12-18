@@ -2,11 +2,11 @@
 //! generation, pull its events, cancel it.
 //!
 //! The wire only (the module header in `mod.rs`): each method is one C call and the parse of what
-//! came back. The provider (`ai::apple::Apple`) owns the decisions — the budget, the differ, the
-//! heartbeat, the stall limit — and is tested against `ai::apple::fake`.
+//! came back. The provider (`ai::apple::Apple`) owns the decisions, the budget, the differ, the
+//! heartbeat, the stall limit, and is tested against `ai::apple::fake`.
 //!
 //! **The handle is released exactly once.** [`MacStream::cancel`] is idempotent and `Drop` calls
-//! it, so a stream the provider forgot to cancel — it never does; its guard cancels on every exit —
+//! it, so a stream the provider forgot to cancel, it never does; its guard cancels on every exit,
 //! still leaves nothing generating, and nothing in the bridge's table.
 
 use crate::ai::apple::{Availability, Failure, FailureKind, Generation, OnDeviceModel, OnDeviceStream, Piece, Reason};
@@ -28,7 +28,7 @@ extern "C" {
     /// where it cannot be asked: an earlier macOS, the model unavailable, no answer within five
     /// seconds.
     fn dibs_fm_token_count(text: *const u8, length: isize) -> i64;
-    /// 1 where `dibs_fm_token_count` can answer — macOS 26.4 and later — else 0. Never blocks.
+    /// 1 where `dibs_fm_token_count` can answer, macOS 26.4 and later, else 0. Never blocks.
     fn dibs_fm_counts_tokens() -> i32;
 }
 
@@ -191,7 +191,7 @@ mod tests {
     #[test]
     fn the_real_bridge_starts_a_generation_or_says_why_not() {
         // Runs the real Swift on whatever Mac runs the tests. With Apple Intelligence on it
-        // generates and is cancelled; off — this Mac's state on 2026-10-28 — the start is refused
+        // generates and is cancelled; off, this Mac's state on 2026-10-28, the start is refused
         // in Apple's own words, which is the "off" path the owner asked to see for real.
         let model = MacOnDeviceModel;
         let availability = model.availability();
@@ -224,7 +224,7 @@ mod tests {
             }
             Err(failure) => {
                 let reason = availability.reason().expect("refused while available").clone();
-                println!("refused: {failure:?} — {}", reason.objection());
+                println!("refused: {failure:?}: {}", reason.objection());
                 assert_eq!(failure.kind, FailureKind::Unavailable);
                 assert_eq!(Reason::from_word(&failure.detail), reason);
             }
@@ -234,7 +234,7 @@ mod tests {
     #[test]
     fn the_real_bridge_counts_tokens_or_says_it_cannot() {
         // macOS 26.4's `tokenCount(for:)`, through the weak-linked framework: a count where the
-        // model is available on 26.4 or later, and -1 (None) everywhere else — this Mac, with Apple
+        // model is available on 26.4 or later, and -1 (None) everywhere else, this Mac, with Apple
         // Intelligence off, on 2026-10-29.
         let model = MacOnDeviceModel;
         let count = model.token_count("The quick brown fox jumps over the lazy dog.");

@@ -1,26 +1,26 @@
-//! The shell's reads of the Mac, its notification and its enable dialog — macOS only, behind
+//! The shell's reads of the Mac, its notification and its enable dialog, macOS only, behind
 //! `shell::cwd::CwdProbe`, `shell::Notifier`, `shell::Confirmer` and `Deps::installed`.
 //!
-//! - **The frontmost app** — `NSWorkspace.frontmostApplication`, its bundle id and pid. Dibs's
+//! - **The frontmost app**: `NSWorkspace.frontmostApplication`, its bundle id and pid. Dibs's
 //!   panel does not activate, so this is the app the user came from.
-//! - **Finder's front window** — AppleScript through `/usr/bin/osascript`, which is what asks for
+//! - **Finder's front window**: AppleScript through `/usr/bin/osascript`, which is what asks for
 //!   Automation permission the first time, and only when Finder was the app the user came from.
 //!   That is the shell's chip (`MacCwdProbe`), which the user turned the shell on to have. `~`'s
 //!   "where you just were" asks through [`MacPlacesProbe`], which asks Finder only when Dibs may
-//!   already automate it — checked with `AEDeterminePermissionToAutomateTarget` and
-//!   `askUserIfNeeded` false, which never prompts — so typing `~` never raises the Automation
+//!   already automate it, checked with `AEDeterminePermissionToAutomateTarget` and
+//!   `askUserIfNeeded` false, which never prompts, so typing `~` never raises the Automation
 //!   prompt (behind the panel, where no one can answer it).
-//! - **A terminal's shell's folder** — no permission at all: every process is listed
+//! - **A terminal's shell's folder**: no permission at all: every process is listed
 //!   (`proc_listallpids`), the shells descending from the terminal are found by walking parent
 //!   pids (`PROC_PIDTBSDINFO`), and the newest one's current directory is read with
-//!   `proc_pidinfo(PROC_PIDVNODEPATHINFO)` — directly, because libproc's `pidcwd` wrapper always
+//!   `proc_pidinfo(PROC_PIDVNODEPATHINFO)`: directly, because libproc's `pidcwd` wrapper always
 //!   errors on macOS. iTerm2 runs its shells under `iTermServer-*`, which iTerm2 does not parent,
 //!   so for it those servers count as the terminal. "The newest shell" is a heuristic for "the
-//!   tab in front" — the chip shows the folder, and `!cd` changes it.
-//! - **A notification** — `display notification` through `osascript`, so no new framework
+//!   tab in front", the chip shows the folder, and `!cd` changes it.
+//! - **A notification**: `display notification` through `osascript`, so no new framework
 //!   binding. It is attributed to Script Editor on recent macOS; a `UNUserNotificationCenter`
 //!   bridge would fix that and is not here yet. It never carries the command (`shell::notification`).
-//! - **Is a terminal installed** — `-[NSWorkspace URLForApplicationWithBundleIdentifier:]`, by
+//! - **Is a terminal installed**: `-[NSWorkspace URLForApplicationWithBundleIdentifier:]`, by
 //!   bundle id, so an app that merely calls itself "Ghostty" is not taken for it.
 //! - **The enable dialog** is not here any more: an `osascript` alert opened behind the panel, so
 //!   it is an in-process `NSAlert` above it now (`alert.rs`, `platform::in_front`).
@@ -39,7 +39,7 @@ use std::time::{Duration, Instant};
 
 use crate::shell::cwd::CwdProbe;
 
-/// How long Finder may take to answer — long enough for the Automation prompt the first time.
+/// How long Finder may take to answer, long enough for the Automation prompt the first time.
 const FINDER_TIMEOUT: Duration = Duration::from_secs(15);
 /// How long Finder may take to answer `~`, which never waits on a prompt: a busy Finder is no
 /// "where you just were", rather than a field that stops.
@@ -128,7 +128,7 @@ fn granted(status: i32) -> bool {
     status == 0
 }
 
-/// Whether Dibs may send Finder Apple Events now — asked **without ever prompting**
+/// Whether Dibs may send Finder Apple Events now, asked **without ever prompting**
 /// (`askUserIfNeeded` false), so it answers at once and shows nothing.
 pub fn finder_automation_granted() -> bool {
     let bundle = b"com.apple.finder";
@@ -192,12 +192,12 @@ fn cwd_of(pid: i32) -> Option<PathBuf> {
     if got != size {
         return None;
     }
-    // `vip_path` is `[[c_char; 32]; 32]` — MAXPATHLEN bytes.
+    // `vip_path` is `[[c_char; 32]; 32]`: MAXPATHLEN bytes.
     let path = c_chars(info.pvi_cdir.vip_path.as_flattened());
     (!path.is_empty()).then(|| PathBuf::from(path))
 }
 
-/// A fixed-size C string field, up to its first NUL or its end — never past it, because a name of
+/// A fixed-size C string field, up to its first NUL or its end, never past it, because a name of
 /// exactly `MAXCOMLEN` characters has no NUL.
 fn c_chars(chars: &[libc::c_char]) -> String {
     let bytes: Vec<u8> = chars.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
@@ -325,8 +325,8 @@ mod tests {
         assert_eq!(TYPE_WILD_CARD, 0x2a2a_2a2a);
     }
 
-    /// I7 of the 0.3.0 hunt: asked of the real Apple Event manager, the question answers — whatever
-    /// this test's process may do — and shows nothing: no Automation prompt comes up, because it is
+    /// I7 of the 0.3.0 hunt: asked of the real Apple Event manager, the question answers, whatever
+    /// this test's process may do, and shows nothing: no Automation prompt comes up, because it is
     /// asked never to. Run it and watch the screen (`--ignored`); the panel's `~` asks it the same way.
     #[test]
     #[ignore = "asks the Mac's Apple Event manager about Finder; run it and see that no prompt appears"]

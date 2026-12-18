@@ -1,5 +1,5 @@
 //! One import: each item a reader yields, through the budgets and then the capture pipeline, and a
-//! report that says what came and — for everything that did not — why.
+//! report that says what came and, for everything that did not, why.
 //!
 //! The pipeline decides what is kept (`capture::record_import`); this decides only what the
 //! history has room for (`plan`), puts back each new clip's own first copy, count and pin, and
@@ -33,7 +33,7 @@ use ts_rs::TS;
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct ImportReport {
     pub source: ImportSource,
-    /// `meta.imported.batch` on everything this import added — what Undo this import removes.
+    /// `meta.imported.batch` on everything this import added, what Undo this import removes.
     pub batch: String,
     /// New clips, pins among them.
     pub added: u32,
@@ -143,7 +143,7 @@ pub struct Imports {
 }
 
 /// [`Cleared`](super::item::Cleared) answered by the capture gate (`filter::should_capture`) and the per-type ceiling
-/// (`CopyLimits::read_bound`), the two things that decide what a copy's step 4 reads — and for plain
+/// (`CopyLimits::read_bound`), the two things that decide what a copy's step 4 reads, and for plain
 /// text, which capture reads whole, at most [`MAX_IMPORT_TEXT_BYTES`].
 pub fn cleared(settings: &Settings) -> impl Fn(&[String], Option<&str>) -> Vec<(String, u64)> + '_ {
     let limits = CopyLimits::from_settings(settings, 0, 0);
@@ -173,7 +173,7 @@ pub fn cleared(settings: &Settings) -> impl Fn(&[String], Option<&str>) -> Vec<(
 /// **Nor a panic** (finding F3-5). One out of the blocking task lost the report, the batch for Undo
 /// and every sync tell, while the clips before it stayed, and the row said "Nothing was imported".
 /// So each item is taken inside `catch_unwind`, as the capture poller takes each copy: one that
-/// panics is counted unreadable and the import goes on — unless it left the store's lock poisoned,
+/// panics is counted unreadable and the import goes on, unless it left the store's lock poisoned,
 /// when every later item would panic at the lock, and the import stops there as at an error. A
 /// reader that panics on a row is not asked for the next one: the import stops there too. Never
 /// with the panic's message, which can quote the item (`commands::unjoined`); the panic hook has
@@ -231,7 +231,7 @@ pub fn import(
                 }
             };
             // Past the history's room, an item is still looked for: one already here is "already
-            // here", and only a new one is "no room" — the report must not send the user to raise a
+            // here", and only a new one is "no room", the report must not send the user to raise a
             // limit for clips that would bring nothing (review I3).
             let no_room = match budget.admit(&item) {
                 Admit::TooOld => {
@@ -422,7 +422,7 @@ fn nothing_to_read<'a>(mut flavors: impl Iterator<Item = &'a SourceFlavor>) -> b
     flavors.all(|f| f.len == 0)
 }
 
-/// Snippets, last: each under a free name made from its title, with its braces kept as text — a
+/// Snippets, last: each under a free name made from its title, with its braces kept as text, a
 /// Clipy snippet has no placeholders, so `{date}` in one is the characters `{date}`. Each one made
 /// goes into `added`, as soon as it exists, for sync.
 fn bring_snippets(
@@ -686,7 +686,7 @@ mod tests {
     fn an_item_from_a_password_manager_is_counted_as_one_and_not_brought() {
         // Review I2. Apple's Passwords app marks nothing it copies (FB16674754), so Maccy kept its
         // passwords as plain text, with the app beside them. The gate refuses them (step 3a), and
-        // the report said they were "kinds Dibs is set not to record" — false, and it hid the one
+        // the report said they were "kinds Dibs is set not to record", false, and it hid the one
         // thing the user most wants to know: that the passwords were kept out.
         let w = World::new();
         w.settings.set(crate::capture::secrecy::KEY_IGNORE_PASSWORD_MANAGERS, json!(true)).unwrap();
@@ -789,7 +789,7 @@ mod tests {
     #[test]
     fn importing_again_into_a_full_history_finds_what_is_already_here() {
         // Review I3: with `historySize` reached, the second run said "Your history was full, so the
-        // 3 oldest weren't brought — raise Storage's limits", of three clips that were here.
+        // 3 oldest weren't brought, raise Storage's limits", of three clips that were here.
         let w = World::new();
         w.settings.set("clipboard.historySize", json!(3)).unwrap();
         let items = || vec![Ok(w.text("one", 1)), Ok(w.text("two", 2)), Ok(w.text("three", 3))];
@@ -872,7 +872,7 @@ mod tests {
     }
 
     /// A pasteboard whose TIFF rebuild panics. Step 5b asks it about a screenshot's PNG and TIFF, so
-    /// an item carrying one panics inside the pipeline with the store's lock not held — standing
+    /// an item carrying one panics inside the pipeline with the store's lock not held, standing
     /// for any panic in a copy's path.
     struct PanicsOnRebuild;
 

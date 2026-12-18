@@ -1,10 +1,10 @@
-//! Dibs — a clipboard manager and an instant-AI launcher over one Rust core.
+//! Dibs: a clipboard manager and an instant-AI launcher over one Rust core.
 //!
 //! Architecture rule: this crate owns all state, all persistence, and every
 //! native call. A webview is a view and an input handler, nothing more.
 //!
 //! This file is orchestrator-owned. If you are a parallel stream, append your
-//! `pub mod` line and your `invoke_handler` entry — and touch nothing else.
+//! `pub mod` line and your `invoke_handler` entry, and touch nothing else.
 
 pub mod actions;
 pub mod ai;
@@ -29,8 +29,8 @@ pub mod store;
 /// (`sync::service::tell`). It writes the user's folder only when `sync.enabled` is on (the
 /// default) and only with a key this Mac holds.
 ///
-/// The engine itself stays PORTABLE — pure logic above `backend/local_folder.rs` and `persist.rs`,
-/// no `#[cfg(target_os)]` — and its macOS halves (the Keychain, the hardware id, iCloud Drive's
+/// The engine itself stays PORTABLE, pure logic above `backend/local_folder.rs` and `persist.rs`,
+/// no `#[cfg(target_os)]`, and its macOS halves (the Keychain, the hardware id, iCloud Drive's
 /// placeholders) are in `platform::macos::sync_support`.
 pub mod sync;
 pub mod surfaces;
@@ -56,7 +56,7 @@ pub mod translate;
 /// Apple Shortcuts from the field: listed off the keystroke path, run on ↵ by identifier, their
 /// output pasted from the card; and each one a verb on a clip (`shortcuts/`).
 pub mod shortcuts;
-/// Calendar and Reminders from the field: `next meeting`, `agenda`, `remind me at 5 to …` —
+/// Calendar and Reminders from the field: `next meeting`, `agenda`, `remind me at 5 to …`:
 /// EventKit on one thread, read and written only on ↵ (`agenda/`).
 pub mod agenda;
 /// Boards: clips put together under a name, reached by `@boards` and filled by "Add to board…"
@@ -65,7 +65,7 @@ pub mod boards;
 /// Snippets: `;name` in the field, with placeholders, pasted from what Rust holds (`snippets/`,
 /// 0.4.0, stream BS).
 pub mod snippets;
-/// System Settings from the field: `display`, ↵, and the Displays pane opens — read from macOS's
+/// System Settings from the field: `display`, ↵, and the Displays pane opens, read from macOS's
 /// own files, opened by an id Rust turns into the URL; and Keep Awake, Wi‑Fi on/off and Start
 /// Screen Saver as commands (`settings_panes/`, 0.4.0, stream FX-SS).
 pub mod settings_panes;
@@ -88,7 +88,7 @@ pub mod measure;
 /// operation beneath a user-chosen folder.
 pub mod fs_anchor;
 /// Doors into private parsers for the fuzz targets in `src-tauri/fuzz/`. Compiled for `cargo
-/// fuzz` (`--cfg fuzzing`) and for the tests, never into the app — see the module.
+/// fuzz` (`--cfg fuzzing`) and for the tests, never into the app, see the module.
 #[cfg(any(test, fuzzing))]
 pub mod fuzzing;
 /// The `dibs://` links to a clip, a note and an attached file, one home on this side of the IPC
@@ -134,7 +134,7 @@ pub fn run() {
         diagnostics::SHIPPED_FILTER
     };
 
-    // stdout as before, and `~/Library/Logs/Dibs/dibs.log` — every real launch discards
+    // stdout as before, and `~/Library/Logs/Dibs/dibs.log`, every real launch discards
     // stdout, so until this a normally-launched copy left no log at all (diagnostics.rs).
     let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
     let log_file = diagnostics::init_tracing(
@@ -453,23 +453,23 @@ pub fn run() {
             // user asked for and one ⌘Z still puts it all back (`clear_notice`). Neither while
             // `settings.json` could not be read; an erase that fails is tried once and said
             // (`startup::finish_interrupted_erasures`).
-            // The vault index's folder, so an erase finished here — before the vault service
-            // starts — takes the index with the history (`vault::forget_index_with_history`).
+            // The vault index's folder, so an erase finished here, before the vault service
+            // starts, takes the index with the history (`vault::forget_index_with_history`).
             if let Ok(cache_dir) = app.path().app_cache_dir() {
                 vault::set_cache_dir(&cache_dir);
             }
             if let Some(unfinished) = startup::finish_interrupted_erasures(&store, &settings, diagnostics::live_log()) {
                 startup::warn(unfinished);
             }
-            // Blob files no row names — a crash between a blob and its row, a full disk
-            // mid-write, an erasure killed before it unlinked — are reclaimed here, after
+            // Blob files no row names, a crash between a blob and its row, a full disk
+            // mid-write, an erasure killed before it unlinked, are reclaimed here, after
             // the erasures above have unlinked what they could, on a thread of its own. It
             // spares anything written in the last few minutes, so a capture racing it (this
             // process's, or a predecessor's finishing its last copy) keeps its files. Not while
             // `settings.json` could not be read, like the erasures (`startup::sweep_orphaned_blobs`).
             let _ = startup::sweep_orphaned_blobs(&store, &settings, &config_dir);
-            // The daily `integrity_check` the launch's `quick_check` leaves out — an index out of
-            // step with its rows is damage it cannot see — on a background thread of its own, on
+            // The daily `integrity_check` the launch's `quick_check` leaves out, an index out of
+            // step with its rows is damage it cannot see, on a background thread of its own, on
             // its own read-only connection, while the history is idle; and the one place damage a
             // query meets is carried to the hub from. What it finds, the next launch repairs
             // through `open_or_recover` above (`store::integrity`).
@@ -507,7 +507,7 @@ pub fn run() {
                 use platform::Panel;
 
                 // Accessory policy: no Dock icon, absent from ⌘Tab. Dibs is an
-                // overlay you summon, not an app you switch to — a Dock icon would
+                // overlay you summon, not an app you switch to, a Dock icon would
                 // also let a click activate it and steal the focus the panel works
                 // so hard to preserve.
                 app.set_activation_policy(tauri::ActivationPolicy::Accessory);
@@ -516,7 +516,7 @@ pub fn run() {
                 // is fatal by design: a focus-stealing window would paste into
                 // the wrong application, which is worse than not starting.
                 let mut registry = surfaces::Surfaces::new();
-                // `surface:hidden`, on every route that takes a panel off screen — the hub
+                // `surface:hidden`, on every route that takes a panel off screen, the hub
                 // empties its search field there, so a reopen is fresh (2026-10-26).
                 let hidden_handle = app.handle().clone();
                 registry.on_hidden(Arc::new(move |surface: SurfaceId| {
@@ -531,7 +531,7 @@ pub fn run() {
                         Arc::new(platform::macos::panel::build(app.handle(), surface.label())?);
 
                     // Restore where the user last dragged this panel. Failure is
-                    // non-fatal — the panel falls back to the configured popup
+                    // non-fatal, the panel falls back to the configured popup
                     // position, which is a shrug rather than a bug. Applied by the panel,
                     // at once (`MacPanel::restore` says why not through Tauri).
                     if let Some(window) = app.get_webview_window(surface.label()) {
@@ -575,7 +575,7 @@ pub fn run() {
                     // a banner. Failing to launch over a missing permission
                     // would be worse than degrading.
                     tracing::warn!(
-                        "Accessibility not granted — paste-back disabled, \
+                        "Accessibility not granted: paste-back disabled, \
                          running in copy-only mode"
                     );
                 }
@@ -585,7 +585,7 @@ pub fn run() {
                 let hotkeys = Arc::new(hotkeys::registry::HotkeyRegistry::new(hotkey_backend));
 
                 // The plugin must be registered BEFORE anything calls
-                // `global_shortcut()`, which `bind_all_from_settings` does — the
+                // `global_shortcut()`, which `bind_all_from_settings` does, the
                 // accessor panics with "state() called before manage()"
                 // otherwise. Registering it first also means the routing handler
                 // is live before the first accelerator exists, so no keypress can
@@ -613,7 +613,7 @@ pub fn run() {
                                 Some(surface) => {
                                     // Every hotkey opens the *same* window. The
                                     // clipboard window is the hub, and Ask is a mode
-                                    // inside it rather than a window of its own —
+                                    // inside it rather than a window of its own,
                                     // which is what the user meant by "the AI screen
                                     // and the clipboard screen seem like 2 completely
                                     // separate apps". ⌥Space is not "show Ask", it is
@@ -669,7 +669,7 @@ pub fn run() {
                 // Say what actually bound, at INFO.
                 //
                 // Until this existed, "registered fine" and "no hotkey at all"
-                // produced identical logs — a silent success and a silent absence
+                // produced identical logs, a silent success and a silent absence
                 // look the same, and only the failure path said anything. That
                 // ambiguity cost a debugging round trip: the app reported
                 // "capture started" and "menu bar icon ready", pressing the chord
@@ -683,7 +683,7 @@ pub fn run() {
                 let bound = hotkeys.all();
                 if bound.is_empty() {
                     tracing::warn!(
-                        "no global hotkeys are bound — every surface must be opened \
+                        "no global hotkeys are bound, every surface must be opened \
                          from the menu bar or ⌘, in a panel"
                     );
                 } else {
@@ -694,7 +694,7 @@ pub fn run() {
 
                 // Tap ⌘ twice: the same door as the chord, without the stretch. The
                 // setting is read when the taps land rather than when watching starts, so
-                // switching it off in Settings needs nothing torn down — and a double-tap
+                // switching it off in Settings needs nothing torn down, and a double-tap
                 // with it off costs one lookup.
                 {
                     let panels = panels.clone();
@@ -732,7 +732,7 @@ pub fn run() {
 
                 // The ⌘K palette's two halves. `Registry` is immutable once
                 // built, and frecency is a trait object so the ranking can be
-                // tested against an in-memory fake — the SQLite impl writes to
+                // tested against an in-memory fake, the SQLite impl writes to
                 // `action_usage`, which migration 1 already created for this.
                 // The app verbs are registered here rather than inside
                 // `with_builtins` because they are the only actions that hold a
@@ -794,7 +794,7 @@ pub fn run() {
                 let windows: Arc<dyn platform::Windows> =
                     Arc::new(platform::macos::MacWindows::new());
                 // The AI layer. Fails only if no TLS backend is available, which
-                // is fatal by design like the rest of `setup` — Ask is a shipped
+                // is fatal by design like the rest of `setup`: Ask is a shipped
                 // surface, and a build that cannot make an HTTPS request should
                 // say so at launch rather than at the user's first question.
                 // Built before the registry, which hands it to `ai.structure`.
@@ -850,7 +850,7 @@ pub fn run() {
                             .register(verb)
                             .expect("the file verb list is malformed");
                     }
-                    // Append to today's note, to a note, or a new note — the vault's verbs.
+                    // Append to today's note, to a note, or a new note, the vault's verbs.
                     for verb in actions::obsidian::all(vault.clone()) {
                         registry
                             .register(verb)
@@ -867,7 +867,7 @@ pub fn run() {
                             .register(verb)
                             .expect("the recall verb list is malformed");
                     }
-                    // Reveal a file, open a link — the two verbs that answer "how do i access
+                    // Reveal a file, open a link, the two verbs that answer "how do i access
                     // files/folders, go to links, go to urls". They share the `Bundles` handle
                     // with the app verbs because they are the same capability pointed at a
                     // clip's content rather than at a bundle the launcher found.
@@ -877,7 +877,7 @@ pub fn run() {
                             .expect("the opener list is malformed");
                     }
                     // *Save image as…*: the system save dialog, and the one gated read of an
-                    // image's bytes — the read the preview pane paints from, so the file is
+                    // image's bytes, the read the preview pane paints from, so the file is
                     // the picture the user was looking at.
                     let image_store = store.clone();
                     let read_image: actions::save::ImageReader = Arc::new(move |clip_id: &str| {
@@ -956,7 +956,7 @@ pub fn run() {
                 // The launcher's application catalogue.
                 //
                 // `new` deliberately does no I/O, and the walk runs on its own
-                // thread — enumerating ~124 bundles takes about 60ms on this
+                // thread, enumerating ~124 bundles takes about 60ms on this
                 // machine, which is a fifth of the panel's keypress-to-cursor
                 // budget and has no business on the path that produces the first
                 // window. Until it finishes the palette simply offers no
@@ -979,7 +979,7 @@ pub fn run() {
 
                 // Fill the search index for clips that predate it.
                 //
-                // Migration 5 is O(1) on purpose — it creates the table and seeds a cursor, and
+                // Migration 5 is O(1) on purpose, it creates the table and seeds a cursor, and
                 // does **not** index anything, because a trigram build runs at ~12 MB/s and a
                 // populated history is tens to hundreds of megabytes. Doing it inside the
                 // migration would be a ten-second hang at launch with no window on screen to
@@ -1057,7 +1057,7 @@ pub fn run() {
                 app.manage(window_state.clone());
                 // Ask on by default with Apple's on-device model where it can answer
                 // (`ai::on_device`): looked at now, off this thread, and watched while it can
-                // change — the line the log has for "why is Ask off". The app's own write goes
+                // change, the line the log has for "why is Ask off". The app's own write goes
                 // through `set_setting`, so the tray item and the Ask chord follow the switch.
                 {
                     let model = app.state::<AppState>().ai.on_device_model();
@@ -1184,7 +1184,7 @@ pub fn run() {
                     app.manage(recall);
                 }
 
-                // `!` commands (`shell/`): nothing is opened or captured here — `commands.db` and
+                // `!` commands (`shell/`): nothing is opened or captured here: `commands.db` and
                 // the login environment wait for the first command, and with `shell.enabled` off
                 // (the default) that is never.
                 {
@@ -1205,7 +1205,7 @@ pub fn run() {
                         }),
                         installed: Arc::new(platform::macos::shell::app_installed),
                         // In process and one level above the panel, so it is in front of the
-                        // panel that asked — over a full-screen app too (`platform::in_front`).
+                        // panel that asked, over a full-screen app too (`platform::in_front`).
                         confirmer: Arc::new(platform::macos::alert::MacAlertConfirmer),
                     }));
                     // The 30-day purge on a timer: it opens nothing for a user who never had
@@ -1216,8 +1216,8 @@ pub fn run() {
                     app.manage(shell);
                 }
 
-                // Steps the panel aside for a dialog of another process — macOS's permission
-                // prompt, a shortcut's own question — and back (`native::eventkit::PanelPromptHost`).
+                // Steps the panel aside for a dialog of another process, macOS's permission
+                // prompt, a shortcut's own question, and back (`native::eventkit::PanelPromptHost`).
                 // One for both, so overlapping ones nest.
                 let aside = Arc::new(platform::macos::native::eventkit::PanelPromptHost::default());
 
@@ -1236,7 +1236,7 @@ pub fn run() {
                 }
 
                 // System Settings from the field (`settings_panes/`): the panes are read now, on a
-                // thread of their own, so the first `display` typed finds them — and nothing at all
+                // thread of their own, so the first `display` typed finds them, and nothing at all
                 // while `launcher.systemSettings` is off.
                 {
                     let flag = settings.clone();
@@ -1250,7 +1250,7 @@ pub fn run() {
                 }
 
                 // Calendar & Reminders (`agenda/`): the EventKit thread starts here and touches
-                // nothing — no store is made, no status read — until the field asks. A thread that
+                // nothing, no store is made, no status read, until the field asks. A thread that
                 // will not start is said in the log and leaves the feature out, never the launch.
                 {
                     let flag = settings.clone();
@@ -1270,7 +1270,7 @@ pub fn run() {
                 // ── The tour, on a first run ──────────────────────────────
                 //
                 // Settings is a pane of the hub now, so "open the tour" is just the
-                // hub with a pane request — no second window, no activation policy,
+                // hub with a pane request, no second window, no activation policy,
                 // and nothing that can end up behind the panel.
                 //
                 // Gated on the setting rather than on a marker file, so the user can
@@ -1279,18 +1279,18 @@ pub fn run() {
                 // Shown at startup deliberately, which is the one time this app should
                 // put itself in front of you: a keyboard-first launcher whose value is
                 // chords nobody can guess has to teach them once, and without
-                // Accessibility it can copy but not paste — a missing switch that
+                // Accessibility it can copy but not paste, a missing switch that
                 // presents as a broken app.
                 //
                 // **Held, not emitted.** This used to call `surfaces::open_settings`, whose
-                // `surface:shown` went out while setup was still running — before the page
-                // had subscribed to anything — so it reached no listener; and the flag was
+                // `surface:shown` went out while setup was still running, before the page
+                // had subscribed to anything, so it reached no listener; and the flag was
                 // spent right after, so the Tour never opened on any launch. Now the panel
                 // is shown and the pane held, the page asks for it when it mounts
                 // (`take_pending_pane`), and the flag is spent when the page says the Tour is
                 // on screen (`tour_shown`). It used to be cleared from the pane's own button too,
-                // which left it set when the user left with ⎋ — the gesture the Tour teaches
-                // under "Getting out" — and the Tour came back on every launch.
+                // which left it set when the user left with ⎋, the gesture the Tour teaches
+                // under "Getting out", and the Tour came back on every launch.
                 app.manage(surfaces::PendingPane::default());
                 // Not in the settings safe mode, where the flag reads as its default
                 // (`surfaces::tour_due_at_launch` says why).
@@ -1317,7 +1317,7 @@ pub fn run() {
                         let mut hourly =
                             tokio::time::interval(std::time::Duration::from_secs(3600));
                         loop {
-                            // The first tick completes at once — that is the launch purge.
+                            // The first tick completes at once, that is the launch purge.
                             hourly.tick().await;
                             if let Err(e) =
                                 store::trash::purge_trash(&purge_store, &purge_settings)
@@ -1333,8 +1333,8 @@ pub fn run() {
                 // Started last: everything it emits into needs to exist first.
                 //
                 // `block_on` rather than a bare call because `poller::start`
-                // spawns a tokio task, and `setup` does not run inside a runtime
-                // — a plain call panics with "there is no reactor running".
+                // spawns a tokio task, and `setup` does not run inside a runtime,
+                // a plain call panics with "there is no reactor running".
                 // `start` itself returns immediately, so this does not block.
                 {
                     let app_handle = app.handle().clone();
@@ -1355,10 +1355,10 @@ pub fn run() {
                     // because launching with capture off is the one startup state a
                     // user can be surprised by, and `tracing` is where the evidence
                     // is when they ask why nothing was recorded. It is not *only*
-                    // logged — the tray item reads "Resume capturing" — but the
+                    // logged, the tray item reads "Resume capturing", but the
                     // panel still says nothing (DIBS-051 criterion 7).
                     if tray::restore_paused(&settings) {
-                        tracing::info!("capture is paused — restored from settings");
+                        tracing::info!("capture is paused: restored from settings");
                     }
 
                     let pause_settings = settings.clone();
@@ -1367,7 +1367,7 @@ pub fn run() {
                         // preference rather than a cached flag so the Privacy pane's
                         // switch and the tray's item are one control: either writes
                         // the key, and the next tick honours it without a relaunch.
-                        // capture/ still knows nothing about a menu bar — the
+                        // capture/ still knows nothing about a menu bar, the
                         // predicate is a closure, as it was.
                         .pause_when(move || tray::refresh_paused(&pause_settings))
                         // Where a predecessor stopped, when one handed over (instance.rs).
@@ -1456,8 +1456,8 @@ pub fn run() {
                 }
 
                 // Eviction off the capture path (`store::clips::run_drain`): a capture's
-                // own pass removes at most a dozen clips, so a backlog — one large copy
-                // over a history of short text, or a budget lowered in Settings — is
+                // own pass removes at most a dozen clips, so a backlog, one large copy
+                // over a history of short text, or a budget lowered in Settings, is
                 // cleared here, a dozen at a time, resting twice as long as each pass
                 // took. It sleeps while there is no backlog, and an hour at most while
                 // an age budget is on. `Store::stop_drain` ends it.
@@ -1493,15 +1493,15 @@ pub fn run() {
 
                 match tray::build(app.handle(), settings.clone(), panels.clone()) {
                     // `app.manage`, not `let _tray`. Dropping a `TrayIcon` removes
-                    // the item from the menu bar, so binding it to a local — which
-                    // `_tray` did — created the icon, logged "ready", and destroyed
+                    // the item from the menu bar, so binding it to a local, which
+                    // `_tray` did, created the icon, logged "ready", and destroyed
                     // it at the end of this match arm.
                     //
                     // The symptom was not a clean absence, which is why it survived
                     // this long: the native `NSStatusItem` sometimes outlives the
                     // Rust wrapper by a moment, so the icon appeared on some runs
                     // and not others. "Menu bar icon ready" in the log was true and
-                    // useless — it recorded that the icon had been built, not that
+                    // useless, it recorded that the icon had been built, not that
                     // it still existed.
                     //
                     // Managing it ties its lifetime to the app's, which is the only
@@ -1529,14 +1529,14 @@ pub fn run() {
 
                 // Test hook for the non-activating gate.
                 //
-                // The gate's real question — "does showing the panel steal focus
-                // from the frontmost app?" — needs the panel visible without a
+                // The gate's real question, "does showing the panel steal focus
+                // from the frontmost app?", needs the panel visible without a
                 // human pressing a hotkey. With this set, scripts/verify-gate.sh
                 // shows the panel and then asks the OS which app is frontmost. If
                 // the answer is not Dibs, the non-activating mask is working.
                 if std::env::var("DIBS_SHOW_ON_START").is_ok() {
                     tracing::warn!(
-                        "DIBS_SHOW_ON_START set — showing panel for gate verification"
+                        "DIBS_SHOW_ON_START set: showing panel for gate verification"
                     );
                     panels.toggle(
                         SurfaceId::Clipboard,
@@ -1556,7 +1556,7 @@ pub fn run() {
                     tracing::warn!("GATE_PROBE panel_visible={visible}");
                 }
 
-                // The stickies, where they were left — on a thread of their own, never the keyboard.
+                // The stickies, where they were left, on a thread of their own, never the keyboard.
                 stickies::commands::restore_at_launch(app.handle());
 
                 // Last, with capture running: tell a waiting predecessor so, show the hub when
@@ -1593,7 +1593,7 @@ pub fn run() {
         });
 }
 
-/// `RunEvent::Exit` — the way out every quit shares: the in-app Quit (`quit_by_user` exits
+/// `RunEvent::Exit`: the way out every quit shares: the in-app Quit (`quit_by_user` exits
 /// through here after its own erase), and logout, restart, shutdown, Activity Monitor and
 /// `osascript quit`, which reach no Quit button at all. And a handover to another build, the
 /// updater's restart included, which leaves through `app.exit(0)` the same way.
@@ -1604,7 +1604,7 @@ pub fn run() {
 /// Then `clipboard.clearHistoryOnQuit`, **only when this exit is not a handover**
 /// (`instance::is_handing_over`): a handover passes this history to the successor, and wiping
 /// it there would lose a user's clipboard to an update they never chose. Every other exit is
-/// a quit — and before this arm, quitting by logging out kept a history the setting promised
+/// a quit, and before this arm, quitting by logging out kept a history the setting promised
 /// to forget. A second call after `quit_by_user`'s finds nothing left and succeeds.
 ///
 /// Unlike the Quit button this exit cannot be refused, so a capture that will not settle in
@@ -1623,7 +1623,7 @@ fn on_exit(app: &tauri::AppHandle) {
     if let Some(shell) = &shell {
         shell.kill_all_now();
     }
-    // And the shortcuts still running, with the input each was handed — a clip's whole text, left in
+    // And the shortcuts still running, with the input each was handed, a clip's whole text, left in
     // the temporary folder for good otherwise (`shortcuts::Shortcuts::kill_all_now`).
     if let Some(shortcuts) = app.try_state::<Arc<shortcuts::Shortcuts>>() {
         shortcuts.kill_all_now();
@@ -1634,7 +1634,7 @@ fn on_exit(app: &tauri::AppHandle) {
     }
     state.store.stop_drain();
     // The copies capture told sync of that the sync thread has not queued yet: queued now, so no
-    // way out — a handover included — loses one (`sync::service::SyncService::record_capture`).
+    // way out, a handover included, loses one (`sync::service::SyncService::record_capture`).
     sync::service::flush_on_exit(app);
     if instance::is_handing_over() {
         return;

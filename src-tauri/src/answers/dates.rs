@@ -7,7 +7,7 @@
 //! ## Forms, each a whole-query match
 //!
 //! - **A count:** `[how many] days|weeks until|till|to|before <day>`, and `days since <day>`.
-//! - **A weekday, weeks out:** `<weekday> in N weeks` — the `<weekday>` of the calendar week
+//! - **A weekday, weeks out:** `<weekday> in N weeks`: the `<weekday>` of the calendar week
 //!   (Monday to Sunday) that is N weeks from this one. Asked on a Tuesday, `friday in 2 weeks`
 //!   is the Friday after next-but-one's Tuesday, eleven days past this Friday; the row prints the
 //!   date, because "in two weeks" is a phrase people disagree about.
@@ -15,14 +15,14 @@
 //!
 //! A `<day>` is `today`, `tomorrow`, `yesterday`, a weekday (the next one), a holiday (the next
 //! one; the last one after `since`), or a date: `25 dec`, `dec 25th`, `25 december 2026`,
-//! `2026-12-25`. A date on its own is not a question — `25 dec` is far more often a search for
-//! the thing that happens then — and neither is a holiday on its own.
+//! `2026-12-25`. A date on its own is not a question, `25 dec` is far more often a search for
+//! the thing that happens then, and neither is a holiday on its own.
 //!
 //! ## Holidays
 //!
 //! Fixed dates, the Western Easter computus (Gauss / the anonymous Gregorian algorithm) and its
 //! moveable feasts, and the nth-weekday ones. Thanksgiving and Mother's Day follow where the Mac
-//! is. Lunar holidays — Diwali, Eid, Chinese New Year, Hanukkah — are absent rather than
+//! is. Lunar holidays, Diwali, Eid, Chinese New Year, Hanukkah, are absent rather than
 //! approximated: each needs an astronomical or community calendar, and a date that is a day out
 //! is a wrong answer, which is worse than the missing one.
 
@@ -262,7 +262,7 @@ fn shift(q: &str, env: &Env) -> Option<Answer> {
     let text = long_date(date, env);
     let from = if start.name.is_empty() { long_date(start.date, env) } else { start.name.clone() };
     let mut subtitle = Vec::new();
-    // Jan 31 + 1 month has no Feb 31: say where it landed rather than let it look like a slip —
+    // Jan 31 + 1 month has no Feb 31: say where it landed rather than let it look like a slip,
     // first, where truncation cannot take it.
     if matches!(unit, "month" | "months" | "year" | "years") && date.day() != start.date.day() {
         subtitle.push(format!("{} has no day {}, so the last day", super::time::month_short(date.month()), start.date.day()));
@@ -309,7 +309,7 @@ fn day(text: &str, env: &Env, toward: Toward) -> Option<Day> {
     let (month, day_of_month, year) = absolute(text)?;
     let date = match year {
         Some(year) => Date::new(year, month, day_of_month).ok()?,
-        // The next (or last) year that has the day — eight covers 29 February.
+        // The next (or last) year that has the day, eight covers 29 February.
         None => (0..=8).find_map(|k: i16| {
             let year = match toward {
                 Toward::Future => today.year().checked_add(k)?,

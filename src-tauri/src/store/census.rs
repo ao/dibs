@@ -1,6 +1,6 @@
 //! The censuses' self-check: migration 9's `clip_census` and migration 10's `board_census`, read
-//! against the tables they count once a launch — and again after every daily integrity check that
-//! finds the file sound — and rebuilt from those tables, with a log line, when they have drifted.
+//! against the tables they count once a launch, and again after every daily integrity check that
+//! finds the file sound, and rebuilt from those tables, with a log line, when they have drifted.
 //!
 //! ## Why
 //!
@@ -9,7 +9,7 @@
 //! `trash::tests::the_census_the_budget_reads_is_the_table_after_every_kind_of_write` and
 //! `boards::tests::the_board_census_is_always_what_the_boards_hold` hold that. What can is
 //! everything else: a trigger a later migration gets wrong, a history edited by a tool that dropped
-//! or bypassed the triggers, and damage — `scripts/chaos.sh`'s seed `1793038715297511817` left "a
+//! or bypassed the triggers, and damage: `scripts/chaos.sh`'s seed `1793038715297511817` left "a
 //! census that no longer added up" (`integrity`'s header). Nothing looked before this, and what
 //! reads them is eviction: the count budget is the census's live rows less the pins and the boarded
 //! (`clips::live_unpinned_on`) and the byte budget is its `live_cost` (`clips::total_bytes`), so a
@@ -23,7 +23,7 @@
 //! connection of its own, never the store's, whose mutex every copy waits on; at the daily check's
 //! pace, standing aside for `Store::scrub`; on that check's background thread. Each census and its
 //! count are read in **one snapshot**, and in one snapshot they agree exactly whenever the triggers
-//! did their job — a write moves both in one transaction — so a difference is drift, never a copy
+//! did their job, a write moves both in one transaction, so a difference is drift, never a copy
 //! landing in between. Only a census that drifted is written: rebuilt in one transaction on the
 //! store's connection, from its tables as they are then, so a copy committed meanwhile is counted
 //! once whichever side of the rebuild it lands on.
@@ -33,8 +33,8 @@
 //!
 //! ## What it costs at the caps
 //!
-//! `the_check_costs_at_the_caps` (ignored; a measurement) at 1,000,000 clips — `clipboard.historySize`'s
-//! maximum — a tenth of them in the delete window, and 64 boards of 1,000 distinct clips
+//! `the_check_costs_at_the_caps` (ignored; a measurement) at 1,000,000 clips, `clipboard.historySize`'s
+//! maximum, a tenth of them in the delete window, and 64 boards of 1,000 distinct clips
 //! (`boards::MAX_BOARDS`, `boards::MAX_CLIPS_PER_BOARD`): a 442 MiB file. On the EC2 builder
 //! (c7i.8xlarge, the test profile, 2026-10-29), with the file in the page cache:
 //!
@@ -42,14 +42,14 @@
 //! |---|---|
 //! | the reading, unpaced, on its own connection | 214 ms and about 14.9 million SQLite steps, both censuses together |
 //! | the whole check at the daily check's pace (it rests twice as long as it works) | 613 ms, none of it on the store's connection |
-//! | a rebuild of both, on the store's connection — only when one drifted | 211 ms, the one wait a copy can meet |
+//! | a rebuild of both, on the store's connection, only when one drifted | 211 ms, the one wait a copy can meet |
 //!
 //! A history read from a cold disk adds the time to read its `clips` pages, once, in the background.
 
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 
 /// One census: its table, its columns after `id`, and the same numbers counted from the tables it
-/// stands for — the reads it replaced.
+/// stands for, the reads it replaced.
 struct Census {
     table: &'static str,
     columns: &'static str,
@@ -88,7 +88,7 @@ impl Census {
         format!("SELECT {} FROM {} WHERE id = 1", self.columns, self.table)
     }
 
-    /// The row put back whole — `OR REPLACE`, so a row that was deleted comes back too.
+    /// The row put back whole: `OR REPLACE`, so a row that was deleted comes back too.
     fn rebuild_sql(&self) -> String {
         format!("INSERT OR REPLACE INTO {} (id, {}) SELECT 1, * FROM ({})", self.table, self.columns, self.counted)
     }
@@ -175,8 +175,8 @@ mod tests {
         store
     }
 
-    /// Two boards over the history's first twelve clips, sharing four of them — so a clip on both
-    /// is counted once — with pinned and deleted clips among them, which the census leaves out.
+    /// Two boards over the history's first twelve clips, sharing four of them, so a clip on both
+    /// is counted once, with pinned and deleted clips among them, which the census leaves out.
     fn boards_over(store: &Store) {
         let a = boards::create(store, "A").unwrap();
         let b = boards::create(store, "B").unwrap();
@@ -207,8 +207,8 @@ mod tests {
         }
     }
 
-    /// The census eviction counts against, drifted by hand — the triggers do not run for a write
-    /// to the census itself — is rebuilt from the clips, and the count budget's number is the
+    /// The census eviction counts against, drifted by hand, the triggers do not run for a write
+    /// to the census itself, is rebuilt from the clips, and the count budget's number is the
     /// history's again. Without the check it stayed wrong for good: every later write moves it by
     /// the right amount from the wrong place.
     #[test]
@@ -234,8 +234,8 @@ mod tests {
         assert_eq!(clips::total_bytes(&store).unwrap(), bytes);
     }
 
-    /// The census of the clips boards keep — what capture subtracts from the room it has on every
-    /// copy — drifted, and rebuilt from the memberships: each clip once, pinned and deleted left out.
+    /// The census of the clips boards keep, what capture subtracts from the room it has on every
+    /// copy, drifted, and rebuilt from the memberships: each clip once, pinned and deleted left out.
     #[test]
     fn a_board_census_that_drifted_is_rebuilt_from_the_boards() {
         let dir = TempDir::new().unwrap();
@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(clips::boarded_unpinned_on(&store.conn()).unwrap(), boarded);
     }
 
-    /// A census row that is gone fails every read of it — `clips::count` on every copy — so it is
+    /// A census row that is gone fails every read of it, `clips::count` on every copy, so it is
     /// put back, not only corrected.
     #[test]
     fn a_census_row_that_is_gone_is_put_back() {
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(clips::count(&store).unwrap(), live);
     }
 
-    /// The other half: censuses that agree are read and never written — the check takes nothing the
+    /// The other half: censuses that agree are read and never written, the check takes nothing the
     /// history's writers wait on, and changes nothing a sync or a backup would see.
     #[test]
     fn a_census_that_agrees_is_read_and_never_written() {
@@ -286,7 +286,7 @@ mod tests {
         assert_eq!(store.conn().total_changes(), before, "a census that agreed was written");
     }
 
-    /// Off the capture path: a check in flight — resting, its snapshot open — does not hold up a
+    /// Off the capture path: a check in flight, resting, its snapshot open, does not hold up a
     /// copy, which commits while the check is still out; and it stands aside for the checkpoint an
     /// erase ends with, as the daily check does. A check on the store's own connection would hold
     /// the copy until it finished.
@@ -329,7 +329,7 @@ mod tests {
     }
 
     /// The launch: the daily loop looks at the censuses as soon as it starts, before the history has
-    /// been idle — eviction reads them on the first copy — and the daily check's own idle wait does
+    /// been idle, eviction reads them on the first copy, and the daily check's own idle wait does
     /// not hold it.
     #[test]
     fn the_launch_rebuilds_a_drifted_census_before_the_history_is_ever_idle() {
@@ -356,8 +356,8 @@ mod tests {
 
     /// The cost at the caps: 1,000,000 clips (`clipboard.historySize`'s maximum), a tenth in the
     /// delete window, and 64 boards of 1,000 distinct clips. Prints the reading's work and wall time
-    /// unpaced and at the daily check's pace, and the rebuild's — the one part that holds the store's
-    /// connection — for the record; asserts only that the check is right at that size.
+    /// unpaced and at the daily check's pace, and the rebuild's, the one part that holds the store's
+    /// connection, for the record; asserts only that the check is right at that size.
     ///
     /// `cargo test --lib store::census::tests::the_check_costs_at_the_caps -- --ignored --nocapture`
     #[test]

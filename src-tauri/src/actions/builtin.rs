@@ -1,10 +1,10 @@
-//! The built-in actions — spec §9's "~20 built-in actions".
+//! The built-in actions: spec §9's "~20 built-in actions".
 //!
 //! ## One table, not twenty structs
 //!
 //! Every built-in is a [`Transform`]: an id, a title, some keywords, an
 //! `applies_to` predicate, and a `fn(&str) -> Result<ActionResult>`. The whole
-//! catalogue is therefore [`TRANSFORMS`], a `static` table — the same
+//! catalogue is therefore [`TRANSFORMS`], a `static` table, the same
 //! schema-driven shape `settings/schema.rs` uses, and for the same reason. Adding
 //! an action costs one row and one pure function; there is no per-action
 //! boilerplate to get wrong, and nothing to forget to register.
@@ -18,7 +18,7 @@
 //!   it.** A base64 decode that turns out to have been the wrong action has
 //!   overwritten the only copy of the original.
 //! * **`NewClip` puts the output at the top of the history**, which is where ⏎
-//!   pastes from — so the transform-then-paste flow works identically, and the
+//!   pastes from, so the transform-then-paste flow works identically, and the
 //!   original is one row down if it was a mistake.
 //! * Near-duplicates in the history are a solved problem: dedupe and eviction
 //!   already handle them.
@@ -29,7 +29,7 @@
 //! ## What is deliberately not here
 //!
 //! Spec §9 lists seven more actions than this ships. They all need a capability
-//! this round does not implement — `Shell`, `Fs`, `Ai`, or the `Paster` — so
+//! this round does not implement, `Shell`, `Fs`, `Ai`, or the `Paster`, so
 //! rather than shipping titles that do nothing, they are recorded in [`DEFERRED`]
 //! with the permission each needs and why it is not here. A deferred action is
 //! *not* registered, so the ⌘K panel never offers one; the table exists so the
@@ -56,7 +56,7 @@ pub struct Transform {
     pub icon: Option<&'static str>,
     /// Kinds this action is *for*, feeding `typeAffinity` in `ranking`.
     pub preferred: &'static [ClipKind],
-    /// Spec §5.2's `appliesTo` — the whole of smart type detection.
+    /// Spec §5.2's `appliesTo`: the whole of smart type detection.
     pub applies: fn(&Clip) -> bool,
     pub transform: fn(&str) -> Result<ActionResult>,
 }
@@ -88,7 +88,7 @@ impl Action for Transform {
     /// Checked here rather than in each of the twenty-three `applies` functions, because
     /// this is a property of what a `Transform` *is* rather than of any one of them: every
     /// entry in [`TRANSFORMS`] answers with `NewClip` or `ReplaceClip`, and `run_action`
-    /// realises both by writing to the pasteboard — so uppercasing a secret would put its
+    /// realises both by writing to the pasteboard, so uppercasing a secret would put its
     /// plaintext into a **new, provenance-registered** clip at the top of the history. The write
     /// gate is the backstop, but the verb itself must still never offer that action.
     ///
@@ -120,13 +120,13 @@ pub fn all() -> Vec<Arc<dyn Action>> {
 
 // ─── applies_to predicates ───────────────────────────────────────────────────
 
-/// Any clip with text worth transforming — everything but `Image` and `File`.
+/// Any clip with text worth transforming, everything but `Image` and `File`.
 fn any_text(clip: &Clip) -> bool {
     carries_text(clip.kind)
 }
 
-/// Text a model may be asked about: not a clip whose secrecy is uncertain — a password manager's,
-/// or one its app marked concealed (0.5.0, review I4) — which never goes to a provider.
+/// Text a model may be asked about: not a clip whose secrecy is uncertain, a password manager's,
+/// or one its app marked concealed (0.5.0, review I4), which never goes to a provider.
 fn askable_text(clip: &Clip) -> bool {
     any_text(clip) && !crate::capture::secrecy::clip_is_uncertain(clip)
 }
@@ -142,7 +142,7 @@ fn image_only(clip: &Clip) -> bool {
 
 /// Text with more than one line.
 ///
-/// Reads `meta.lineCount`, which `capture::classify::extract_meta` already wrote —
+/// Reads `meta.lineCount`, which `capture::classify::extract_meta` already wrote,
 /// rather than re-deriving it, which would mean this module had a second opinion
 /// about what a line is.
 ///
@@ -169,7 +169,7 @@ fn url_only(clip: &Clip) -> bool {
 ///
 /// Narrower than `any_text` on purpose. `capture::classify` only calls something
 /// `Base64` when it is at least 16 characters with an encoded-looking mix
-/// (`classify::looks_like_base64`), so most real base64 arrives as `Text` — but
+/// (`classify::looks_like_base64`), so most real base64 arrives as `Text`, but
 /// offering "Base64 decode" on an email address or a colour is noise.
 fn decodable(clip: &Clip) -> bool {
     matches!(
@@ -224,7 +224,7 @@ macro_rules! transform {
 /// Every shipped action.
 ///
 /// Grouped by namespace. The order is the registration order, which matters only
-/// as a tiebreak of a tiebreak — `ranking` sorts by score, then title, then id.
+/// as a tiebreak of a tiebreak: `ranking` sorts by score, then title, then id.
 pub static TRANSFORMS: &[Transform] = &[
     // ── json ─────────────────────────────────────────────────────────────
     transform!(
@@ -407,7 +407,7 @@ pub static TRANSFORMS: &[Transform] = &[
     // ── view ─────────────────────────────────────────────────────────────
     //
     // The first two verbs that are about *looking at* a clip rather than rewriting it.
-    // They return `ActionResult::Reveal`, which names a view for the panel to open — the
+    // They return `ActionResult::Reveal`, which names a view for the panel to open, the
     // core has no UI and must not grow one.
     //
     // They are `Transform` rows like everything else even though neither uses the text
@@ -430,7 +430,7 @@ pub static TRANSFORMS: &[Transform] = &[
         run: |_| Ok(reveal("ask"))
     ),
     // "Pipe into command…" (`shell/`, `next`'s G7): the clip as a command's stdin. A view verb
-    // like the two above — it puts `!|` in the field with this clip attached, and nothing runs
+    // like the two above, it puts `!|` in the field with this clip attached, and nothing runs
     // until ↵ on a command the user typed. Withheld while `shell.enabled` is off
     // (`shell::withholds_verb`), as the `ai.*` verbs are with Ask AI off.
     transform!(
@@ -469,7 +469,7 @@ pub struct Deferred {
 /// The gap between spec §9's list and [`TRANSFORMS`], stated explicitly.
 ///
 /// None of these is registered, so the panel never offers one. This table exists
-/// so the omission is legible in code — and so
+/// so the omission is legible in code, and so
 /// `no_deferred_action_shadows_a_shipped_one` can stop a future built-in from
 /// silently claiming an id that is already promised to something else.
 pub const DEFERRED: &[Deferred] = &[
@@ -490,7 +490,7 @@ pub const DEFERRED: &[Deferred] = &[
               one deliberately has not, because they are not the same risk. \
               Revealing shows a location in Finder: nothing is read and nothing \
               runs. Opening hands the file to whatever application claims it, \
-              and for a `.app`, a script or an installer that is *execution* — \
+              and for a `.app`, a script or an installer that is *execution*, \
               from a string that arrived on the pasteboard from another program. \
               That is the case that wants the `Fs` prompt which still does not \
               exist. The capability is present (`Bundles::open_path`); the \
@@ -501,7 +501,7 @@ pub const DEFERRED: &[Deferred] = &[
         title: "Quick Look",
         needs: &["fs:<clip path>"],
         why: "Needs `QLPreviewPanel`, which is native macOS code and therefore \
-              belongs in `platform/macos/` — outside this stream's paths, and \
+              belongs in `platform/macos/`, outside this stream's paths, and \
               guarded by the architecture test.",
     },
     Deferred {
@@ -525,7 +525,7 @@ pub const DEFERRED: &[Deferred] = &[
         id: "paste.plain",
         title: "Paste as plain text",
         needs: &["clipboard.write"],
-        why: "Needs `platform::Paster::paste_plain`, which exists — but wiring it \
+        why: "Needs `platform::Paster::paste_plain`, which exists, but wiring it \
               means an `ActionResult` the panel turns into a paste, and there is \
               no variant for 'paste this now'. A contract question, not a coding \
               one (see the report).",
@@ -548,7 +548,7 @@ mod tests {
     use super::*;
 
     /// The pure functions cannot be reached through `Action::run` without a
-    /// context, so every behavioural assertion goes through the registry —
+    /// context, so every behavioural assertion goes through the registry,
     /// which also exercises the permission and applicability checks on the way.
     fn run_on(kind: ClipKind, text: &str, id: &str) -> super::Result<ActionResult> {
         let registry = Registry::with_builtins();
@@ -622,7 +622,7 @@ mod tests {
 
     #[test]
     fn every_action_that_prefers_a_kind_also_applies_to_it() {
-        // A preferred kind the action refuses is a ×2 boost that can never fire —
+        // A preferred kind the action refuses is a ×2 boost that can never fire,
         // dead configuration that looks like a working feature.
         for transform in TRANSFORMS {
             for kind in transform.preferred {
@@ -670,7 +670,7 @@ mod tests {
         // What changed is that the panel is no longer *empty* for an image: "we should
         // have an ACTION for the Clip type of Image, which will show the Image in
         // Fullscreen". This test used to assert emptiness, which encoded the gap as the
-        // requirement — so it is now the positive claim, with the original one kept as the
+        // requirement, so it is now the positive claim, with the original one kept as the
         // second half.
         let registry = Registry::with_builtins();
 
@@ -687,8 +687,8 @@ mod tests {
     #[test]
     fn no_text_action_is_offered_on_a_file_reference() {
         // A `File` clip's text is a list of paths. "Title Case" on a path is a
-        // mistake waiting to happen, and the verbs that *should* be here —
-        // open, reveal, Quick Look — are in DEFERRED.
+        // mistake waiting to happen, and the verbs that *should* be here,
+        // open, reveal, Quick Look, are in DEFERRED.
         let registry = Registry::with_builtins();
 
         assert!(registry
@@ -733,7 +733,7 @@ mod tests {
     fn line_actions_are_hidden_on_a_single_line_clip() {
         // "Sort lines" on one line is a no-op that looks like a broken action.
         // The decision comes from `meta.lineCount`, which `capture::classify`
-        // already computed — no second opinion about what a line is.
+        // already computed, no second opinion about what a line is.
         let registry = Registry::with_builtins();
         let line_actions = |kind: ClipKind, text: &str| -> usize {
             registry
@@ -759,7 +759,7 @@ mod tests {
 
     #[test]
     fn no_clip_kind_has_an_empty_action_panel() {
-        // A kind with an empty ⌘K panel is a dead end the user cannot explain — press →,
+        // A kind with an empty ⌘K panel is a dead end the user cannot explain, press →,
         // see nothing, conclude the feature is broken.
         //
         // This used to allow the non-text kinds to be empty, and `Image` was the one that
@@ -768,7 +768,7 @@ mod tests {
         //
         // `File` used to be the remaining exception, recorded rather than hidden. It is not
         // one any more: `openers::file.reveal` ships, so **every** kind now has at least one
-        // verb — which is why the `File` skip below is gone rather than merely unused.
+        // verb, which is why the `File` skip below is gone rather than merely unused.
         //
         // Note what this test can and cannot see: `Registry::with_builtins` holds only the
         // compiled-in transforms, and the openers are registered in `lib.rs` because they need
@@ -819,7 +819,7 @@ mod tests {
 
     #[test]
     fn no_transform_including_ai_ask_is_offered_on_a_hidden_clip() {
-        // The guard is one line — `!is_secret(clip) &&` in `applies_to` above — and
+        // The guard is one line, `!is_secret(clip) &&` in `applies_to` above, and
         // until this test existed deleting it failed nothing. The sibling guard on
         // `Opener` has had `no_opener_touches_a_hidden_clip`
         // (`src-tauri/src/actions/openers.rs:368`) looping its whole registry since it
@@ -852,7 +852,7 @@ mod tests {
 
             // The table directly as well as through the registry. `candidates` also
             // filters on `ActionKind` and on grants, so a registry-only assertion could
-            // come out empty for a reason that is not this guard — and the count of
+            // come out empty for a reason that is not this guard, and the count of
             // entries walked is the table's own length, so a verb added later is
             // covered without this test changing.
             let mut walked = 0;
@@ -920,8 +920,8 @@ mod tests {
             "ai.ask does not apply to an ordinary text clip; offered {applying:?}"
         );
 
-        // Review I4: "Ask AI about this" is not offered on a clip whose secrecy is uncertain — a
-        // password manager's, or one its app marked concealed — though every local verb still is.
+        // Review I4: "Ask AI about this" is not offered on a clip whose secrecy is uncertain, a
+        // password manager's, or one its app marked concealed, though every local verb still is.
         let mut marked = clip(ClipKind::Text, text);
         marked.meta = serde_json::json!({ "markedConcealed": true });
         let mut manager = clip(ClipKind::Text, text);
@@ -952,8 +952,8 @@ mod tests {
     ///
     /// *Inserted* into the fixture's `meta` rather than replacing it, which is the one
     /// way this differs from `openers.rs:373`'s version of the same premise. The
-    /// `applies` predicates in this table read other `meta` keys —
-    /// `line_actions_are_hidden_on_a_single_line_clip` reads `lineCount` — so a clip
+    /// `applies` predicates in this table read other `meta` keys,
+    /// `line_actions_are_hidden_on_a_single_line_clip` reads `lineCount`, so a clip
     /// whose whole `meta` had been swapped for `{"secret": true}` would differ from the
     /// unhidden control in two ways, and a refusal could be either one's.
     ///
@@ -1374,7 +1374,7 @@ mod tests {
         for deferred in DEFERRED {
             assert!(
                 !deferred.needs.is_empty(),
-                "{} is deferred but needs nothing — then why is it deferred?",
+                "{} is deferred but needs nothing, then why is it deferred?",
                 deferred.id
             );
             assert!(

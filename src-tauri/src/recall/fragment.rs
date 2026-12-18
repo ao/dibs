@@ -10,7 +10,7 @@
 //! - **Encoding (§3.3).** Only `[A-Za-z0-9]` and a handful of punctuation may stand as
 //!   themselves; `-`, `,`, `&`, space, `%`, `#` and every non-ASCII character must be
 //!   percent-encoded as UTF-8. This encodes everything but `[A-Za-z0-9._~]`, a subset of what is
-//!   allowed, so it is valid however the spec's list moves — and it also keeps `(` `)` out of a
+//!   allowed, so it is valid however the spec's list moves, and it also keeps `(` `)` out of a
 //!   Markdown link's target.
 //! - **One block per term (§3.6.1).** `start` alone must match inside a single block (a
 //!   paragraph, a list item); a `start,end` range may span blocks. So a copy of several
@@ -19,8 +19,8 @@
 //!   Chromium's generator caps an exact match at 300 and a range's terms at 10 words. This uses
 //!   an exact match up to [`EXACT_MAX_CHARS`] in one block, and otherwise a range of
 //!   [`RANGE_WORDS`] words each end.
-//! - **Matching is on rendered text, case- and accent-insensitively**, with whitespace collapsed
-//!   — so whitespace is collapsed here, and list markers a copy can begin with (`•`, `1.`) are
+//! - **Matching is on rendered text, case- and accent-insensitively**, with whitespace collapsed,
+//! so whitespace is collapsed here, and list markers a copy can begin with (`•`, `1.`) are
 //!   dropped, because the page draws them with `::marker` and they are not text to find.
 //!
 //! A browser that cannot find the text opens the page at its top, which is still the page.
@@ -68,7 +68,7 @@ pub fn blocks(text: &str) -> Vec<String> {
 /// a `::marker` rather than as text to find.
 fn strip_list_marker<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
     let Some(first) = words.first() else { return words };
-    let marker = matches!(*first, "•" | "◦" | "▪" | "‣" | "-" | "*" | "–" | "—" | "·")
+    let marker = matches!(*first, "•" | "◦" | "▪" | "‣" | "-" | "*" | "–" | "\u{2014}" | "·")
         || {
             let body = first.trim_end_matches(['.', ')']);
             first.len() > body.len()
@@ -85,7 +85,7 @@ fn strip_list_marker<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
     }
 }
 
-/// The text directive for a copy — `text=…` without the `#:~:` — or `None` for one with no text.
+/// The text directive for a copy, `text=…` without the `#:~:`, or `None` for one with no text.
 pub fn text_directive(copied: &str) -> Option<String> {
     let blocks = blocks(copied);
     let first = blocks.first()?;
@@ -114,7 +114,7 @@ pub fn text_directive(copied: &str) -> Option<String> {
 
 /// The page, opened at the copied text: `url#:~:text=…`.
 ///
-/// `url` is a kept page URL (`source::sanitize` — so it has no fragment of its own). When the
+/// `url` is a kept page URL (`source::sanitize`, so it has no fragment of its own). When the
 /// copy has no text to find, or the link would be longer than [`LINK_MAX_BYTES`], it is the page
 /// as it is.
 pub fn link(url: &str, copied: &str) -> String {
@@ -140,7 +140,7 @@ pub fn link(url: &str, copied: &str) -> String {
 /// ```
 ///
 /// Every line is quoted, blank ones as a bare `>`, so the quote stays one block. The link's text
-/// is the page's host — the pasteboard carries no page title — with Markdown's bracket and
+/// is the page's host, the pasteboard carries no page title, with Markdown's bracket and
 /// backslash escaped.
 pub fn quote_markdown(copied: &str, url: &str) -> String {
     let mut out = String::new();

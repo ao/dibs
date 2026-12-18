@@ -1,10 +1,10 @@
 //! Chaos for the files Dibs keeps beside the history: `settings.json` and
-//! `window-state.json` — malformed, of the wrong types, huge, carrying keys this build does not
+//! `window-state.json`: malformed, of the wrong types, huge, carrying keys this build does not
 //! know, or written by a newer version of Dibs.
 //!
 //! Two promises, both from `AGENTS.md`. A file Dibs cannot read must never stop it starting,
 //! and must never be destroyed to recover from (§1.6: "Never delete a user's data to recover
-//! from an error. Quarantine it, keep going, and say so") — `settings.json` holds
+//! from an error. Quarantine it, keep going, and say so"): `settings.json` holds
 //! `clipboard.ignoredApps`, the user's own list of apps Dibs must not record. And a value
 //! Rust cannot read must never be the reason something is removed or sent somewhere.
 //!
@@ -37,8 +37,8 @@ fn settings_files(dir: &Path) -> Vec<(String, Vec<u8>)> {
     found
 }
 
-/// A `settings.json` that does not parse — cut short by a full disk, garbage from a sync tool, a
-/// hand edit with a missing comma — must not stop Dibs starting, and must not be lost: the very
+/// A `settings.json` that does not parse, cut short by a full disk, garbage from a sync tool, a
+/// hand edit with a missing comma, must not stop Dibs starting, and must not be lost: the very
 /// first thing a launch does is write the file (`general.showTourOnLaunch`, which defaults on), and
 /// that write must not be what erases the user's ignore list.
 #[test]
@@ -73,18 +73,18 @@ fn a_settings_file_that_does_not_parse_is_kept_rather_than_written_over() {
     }
 }
 
-/// A value of the wrong kind — a hand edit, or a newer version whose enum has a variant this one
-/// lacks — must never be the reason Dibs removes a clip or sends a prompt somewhere the user did
+/// A value of the wrong kind, a hand edit, or a newer version whose enum has a variant this one
+/// lacks, must never be the reason Dibs removes a clip or sends a prompt somewhere the user did
 /// not choose.
 ///
 /// stab-chaos read every such value as "the nearest value its kind can hold" (`honoured`,
-/// 4c35394), so the pane and Rust would agree — and the nearest value for a byte budget is the
+/// 4c35394), so the pane and Rust would agree, and the nearest value for a byte budget is the
 /// 2 GiB default, which evicted a history kept under a larger budget for a typo, while an unknown
 /// provider read as Anthropic. The integration of 2026-10-26 kept the typed readers' own rule
 /// instead: a value they cannot read is none. So a mistyped budget is no budget, an unknown
 /// provider is an error naming the four that exist, and a switch of the wrong kind is reported to
-/// the pane as its default, the one normalisation `Settings::effective` makes. What is left open —
-/// the pane drawing a mistyped number as the default while Rust reads it as unlimited — is in
+/// the pane as its default, the one normalisation `Settings::effective` makes. What is left open,
+/// the pane drawing a mistyped number as the default while Rust reads it as unlimited, is in
 /// `../dibs-spec/app-docs/superpowers/chaos-native-checklist.md`.
 #[test]
 fn a_value_of_the_wrong_kind_removes_nothing_and_routes_no_prompt() {
@@ -126,7 +126,7 @@ fn a_value_of_the_wrong_kind_removes_nothing_and_routes_no_prompt() {
     }
 }
 
-/// Keys this build does not know — a newer version's — and a newer variant of a key it does,
+/// Keys this build does not know, a newer version's, and a newer variant of a key it does,
 /// survive this build's saves, so a downgrade and an upgrade back cost the user nothing.
 #[test]
 fn a_newer_dibs_settings_survive_an_older_dibs_save() {
@@ -146,7 +146,7 @@ fn a_newer_dibs_settings_survive_an_older_dibs_save() {
     assert_eq!(saved["clipboard.historySize"], json!(500));
 }
 
-/// A settings file of tens of megabytes — a runaway list — loads and saves without falling over.
+/// A settings file of tens of megabytes, a runaway list, loads and saves without falling over.
 #[test]
 fn a_huge_settings_file_loads_and_saves() {
     let dir = tempfile::tempdir().unwrap();
@@ -160,7 +160,7 @@ fn a_huge_settings_file_loads_and_saves() {
 }
 
 /// `window-state.json` is runtime state, and the panel it positions is the window the user would
-/// fix it from — so whatever is in it, the panel comes back on screen at a usable size or at the
+/// fix it from, so whatever is in it, the panel comes back on screen at a usable size or at the
 /// configured position, and never at a size or place it cannot be recovered from.
 #[test]
 fn a_window_state_file_of_any_shape_never_puts_the_panel_somewhere_it_cannot_be_reached() {

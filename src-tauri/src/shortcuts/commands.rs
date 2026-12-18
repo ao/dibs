@@ -1,5 +1,5 @@
-//! The field's Shortcuts commands. Each is accepted from the clipboard panel's page alone —
-//! `ipc::commands::require_panel`, as the shell's are — because each either runs something or
+//! The field's Shortcuts commands. Each is accepted from the clipboard panel's page alone,
+//! `ipc::commands::require_panel`, as the shell's are, because each either runs something or
 //! writes to the clipboard, and neither Ask's page (which draws model output) nor Settings' has a
 //! reason to.
 
@@ -15,7 +15,7 @@ use super::catalog::ShortcutsStatus;
 use super::matching::Scope;
 use super::{ShortcutEvent, ShortcutRunRequest, ShortcutStarted, Shortcuts};
 
-/// The Shortcuts as verbs on a clip, for `list_actions` and `run_action` — or no verbs where
+/// The Shortcuts as verbs on a clip, for `list_actions` and `run_action`, or no verbs where
 /// the service is not managed (a build with no Shortcuts), rather than a command that fails.
 pub fn verbs(webview: &tauri::Webview) -> Verbs {
     use tauri::Manager;
@@ -47,7 +47,7 @@ impl crate::actions::ActionSource for Verbs {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct ShortcutRow {
-    /// The identifier — what ↵ sends back.
+    /// The identifier: what ↵ sends back.
     pub id: String,
     pub name: String,
     /// What follows the name in the field, when the field holds the whole name and more: what ↵
@@ -55,7 +55,7 @@ pub struct ShortcutRow {
     pub input: Option<String>,
 }
 
-/// The library's state — and, when it is stale, a new listing started off this call. The panel
+/// The library's state, and, when it is stale, a new listing started off this call. The panel
 /// asks when it is shown, which is the one moment a listing is worth starting: never on a
 /// keystroke (`catalog`'s module docs).
 #[tauri::command(async)]
@@ -107,7 +107,7 @@ pub fn shortcuts_cancel(webview: tauri::Webview, shortcuts: State<'_, Arc<Shortc
 }
 
 /// ⌘. with no field run going: every shortcut running on a clip stopped (`Shortcuts::stop_verbs`),
-/// and the names of those stopped — none when nothing was running on a clip.
+/// and the names of those stopped, none when nothing was running on a clip.
 #[tauri::command]
 pub fn shortcuts_stop_verbs(webview: tauri::Webview, shortcuts: State<'_, Arc<Shortcuts>>) -> Result<Vec<String>, String> {
     require_panel(webview.label())?;

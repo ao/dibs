@@ -1,6 +1,6 @@
 //! The event stream decoder against an encoder written from the format's table
 //! (`dibs_fuzz::es_frame`): any sequence of well-formed messages, with headers of all ten value
-//! types, cut anywhere, decodes to exactly those messages — no failure, nothing left over.
+//! types, cut anywhere, decodes to exactly those messages, no failure, nothing left over.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;

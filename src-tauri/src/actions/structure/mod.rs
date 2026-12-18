@@ -1,8 +1,8 @@
-//! Paste as structure — design `2026-10-27-dibs-next-design.md`, G6.
+//! Paste as structure: design `2026-10-27-dibs-next-design.md`, G6.
 //!
-//! A table copied as text — from Excel, Numbers or Sheets (TSV), an export (CSV), a
+//! A table copied as text, from Excel, Numbers or Sheets (TSV), an export (CSV), a
 //! Markdown answer, psql or mysql, a terminal (`ps`, `kubectl get`), a web page (the
-//! `public.html` flavour) or a JSON array — converts to a Markdown table, CSV, TSV, JSON
+//! `public.html` flavour) or a JSON array, converts to a Markdown table, CSV, TSV, JSON
 //! or fixed-width text. A table in a picture does too, through a text recogniser.
 //! Deterministic first: the user's own AI provider is asked only for what no reader here
 //! can settle, only when AI is on, and its answer is used only if it parses as a table
@@ -12,14 +12,14 @@
 //! |---|---|
 //! | `table.rs` | The [`Table`] every reader produces and every writer consumes. |
 //! | `delimited.rs` · `markdown.rs` · `aligned.rs` · `html.rs` · `json.rs` | One format each: a reader, and (but for HTML) a writer. Pure functions. |
-//! | `detect.rs` | Which reader, scored — and the NEVER/ALWAYS corpora that hold it to account. |
+//! | `detect.rs` | Which reader, scored, and the NEVER/ALWAYS corpora that hold it to account. |
 //! | `image.rs` | Rows and columns rebuilt from a recogniser's line boxes; the [`TextRecognizer`] seam. |
 //! | `ai.rs` | The fallback: the prompt, and the check an answer must pass. |
 //! | `verbs.rs` | The → panel verbs over all of the above. |
 //!
 //! Nothing here touches the database, the clipboard or the network. The verbs are handed
 //! readers for a clip's HTML and image, and an asker for the model, by whoever builds the
-//! registry — the same bargain `actions::save` makes.
+//! registry, the same bargain `actions::save` makes.
 
 pub mod ai;
 pub mod aligned;
@@ -110,12 +110,12 @@ pub fn convert(table: &Table, format: Format) -> String {
     }
 }
 
-/// The table in a clip, from its full text and — when it has one — its HTML flavour.
+/// The table in a clip, from its full text and, when it has one, its HTML flavour.
 ///
 /// The HTML wins when it holds a data table at least as wide as the one in the text. It is
 /// the better record of the same table: a browser's plain text of a table with a line
 /// break in a cell splits that row in two, where the HTML keeps it in its `<td>`. The
-/// text wins otherwise — a page whose HTML holds only a small layout table, beside text
+/// text wins otherwise, a page whose HTML holds only a small layout table, beside text
 /// that is the real TSV.
 ///
 /// Errors say what is wrong with the clip and never quote it.
@@ -167,7 +167,7 @@ pub struct Preview {
     pub text: String,
     /// The text is the start of the conversion, not all of it.
     pub truncated: bool,
-    /// Data rows — the header is not counted.
+    /// Data rows: the header is not counted.
     pub rows: usize,
     pub columns: usize,
     pub header: bool,

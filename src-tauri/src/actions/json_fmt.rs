@@ -50,9 +50,9 @@ pub fn minify(input: &str) -> Result<String> {
 /// The grammar check: classification's own (`capture::classify::validate_json`), so a clip
 /// shown as JSON is one these verbs accept. It parsed into a `Value` here while classification
 /// had moved to `IgnoredAny`, and the two disagreed about `1e400` and about nesting past 128
-/// levels — the verb was offered, built the whole tree, and failed.
+/// levels, the verb was offered, built the whole tree, and failed.
 ///
-/// The error message is `serde_json`'s, which carries the line and column —
+/// The error message is `serde_json`'s, which carries the line and column,
 /// the only thing that makes a JSON syntax error actionable. It is safe to
 /// surface: validating can only produce `serde_json`'s fixed error codes
 /// ("expected value", "trailing characters", …) or the depth, none of which
@@ -64,7 +64,7 @@ fn validate(input: &str) -> Result<()> {
 
 /// The most a pretty-printed document may come to: 16 times its input, or 16 MiB if that is
 /// more. Indentation is two bytes a level on every line, so 128 levels of one-byte tokens grow
-/// a document some 250-fold — a 4 MB clip into a gigabyte. Ordinary JSON pretty-prints to a
+/// a document some 250-fold, a 4 MB clip into a gigabyte. Ordinary JSON pretty-prints to a
 /// few times its size; past this it is a shape built to be large, and the result would be a
 /// clip of its own.
 fn output_ceiling(input: &str) -> usize {
@@ -255,19 +255,19 @@ mod tests {
         // The justification for this module, asserted rather than asserted-in-a-
         // comment. If this test ever fails, `serde_json` has gained
         // order-preserving maps and exact number round-tripping in this
-        // workspace — at which point delete `reformat` and use it directly.
+        // workspace, at which point delete `reformat` and use it directly.
         let value: serde_json::Value = serde_json::from_str(r#"{"b":1,"a":2}"#).unwrap();
         assert_eq!(
             serde_json::to_string(&value).unwrap(),
             r#"{"a":2,"b":1}"#,
-            "serde_json::Map is no longer a BTreeMap — this module may be redundant"
+            "serde_json::Map is no longer a BTreeMap, this module may be redundant"
         );
 
         let big: serde_json::Value = serde_json::from_str("[12345678901234567890123]").unwrap();
         assert_ne!(
             serde_json::to_string(&big).unwrap(),
             "[12345678901234567890123]",
-            "serde_json now round-trips big integers — this module may be redundant"
+            "serde_json now round-trips big integers, this module may be redundant"
         );
     }
 
@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn an_escaped_backslash_before_the_closing_quote_ends_the_string() {
-        // `"a\\"` — if `\\` is not consumed as a unit, the closing quote is read
+        // `"a\\"`, if `\\` is not consumed as a unit, the closing quote is read
         // as escaped and the rest of the document is swallowed into the string.
         let input = r#"["a\\","b"]"#;
 
@@ -430,7 +430,7 @@ mod tests {
     fn a_deeply_nested_document_does_not_overflow_the_stack() {
         // `reformat` is iterative, so depth costs one `usize`, and validation
         // neither recurses (`IgnoredAny` skips with a loop) nor accepts past 128
-        // levels (`classify::validate_json`) — it returns an error rather than
+        // levels (`classify::validate_json`), it returns an error rather than
         // crashing, which is the behaviour to pin, since a hostile clip can be
         // any shape.
         let deep = format!("{}1{}", "[".repeat(500), "]".repeat(500));
@@ -466,7 +466,7 @@ mod tests {
     #[test]
     fn pretty_printing_refuses_a_shape_built_to_grow_rather_than_building_it() {
         // 128 levels of one-byte tokens, repeated: each 255-byte member pretty-prints to some
-        // 33 KB of indentation, so 600 of them — 150 KB — would be 20 MB. Refused at the ceiling,
+        // 33 KB of indentation, so 600 of them, 150 KB, would be 20 MB. Refused at the ceiling,
         // and minifying, which never grows, still works.
         let member = format!("{}1{}", "[".repeat(127), "]".repeat(127));
         let input = format!("[{}]", vec![member; 600].join(","));
@@ -494,8 +494,8 @@ mod tests {
         use super::*;
         use proptest::prelude::*;
 
-        /// JSON text with the spellings `serde_json` would not reproduce — `1.0`, `-0`, `1e3`, a
-        /// 23-digit integer — and strings full of the delimiters a re-indenter scans for.
+        /// JSON text with the spellings `serde_json` would not reproduce, `1.0`, `-0`, `1e3`, a
+        /// 23-digit integer, and strings full of the delimiters a re-indenter scans for.
         fn document() -> impl Strategy<Value = String> {
             let leaf = prop_oneof![
                 Just("null".to_owned()),

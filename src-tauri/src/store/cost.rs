@@ -1,15 +1,15 @@
-//! What one clip costs `clipboard.maxTotalBytes` — the byte budget's one measure.
+//! What one clip costs `clipboard.maxTotalBytes`, the byte budget's one measure.
 //!
 //! **Additive, and that is the whole point.** Each clip carries its cost in `clips.cost`
-//! (migration 9), computed once from what is stored — its flavours, its row, its entry in the
-//! search index — and recomputed only when that changes. The history's total is the sum of its
+//! (migration 9), computed once from what is stored, its flavours, its row, its entry in the
+//! search index, and recomputed only when that changes. The history's total is the sum of its
 //! live clips' costs, kept by the census triggers (`clips::total_bytes`), so every budget
 //! computation is arithmetic on the same numbers: the eviction walk frees exactly what it
 //! charges, a ⌘Z puts back exactly what it ranks, the plan's room is the budget less the pins'
 //! costs, and the size Settings shows is the total the walk compares.
 //!
 //! It used to be SQLite's pages in use, and pages are not additive: removing a clip does not
-//! give back what adding it took (about 200 B of in-use pages stayed behind per clip evicted —
+//! give back what adding it took (about 200 B of in-use pages stayed behind per clip evicted,
 //! half-empty pages, the index's merge state). The verifier measured what that does at a byte
 //! budget (`s-merge2`, round 3): a copy the plan admitted at its exact boundary evicted every
 //! other unpinned clip and still left the history 1.0 MB over at 5,000 clips; one ⌥⌫ and ⌘Z
@@ -28,9 +28,9 @@
 //!
 //! Files are exact (their `byte_size`). The rest is an estimate of pages, and the one term that
 //! cannot be exact from a length is the trigram index, whose size per byte depends on how
-//! repetitive the text is — measured (`examples/cost_calibration.rs`, per byte of indexed text
+//! repetitive the text is, measured (`examples/cost_calibration.rs`, per byte of indexed text
 //! beyond its own copy, freshly written): prose 1.8–3.0, code 1.5–3.1, URLs 1.9–3.4, hex 2.1–4.1,
-//! CJK 3.4–4.4, base64 3.9–6.5, random printable ASCII 6.1–8.3 — and on how long since the index
+//! CJK 3.4–4.4, base64 3.9–6.5, random printable ASCII 6.1–8.3, and on how long since the index
 //! last merged its segments, which a history churning at its budget is always between. One
 //! factor for all of them, 3.5 beyond the copy ([`INDEX_HALF_BYTES_PER_BYTE`]).
 //!
@@ -53,7 +53,7 @@
 //! So: within about +15% to −30% of the database part for the histories people keep, and the
 //! whole within ±10% once screenshots are in it; the negative end is the search index between
 //! merges (`--residue`: the gap is all `clip_search_data`, and an FTS5 `optimize` closes it to
-//! +5%), which is a cycle and not a drift — at 10k it came back to 0–5% at each merge — but at
+//! +5%), which is a cycle and not a drift, at 10k it came back to 0–5% at each merge, but at
 //! 100k its peak is about a third of the database. A history of nothing but random tokens
 //! occupies up to twice what it is charged at the bottom of that cycle, and one of nothing but
 //! long documents is charged up to half again what it occupies. Per clip, freshly written:
@@ -62,7 +62,7 @@
 //!
 //! **Not counted:** notes, AI conversations and the rest of the file (they are not the
 //! clipboard history), clips in the delete window (`trash` keeps them in `held_cost` instead, and
-//! a delete must never evict anything — DIBS-M55 criterion 6), the `-wal`, free pages, and
+//! a delete must never evict anything: DIBS-M55 criterion 6), the `-wal`, free pages, and
 //! quarantined databases. The Settings tooltip says so, and says "about".
 //!
 //! **One formula, two spellings, held together by tests.** [`clip`] is the Rust spelling, which
@@ -78,7 +78,7 @@ use rusqlite::{params, Connection};
 
 /// What every clip costs before its contents: the row's fixed columns (a 26-character id, a
 /// 64-character hash, two timestamps, the source app, the counters, its cost) and its entries
-/// in the five indexes on `clips` — the id and hash keys and the three live-only order indexes —
+/// in the five indexes on `clips`, the id and hash keys and the three live-only order indexes,
 /// plus its rows in the search index's size and content tables. Measured at 605–620 B for an
 /// eight-byte clip over a 200-clip history (`examples/cost_calibration.rs`).
 pub const CLIP_ROW_BYTES: u64 = 600;
@@ -91,7 +91,7 @@ pub const INLINE_FLAVOR_ROW_BYTES: u64 = 70;
 pub const FILE_FLAVOR_ROW_BYTES: u64 = 200;
 
 /// The search index per byte of the body it holds (`search::index`), in half bytes: the body
-/// itself in `clip_search_content`, and three and a half bytes of trigram postings — 4.5 a byte,
+/// itself in `clip_search_content`, and three and a half bytes of trigram postings: 4.5 a byte,
 /// written as 9 halves so the Rust and SQL spellings round alike. Three and a half rather than
 /// the three a freshly built index measures for short prose, code and links, because an index
 /// in use is between merges: a 10,000-clip text history churning at its budget measured its
@@ -109,13 +109,13 @@ pub fn flavor(byte_size: u64, on_disk: bool) -> u64 {
     byte_size.saturating_add(row)
 }
 
-/// What the search index costs for a body of `body_bytes` bytes, as it is stored — folded and
+/// What the search index costs for a body of `body_bytes` bytes, as it is stored, folded and
 /// cut to `search::SEARCH_TEXT_MAX_BYTES`.
 pub fn index(body_bytes: u64) -> u64 {
     INDEX_HALF_BYTES_PER_BYTE.saturating_mul(body_bytes) / 2
 }
 
-/// One clip's cost from the lengths of what it stores — the formula in the module header.
+/// One clip's cost from the lengths of what it stores, the formula in the module header.
 /// `flavors` are already [`flavor`]'s charges.
 pub fn clip(
     preview_bytes: u64,
@@ -131,7 +131,7 @@ pub fn clip(
         .saturating_add(index(body_bytes))
 }
 
-/// [`clip`] in SQL, over the row of `clips` the statement is on — for an `UPDATE clips SET cost
+/// [`clip`] in SQL, over the row of `clips` the statement is on, for an `UPDATE clips SET cost
 /// = …`. Byte lengths, not character lengths: `length()` of a `TEXT` counts characters, so every
 /// text column is cast to a blob first. The search index's body is read from FTS5's own content
 /// table, by the rowid `clip_search` is keyed on.
@@ -139,10 +139,10 @@ pub fn clip(
 /// **A clip the search backfill has not reached yet** (an upgrade from before migration 7, which
 /// re-armed it over the whole history) has no body to read, and is charged the body the backfill
 /// will write: its name, then its plain text up to `search::SEARCH_TEXT_MAX_BYTES`, or its
-/// preview when it has none — and for a hidden clip, the name alone. Charged nothing, an
+/// preview when it has none, and for a hidden clip, the name alone. Charged nothing, an
 /// upgraded history's total rose by its index's share as the backfill caught up, up to doubling
 /// it, and the budget trimmed what the upgrade had let it hold. Lengths before folding, so the
-/// backfill's own refresh moves it by what folding changes — nothing for ASCII
+/// backfill's own refresh moves it by what folding changes, nothing for ASCII
 /// (`migrations::tests::an_upgraded_history_mid_backfill_is_costed_as_the_backfill_will_cost_it`).
 pub(super) const COST_SQL: &str = "600
       + length(CAST(clips.preview_text AS BLOB))
@@ -160,13 +160,13 @@ pub(super) const COST_SQL: &str = "600
                                length(CAST(clips.preview_text AS BLOB)))
             END) / 2";
 
-/// Recompute one stored clip's cost from what it now stores — after any write that changes its
+/// Recompute one stored clip's cost from what it now stores, after any write that changes its
 /// preview, its metadata, its flavours or its index entry. On the caller's connection, so it is
 /// part of the transaction that made the change; the census moves with it (migration 9's
 /// `clip_census_update`). A clip that is not there is not an error.
 ///
-/// `pub(super)`, and staying so: every writer of a clip's content lives in `store` — s-png's
-/// reclaim, which rewrites a clip's flavours, is `store/reclaim.rs` and calls this — and a
+/// `pub(super)`, and staying so: every writer of a clip's content lives in `store`, s-png's
+/// reclaim, which rewrites a clip's flavours, is `store/reclaim.rs` and calls this, and a
 /// writer outside it would be one more place to forget the call.
 pub(super) fn refresh(conn: &Connection, id: &str) -> Result<()> {
     conn.execute(
@@ -195,9 +195,9 @@ mod tests {
     #[test]
     fn every_spelling_of_the_cost_agrees() {
         // `clips::insert` stores the Rust spelling; `refresh` and migration 9 recompute with the
-        // SQL one. Over clips of every shape the formula has a term for — short and long text,
+        // SQL one. Over clips of every shape the formula has a term for, short and long text,
         // inline and in a file, text the index folds (full-width) and cuts (past 128 KiB), a
-        // name, a hidden clip, an image with a file and a thumbnail — the two must be the same
+        // name, a hidden clip, an image with a file and a thumbnail, the two must be the same
         // number, or a clip re-costed after a rename would move the total by the difference.
         let dir = tempfile::tempdir().unwrap();
         let s = Store::open_in_memory().unwrap();

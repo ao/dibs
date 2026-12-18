@@ -5,7 +5,7 @@
 //! `PST` is UTC−8 by definition and almost never what it is used for: people write "3pm PST" in
 //! July meaning "3pm in Los Angeles", when Los Angeles is on PDT. So every abbreviation here maps
 //! to an IANA zone and the time is computed in that zone *on that day*. When what was typed and
-//! what was in effect differ, the row says so — "PST read as Pacific time (PDT on that day)" —
+//! what was in effect differ, the row says so, "PST read as Pacific time (PDT on that day)",
 //! because the reading is a choice, and a choice the user cannot see is one they cannot correct.
 //! `GMT` and `UTC` are the exceptions: they *are* offsets, and London's summer is not GMT.
 //!

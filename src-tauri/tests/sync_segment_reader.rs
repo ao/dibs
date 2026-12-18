@@ -5,8 +5,8 @@
 //! bounded number of cases, with real encryption under the Nest's shared secret.
 //!
 //! `sync_nest.rs` asserts the cut property at eleven fixed fractions of one 400-record segment. This
-//! asserts it at generated cuts of generated segments — single-chunk and multi-chunk, sealed and
-//! unsealed — together with the damage, wrong-key, forgery and placement properties that file does
+//! asserts it at generated cuts of generated segments, single-chunk and multi-chunk, sealed and
+//! unsealed, together with the damage, wrong-key, forgery and placement properties that file does
 //! not state.
 //!
 //! # AIMED, AND COUNTED
@@ -44,7 +44,7 @@ fn config(cases: u32, seed: u64) -> ProptestConfig {
     }
 }
 
-/// Where the envelope's chunks end in a sealed object, and where the first begins — so a cut can be
+/// Where the envelope's chunks end in a sealed object, and where the first begins, so a cut can be
 /// aimed at a chunk boundary rather than hoping to hit one.
 fn chunk_boundaries(sealed: &[u8]) -> Vec<usize> {
     let start = crypto::HEADER_BYTES;
@@ -172,7 +172,7 @@ fn the_segment_reader_hands_up_a_prefix_of_what_was_written_and_nothing_else() {
                 prop_assert!(!opened.stop.is_damage(), "cut {} called damage", cut);
                 prop_assert!(
                     replay.stop.more_may_arrive(),
-                    "cut {} of {}: {:?} — a download in flight is neither damage nor complete",
+                    "cut {} of {}: {:?}, a download in flight is neither damage nor complete",
                     cut,
                     sealed.len(),
                     replay.stop
@@ -245,7 +245,7 @@ fn the_segment_reader_hands_up_a_prefix_of_what_was_written_and_nothing_else() {
     let reach = reach.into_inner();
     eprintln!("segment reader: {reach:?}");
     // Floors: the multi-chunk path, a cut on a boundary and a cut inside a chunk, and a damaged
-    // object that still yields records — the case where "a prefix, and nothing else" constrains.
+    // object that still yields records, the case where "a prefix, and nothing else" constrains.
     assert!(reach.multi_chunk * 10 >= reach.cases, "multi-chunk segments: {reach:?}");
     assert!(reach.cut_on_a_boundary * 20 >= reach.cases, "cuts on a chunk boundary: {reach:?}");
     assert!(reach.cut_inside_a_chunk * 10 >= reach.cases, "cuts inside a chunk: {reach:?}");
@@ -253,7 +253,7 @@ fn the_segment_reader_hands_up_a_prefix_of_what_was_written_and_nothing_else() {
 }
 
 /// A key near a real one. Half are exactly what the writer formats; the rest are wrong in exactly
-/// ONE part — the device uuid upper-cased, de-hyphenated or one character long; the stem
+/// ONE part, the device uuid upper-cased, de-hyphenated or one character long; the stem
 /// respelled; the number unpadded, too wide, or an iCloud conflict copy's "000042 2"; the suffix
 /// doubled, upper-cased, missing or a leftover `.tmp`; a blob name upper-cased or of odd length.
 /// One wrong part at a time is the near-miss a lenient parser aliases, and it is what a uniform
@@ -331,8 +331,8 @@ fn arb_key() -> impl Strategy<Value = String> {
     prop_oneof![9 => near, 1 => ".{0,80}"]
 }
 
-/// The key parser: never a panic, and one spelling per object. A listing is input from outside — a
-/// sync provider's conflict copy, a user's rename, a stray file — and a parser that accepted two
+/// The key parser: never a panic, and one spelling per object. A listing is input from outside, a
+/// sync provider's conflict copy, a user's rename, a stray file, and a parser that accepted two
 /// spellings of one key would let two names alias one object.
 #[test]
 fn a_key_the_reader_recognises_has_exactly_one_spelling() {

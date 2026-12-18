@@ -22,7 +22,7 @@ source: string,
  */
 place?: PlaceKind, 
 /**
- * The cloud it is in — "OneDrive (contoso.com)" — when it is in one: its files may be
+ * The cloud it is in, "OneDrive (contoso.com)", when it is in one: its files may be
  * placeholders, and trashing one deletes it online.
  */
 cloud?: string, 

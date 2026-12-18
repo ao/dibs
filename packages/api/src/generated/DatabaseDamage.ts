@@ -3,7 +3,7 @@
 /**
  * Damage found while Dibs was running, which the next launch repairs by moving the file aside.
  *
- * Carried to the hub as its banner, like `recovery::DatabaseRecovery` — that one says a launch
+ * Carried to the hub as its banner, like `recovery::DatabaseRecovery`, that one says a launch
  * moved a file aside, this one says the next will, so the user hears it from Dibs before they
  * find an empty history. Read with `database_damage`, and sent as `database:damaged` when it is
  * found with the panel open.

@@ -2,15 +2,15 @@
 //!
 //! | Tool | Policy | Backed by |
 //! |---|---|---|
-//! | `search_clips` | auto | [`ClipRetriever`] — FTS over the history, secrets dropped, with local dates and apps |
+//! | `search_clips` | auto | [`ClipRetriever`]: FTS over the history, secrets dropped, with local dates and apps |
 //! | `recent_clips` | auto | the same, newest first, no words |
 //! | `search_notes` | auto | [`NoteRetriever`] |
-//! | `semantic_search` | auto | `recall::ask::MeaningRetriever` ([`search_with`]) — clips and notes by meaning |
+//! | `semantic_search` | auto | `recall::ask::MeaningRetriever` ([`search_with`]), clips and notes by meaning |
 //! | `calculate` | auto | a [`Calculator`]: [`DibsCalc`] (`actions::calc`) here, replaced by the field's router (`answers::ask`) |
-//! | `convert`, `time_in` | auto | the field's router (`answers::ask`) — offline; currency only with `answers.live` on |
+//! | `convert`, `time_in` | auto | the field's router (`answers::ask`), offline; currency only with `answers.live` on |
 //! | `create_note`, `append_note` | ask first | `store::notes` |
 //! | `copy` | ask first | the clipboard, as Dibs's own write (`self_write`) |
-//! | `open_app` | ask first | the launcher's catalogue — only an application it found |
+//! | `open_app` | ask first | the launcher's catalogue, only an application it found |
 //! | `append_to_obsidian` | ask first | `vault::ask::ObsidianWriter`, a [`VaultWriter`] |
 //!
 //! The other parts' tools are added by `ipc::commands::with_next_tools`, per question and only
@@ -30,7 +30,7 @@ use std::sync::Arc;
 /// card shows all of it, scrolling, so a write the user approves is a write they could read.
 const MAX_WRITE_CHARS: usize = 20_000;
 
-/// The longest note title a write tool accepts — shown whole on the approval card.
+/// The longest note title a write tool accepts, shown whole on the approval card.
 const MAX_TITLE_CHARS: usize = 120;
 
 
@@ -58,7 +58,7 @@ fn count(text: &str) -> String {
 pub struct Searches {
     pub name: &'static str,
     pub description: &'static str,
-    /// "clips", "notes", "vault notes" — what the card counts.
+    /// "clips", "notes", "vault notes", what the card counts.
     pub noun: &'static str,
     /// The same, for one: "clip".
     pub one: &'static str,
@@ -121,11 +121,11 @@ pub struct SearchTool {
     store: Arc<Store>,
 }
 
-/// Any retriever as a tool — the vault and recall streams' entry point.
+/// Any retriever as a tool, the vault and recall streams' entry point.
 ///
 /// Takes the store, and not as an option: every hit that cites a clip is checked against it
-/// before it reaches the model ([`SearchTool::run`]), so a retriever another stream writes — a
-/// by-meaning index over clips, their OCR text, their source URLs — cannot hand a hidden clip on.
+/// before it reaches the model ([`SearchTool::run`]), so a retriever another stream writes, a
+/// by-meaning index over clips, their OCR text, their source URLs, cannot hand a hidden clip on.
 pub fn search_with(
     searches: Searches,
     retriever: Arc<dyn Retriever>,
@@ -261,7 +261,7 @@ impl LocalTool for SearchTool {
     }
 }
 
-/// `hits` without any that cite a clip the history hides — or no longer has.
+/// `hits` without any that cite a clip the history hides, or no longer has.
 ///
 /// The one gate every retriever's hits pass, whoever wrote the retriever (censused in
 /// `tests/privacy.rs`): the clip retriever already drops hidden clips, but a by-meaning index,
@@ -307,12 +307,12 @@ pub struct Calculation {
 }
 
 /// Something that answers a short expression: [`DibsCalc`] (arithmetic and units), or the
-/// field's grammar router (`answers::ask::RouterCalculator` — currency, time zones, dates).
+/// field's grammar router (`answers::ask::RouterCalculator`, currency, time zones, dates).
 pub trait Calculator: Send + Sync {
     fn evaluate(&self, expression: &str) -> Result<Calculation, String>;
 }
 
-/// `actions::calc` — arithmetic, percentages, bases and units, offline and exact.
+/// `actions::calc`: arithmetic, percentages, bases and units, offline and exact.
 pub struct DibsCalc;
 
 impl Calculator for DibsCalc {
@@ -331,8 +331,8 @@ impl Calculator for DibsCalc {
     }
 }
 
-/// The tools that reveal nothing beyond the question itself — worked out on the Mac, currency
-/// only from the day's rate table — and so are offered whenever Ask AI is on, without
+/// The tools that reveal nothing beyond the question itself, worked out on the Mac, currency
+/// only from the day's rate table, and so are offered whenever Ask AI is on, without
 /// `ai.tools` (`ipc::commands::question_tools`). The system prompt reads it too: with only these,
 /// the model is told it cannot see the user's history.
 pub const OFFLINE_TOOLS: [&str; 3] = ["calculate", "convert", "time_in"];
@@ -380,7 +380,7 @@ pub struct CalculatorTool {
     calculator: Arc<dyn Calculator>,
 }
 
-/// A calculator as a tool — `calculator_tool(CALCULATE, Arc::new(DibsCalc))`.
+/// A calculator as a tool: `calculator_tool(CALCULATE, Arc::new(DibsCalc))`.
 pub fn calculator_tool(calculates: Calculates, calculator: Arc<dyn Calculator>) -> Arc<dyn LocalTool> {
     Arc::new(CalculatorTool { calculates, calculator })
 }
@@ -456,7 +456,7 @@ impl LocalTool for CreateNote {
             .or_else(|| too_long("body", input.get("body").and_then(Value::as_str).unwrap_or_default(), MAX_WRITE_CHARS))
     }
 
-    /// The whole title — the card is where the user reads it — and the body follows in the
+    /// The whole title, the card is where the user reads it, and the body follows in the
     /// card's preview.
     fn describe(&self, input: &Value) -> String {
         let body = input.get("body").and_then(Value::as_str).unwrap_or_default();
@@ -493,7 +493,7 @@ impl LocalTool for CreateNote {
     }
 }
 
-/// The note `input` names, read now — for the approval's sentence and for the write.
+/// The note `input` names, read now, for the approval's sentence and for the write.
 fn named_note(store: &Store, input: &Value) -> Result<notes::Note, String> {
     let id = required(input, "note_id")?;
     let id = id.strip_prefix(links::NOTE).unwrap_or(id);
@@ -626,7 +626,7 @@ pub struct OpenApp {
 }
 
 impl OpenApp {
-    /// The application the catalogue found by this name — never a path the model wrote.
+    /// The application the catalogue found by this name, never a path the model wrote.
     fn find(&self, name: &str) -> Option<crate::actions::AppNoun> {
         let by_slug = format!("app.{}", crate::actions::apps::slug(name));
         self.catalog.noun(&by_slug).or_else(|| {
@@ -687,7 +687,7 @@ impl LocalTool for OpenApp {
 /// Appending to the user's vault: `vault::ask::ObsidianWriter`, over the vault's safe writers
 /// (`O_APPEND` at the end of a note), registered as [`append_to_obsidian`].
 pub trait VaultWriter: Send + Sync {
-    /// Why this append could only fail — no vault, no note by that name — before anyone is
+    /// Why this append could only fail, no vault, no note by that name, before anyone is
     /// asked to approve it ([`LocalTool::check`]). `None` by default.
     fn check_append(&self, _note: Option<&str>) -> Option<String> {
         None
@@ -695,8 +695,8 @@ pub trait VaultWriter: Send + Sync {
     /// The sentence for the approval card: "Append 54 characters to today's daily note
     /// (Daily/2026-10-27.md) in “Notes”".
     fn describe_append(&self, note: Option<&str>, text: &str) -> String;
-    /// Do it; `Ok` is the `[[Note]]` it went to. Blocks — file I/O, and for today's note
-    /// a Templater hand-off — so [`AppendToObsidian`] calls it off the async runtime.
+    /// Do it; `Ok` is the `[[Note]]` it went to. Blocks, file I/O, and for today's note
+    /// a Templater hand-off, so [`AppendToObsidian`] calls it off the async runtime.
     fn append(&self, note: Option<&str>, text: &str) -> Result<String, String>;
 }
 
@@ -753,7 +753,7 @@ impl LocalTool for AppendToObsidian {
     }
 }
 
-/// The exact text a write will put somewhere, every character of it, for the approval card —
+/// The exact text a write will put somewhere, every character of it, for the approval card,
 /// which scrolls. A write longer than [`MAX_WRITE_CHARS`] never reaches the card: its tool's
 /// `check` refuses it first. `None` for a tool that writes no text.
 pub fn write_preview(tool: &str, input: &Value) -> Option<String> {

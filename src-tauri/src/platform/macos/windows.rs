@@ -3,7 +3,7 @@
 //! ## Why this file is so small
 //!
 //! There is no arithmetic here. "Left half", "cycle to a third", "the next display" and
-//! "never off screen" are all in `actions::system`, over the numbers this module reads —
+//! "never off screen" are all in `actions::system`, over the numbers this module reads,
 //! the same split `platform::geometry` exists for, and for the same reason: geometry that
 //! sits next to an `AXUIElementSetAttributeValue` call can only be tested on a machine with
 //! a real window on a real display, so in practice it is not tested at all.
@@ -11,7 +11,7 @@
 //! ## The permission
 //!
 //! There is no way to move another app's window without Accessibility, and an ungranted
-//! process does not get an error it can ignore — it gets `kAXErrorAPIDisabled` on the first
+//! process does not get an error it can ignore, it gets `kAXErrorAPIDisabled` on the first
 //! call. Both entry points refuse up front and report [`PlatformError::AccessibilityDenied`],
 //! which `actions::system` turns into a sentence naming the switch to flick. A window verb
 //! that returned `Ok(())` with nothing moved is the exact failure this codebase has shipped
@@ -19,11 +19,11 @@
 //!
 //! ## Two coordinate spaces, one flip
 //!
-//! The Accessibility API works in **top-left origin, y down, global across displays** —
+//! The Accessibility API works in **top-left origin, y down, global across displays**,
 //! which is already `geometry`'s space, so window frames need no conversion at all. It is
 //! `NSScreen` that disagrees: its frames are bottom-left origin. [`flipped`] converts, and
 //! it lives here rather than in `geometry` because `geometry`'s module docs put the flip
-//! "next to the `NSScreen` call that supplies the primary screen's height" — which is
+//! "next to the `NSScreen` call that supplies the primary screen's height", which is
 //! [`screens`], eight lines below it.
 //!
 //! ## Why the main thread appears at all
@@ -51,7 +51,7 @@ type AXValueRef = *mut c_void;
 type AXError = i32;
 
 const AX_SUCCESS: AXError = 0;
-/// `kAXErrorAPIDisabled` — the process is not trusted for Accessibility.
+/// `kAXErrorAPIDisabled`: the process is not trusted for Accessibility.
 const AX_API_DISABLED: AXError = -25211;
 /// `kAXValueTypeCGPoint` / `kAXValueTypeCGSize`.
 const AX_VALUE_CGPOINT: u32 = 1;
@@ -65,10 +65,10 @@ const AX_VALUE_CGSIZE: u32 = 2;
 ///
 /// **Set on every element this file sends to**, not once. `AXUIElementSetMessagingTimeout`'s
 /// own header says it "sets it only for that object, not for other accessibility objects that
-/// are equal to it" — only the system-wide element sets it for the process, and that would
+/// are equal to it", only the system-wide element sets it for the process, and that would
 /// change it for `focused_app`'s selected-text read too. It used to be set on the application
-/// element alone, so the window element kept six seconds: a hung app held *place* — five calls
-/// on the window — for half a minute on a Tokio worker (review, 2026-10-26).
+/// element alone, so the window element kept six seconds: a hung app held *place*, five calls
+/// on the window, for half a minute on a Tokio worker (review, 2026-10-26).
 const AX_TIMEOUT: f32 = 1.0;
 
 /// How long to wait for the main thread to hand back the screen list.
@@ -136,7 +136,7 @@ impl Windows for MacWindows {
 
     fn place(&self, frame: Rect) -> Result<Rect> {
         // Checked at the point of effect as well as in `focused`, because this is the call
-        // that changes something and it is `pub` on a `pub` trait — the same argument
+        // that changes something and it is `pub` on a `pub` trait, the same argument
         // `apps::AppAction::run` makes for re-checking its grant.
         if !self.is_permitted() {
             return Err(PlatformError::AccessibilityDenied);
@@ -154,8 +154,8 @@ impl Windows for MacWindows {
         set_size(element, frame)?;
         set_position(element, frame)?;
 
-        // Read back rather than assume. An application may refuse a size — Calculator has a
-        // minimum width, a terminal quantises to whole character cells — and the caller
+        // Read back rather than assume. An application may refuse a size, Calculator has a
+        // minimum width, a terminal quantises to whole character cells, and the caller
         // needs the truth to decide whether the window now hangs off the edge of the screen.
         read_frame(element)
     }
@@ -312,8 +312,8 @@ unsafe fn write_attribute(
 /// Every display's **visible** frame, in logical points, top-left origin.
 ///
 /// `visibleFrame`, never `frame`: it is what excludes the menu bar, the notch (which lives
-/// in the menu bar) and the Dock. A window "maximised" to `frame` would sit under all three
-/// — the bug already recorded in `geometry` as "i think it's being hidden behind the mac
+/// in the menu bar) and the Dock. A window "maximised" to `frame` would sit under all three,
+/// the bug already recorded in `geometry` as "i think it's being hidden behind the mac
 /// notch", one layer up.
 ///
 /// Must be called on the main thread; [`MacWindows::on_main`] is what guarantees that.
@@ -329,7 +329,7 @@ fn screens() -> Result<Vec<Rect>> {
         .next()
         .ok_or_else(|| PlatformError::Failed("macOS reported no displays".into()))?
         .frame();
-    // `screens()[0]` carries the menu bar and its frame origin is (0, 0) — the anchor of
+    // `screens()[0]` carries the menu bar and its frame origin is (0, 0), the anchor of
     // Cocoa's global space, and therefore the height every other frame flips against.
     let primary_max_y = primary.origin.y + primary.size.height;
 
@@ -344,14 +344,14 @@ fn screens() -> Result<Vec<Rect>> {
 /// ## Why not `AppHandle::run_on_main_thread`
 ///
 /// Tauri's version would do, and it would put a `tauri::AppHandle` in this struct purely so
-/// that one `NSScreen` call could be made — which also makes every test in this file need a
+/// that one `NSScreen` call could be made, which also makes every test in this file need a
 /// mock Tauri application. libdispatch is the thing Tauri's method wraps, and `MacWindows`
 /// stays a unit struct.
 ///
 /// ## Why `async` plus a timeout rather than `dispatch_sync`
 ///
 /// `dispatch_sync_f` would be three lines shorter and would block for as long as the main
-/// thread is busy — including while a native menu is being tracked, which is a run loop that
+/// thread is busy, including while a native menu is being tracked, which is a run loop that
 /// does not return until the user lets go. A queued job with a bounded wait turns that into
 /// a verb that says the layout is unknown instead of an application that appears to hang.
 ///
@@ -376,7 +376,7 @@ fn on_main_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) 
     })
 }
 
-/// Queue `work` on the main thread and return at once — [`on_main_thread`]'s first half, for
+/// Queue `work` on the main thread and return at once: [`on_main_thread`]'s first half, for
 /// a caller whose answer arrives later by other means (`save_dialog`, whose user may take a
 /// minute).
 pub(super) fn dispatch_to_main(work: impl FnOnce() + Send + 'static) {
@@ -396,8 +396,8 @@ pub(super) fn dispatch_to_main(work: impl FnOnce() + Send + 'static) {
 
 /// Run `work` on the main thread after `delay`, from the main thread.
 ///
-/// `work` need not be `Send` — it is made on the main thread and runs there, which is what
-/// the `MainThreadMarker` stands for — so it can hold AppKit objects (`panel`'s Space repair
+/// `work` need not be `Send`, it is made on the main thread and runs there, which is what
+/// the `MainThreadMarker` stands for, so it can hold AppKit objects (`panel`'s Space repair
 /// holds the panel).
 pub(super) fn after_on_main(
     _on_main: MainThreadMarker,
@@ -520,7 +520,7 @@ pub fn screen_for(window: Rect, screens: &[Rect]) -> Option<Rect> {
 /// A second copy of `focused_app`'s guard, which is private to that module. Duplicated
 /// rather than shared because the alternative is a new file in `platform/` for eight lines,
 /// and because the early returns above are exactly where a hand-placed `CFRelease` gets
-/// forgotten — one per window verb, on a verb people press all day.
+/// forgotten, one per window verb, on a verb people press all day.
 struct CFReleaseGuard(CFTypeRef);
 
 impl Drop for CFReleaseGuard {
@@ -553,7 +553,7 @@ mod tests {
     #[test]
     fn the_primary_screens_visible_frame_starts_below_the_menu_bar() {
         // A 14" MacBook Pro: 1512×982 with a 38-point menu bar, so Cocoa reports the
-        // visible frame as origin (0, 0) height 944 — and the top-left space has to put
+        // visible frame as origin (0, 0) height 944, and the top-left space has to put
         // its top edge at 38, not at 0.
         let flipped = flipped(rect(0.0, 0.0, 1512.0, 944.0), 982.0);
         assert_eq!(flipped, Rect::new(0.0, 38.0, 1512.0, 944.0));
@@ -577,7 +577,7 @@ mod tests {
     #[test]
     fn a_display_to_the_side_keeps_its_x_and_flips_only_y() {
         // Cocoa and the Accessibility API agree about x and disagree about y. Flipping
-        // both — or neither — are the two ways this goes wrong.
+        // both, or neither, are the two ways this goes wrong.
         let flipped = flipped(rect(1512.0, -100.0, 2560.0, 1440.0), 982.0);
 
         assert_eq!(flipped.x, 1512.0);

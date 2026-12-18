@@ -1,19 +1,19 @@
 //! The folders whose files live in someone's cloud: `~/Library/CloudStorage/*` (OneDrive,
-//! Google Drive, Dropbox, Box — every File Provider) and iCloud Drive. Two things follow from
+//! Google Drive, Dropbox, Box, every File Provider) and iCloud Drive. Two things follow from
 //! being one, and both are why this module exists:
 //!
 //! - **A file there may be a placeholder** (`SF_DATALESS`): its name and size are on the Mac,
 //!   its bytes are not, and reading it downloads it. Listing a cloud folder can ask the provider
-//!   to enumerate it. So the field never *fuzzy*-descends into one ([`super::complete`]) — a
-//!   path typed exactly is the user asking, a guess at `~/L/C/O` is not — and no verb reads a
+//!   to enumerate it. So the field never *fuzzy*-descends into one ([`super::complete`]), a
+//!   path typed exactly is the user asking, a guess at `~/L/C/O` is not, and no verb reads a
 //!   placeholder's bytes without the user's OK.
 //! - **Trashing a file there deletes it online**, on every device the account syncs to. The
 //!   Trash confirmation says so, by provider name ([`Cloud::trash_warning`]).
 //!
-//! **Judged where a path really is.** A name is enough for most paths, and costs nothing — but
+//! **Judged where a path really is.** A name is enough for most paths, and costs nothing, but
 //! `~/Dropbox` is a link to `~/Library/CloudStorage/Dropbox` (Dropbox makes it), and its name says
-//! nothing of a cloud. So the judgements that matter — what the Trash says, whether a guess may
-//! list a folder, how deep a walk goes, whether a copy reads a placeholder — follow a path to where
+//! nothing of a cloud. So the judgements that matter, what the Trash says, whether a guess may
+//! list a folder, how deep a walk goes, whether a copy reads a placeholder, follow a path to where
 //! it is ([`cloud_of_target`], [`cloud_of_entry`]): one `realpath`, asked only when the name says no.
 //! And iCloud's *Desktop & Documents Folders* make `~/Desktop` and `~/Documents` iCloud Drive's,
 //! which only the link iCloud Drive keeps to them tells ([`cloud_of_entry`]).
@@ -116,7 +116,7 @@ pub fn read_folder_name(name: &str) -> (String, Option<String>) {
 }
 
 /// The cloud roots on this Mac: each folder in `~/Library/CloudStorage` (read as one listing of a
-/// local folder — the roots are mount points, and nothing inside them is touched), then iCloud
+/// local folder, the roots are mount points, and nothing inside them is touched), then iCloud
 /// Drive when it is there.
 pub fn roots(home: &Path) -> Vec<Cloud> {
     let mut out: Vec<Cloud> = super::disk::read_dir(&storage_dir(home))
@@ -141,7 +141,7 @@ pub fn roots(home: &Path) -> Vec<Cloud> {
     out
 }
 
-/// The cloud `path` is in, judged by its name alone — no disk access, so it can be asked of any
+/// The cloud `path` is in, judged by its name alone, no disk access, so it can be asked of any
 /// path at any time: under `~/Library/CloudStorage/<root>` or `~/Library/Mobile Documents`.
 pub fn cloud_of(path: &Path, home: &Path) -> Option<Cloud> {
     if let Ok(rest) = path.strip_prefix(storage_dir(home)) {
@@ -160,7 +160,7 @@ pub fn is_in_cloud(path: &Path, home: &Path) -> bool {
     cloud_of(path, home).is_some()
 }
 
-/// The cloud whose contents `path` shows — a link followed, so `~/Dropbox` is Dropbox: what
+/// The cloud whose contents `path` shows, a link followed, so `~/Dropbox` is Dropbox: what
 /// listing, walking or reading it would reach. By its name, then where it really is (one
 /// `realpath`, only when the name says no).
 pub fn cloud_of_target(path: &Path, home: &Path) -> Option<Cloud> {
@@ -171,7 +171,7 @@ pub fn cloud_of_target(path: &Path, home: &Path) -> Option<Cloud> {
     cloud_of_resolved(&real, home)
 }
 
-/// The cloud the entry at `path` is in — what the Trash would take, or a move would carry: its
+/// The cloud the entry at `path` is in, what the Trash would take, or a move would carry: its
 /// folder followed to where it really is, and the entry itself not, so `~/Dropbox/Q3.pdf` through
 /// the link is Dropbox's and the link `~/Dropbox` is not. And iCloud's Desktop & Documents: with
 /// them on, `~/Documents/Plan.pages` is in iCloud Drive.
@@ -186,14 +186,14 @@ pub fn cloud_of_entry(path: &Path, home: &Path) -> Option<Cloud> {
     cloud_of_resolved(&real, home).or_else(|| desktop_and_documents(&real, home))
 }
 
-/// The cloud of a path already resolved (`realpath`), by its name: against home as given and —
-/// when the real path is not under it (home itself behind a link) — home as it really is.
+/// The cloud of a path already resolved (`realpath`), by its name: against home as given and,
+/// when the real path is not under it (home itself behind a link), home as it really is.
 pub fn cloud_of_resolved(real: &Path, home: &Path) -> Option<Cloud> {
     if let Some(cloud) = cloud_of(real, home) {
         return Some(cloud);
     }
     // Only a path through `Library/CloudStorage` or `Library/Mobile Documents` can be in one, so
-    // home's real path is asked only for such a path — not for every row of `/usr/lo`.
+    // home's real path is asked only for such a path, not for every row of `/usr/lo`.
     let names: Vec<&std::ffi::OsStr> = real.components().map(|c| c.as_os_str()).collect();
     let through_a_cloud = names.windows(2).any(|w| w[0] == "Library" && (w[1] == "CloudStorage" || w[1] == "Mobile Documents"));
     if real.starts_with(home) || !through_a_cloud {
@@ -204,8 +204,8 @@ pub fn cloud_of_resolved(real: &Path, home: &Path) -> Option<Cloud> {
 }
 
 /// iCloud Drive's *Desktop & Documents Folders*. `~/Desktop` and `~/Documents` stay where they
-/// are, and iCloud Drive links each into itself — `com~apple~CloudDocs/Documents` →
-/// `~/Documents` — so that link is the sign ([`kept_in_icloud`]), asked only of a path in one of
+/// are, and iCloud Drive links each into itself, `com~apple~CloudDocs/Documents` →
+/// `~/Documents`, so that link is the sign ([`kept_in_icloud`]), asked only of a path in one of
 /// the two. (Measured nowhere yet: the Mac this was written on has no iCloud Drive.)
 fn desktop_and_documents(real: &Path, home: &Path) -> Option<Cloud> {
     let homes = [Some(home.to_path_buf()), (!real.starts_with(home)).then(|| super::disk::canonicalize(home).ok()).flatten()];
@@ -220,15 +220,15 @@ fn desktop_and_documents(real: &Path, home: &Path) -> Option<Cloud> {
 const DESKTOP_AND_DOCUMENTS: [&str; 2] = ["Desktop", "Documents"];
 
 /// Whether iCloud Drive keeps `home`'s `folder`: its link into iCloud Drive is there and points
-/// back at it — one `lstat` and one `readlink` inside `com~apple~CloudDocs`. It is asked of every
+/// back at it, one `lstat` and one `readlink` inside `com~apple~CloudDocs`. It is asked of every
 /// Trash question, Get info and move under the folder, and a **yes** is kept for the launch: the
 /// setting is one the user changes rarely and Dibs hears nothing of (no notification, and
 /// watching the link would itself be reading inside iCloud Drive). A **no** is never kept, and
 /// asked again each time: the user can turn Desktop & Documents on while Dibs runs, and a "no"
-/// kept from before then — or from a first look while iCloud Drive was not yet up — had the Trash
+/// kept from before then, or from a first look while iCloud Drive was not yet up, had the Trash
 /// say "put it back" over a file it deleted from iCloud Drive online. A kept "yes" gone stale costs
 /// a warning too many; a kept "no", the warning. Apple documents no privacy prompt for reading
-/// there — its PrivacyPreferencesPolicyControl reference has no iCloud Drive service — so the link
+/// there, its PrivacyPreferencesPolicyControl reference has no iCloud Drive service, so the link
 /// stays the sign: Finder's own preference for it is undocumented.
 fn kept_in_icloud(home: &Path, folder: &'static str) -> bool {
     static KEPT: std::sync::Mutex<Vec<(PathBuf, &str)>> = std::sync::Mutex::new(Vec::new());

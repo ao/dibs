@@ -49,7 +49,7 @@ fn neither_copied_nor_kept(message: &str) -> ActionResult {
     }
 }
 
-/// The toast for a result that went to the history only — said, because the user may press ⌘V
+/// The toast for a result that went to the history only, said, because the user may press ⌘V
 /// expecting the shortcut's output and get what they copied since.
 pub fn kept_in_history() -> ActionResult {
     ActionResult::Toast {
@@ -69,7 +69,7 @@ pub fn refuse_off_the_panel(label: &str, action_id: &str) -> Result<(), String> 
 }
 
 /// The folder the history keeps a large result's bytes in (`capture_once`'s `app_data_dir`, the
-/// capture poller's own), as Tauri found it — or why there is none. **Never the current folder**:
+/// capture poller's own), as Tauri found it, or why there is none. **Never the current folder**:
 /// `unwrap_or_default()` made a lookup that failed the empty path, and a relative path is the
 /// current folder too, which for an app is `/` or wherever it was launched from.
 ///
@@ -106,7 +106,7 @@ fn history_only_refusal(reason: crate::self_write::HistoryRefusal) -> ActionResu
     }
 }
 
-/// What a verb on a clip delivers, done — `run_action`'s last step. Every new clip is inserted
+/// What a verb on a clip delivers, done: `run_action`'s last step. Every new clip is inserted
 /// synchronously through `self_write::record_new_clip`; a clipboard delivery then makes a separate
 /// suppress-only pasteboard write. A shortcut that observed another copy skips that write and says
 /// that its result is in history. What was inserted or deduped is returned so the caller can notify
@@ -521,7 +521,7 @@ mod tests {
     #[test]
     fn a_folder_tauri_could_not_find_or_a_relative_one_is_an_error_never_the_current_folder() {
         // `unwrap_or_default()` made a failed lookup the empty path: the current folder, which for
-        // an app is `/` or wherever it was launched from — and a large result's bytes went there.
+        // an app is `/` or wherever it was launched from, and a large result's bytes went there.
         assert!(history_folder(Err::<std::path::PathBuf, _>("no home folder")).unwrap_err().contains("no home folder"));
         assert!(history_folder(Ok::<_, String>(std::path::PathBuf::new())).is_err(), "the empty path is the current folder");
         assert!(history_folder(Ok::<_, String>(std::path::PathBuf::from("blobs"))).is_err(), "a relative folder");

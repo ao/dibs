@@ -4,7 +4,7 @@
 //!
 //! ## Why a tokenizer and not a parser
 //!
-//! The job is narrow — find `<table>`, `<tr>`, `<td>`/`<th>` and the text between them —
+//! The job is narrow, find `<table>`, `<tr>`, `<td>`/`<th>` and the text between them,
 //! and the input is hostile in the ordinary way clipboard content is: Excel's HTML is
 //! full of conditional comments (`<![if !supportMisalignedColumns]>`) and `mso-` styles,
 //! a web page copy carries scripts and styles, and anything can be truncated. A
@@ -37,7 +37,7 @@ const MAX_SPAN: usize = 64;
 /// How deep tables may nest before inner ones are read as text of the cell they sit in.
 const MAX_DEPTH: usize = 16;
 
-/// Elements whose contents are not text — skipped, contents and all.
+/// Elements whose contents are not text, skipped, contents and all.
 const SKIPPED: &[&str] = &[
     "script", "style", "template", "title", "textarea", "noscript", "caption", "svg", "math",
     "object", "iframe", "select",
@@ -50,7 +50,7 @@ const SKIPPED: &[&str] = &[
 /// only when its rows agree on their width (colspans included), it holds no other table, it
 /// is not `role="presentation"`, most of its cells are filled, its cells are values rather
 /// than paragraphs, and few of them are template expressions. Clean ones score 0.95, sparser
-/// ones 0.8; anything else is not offered at all — the plain text the clip also has may
+/// ones 0.8; anything else is not offered at all, the plain text the clip also has may
 /// still be.
 pub fn best_table(html: &str) -> Option<(Table, f32)> {
     if html.len() > MAX_HTML_BYTES {
@@ -109,7 +109,7 @@ fn is_template(cell: &str) -> bool {
         || cell.contains("${")
 }
 
-/// Whether `text` holds a `<table` tag at all — the cheap gate before a parse.
+/// Whether `text` holds a `<table` tag at all, the cheap gate before a parse.
 pub fn mentions_table(text: &str) -> bool {
     text.as_bytes()
         .windows(6)
@@ -133,7 +133,7 @@ struct Building {
     in_thead: bool,
     /// Per column, how many more rows a `rowspan` above still covers.
     pending: Vec<usize>,
-    /// Cells materialised, fills included — bounded by `MAX_CELLS`.
+    /// Cells materialised, fills included, bounded by `MAX_CELLS`.
     cells: usize,
     /// A row grew past `MAX_COLUMNS`, or the cells past `MAX_CELLS`: this is not a table
     /// anyone copied, and nothing more of it is kept.
@@ -142,7 +142,7 @@ struct Building {
     nested: bool,
     /// `role="presentation"`: the author's own word that this is layout.
     presentation: bool,
-    /// What this table materialised — every `String` pushed into a row, fills included, and
+    /// What this table materialised: every `String` pushed into a row, fills included, and
     /// every byte of text appended to a cell. What the bounds below are measured by.
     made_cells: usize,
     made_bytes: usize,
@@ -278,7 +278,7 @@ impl Building {
         }
     }
 
-    /// The table's text, flattened, for the cell of a table it is nested in — no longer
+    /// The table's text, flattened, for the cell of a table it is nested in, no longer
     /// than `limit` bytes.
     fn flattened(&self, limit: usize) -> String {
         let mut out = String::new();
@@ -299,7 +299,7 @@ impl Building {
 
 struct Scanner {
     stack: Vec<Building>,
-    /// `<table>`s opened past `MAX_DEPTH`, whose structure is ignored until they close —
+    /// `<table>`s opened past `MAX_DEPTH`, whose structure is ignored until they close,
     /// their text still reads into the cell they sit in.
     ignored: usize,
     /// Bytes of text the scan may still append to cells. Twice the input: every byte of
@@ -312,8 +312,8 @@ struct Scanner {
     stats: Stats,
 }
 
-/// What one scan cost, for the tests that hold its bounds. Counted in every build — it is a
-/// few additions — and read only by tests.
+/// What one scan cost, for the tests that hold its bounds. Counted in every build, it is a
+/// few additions, and read only by tests.
 #[derive(Debug, Default, Clone, Copy)]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct Stats {
@@ -402,7 +402,7 @@ impl Scanner {
         }
         let end = tag_end(bytes, name_end);
         let name = html[name_start..name_end].to_ascii_lowercase();
-        // Up to the `>`, or to the end of the input when the tag never closes — which can
+        // Up to the `>`, or to the end of the input when the tag never closes, which can
         // be mid-character, so only the `>` (ASCII, a boundary) is ever cut off.
         let attrs_end = if bytes.get(end.wrapping_sub(1)) == Some(&b'>') && end > name_end {
             end - 1
@@ -564,7 +564,7 @@ fn find_ignore_case(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
         .map(|i| from + i)
 }
 
-/// A numeric attribute — `colspan="2"`, `colspan=2`, `COLSPAN = '2'`.
+/// A numeric attribute: `colspan="2"`, `colspan=2`, `COLSPAN = '2'`.
 fn attr_number(attrs: &str, name: &str) -> Option<usize> {
     let lower = attrs.to_ascii_lowercase();
     let mut search = 0;
@@ -609,7 +609,7 @@ fn collapse(text: &str) -> String {
 }
 
 /// A finished cell: non-breaking spaces as spaces, each line trimmed, and the whole
-/// trimmed — so `&nbsp;` padding Excel adds to an empty cell leaves it empty.
+/// trimmed, so `&nbsp;` padding Excel adds to an empty cell leaves it empty.
 fn tidy(cell: &str) -> String {
     let cell = cell.replace('\u{a0}', " ");
     cell.split('\n')
@@ -620,11 +620,11 @@ fn tidy(cell: &str) -> String {
         .to_owned()
 }
 
-/// Named entities worth knowing in a table. Anything else is left as written — an
+/// Named entities worth knowing in a table. Anything else is left as written, an
 /// unknown `&name;` is more honest as itself than as a guess.
 const ENTITIES: &[(&str, char)] = &[
     ("amp", '&'), ("lt", '<'), ("gt", '>'), ("quot", '"'), ("apos", '\''), ("nbsp", '\u{a0}'),
-    ("copy", '©'), ("reg", '®'), ("trade", '™'), ("hellip", '…'), ("mdash", '—'),
+    ("copy", '©'), ("reg", '®'), ("trade", '™'), ("hellip", '…'), ("mdash", '\u{2014}'),
     ("ndash", '–'), ("lsquo", '‘'), ("rsquo", '’'), ("ldquo", '“'), ("rdquo", '”'),
     ("euro", '€'), ("pound", '£'), ("yen", '¥'), ("cent", '¢'), ("deg", '°'), ("times", '×'),
     ("divide", '÷'), ("plusmn", '±'), ("middot", '·'), ("bull", '•'), ("laquo", '«'),
@@ -634,12 +634,12 @@ const ENTITIES: &[(&str, char)] = &[
     ("zwj", '\u{200d}'), ("shy", '\u{ad}'),
 ];
 
-/// One entity, from what lies between `&` and `;` — `amp`, `#233`, `#x1F642`: `None` when it
+/// One entity, from what lies between `&` and `;`: `amp`, `#233`, `#x1F642`: `None` when it
 /// is not an entity (and stays as written), `Some(None)` when it is a control character, which
 /// is dropped, and `Some(Some(c))` otherwise.
 ///
 /// Dropped, the C0 and C1 controls but a tab and a line feed: `&#27;` is the escape that
-/// starts a terminal sequence, and a cell is pasted somewhere — a cell can hold a tab or a
+/// starts a terminal sequence, and a cell is pasted somewhere, a cell can hold a tab or a
 /// line break as text, and nothing else in those ranges.
 pub fn decode_entity(name: &str) -> Option<Option<char>> {
     let c = if let Some(num) = name.strip_prefix('#') {
@@ -647,7 +647,7 @@ pub fn decode_entity(name: &str) -> Option<Option<char>> {
             Some(hex) => u32::from_str_radix(hex, 16).ok(),
             None => num.parse::<u32>().ok(),
         }?;
-        // A code point that is not a character — a surrogate, past U+10FFFF, or NUL —
+        // A code point that is not a character, a surrogate, past U+10FFFF, or NUL,
         // decodes to U+FFFD, as the HTML standard has it.
         char::from_u32(value).filter(|c| *c != '\0').unwrap_or('\u{fffd}')
     } else {

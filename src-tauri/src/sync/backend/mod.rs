@@ -5,7 +5,7 @@
 //! `tests/architecture.rs:32` walks `src/` and excludes `platform/macos/`, and
 //! a purity lint over `src/sync/` should walk recursively and exclude exactly
 //! `src/sync/backend/`. Everything above this directory is pure because *all*
-//! I/O goes through [`Nest`] — and a trait call is not a forbidden symbol.
+//! I/O goes through [`Nest`], and a trait call is not a forbidden symbol.
 //!
 //! # Why the trait has seven methods and not four
 //!
@@ -41,11 +41,11 @@
 //! publish" from "another device owns my uuid", and `get` is what does that; an
 //! `exists` that only answers yes or no would be a method with no caller. And
 //! no ranged `get_from`: `DIBS-M67`'s resume point is a **record count**, not a
-//! byte offset, and — the part that is easy to miss — the envelope is chunked,
+//! byte offset, and, the part that is easy to miss, the envelope is chunked,
 //! so a byte offset into *ciphertext* is only a valid resume point at a
 //! 64-KiB-plus-tag boundary. What there IS (the 0.4.0 security review, item
-//! #1) is a bound on every read — [`Nest::get_bounded`], with [`Nest::get`] at
-//! the longest a sync file can be — and [`Nest::get_prefix`], which reads a
+//! #1) is a bound on every read, [`Nest::get_bounded`], with [`Nest::get`] at
+//! the longest a sync file can be, and [`Nest::get_prefix`], which reads a
 //! header from the start and nothing past it.
 //!
 //! # Synchronous, not `async`
@@ -70,7 +70,7 @@ use thiserror::Error;
 
 /// One object in the Nest, as a listing sees it.
 ///
-/// Neither the length nor the modification time decides whether an object has fully arrived — a
+/// Neither the length nor the modification time decides whether an object has fully arrived, a
 /// sync provider's mtime is whatever it felt like writing; that is the envelope's and the seal
 /// trailer's to say. What they decide is whether to READ it (review item #1): an object listed
 /// longer than any of its kind is refused unread, and one whose length and stamp are what they were
@@ -81,7 +81,7 @@ pub struct NestObject {
     pub key: String,
     /// The object's current length in bytes. For an iCloud placeholder, the length it will have.
     pub len: u64,
-    /// When it last changed, as the folder says, in nanoseconds since the epoch — or `None` where
+    /// When it last changed, as the folder says, in nanoseconds since the epoch, or `None` where
     /// the folder cannot say, and where the stamp is too young to vouch for anything: inside one
     /// tick of a coarse clock (FAT32's two seconds) two writes share it (providers.md R29). Only ever
     /// compared with itself, and `None` is never "unchanged".
@@ -112,7 +112,7 @@ impl TempKey {
 /// Everything a Nest backend can refuse to do.
 ///
 /// Typed rather than stringly, because the publisher branches on
-/// [`NestError::AlreadyExists`] as its normal path — a blob that a peer has
+/// [`NestError::AlreadyExists`] as its normal path, a blob that a peer has
 /// already published is the *ordinary* outcome of a pull, and `DIBS-M58`
 /// criterion 6's last-but-two clause requires that the number of such outcomes
 /// *reported to the user as a fault* be **0**.
@@ -126,7 +126,7 @@ pub enum NestError {
     AlreadyExists { key: String },
 
     /// Present in a listing but unreadable for a reason waiting will not fix: permissions, an I/O
-    /// error the disk reported, or something that is not a regular file — a link, a FIFO — which
+    /// error the disk reported, or something that is not a regular file, a link, a FIFO, which
     /// is never followed or opened.
     #[error("{key:?} is in the Nest but could not be read: {why}")]
     Unreadable { key: String, why: String },
@@ -137,7 +137,7 @@ pub enum NestError {
 
     /// Present in a listing and not on this Mac yet: an iCloud Drive file evicted to the cloud
     /// ("Optimize Mac Storage") or not downloaded since a peer wrote it. Its bytes are a dataless
-    /// placeholder, and reading it would block until the download finishes — or fail offline.
+    /// placeholder, and reading it would block until the download finishes, or fail offline.
     ///
     /// The ORDINARY state of a peer's object on iCloud, not a fault. The reader asks for a download
     /// ([`Nest::request_download`]) and reads it on a later poll; see `sync/engine.rs` for how many.
@@ -160,7 +160,7 @@ pub enum NestError {
     #[error("there is no room left on the disk holding the Nest")]
     DiskFull,
 
-    /// The Nest root itself is gone or unreadable — `DIBS-M72`'s
+    /// The Nest root itself is gone or unreadable: `DIBS-M72`'s
     /// `FolderMissing` and `FolderUnreadable` are built from this.
     #[error("the Nest root is unusable: {why}")]
     RootUnusable { why: String },
@@ -193,7 +193,7 @@ pub trait Nest: Send + Sync {
     /// The whole object, if it is no longer than `at_most` bytes; [`NestError::TooLarge`] before a
     /// byte is read if it is. Never follows a link and never opens anything but a regular file.
     ///
-    /// May return a short prefix of an object that is still arriving — that is
+    /// May return a short prefix of an object that is still arriving, that is
     /// not an error, it is the state `DIBS-M57`'s truncated-tail reader exists
     /// for, and a reader must report it as *not arrived yet* rather than as
     /// damage.
@@ -225,21 +225,21 @@ pub trait Nest: Send + Sync {
 
     /// `rename(2)`: publish a temporary key over a target that may exist.
     ///
-    /// For exactly one key — this device's own `meta/devices/<uuid>.dibs`, which
+    /// For exactly one key: this device's own `meta/devices/<uuid>.dibs`, which
     /// it is entitled to replace because it is the only writer. Every other
     /// namespace uses [`Nest::link`].
     fn rename(&self, temp: &TempKey, target_key: &str) -> Result<(), NestError>;
 
     /// Remove an object. Used to clean up this device's own leftover
-    /// temporaries and its own objects, and — the one exception — to replace a
+    /// temporaries and its own objects, and, the one exception, to replace a
     /// blob that does not open (`publish::Published::Repaired`).
     fn remove(&self, key: &str) -> Result<(), NestError>;
 
     /// Ask the provider to bring an object that is not on this Mac yet down to it, without waiting.
     ///
     /// For iCloud Drive this is `startDownloadingUbiquitousItemAtURL:`, which returns at once; the
-    /// object is read on a later poll. A folder with no such notion — Dropbox, Syncthing, a plain
-    /// directory — answers `Ok(())` and never reports [`NestError::NotDownloaded`] in the first
+    /// object is read on a later poll. A folder with no such notion, Dropbox, Syncthing, a plain
+    /// directory, answers `Ok(())` and never reports [`NestError::NotDownloaded`] in the first
     /// place, which is why the default does nothing.
     fn request_download(&self, _key: &str) -> Result<(), NestError> {
         Ok(())
@@ -253,7 +253,7 @@ pub trait Nest: Send + Sync {
     }
 }
 
-/// One Nest shared by several holders — the engines of a test that puts two Macs on one folder, or
+/// One Nest shared by several holders, the engines of a test that puts two Macs on one folder, or
 /// an app that hands the same folder to the engine and to Settings › Sync.
 impl<T: Nest + ?Sized> Nest for std::sync::Arc<T> {
     fn list(&self, prefix: &str) -> Result<Vec<NestObject>, NestError> {
@@ -299,8 +299,8 @@ mod tests {
         assert!(e.to_string().contains("blobs/deadbeef.dibs"));
     }
 
-    /// The doubles — a Nest in memory, a secret store that forgets the key on quit, a hardware id a
-    /// test chooses — are never compiled into the app a user runs: the first wiring commit that
+    /// The doubles, a Nest in memory, a secret store that forgets the key on quit, a hardware id a
+    /// test chooses, are never compiled into the app a user runs: the first wiring commit that
     /// reached for one would hold the user's identity in RAM.
     #[test]
     fn the_fakes_are_not_compiled_into_a_release_build() {

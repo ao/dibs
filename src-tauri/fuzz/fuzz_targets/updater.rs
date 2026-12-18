@@ -1,14 +1,14 @@
-//! The updater's `latest.json`, read the way every installed copy reads it on its daily check —
+//! The updater's `latest.json`, read the way every installed copy reads it on its daily check,
 //! tauri-plugin-updater's own `RemoteRelease` deserializer, which `updates::macos` hands the
-//! response to — and the version ordering that decides whether it is an update.
+//! response to, and the version ordering that decides whether it is an update.
 //!
 //! The parser is the plugin's, not Dibs's; it is fuzzed because a panic in it is a crash of the
 //! app's background check, and because `latest.json` is fetched from the network.
 //!
 //! Properties:
 //! - parsing never panics, and a release that parsed answers both Mac targets without panicking;
-//! - the ordering is a total order consistent with equality — `a < b` exactly when `b > a`, `a ==
-//!   b` exactly when neither is less, and transitive — which is what "newer" relies on;
+//! - the ordering is a total order consistent with equality, `a < b` exactly when `b > a`, `a ==
+//!   b` exactly when neither is less, and transitive, which is what "newer" relies on;
 //! - a version reads back as itself through `to_string`, so the banner shows what was published.
 //!
 //! Raw bytes in, read both as a `latest.json` and as a list of versions, so the release fixture

@@ -1,4 +1,4 @@
-//! How many terminal columns a string takes — so a column of `山田` lines up with a column
+//! How many terminal columns a string takes, so a column of `山田` lines up with a column
 //! of `Ann`, and `🙂` does not push its row one character to the right.
 //!
 //! Through `unicode-width`, which is the Unicode East Asian Width property plus the emoji
@@ -23,7 +23,7 @@ pub fn pad_end(out: &mut String, text: &str, width: usize) {
     out.extend(std::iter::repeat_n(' ', width.saturating_sub(have)));
 }
 
-/// Spaces, then `text`, to make it `width` columns wide — for a column of numbers.
+/// Spaces, then `text`, to make it `width` columns wide, for a column of numbers.
 pub fn pad_start(out: &mut String, text: &str, width: usize) {
     let have = display_width(text);
     out.extend(std::iter::repeat_n(' ', width.saturating_sub(have)));

@@ -5,7 +5,7 @@
 //! Properties:
 //! - none of them panics;
 //! - a mount point read from `df` output is a non-empty suffix of one of its lines;
-//! - XML entity decoding inverts escaping, and decodes once — `&amp;lt;` is `&lt;`, not `<`;
+//! - XML entity decoding inverts escaping, and decodes once: `&amp;lt;` is `&lt;`, not `<`;
 //! - a plist value found for a key is non-empty and is what followed the key;
 //! - an app slug is a registrable verb id: non-empty, no `.`, no leading, trailing or doubled `-`;
 //! - a ready file named in argv is only ever an absolute path named the way `ready_file_for`

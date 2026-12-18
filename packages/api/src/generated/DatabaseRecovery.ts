@@ -5,7 +5,7 @@
  *
  * Carried to the webview and rendered as a banner, following `HotkeyConflict`
  * exactly: a Rust struct, an `#[ts(export)]` derive, one command, one banner. Same
- * reason, too — the log is not a place a user looks, and "my history is gone" is a
+ * reason, too, the log is not a place a user looks, and "my history is gone" is a
  * far more alarming silence than a dead hotkey.
  *
  * `quarantinedPath` is the field that earns this struct: without it the user has a
@@ -23,7 +23,7 @@ quarantinedPath: string,
  *
  * Typed `number` rather than left to ts-rs's default `bigint` for `u64`,
  * because serde puts a JSON number on the wire and `bigint` would be a type the
- * value never has — the banner would have to launder it through `Number()` to
+ * value never has, the banner would have to launder it through `Number()` to
  * divide by 1024. No file this can describe comes near 2^53.
  */
 bytes: number, 

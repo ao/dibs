@@ -5,31 +5,31 @@
 //! id derived from this Mac's hardware, the first publish of this Mac's existing history, joining
 //! another Mac's sync with its code, and the background loop that runs rounds and tells the UI.
 //!
-//! # READY BY DEFAULT, AND NOTHING LEAVES A MAC ALONE — the owner's ruling 1 of 2026-10-29
+//! # READY BY DEFAULT, AND NOTHING LEAVES A MAC ALONE, the owner's ruling 1 of 2026-10-29
 //!
 //! "Ready by default": a Mac with no key has nothing in any folder and nothing to send, so at a
-//! start it reads neither iCloud Drive nor the chosen folder and writes nothing to the Keychain — no
+//! start it reads neither iCloud Drive nor the chosen folder and writes nothing to the Keychain, no
 //! macOS prompt at launch for a feature that is not sending anything (upgrade-sync-ux #21). The
 //! status says sync is ready (`NoticeKind::Ready`). The key, and the folder, are made when the user
 //! asks for something that needs them: "Show recovery code" (to add a Mac), the backup switch
 //! (`sync.backup`), "Start a new synced copy here"; or typed in, with another Mac's code
 //! ([`SyncService::join`]).
 //!
-//! With a key, this Mac's registry entry is written to the folder — sealed, a name and a version —
-//! so a second Mac finds the Nest and a join can check its code. NOTHING ELSE IS UPLOADED — no
-//! segment, no blob, no seed — until a second Mac has joined this Nest
+//! With a key, this Mac's registry entry is written to the folder, sealed, a name and a version,
+//! so a second Mac finds the Nest and a join can check its code. NOTHING ELSE IS UPLOADED, no
+//! segment, no blob, no seed, until a second Mac has joined this Nest
 //! ([`PublishingReason::AnotherMac`], seen in the registry, and kept) or the user turns on
 //! `sync.backup` ([`PublishingReason::Backup`]). Until then a hook costs nothing ([`tell`]) and the
-//! engine publishes nothing (`Engine::set_publishing`). When a second Mac joins, this one reconciles
-//! — seeds its history — and publishes, in the round that saw it. The status says which
+//! engine publishes nothing (`Engine::set_publishing`). When a second Mac joins, this one reconciles,
+//! seeds its history, and publishes, in the round that saw it. The status says which
 //! ([`PublishingView`]).
 //!
-//! A Mac that never set sync up — no key ever held here (`Nests::set_up`) — reads neither the
+//! A Mac that never set sync up, no key ever held here (`Nests::set_up`), reads neither the
 //! Keychain nor iCloud Drive at a start (the final round's L3): it is Ready without asking.
 //!
 //! # A COPY IN THE FOLDER STILL HEARS WHAT IS REMOVED (the orchestrator's ruling 6)
 //!
-//! A Mac alone whose copy is in the folder — the backup kept one, then was turned off — sends no
+//! A Mac alone whose copy is in the folder, the backup kept one, then was turned off, sends no
 //! new content there, but still sends its removals: a delete, a hide, an erase ([`is_removal`]), so
 //! a Mac that joins later never shows what was removed here since. What was queued and not sent
 //! when the backup went off goes back to this Mac unless it is a removal. Turning the backup off
@@ -37,18 +37,18 @@
 //!
 //! On a Mac where iCloud Drive is off there is no such folder; that is a Mac where sync cannot start
 //! yet, said in Settings › Sync ("turn on iCloud Drive, or choose a folder") with no banner. A folder
-//! the user CHOSE that has gone missing is a problem, and is reported — and tried again each round.
+//! the user CHOSE that has gone missing is a problem, and is reported, and tried again each round.
 //!
 //! # A START DROPS NOTHING, AND A FAILED ONE TRIES AGAIN (upgrade #3)
 //!
-//! The queue's door ([`Intake`]) is opened as soon as the key is read — before the folder is looked
-//! at, the engine opened or anything waited for — and stays open across restarts while the key is
+//! The queue's door ([`Intake`]) is opened as soon as the key is read, before the folder is looked
+//! at, the engine opened or anything waited for, and stays open across restarts while the key is
 //! the same. So a change made while a start is under way, while the folder's drive is unplugged or
 //! iCloud Drive is off, is queued durably, and a hide then takes back what was queued before it. A
 //! start that could not run for a reason that passes tries again at the next round. A change that
 //! could not be queued at all (the Keychain refused the key, the database the write), and every
 //! change made with sync off, is caught by the RECONCILE: at the next start that can, this Mac's
-//! history is compared with the lattice as it last committed it, and what differs is queued — a
+//! history is compared with the lattice as it last committed it, and what differs is queued, a
 //! clip new to the Nest is seeded, one hidden, pinned, named or lettered here is told, and so is
 //! every note deleted here and every clip, board and snippet deleted here while it is still in the
 //! delete window ([`SyncService::reconcile_page`]). One erased here past that window while sync
@@ -57,13 +57,13 @@
 //!
 //! # THE SEED IS PAGED, AFTER THE PULL, AND FAILS OUT LOUD (upgrade #6, security #6)
 //!
-//! A page of [`SEED_PAGE`] clips at a time, each page one transaction, from the sync thread — never
+//! A page of [`SEED_PAGE`] clips at a time, each page one transaction, from the sync thread, never
 //! the whole history in one transaction or in memory, so the store's own writes go on between pages
 //! and a capture never waits for a seed. It is queued before a round's pull and stamped after it,
 //! below every tombstone: a clip deleted or erased on another Mac is never brought back by a seed
 //! (`local::to_records`), and none is stamped while another Mac's file is still on its way
 //! (`Engine::round`). A page that cannot be saved is a Problem ([`Problem::NotSaved`]), tried again
-//! every round, and the footer says "Syncing…" while one is still to come — never "Synced" over a
+//! every round, and the footer says "Syncing…" while one is still to come, never "Synced" over a
 //! Nest that holds none of the history.
 //!
 //! # A SECOND MAC DOES NOT START A SECOND NEST
@@ -74,8 +74,8 @@
 //!
 //! ONLY WHAT OPENS UNDER A KEY IS BELIEVED ABOUT THAT KEY ([`owners_of`]; sync-security #8). A
 //! retirement or a registry naming this Mac's key counts only if it opens under the key; one naming
-//! another key cannot be checked here, so it is never evidence that a Nest ended — a planted
-//! "retired" file must not let a second Nest start beside a live one — and a Mac whose own Nest is
+//! another key cannot be checked here, so it is never evidence that a Nest ended, a planted
+//! "retired" file must not let a second Nest start beside a live one, and a Mac whose own Nest is
 //! authenticated in the folder is never stopped by files it cannot open. What a file of another key
 //! can do is limited to what a keyless Mac cannot avoid: a sentence that says "if it is one of your
 //! Macs", and a join that refuses any code that opens nothing in the folder.
@@ -85,14 +85,14 @@
 //! The typed code must open a Mac's registry in the folder (upgrade-sync-ux #9): a stale code, or
 //! another folder's, is refused before anything changes. Then it becomes the secret (in the
 //! Keychain), this Mac's objects under any old key are removed from the folder (it is leaving that
-//! Nest), and this Mac's own history is reconciled into the Nest — the same seed a first start does
-//! — so the joined Nest gets it and this Mac gets theirs.
+//! Nest), and this Mac's own history is reconciled into the Nest, the same seed a first start does,
+//! so the joined Nest gets it and this Mac gets theirs.
 //!
 //! # A MAC WAS LOST (the owner's ruling 2; sync-security #15)
 //!
 //! [`SyncService::lost_mac`]: the Nest's key is retired with a statement every Mac holding it reads
-//! and honours (it stops, removes its files and forgets the key) — the lost one too, if it ever runs
-//! again — and a new Nest starts in the same folder under a new key whose recovery code only the
+//! and honours (it stops, removes its files and forgets the key), the lost one too, if it ever runs
+//! again, and a new Nest starts in the same folder under a new key whose recovery code only the
 //! Macs that remain are given. The lost Mac keeps what it already had; nothing written from now on
 //! is sealed with a key it holds.
 
@@ -148,20 +148,20 @@ pub fn icloud_root(home: Option<&Path>) -> Option<PathBuf> {
     home.map(|h| h.join(ICLOUD_DRIVE_IN_HOME))
 }
 
-/// The most changes one transaction of a seed — a reconcile, a Clear's deletes, an undo's restores
-/// — queues: a page of the history, so no one transaction holds the database for the whole of it.
+/// The most changes one transaction of a seed, a reconcile, a Clear's deletes, an undo's restores,
+/// queues: a page of the history, so no one transaction holds the database for the whole of it.
 pub const SEED_PAGE: usize = 500;
 
 /// How often, in rounds, the retention's removals are looked for when the store said nothing.
 const RETENTION_EVERY: u32 = 60;
 
 /// How many times a quit looks for the engine before it leaves "Clear history when Dibs quits"'s
-/// forgetting to the next start: once — a quit never waits for a round (the final round's L14).
+/// forgetting to the next start: once, a quit never waits for a round (the final round's L14).
 const QUIT_ATTEMPTS: u32 = 1;
 
 /// What the UI is sent: the engine's status, and what only the service knows. The webview's type
 /// is GENERATED from this one (`packages/api/src/generated/SyncStatusView.ts`), so the two cannot
-/// drift — the hand-written copy had already lost `notice`.
+/// drift, the hand-written copy had already lost `notice`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -179,13 +179,13 @@ pub struct SyncStatusView {
     pub folder: Option<String>,
     pub folder_is_i_cloud: bool,
     pub key_storage: Option<KeyStorageView>,
-    /// Why sync is not running although it is on — iCloud Drive off, another Mac's code needed.
+    /// Why sync is not running although it is on, iCloud Drive off, another Mac's code needed.
     pub notice: Option<String>,
     /// What `notice` is about, so the footer and the banner can place it (upgrade-sync-ux #5).
     pub notice_kind: Option<NoticeKind>,
-    /// Whether this Mac holds a sync key — a Nest of its own, which "Erase synced data", "Show
+    /// Whether this Mac holds a sync key, a Nest of its own, which "Erase synced data", "Show
     /// recovery code" and "A Mac was lost…" act on, with sync on or off. `None`: not read yet (sync
-    /// is off, and the Keychain is read only when Settings › Sync asks — `SyncService::check_key`).
+    /// is off, and the Keychain is read only when Settings › Sync asks: `SyncService::check_key`).
     pub has_key: Option<bool>,
     /// Whether this Mac uploads anything, and why (the owner's ruling 1). The UI reads `allowed`.
     pub publishing: PublishingView,
@@ -193,7 +193,7 @@ pub struct SyncStatusView {
     /// how to keep it downloaded and what to know about it; `None` with no folder.
     pub provider: Option<super::providers::ProviderView>,
     /// The Macs whose files have all gone from the folder and that this Mac waits for, by name
-    /// (an empty name: one it never knew the name of) — a folder tidied by hand — while the wait
+    /// (an empty name: one it never knew the name of), a folder tidied by hand, while the wait
     /// lasts and nothing is sent (`Engine::holding_for`; the final round's L13).
     pub waiting_for: Vec<String>,
     /// The retirement this Mac read and stopped for, while that is the news: who, and whether it
@@ -202,7 +202,7 @@ pub struct SyncStatusView {
 }
 
 /// A retirement this Mac read: the Mac that wrote it, in its own words, and whether it was "A Mac
-/// was lost…" — then that Mac shows the new recovery code to type here.
+/// was lost…", then that Mac shows the new recovery code to type here.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -297,7 +297,7 @@ pub(crate) const FOLDER_WAIT_ROUNDS: u32 = 20;
 pub struct PublishingView {
     pub allowed: bool,
     pub reason: PublishingReason,
-    /// Alone, this Mac published to the folder it syncs through — the backup kept a copy there —
+    /// Alone, this Mac published to the folder it syncs through, the backup kept a copy there,
     /// so it still sends what is deleted, hidden or erased here, and nothing new, until that copy
     /// is removed (the orchestrator's ruling 6).
     pub copy_in_folder: bool,
@@ -341,7 +341,7 @@ pub enum NoteView {
     /// `snippet`, `name` what it was called, `shown_as` what it is shown as on every Mac.
     NameTaken { id: String, item: String, name: String, shown_as: String },
     /// A change that could not be sent (D14): `item` is `note`, `snippet`, `board`, `setting` or
-    /// `clip`; `title` the item's own name here — empty for a hidden one, or one gone — and `why`.
+    /// `clip`; `title` the item's own name here, empty for a hidden one, or one gone, and `why`.
     NotSent { id: String, item: String, title: String, why: String },
 }
 
@@ -363,10 +363,10 @@ pub struct Deps {
     pub device_name: String,
     pub app_version: String,
     pub folder_dialog: Option<Arc<dyn crate::platform::FolderDialog>>,
-    /// The wall clock, for what is measured against a day — the retention's cutoff
-    /// (`clipboard.purgeAfterDays`) — and nothing else. A test sets it.
+    /// The wall clock, for what is measured against a day, the retention's cutoff
+    /// (`clipboard.purgeAfterDays`), and nothing else. A test sets it.
     pub clock: Arc<dyn Fn() -> std::time::SystemTime + Send + Sync>,
-    /// How to read this Mac's name, when `device_name` is not given: once, on the sync thread —
+    /// How to read this Mac's name, when `device_name` is not given: once, on the sync thread,
     /// it runs `scutil`, which the launch's setup on the main thread must not wait for.
     pub computer_name: Option<fn() -> String>,
 }
@@ -400,8 +400,8 @@ struct Inner {
     notice: Option<String>,
     problems: Vec<Problem>,
     paused: bool,
-    /// Sync could not start for a reason that passes — the folder's drive unplugged, iCloud Drive
-    /// off, iCloud still downloading the registry, the Keychain refusing — so the next round tries
+    /// Sync could not start for a reason that passes, the folder's drive unplugged, iCloud Drive
+    /// off, iCloud still downloading the registry, the Keychain refusing, so the next round tries
     /// again.
     retry_start: bool,
     /// What the running sync was started from ([`SyncService::start_key`]): a second start with
@@ -446,17 +446,17 @@ fn say(inner: &mut Inner, kind: NoticeKind, text: &str) {
     inner.notice_kind = Some((kind, text.to_owned()));
 }
 
-/// A setting the service changed itself — sync turned off by a retirement, on by a join — told to
+/// A setting the service changed itself, sync turned off by a retirement, on by a join, told to
 /// every open surface as `settings:changed`, so Settings' switch follows (upgrade-sync-ux #18).
 pub type SettingsChanged = Arc<dyn Fn(&str, &serde_json::Value) + Send + Sync>;
 
-/// An "Erase everything" this Mac could not queue for the other Macs — the Keychain refused the
-/// key, the sync database refused the write — and why. The Erase sheet promised the other Macs
+/// An "Erase everything" this Mac could not queue for the other Macs, the Keychain refused the
+/// key, the sync database refused the write, and why. The Erase sheet promised the other Macs
 /// would erase, so this is said (`Problem::EraseNotSent`) with a retry, and NO ROUND RUNS while it
 /// stands: a round would fold and stamp what came after the erase, so the erase sent later would
 /// cover more than the user erased, and an edit made on another Mac would bring an erased clip
-/// back here. Kept in `sync_state` unsealed — it holds no clip, only a time, this Mac's name and a
-/// reason — so it outlives a relaunch, and needs no key to write, which is what failed.
+/// back here. Kept in `sync_state` unsealed, it holds no clip, only a time, this Mac's name and a
+/// reason, so it outlives a relaunch, and needs no key to write, which is what failed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct UnsentErase {
@@ -464,14 +464,14 @@ struct UnsentErase {
     device_name: String,
     why: String,
     /// An erase carried into a new synced copy after "A Mac was lost…" that could not be queued
-    /// there: what it erases, as the OLD copy held it — read once, before that copy was retired, and
-    /// never again readable — sealed with the new copy's key (it names clips' hashes), as hex. Kept
+    /// there: what it erases, as the OLD copy held it, read once, before that copy was retired, and
+    /// never again readable, sealed with the new copy's key (it names clips' hashes), as hex. Kept
     /// so "Try again" carries it, rather than erasing nothing a Mac alone can tell (the final
     /// round's L4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     carried: Option<String>,
     /// The id of the key this Mac synced under when it erased (`sync_state`'s `key_id`, read
-    /// without the key): the copy whose Macs were promised the erase. Sent only there — a Mac that
+    /// without the key): the copy whose Macs were promised the erase. Sent only there, a Mac that
     /// has since joined another copy does not erase that one's Macs (the re-check's #13).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     key: Option<String>,
@@ -490,7 +490,7 @@ const PAUSED: &str = "paused";
 /// `sync_state`: `1` while an erase carried into a new synced copy waits to be published there
 /// (`LocalChange::ErasedCarried`, [`SyncService::lost_mac`]). Unsealed: a flag.
 const CARRYING: &str = "carrying_erase";
-/// `sync_state`: the folder this Mac last stamped a change for, under this key — so its copy is
+/// `sync_state`: the folder this Mac last stamped a change for, under this key, so its copy is
 /// there (the orchestrator's ruling 6), and alone it still sends its removals there. Unsealed: a
 /// path the settings hold too. Gone with the rest of `sync_state` when the key changes.
 const PUBLISHED_IN: &str = "published_in";
@@ -517,7 +517,7 @@ const COPY_MOVE_ASKS_FIRST: &str = "This Mac's encrypted copy is in its sync fol
      Sync, which asks first whether to remove that copy.";
 /// Try again on an erase with sync off (the re-check's #13).
 /// `sync_state`: `1` once sync was turned off with an erase the other Macs were not told of
-/// standing — the start that turns it on again sends it (the re-check's #13). Unsealed: a flag.
+/// standing, the start that turns it on again sends it (the re-check's #13). Unsealed: a flag.
 const SEND_WHEN_ON: &str = "send_unsent_when_on";
 const SYNC_OFF_UNSENT: &str = "Sync is off on this Mac. Turn it on, and the erase is sent to your other Macs then.";
 
@@ -542,7 +542,7 @@ struct Reconcile {
 #[serde(rename_all = "snake_case")]
 enum Phase {
     /// The live clips, oldest copy first: each new to the Nest is seeded, each it holds is
-    /// compared — hidden, pinned, named, lettered here.
+    /// compared, hidden, pinned, named, lettered here.
     #[default]
     Clips,
     /// The clips deleted here and held for ⌘Z: one the Nest still shows was deleted here unheard.
@@ -550,7 +550,7 @@ enum Phase {
     /// Notes, boards and snippets, each narrowed against the Nest.
     Items,
     /// The notes, boards and snippets deleted here while sync could not hear
-    /// (`SyncService::deleted_unheard`) — after a round has pulled, so what another Mac edited
+    /// (`SyncService::deleted_unheard`), after a round has pulled, so what another Mac edited
     /// meanwhile is in the lattice they are judged against (the final re-check #9).
     Deletes,
 }
@@ -609,8 +609,8 @@ pub struct SyncService {
     /// removals there and nothing new (the orchestrator's ruling 6).
     published_here: AtomicBool,
     /// `allowed` and `published_here` are known for the key this Mac holds: read by a start that got
-    /// the key (`load_publishing`), or known to be false because there is no key. Not known — a
-    /// launch whose Keychain refused, a start still under way — a change is judged by what the
+    /// the key (`load_publishing`), or known to be false because there is no key. Not known, a
+    /// launch whose Keychain refused, a start still under way, a change is judged by what the
     /// database says without the key, and an erase is never taken for this Mac's alone (the final
     /// round's L17, L18).
     publishing_known: AtomicBool,
@@ -632,7 +632,7 @@ pub struct SyncService {
 }
 
 /// The most clips the capture path's tells hold in memory before the sync thread queues them
-/// ([`SyncService::record_capture`]). One an id — a re-copy of one already noted counts on it — so
+/// ([`SyncService::record_capture`]). One an id, a re-copy of one already noted counts on it, so
 /// only a sync thread stuck in a long round for thousands of different copies reaches it; past it,
 /// a reconcile at the next flush finds what was not kept.
 pub const CAPTURES_MAX: usize = 4096;
@@ -708,7 +708,7 @@ struct Owners {
     /// known yet, and a second Mac that took "not downloaded" for "nobody's" would start a second
     /// Nest beside the first.
     downloading: bool,
-    /// Registries that opened under the key: its Nest is here, with this many Macs — not one whose
+    /// Registries that opened under the key: its Nest is here, with this many Macs, not one whose
     /// entry says it left (the re-check's #11).
     ours: usize,
     /// Their device ids.
@@ -718,8 +718,8 @@ struct Owners {
     ours_left: usize,
     /// A retirement that opened under the key: its Nest was retired here.
     ours_retired: bool,
-    /// Key ids of plausible registries the key cannot open — other Nests, or files made to look
-    /// like them — less those this Mac retired, or chose to sync beside ([`Nests`]).
+    /// Key ids of plausible registries the key cannot open, other Nests, or files made to look
+    /// like them, less those this Mac retired, or chose to sync beside ([`Nests`]).
     others: Vec<crypto::KeyId>,
 }
 
@@ -729,8 +729,8 @@ const OWNER_FILE_MAX: u64 = 64 * 1024;
 /// What this Mac knows about the Nests in its folder beyond its key: the key ids it retired, or saw
 /// retired (`retired`), the ones the user chose to sync beside with "Start a new synced copy
 /// here" (`beside`), and the ones the other Macs of a copy this Mac syncs told it they set aside
-/// (`told`, `devices::Tells`) — a Mac that joined after "A Mac was lost…" never saw the old key. Key
-/// ids only — public in every header — so a small file beside `dibs.db`, unsealed; not in
+/// (`told`, `devices::Tells`), a Mac that joined after "A Mac was lost…" never saw the old key. Key
+/// ids only, public in every header, so a small file beside `dibs.db`, unsealed; not in
 /// `sync_state`, which a retirement or a new key wipes (`Engine::open`).
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
 struct Nests {
@@ -741,15 +741,15 @@ struct Nests {
     #[serde(default)]
     told: Vec<String>,
     /// The Nests this Mac JOINED, with another Mac's code (providers.md R8): it never makes their
-    /// folder or its `devices/` — the Mac that started each made them, and the provider brings them.
+    /// folder or its `devices/`, the Mac that started each made them, and the provider brings them.
     #[serde(default)]
     joined: Vec<String>,
-    /// This Mac has held a sync key — set sync up, joined, or read one a start found — at some
+    /// This Mac has held a sync key, set sync up, joined, or read one a start found, at some
     /// time. Until it has, a launch reads neither the Keychain nor iCloud Drive (the final round's
     /// L3): an upgrader who never set sync up is asked nothing by macOS for it.
     #[serde(default)]
     set_up: bool,
-    /// The keys this Mac MADE — set sync up, the backup switch, "A Mac was lost…" — the only ones whose
+    /// The keys this Mac MADE, set sync up, the backup switch, "A Mac was lost…", the only ones whose
     /// folder it makes. A key it finds in the Keychain and did not make came from the Mac that did
     /// (iCloud Keychain): that Mac's folder is on its way, and this Mac joins it (the providers
     /// re-check's #7).
@@ -813,8 +813,8 @@ impl SyncService {
         self
     }
 
-    /// This Mac's macOS is older than sync needs (R7): sync makes nothing here — no key, no
-    /// folder, no Ready — and every verb that would set it up says why.
+    /// This Mac's macOS is older than sync needs (R7): sync makes nothing here, no key, no
+    /// folder, no Ready, and every verb that would set it up says why.
     fn too_old(&self) -> bool {
         self.os_major.is_some_and(|major| major < SYNC_NEEDS_MACOS)
     }
@@ -838,7 +838,7 @@ impl SyncService {
         Ok(())
     }
 
-    /// Whether this Mac has ever held a sync key ([`Nests::set_up`]) — or, set up by a build from
+    /// Whether this Mac has ever held a sync key ([`Nests::set_up`]), or, set up by a build from
     /// before that was noted, has the sync state a key leaves behind.
     fn ever_set_up(&self) -> bool {
         let nests = self.nests();
@@ -863,7 +863,7 @@ impl SyncService {
         self
     }
 
-    /// Turn `sync.enabled` on or off from here — a join, an erase, a retirement read — and say so.
+    /// Turn `sync.enabled` on or off from here, a join, an erase, a retirement read, and say so.
     fn set_enabled_setting(&self, enabled: bool) -> Result<(), String> {
         let value = serde_json::Value::Bool(enabled);
         let saved = self.deps.settings.set(ENABLED_KEY, value.clone()).map(|_| ()).map_err(|e| e.to_string());
@@ -903,14 +903,14 @@ impl SyncService {
         self.allowed.load(Ordering::SeqCst) && self.enabled()
     }
 
-    /// Whether a removal — a delete, a hide, an erase — is told: whenever this Mac publishes, and
+    /// Whether a removal, a delete, a hide, an erase, is told: whenever this Mac publishes, and
     /// also, alone, while its earlier copy is in the folder (the orchestrator's ruling 6): a Mac
     /// that joins later must never show what was removed here since.
     pub fn hears_removals(&self) -> bool {
         (self.allowed.load(Ordering::SeqCst) || self.published_here.load(Ordering::SeqCst)) && self.enabled()
     }
 
-    /// A hook ([`tell`]): `change` is built only when it can be told — sync on, and this Mac
+    /// A hook ([`tell`]): `change` is built only when it can be told, sync on, and this Mac
     /// publishing, or alone with its copy in the folder and the change a removal ([`is_removal`]).
     /// With sync off, or a Mac alone with nothing in the folder, a hook costs a read of a setting
     /// and two flags. The hidden clips are counted again either way: a hide on a Mac alone is
@@ -925,7 +925,7 @@ impl SyncService {
         }
     }
 
-    /// This Mac's name, read once: given, or asked of macOS on first need — never on the main
+    /// This Mac's name, read once: given, or asked of macOS on first need, never on the main
     /// thread at launch.
     fn device_name(&self) -> String {
         self.name.get_or_init(|| self.deps.computer_name.map_or_else(|| self.deps.device_name.clone(), |read| read())).clone()
@@ -940,8 +940,8 @@ impl SyncService {
         (self.deps.icloud_root.as_ref().map(|root| root.join(ICLOUD_FOLDER_NAME)), true)
     }
 
-    /// The provider for `folder`: iCloud's — placeholders seen before they are read, downloads
-    /// asked for — for the default folder and for any folder the user chose inside iCloud Drive or
+    /// The provider for `folder`: iCloud's, placeholders seen before they are read, downloads
+    /// asked for, for the default folder and for any folder the user chose inside iCloud Drive or
     /// a File Provider's (`~/Library/CloudStorage`: Dropbox, OneDrive, Google Drive), whose files
     /// can be dataless too; a plain folder for any other (upgrade #14).
     fn provider_for(&self, folder: &Path, is_icloud: bool) -> Arc<dyn FolderProvider> {
@@ -958,8 +958,8 @@ impl SyncService {
     }
 
     /// The service that carries `folder`, named (providers.md R1, R3): iCloud Drive for the default
-    /// folder, and otherwise read from the disk — a few `lstat`s, `statfs`, one listing of
-    /// `~/Library/CloudStorage`, never a read inside a cloud folder — once per folder.
+    /// folder, and otherwise read from the disk, a few `lstat`s, `statfs`, one listing of
+    /// `~/Library/CloudStorage`, never a read inside a cloud folder, once per folder.
     fn provider_view(&self, folder: &Path, is_icloud: bool) -> super::providers::ProviderView {
         if is_icloud {
             return super::providers::ProviderView::icloud_drive();
@@ -1008,7 +1008,7 @@ impl SyncService {
         let mut cfg = Config::new(device, &self.device_name(), &self.deps.app_version);
         cfg.policy = self.policy();
         // The copies this Mac retired, saw retired, or chose to sync beside: their files in the
-        // folder are theirs, not a problem — the way out "Start a new synced copy here" offers
+        // folder are theirs, not a problem, the way out "Start a new synced copy here" offers
         // would otherwise end in "Sync problem" for as long as the old copy's files stay.
         cfg.set_aside_keys = self.set_aside_keys();
         cfg
@@ -1062,19 +1062,19 @@ impl SyncService {
         self.nudge();
     }
 
-    /// Start, or restart, from the settings and the Keychain. Idempotent; never fails outright —
+    /// Start, or restart, from the settings and the Keychain. Idempotent; never fails outright,
     /// what stops it is in the status, and a start that could not run tries again at the next
     /// round. A start with nothing changed while sync runs does nothing.
     ///
-    /// A Nest in ANOTHER FOLDER than last time — the setting changed, here or in the file — is read
+    /// A Nest in ANOTHER FOLDER than last time, the setting changed, here or in the file, is read
     /// from the start and gets this Mac's history: nothing it holds was read yet, whatever the
     /// resume points of the old folder said.
     pub fn start(&self) {
         self.start_with(false);
     }
 
-    /// [`Self::start`], or — `only_if_changed`, a start a command asked for ([`Self::request_start`])
-    /// — nothing at all when sync runs with the settings it would start from now: "Choose folder…"
+    /// [`Self::start`], or, `only_if_changed`, a start a command asked for ([`Self::request_start`]),
+    /// nothing at all when sync runs with the settings it would start from now: "Choose folder…"
     /// stores the folder, whose arm asks for a start, and then starts sync itself.
     fn start_with(&self, only_if_changed: bool) {
         self.reconcile_if_captures_were_lost();
@@ -1096,7 +1096,7 @@ impl SyncService {
         // A quit's forgetting left for this start, done whether or not sync runs now.
         self.finish_forget_here();
         // An erase the other Macs were not told of, from before a relaunch. One held only in
-        // memory — its database could not be written either — is kept, not read over.
+        // memory, its database could not be written either, is kept, not read over.
         if let Some(stored) = self.stored_unsent_erase() {
             *lock(&self.unsent) = Some(stored);
         }
@@ -1124,7 +1124,7 @@ impl SyncService {
 
     fn start_in(&self, inner: &mut Inner) {
         // Upgrade #10: settings that could not be read stand on defaults that would sync to iCloud
-        // with no exclusions — so sync fails CLOSED until they are checked. Nothing is queued
+        // with no exclusions, so sync fails CLOSED until they are checked. Nothing is queued
         // meanwhile, as with sync off: the next start that runs reconciles with the history, or a
         // clip hidden in safe mode stays shown on the other Macs.
         if self.safe_mode() {
@@ -1146,7 +1146,7 @@ impl SyncService {
             self.mark_reconcile();
             return;
         }
-        // R7: on macOS 13 nothing is read or made — not the Keychain, not the folder — on or off.
+        // R7: on macOS 13 nothing is read or made, not the Keychain, not the folder, on or off.
         if self.too_old() {
             say(inner, NoticeKind::NeedsNewerMacos, NEEDS_MACOS_14);
             inner.has_key = Some(false);
@@ -1170,7 +1170,7 @@ impl SyncService {
             self.published_here.store(self.published_in_folder(), Ordering::SeqCst);
             return;
         }
-        // The key, the folder, and that the folder is this key's to sync in — or why not, said in
+        // The key, the folder, and that the folder is this key's to sync in, or why not, said in
         // the status. A Mac with no key reads neither (READY BY DEFAULT, the module comment). The
         // queue's door is opened as soon as the key is read (`prepared`), before anything waits.
         let Some((key, folder, is_icloud)) = self.prepared(inner) else { return };
@@ -1184,7 +1184,7 @@ impl SyncService {
                 return;
             }
         };
-        // Seeded: this history is in THIS Nest — false on a first start, after a join from another
+        // Seeded: this history is in THIS Nest, false on a first start, after a join from another
         // Nest (whose stored state `Engine::open` forgets), and after a reconcile a crash cut short.
         let seeded = engine.seeded().unwrap_or(false);
         let moved = engine.note_folder(&folder.to_string_lossy()).unwrap_or(false);
@@ -1216,7 +1216,7 @@ impl SyncService {
     }
 
     /// Whether the engine sends this round: while this Mac publishes, while an erase carried into
-    /// a new copy waits (`carrying`), and — alone — while its earlier copy is in the folder, whose
+    /// a new copy waits (`carrying`), and, alone, while its earlier copy is in the folder, whose
     /// queue then holds only removals (the orchestrator's ruling 6, [`Self::keep_only_removals`]).
     fn sends(&self, carrying: bool) -> bool {
         self.allowed.load(Ordering::SeqCst) || carrying || self.published_here.load(Ordering::SeqCst)
@@ -1229,7 +1229,7 @@ impl SyncService {
     }
 
     /// Open the queue's door for `key`, or keep the one open for it. Rows sealed for another key
-    /// are forgotten first, as `Engine::open` does — they belong to a Nest this Mac no longer holds
+    /// are forgotten first, as `Engine::open` does, they belong to a Nest this Mac no longer holds
     /// the key to, and nobody can read them.
     fn open_door(&self, key: &NestKey) {
         let mut intake = lock(&self.intake);
@@ -1280,7 +1280,7 @@ impl SyncService {
         }
     }
 
-    /// No key here — never set up, erased, retired, macOS 13 — so no Nest: this Mac publishes nothing,
+    /// No key here, never set up, erased, retired, macOS 13, so no Nest: this Mac publishes nothing,
     /// has no copy anywhere, and that is known.
     fn alone_without_a_key(&self) {
         self.allowed.store(false, Ordering::SeqCst);
@@ -1290,7 +1290,7 @@ impl SyncService {
     }
 
     /// Whether this Mac publishes, and whether its copy is in the folder: as a start read them for
-    /// the key — or, not known yet (the Keychain refused the key, a start is still under way), as the
+    /// the key, or, not known yet (the Keychain refused the key, a start is still under way), as the
     /// database says without the key, so a Mac that may have other Macs, or a copy in the folder, is
     /// never taken for one alone (the final round's L17, L18).
     fn publishing_now(&self) -> (bool, bool) {
@@ -1302,7 +1302,7 @@ impl SyncService {
     }
 
     /// Alone with its copy in the folder (the orchestrator's ruling 6): what is queued and was not
-    /// sent yet goes back to this Mac unless it is a removal — the backup was turned off before it
+    /// sent yet goes back to this Mac unless it is a removal, the backup was turned off before it
     /// left, and nothing new leaves a Mac alone. The reconcile, marked whenever this Mac does not
     /// publish, queues it again if it ever does.
     fn keep_only_removals(&self) {
@@ -1338,7 +1338,7 @@ impl SyncService {
         if dropped {
             door.cache.invalidate();
         }
-        // What the backup had STAMPED and not sent yet — a full disk, a folder that refused writes —
+        // What the backup had STAMPED and not sent yet, a full disk, a folder that refused writes,
         // leaves as stubs, without its text (the re-check's #17), and its images wait no more; each
         // such clip is seeded again, whole, by the next whole reconcile, when this Mac publishes.
         let db = SyncDb::new(&door.conn, door.at_rest.clone());
@@ -1402,7 +1402,7 @@ impl SyncService {
     /// the history, unless one is under way already.
     ///
     /// And the removals' own reconcile too ([`Pass::Removals`]): what this Mac did while sync could
-    /// not hear — off, a Keychain that refused, a change not queued — may be a removal, and alone
+    /// not hear, off, a Keychain that refused, a change not queued, may be a removal, and alone
     /// with its copy in the folder it sends its removals there (the re-check's #1).
     fn mark_reconcile(&self) {
         self.mark_full_reconcile();
@@ -1432,7 +1432,7 @@ impl SyncService {
     }
 
     /// Whether other Macs sync with this one, and whether this Mac's copy is in its folder: as a
-    /// start read them for the key — or, before one has (the first round of a launch, a Keychain
+    /// start read them for the key, or, before one has (the first round of a launch, a Keychain
     /// that refused), as the database says without the key (the re-check's #26, L9).
     fn others_and_copy(&self) -> (bool, bool) {
         if self.publishing_known.load(Ordering::SeqCst) {
@@ -1442,12 +1442,12 @@ impl SyncService {
     }
 
     /// Turn sync on or off. Off stops this Mac; nothing is erased, and the key stays, so turning it
-    /// on again resumes the same Nest — and reconciles with what was done meanwhile.
+    /// on again resumes the same Nest, and reconciles with what was done meanwhile.
     ///
     /// THE SWITCH'S OWN PATH (the final round's L10): Settings' switch is `set_setting`, which
     /// stores the value and asks for a start ([`Self::request_start`]), and the round that follows
     /// runs it first ([`Self::start_with`]); this does exactly that, at once. What turning sync off
-    /// does — an unsent erase kept, and sent when sync is on again (the re-check's #13) — is the
+    /// does, an unsent erase kept, and sent when sync is on again (the re-check's #13), is the
     /// start's, so no path can skip it.
     pub fn set_enabled(&self, enabled: bool) -> Result<SyncStatusView, String> {
         self.set_enabled_setting(enabled)?;
@@ -1457,7 +1457,7 @@ impl SyncService {
     }
 
     /// Use `path` as the Nest, or the iCloud Drive default for `None`: checked and placed by
-    /// [`Self::checked_folder`], the same however it is set — here, or `set_setting` with a typed one.
+    /// [`Self::checked_folder`], the same however it is set, here, or `set_setting` with a typed one.
     pub fn set_folder(&self, path: Option<&str>) -> Result<SyncStatusView, String> {
         self.move_folder(path, false)
     }
@@ -1470,7 +1470,7 @@ impl SyncService {
         self.move_folder_with(path, confirmed, false)
     }
 
-    /// [`Self::move_folder`] — and, ALONE WITH ITS COPY IN THE FOLDER (the re-check's #3), asked too:
+    /// [`Self::move_folder`], and, ALONE WITH ITS COPY IN THE FOLDER (the re-check's #3), asked too:
     /// left behind, that copy no longer hears what is removed here, and a Mac set up later with
     /// this Mac's code lands in it. `remove_copy` retires it first, as "Remove the copy" does; kept,
     /// it stays as it is. Who syncs here, and whether the copy is, are read without the key before
@@ -1511,7 +1511,7 @@ impl SyncService {
     /// The folder to store for what the user chose or typed, or why it cannot be one.
     ///
     /// NEVER AMONG A FOLDER'S OTHER FILES (upgrade-sync-ux's nits): a chosen folder that already
-    /// holds other things — a whole Dropbox, the home folder, a drive's root — gets a `Dibs Sync`
+    /// holds other things, a whole Dropbox, the home folder, a drive's root, gets a `Dibs Sync`
     /// folder of its own inside it, so `devices/` never lands beside the user’s
     /// files, and a round never walks them. An empty folder, one named `Dibs Sync`, and one that
     /// already holds a Nest are used as they are. The default iCloud Drive folder, chosen by hand, is
@@ -1531,7 +1531,7 @@ impl SyncService {
             return Err(why);
         }
         // Nothing is made here (the providers re-check's #1, #2): a `Dibs Sync` not there yet is
-        // made when sync is set up in it, by the Mac that sets it up — never by one that joins.
+        // made when sync is set up in it, by the Mac that sets it up, never by one that joins.
         self.validate_nest(&folder)?;
         let default = self.deps.icloud_root.as_ref().map(|root| root.join(ICLOUD_FOLDER_NAME));
         if default.is_some_and(|d| same_folder(&d, &folder)) {
@@ -1541,7 +1541,7 @@ impl SyncService {
     }
 
     /// Whether `folder` can be the Nest, writing nothing: itself when it is there; when it is a
-    /// `Dibs Sync` not made yet, the folder it will be made in — which may hold anything of the
+    /// `Dibs Sync` not made yet, the folder it will be made in, which may hold anything of the
     /// user's, a `settings.json` too (the final re-check's P9).
     fn validate_nest(&self, folder: &Path) -> Result<(), String> {
         let not_yet = std::fs::symlink_metadata(folder).is_err();
@@ -1570,8 +1570,8 @@ impl SyncService {
     }
 
     /// Where sync puts its folder for `chosen`, without making it: `chosen` itself when it is
-    /// empty, named `Dibs Sync`, or holds a Nest already; otherwise — and always for a provider's
-    /// own folder or the home folder — a `Dibs Sync` inside it, so Dibs's files never land among
+    /// empty, named `Dibs Sync`, or holds a Nest already; otherwise, and always for a provider's
+    /// own folder or the home folder, a `Dibs Sync` inside it, so Dibs's files never land among
     /// the user's. Google Drive's own folder means its My Drive (providers.md R4 b).
     fn placed_folder(&self, chosen: &Path) -> PathBuf {
         let home = self.home();
@@ -1634,8 +1634,8 @@ impl SyncService {
             .collect()
     }
 
-    /// What syncing through `typed` would do — who carries it, how files are put in place there, what
-    /// its volume does — or why it cannot be (providers.md R4, R6, R10–R12). Nothing is made in it:
+    /// What syncing through `typed` would do, who carries it, how files are put in place there, what
+    /// its volume does, or why it cannot be (providers.md R4, R6, R10–R12). Nothing is made in it:
     /// the publish probe runs beside `dibs.db` when that is on its volume, and otherwise in a
     /// folder of its own there, removed after.
     pub fn check_folder(&self, typed: &str) -> Result<FolderCheck, String> {
@@ -1656,8 +1656,8 @@ impl SyncService {
         } else {
             format!("Dibs will make a folder “{name}” in {} and sync your Macs through it.", provider.name)
         });
-        // How a file is put in place there: probed where temporaries are written — beside
-        // `dibs.db`, on the folder's disk — and never in the folder itself, so checking makes
+        // How a file is put in place there: probed where temporaries are written, beside
+        // `dibs.db`, on the folder's disk, and never in the folder itself, so checking makes
         // nothing there for its provider to upload (the providers re-check's #12).
         let seam = self.provider_for(&folder, is_icloud);
         let existing = existing_of(&chosen).to_path_buf();
@@ -1731,7 +1731,7 @@ impl SyncService {
         Ok(chosen.map(|p| p.to_string_lossy().into_owned()))
     }
 
-    /// The recovery code, for the user who asked to see it — to add another Mac. A Mac with no key
+    /// The recovery code, for the user who asked to see it, to add another Mac. A Mac with no key
     /// yet makes one now (THE KEY IS MADE LAZILY): asking for the code is asking to add a Mac. Not
     /// where the folder holds another Mac's Nest: that Mac's code is the one to type, here.
     pub fn recovery_code(&self) -> Result<String, String> {
@@ -1750,7 +1750,7 @@ impl SyncService {
         Ok(key.expose_recovery_code().expose())
     }
 
-    /// The way out when the folder holds a Nest this Mac cannot join — its code lost, its Macs gone
+    /// The way out when the folder holds a Nest this Mac cannot join, its code lost, its Macs gone
     /// (upgrade-sync-ux #8): start this Mac's own synced copy in the folder anyway, beside it. The
     /// Nests there now are remembered as chosen-beside, so they never stop this Mac again.
     pub fn start_here(&self) -> Result<SyncStatusView, String> {
@@ -1786,8 +1786,8 @@ impl SyncService {
     /// Whether the Keychain holds a key: what Settings › Sync asks with sync off, when a start has
     /// not read it, so "Erase synced data" is offered whenever a Nest of this Mac's exists.
     ///
-    /// Asked when the user opens Settings › Sync, so a key a launch did not read — it reads none
-    /// until sync was set up here ([`Self::ever_set_up`]) — is found then: one iCloud Keychain
+    /// Asked when the user opens Settings › Sync, so a key a launch did not read, it reads none
+    /// until sync was set up here ([`Self::ever_set_up`]), is found then: one iCloud Keychain
     /// brought from another Mac, say. Found, sync starts with it.
     pub fn check_key(&self) -> SyncStatusView {
         if self.refused_here().is_err() {
@@ -1803,8 +1803,8 @@ impl SyncService {
     }
 
     /// Join another Mac's Nest with its recovery code. The code must open a Mac's registry in the
-    /// folder first (upgrade-sync-ux #9): a stale code — one from before "Erase synced data" or "A
-    /// Mac was lost…" — or another folder's would take this Mac out of its own sync for nothing.
+    /// folder first (upgrade-sync-ux #9): a stale code, one from before "Erase synced data" or "A
+    /// Mac was lost…", or another folder's would take this Mac out of its own sync for nothing.
     pub fn join(&self, typed: &str) -> Result<SyncStatusView, String> {
         self.join_in(typed, JoinAt::Here)
     }
@@ -1816,7 +1816,7 @@ impl SyncService {
         let current = self.deps.secrets.load_key().ok().flatten().map(|k| k.key_id());
         // This Mac's own code, or the Nest it is already in: nothing to leave, nothing to remove.
         if current != Some(key.key_id()) {
-            // Where the code opens: here, or the folder of this Mac's it opens in instead (#2) —
+            // Where the code opens: here, or the folder of this Mac's it opens in instead (#2),
             // found, or pointed at in macOS's folder window (P2). Moved to only after the key is
             // stored, and through `move_folder` (P3).
             let mut moving_to: Option<PathBuf> = None;
@@ -1873,7 +1873,7 @@ impl SyncService {
             }
             // Then the move, as any move goes (ff2-life's `move_folder_with`: the safe mode and macOS 13
             // refused, word left in the old folder where other Macs sync; the user's choice of the
-            // folder its answer). Its own copy there is gone already — it left that copy above — so
+            // folder its answer). Its own copy there is gone already, it left that copy above, so
             // there is no copy to remove. Refused, the key this Mac had is put back, and it joined
             // nothing.
             if let Some(there) = moving_to {
@@ -1891,8 +1891,8 @@ impl SyncService {
         self.set_enabled_setting(true)?;
         self.start();
         // One round now (the final round's L12): it reads the registry the code just opened, so
-        // the status says who this Mac now syncs with — never "Ready… until another Mac joins" over
-        // a join — and this Mac's history is on its way.
+        // the status says who this Mac now syncs with, never "Ready… until another Mac joins" over
+        // a join, and this Mac's history is on its way.
         Ok(self.round(&clips::now_iso8601()))
     }
 
@@ -1928,7 +1928,7 @@ impl SyncService {
         self.join_in(typed, JoinAt::In(chosen))
     }
 
-    /// Where in `chosen` — itself, or the `Dibs Sync` placed in it — `key` opens a Mac's registry.
+    /// Where in `chosen`, itself, or the `Dibs Sync` placed in it, `key` opens a Mac's registry.
     fn opens_in(&self, chosen: &Path, key: &NestKey) -> Result<Option<PathBuf>, String> {
         let placed = self.placed_folder(chosen);
         for dir in [placed, chosen.to_path_buf()] {
@@ -1971,7 +1971,7 @@ impl SyncService {
     }
 
     /// The account's id, kept (P11): Directory Services' answer, noted the first time; and when a
-    /// later read fails (`uid=<n>`, the fallback), the noted one — so the device id never flips.
+    /// later read fails (`uid=<n>`, the fallback), the noted one, so the device id never flips.
     fn stable_account(&self) -> String {
         let read = self.deps.host.account_id();
         let noted = self.nests().account;
@@ -1984,18 +1984,18 @@ impl SyncService {
         noted.unwrap_or(read)
     }
 
-    /// [`Self::join`], in the cloud folder the code opens when it opens nothing in this one — what
+    /// [`Self::join`], in the cloud folder the code opens when it opens nothing in this one, what
     /// "Join through Dropbox" asks after a join named that folder (the providers re-check's #2).
     pub fn join_through(&self, typed: &str) -> Result<SyncStatusView, String> {
         self.join_in(typed, JoinAt::Found)
     }
 
-    /// The cloud folder of this Mac's — iCloud Drive's, each `~/Library/CloudStorage` provider's —
+    /// The cloud folder of this Mac's, iCloud Drive's, each `~/Library/CloudStorage` provider's,
     /// other than the one it syncs through, in which `key` opens a Mac's registry, with its provider:
     /// where the Mac that showed the code syncs. Only registries are read, as a join reads them.
     ///
     /// ONLY WHERE NO PROMPT COMES (the final re-check's P7): iCloud Drive's, and the services whose
-    /// folder this Mac chose in macOS's folder window ([`Nests::granted`]) or syncs through now —
+    /// folder this Mac chose in macOS's folder window ([`Nests::granted`]) or syncs through now,
     /// reading another's files can make macOS ask, once per service, and a refusal would read as
     /// "not there". Anywhere else, "Find it…" opens that window.
     fn found_elsewhere(&self, key: &NestKey) -> Result<Option<(PathBuf, super::providers::ProviderView)>, String> {
@@ -2101,11 +2101,11 @@ impl SyncService {
     }
 
     /// "Erase synced data": retire the Nest for every Mac and forget the key. Local history stays.
-    /// Works with sync off on this Mac too — the user asked for the copy in the folder to go.
+    /// Works with sync off on this Mac too, the user asked for the copy in the folder to go.
     ///
     /// THE KEY IS FORGOTTEN ONLY ONCE THE RETIREMENT IS IN THE FOLDER (sync-security #5): written,
-    /// then read back from the folder and opened under the key. A folder that cannot be reached — a
-    /// drive unplugged, iCloud Drive off — is an error, and the key is kept: forgotten, it would
+    /// then read back from the folder and opened under the key. A folder that cannot be reached, a
+    /// drive unplugged, iCloud Drive off, is an error, and the key is kept: forgotten, it would
     /// leave the other Macs syncing a Nest nobody could ever retire again.
     pub fn erase_synced_data(&self, now: &str) -> Result<SyncStatusView, String> {
         self.refused_here()?;
@@ -2131,8 +2131,8 @@ impl SyncService {
 
     /// About how many bytes joining sends of this Mac's history (the final round's L9): what Settings
     /// › Sync says before a join, or before the code that adds a Mac is shown, since both start a
-    /// whole history's upload. Every live clip's flavours that sync — not a hidden clip's, nor an
-    /// image larger than `sync.maxBlobBytes` — counted on a connection of its own, never the
+    /// whole history's upload. Every live clip's flavours that sync, not a hidden clip's, nor an
+    /// image larger than `sync.maxBlobBytes`, counted on a connection of its own, never the
     /// store's: one pass of the history, on the command's thread, when the user opens the row.
     pub fn upload_size(&self) -> Result<u64, String> {
         let conn = persist::open_connection(&self.deps.db_path).map_err(|e| format!("The history's size could not be read: {e}"))?;
@@ -2149,9 +2149,9 @@ impl SyncService {
         .map_err(|e| format!("The history's size could not be read: {e}"))
     }
 
-    /// "Remove the copy" — what turning the backup off asks (the orchestrator's ruling 6): on a Mac
+    /// "Remove the copy", what turning the backup off asks (the orchestrator's ruling 6): on a Mac
     /// alone, the encrypted copy the backup kept in the folder is retired there, its files removed
-    /// and its key forgotten, exactly as "Erase synced data" does — but sync stays on, Ready, and
+    /// and its key forgotten, exactly as "Erase synced data" does, but sync stays on, Ready, and
     /// this Mac's history is untouched. Refused where another Mac syncs with this one: the copy is
     /// theirs too, and "Erase synced data" is the verb that says so.
     pub fn remove_copy(&self, now: &str) -> Result<SyncStatusView, String> {
@@ -2197,8 +2197,8 @@ impl SyncService {
         Ok(self.view())
     }
 
-    /// "A Mac was lost…" (the owner's ruling 2): retire this Nest's key — every Mac holding it reads
-    /// the retirement and stops, the lost one too if it ever runs again — then start a new Nest in
+    /// "A Mac was lost…" (the owner's ruling 2): retire this Nest's key, every Mac holding it reads
+    /// the retirement and stops, the lost one too if it ever runs again, then start a new Nest in
     /// the same folder under a new key, whose recovery code Settings shows next, for the Macs that
     /// remain. The lost Mac keeps what it already had, on its disk; it cannot open anything written
     /// from now on.
@@ -2217,7 +2217,7 @@ impl SyncService {
         // retired. Dropped, the Macs that remain would join the new copy with the erased clips and
         // seed them back to every Mac, this one too.
         let carried = lock(&self.unsent).clone().map(|unsent| {
-            // Carried once already — an earlier "A Mac was lost…" whose new copy refused it — it
+            // Carried once already, an earlier "A Mac was lost…" whose new copy refused it, it
             // names what the copy before that held, which this copy never did.
             let change = unsent.carried.as_deref().and_then(|sealed| open_carried(&old, sealed)).unwrap_or_else(|| {
                 let scope = self.erase_scope_of(&old);
@@ -2234,7 +2234,7 @@ impl SyncService {
         // "lost", in the statement: the Macs that read it can tell this from an erase.
         self.retire_confirmed(&old, now, Some("lost"))?;
         // Alone in the copy that follows until another Mac joins it: no hook queues for it as if
-        // the old copy's Macs were in it (ruling 1), from now — not only once it starts.
+        // the old copy's Macs were in it (ruling 1), from now, not only once it starts.
         self.allowed.store(false, Ordering::SeqCst);
         self.another_mac.store(false, Ordering::SeqCst);
         self.published_here.store(false, Ordering::SeqCst);
@@ -2285,16 +2285,16 @@ impl SyncService {
     }
 
     /// Queue `unsent`, the erase the old copy's Macs were never told of, as the FIRST change of the
-    /// new copy under `key` (`LocalChange::ErasedCarried`), and publish it before anything else —
+    /// new copy under `key` (`LocalChange::ErasedCarried`), and publish it before anything else,
     /// before any Mac joins, so the one that does reads it before it seeds: it erases what it had
     /// of it and seeds none of it back (`apply::Apply::EraseCopiedBefore`, `local::capture`'s seed
-    /// rule). It holds no clip — the hashes it names are sealed, as every record is — so a Mac
-    /// alone publishes it (the owner's ruling 1 keeps the HISTORY here). Not queued — the
-    /// database refused — it stays unsent, said, with its retry.
+    /// rule). It holds no clip, the hashes it names are sealed, as every record is, so a Mac
+    /// alone publishes it (the owner's ruling 1 keeps the HISTORY here). Not queued, the
+    /// database refused, it stays unsent, said, with its retry.
     ///
     /// THE SCOPE OUTLIVES A REFUSAL (the final round's L4): what the erase names was read from the
-    /// old copy, which is retired by now and never readable again, so a refused queue keeps it —
-    /// sealed with `key` ([`UnsentErase::carried`]) — and "Try again" carries the same change. Kept
+    /// old copy, which is retired by now and never readable again, so a refused queue keeps it,
+    /// sealed with `key` ([`UnsentErase::carried`]), and "Try again" carries the same change. Kept
     /// as only a time, "Try again" on a Mac alone would erase nothing anyone is told of, and the
     /// Macs that join the new copy would seed the erased clips back.
     fn carry_erase(&self, key: &NestKey, unsent: UnsentErase, change: LocalChange) {
@@ -2323,7 +2323,7 @@ impl SyncService {
     }
 
     /// Retire `key`'s Nest in the folder and confirm it there: the statement, read back from the
-    /// folder, opens under the key. Nothing is forgotten before that — not the key, and not the
+    /// folder, opens under the key. Nothing is forgotten before that, not the key, and not the
     /// engine, which is put back if the retirement could not be written. `reason` goes into the
     /// statement (`Engine::retire_because`): `"lost"` for "A Mac was lost…".
     fn retire_confirmed(&self, key: &NestKey, now: &str, reason: Option<&str>) -> Result<(), String> {
@@ -2379,12 +2379,12 @@ impl SyncService {
     }
 
     /// Make this Mac's key, now: the user asked for something that needs one. Not where the folder
-    /// holds another Mac's Nest — unless `beside`, the user's explicit "Start a new synced copy
+    /// holds another Mac's Nest, unless `beside`, the user's explicit "Start a new synced copy
     /// here". The folder (iCloud Drive's `Dibs Sync`) is made here too, and not at a launch.
     ///
-    /// ONE AT A TIME, and never over a key made a moment ago: two asks at once — a double click on
+    /// ONE AT A TIME, and never over a key made a moment ago: two asks at once, a double click on
     /// Show recovery code, a second press while macOS asks about the Keychain, the backup switch's
-    /// start beside either — would each make a key, the second replace the first in the Keychain,
+    /// start beside either, would each make a key, the second replace the first in the Keychain,
     /// and the code shown first open nothing. A key already there is returned, with no storage
     /// to tell (`None`).
     fn make_key(&self, beside: bool) -> Result<(NestKey, Option<KeyStorage>), String> {
@@ -2436,7 +2436,7 @@ impl SyncService {
     }
 
     /// After a new key: start, and run one round, so this Mac's registry is in the folder before
-    /// its code is typed anywhere — a join checks for it.
+    /// its code is typed anywhere, a join checks for it.
     fn started_with_new_key(&self) {
         self.start();
         self.round(&clips::now_iso8601());
@@ -2448,13 +2448,13 @@ impl SyncService {
     ///
     /// With a key, the queue's door opens here, first (upgrade #3): what the user does while the
     /// folder is missing, iCloud Drive is off or the registry is still downloading is queued, not
-    /// dropped. A start that cannot run for a reason that passes — the folder, iCloud Drive, the
-    /// Keychain, a download — is tried again at the next round.
+    /// dropped. A start that cannot run for a reason that passes, the folder, iCloud Drive, the
+    /// Keychain, a download, is tried again at the next round.
     fn prepared(&self, inner: &mut Inner) -> Option<(NestKey, PathBuf, bool)> {
         inner.notice_kind = None;
         // NEVER SET UP, NEVER ASKED (the final round's L3): a Mac that has never held a sync key
-        // has nothing to read, so a launch asks neither the Keychain — a locked login keychain asks
-        // the user for its password — nor iCloud Drive, whose first look may ask too, and a "no"
+        // has nothing to read, so a launch asks neither the Keychain, a locked login keychain asks
+        // the user for its password, nor iCloud Drive, whose first look may ask too, and a "no"
         // there would read as "iCloud Drive is off". Ready, until the user sets sync up. A key that
         // came another way is found when Settings › Sync is opened ([`Self::check_key`]).
         if !self.backup_on() && !self.ever_set_up() {
@@ -2495,7 +2495,7 @@ impl SyncService {
             Ok(None) => {
                 inner.has_key = Some(false);
                 self.alone_without_a_key();
-                // A stat of iCloud Drive's own folder — never a read of what is in it — so a Mac
+                // A stat of iCloud Drive's own folder, never a read of what is in it, so a Mac
                 // with iCloud Drive off is not told it is ready.
                 match self.folder() {
                     (None, _) => say(inner, NoticeKind::ICloudOff, ICLOUD_OFF),
@@ -2507,7 +2507,7 @@ impl SyncService {
             Err(e) => {
                 // ASKED AGAIN LATER, NOT EVERY ROUND (the final round's L2): a locked keychain asks
                 // the user for its password each time it is read. Tried again after a wait that
-                // grows — a minute, two, four… half an hour — and at once on "Try again".
+                // grows, a minute, two, four… half an hour, and at once on "Try again".
                 let waits = KEYCHAIN_WAITS[(inner.keychain_refusals as usize).min(KEYCHAIN_WAITS.len() - 1)];
                 inner.keychain_refusals = inner.keychain_refusals.saturating_add(1);
                 // The process's own clock (L10): a wall clock set back would make the wait for ever.
@@ -2518,7 +2518,7 @@ impl SyncService {
                     NoticeKind::Keychain,
                     &format!("{} Dibs asks the Keychain again {when}, or now if you choose Try again in Settings › Sync.", keychain_refused(&e.to_string())),
                 );
-                // What the user does meanwhile cannot be queued — the queue is sealed with the key —
+                // What the user does meanwhile cannot be queued, the queue is sealed with the key,
                 // so the next start that can reconciles with the history. Whether this Mac publishes
                 // is not known without it (L17, L18).
                 inner.retry_start = true;
@@ -2534,8 +2534,8 @@ impl SyncService {
         inner.has_key = Some(true);
         self.open_door(&key);
         // Whether this Mac publishes, for THIS key's Nest, read before anything below can stop the
-        // start: a start stopped with the last key's word on it — another Mac in a copy since retired
-        // by "A Mac was lost…" — kept this Mac queueing for a new copy it is alone in (ruling 1).
+        // start: a start stopped with the last key's word on it, another Mac in a copy since retired
+        // by "A Mac was lost…", kept this Mac queueing for a new copy it is alone in (ruling 1).
         self.load_publishing();
         let (folder, is_icloud) = self.folder();
         let Some(folder) = folder else {
@@ -2556,10 +2556,10 @@ impl SyncService {
             make_sync_folder(&folder);
         }
         // A Nest this Mac joined is never made here (providers.md R8): made, the provider would keep
-        // both folders — iCloud's "Dibs Sync 2" — and each Mac would sync through its own. Waited
+        // both folders, iCloud's "Dibs Sync 2", and each Mac would sync through its own. Waited
         // for, and said.
         // A joined Mac waits for its folder, and the `devices/` in it (P12), that the Mac which made
-        // them brings — or finds its key's copy elsewhere (P1).
+        // them brings, or finds its key's copy elsewhere (P1).
         if self.joined(&key) && (!folder.is_dir() || !folder.join(keys::DEVICES_FOLDER).is_dir()) {
             inner.retry_start = true;
             // On a drive or a share that is not connected: nothing is on its way (#11).
@@ -2589,8 +2589,8 @@ impl SyncService {
                     return None;
                 }
             }
-            // And a folder that never comes — the Mac that made it gone, the provider not signed in
-            // here — is waited for a bounded number of rounds, then this Mac offers to find it or start it.
+            // And a folder that never comes, the Mac that made it gone, the provider not signed in
+            // here, is waited for a bounded number of rounds, then this Mac offers to find it or start it.
             inner.folder_waits = inner.folder_waits.saturating_add(1);
             if inner.folder_waits < FOLDER_WAIT_ROUNDS {
                 say(inner, NoticeKind::Downloading, BRINGING_THE_FOLDER);
@@ -2671,7 +2671,7 @@ impl SyncService {
     }
 
     /// Whether this Mac joins `key`'s Nest rather than starting it (R8): it joined with another Mac's
-    /// code, or it did not make the key — iCloud Keychain brought it (the providers re-check's #7).
+    /// code, or it did not make the key, iCloud Keychain brought it (the providers re-check's #7).
     fn joined(&self, key: &NestKey) -> bool {
         let (nests, id) = (self.nests(), key.key_id().to_hex());
         nests.joined.contains(&id) || !nests.made.contains(&id)
@@ -2688,7 +2688,7 @@ impl SyncService {
         })
     }
 
-    /// The synced copies this Mac has SET ASIDE, by key id — the ones it retired or saw retired, the
+    /// The synced copies this Mac has SET ASIDE, by key id, the ones it retired or saw retired, the
     /// ones the user chose to sync beside, and the ones its copy's other Macs told it of, from
     /// `sync-nests.json` ([`Nests`]): never "another Mac's synced data" here, and never "a different
     /// sync key" to the engine (`engine::Config::set_aside_keys`, the one set both read).
@@ -2715,7 +2715,7 @@ impl SyncService {
     /// "Forget that Mac" on the stop for a Mac whose files have all gone (`Problem::Vanished`): the
     /// user confirms it was theirs and is gone. This Mac stops waiting for it and tells the other
     /// Macs so, under the Nest's secret (`Engine::forget_mac`), and a round runs at once, so sync
-    /// goes on — the way out that is not "Erase synced data". Refused for anything but a Mac the
+    /// goes on, the way out that is not "Erase synced data". Refused for anything but a Mac the
     /// last round stopped for.
     pub fn forget_mac(&self, device: &str) -> Result<SyncStatusView, String> {
         const NOT_GONE: &str = "Dibs is not waiting for that Mac's files, so there is nothing to forget.";
@@ -2760,7 +2760,7 @@ impl SyncService {
     }
 
     /// A hook: something happened on this Mac. Queued durably whenever sync is on and this Mac
-    /// publishes — running or not, a start under way or not; never waits for a round. With sync
+    /// publishes, running or not, a start under way or not; never waits for a round. With sync
     /// off, or a Mac alone in its Nest, nothing is queued: turning it on, or a second Mac joining,
     /// reconciles with the history then.
     pub fn record(&self, change: LocalChange) {
@@ -2768,12 +2768,12 @@ impl SyncService {
     }
 
     /// The capture path's hook (rc-s1, D6): a copy, noted IN MEMORY by its clip id and the sync
-    /// thread nudged — no sync database, no lock a round holds. [`Self::record`] queues durably,
+    /// thread nudged, no sync database, no lock a round holds. [`Self::record`] queues durably,
     /// on a connection whose busy timeout is 30 s (`persist::BUSY_TIMEOUT`), and the capture
     /// poller called it synchronously: a long commit stalled capture for as long. The copies noted
     /// are queued in order ([`Self::queue_captures`]) by the sync thread before each round, by any
-    /// other hook before its own change — so a pin or a hide made just after a copy is queued after
-    /// it — and on the way out ([`Self::flush_captures`], from `on_exit`). Each is read from the
+    /// other hook before its own change, so a pin or a hide made just after a copy is queued after
+    /// it, and on the way out ([`Self::flush_captures`], from `on_exit`). Each is read from the
     /// store when it is queued, so it says what the row says then: hidden since, it is kept here;
     /// deleted since, it is not told. Past [`CAPTURES_MAX`] a copy is not kept, and the next flush
     /// asks for a reconcile, which seeds every clip new to the Nest: nothing new is lost.
@@ -2804,8 +2804,8 @@ impl SyncService {
     }
 
     /// Queue the copies [`Self::record_capture`] noted, through `door`, whose lock the caller holds:
-    /// each clip as its row reads now, once for each copy noted. `false` if one could not be queued —
-    /// the database refused — or one was not kept: the caller asks for a reconcile, or leaves the
+    /// each clip as its row reads now, once for each copy noted. `false` if one could not be queued,
+    /// the database refused, or one was not kept: the caller asks for a reconcile, or leaves the
     /// mark for the next start. The mark goes once everything noted is in the queue.
     fn queue_captures(&self, door: &mut Intake) -> bool {
         let noted = std::mem::take(&mut *lock(&self.captures));
@@ -2825,8 +2825,8 @@ impl SyncService {
         whole
     }
 
-    /// At a start: copies were noted and never queued — the last run ended before it could, by a
-    /// crash or a force-quit (the final re-check #10) — so a reconcile is asked for, which seeds
+    /// At a start: copies were noted and never queued, the last run ended before it could, by a
+    /// crash or a force-quit (the final re-check #10), so a reconcile is asked for, which seeds
     /// every clip new to the Nest. (A re-copy of a clip the Nest has is all such a crash loses.)
     fn reconcile_if_captures_were_lost(&self) {
         let pending = self.captures_pending_file();
@@ -2868,7 +2868,7 @@ impl SyncService {
     }
 
     /// [`Self::flush_captures`] on the way out, BOUNDED (the final re-check #25): it never waits for
-    /// another hook holding the queue, and waits at most [`EXIT_BUSY_TIMEOUT`] for the database — a
+    /// another hook holding the queue, and waits at most [`EXIT_BUSY_TIMEOUT`] for the database, a
     /// commit in flight held a quit for up to the 30 s busy timeout. What it cannot queue in that
     /// time keeps its mark beside `dibs.db`, and the next start reconciles
     /// ([`Self::reconcile_if_captures_were_lost`]).
@@ -2889,14 +2889,14 @@ impl SyncService {
         let _ = door.conn.busy_timeout(persist::BUSY_TIMEOUT);
     }
 
-    /// The user's deletes of these clips — a Clear, a delete of several — queued a page at a time,
+    /// The user's deletes of these clips, a Clear, a delete of several, queued a page at a time,
     /// one transaction a page (upgrade #17).
     pub fn record_deletes(&self, hashes: Vec<String>, at: &str) {
         self.record_all(hashes.into_iter().map(|hash| LocalChange::Deleted { hash, at: at.to_owned() }).collect(), false);
     }
 
-    /// The rows an import added, by id (F5-2): each told as the old history it is — a seed, with
-    /// the copies the row counts, that no delete applied here lifts (`local::to_records`) — never
+    /// The rows an import added, by id (F5-2): each told as the old history it is, a seed, with
+    /// the copies the row counts, that no delete applied here lifts (`local::to_records`), never
     /// as a copy made now, which would bring back on every Mac a clip another Mac deleted or erased.
     /// A page at a time, one transaction a page, as a seed is.
     pub fn record_imported(&self, ids: &[String]) {
@@ -2919,18 +2919,18 @@ impl SyncService {
         self.record_all(rows.into_iter().map(|(hash, id)| LocalChange::ImportUndone { hash, id, at: at.to_owned() }).collect(), false);
     }
 
-    /// What a ⌘Z put back ([`undone_changes`]): every clip, a page at a time — and each back on the
+    /// What a ⌘Z put back ([`undone_changes`]): every clip, a page at a time, and each back on the
     /// boards that kept its membership while it was away, which only an undo does (re-check h).
     pub fn record_restored(&self, changes: Vec<LocalChange>) {
         self.record_all(changes, true);
     }
 
-    /// The store evicted clips — capture's pass, the drain — and what the privacy retention
+    /// The store evicted clips, capture's pass, the drain, and what the privacy retention
     /// (`clipboard.purgeAfterDays`) removed is told to the other Macs as deletes at the next round
     /// (the orchestrator's ruling). What the size budgets evict stays this Mac's alone.
     ///
     /// NOT A ROUND PER COPY (the final round's L14): every copy past the budget evicts, and a round
-    /// reads the whole folder. Noted, and looked at by the next round — at most the loop's 30 s away.
+    /// reads the whole folder. Noted, and looked at by the next round, at most the loop's 30 s away.
     pub fn note_evicted(&self) {
         self.evicted.store(true, Ordering::SeqCst);
     }
@@ -2949,10 +2949,10 @@ impl SyncService {
     }
 
     /// D12 (final-upgrade-firstrun #13): sync's state held every Mac's inline content for each clip
-    /// in the Nest, and nothing pruned it when the store's budgets evicted the clip here — so the
+    /// in the Nest, and nothing pruned it when the store's budgets evicted the clip here, so the
     /// database grew past what `clipboard.maxTotalBytes` let the history keep. The clips evicted
     /// since the last round, found by the ids their claims carry (in memory, no read of the
-    /// history), are forgotten from it here (`Engine::forget_evicted`) — but not one still here (a
+    /// history), are forgotten from it here (`Engine::forget_evicted`), but not one still here (a
     /// copy since), one a live board names or the Nest pins (it can be put back here, and needs its
     /// content then: design §5.3), nor one past `clipboard.purgeAfterDays`, which the retention
     /// tells as a delete instead.
@@ -3006,7 +3006,7 @@ impl SyncService {
         });
         let (publishing, copy) = self.publishing_now();
         if !self.enabled() || !(publishing || copy) {
-            // Off, or alone with nothing in the folder — known so, never guessed (L17, L18): nothing
+            // Off, or alone with nothing in the folder, known so, never guessed (L17, L18): nothing
             // is told. An erase still forgets this Mac's own sync state.
             if erase.is_some() {
                 if let Some(running) = lock(&self.inner).running.as_mut() {
@@ -3044,7 +3044,7 @@ impl SyncService {
             }
             prepared.push(change);
         }
-        // Each board told once, after every clip of it — read whole once, not once per clip back.
+        // Each board told once, after every clip of it, read whole once, not once per clip back.
         for board in boards_back {
             if let Some(change) = board_changed(&self.deps.store, &board) {
                 prepared.push(self.with_members_kept(change));
@@ -3053,7 +3053,7 @@ impl SyncService {
         let queued: Option<Result<(), String>> = {
             let mut intake = lock(&self.intake);
             intake.as_mut().map(|door| {
-                // The copies made before this change, first (`record_capture`) — none while this
+                // The copies made before this change, first (`record_capture`), none while this
                 // Mac sends only its removals (ruling 6).
                 if publishing {
                     if !self.queue_captures(door) {
@@ -3064,7 +3064,7 @@ impl SyncService {
                 }
                 let db = SyncDb::new(&door.conn, door.at_rest.clone());
                 let mut result = Ok(());
-                // As the history holds it now — and still only a removal, alone with a copy: a hide
+                // As the history holds it now, and still only a removal, alone with a copy: a hide
                 // shown again since is not sent.
                 let prepared: Vec<LocalChange> =
                     prepared.iter().cloned().filter_map(|c| self.as_it_is_now(c)).filter(|c| publishing || is_removal(c)).collect();
@@ -3083,7 +3083,7 @@ impl SyncService {
             })
         };
         if queued.as_ref().is_none_or(Result::is_err) && erase.is_none() {
-            // Not queued — the Keychain refused the key, the database the write: the next start
+            // Not queued: the Keychain refused the key, the database the write: the next start
             // that can reconciles with the history, which is what this change was.
             self.mark_reconcile();
         }
@@ -3103,7 +3103,7 @@ impl SyncService {
                 let _ = self.forget_here_stopped();
             } else if failed {
                 // Not told: no round prunes what the erase covers until it is, so this Mac's
-                // sync state forgets it now, if its database lets it — after a round in flight.
+                // sync state forgets it now, if its database lets it, after a round in flight.
                 if let Some(running) = lock(&self.inner).running.as_mut() {
                     let _ = running.engine.forget_here();
                 }
@@ -3112,12 +3112,12 @@ impl SyncService {
         self.nudge();
     }
 
-    /// A hide, a show or a note's change AS THIS MAC'S HISTORY HOLDS IT NOW — read under the queue's
+    /// A hide, a show or a note's change AS THIS MAC'S HISTORY HOLDS IT NOW, read under the queue's
     /// lock, so the last one queued says what the store says after every write before it, whatever
     /// order the hooks reached the lock in (final-regressions #1 and #4). Each command writes, then
     /// tells; two of them at once could queue a "show" built before a hide after that hide, which
     /// published the hidden clip's text, and a note's save after its delete, which brought it back on
-    /// every Mac. `None`: nothing to tell — a show of a clip gone here. A row that cannot be read
+    /// every Mac. `None`: nothing to tell, a show of a clip gone here. A row that cannot be read
     /// leaves the change as it was (the round asks the history again before it stamps a show).
     fn as_it_is_now(&self, change: LocalChange) -> Option<LocalChange> {
         let store = &self.deps.store;
@@ -3137,14 +3137,14 @@ impl SyncService {
     }
 
     /// A board's change, with every membership the Nest holds that this Mac's board does not show
-    /// kept as the Nest has it — neither published nor taken off:
+    /// kept as the Nest has it, neither published nor taken off:
     ///
-    /// * one whose clip is not on this Mac at all — erased here, purged from the delete window, not
+    /// * one whose clip is not on this Mac at all, erased here, purged from the delete window, not
     ///   arrived yet: the board did not lose it, the history did, and what the history lost is told
     ///   (a tombstone) or this Mac's alone ("Clear history on quit"), never a board edit;
     /// * one this Mac's CAP left off (re-check a): a board the Nest holds at the cap, with clips of
     ///   this Mac's own beside them (a hidden one), is applied here without its last members in
-    ///   board order (`store_history::upsert_board`) — and an edit here must not take them off the
+    ///   board order (`store_history::upsert_board`), and an edit here must not take them off the
     ///   other Macs. The members the Nest holds past the last one shown here, while the Nest holds
     ///   more than this board can, are those.
     fn with_members_kept(&self, change: LocalChange) -> LocalChange {
@@ -3183,7 +3183,7 @@ impl SyncService {
     }
 
     /// "Try again" on an erase the other Macs were not told of ([`UnsentErase`]): queued now if it
-    /// can be — sync started first if the Keychain refused it at launch — and then what this Mac
+    /// can be, sync started first if the Keychain refused it at launch, and then what this Mac
     /// has copied since the erase is queued again after it, so its stamps are above the erase's
     /// tombstones and it survives. No round ran in between, so the erase covers what the user
     /// erased and nothing copied since, here or on another Mac.
@@ -3194,7 +3194,7 @@ impl SyncService {
     /// the whole history at once (the final round's L5).
     ///
     /// CLEARED ONLY ONCE IT IS QUEUED (the final round's L17): a Keychain that still refuses, a
-    /// start that still cannot run, is an erase still not sent — never "alone" — and the answer
+    /// start that still cannot run, is an erase still not sent, never "alone", and the answer
     /// says so, `Err("Still not sent: …")`, where the banner that was pressed can show it (L19).
     ///
     /// With sync off it is kept, and said: turning sync on sends it (the re-check's #13).
@@ -3215,7 +3215,7 @@ impl SyncService {
 
     /// Queue the erase the other Macs were not told of, if it can be now: what Try again does, and
     /// the first start that runs after sync was turned off with one standing ([`Self::start_with`],
-    /// `SEND_WHEN_ON`) — so an erase kept while sync was off goes when it is on again (the
+    /// `SEND_WHEN_ON`), so an erase kept while sync was off goes when it is on again (the
     /// re-check's #13). Any other start leaves it to Try again, as the banner says. An erase carried into a new copy is carried again,
     /// whole; any other is queued again, and then what was copied since, a page at a time.
     fn send_unsent(&self) -> Result<SyncStatusView, String> {
@@ -3224,7 +3224,7 @@ impl SyncService {
             match self.deps.secrets.load_key() {
                 Ok(Some(key)) => match open_carried(&key, &sealed) {
                     Some(change) => self.carry_erase(&key, UnsentErase { carried: None, ..unsent }, change),
-                    // Sealed for a copy this Mac holds no key to now — erased, or replaced again —
+                    // Sealed for a copy this Mac holds no key to now, erased, or replaced again,
                     // so there is no copy left to carry it into.
                     None => self.set_unsent_erase(None),
                 },
@@ -3238,7 +3238,7 @@ impl SyncService {
             self.nudge();
             return self.still_unsent();
         }
-        // Made under another key — this Mac has joined another copy since — it is not that copy's.
+        // Made under another key, this Mac has joined another copy since, it is not that copy's.
         let current = lock(&self.intake).as_ref().map(|door| door.key_id.to_hex()).or_else(|| self.stored_state("key_id"));
         if unsent.key.as_ref().is_some_and(|made| current.as_ref().is_some_and(|now| now != made)) {
             self.set_unsent_erase(None);
@@ -3278,23 +3278,23 @@ impl SyncService {
         serde_json::from_str(&self.stored_state(UNSENT_ERASE)?).ok()
     }
 
-    /// "Clear history on quit": this Mac's history is gone, so its sync state's copy goes too —
+    /// "Clear history on quit": this Mac's history is gone, so its sync state's copy goes too,
     /// the other Macs keep theirs (`engine::forget_here_in`). On the way out, so it waits for a
     /// round in flight a bounded number of times; past that it leaves the work for the next start,
     /// which does it before any round (`engine::FORGET_HERE_PENDING`).
     ///
-    /// QUITTING NEVER WAITS FOR A ROUND (the final round's L14): one look — a round in flight, which
+    /// QUITTING NEVER WAITS FOR A ROUND (the final round's L14): one look, a round in flight, which
     /// on iCloud Drive can take seconds, leaves the forgetting to the next start, which does it
     /// before any round ([`QUIT_ATTEMPTS`]).
     pub fn forget_here_on_quit(&self) {
         self.forget_here_waiting(QUIT_ATTEMPTS, &mut || std::thread::sleep(std::time::Duration::from_millis(100)));
     }
 
-    /// [`Self::forget_here_on_quit`], trying `attempts` times with `between` in between — never
+    /// [`Self::forget_here_on_quit`], trying `attempts` times with `between` in between, never
     /// after the last.
     ///
     /// THE MARK FIRST (upgrade #22): the flag that has the next start do the forgetting is written
-    /// before anything waits, and cleared once the forgetting is done — a quit killed during the
+    /// before anything waits, and cleared once the forgetting is done, a quit killed during the
     /// wait left sync's sealed copy of the history the user asked to be gone.
     fn forget_here_waiting(&self, attempts: u32, between: &mut dyn FnMut()) {
         self.write_state(super::engine::FORGET_HERE_PENDING, Some("1"));
@@ -3326,8 +3326,8 @@ impl SyncService {
     }
 
     /// [`super::engine::forget_here_in`] over the stored state, with no engine running: the rows
-    /// opened with the key in the Keychain. Rows sealed with a key this Mac no longer holds — or
-    /// none — need nothing: nobody can open them. Returns how many clips were forgotten.
+    /// opened with the key in the Keychain. Rows sealed with a key this Mac no longer holds, or
+    /// none, need nothing: nobody can open them. Returns how many clips were forgotten.
     fn forget_here_stopped(&self) -> Result<usize, String> {
         let Ok(Some(key)) = self.deps.secrets.load_key() else { return Ok(0) };
         let conn = persist::open_connection(&self.deps.db_path).map_err(|e| e.to_string())?;
@@ -3344,7 +3344,7 @@ impl SyncService {
         Ok(n)
     }
 
-    /// "Erase everything" while sync is ON but its door is not open — the Keychain would not give
+    /// "Erase everything" while sync is ON but its door is not open, the Keychain would not give
     /// the key up when sync started: the erase is queued in this Mac's sync state if the key can be
     /// read now, and the round that runs when sync can stamps it, so the other Macs still erase
     /// (the Erase sheet says they do, `syncText.ts`). Only where this Mac has synced with the Nest
@@ -3387,8 +3387,8 @@ impl SyncService {
         }
     }
 
-    /// The Macs that synced here and now say they left (the final round's L15): of `left` — whose
-    /// own entries say so — those this Mac had listed (`others` now, or [`LISTED`] before) and the
+    /// The Macs that synced here and now say they left (the final round's L15): of `left`, whose
+    /// own entries say so, those this Mac had listed (`others` now, or [`LISTED`] before) and the
     /// user has not said they meant it of ([`LEFT_SEEN`]). Names as this Mac knew them.
     fn leavers(&self, others: &[(String, String)], left: &[(String, String)]) -> Vec<(String, String)> {
         self.with_door(|db| {
@@ -3414,8 +3414,8 @@ impl SyncService {
     }
 
     /// What the folder says beside this Nest, looked at again while sync runs (the final round's
-    /// L11): a notice that another copy of Dibs set up sync here goes once the two sync — this
-    /// Mac joined it, or it joined this one — and one set up since is said. Every round while such a
+    /// L11): a notice that another copy of Dibs set up sync here goes once the two sync, this
+    /// Mac joined it, or it joined this one, and one set up since is said. Every round while such a
     /// notice stands, and otherwise every [`RETENTION_EVERY`] rounds: a few small reads of `devices/`.
     fn refresh_folder_notice(&self) {
         let beside = |kind: Option<NoticeKind>| matches!(kind, Some(NoticeKind::AlsoHereGiveCode | NoticeKind::AlsoHereJoinIt | NoticeKind::SecondFolder));
@@ -3458,7 +3458,7 @@ impl SyncService {
 
     /// Whether the service carrying the folder still takes this Mac's files (the final round's L9):
     /// the newest file it put there, asked of the provider after each round until it is uploaded.
-    /// One it refused — a full iCloud storage plan, say — is a problem, said in its words; a write
+    /// One it refused, a full iCloud storage plan, say, is a problem, said in its words; a write
     /// the disk refused for room or quota is `Problem::DiskFull`, from the folder itself.
     fn check_uploads(&self) {
         let Some(path) = lock(&self.inner).watching.clone() else { return };
@@ -3478,7 +3478,7 @@ impl SyncService {
     }
 
     /// "OK" on a Mac that left this folder ([`Problem::LeftFolder`]): the user meant it, so it is
-    /// not said again — unless it comes back and leaves again.
+    /// not said again, unless it comes back and leaves again.
     pub fn dismiss_left(&self, device: &str) -> SyncStatusView {
         let device = device.to_owned();
         self.with_door(|db| {
@@ -3492,7 +3492,7 @@ impl SyncService {
         self.view()
     }
 
-    /// One round now, if running — the reconcile's next page first, when there is one — and the
+    /// One round now, if running, the reconcile's next page first, when there is one, and the
     /// retention's removals after. Returns the view.
     pub fn round(&self, now: &str) -> SyncStatusView {
         // The copies the capture path noted, queued before the round reads the queue.
@@ -3512,8 +3512,8 @@ impl SyncService {
             return self.view();
         }
         let (retired, more) = self.round_in(now);
-        // F5-1: a clip hidden here that another Mac's record showed — a copy of the same text there,
-        // of a clip hidden here before the Nest had heard of it — keeps its hide here
+        // F5-1: a clip hidden here that another Mac's record showed, a copy of the same text there,
+        // of a clip hidden here before the Nest had heard of it, keeps its hide here
         // (`store_history::upsert_clip`), and the hide is told now that the Nest knows the clip, so
         // the other Macs hide their copy too. Through the door, as a hook's hide is: read again
         // from the row first, so one shown here since is not told hidden.
@@ -3531,9 +3531,9 @@ impl SyncService {
             // engine believes nothing else), so forgetting it is safe; its id is kept, so the
             // retired Nest's leftover files are never "another Mac's" here (`Nests`).
             //
-            // ONLY THE KEY IT RETIRED. A different key in the Keychain by now — the new one iCloud
+            // ONLY THE KEY IT RETIRED. A different key in the Keychain by now, the new one iCloud
             // Keychain brought from the Mac that started again after a Mac was lost, or one a join
-            // stored while this round ran — is this Mac's way into the copy that replaced the old
+            // stored while this round ran, is this Mac's way into the copy that replaced the old
             // one: deleted, it would be deleted on every Mac sharing the Keychain item; remembered
             // as retired, the new copy would never stop this Mac starting a second one beside it.
             self.remember_retired_id(retired);
@@ -3592,7 +3592,7 @@ impl SyncService {
         let mut more = false;
         let mut retired = false;
         for _ in 0..2 {
-            // The reconcile's next page, before the pull, while this Mac publishes — and, alone
+            // The reconcile's next page, before the pull, while this Mac publishes, and, alone
             // with its copy in the folder, the removals' (the re-check's #1): a hide or a delete
             // made while sync could not hear reaches that copy before any Mac joins it.
             let mut pages_left = false;
@@ -3613,7 +3613,7 @@ impl SyncService {
                 }
             }
             // An erase carried into this copy is published alone, first (`carry_erase`): this
-            // Mac publishes for the round, with nothing else queued — the hooks queue nothing and
+            // Mac publishes for the round, with nothing else queued, the hooks queue nothing and
             // the reconcile runs not while it does not publish.
             //
             // Alone with its copy in the folder, it publishes too: its queue holds only removals
@@ -3649,14 +3649,14 @@ impl SyncService {
             if report.as_ref().is_ok_and(|r| r.applied > 0) {
                 self.hidden_dirty.store(true, Ordering::SeqCst);
             }
-            // More at once — a page of the reconcile, or changes past a round's worth — but not
+            // More at once, a page of the reconcile, or changes past a round's worth, but not
             // while the stamping waits: for this Mac's own files, or for another Mac's later file a
             // seed waits behind. That wait is counted in rounds (`engine::Config::download_polls`),
             // and rounds run back to back used it up in seconds (security #6).
             let deferred = report.as_ref().is_ok_and(|r| r.stamping_deferred);
             more |= !deferred && (pages_left || report.as_ref().is_ok_and(|r| r.intents_left > 0));
             retired = engine.status().problems.contains(&Problem::Retired);
-            // A second Mac in this Nest: from now, this Mac publishes — its history first, in this
+            // A second Mac in this Nest: from now, this Mac publishes, its history first, in this
             // round (the owner's ruling 1).
             if !retired && !self.allowed.load(Ordering::SeqCst) && engine.status().devices.iter().any(|d| !d.this_mac) {
                 self.with_door(|db| db.set_state(PUBLISHING, "another_mac"));
@@ -3669,7 +3669,7 @@ impl SyncService {
             break;
         }
         // What this copy's other Macs told it they set aside is this Mac's to set aside too, before
-        // any engine runs — `owners_of`, at a start, reads the same set (`Nests::told`).
+        // any engine runs: `owners_of`, at a start, reads the same set (`Nests::told`).
         let told = engine.told_set_aside();
         if !told.is_subset(told_seen) {
             let fresh: Vec<String> = told.iter().map(|id| id.to_hex()).collect();
@@ -3687,8 +3687,8 @@ impl SyncService {
             }
         }
         let statement = retired.then(|| engine.last_retirement().cloned()).flatten();
-        // A Mac that synced here and says it left — moved to another folder, or joined another
-        // copy — is said, once, until the user says they meant it (the final round's L15).
+        // A Mac that synced here and says it left, moved to another folder, or joined another
+        // copy, is said, once, until the user says they meant it (the final round's L15).
         if !retired {
             let others: Vec<(String, String)> =
                 engine.status().devices.iter().filter(|d| !d.this_mac).map(|d| (d.device_id.clone(), d.name.clone())).collect();
@@ -3740,8 +3740,8 @@ impl SyncService {
     }
 
     /// One page of the reconcile, if one is to do (the module comment): `Ok(true)` while more is
-    /// left. A PAGE is at most [`SEED_PAGE`] rows of the history, read across the phases in order —
-    /// a short history is reconciled whole in one — and queued, with where it got to, in one
+    /// left. A PAGE is at most [`SEED_PAGE`] rows of the history, read across the phases in order,
+    /// a short history is reconciled whole in one, and queued, with where it got to, in one
     /// transaction. Under the engine's lock, on the sync thread, before a round's pull.
     ///
     /// [`Pass::Removals`] is the same walk with its own cursor ([`REMOVALS_PASS`]) and only the
@@ -3814,13 +3814,13 @@ impl SyncService {
                                 .filter(|(_, deleted_at, _, hash)| {
                                     // Not in the Nest as committed: its delete goes to the queue all
                                     // the same, which takes back a copy of it still queued from
-                                    // before sync could hear the delete — published, it would bring
+                                    // before sync could hear the delete, published, it would bring
                                     // the clip to the other Macs after it was deleted here. With
                                     // nothing queued for it, the queue keeps it here, told to nobody
                                     // (`intake::queue`).
                                     let Some(slot) = lattice.hashes.get(hash) else { return true };
-                                    // Shown in the Nest, by no copy newer than this delete — a copy
-                                    // elsewhere after it is a copy after a delete — and not taken off
+                                    // Shown in the Nest, by no copy newer than this delete, a copy
+                                    // elsewhere after it is a copy after a delete, and not taken off
                                     // this Mac by sync.
                                     let tombstone = slot.tombstone.as_ref().map(|t| t.existence_lamport);
                                     let newest = slot.claims.values().flat_map(|c| c.lives_above(tombstone)).map(|l| l.last_copied_at.as_str()).max();
@@ -3859,7 +3859,7 @@ impl SyncService {
                         }
                     }
                     // Queued, gone from this Mac, and never heard of by the Nest: a board or a snippet
-                    // made, then deleted while sync could not hear — off, or not running. Its removal
+                    // made, then deleted while sync could not hear, off, or not running. Its removal
                     // takes back what is still queued for it (`intake::queue`) and then tells nobody
                     // anything; left queued, it was published and brought the board back, here and
                     // on every Mac. One the Nest knows is not guessed at: this Mac cannot tell its
@@ -3932,14 +3932,14 @@ impl SyncService {
     }
 
     /// The notes, boards and snippets the Nest still shows that the user deleted here while sync
-    /// could not hear — off, not running, a change that could not be queued (final-upgrade-firstrun
-    /// #3) — as their removals, for the reconcile's Items phase:
+    /// could not hear, off, not running, a change that could not be queued (final-upgrade-firstrun
+    /// #3), as their removals, for the reconcile's Items phase:
     ///
     /// * a note gone from this Mac: nothing else takes a note (an erase keeps notes);
     /// * a board or a snippet held in its delete window (`boards::delete`, `snippets::delete`): one an
     ///   erase took has no row at all, and is this Mac's alone.
     ///
-    /// Each only if this Mac HAD it — what it last applied of it, or published from here, is
+    /// Each only if this Mac HAD it, what it last applied of it, or published from here, is
     /// recorded (`sync_applied`) and is not sync's own removal (`apply::gone_here`): one the Nest
     /// removed here was another Mac's delete, and one never applied here was never this Mac's to
     /// delete. And only one the Nest still holds as this Mac last applied it (the final re-check
@@ -3972,7 +3972,7 @@ impl SyncService {
         };
         // AND ONLY ONE THE NEST STILL HOLDS AS THIS MAC LAST APPLIED IT (the final re-check #9): the
         // removal is stamped after the pull, so it outranked an edit another Mac made after this
-        // Mac's delete — the delete won on every Mac, over words this Mac never saw. Edited there
+        // Mac's delete, the delete won on every Mac, over words this Mac never saw. Edited there
         // since, the item is not told removed: the round applies the edit, and it comes back here
         // whole, as design §5.2 has a removal and a later edit. Its fingerprint as the plan makes it
         // (`apply::item_prints`), keyed as the engine keys it.
@@ -4013,8 +4013,8 @@ impl SyncService {
     /// thread, never in the status view (upgrade #15).
     ///
     /// NEVER UNDER THE STORE'S LOCK, AND ONLY WHERE IT IS SHOWN (the final round's L6): the count
-    /// reads the whole history, so it runs on a connection of its own — a reader beside the store's,
-    /// which no copy waits for — and only while sync runs, which is when Settings › Sync says it.
+    /// reads the whole history, so it runs on a connection of its own, a reader beside the store's,
+    /// which no copy waits for, and only while sync runs, which is when Settings › Sync says it.
     /// A launch with sync off, or not set up, counts nothing.
     fn refresh_hidden(&self) {
         if self.running.load(Ordering::SeqCst) && self.hidden_dirty.swap(false, Ordering::SeqCst) {
@@ -4022,8 +4022,8 @@ impl SyncService {
         }
     }
 
-    /// The status. BOUNDED (upgrade #15): it reads nothing in proportion to the history — the
-    /// hidden clips are counted on the sync thread — and never waits for a round: while one runs,
+    /// The status. BOUNDED (upgrade #15): it reads nothing in proportion to the history, the
+    /// hidden clips are counted on the sync thread, and never waits for a round: while one runs,
     /// the view it last composed is returned, with what is read on the spot (on or off, the
     /// folder, whether this Mac publishes) brought up to date.
     pub fn view(&self) -> SyncStatusView {
@@ -4119,7 +4119,7 @@ impl SyncService {
         };
         let s = running.engine.status();
         let mut kept_here = s.kept_here.clone();
-        // Hidden clips are counted where they are — this Mac's history — not by how often a hook
+        // Hidden clips are counted where they are, this Mac's history, not by how often a hook
         // was refused: a clip hidden before it ever synced is never refused, it is taken back.
         kept_here.remove("hidden");
         let hidden = self.hidden.load(Ordering::SeqCst);
@@ -4216,9 +4216,9 @@ impl SyncService {
 }
 
 /// A live clip of this Mac's history against what the Nest holds of it, as the reconcile's
-/// changes: new to the Nest (or dead there), a seed — judged below the tombstones when it is
+/// changes: new to the Nest (or dead there), a seed, judged below the tombstones when it is
 /// stamped (`local::to_records`); hidden here and shown there, its hide; else what this Mac's row
-/// says that the Nest's current life does not — its pin, its name, its letter — each as the edit
+/// says that the Nest's current life does not, its pin, its name, its letter, each as the edit
 /// that says it.
 fn reconcile_clip(lattice: &MergeState, clip: LocalClip, copies: u64, out: &mut Vec<LocalChange>) {
     let Some(slot) = lattice.hashes.get(&clip.hash).filter(|slot| HashFacts::of(slot).live) else {
@@ -4280,8 +4280,8 @@ pub fn spawn_loop(service: Arc<SyncService>, every: std::time::Duration, emit: i
 // Hooks: one line at each place the app changes something the other Macs should hear about.
 // ---------------------------------------------------------------------------------------------
 
-/// Tell sync what the user did. `change` is built only when sync is listening — on, and this Mac
-/// publishing — so with sync off, or on a Mac alone in its Nest, a hook costs one read of a
+/// Tell sync what the user did. `change` is built only when sync is listening, on, and this Mac
+/// publishing, so with sync off, or on a Mac alone in its Nest, a hook costs one read of a
 /// setting and one of a flag (a board moved no longer builds every board for nothing).
 pub fn tell(app: &tauri::AppHandle, change: impl FnOnce() -> Option<LocalChange>) {
     use tauri::Manager;
@@ -4291,7 +4291,7 @@ pub fn tell(app: &tauri::AppHandle, change: impl FnOnce() -> Option<LocalChange>
 }
 
 /// The capture path's [`tell`] (rc-s1, D6): the copy is noted in memory for the sync thread to
-/// queue ([`SyncService::record_capture`]), so a capture never waits for the sync database — a
+/// queue ([`SyncService::record_capture`]), so a capture never waits for the sync database, a
 /// round's long commit held the poller for up to the 30 s busy timeout.
 pub fn tell_capture(app: &tauri::AppHandle, clip_id: &str) {
     use tauri::Manager;
@@ -4311,7 +4311,7 @@ pub fn flush_on_exit(app: &tauri::AppHandle) {
     }
 }
 
-/// Whether a hook would be heard: what a caller asks before it does work only sync needs — a
+/// Whether a hook would be heard: what a caller asks before it does work only sync needs, a
 /// Clear reading every row's hash (upgrade #17).
 ///
 /// What it is asked for is a removal's work, so it is a removal's answer: heard alone too, while this
@@ -4322,7 +4322,7 @@ pub fn listening(app: &tauri::AppHandle) -> bool {
 }
 
 /// "Erase everything": told to the other Macs when sync is listening, and this Mac's sync state
-/// forgets what it erased whatever it is — on, off or alone.
+/// forgets what it erased whatever it is, on, off or alone.
 pub fn erased(app: &tauri::AppHandle, at: String) {
     use tauri::Manager;
     if let Some(sync) = app.try_state::<Arc<SyncService>>() {
@@ -4352,8 +4352,8 @@ pub fn evicted(app: &tauri::AppHandle, ids: &[String]) {
 /// An erase of this Mac's history that the launch finished (`startup::finish_interrupted_erasures`):
 /// a "Clear history when Dibs quits" that macOS cut short, which never reached `on_exit`'s
 /// [`SyncService::forget_here_on_quit`]. Leaves the flag a quit that could not wait for a round
-/// leaves (`engine::FORGET_HERE_PENDING`), so the start that follows — after this, on the launch
-/// path — forgets the clips in sync's state here before any round, and tells the other Macs nothing.
+/// leaves (`engine::FORGET_HERE_PENDING`), so the start that follows, after this, on the launch
+/// path, forgets the clips in sync's state here before any round, and tells the other Macs nothing.
 /// Through the store's own connection: the flag is the one unsealed sync row, and needs no key.
 pub fn forget_here_at_next_start(store: &Store) {
     let flagged = store.conn().execute(
@@ -4370,7 +4370,7 @@ pub fn captured(store: &Store, clip: &crate::contracts::Clip) -> Option<LocalCha
     local_clip(store, &clip.id).map(|clip| LocalChange::Captured { clip })
 }
 
-/// What a ⌘Z put back, as the changes the other Macs hear: EVERY clip it restored, copied again —
+/// What a ⌘Z put back, as the changes the other Macs hear: EVERY clip it restored, copied again,
 /// not only the page the panel draws (`trash::UNDO_PAGE`): a Clear of more than a page put back
 /// stayed deleted on the other Macs (upgrade #7).
 pub fn undone_changes(store: &Store, undone: &crate::store::trash::Undone) -> Vec<LocalChange> {
@@ -4400,7 +4400,7 @@ pub fn hidden(store: &Store, clip: &crate::contracts::Clip) -> LocalChange {
     }
 }
 
-/// The hashes of rows by id, held ones included — what a delete's tombstones name, read before
+/// The hashes of rows by id, held ones included, what a delete's tombstones name, read before
 /// the delete or after a Clear that held its rows.
 pub fn hashes_of(store: &Store, ids: &[String]) -> Vec<String> {
     let conn = store.conn();
@@ -4473,7 +4473,7 @@ pub fn import_undone(app: &tauri::AppHandle, rows: Vec<(String, String)>) {
     }
 }
 
-/// Each row's hash with its id, held rows included — what an undone import names, read after the
+/// Each row's hash with its id, held rows included, what an undone import names, read after the
 /// undo held its rows ([`import_undone`]).
 pub fn rows_of(store: &Store, ids: &[String]) -> Vec<(String, String)> {
     let conn = store.conn();
@@ -4489,12 +4489,12 @@ pub fn rows_of(store: &Store, ids: &[String]) -> Vec<(String, String)> {
 /// * A retirement naming any other key cannot be checked here, so it is never believed: a planted
 ///   "retired" file with the live Nest's id must not let a keyless Mac start a second Nest beside it.
 /// * A registry naming another key is counted, as a Nest this Mac cannot open, only when it is
-///   PLAUSIBLE — exactly as long as its own header says a sealed file of its length is — and not one
+///   PLAUSIBLE, exactly as long as its own header says a sealed file of its length is, and not one
 ///   of `set_aside` ([`Nests`]: retired here, or chosen to sync beside). A few bytes of junk with the
 ///   magic are not a Nest.
 ///
 /// Reads at most [`OWNER_FILE_MAX`] of a regular file, never through a symlink, a FIFO or a
-/// placeholder — it asks iCloud for that one and says so (`downloading`).
+/// placeholder, it asks iCloud for that one and says so (`downloading`).
 fn owners_of(
     folder: &Path,
     provider: &dyn FolderProvider,
@@ -4543,8 +4543,8 @@ fn owners_of(
 }
 
 /// What the folder says beside this Nest while it runs (upgrade-sync-ux #20): iCloud's duplicate
-/// folder first; then two Nests set up at once, each alone, where the folder's own order — the
-/// lowest key id — says which Mac joins which, the same on both. `None` with nothing beside it.
+/// folder first; then two Nests set up at once, each alone, where the folder's own order, the
+/// lowest key id, says which Mac joins which, the same on both. `None` with nothing beside it.
 fn folder_notice(folder: &Path, is_icloud: bool, key: &NestKey, owners: &Owners) -> Option<(NoticeKind, String)> {
     if let Some(second) = second_sync_folder(folder) {
         let own = folder.file_name().map_or_else(|| ICLOUD_FOLDER_NAME.to_owned(), |n| n.to_string_lossy().into_owned());
@@ -4568,7 +4568,7 @@ fn folder_notice(folder: &Path, is_icloud: bool, key: &NestKey, owners: &Owners)
     None
 }
 
-/// The clips whose stamped records wait in the outbox with their text — an insert, a name — not
+/// The clips whose stamped records wait in the outbox with their text, an insert, a name, not
 /// published yet: what entering removals mode sends as stubs ([`SyncService::keep_only_removals`]).
 fn outbox_content(db: &SyncDb<'_>) -> BTreeSet<String> {
     use super::merge::{Field, Literal, Record};
@@ -4600,7 +4600,7 @@ fn reseeds_in(db: &SyncDb<'_>, at_rest: &AtRestKey) -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
-/// Whether a change is a removal — a delete, a hide, an erase, a note, board or snippet gone — the
+/// Whether a change is a removal, a delete, a hide, an erase, a note, board or snippet gone, the
 /// only kind a Mac alone tells the folder its copy is in (the orchestrator's ruling 6).
 fn is_removal(change: &LocalChange) -> bool {
     match change {
@@ -4616,7 +4616,7 @@ fn is_removal(change: &LocalChange) -> bool {
     }
 }
 
-/// Every Mac's folder in `devices/` — real folders only, never a link — as its name and path.
+/// Every Mac's folder in `devices/`, real folders only, never a link, as its name and path.
 fn devices_folders(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
     let devices = folder.join(keys::DEVICES_FOLDER);
     let metadata = match std::fs::symlink_metadata(&devices) {
@@ -4637,7 +4637,7 @@ fn devices_folders(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
     Ok(out)
 }
 
-/// A regular file's bytes, at most [`OWNER_FILE_MAX`] of plaintext's worth sealed — never through a
+/// A regular file's bytes, at most [`OWNER_FILE_MAX`] of plaintext's worth sealed, never through a
 /// symlink, and never from a FIFO or a device, whose `open` would wait for a writer with `start()`
 /// holding the service's lock: opened `O_NOFOLLOW | O_NONBLOCK` and checked again on its `fstat`
 /// (`local_folder::read_prefix_no_follow`, the 0.4.0 security review's nit). One byte past the
@@ -4659,8 +4659,8 @@ fn plausible(bytes: &[u8]) -> bool {
     crypto::declared_sealed_len(bytes).is_some_and(|whole| whole <= crypto::sealed_len(OWNER_FILE_MAX) && bytes.len() as u64 == whole)
 }
 
-/// The provider's duplicate of the sync folder — iCloud Drive's "Dibs Sync 2", the "Dibs Sync
-/// (1)" Dropbox and Google Drive make — when two Macs created it before either saw the other's
+/// The provider's duplicate of the sync folder, iCloud Drive's "Dibs Sync 2", the "Dibs Sync
+/// (1)" Dropbox and Google Drive make, when two Macs created it before either saw the other's
 /// (providers.md R17), and it holds a Nest's folder. Every provider, not iCloud Drive alone.
 fn second_sync_folder(folder: &Path) -> Option<String> {
     let (root, own) = (folder.parent()?, folder.file_name()?.to_string_lossy().into_owned());
@@ -4671,7 +4671,7 @@ fn second_sync_folder(folder: &Path) -> Option<String> {
     })
 }
 
-/// Remove the files of a retired Nest — any Mac's — that are not its retirements: no Mac reads them
+/// Remove the files of a retired Nest, any Mac's, that are not its retirements: no Mac reads them
 /// again (`Engine::remove_blobs` says why that makes another Mac's file this Mac's to remove), and
 /// left, the new Nest beside them would count them as "a different sync key". Only files whose
 /// header names `retired`, read as [`owners_of`] reads; a placeholder is left, unknown.
@@ -4736,7 +4736,7 @@ fn key_id_from_hex(hex: &str) -> Option<crypto::KeyId> {
 }
 
 /// The home folder, from iCloud Drive's folder under it.
-/// What to check for `chosen`: itself, or — for a `Dibs Sync` not made yet — the folder it will be
+/// What to check for `chosen`: itself, or, for a `Dibs Sync` not made yet, the folder it will be
 /// made in (the providers re-check's #1: the picker offers `<provider>/Dibs Sync` before any is).
 fn existing_of(chosen: &Path) -> &Path {
     let not_yet = std::fs::symlink_metadata(chosen).is_err() && chosen.file_name().is_some_and(|n| n == ICLOUD_FOLDER_NAME);
@@ -4746,7 +4746,7 @@ fn existing_of(chosen: &Path) -> &Path {
     }
 }
 
-/// Make a chosen folder's `Dibs Sync` — one level, in a folder that is there — for the Mac that
+/// Make a chosen folder's `Dibs Sync`, one level, in a folder that is there, for the Mac that
 /// sets sync up in it. Anything else missing stays missing, and is said.
 fn make_sync_folder(folder: &Path) {
     if folder.file_name().is_some_and(|n| n == ICLOUD_FOLDER_NAME) && folder.parent().is_some_and(Path::is_dir) {
@@ -4793,13 +4793,13 @@ fn hidden_count_on(conn: &rusqlite::Connection) -> usize {
     .unwrap_or(0)
 }
 
-/// This Mac's history as captures and note saves — what "Try again" queues again after an unsent
-/// erase — handed to `each` a page of at most [`SEED_PAGE`] at a time (the final round's L5): the
+/// This Mac's history as captures and note saves, what "Try again" queues again after an unsent
+/// erase, handed to `each` a page of at most [`SEED_PAGE`] at a time (the final round's L5): the
 /// whole history is never in memory at once, nor read under one hold of the store's lock. Hidden
 /// clips are included as captures and refused by the gate, so the "kept here" count is true.
 pub fn seed_pages(store: &Store, mut each: impl FnMut(Vec<LocalChange>)) {
     // The clips by row, after the last one read: the table's own order, which every page reads
-    // from where the last stopped — no index holds the live clips by time, and a page ordered so
+    // from where the last stopped, no index holds the live clips by time, and a page ordered so
     // would sort the whole history each time.
     let mut after: i64 = 0;
     loop {
@@ -4879,7 +4879,7 @@ fn clip_here(store: &Store, hash: &str) -> bool {
 }
 
 /// A board's hook: the board as it is here now, `now: None` once it is not live. `None` when the
-/// board cannot be read — never a removal the database did not say.
+/// board cannot be read, never a removal the database did not say.
 pub fn board_changed(store: &Store, id: &str) -> Option<LocalChange> {
     let now = boards::synced_view(store, id).ok()?.map(|board| local::BoardNow {
         name: board.name,
@@ -4888,7 +4888,7 @@ pub fn board_changed(store: &Store, id: &str) -> Option<LocalChange> {
             .members
             .into_iter()
             .map(|(hash, position)| {
-                // Kept as the Nest has it — neither published nor taken off — when the clip is
+                // Kept as the Nest has it, neither published nor taken off, when the clip is
                 // hidden here, and when it is not live here: held in the delete window, where the
                 // board keeps it only for ⌘Z (whose capture hook tells the Nest it is back,
                 // `SyncService::boards_holding`), or not arrived yet. Published, a held clip's
@@ -4913,7 +4913,7 @@ pub fn snippet_changed(store: &Store, id: &str) -> Option<LocalChange> {
     Some(LocalChange::SnippetChanged { id: id.to_owned(), now, seed: false })
 }
 
-/// One row as a [`LocalClip`] — what a capture hook reports.
+/// One row as a [`LocalClip`], what a capture hook reports.
 pub fn local_clip(store: &Store, id: &str) -> Option<LocalClip> {
     let clip = clips::get(store, id).ok()??;
     let sources = clips::paste_sources(store, id).ok()?.unwrap_or_default();
@@ -4967,7 +4967,7 @@ pub fn facts_of(meta: &serde_json::Value) -> ClipFacts {
 
 /// Dibs Sync's own folders, for file browsing: the iCloud Drive one and the folder chosen in
 /// Settings › Sync, when there is one. They join the app's data folders in the list no file verb
-/// may act on (`ipc::commands::own_folders_from`) — listed, never trashed, renamed, moved or opened
+/// may act on (`ipc::commands::own_folders_from`), listed, never trashed, renamed, moved or opened
 /// from the field, because a file changed there by hand is a sync file damaged on every Mac.
 pub fn own_folders(icloud_root: Option<&Path>, settings: &Settings) -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -5011,7 +5011,7 @@ mod tests {
         std::fs::create_dir_all(&support).expect("support");
         let db_path = support.join("dibs.db");
         // A Keychain that holds a key is a Mac set up before: a launch reads the Keychain only then
-        // (`SyncService::ever_set_up`, the final round's L3) — and it made that key, not a Mac iCloud
+        // (`SyncService::ever_set_up`, the final round's L3), and it made that key, not a Mac iCloud
         // Keychain gave it to, which joins (the providers re-check's #7).
         if let Ok(Some(key)) = secrets.load_key() {
             let nests = format!("{{\"set_up\":true,\"made\":[\"{}\"]}}", key.key_id().to_hex());
@@ -5124,7 +5124,7 @@ mod tests {
         let view = a.round("2026-10-28T10:00:00Z");
         assert_eq!(view.state, SyncState::Synced, "{view:?}");
 
-        // The second Mac, on by default too: it does NOT start a second Nest in the folder — asked
+        // The second Mac, on by default too: it does NOT start a second Nest in the folder, asked
         // for a code of its own, it says whose to type.
         let (deps_b, store_b) = deps(home.path(), Arc::new(MemorySyncSecrets::new()), "HW-B");
         let b = SyncService::new(deps_b);
@@ -5174,8 +5174,8 @@ mod tests {
         assert!(SyncSecrets::load_key(secrets_b.as_ref()).expect("reads").is_none(), "setup stored a second key");
     }
 
-    /// A Mac set up before (its key since erased) — a launch looks at iCloud Drive only then (the
-    /// final round's L3) — with iCloud Drive off.
+    /// A Mac set up before (its key since erased), a launch looks at iCloud Drive only then (the
+    /// final round's L3), with iCloud Drive off.
     #[test]
     fn a_mac_without_icloud_drive_says_so_and_raises_no_banner() {
         let home = tempfile::tempdir().expect("scratch");
@@ -5206,14 +5206,14 @@ mod tests {
         n
     }
 
-    /// Typing this Mac's own code — or joining the Nest it is already in — changes nothing: its
+    /// Typing this Mac's own code, or joining the Nest it is already in, changes nothing: its
     /// history stays in the folder for the Macs that join later.
     #[test]
     fn joining_with_this_macs_own_code_keeps_its_history_in_the_folder() {
         let home = tempfile::tempdir().expect("scratch");
         let (deps_a, store_a) = deps(home.path(), Arc::new(MemorySyncSecrets::new()), "HW-A");
         capture(&store_a, "sha-kept", "stays in the folder");
-        // Alone in its Nest, a Mac uploads nothing (the owner's ruling 1) — unless kept as a backup.
+        // Alone in its Nest, a Mac uploads nothing (the owner's ruling 1), unless kept as a backup.
         deps_a.settings.set(BACKUP_KEY, serde_json::json!(true)).expect("set");
         let a = SyncService::new(deps_a);
         a.start();
@@ -5268,7 +5268,7 @@ mod tests {
         assert!(clips::find_by_hash(&store_a, "sha-b").expect("reads").is_some(), "b's own history reached the Nest it joined");
     }
 
-    /// A reconcile a crash cut short — between two of its pages, each committed with its cursor — is
+    /// A reconcile a crash cut short, between two of its pages, each committed with its cursor, is
     /// finished at the next start, rather than the history never reaching the Nest.
     #[test]
     fn a_seed_a_crash_cut_short_is_done_again_at_the_next_start() {
@@ -5301,7 +5301,7 @@ mod tests {
         assert!(clips::find_by_hash(&store_b, "sha-cut").expect("reads").is_some());
     }
 
-    /// "Erase synced data" with sync off on this Mac still erases it — the user asked for the copy
+    /// "Erase synced data" with sync off on this Mac still erases it, the user asked for the copy
     /// in the folder to go, and the other Macs to stop.
     #[test]
     fn erasing_synced_data_while_sync_is_off_here_still_retires_it() {
@@ -5400,8 +5400,8 @@ mod tests {
         assert!(clips::find_by_hash(&store_b, "sha-sum-work").expect("reads").is_none(), "the summary of it did");
     }
 
-    /// "Erase everything" while sync is on but cannot run here — the chosen folder's drive is not
-    /// connected — still reaches the other Macs, once this Mac can sync again; with sync turned
+    /// "Erase everything" while sync is on but cannot run here, the chosen folder's drive is not
+    /// connected, still reaches the other Macs, once this Mac can sync again; with sync turned
     /// OFF, the erase is this Mac's alone. The Erase sheet says exactly this (`syncText.ts`).
     #[test]
     fn an_erase_while_sync_cannot_run_reaches_the_other_macs_once_it_can_and_one_while_off_does_not() {
@@ -5461,7 +5461,7 @@ mod tests {
 
     /// Ruling 8: "Clear history on quit" erases this Mac only. The other Mac keeps its history, and
     /// this Mac's next rounds tell it nothing. Round 2, item 3: and this Mac's sync state forgets
-    /// the erased clips' text — its content cache and the lattice's previews and names.
+    /// the erased clips' text, its content cache and the lattice's previews and names.
     #[test]
     fn clearing_on_quit_erases_this_mac_only() {
         let home = tempfile::tempdir().expect("scratch");
@@ -5500,8 +5500,8 @@ mod tests {
         assert_eq!(sync_text_left(&db_a, &secrets_a), (0, 0), "the next rounds brought the text back");
     }
 
-    /// Round 2, item 5: an "Erase everything" the other Macs cannot be told of — here the Keychain
-    /// refuses the key while sync cannot run — is said, with the reason, and survives a relaunch;
+    /// Round 2, item 5: an "Erase everything" the other Macs cannot be told of, here the Keychain
+    /// refuses the key while sync cannot run, is said, with the reason, and survives a relaunch;
     /// no round runs while it stands, so the other Mac keeps its copy and nothing erased comes
     /// back; and "Try again" sends it, covering what was erased and not what was copied since.
     #[test]
@@ -5574,7 +5574,7 @@ mod tests {
     }
 
     /// Phase 2: a board made with the store's own functions travels through the app's executor
-    /// to the other Mac's store — its name, its clips in order — and the boards' index there is
+    /// to the other Mac's store, its name, its clips in order, and the boards' index there is
     /// read again; a snippet does too, and a hidden one says only that it is hidden.
     #[test]
     fn a_board_and_a_snippet_made_in_the_store_reach_the_other_macs_store() {
@@ -5622,7 +5622,7 @@ mod tests {
     }
 
     /// Phase 2: "Clear history on quit" empties this Mac's boards (`store::boards::forget`), and
-    /// that is this Mac's alone — a board edited here afterwards takes no clip off the other
+    /// that is this Mac's alone, a board edited here afterwards takes no clip off the other
     /// Mac's board (`SyncService::with_members_kept`).
     #[test]
     fn a_board_edited_after_clearing_on_quit_takes_nothing_off_the_other_macs_board() {
@@ -5695,7 +5695,7 @@ mod tests {
         assert!(boards::clips(&store_b, &board.id).expect("reads").is_empty(), "the deleted clip is on the other Mac's board");
         assert_eq!(boards::synced_view(&store_a, &board.id).expect("reads").expect("live").members.len(), 1, "sync took the membership ⌘Z needs");
 
-        // ⌘Z on A: the clip comes back (its hook is a capture), and so does its membership — told
+        // ⌘Z on A: the clip comes back (its hook is a capture), and so does its membership, told
         // to the Nest, so a Mac that never held it (one that joins now) has it on the board too.
         let policy = clips::EvictionPolicy::from_settings(&a.deps.settings);
         let undone = crate::store::trash::undo(&store_a, crate::store::trash::keep_days(&a.deps.settings), &policy, std::time::SystemTime::now()).expect("undone");
@@ -5714,7 +5714,7 @@ mod tests {
 
     /// Recheck: a snippet hidden on one Mac and then shown there again is shown again on the
     /// other. The hide the other Mac applied made it "hidden here", which the executor kept hidden
-    /// whatever came after — so it stayed hidden there for good.
+    /// whatever came after, so it stayed hidden there for good.
     #[test]
     fn a_snippet_shown_again_on_one_mac_is_shown_again_on_the_other() {
         let home = tempfile::tempdir().expect("scratch");
@@ -5746,7 +5746,7 @@ mod tests {
 
     /// Recheck: a board from another Mac that has the smaller id keeps the name, and here it waits a
     /// round, under a name no plan gives, while this Mac's own board still holds it. A hook for it
-    /// in that round — any board moved tells sync about every board — must not tell the Nest that
+    /// in that round, any board moved tells sync about every board, must not tell the Nest that
     /// name: it would be the board's name on every Mac, for good, and the suffix the plan chose
     /// would be lost.
     #[test]
@@ -5787,7 +5787,7 @@ mod tests {
     }
 
     /// Recheck: a clip deleted while it is on a board is held for ⌘Z here, membership and all; a
-    /// later edit of that board (a rename) must not tell the Nest it is a member — that would stamp
+    /// later edit of that board (a rename) must not tell the Nest it is a member, that would stamp
     /// the membership above the delete, and a copy made after the delete, on any Mac, would be on
     /// the board, which the tombstone rule says it is not (design §5.2).
     #[test]
@@ -5812,7 +5812,7 @@ mod tests {
         b.round("t3");
         assert_eq!(boards::clips(&store_b, &board.id).expect("reads").len(), 1);
 
-        // Deleted on A — held there for ⌘Z, on the board — and then the board renamed on A.
+        // Deleted on A, held there for ⌘Z, on the board, and then the board renamed on A.
         let row = clips::get(&store_a, &id).expect("reads").expect("a row");
         clips::delete(&store_a, &id).expect("deleted");
         a.record(LocalChange::Deleted { hash: row.hash.clone(), at: "t4".into() });
@@ -5836,8 +5836,8 @@ mod tests {
     }
 
     /// Recheck: a clip deleted while it is on a board is held for ⌘Z on the Macs that had it, with
-    /// its membership. Copied again on another Mac, it comes back to their histories — a copy
-    /// after a delete — and not onto the board: the membership kept was for ⌘Z, and a copy after
+    /// its membership. Copied again on another Mac, it comes back to their histories, a copy
+    /// after a delete, and not onto the board: the membership kept was for ⌘Z, and a copy after
     /// a delete is on no board (design §5.2), as it is not pinned. Kept, the Macs that held it
     /// showed it on the board while the Mac that copied it did not.
     #[test]
@@ -5885,7 +5885,7 @@ mod tests {
     }
 
     /// Phase 2, item 3 (round 2's item-8 evidence, un-ignored): an "Erase everything" on one Mac
-    /// reaches another as tombstones its notice names, and that Mac ERASES the clips — it does not
+    /// reaches another as tombstones its notice names, and that Mac ERASES the clips, it does not
     /// hold them in its delete window, where ⌘Z would read them and bring them back to every Mac.
     /// The Erase sheet says the other Mac "erases its copy"; this is what makes it so.
     #[test]
@@ -5923,7 +5923,7 @@ mod tests {
         assert_eq!(held, 0, "the erased clip is held in the other Mac's delete window, where ⌘Z reads it and brings it back");
     }
 
-    /// A quit that cannot reach the engine in time — a round holds it past the bounded wait —
+    /// A quit that cannot reach the engine in time, a round holds it past the bounded wait,
     /// leaves the forgetting to the next start, which does it before any round.
     #[test]
     fn a_quit_that_cannot_wait_for_a_round_forgets_at_the_next_start() {
@@ -5932,7 +5932,7 @@ mod tests {
         let (deps_a, store_a) = deps(home.path(), secrets_a.clone(), "HW-A");
         let db_a = deps_a.db_path.clone();
         capture(&store_a, "sha-1", "one");
-        // Alone, a Mac uploads nothing and so holds nothing of its history for sync — unless backed up.
+        // Alone, a Mac uploads nothing and so holds nothing of its history for sync, unless backed up.
         deps_a.settings.set(BACKUP_KEY, serde_json::json!(true)).expect("set");
         let a = SyncService::new(deps_a);
         a.start();
@@ -5952,7 +5952,7 @@ mod tests {
         assert!(clips::find_by_hash(&store_a, "sha-1").expect("reads").is_none());
     }
 
-    /// A quit's erase that macOS cut short — a logout ends the process inside it — never reaches
+    /// A quit's erase that macOS cut short, a logout ends the process inside it, never reaches
     /// `on_exit`'s [`SyncService::forget_here_on_quit`]. The next launch finishes the erase from its
     /// marker, before sync starts (`startup::finish_interrupted_erasures`); the clips are gone from
     /// the history, and sync's copy of them must go at that start too, as a quit that could not
@@ -5983,7 +5983,7 @@ mod tests {
     }
 
     /// Round 2, item 3: "Erase everything" with sync OFF is this Mac's alone, and this Mac's sync
-    /// state forgets what it erased at once — no round is coming to prune it. The other Mac keeps
+    /// state forgets what it erased at once, no round is coming to prune it. The other Mac keeps
     /// its copy, and turning sync on again does not bring it back here.
     #[test]
     fn an_erase_with_sync_off_forgets_the_clips_in_this_macs_sync_state_at_once() {
@@ -6045,9 +6045,9 @@ mod tests {
 
     // ── FX-S2: Nest and key management, the lost Mac, what the status says ─────────────────────
 
-    /// A file in the folder that claims `id` in its header and opens under no key — what anyone with
+    /// A file in the folder that claims `id` in its header and opens under no key, what anyone with
     /// write access to the folder can make. `plausible`: as long as its header says a sealed file
-    /// of its length is — the PADDED inner length since review item #10 (`crypto::padded_len`); a
+    /// of its length is, the PADDED inner length since review item #10 (`crypto::padded_len`); a
     /// header declaring the bare 64 stopped being plausible then, and nothing said so (D8), so the
     /// helper now asserts it made what it was asked for.
     fn plant(folder: &Path, at: &str, id: crypto::KeyId, plausible: bool) {
@@ -6102,8 +6102,8 @@ mod tests {
         assert!(view.problems.is_empty());
     }
 
-    /// sync-security #8: a retirement planted with the live Nest's key id — which nobody without
-    /// that key can make open — never lets a second Mac start a second Nest beside the first.
+    /// sync-security #8: a retirement planted with the live Nest's key id, which nobody without
+    /// that key can make open, never lets a second Mac start a second Nest beside the first.
     #[test]
     fn a_planted_retirement_never_lets_a_second_mac_start_a_second_nest() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6147,7 +6147,7 @@ mod tests {
     }
 
     /// The other side of `junk_and_forged_files_never_stop_a_mac_whose_own_nest_is_here` (D8): a
-    /// registry of another key that looks whole — exactly as long as its header says — is somebody's
+    /// registry of another key that looks whole, exactly as long as its header says, is somebody's
     /// synced copy, and a Mac with no key asks for that Mac's code rather than start a second copy
     /// beside it. No test reached this since objects were padded: `plant` stopped making a
     /// plausible registry, and the junk case passed for the wrong reason beside it.
@@ -6167,8 +6167,8 @@ mod tests {
     }
 
     /// upgrade-sync-ux #20: two Macs that each set up sync at once, each alone in a Nest of its own
-    /// in one folder, are never both told to join the other: the folder's own order — the lowest key
-    /// id — names the same Mac on both, and only it is told to type the other's code.
+    /// in one folder, are never both told to join the other: the folder's own order, the lowest key
+    /// id, names the same Mac on both, and only it is told to type the other's code.
     #[test]
     fn two_macs_that_set_up_sync_at_once_are_told_the_same_one_joins_the_other() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6187,7 +6187,7 @@ mod tests {
         let b = SyncService::new(deps_b);
         b.start();
         b.recovery_code().expect("B set up");
-        // B's own folder — its registry entry in it — copied into the shared folder.
+        // B's own folder, its registry entry in it, copied into the shared folder.
         for entry in std::fs::read_dir(elsewhere.join(ICLOUD_FOLDER_NAME).join("devices")).expect("B's folder").flatten() {
             let into = shared.join("devices").join(entry.file_name());
             std::fs::create_dir_all(&into).expect("dirs");
@@ -6217,8 +6217,8 @@ mod tests {
         assert!(view.notice.as_deref().is_some_and(|n| n.contains("“Dibs Sync 2”")), "{view:?}");
     }
 
-    /// The final hunt's item 6: one Mac, two user accounts, one Nest — the two-Mac test plan's spare
-    /// account — are two devices: each listed, each with its own folder, neither said to be another
+    /// The final hunt's item 6: one Mac, two user accounts, one Nest, the two-Mac test plan's spare
+    /// account, are two devices: each listed, each with its own folder, neither said to be another
     /// Mac "writing as this Mac".
     #[test]
     fn two_user_accounts_on_one_mac_are_two_devices_in_sync() {
@@ -6245,7 +6245,7 @@ mod tests {
     }
 
     /// providers.md R7 (the orchestrator's ruling 5, and the final hunt's item 1): on macOS 13 sync
-    /// makes nothing — no key, no folder, no Ready — and says it needs macOS 14; Show recovery code,
+    /// makes nothing, no key, no folder, no Ready, and says it needs macOS 14; Show recovery code,
     /// Join, Start a new synced copy here, A Mac was lost and the backup switch refuse the same way.
     /// On 14 the same Mac is Ready.
     #[test]
@@ -6278,8 +6278,8 @@ mod tests {
     }
 
     /// Item 6 (the owner's ruling 4): the picker offers iCloud Drive first, then each cloud folder by
-    /// name; checking a folder says what will happen there — who carries it, how files are put in
-    /// place — and makes nothing; one no provider can carry is refused, saying why.
+    /// name; checking a folder says what will happen there, who carries it, how files are put in
+    /// place, and makes nothing; one no provider can carry is refused, saying why.
     #[test]
     fn the_picker_names_each_cloud_folder_and_checking_one_says_what_will_happen() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6309,7 +6309,7 @@ mod tests {
         assert!(a.check_folder(&nosync.to_string_lossy()).expect_err("refused").contains(".nosync"));
     }
 
-    /// providers.md R1, R3: the folder's provider is named as a person would — the default is iCloud
+    /// providers.md R1, R3: the folder's provider is named as a person would, the default is iCloud
     /// Drive; a folder chosen in `~/Library/CloudStorage/OneDrive-contoso.com` is OneDrive's.
     #[test]
     fn the_folders_provider_is_named_as_a_person_would() {
@@ -6331,8 +6331,8 @@ mod tests {
         assert!(a.view().provider.and_then(|p| p.pin_hint).is_some_and(|h| h.contains("Make available offline")));
     }
 
-    /// providers.md R17 for every provider, not iCloud Drive alone: a chosen folder — Dropbox's,
-    /// Google Drive's, OneDrive's — whose provider made a second `Dibs Sync (1)` is said too.
+    /// providers.md R17 for every provider, not iCloud Drive alone: a chosen folder, Dropbox's,
+    /// Google Drive's, OneDrive's, whose provider made a second `Dibs Sync (1)` is said too.
     #[test]
     fn a_second_dibs_sync_folder_any_provider_made_is_said() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6376,8 +6376,8 @@ mod tests {
         assert_eq!(view.devices.len(), 2, "{view:?}");
     }
 
-    /// upgrade-sync-ux #9: a code that opens nothing in the folder — a stale one, another folder's
-    /// — is refused before anything changes: this Mac stays in its sync, its files and key with it.
+    /// upgrade-sync-ux #9: a code that opens nothing in the folder, a stale one, another folder's,
+    /// is refused before anything changes: this Mac stays in its sync, its files and key with it.
     #[test]
     fn a_code_that_opens_nothing_here_leaves_this_mac_in_its_own_sync() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6404,8 +6404,8 @@ mod tests {
         assert_eq!(b.round("t3").state, SyncState::Synced);
     }
 
-    /// sync-security #5: "Erase synced data" with the folder unreachable — iCloud Drive off, while
-    /// sync runs and while it is off — erases nothing and keeps the key, and says so; with the folder
+    /// sync-security #5: "Erase synced data" with the folder unreachable, iCloud Drive off, while
+    /// sync runs and while it is off, erases nothing and keeps the key, and says so; with the folder
     /// back it retires the Nest, and the other Mac stops.
     #[test]
     fn erasing_synced_data_with_the_folder_unreachable_keeps_the_key_until_the_retirement_is_there() {
@@ -6502,8 +6502,8 @@ mod tests {
         assert!(lost.round("t9").problems.contains(&Problem::Retired));
     }
 
-    /// upgrade-sync-ux #8: with the code lost — the folder holds a Nest no Mac of the user's can
-    /// give a code for — a Mac can start its own synced copy beside it, and is not stopped again.
+    /// upgrade-sync-ux #8: with the code lost, the folder holds a Nest no Mac of the user's can
+    /// give a code for, a Mac can start its own synced copy beside it, and is not stopped again.
     #[test]
     fn with_the_code_lost_a_mac_can_start_a_new_synced_copy_beside_the_old_one() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6524,8 +6524,8 @@ mod tests {
         assert!(view.enabled && view.state != SyncState::Off, "stopped again by the Nest it chose to sync beside: {view:?}");
     }
 
-    /// upgrade-sync-ux #18: when sync turns itself on or off — a join, an erase, a retirement
-    /// read — the surfaces are told, so Settings' switch follows.
+    /// upgrade-sync-ux #18: when sync turns itself on or off, a join, an erase, a retirement
+    /// read, the surfaces are told, so Settings' switch follows.
     #[test]
     fn sync_turning_itself_on_or_off_is_told_to_the_surfaces() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6550,8 +6550,8 @@ mod tests {
         assert_eq!(told.iter().filter(|(k, v)| k == ENABLED_KEY && v == &serde_json::json!(false)).count(), 2, "{told:?}");
     }
 
-    /// The backup switch on a Mac with no key makes the key at the next start — the user's explicit
-    /// "keep a copy with one Mac" — except where the folder holds another Mac's synced copy, which is
+    /// The backup switch on a Mac with no key makes the key at the next start, the user's explicit
+    /// "keep a copy with one Mac", except where the folder holds another Mac's synced copy, which is
     /// said as that, not as a failure to start.
     #[test]
     fn the_backup_switch_makes_the_key_and_another_macs_nest_is_said_as_such() {
@@ -6587,7 +6587,7 @@ mod tests {
         assert!(view.notice.as_deref().is_some_and(|n| n.contains("Always Allow")), "{view:?}");
     }
 
-    /// Nits: a folder chosen or typed is checked and placed the same way — a folder holding other
+    /// Nits: a folder chosen or typed is checked and placed the same way, a folder holding other
     /// files gets a Dibs Sync folder of its own inside it; an empty one, or one already a Nest, is
     /// used as it is; iCloud Drive's own is the default; a relative path is refused.
     #[test]
@@ -6601,7 +6601,7 @@ mod tests {
         std::fs::write(dropbox.join("taxes.pdf"), b"the user's own").expect("a file");
         let placed = a.checked_folder(&dropbox.to_string_lossy()).expect("usable");
         assert_eq!(PathBuf::from(&placed), dropbox.join(ICLOUD_FOLDER_NAME));
-        // Made when sync is set up there, by the Mac that sets it up — never when it is chosen
+        // Made when sync is set up there, by the Mac that sets it up, never when it is chosen
         // (the providers re-check's #1, #2).
         assert!(!dropbox.join(ICLOUD_FOLDER_NAME).exists());
         let empty = home.path().join("USB");
@@ -6617,7 +6617,7 @@ mod tests {
 
     /// "Start a new synced copy here" is the way out when the code is lost: the old copy's Macs
     /// are gone and its files stay in the folder. Those files are the copy the user chose to sync
-    /// beside, so they are never "Sync problem" here — not at once, and not for ever.
+    /// beside, so they are never "Sync problem" here, not at once, and not for ever.
     #[test]
     fn a_copy_started_beside_one_whose_code_is_lost_is_not_a_sync_problem() {
         let home = tempfile::tempdir().expect("scratch");
@@ -6684,8 +6684,8 @@ mod tests {
     }
 
     /// A retirement read forgets the key it retired, and no other. Where the Keychain holds a
-    /// different key by then — iCloud Keychain brought the new one "A Mac was lost…" made on
-    /// another Mac, or the user joined the new copy in that moment — that key is the Mac's way into
+    /// different key by then, iCloud Keychain brought the new one "A Mac was lost…" made on
+    /// another Mac, or the user joined the new copy in that moment, that key is the Mac's way into
     /// the new copy: deleted, it is deleted on every Mac that shares it, and remembered as
     /// "retired", it would let this Mac start a second copy beside the new one later.
     #[test]
@@ -6756,8 +6756,8 @@ mod tests {
         assert_ne!(b.round("t2").state, SyncState::Off);
     }
 
-    /// Two asks for the code at once — a double click on Show recovery code, or a second press
-    /// while macOS asks about the Keychain — make one key between them, and both show its code:
+    /// Two asks for the code at once, a double click on Show recovery code, or a second press
+    /// while macOS asks about the Keychain, make one key between them, and both show its code:
     /// a second key would replace the first, and the code shown first would open nothing.
     #[test]
     fn two_presses_of_show_recovery_code_at_once_make_one_key() {
@@ -6809,7 +6809,7 @@ mod tests {
         std::fs::read_dir(folder.join("devices")).into_iter().flatten().flatten().filter(|d| d.path().join("retired.dibs").is_file()).count()
     }
 
-    /// The files under `devices/` — each Mac's folder and its blobs — whose header names `id`, but
+    /// The files under `devices/`, each Mac's folder and its blobs, whose header names `id`, but
     /// for the retirement statements, which must stay (`retirements` counts those).
     fn files_of_key(folder: &Path, id: crypto::KeyId) -> std::collections::BTreeSet<String> {
         let mut out = std::collections::BTreeSet::new();
@@ -6831,7 +6831,7 @@ mod tests {
         out
     }
 
-    /// "A Mac was lost…" removes the old copy's files — the lost Mac's and the other Macs' — and
+    /// "A Mac was lost…" removes the old copy's files, the lost Mac's and the other Macs', and
     /// nothing else: not its retirement, which every Mac holding the old code must still read, and
     /// not a file of a copy synced beside it (two-Mac plan 6c.5). That removal cannot be undone, so
     /// what it removes is pinned here.
@@ -6997,7 +6997,7 @@ mod tests {
     // ── The 0.4.0 integration: one set of copies set aside, and every Mac of a copy knows it ──────
 
     /// A segment of `old`'s copy, sealed under its key, at the lost Mac's directory there: what a
-    /// lost Mac that goes on writing — a thief's Mac, or one never told — puts in the folder after
+    /// lost Mac that goes on writing, a thief's Mac, or one never told, puts in the folder after
     /// "A Mac was lost…" swept the old copy's files.
     fn plant_old_segment(folder: &Path, old: &NestKey, hardware: &str, segment: u32) {
         let device = derive_device_id(hardware, old);
@@ -7013,7 +7013,7 @@ mod tests {
     }
 
     /// "A Mac was lost…", and the lost Mac goes on writing under the old key: the Mac that chose it
-    /// set the old copy aside, and so does a Mac that joins the new copy LATER — one that never held
+    /// set the old copy aside, and so does a Mac that joins the new copy LATER, one that never held
     /// the old key and whose `sync-nests.json` names nothing. Its files are the retired copy's,
     /// never "a different sync key" there, for ever.
     #[test]

@@ -1,8 +1,8 @@
-//! What sync carries, and what it never reads — the integrator's rulings of 2026-10-29 (stream S3),
+//! What sync carries, and what it never reads, the integrator's rulings of 2026-10-29 (stream S3),
 //! as censuses over the schema and the source, and the pure gates that enforce them.
 //!
-//! The engine-level halves — a setting refused end to end, the ignored-apps pair converging, file
-//! references and derived clips kept here, the erase pruning every Mac's copy — are in
+//! The engine-level halves, a setting refused end to end, the ignored-apps pair converging, file
+//! references and derived clips kept here, the erase pruning every Mac's copy, are in
 //! `tests/sync_engine.rs`; the convergence proof for pruning is in `tests/sync_convergence.rs`.
 
 use std::collections::BTreeSet;
@@ -21,7 +21,7 @@ use dibs_lib::sync::local::{
 /// The settings that may sync if the user adds them to `sync.settings`, and do not by default: how
 /// one Mac's Dibs looks or behaves that another Mac might sensibly share, but that differ often
 /// enough between a laptop and a desktop not to be shared unasked. Every key of the schema is in
-/// exactly one of this list, `DEFAULT_SYNCED_SETTINGS` or `NEVER_SYNCED` — a decision, made once
+/// exactly one of this list, `DEFAULT_SYNCED_SETTINGS` or `NEVER_SYNCED`, a decision, made once
 /// per setting, which a new setting cannot skip.
 const SYNCED_IF_CHOSEN: &[&str] = &[
     "general.showInStatusBar",
@@ -58,13 +58,13 @@ const SYNCED_IF_CHOSEN: &[&str] = &[
     "recall.ocr",
     "vault.enabled",
     "vault.notesAsFiles",
-    // The first-run switches (0.5.0, stream S-FIRST): preferences like the launcher's. Read live —
-    // `files_search` and the field ask the switch at each use — so a value another Mac sends, once
+    // The first-run switches (0.5.0, stream S-FIRST): preferences like the launcher's. Read live,
+    // `files_search` and the field ask the switch at each use, so a value another Mac sends, once
     // chosen, holds on the next keystroke.
     "files.enabled",
     // Its menu bar item and chord are moved by `set_setting`'s arm; a value another Mac sent, once
     // chosen, is honoured at each door (`stickies::commands::refuse_unless_on`) at once and by the
-    // item and the chord at the next launch — and a click on a stale item says Stickies are off.
+    // item and the chord at the next launch, and a click on a stale item says Stickies are off.
     "stickies.enabled",
 ];
 
@@ -85,7 +85,7 @@ fn every_setting_has_one_sync_decision_and_none_of_0_3_0s_syncs_by_default() {
     }
     assert!(
         undecided.is_empty(),
-        "these settings have no sync decision — put each in sync::local::DEFAULT_SYNCED_SETTINGS, \
+        "these settings have no sync decision, put each in sync::local::DEFAULT_SYNCED_SETTINGS, \
          sync::local::NEVER_SYNCED, or this file's SYNCED_IF_CHOSEN: {undecided:?}"
     );
     assert!(twice.is_empty(), "these settings have two decisions (default, never, if chosen): {twice:?}");
@@ -99,7 +99,7 @@ fn every_setting_has_one_sync_decision_and_none_of_0_3_0s_syncs_by_default() {
         );
     }
     // The orchestrator's ruling of 2026-10-29: the capture filters a user types secrets into, or
-    // that weaken what is captured, do not sync unless chosen — one Mac's patterns hold literal
+    // that weaken what is captured, do not sync unless chosen, one Mac's patterns hold literal
     // secrets, and another Mac's exceptions would let a password manager's types through here.
     for key in ["clipboard.ignoredRegexps", "clipboard.concealedTypeExceptions", "clipboard.ignorePasswordManagers"] {
         assert!(!DEFAULT_SYNCED_SETTINGS.contains(&key), "{key} syncs by default");
@@ -122,7 +122,7 @@ fn every_setting_has_one_sync_decision_and_none_of_0_3_0s_syncs_by_default() {
     assert_eq!(shipped, serde_json::json!(DEFAULT_SYNCED_SETTINGS));
 }
 
-/// RULING 2: the never-sync list holds whatever the user chooses — the policy built from a chosen
+/// RULING 2: the never-sync list holds whatever the user chooses, the policy built from a chosen
 /// list drops them, and the gate refuses them even from a policy that holds them.
 #[test]
 fn a_never_synced_setting_is_refused_whatever_the_user_chose() {
@@ -160,8 +160,8 @@ fn a_never_synced_setting_is_refused_whatever_the_user_chose() {
     assert!(ok.syncs_setting("appearance.textSize"));
 }
 
-/// The ruling of 2026-10-29 (phase 2): snippets' date and time formats sync by default — how the
-/// user writes a date, which the snippets that now sync fill in — and boards' hotkey never does,
+/// The ruling of 2026-10-29 (phase 2): snippets' date and time formats sync by default, how the
+/// user writes a date, which the snippets that now sync fill in, and boards' hotkey never does,
 /// whatever the user lists.
 #[test]
 fn the_snippet_formats_sync_by_default_and_the_board_hotkey_never_does() {
@@ -271,15 +271,15 @@ fn a_clip_that_is_only_a_file_reference_stays_here_and_the_rest_travel_without_t
     let iconed = clip(&[(URL, "file:///Users/me/a.pdf"), (TEXT, "a.pdf"), ("com.apple.icns", "icns")], &["/Users/me/a.pdf"]);
     let mut many = clip(&[(URL, "file:///Users/me/a.pdf"), (TEXT, "a.pdf\rnot-listed.pdf")], &["/Users/me/a.pdf"]);
     many.facts.file_count = 1_001;
-    // And one whose names are too long to hold inline — a text flavour kept in a file, which this
-    // gate cannot read — is the reference's too.
+    // And one whose names are too long to hold inline, a text flavour kept in a file, which this
+    // gate cannot read, is the reference's too.
     let mut held = clip(&[(URL, "file:///Users/me/a.pdf"), (TEXT, "a.pdf")], &["/Users/me/a.pdf"]);
     held.flavors[1].inline_hex = None;
     held.flavors[1].path = Some("/Users/me/Library/Application Support/com.ataiva.dibs/blobs/x/text".into());
     for (name, c) in [("iconed", &iconed), ("many", &many), ("held", &held)] {
         assert_eq!(refused(c), Err(Refusal::FileReference), "{name}");
     }
-    // A picture with a file promise or a file URL — Photos' ⌘C, a screenshot tool's Copy — is a
+    // A picture with a file promise or a file URL, Photos' ⌘C, a screenshot tool's Copy, is a
     // picture: it travels, without the reference.
     let photo = clip(&[("com.apple.pasteboard.promised-file-url", "file:///Users/me/IMG_1.heic"), ("public.png", "PNG")], &[]);
     let shot = clip(&[(URL, "file:///Users/me/shot.png"), ("public.png", "PNG"), (TEXT, "shot.png")], &["/Users/me/shot.png"]);
@@ -322,7 +322,7 @@ fn a_derived_clip_inherits_its_sources_exclusion_as_the_list_stands_when_it_is_p
 }
 
 /// ui-sync-polish: capture matches its ignored apps' ids ignoring case, and sync matched
-/// `sync.excludeApps` exactly — so a hand-typed `com.apple.terminal` kept Terminal out of capture
+/// `sync.excludeApps` exactly, so a hand-typed `com.apple.terminal` kept Terminal out of capture
 /// and not out of sync. Sync now matches as capture does: whatever the case, and never by a blank
 /// entry; a derived clip's source apps too.
 #[test]
@@ -356,7 +356,7 @@ fn password_manager(bundle_id: &str) -> Refusal {
 }
 
 /// "Never capture from password managers" off lets a Passwords copy into the history, and nothing
-/// about the row — not hidden, no concealed type — would keep it here. Every way a clip is offered
+/// about the row, not hidden, no concealed type, would keep it here. Every way a clip is offered
 /// to the Nest is refused: a copy, a seed of the history, and a clip un-hidden that never synced.
 #[test]
 fn a_copy_from_a_password_manager_never_syncs_even_when_capture_let_it_in() {
@@ -386,7 +386,7 @@ fn a_copy_marked_concealed_never_syncs() {
 }
 
 /// A summary or rewrite of a password manager's clip carries its text. Before 0.5.0 nothing marked
-/// such a clip kept here, so its source app — which `derived.apps` records — is what keeps it now,
+/// such a clip kept here, so its source app, which `derived.apps` records, is what keeps it now,
 /// counted as made from a clip kept here: Settings › Sync must not call a summary a password
 /// manager's copy.
 #[test]
@@ -404,8 +404,8 @@ fn the_uncertain_rule_matches_bundle_ids_as_capture_does() {
     assert_eq!(admit(&LocalChange::Captured { clip: c }, &Policy::default(), &|_| false), Err(password_manager("com.apple.Passwords")));
 }
 
-/// Review focus 1: the ignored-apps pair synced from a 0.4.1 Mac — the user's own list, with no
-/// password manager on it — is applied here, and Passwords is still refused, as a password manager.
+/// Review focus 1: the ignored-apps pair synced from a 0.4.1 Mac, the user's own list, with no
+/// password manager on it, is applied here, and Passwords is still refused, as a password manager.
 /// This is why the rule is not a default of that list: the pair would have replaced it.
 #[test]
 fn an_ignored_apps_pair_from_another_mac_leaves_password_managers_refused() {
@@ -427,7 +427,7 @@ fn an_ignored_apps_pair_from_another_mac_leaves_password_managers_refused() {
 }
 
 /// A capture through the real pipeline, from `bundle_id`, of `types` (each flavour carrying
-/// `text`), and the change sync is told of — `sync::service::captured`, which reads the stored row
+/// `text`), and the change sync is told of: `sync::service::captured`, which reads the stored row
 /// back (`local_clip` → `facts_of`), as `tell_capture` does.
 fn captured_through_the_pipeline(
     h: &(dibs_lib::platform::fake::FakeClipboard, dibs_lib::platform::fake::FakeFocusedApp, dibs_lib::store::Store, dibs_lib::settings::Settings, tempfile::TempDir),
@@ -457,8 +457,8 @@ fn pipeline() -> (dibs_lib::platform::fake::FakeClipboard, dibs_lib::platform::f
     )
 }
 
-/// Review I2: the one link from the stored mark to the gate — `facts_of` reading
-/// `meta.markedConcealed` back — held end to end. A Firefox private-window copy let in by the
+/// Review I2: the one link from the stored mark to the gate, `facts_of` reading
+/// `meta.markedConcealed` back, held end to end. A Firefox private-window copy let in by the
 /// exception is captured, read back as sync reads it, and refused; with that line broken, every
 /// such copy went to the Nest and every other test stayed green.
 #[test]
@@ -471,7 +471,7 @@ fn a_copy_an_exception_lets_in_is_refused_by_sync_as_capture_stored_it() {
     assert_eq!(admit(&control, &Policy::default(), &|_| false), Ok(()), "the control");
 }
 
-/// The same for a password manager's copy recorded with the switch off — and copied again from
+/// The same for a password manager's copy recorded with the switch off, and copied again from
 /// another app, the re-copy S-BUGS's rebase will move the source on: the clip must stay refused
 /// (review's merge hazard, S-BUGS C1). It must ask `local::source_kept_here` before it moves it.
 #[test]
@@ -487,7 +487,7 @@ fn a_password_managers_copy_stays_off_the_nest_through_the_real_capture_and_a_re
 }
 
 /// The one rule S-BUGS's re-copy, `admit` and the note verbs share: a password manager, or an app
-/// kept out of sync, each matched trimmed and ignoring case — never a blank entry.
+/// kept out of sync, each matched trimmed and ignoring case, never a blank entry.
 #[test]
 fn source_kept_here_is_one_rule_for_password_managers_and_excluded_apps() {
     let policy = Policy { exclude_apps: [" com.Work.Vault ".to_owned(), " ".to_owned()].into_iter().collect(), ..Policy::default() };
@@ -499,7 +499,7 @@ fn source_kept_here_is_one_rule_for_password_managers_and_excluded_apps() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Ruling 6: what sync never reads — a census of the source
+// Ruling 6: what sync never reads, a census of the source
 // ---------------------------------------------------------------------------------------------
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -549,8 +549,8 @@ fn sync_source() -> Vec<Source> {
     out
 }
 
-/// What a line names through `super::` chains that climb out of `src/sync/` to the crate root —
-/// `super::super::files::X` from `src/sync/local.rs` is `crate::files::X` — as crate paths.
+/// What a line names through `super::` chains that climb out of `src/sync/` to the crate root,
+/// `super::super::files::X` from `src/sync/local.rs` is `crate::files::X`, as crate paths.
 fn super_paths(line: &str, depth: usize) -> Vec<String> {
     let climb = "super::".repeat(depth + 1);
     let mut out = Vec::new();
@@ -564,7 +564,7 @@ fn super_paths(line: &str, depth: usize) -> Vec<String> {
     out
 }
 
-/// The `store::<module>` a line names without `crate::` — after a `use crate::store::{self, …}`.
+/// The `store::<module>` a line names without `crate::`, after a `use crate::store::{self, …}`.
 fn bare_store_paths(line: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut rest = line;
@@ -583,7 +583,7 @@ fn bare_store_paths(line: &str) -> Vec<String> {
     out
 }
 
-/// What crate modules a line names — `crate::files`, `crate::store::conversations` — by the path it
+/// What crate modules a line names, `crate::files`, `crate::store::conversations`, by the path it
 /// spells, with a `crate::a::{b, c::D}` group expanded to `a::b` and `a::c::D`.
 fn crate_paths(line: &str) -> Vec<String> {
     let word = |s: &str| -> String { s.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == ':').collect() };
@@ -609,7 +609,7 @@ fn crate_paths(line: &str) -> Vec<String> {
     out
 }
 
-/// The string literals of a text — `"…"` with its escapes, and raw `r"…"` / `r#"…"#` — for the
+/// The string literals of a text, `"…"` with its escapes, and raw `r"…"` / `r#"…"#`, for the
 /// SQL in them.
 fn string_literals(text: &str) -> Vec<String> {
     let b = text.as_bytes();
@@ -649,7 +649,7 @@ fn string_literals(text: &str) -> Vec<String> {
     out
 }
 
-/// The tables a literal names when it is SQL — it starts with a statement's verb, in any case —
+/// The tables a literal names when it is SQL, it starts with a statement's verb, in any case,
 /// after FROM, INTO, UPDATE, JOIN or TABLE in any case. The uppercase scan below finds SQL in any
 /// text; this one finds lowercase SQL without taking prose for it.
 fn sql_literal_tables(literal: &str) -> Vec<String> {
@@ -670,8 +670,8 @@ fn sql_literal_tables(literal: &str) -> Vec<String> {
         .collect()
 }
 
-/// The names a file gives `crate::store` — `use crate::store as s;`, `use crate::store::{self as st, …}`
-/// — so `s::conversations` is read as `store::conversations`.
+/// The names a file gives `crate::store`, `use crate::store as s;`, `use crate::store::{self as st, …}`,
+/// so `s::conversations` is read as `store::conversations`.
 fn store_aliases(lines: &[(usize, String)]) -> Vec<String> {
     let mut out = Vec::new();
     for (_, line) in lines {
@@ -713,7 +713,7 @@ fn aliased_store_paths(line: &str, aliases: &[String]) -> Vec<String> {
     out
 }
 
-/// The SQL tables a text names after FROM, INTO, UPDATE, JOIN or TABLE — across lines, so a
+/// The SQL tables a text names after FROM, INTO, UPDATE, JOIN or TABLE, across lines, so a
 /// statement split over several is read whole.
 fn tables(text: &str) -> Vec<String> {
     let words: Vec<&str> = text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect();
@@ -729,7 +729,7 @@ fn tables(text: &str) -> Vec<String> {
 /// Selection, `places.db`, Calendar and Reminders, the Shortcuts list, Ask conversations,
 /// `semantic.db` or `commands.db`. So nothing under `src/sync/` names the modules that hold them,
 /// queries a table beyond clips, their flavours, notes and its own, opens a database other than
-/// `dibs.db`, or publishes a collection beyond notes, settings and erase notices — and the
+/// `dibs.db`, or publishes a collection beyond notes, settings and erase notices, and the
 /// changes the app can report are the clip, note and setting ones, enumerated at compile time.
 #[test]
 fn sync_reads_clips_notes_and_settings_and_nothing_else() {
@@ -855,7 +855,7 @@ fn sync_reads_clips_notes_and_settings_and_nothing_else() {
     assert_eq!(tables(r#""INSERT INTO conversations (id) VALUES (?1)""#), vec!["conversations".to_owned()]);
 
     // The changes the app can report to sync: clips, notes, settings and the erase. A variant
-    // added for anything else — a place visited, a conversation — fails to compile here first.
+    // added for anything else, a place visited, a conversation, fails to compile here first.
     fn subject(change: &LocalChange) -> &'static str {
         match change {
             LocalChange::Captured { .. }
@@ -1029,7 +1029,7 @@ fn direct_new_clips_keep_uncertain_ancestry_whatever_their_text() {
     clips::mark_concealed(&store, &source.id).expect("marked uncertain");
     let notes = FakeFocusedApp::with_app("com.apple.Notes", "Notes");
     let long = "x".repeat(9_000);
-    for text in ["  a summary with spaces around it  \n", "line one\r\nline two\r\n", "naïve café — résumé ✓", long.as_str()] {
+    for text in ["  a summary with spaces around it  \n", "line one\r\nline two\r\n", "naïve café \u{2014} résumé ✓", long.as_str()] {
         let made = match dibs_lib::self_write::record_new_clip(
             &store,
             &notes,
@@ -1072,9 +1072,9 @@ fn direct_new_clips_keep_uncertain_ancestry_whatever_their_text() {
 // Ruling 3, round 2: the pair is written and read in one step
 // ---------------------------------------------------------------------------------------------
 
-/// A reader racing the writer — sync applying the pair another Mac sent — over a bounded number of
-/// writes: every read of the ignored apps and their allowlist switch — the one capture's step 3
-/// and the selection read both make (`capture::filter::ignored_apps`) — is one whole pair, never
+/// A reader racing the writer, sync applying the pair another Mac sent, over a bounded number of
+/// writes: every read of the ignored apps and their allowlist switch, the one capture's step 3
+/// and the selection read both make (`capture::filter::ignored_apps`), is one whole pair, never
 /// one half from each write.
 #[test]
 fn the_ignored_apps_and_their_switch_are_never_seen_one_write_apart() {

@@ -1,4 +1,4 @@
-//! The calendar and the reminders, behind a trait — EventKit on a Mac
+//! The calendar and the reminders, behind a trait: EventKit on a Mac
 //! (`platform/macos/native/eventkit.rs`), [`super::fake::FakeEventStore`] everywhere else.
 //!
 //! Every call is **blocking**, and that is deliberate: they run on the one EventKit thread
@@ -62,7 +62,7 @@ pub struct CalendarEvent {
 /// What the calendar says about the user and one event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum EventStatus {
-    /// On, and not declined — confirmed, tentative, or an event with no attendees at all.
+    /// On, and not declined, confirmed, tentative, or an event with no attendees at all.
     #[default]
     Going,
     /// The user is an attendee and said no.
@@ -75,18 +75,18 @@ pub enum EventStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct EventList {
     pub events: Vec<CalendarEvent>,
-    /// Every event the store found in the range, the ones past `limit` included — what "…and N
+    /// Every event the store found in the range, the ones past `limit` included, what "…and N
     /// more" counts. The real store cuts its answer to `limit` (`EventKit.swift`), so the length
     /// of `events` can never say this.
     pub total: usize,
 }
 
-/// When a new reminder is due: a day in the Mac's zone — on the Gregorian calendar, which is
+/// When a new reminder is due: a day in the Mac's zone, on the Gregorian calendar, which is
 /// `jiff`'s, and which the Swift side reads it on too (never the user's own calendar,
-/// `tests/architecture.rs`) — and, for a timed one, **the instant**.
+/// `tests/architecture.rs`), and, for a timed one, **the instant**.
 ///
 /// The instant, not the wall clock's hour and minute: in the hour the clocks go back, a wall-clock
-/// 01:10 is two moments, and EventKit read it as the first — so "in 20 minutes" at 01:50 BST was
+/// 01:10 is two moments, and EventKit read it as the first, so "in 20 minutes" at 01:50 BST was
 /// due forty minutes in the past (bug hunt 030, mini #12).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DueParts {
@@ -107,7 +107,7 @@ pub struct NewReminder {
 /// Why a call did not do what it was asked.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum StoreError {
-    /// Access is not granted — or was, and has been taken away since it was checked.
+    /// Access is not granted, or was, and has been taken away since it was checked.
     #[error("macOS has not given Dibs access to this.")]
     NotAllowed,
     /// There is no list to add a reminder to.
@@ -122,7 +122,7 @@ pub enum StoreError {
 pub trait EventStore: Send {
     /// What macOS says now. Never asks the user.
     fn access(&self, entity: AgendaEntity) -> AgendaAccess;
-    /// Ask the user — macOS's own prompt, once — and block until they answer. `true` for yes.
+    /// Ask the user, macOS's own prompt, once, and block until they answer. `true` for yes.
     /// macOS 14+ asks for full access; macOS 13 for the older, single grant.
     fn request_access(&self, entity: AgendaEntity) -> Result<bool, StoreError>;
     /// Events overlapping `[from, to)`, earliest first, at most `limit` (a store may send more, and

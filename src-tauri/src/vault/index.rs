@@ -1,11 +1,11 @@
-//! `vault-index.db` — the vault's search index, in a SQLite file of its own.
+//! `vault-index.db`: the vault's search index, in a SQLite file of its own.
 //!
 //! ## Why a sidecar, and not tables in `dibs.db`
 //!
 //! The owner switches between this build and 0.1.10, which refuses a `dibs.db` with a schema
 //! newer than its own (design, "no change to `dibs.db`'s schema on `next`"). And the index is
 //! a **cache**: everything in it can be rebuilt from the vault in a second or two, so it gets
-//! none of the history's care — no migrations, no recovery, no integrity check. A file whose
+//! none of the history's care, no migrations, no recovery, no integrity check. A file whose
 //! `user_version` is not [`SCHEMA_VERSION`], or that will not open, is deleted and rebuilt.
 //!
 //! ## What it holds
@@ -14,17 +14,17 @@
 //! "Erase everything now" deletes it (`vault::erase_index`), and why nothing in this module
 //! logs a path or a word of it.
 //!
-//! - `files` — one row per note: its vault-relative path, title (the file name), aliases and
+//! - `files`: one row per note: its vault-relative path, title (the file name), aliases and
 //!   tags, and the `mtime`+size stamp the incremental scan compares.
-//! - `search` — FTS5, `trigram remove_diacritics 1` like `clip_search`, one row per chunk
+//! - `search`: FTS5, `trigram remove_diacritics 1` like `clip_search`, one row per chunk
 //!   (`parse.rs`). Every row carries its note's title, aliases, tags and path as well as its
 //!   own heading and text, so `deploy friday` finds a note titled *Deploy* whose body says
-//!   *Friday* — a query is matched against one row, and a title kept only on the first chunk
+//!   *Friday*, a query is matched against one row, and a title kept only on the first chunk
 //!   would never meet a word in the third. The repetition costs one title per 1,500
 //!   characters.
 //!   The rowid is `file_id << 12 | ord`, so a note's chunks are one rowid range and replacing
 //!   them is a range delete rather than a scan of the table.
-//! - `conflicts` — the sync conflict copies `scan.rs` found, counted for the badge.
+//! - `conflicts`: the sync conflict copies `scan.rs` found, counted for the badge.
 //!
 //! ## Ranking
 //!
@@ -63,7 +63,7 @@ pub type Result<T> = std::result::Result<T, IndexError>;
 pub struct VaultHit {
     /// From the vault root, `/`-separated, with `.md`. The note's identity everywhere.
     pub path: String,
-    /// The file name without `.md` — what Obsidian calls the note.
+    /// The file name without `.md`, what Obsidian calls the note.
     pub title: String,
     /// The folder it is in, empty at the root.
     pub folder: String,
@@ -102,7 +102,7 @@ pub struct Index {
 
 impl Index {
     /// Open (or create) the index at `path`, 0600. A file that is not a usable index of this
-    /// version is deleted and started again — it is a cache.
+    /// version is deleted and started again, it is a cache.
     pub fn open(path: &Path) -> Result<Self> {
         match Self::try_open(path) {
             Ok(index) => Ok(index),
@@ -207,7 +207,7 @@ impl Index {
         Ok(rows.collect::<rusqlite::Result<HashMap<_, _>>>()?)
     }
 
-    /// One note's stamp, or `None` when it is not indexed — the targeted update's question,
+    /// One note's stamp, or `None` when it is not indexed, the targeted update's question,
     /// asked per path instead of loading every stamp in a 50,000-note index.
     pub fn stamp(&self, rel: &str) -> Result<Option<Stamp>> {
         Ok(self
@@ -287,7 +287,7 @@ impl Index {
         Ok(self.conn.query_row("SELECT 1 FROM files WHERE path = ?1", [rel], |_| Ok(())).optional()?.is_some())
     }
 
-    /// How many notes share this title, without case — whether `[[title]]` alone is unambiguous.
+    /// How many notes share this title, without case, whether `[[title]]` alone is unambiguous.
     pub fn title_count(&self, title: &str) -> Result<u32> {
         let n: i64 = self.conn.query_row(
             "SELECT count(*) FROM files WHERE title = ?1 COLLATE NOCASE",
@@ -297,13 +297,13 @@ impl Index {
         Ok(n.max(0) as u32)
     }
 
-    /// How many writes this connection has made — a cheap "has anything changed" for the
+    /// How many writes this connection has made, a cheap "has anything changed" for the
     /// vault's passages by meaning (`vault::meaning`).
     pub fn changes(&self) -> u64 {
         self.conn.total_changes()
     }
 
-    /// Every passage of every note not marked private, as `(<path>#<n>, <mtime_ns>:<size>)` — what
+    /// Every passage of every note not marked private, as `(<path>#<n>, <mtime_ns>:<size>)`, what
     /// recall may embed. A note's chunks share its stamp, so a note that has not changed keeps
     /// every vector it has.
     pub fn chunk_versions(&self) -> Result<Vec<(String, String)>> {
@@ -338,7 +338,7 @@ impl Index {
         Ok(self.chunk((id << ORD_BITS) | ord)?.map(|(heading, body)| (private, heading.filter(|h| !h.is_empty()), body)))
     }
 
-    /// A note as a row of the field, at one of its passages — a match by meaning.
+    /// A note as a row of the field, at one of its passages, a match by meaning.
     pub fn hit_at(&self, rel: &str, ord: i64) -> Result<Option<VaultHit>> {
         let Some((title, mtime)) = self
             .conn
@@ -359,7 +359,7 @@ impl Index {
         }))
     }
 
-    /// The paths of the notes with this title, without case, in path order — what `[[title]]`
+    /// The paths of the notes with this title, without case, in path order, what `[[title]]`
     /// names. At most `limit`.
     pub fn paths_titled(&self, title: &str, limit: u32) -> Result<Vec<String>> {
         let mut stmt = self
@@ -369,7 +369,7 @@ impl Index {
         Ok(rows.collect::<rusqlite::Result<Vec<String>>>()?)
     }
 
-    /// The most recently modified notes — what Notes mode lists before anything is typed.
+    /// The most recently modified notes, what Notes mode lists before anything is typed.
     pub fn recent(&self, limit: u32) -> Result<Vec<VaultHit>> {
         let mut stmt = self.conn.prepare(
             "SELECT path, title, mtime_ns FROM files ORDER BY mtime_ns DESC, path LIMIT ?1",
@@ -579,7 +579,7 @@ impl Query {
         Self { folded, words }
     }
 
-    /// `"word" "word"` — every word a phrase, all required. `None` when no word has the three
+    /// `"word" "word"`: every word a phrase, all required. `None` when no word has the three
     /// characters a trigram needs.
     fn fts_expression(&self) -> Option<String> {
         let phrases: Vec<String> = self

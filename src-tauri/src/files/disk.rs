@@ -4,8 +4,8 @@
 //! were costs nobody could see: a 12-byte read of every entry listed (which, on a OneDrive or
 //! iCloud placeholder, is a download), a `stat` of every match before the list was cut to twelve,
 //! and an `open` of a FIFO that never returns. A test cannot see a `std::fs` call, so the calls go
-//! through here, and each one is counted **per thread** — the thread a test runs on, or the
-//! blocking thread one search runs on — so the claims are counts ("listing a folder of 100 000
+//! through here, and each one is counted **per thread**, the thread a test runs on, or the
+//! blocking thread one search runs on, so the claims are counts ("listing a folder of 100 000
 //! opens nothing and stats at most twelve") rather than timings, which are the flaky kind.
 //!
 //! The counters are always on: a thread-local `Cell` increment beside a system call is nothing,
@@ -41,7 +41,7 @@ thread_local! {
     static WATCHED: RefCell<Option<Vec<PathBuf>>> = const { RefCell::new(None) };
 }
 
-/// Start recording, on this thread, every path the disk is asked about — for a claim about
+/// Start recording, on this thread, every path the disk is asked about, for a claim about
 /// *which* paths a search touched, not only how many: a `stat` under a network volume can wait on
 /// its server, so "none under `/Volumes/<x>`" is the bound there, and a count cannot say it.
 pub fn watch() {

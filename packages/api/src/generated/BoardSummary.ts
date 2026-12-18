@@ -5,7 +5,7 @@
  */
 export type BoardSummary = { id: string, name: string, 
 /**
- * The clips on it that are in the history now — not ones in the delete window, and not a
+ * The clips on it that are in the history now, not ones in the delete window, and not a
  * membership whose clip has not arrived from another Mac yet.
  */
 clipCount: number, 

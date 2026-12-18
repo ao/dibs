@@ -2,15 +2,15 @@
 //!
 //! ## What leaves the Mac
 //!
-//! One GET of [`RATES_URL`] — the same URL for every user and every query, with no parameter of
-//! the user's in it — at most once a day ([`RateTable::is_stale`]), and only while `answers.live`
+//! One GET of [`RATES_URL`], the same URL for every user and every query, with no parameter of
+//! the user's in it, at most once a day ([`RateTable::is_stale`]), and only while `answers.live`
 //! is on. Every conversion is then local. That is the design's rule ("no query text ever leaves
 //! the Mac") made structural: there is no code path that puts an amount or a currency pair in a
 //! request, and `live::tests::a_rates_request_carries_nothing_the_user_typed` asserts the URL.
 //!
 //! Frankfurter (<https://frankfurter.dev>) is free, keyless and open source, publishes central
 //! bank reference rates, and does not log requests. Its v2 answer, verified 2026-10-27, is an
-//! array of `{date, base, quote, rate}` — 170 quotes, each with its own date, because sources
+//! array of `{date, base, quote, rate}`: 170 quotes, each with its own date, because sources
 //! publish on different days (BTC was 23 Oct when AED was 27 Oct).
 //!
 //! ## Used offline, with its age shown
@@ -71,7 +71,7 @@ struct Stored {
 /// Why a conversion has no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unconvertible {
-    /// The table has no rate for this code — one Frankfurter stopped publishing.
+    /// The table has no rate for this code, one Frankfurter stopped publishing.
     NoRate(String),
     /// The answer is beyond what an `f64` holds.
     TooLarge,
@@ -151,7 +151,7 @@ impl RateTable {
     }
 
     /// `amount` of `from` in `to`, the rate for one unit, and the date of the older of the two
-    /// quotes — the day the answer is as good as.
+    /// quotes, the day the answer is as good as.
     pub fn convert(&self, amount: f64, from: &str, to: &str) -> Result<(f64, f64, Date), Unconvertible> {
         let rate = |code: &str| self.per_dollar.get(code).copied().ok_or_else(|| Unconvertible::NoRate(code.to_owned()));
         let ((from_rate, from_date), (to_rate, to_date)) = (rate(from)?, rate(to)?);
@@ -163,8 +163,8 @@ impl RateTable {
         Ok((value, unit, from_date.min(to_date)))
     }
 
-    /// Whether this table is a day old — or from the future, which a clock that ran ahead and
-    /// came back leaves behind, and which would otherwise stay "fresh" for days — so the next
+    /// Whether this table is a day old, or from the future, which a clock that ran ahead and
+    /// came back leaves behind, and which would otherwise stay "fresh" for days, so the next
     /// currency question should fetch another.
     pub fn is_stale(&self, now: Timestamp) -> bool {
         let age = now.as_second() - self.fetched_at.as_second();
@@ -175,7 +175,7 @@ impl RateTable {
         self.per_dollar.contains_key(code)
     }
 
-    /// The table kept in `dir`, or `None` when there is none or it does not read — in which case
+    /// The table kept in `dir`, or `None` when there is none or it does not read, in which case
     /// the next currency question fetches a new one.
     pub fn load(dir: &Path) -> Option<Self> {
         let bytes = std::fs::read(dir.join(CACHE_FILE)).ok()?;
@@ -186,7 +186,7 @@ impl RateTable {
         Self::from_quotes(stored.quotes, fetched_at).ok()
     }
 
-    /// Keep the table in `dir` — owner-only, written then renamed, like every file there.
+    /// Keep the table in `dir`, owner-only, written then renamed, like every file there.
     pub fn save(&self, dir: &Path) -> Result<(), String> {
         let mut quotes: Vec<Quote> = self
             .per_dollar

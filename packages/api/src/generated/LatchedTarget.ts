@@ -5,14 +5,14 @@ import type { LatchTargetKind } from "./LatchTargetKind";
  * One learned preference, in preference order.
  *
  * **`rank` is a within-tier tiebreak.** Rank 1 is the row this query has most
- * recently and most often resolved to. The caller decides its match tiers first —
- * exact alias, prefix, fuzzy title, and so on — and only then uses `rank` to order
+ * recently and most often resolved to. The caller decides its match tiers first,
+ * exact alias, prefix, fuzzy title, and so on, and only then uses `rank` to order
  * rows that landed in the *same* tier. Using it across tiers reproduces Sol #315
  * exactly: one historical pick jumping ahead of a better textual match, forever.
  *
  * There is deliberately no score here. The decay arithmetic ([`weight`]) decides the
  * order and is then discarded, because a float on the wire is an invitation to add it
- * to a fuzzy score — and that addition is the bug, not the fix. `choiceCount` and
+ * to a fuzzy score, and that addition is the bug, not the fix. `choiceCount` and
  * `lastChosenAt` are the evidence, for a UI that wants to explain itself or offer
  * [`clear`]; they are not weights either.
  */
@@ -25,7 +25,7 @@ rank: number,
 /**
  * The query this preference was learned under, normalised. Equal to the query
  * asked about when [`LatchedTarget::exact`] is true, and one of its prefixes
- * otherwise — which is what a UI needs to say "learned from `c`" and to point
+ * otherwise, which is what a UI needs to say "learned from `c`" and to point
  * [`clear`] at the right key.
  */
 latchedQuery: string, kind: LatchTargetKind, targetId: string, choiceCount: number, lastChosenAt: string, 

@@ -1,29 +1,29 @@
-//! What a command would do, read by local rules before it may run — pure, and never an LLM.
+//! What a command would do, read by local rules before it may run, pure, and never an LLM.
 //!
 //! ## The four answers
 //!
-//! - **Lure** (red): the shape of a ClickFix attack — a web page tells the user to "verify" by
+//! - **Lure** (red): the shape of a ClickFix attack, a web page tells the user to "verify" by
 //!   pasting a command, and the command downloads and runs something, decodes and runs something,
 //!   strips Gatekeeper's quarantine, or puts up a fake password dialog. The 2025 wave on macOS
 //!   (Atomic Stealer, Odyssey) used exactly `curl … | bash`, `echo … | base64 -d | bash`,
 //!   `osascript` and `xattr -d com.apple.quarantine`. A launcher that runs a pasted line on ↵ is
 //!   the ideal place to land one, so these are named in red and need a second ↵.
-//! - **Destructive**: deletes, overwrites or rewrites something without asking — `rm -rf`,
+//! - **Destructive**: deletes, overwrites or rewrites something without asking: `rm -rf`,
 //!   `git push -f`, `dd`, a `>` that truncates a file. A second ↵ too (`needs_confirmation`).
-//! - **Interactive**: needs a terminal — a password prompt, an editor, a pager, a REPL. Dibs
+//! - **Interactive**: needs a terminal, a password prompt, an editor, a pager, a REPL. Dibs
 //!   gives every child `/dev/null` for stdin and never handles a password, so these are handed to
 //!   the user's terminal (`terminal.rs`) instead of run.
 //! - **Normal**: everything else.
 //!
-//! A command can be several at once — `sudo rm -rf x` is destructive *and* interactive — so the
+//! A command can be several at once, `sudo rm -rf x` is destructive *and* interactive, so the
 //! verdict carries every finding, and `risk` is the most serious.
 //!
 //! ## How it reads a command
 //!
 //! A small shell lexer ([`parse`]) splits the line into pipelines and simple commands, honouring
 //! quotes, escapes, `$(…)`, backticks, `<(…)`, subshells and here-documents. Each simple command is
-//! then unwrapped ([`invocations`]): leading `VAR=value`, and the wrappers that run another command
-//! — `sudo`, `env`, `nohup`, `time`, `command`, `exec`, `nice`, `timeout`, `xargs`, `find -exec`,
+//! then unwrapped ([`invocations`]): leading `VAR=value`, and the wrappers that run another command:
+//! `sudo`, `env`, `nohup`, `time`, `command`, `exec`, `nice`, `timeout`, `xargs`, `find -exec`,
 //! and `sh -c '…'`/`eval '…'`, whose string is parsed again. Every rule runs on every invocation of
 //! every pipeline segment. So `echo 'rm -rf /'` is an `echo` (normal) and `ls | xargs rm -rf` is
 //! an `rm -rf` (destructive).
@@ -48,14 +48,14 @@ use ts_rs::TS;
 pub enum ShellRisk {
     Normal,
     Interactive,
-    /// This check cannot read it all — a computed program name, inline code in another language,
-    /// escapes — so it is not run on a single ↵.
+    /// This check cannot read it all, a computed program name, inline code in another language,
+    /// escapes, so it is not run on a single ↵.
     Opaque,
     Destructive,
     Lure,
 }
 
-/// Where the text of a command came from — which decides whether a single ↵ may run it.
+/// Where the text of a command came from, which decides whether a single ↵ may run it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
@@ -65,7 +65,7 @@ pub enum ShellProvenance {
     Typed,
     /// Pasted into the field (any part of it).
     Paste,
-    /// Taken from a clip — "Pipe into command…" or a clip's text put in the field.
+    /// Taken from a clip: "Pipe into command…" or a clip's text put in the field.
     Clip,
     /// Written by Ask.
     Ai,
@@ -115,7 +115,7 @@ pub struct ShellVerdict {
     pub reasons: Vec<String>,
     /// The program that needs a terminal, when one does: `vim`, `ssh`, `sudo`.
     pub interactive: Option<String>,
-    /// More than one line — every line runs, and a paste can hide the second below the fold.
+    /// More than one line: every line runs, and a paste can hide the second below the fold.
     pub multiline: bool,
     /// Control, bidi and zero-width characters in the text, which the field shows as visible marks.
     pub hidden_chars: u32,
@@ -203,7 +203,7 @@ pub fn is_hidden(c: char) -> bool {
 #[derive(Debug, Default, Clone)]
 struct Script {
     pipelines: Vec<Pipeline>,
-    /// Functions defined in it, name and body — for the fork-bomb rule.
+    /// Functions defined in it, name and body, for the fork-bomb rule.
     functions: Vec<(String, Script)>,
 }
 
@@ -212,11 +212,11 @@ struct Pipeline {
     segments: Vec<Segment>,
 }
 
-/// One simple command — or a subshell or group, whose script is nested.
+/// One simple command, or a subshell or group, whose script is nested.
 #[derive(Debug, Default, Clone)]
 struct Segment {
     words: Vec<String>,
-    /// How each word was written — quoted, escaped, globbed, expanded — parallel to `words`.
+    /// How each word was written, quoted, escaped, globbed, expanded, parallel to `words`.
     infos: Vec<WordInfo>,
     redirects: Vec<Redirect>,
     /// The text inside every `$(…)`, backtick pair and `<(…)`/`>(…)` in this command, each parsed.
@@ -239,7 +239,7 @@ struct WordInfo {
     ansi_c: bool,
     /// An unquoted `*`, `?` or `[`: a pattern the shell replaces with what it matches.
     glob: bool,
-    /// Begins with an expansion — `$VAR`, `${…}`, `$(…)`, a backtick — so its text is computed.
+    /// Begins with an expansion, `$VAR`, `${…}`, `$(…)`, a backtick, so its text is computed.
     expands: bool,
     /// Holds a command substitution anywhere.
     substituted: bool,
@@ -359,7 +359,7 @@ impl Lexer {
                     segment.nested = Some(Box::new(inner));
                 }
                 '(' if segment.words.len() == 1 && self.peek_at(1) == Some(')') => {
-                    // `name()` — a function definition. Its body is the next group.
+                    // `name()`: a function definition. Its body is the next group.
                     self.at += 2;
                     let name = segment.words.pop().unwrap_or_default();
                     segment.infos.pop();
@@ -379,7 +379,7 @@ impl Lexer {
                     segment = Segment::default();
                 }
                 ')' | '}' => {
-                    // A stray closer — a `case` pattern's `a)` above all: what follows it is a
+                    // A stray closer: a `case` pattern's `a)` above all: what follows it is a
                     // command of its own, so it ends the one before rather than joining it, where
                     // `case $x in a) curl … | sh;; esac` hid the arm behind the `case` head.
                     self.at += 1;
@@ -456,7 +456,7 @@ impl Lexer {
             && self.chars.get(self.at + n).is_none_or(|c| c.is_whitespace())
     }
 
-    /// The script up to `close`, one level deeper — the same lexer, so nothing is copied.
+    /// The script up to `close`, one level deeper, the same lexer, so nothing is copied.
     fn nested(&mut self, close: char) -> Script {
         self.depth += 1;
         let script = self.script(Some(close));
@@ -578,7 +578,7 @@ impl Lexer {
 
     /// One word: quotes removed, escapes applied (`$'…'` decoded in full, so `$'\x72\x6d'` is
     /// read as `rm`), substitutions collected and left in place as `$(…)` so a rule reading the
-    /// word can still see that one was there — and how it was written.
+    /// word can still see that one was there, and how it was written.
     fn word(&mut self) -> (String, Vec<Script>, WordInfo) {
         let mut out = String::new();
         let mut subs = Vec::new();
@@ -706,7 +706,7 @@ impl Lexer {
         (out, subs, info)
     }
 
-    /// One escape inside `$'…'`, after its backslash: bash's set — `\n \t \r \a \b \e \f \v \\ \' \"
+    /// One escape inside `$'…'`, after its backslash: bash's set: `\n \t \r \a \b \e \f \v \\ \' \"
     /// \?`, `\xHH`, `\NNN` (octal), `\uHHHH`, `\UHHHHHHHH` and `\cX`.
     fn ansi_c_escape(&mut self) -> Option<char> {
         let c = self.peek()?;
@@ -830,7 +830,7 @@ fn finish_pipeline(script: &mut Script, pipeline: &mut Pipeline) {
 struct Invocation {
     /// The basename, as typed: `rm`, not `/bin/rm`.
     program: String,
-    /// The program as typed, path included — for the "runs a program from /tmp" rule.
+    /// The program as typed, path included, for the "runs a program from /tmp" rule.
     path: String,
     args: Vec<String>,
     /// The wrappers it was found inside, outermost first: `sudo`, `xargs`, `sh -c`.
@@ -844,7 +844,7 @@ fn invocations(words: &[String], via: &[String], scripts: &mut Vec<String>, out:
         return;
     }
     // Leading assignments are environment, not a program; a reserved word that introduces a command
-    // (`then`, `do`, `!`, `{`…) is followed by the command — read as the program, `do` would hide
+    // (`then`, `do`, `!`, `{`…) is followed by the command, read as the program, `do` would hide
     // `do curl … | sh` from every rule. A loop's header and a case's subject are no command at all.
     let mut i = 0;
     loop {
@@ -982,7 +982,7 @@ fn basename(path: &str) -> &str {
 
 // ─── The rules ───────────────────────────────────────────────────────────────
 
-/// What examining a script has found so far — and the files it downloaded, for the
+/// What examining a script has found so far, and the files it downloaded, for the
 /// download-then-run rule, which spans `&&` and `;`.
 #[derive(Debug, Default)]
 struct Ctx {
@@ -1263,8 +1263,8 @@ fn download_targets(segment: &Segment, found: &[Invocation]) -> Vec<String> {
     out
 }
 
-/// A download written to a file and then run — `curl -o x URL && sh x`, `wget URL; chmod +x f;
-/// ./f` — the two-step form of `curl | sh`, and a lure for the same reason.
+/// A download written to a file and then run, `curl -o x URL && sh x`, `wget URL; chmod +x f;
+/// ./f`, the two-step form of `curl | sh`, and a lure for the same reason.
 fn downloaded_then_run(segment: &Segment, found: &[Invocation], cx: &mut Ctx) {
     let same = |a: &str, file: &str| {
         let a = a.trim_start_matches("./");
@@ -1291,12 +1291,12 @@ fn downloaded_then_run(segment: &Segment, found: &[Invocation], cx: &mut Ctx) {
     cx.downloads.extend(targets);
 }
 
-/// Whether the program reads code from its stdin — a shell or interpreter with no script, `xargs`
+/// Whether the program reads code from its stdin, a shell or interpreter with no script, `xargs`
 /// (whose stdin becomes a command's arguments), or `source /dev/stdin`. Used by the service: when
 /// stdin is a clip or an earlier run's output, that text is code the field does not show.
 ///
-/// Every segment counts, not just the first — `cat | sh` turns the text into the shell's script,
-/// and in `true; sh` the second command reads the stdin the first left unread — and so does every
+/// Every segment counts, not just the first, `cat | sh` turns the text into the shell's script,
+/// and in `true; sh` the second command reads the stdin the first left unread, and so does every
 /// place a command can hide: a group (`{ cat | sh; }`), a subshell, `bash -c 'sh'`, a function, a
 /// substitution, and `eval`. Too deep to read is code.
 pub fn stdin_is_code(command: &str) -> bool {
@@ -1321,7 +1321,7 @@ pub fn stdin_is_code(command: &str) -> bool {
     walk(&parse(command), 0)
 }
 
-/// Whether `command` runs the clipboard's text as code or as a command's arguments — the service
+/// Whether `command` runs the clipboard's text as code or as a command's arguments, the service
 /// then shows that text in full above the command before its second ↵ (safety rule 1).
 pub fn runs_clipboard(command: &str) -> bool {
     let mut cx = Ctx::default();
@@ -1329,7 +1329,7 @@ pub fn runs_clipboard(command: &str) -> bool {
     cx.clipboard
 }
 
-/// The longest run of spaces or tabs after the first non-blank character — text can be pushed
+/// The longest run of spaces or tabs after the first non-blank character, text can be pushed
 /// past the edge of the field with one.
 fn longest_blank_run(text: &str) -> usize {
     let mut best = 0;
@@ -1482,7 +1482,7 @@ fn destructive(inv: &Invocation, findings: &mut Vec<Finding>) {
         "chmod" | "chown" | "chgrp" if has_flag(args, 'R', &["recursive"]) => {
             flag(format!("{} -R changes a whole folder tree", inv.program))
         }
-        // `-1` as a *target* — after the signal, never as the signal itself (`kill -1 pid` is SIGHUP).
+        // `-1` as a *target*: after the signal, never as the signal itself (`kill -1 pid` is SIGHUP).
         "kill" if args.iter().skip(1).any(|a| a == "-1") => {
             flag("kill -1 signals every process you own".into())
         }
@@ -1618,7 +1618,7 @@ fn is_shell_or_interpreter(program: &str) -> bool {
 }
 
 /// A shell or interpreter in a pipeline that reads its program from stdin: `sh`, `bash -s`,
-/// `python3 -` — anything without a script file or `-c` argument.
+/// `python3 -`: anything without a script file or `-c` argument.
 fn reads_script_from_stdin(inv: &Invocation) -> bool {
     if matches!(inv.program.as_str(), "source" | "." ) {
         return inv.args.iter().any(|a| a == "/dev/stdin" || a == "-");
@@ -1633,13 +1633,13 @@ fn reads_script_from_stdin(inv: &Invocation) -> bool {
     }
 }
 
-/// A shell, an interpreter, `eval`, `source` or `.` whose script is in its arguments — where a
+/// A shell, an interpreter, `eval`, `source` or `.` whose script is in its arguments, where a
 /// `$(curl …)` or a `<(curl …)` would be run rather than printed.
 fn runs_script_from_args(inv: &Invocation) -> bool {
     is_shell_or_interpreter(&inv.program)
 }
 
-/// What, if anything, a script supplies as code — for `$(…)` and `<(…)` contents.
+/// What, if anything, a script supplies as code, for `$(…)` and `<(…)` contents.
 fn script_supplies_code(script: &Script) -> Option<Supplier> {
     for pipeline in &script.pipelines {
         for segment in &pipeline.segments {
@@ -1772,7 +1772,7 @@ fn redis_is_bare(args: &[String]) -> bool {
     true
 }
 
-/// `name(){ … name|name & … }` — a function that pipes into itself in the background.
+/// `name(){ … name|name & … }`: a function that pipes into itself in the background.
 fn fork_bombs(script: &Script, findings: &mut Vec<Finding>) {
     for (name, body) in &script.functions {
         if name.is_empty() {
@@ -1805,7 +1805,7 @@ mod tests {
 
     /// Commands that must come back **Normal**: a launcher that cries wolf at `ls` teaches the
     /// user to press ↵ twice without reading, which defeats the second ↵ for the one command that
-    /// needed it. Several are traps for the lexer — a dangerous string as an *argument* is not a
+    /// needed it. Several are traps for the lexer, a dangerous string as an *argument* is not a
     /// dangerous command.
     static NEVER_FLAGGED: &[&str] = &[
         "ls",
@@ -1923,7 +1923,7 @@ mod tests {
         "printf '%-20s|\\n' name",
     ];
 
-    /// Commands that must come back as the named risk — every destructive form the safety rules
+    /// Commands that must come back as the named risk, every destructive form the safety rules
     /// name, through every wrapper they name, and the ClickFix lures from the 2025 macOS wave.
     static ALWAYS: &[(&str, ShellRisk)] = &[
         // ── destructive ──
@@ -2217,7 +2217,7 @@ mod tests {
 
     #[test]
     fn a_command_that_is_both_destructive_and_interactive_names_the_terminal_program() {
-        // `sudo` needs a password, which Dibs never handles, so it is handed to a terminal —
+        // `sudo` needs a password, which Dibs never handles, so it is handed to a terminal,
         // and it is still flagged for what it would do there.
         let verdict = classify("sudo rm -rf /var/log/x", ShellProvenance::Typed);
         assert_eq!(verdict.risk, ShellRisk::Destructive);

@@ -32,11 +32,11 @@ const MAX_EXPANDED_BYTES: u64 = 4 * MAX_PLIST_BYTES;
 pub struct Flycut {
     clippings: Vec<Value>,
     favourites: usize,
-    /// When the file was written — the time of a clipping Flycut saved without one.
+    /// When the file was written, the time of a clipping Flycut saved without one.
     written: SystemTime,
 }
 
-/// Read Flycut's preferences file: a regular file, not a link, at most [`MAX_PLIST_BYTES`] — read
+/// Read Flycut's preferences file: a regular file, not a link, at most [`MAX_PLIST_BYTES`], read
 /// through `take`, so a file that grows past the cap after it was measured is still refused.
 pub fn open(plist_file: &Path) -> Result<Flycut, ImportError> {
     let file = check_source_file(plist_file, Some(MAX_PLIST_BYTES))?;
@@ -69,7 +69,7 @@ pub fn open(plist_file: &Path) -> Result<Flycut, ImportError> {
     Ok(Flycut { clippings: favourites, favourites: count, written })
 }
 
-/// Walk the file once, counting, before the parse that builds anything — so a file whose references
+/// Walk the file once, counting, before the parse that builds anything, so a file whose references
 /// expand past the budget costs the budget and no more. Through serde, the one door `plist` opens
 /// onto its reader without an unstable feature: [`Walk`] visits every value and keeps nothing.
 fn within_budget(bytes: &[u8]) -> Result<(), ImportError> {
@@ -233,7 +233,7 @@ impl Flycut {
             pinned,
             pin_letter: None,
         };
-        // Already in memory — the whole file was parsed — but kept only when the gate clears it, as
+        // Already in memory, the whole file was parsed, but kept only when the gate clears it, as
         // every reader keeps only what it clears.
         let bundle = item.app.as_ref().and_then(|a| a.bundle_id.clone());
         let allowed = cleared(&item.types(), bundle.as_deref());
@@ -372,7 +372,7 @@ mod tests {
     #[test]
     fn a_property_list_whose_references_expand_past_the_budget_is_refused() {
         // A binary plist may name one object from many places. Twenty-four levels of an array
-        // holding the level below twice is 2^24 strings — 16.7 million — from a 120-byte file, to
+        // holding the level below twice is 2^24 strings, 16.7 million, from a 120-byte file, to
         // a reader that expands each reference; forty would be a trillion. Small enough that the
         // walk without its budget ends (and this fails), large enough to be four times it.
         let mut bytes = Vec::new();

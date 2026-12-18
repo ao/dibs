@@ -1,6 +1,6 @@
 //! The Nest's record framing: one segment's plaintext, encoded and replayed.
 //!
-//! This is the layer that makes `DIBS-M57`'s central promise keepable — "a clip
+//! This is the layer that makes `DIBS-M57`'s central promise keepable: "a clip
 //! either arrives whole or has not arrived yet, and never that their history is
 //! reported as damaged". Everything here is a pure function of its arguments:
 //! no clock, no filesystem, no randomness, no platform API, no `#[cfg]`. It
@@ -17,14 +17,14 @@
 //! closed here, in favour of little.)
 //!
 //! ```text
-//! SEGMENT HEADER — once per segment — 32 bytes
+//! SEGMENT HEADER, once per segment, 32 bytes
 //!   0   6   magic             b"MGNEST"
 //!   6   2   format            u16 LE, 1
 //!   8  16   author_device_id  the writing device's uuid, RAW bytes, not the 36-char form
 //!  24   4   segment           u32 LE, the NNNNNN in `log-NNNNNN.dibs`
 //!  28   4   header_crc        u32 LE, CRC-32 over bytes 0..28
 //!
-//! RECORD HEADER — 14 bytes — repeated
+//! RECORD HEADER, 14 bytes, repeated
 //!   0   1   kind              1 clip · 2 tombstone · 3 field-edit · 4 item edit · 5 item removal · 6 alias claim
 //!   1   1   flags             low nibble CRITICAL, high nibble ADVISORY; 0x00 in version 1
 //!   2   4   length            u32 LE, the payload's byte count, NOT counting this header
@@ -32,11 +32,11 @@
 //!  10   4   payload_crc       u32 LE, CRC-32 over the `length` payload bytes
 //!  14 len   payload
 //!
-//! SEAL TRAILER — 88 bytes — present iff the segment is complete
+//! SEAL TRAILER, 88 bytes, present iff the segment is complete
 //!   0   8   magic             b"MGSEALED"
 //!   8   4   record_count      u32 LE
 //!  12   8   body_len          u64 LE, plaintext bytes from 32 to the start of this trailer
-//!  20  64   signature         Ed25519 over (segment header ‖ body) — RESERVED, SEE BELOW
+//!  20  64   signature         Ed25519 over (segment header ‖ body): RESERVED, SEE BELOW
 //!  84   4   trailer_crc       u32 LE, CRC-32 over bytes 0..84
 //! ```
 //!
@@ -69,13 +69,13 @@
 //! The two fixtures now differ in four bytes and both criteria pass. The cost
 //! is four bytes per record (0.4% of a 1,058-byte record) and one number in a
 //! spec: **a 100-byte payload frames to 114 bytes, not 110**. `DIBS-M57`
-//! criterion 1 currently forbids 114 — but for a different layout's reason
+//! criterion 1 currently forbids 114, but for a different layout's reason
 //! ("that is what a layout carrying a four-byte per-record magic gives"), so
 //! this is a re-point rather than a weakening. It needs a ruling, and the
 //! ruling has to land before the first byte reaches a user's folder, because a
 //! segment already in an iCloud Drive cannot be re-framed afterwards.
 //!
-//! `payload_crc` is kept even though it is redundant against media corruption —
+//! `payload_crc` is kept even though it is redundant against media corruption,
 //! no plaintext byte reaches this layer without having passed a Poly1305 tag
 //! over its whole 64 KiB `age` chunk, so a flipped payload byte is impossible
 //! in transit. It stays for two reasons: `DIBS-496` criterion 2 ("a checksum that
@@ -89,7 +89,7 @@
 //! `age` has no append: `StreamWriter::finish` consumes `self` and writes the
 //! final chunk with the last-chunk nonce flag set, so a published segment is
 //! always a whole file. Combined with `DIBS-M58`'s `link(2)` publish, **a
-//! half-written segment never exists in a Nest** — only a half-*downloaded*
+//! half-written segment never exists in a Nest**, only a half-*downloaded*
 //! one. So the trailer's absence always and only means "the rest has not
 //! arrived".
 //!
@@ -98,7 +98,7 @@
 //! trailer. `age` hands up whole 64 KiB chunks, so a chunk boundary landing on
 //! a record boundary is ordinary rather than exotic. Reporting it as
 //! `Clean { sealed: false }` would tell the caller "you have all of it", and the
-//! caller would advance its resume point past records that exist — a silent
+//! caller would advance its resume point past records that exist, a silent
 //! loss of real history with no error anywhere. It is reported as
 //! [`Stop::Unsealed`]: every record before it is valid and may be used, and the
 //! segment must be read again later.
@@ -124,13 +124,13 @@ pub const SEGMENT_MAGIC: &[u8; 6] = b"MGNEST";
 /// `b"MGSEALED"`, the first eight bytes of the seal trailer.
 pub const SEAL_MAGIC: &[u8; 8] = b"MGSEALED";
 /// The framing version. Bumped **only** for a change to the header or trailer
-/// layout — never for a new record kind, which is additive and must stay
+/// layout, never for a new record kind, which is additive and must stay
 /// readable by an older build (see [`Stop::UnsupportedFormat`]).
 pub const FORMAT_VERSION: u16 = 1;
 
 /// Segment header width, frozen at 32 bytes for format 1.
 pub const SEGMENT_HEADER_BYTES: usize = 32;
-/// Record header width. 14, not `DIBS-M57`'s 10 — see the module comment.
+/// Record header width. 14, not `DIBS-M57`'s 10, see the module comment.
 pub const RECORD_HEADER_BYTES: usize = 14;
 /// Seal trailer width, including the 64 reserved signature bytes.
 pub const SEAL_TRAILER_BYTES: usize = 88;
@@ -154,7 +154,7 @@ pub const KIND_CLIP: u8 = 1;
 pub const KIND_TOMBSTONE: u8 = 2;
 /// A single user-edited field of a clip and its stamp.
 pub const KIND_FIELD_EDIT: u8 = 3;
-/// One field of one item in a named collection: a note, a chosen setting — and, later, through
+/// One field of one item in a named collection: a note, a chosen setting, and, later, through
 /// this same kind, a board or a snippet. A new collection is a new name, not a new kind.
 ///
 /// Kinds 4 and 5 were reserved as "settings" and "snippet" before anything was written with them;
@@ -171,7 +171,7 @@ pub const KIND_ALIAS_CLAIM: u8 = 6;
 
 /// CRC-32 over several slices as though they were concatenated.
 ///
-/// The reflected polynomial `0xEDB8_8320` — the same constant, and the same
+/// The reflected polynomial `0xEDB8_8320`: the same constant, and the same
 /// bitwise shape, as `capture::thumbnail::crc32`. That function is **private**
 /// (`fn crc32` at `capture/thumbnail.rs:454`, not `pub fn`) and stays private,
 /// so this is a deliberate second copy rather than a missed reuse. Making it
@@ -256,8 +256,8 @@ pub struct Record {
     /// The payload bytes, exactly `length` of them.
     pub payload: Vec<u8>,
     /// Zero-based position in this segment. With the author and the segment
-    /// number — both of which the reader already has, two from the object's key
-    /// and this one from the replay — it forms the `(device, segment, ordinal)`
+    /// number, both of which the reader already has, two from the object's key
+    /// and this one from the replay, it forms the `(device, segment, ordinal)`
     /// record identity that `DIBS-M62` criterion 3's idempotence needs. Nothing
     /// is added to the wire for it.
     ///
@@ -265,7 +265,7 @@ pub struct Record {
     /// starts understanding kind 6 and renumbers, every resume point and every
     /// idempotence key in every Nest shifts at once.
     pub ordinal: u32,
-    /// `false` when this build does not know how to read the payload — an
+    /// `false` when this build does not know how to read the payload, an
     /// unallocated `kind`, or a `flags` bit set in the critical nibble. The
     /// record is still returned, still counted, and still consumes an ordinal;
     /// the caller must carry it forward rather than interpret or drop it.
@@ -360,7 +360,7 @@ pub struct SealTrailer {
 
 impl SealTrailer {
     /// Whether the reserved signature field holds anything. All-zero means
-    /// unsigned — no message has an all-zero Ed25519 signature, so the
+    /// unsigned, no message has an all-zero Ed25519 signature, so the
     /// sentinel cannot be confused with a real one.
     pub fn is_signed(&self) -> bool {
         self.signature.iter().any(|&b| b != 0)
@@ -376,7 +376,7 @@ impl SealTrailer {
 pub enum Damage {
     /// The first six bytes are not `b"MGNEST"`. Not one of ours at all.
     SegmentMagic,
-    /// The segment header's own CRC failed, so nothing in it can be trusted —
+    /// The segment header's own CRC failed, so nothing in it can be trusted,
     /// including the author and the segment number that the placement check
     /// would otherwise compare.
     SegmentHeaderChecksum,
@@ -385,13 +385,13 @@ pub enum Damage {
     RecordHeaderChecksum,
     /// A record's payload did not match the checksum its verified header
     /// declared. Under `age` this cannot be media corruption, so it is a writer
-    /// bug — but it is still permanently wrong.
+    /// bug, but it is still permanently wrong.
     PayloadChecksum,
     /// A verified header declared more than [`MAX_RECORD_BYTES`]. Refused
     /// before allocating.
     DeclaredLengthExceedsMaximum { declared: u32 },
     /// A sealed segment ended mid-record. The trailer proves every byte is
-    /// here, so the shortfall is not arrival — a writer wrote a fragment.
+    /// here, so the shortfall is not arrival, a writer wrote a fragment.
     ShortfallInSealedSegment { declared: u32, available: usize },
     /// A sealed segment ended with fewer than 14 bytes left over.
     FragmentInSealedSegment { available: usize },
@@ -426,7 +426,7 @@ pub enum Stop {
     /// and still returned.
     Damaged { at_offset: usize, reason: Damage },
     /// A device from the future wrote this. A deliberately different answer
-    /// from both damage and a truncated tail — nothing is wrong and nothing is
+    /// from both damage and a truncated tail, nothing is wrong and nothing is
     /// missing, this build simply cannot read it, and the honest thing is to
     /// say so and leave the file alone rather than to report the user's history
     /// as broken.
@@ -484,7 +484,7 @@ impl Replay {
     /// `DIBS-M67` criterion 2 takes the resume point from the record **count**,
     /// not a byte offset: a 10-record log whose 10th record is truncated
     /// resumes at 9, "and it is not 10". That is exactly `records.len()`,
-    /// whatever the stop state — which is why this is a one-line method rather
+    /// whatever the stop state, which is why this is a one-line method rather
     /// than arithmetic repeated at each call site.
     pub fn resume_point(&self) -> u32 {
         self.record_count()
@@ -602,7 +602,7 @@ impl Write1 {
 /// unchangeable. Because `age` cannot append and `DIBS-M58` publishes by
 /// `link(2)` of a finished temporary, **every segment published to a Nest is
 /// sealed**; an unsealed encoding is only useful to a test or to a writer still
-/// accumulating in memory. The signature is written as zero — see the module
+/// accumulating in memory. The signature is written as zero, see the module
 /// comment.
 pub fn encode_segment(
     author: DeviceId,
@@ -671,9 +671,9 @@ fn damaged(header: Option<SegmentHeader>, at_offset: usize, reason: Damage) -> R
 ///
 /// It makes a **positive identification or none**, and never reports damage.
 /// That is deliberate and was a bug here first. A trailer-shaped tail that does
-/// not verify has two completely different causes — a record payload that
+/// not verify has two completely different causes, a record payload that
 /// happens to contain these bytes, which is harmless, or a genuinely corrupt
-/// trailer, which is not — and the tail's bytes alone cannot tell them apart.
+/// trailer, which is not, and the tail's bytes alone cannot tell them apart.
 /// What *can* tell them apart is **position**: a real trailer begins exactly at
 /// a record boundary and a payload's contents never do. Only the replay knows
 /// where the record boundaries are, so only the replay may call it damage. See
@@ -728,7 +728,7 @@ fn looks_like_trailer_start(tail: &[u8]) -> bool {
 /// The reader **stops at the first record that does not verify and never
 /// resynchronises.** There is no per-record magic to hunt for, deliberately:
 /// scanning forward over bytes that could not be verified is how a reader
-/// invents history. `DIBS-496` criterion 2 asserts exactly this — a four-record
+/// invents history. `DIBS-496` criterion 2 asserts exactly this, a four-record
 /// segment with a bad third record yields two records, and specifically not a
 /// resume at the fourth.
 ///
@@ -754,7 +754,7 @@ pub fn replay(bytes: &[u8]) -> Replay {
     // `age` hands up whole 64 KiB chunks and nothing of a partial one, so a
     // segment that is still downloading yields **zero** plaintext bytes until
     // its first chunk completes. An ordinary segment is far smaller than
-    // one chunk — five clips measured at 5,410 bytes — so for ordinary traffic
+    // one chunk, five clips measured at 5,410 bytes, so for ordinary traffic
     // *every* partially-downloaded segment arrives here with 0 bytes. Reporting
     // that as damage told the user their history was corrupt for the entire
     // time their own upload was in flight: precisely the outcome `DIBS-M57`'s
@@ -844,7 +844,7 @@ pub fn replay(bytes: &[u8]) -> Replay {
         // `DIBS-M57` exists to prevent. `read_trailer` only recognises a trailer
         // in the last 88 bytes of the input, so a download cut *part-way
         // through* the trailer leaves a 1..87-byte remainder at a record
-        // boundary — and the first version of this loop read those bytes as a
+        // boundary, and the first version of this loop read those bytes as a
         // record header, failed its CRC, and reported a perfectly healthy
         // partially-downloaded segment as **damage**. A 6-record segment cut at
         // 670 of 744 bytes reported `Damaged { RecordHeaderChecksum }`: the
@@ -890,7 +890,7 @@ pub fn replay(bytes: &[u8]) -> Replay {
         let head = &bytes[off..off + 6];
         if crc32(&[head]) != u32_le(&bytes[off + 6..off + 10]) {
             // All 14 bytes are here, so this is not arrival. The declaration
-            // itself is wrong — which, under a split checksum, is the one
+            // itself is wrong, which, under a split checksum, is the one
             // question a short tail can no longer be confused with.
             stop_with!(Stop::Damaged {
                 at_offset: off,
@@ -1089,7 +1089,7 @@ mod tests {
     fn a_truncated_tail_yields_every_whole_record_before_it_and_says_so() {
         let bytes = encode_segment(dev(2), 7, &recs(5, 200), true).expect("encoded");
         // Cut the 5th record in half. Removing the trailer too, because a
-        // truncated download loses the end of the file first — which is
+        // truncated download loses the end of the file first, which is
         // exactly why the trailer's absence is a reliable arrival signal.
         let whole4 = SEGMENT_HEADER_BYTES + 4 * (14 + 200);
         let cut = whole4 + 14 + 100;
@@ -1185,7 +1185,7 @@ mod tests {
             .copy_from_slice(&declared.to_le_bytes());
 
         // B: a record that genuinely declares 131,572 bytes, of which 500 have
-        //    arrived — framed by a real writer, so its header CRC covers the
+        //    arrived, framed by a real writer, so its header CRC covers the
         //    real declaration.
         let mut b = frame_segment_header(dev(5), 1);
         let mut head = [0u8; 6];
@@ -1232,7 +1232,7 @@ mod tests {
         assert_eq!(
             out.records.len(),
             2,
-            "exactly 2 — and specifically NOT a resume at the fourth record, \
+            "exactly 2, and specifically NOT a resume at the fourth record, \
              which would be the resynchronisation the plan forbids"
         );
         match out.stop {
@@ -1320,7 +1320,7 @@ mod tests {
     #[test]
     fn an_unknown_kind_is_returned_and_reported_not_dropped() {
         // Criterion 6 asserts 3 records from a three-record segment whose
-        // middle kind is 99 — "not 2 and not 1".
+        // middle kind is 99: "not 2 and not 1".
         let mut bytes = frame_segment_header(dev(9), 1);
         let mut count = 0u32;
         for kind in [KIND_CLIP, 99u8, KIND_CLIP] {
@@ -1337,7 +1337,7 @@ mod tests {
 
         let out = replay(&bytes);
         assert_eq!(out.stop, Stop::Clean);
-        assert_eq!(out.records.len(), 3, "3 — not 2 and not 1");
+        assert_eq!(out.records.len(), 3, "3, not 2 and not 1");
         assert!(out.records[0].interpreted);
         assert!(!out.records[1].interpreted, "kind 99 is carried, not understood");
         assert!(out.records[2].interpreted);
@@ -1354,7 +1354,7 @@ mod tests {
     fn an_unknown_critical_flag_bit_is_carried_but_not_interpreted() {
         // The forward-compatibility bomb the prototype carries at
         // framing.rs:207-213, where ANY nonzero flags byte is reported as
-        // damage — which would make the first future device to set a flag bit
+        // damage, which would make the first future device to set a flag bit
         // turn every older reader's whole segment into "corrupt", the exact
         // outcome criterion 6 forbids for an unknown kind.
         let mut bytes = frame_segment_header(dev(10), 1);
@@ -1396,7 +1396,7 @@ mod tests {
         assert!(!out.stop.is_damage(), "a device from the future is not corruption");
         assert!(
             !out.stop.more_may_arrive(),
-            "and it is not an arrival problem either — rereading will not help"
+            "and it is not an arrival problem either, rereading will not help"
         );
     }
 
@@ -1437,7 +1437,7 @@ mod tests {
         // THE REGRESSION TEST for the worst bug this file had. `age` yields
         // nothing until a whole 64 KiB chunk lands, and an ordinary segment is
         // a few KiB, so 0 plaintext bytes is the normal state of a segment
-        // that is still downloading — not a corrupt one.
+        // that is still downloading, not a corrupt one.
         //
         // Every prefix shorter than the 32-byte header, including empty, must
         // be retryable and must not be damage.
@@ -1553,7 +1553,7 @@ mod tests {
 
     #[test]
     fn a_payload_that_looks_like_a_seal_trailer_is_not_mistaken_for_one() {
-        // Trailer magic, but nothing else right — rejected on the CRC.
+        // Trailer magic, but nothing else right, rejected on the CRC.
         let mut shaped = vec![0u8; SEAL_TRAILER_BYTES];
         shaped[0..8].copy_from_slice(SEAL_MAGIC);
         let bytes =
@@ -1604,7 +1604,7 @@ mod tests {
         // is the last thing to arrive, so a cut inside it is the single most
         // likely state in which a reader sees a nearly-complete segment. The
         // first version of `replay` read the partial trailer as a record
-        // header, failed its CRC and reported DAMAGE — telling a user their
+        // header, failed its CRC and reported DAMAGE, telling a user their
         // history was corrupt because their upload was 90% finished.
         let bytes = encode_segment(dev(0x6B), 9, &recs(6, 90), true).expect("encoded");
         let body_end = SEGMENT_HEADER_BYTES + 6 * (14 + 90);
@@ -1817,7 +1817,7 @@ mod tests {
                 }
                 assert_eq!(out.resume_point(), expect as u32, "case {case} cut {cut}");
 
-                // And the stop state never cries damage over a mere prefix —
+                // And the stop state never cries damage over a mere prefix,
                 // for EVERY cut, including those below the segment header,
                 // which is where this property was weakened to pass and where
                 // the bug lived.

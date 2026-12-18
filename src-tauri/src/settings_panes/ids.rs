@@ -2,9 +2,9 @@
 //!
 //! **The webview never holds a URL.** `x-apple.systempreferences:` reaches every pane on the
 //! Mac, which is why `ipc::commands::PrivacyPane` and `Bundles::open_url` refuse to take one
-//! from the page. A row carries an id instead — `syspane:<bundle id>` for a pane,
+//! from the page. A row carries an id instead, `syspane:<bundle id>` for a pane,
 //! `syspane:<bundle id>#<anchor>/<folded title>` for one of its pages, `syspane:file:<bundle id>`
-//! for a third-party `.prefPane` — and Rust looks the id up in its own catalogue and builds the
+//! for a third-party `.prefPane`, and Rust looks the id up in its own catalogue and builds the
 //! URL from what the catalogue read off the system volume ([`settings_url`]).
 //!
 //! Ids are stable across rebuilds of the catalogue (they are made of what macOS names, not of
@@ -50,8 +50,8 @@ pub fn refused(id: &str) -> bool {
 ///
 /// The bundle id comes from a system pane's `Info.plist` and the anchor from its own
 /// `.searchTerms` keys, and both are still checked: a bundle id is reverse-DNS characters only,
-/// or there is no URL. An anchor is written as macOS spells it — `TCP/IP`, `path=downtime` and
-/// `:` are legal in a URL's query as they are — with only what a query cannot hold
+/// or there is no URL. An anchor is written as macOS spells it, `TCP/IP`, `path=downtime` and
+/// `:` are legal in a URL's query as they are, with only what a query cannot hold
 /// percent-encoded (a space, `#`, `%`, quotes, brackets, anything not ASCII). Whether System
 /// Settings decodes `VPN%20on%20Demand` is not verified (design §2.6): if it does not, the row
 /// opens the pane's root, the "right neighbourhood".
@@ -74,7 +74,7 @@ pub fn settings_url(bundle: &str, anchor: Option<&str>) -> Option<String> {
 }
 
 /// RFC 3986's `query` characters, less `%` (always encoded, so nothing reads as an escape that
-/// was not one) — unreserved, sub-delims, `:` `@` `/` `?`.
+/// was not one), unreserved, sub-delims, `:` `@` `/` `?`.
 fn is_query_safe(byte: u8) -> bool {
     byte.is_ascii_alphanumeric()
         || matches!(

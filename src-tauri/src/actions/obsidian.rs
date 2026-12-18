@@ -1,14 +1,14 @@
 //! The Obsidian verbs: a clip to today's note, to any note, or into a new one.
 //!
-//! `obsidian.append` was a [`super::builtin::DEFERRED`] entry — "needs a vault path setting and
+//! `obsidian.append` was a [`super::builtin::DEFERRED`] entry: "needs a vault path setting and
 //! an `Fs` write". Both exist now (`vault::`), and these three are its real form.
 //!
 //! ## Why each verb names a view instead of writing
 //!
 //! A verb here returns [`ActionResult::Reveal`] and the hub draws the rest (`VaultSheet.tsx`):
 //! "Append to note…" needs a note picked from the index, "New note from clip…" a title and a
-//! template, and even "Append to today's note" can take seconds — a Templater daily note is
-//! created by Obsidian, and Dibs waits for it — which wants a line on screen saying so and
+//! template, and even "Append to today's note" can take seconds, a Templater daily note is
+//! created by Obsidian, and Dibs waits for it, which wants a line on screen saying so and
 //! a toast with **Open** at the end, neither of which a `Toast` result can carry. The write
 //! itself is `vault_append_clip` / `vault_create_from_clip`, which resolve the clip by id in
 //! Rust and refuse a hidden one, like this verb's `applies_to`.
@@ -124,7 +124,7 @@ impl Action for ObsidianVerb {
             && self.vault.is_available()
     }
 
-    /// Every kind with text, which is also what the catalogue's `appliesToKinds` says — the
+    /// Every kind with text, which is also what the catalogue's `appliesToKinds` says, the
     /// panel narrows on that list locally, so naming three kinds here would hide the verbs
     /// from a copied email or JSON. `every_text_kind_is_listed` holds it to `carries_text`.
     fn preferred_kinds(&self) -> &[ClipKind] {

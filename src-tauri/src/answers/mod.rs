@@ -1,7 +1,7 @@
 //! Answers in the field: the one row above the results that says what the query *means*.
 //!
 //! `100 USD to AED`, `100 divided by 12`, `3pm PST in Dubai`, `days until christmas`,
-//! `weather in new york` — the owner's demo script (design `2026-10-27-dibs-next-design.md`,
+//! `weather in new york`: the owner's demo script (design `2026-10-27-dibs-next-design.md`,
 //! G1). Each is a **grammar**: an explicit, whole-query pattern with its own NEVER and ALWAYS
 //! corpora, in the shape `actions/calc.rs` established. That module is the first grammar here and
 //! is asked first, unchanged; everything below it extends its philosophy rather than replacing it.
@@ -11,7 +11,7 @@
 //! **A row that hijacks a search is worse than no row.** The failure is asymmetric: a missed
 //! answer costs a keystroke, a stolen query costs the user the clip they were looking for. So
 //! every grammar matches the *whole* query or nothing, returns `None` by default, and keeps a
-//! corpus of strings it must never claim — `PST file`, `time machine`, `weather app`,
+//! corpus of strings it must never claim: `PST file`, `time machine`, `weather app`,
 //! `aed invoice`, a phone number, a date inside a sentence. [`tests::NEVER_AN_ANSWER`] is the
 //! router-wide one, and it includes every entry of calc's own negative corpus but two, each
 //! named with the grammar that now answers it.
@@ -59,13 +59,13 @@ pub mod zones;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-/// What turning live answers on fetches, both halves, in the words every offer row uses — the one
+/// What turning live answers on fetches, both halves, in the words every offer row uses, the one
 /// switch turns on both, so each offer says what both send (the re-check, 2026-10-27). The
 /// panel's confirmation shows it as the offer sends it, so there is one copy of the sentence.
 pub const WHAT_LIVE_ANSWERS_FETCH: &str = "From Frankfurter: the whole rate table, once a day, and nothing you type. \
      From Open-Meteo: the rounded coordinates of a city you ask about.";
 
-/// Queries longer than this are not questions — calc's own bound, for calc's reason: it is what
+/// Queries longer than this are not questions, calc's own bound, for calc's reason: it is what
 /// makes a multi-megabyte paste an O(1) refusal here too.
 pub const MAX_QUERY_BYTES: usize = crate::actions::calc::MAX_QUERY_BYTES;
 
@@ -77,26 +77,26 @@ pub const MAX_QUERY_BYTES: usize = crate::actions::calc::MAX_QUERY_BYTES;
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct Answer {
     /// The query this answers, trimmed. The row shows an answer only while it is the query in
-    /// the field, so a reply that lands after another keystroke is never drawn — or pasted —
+    /// the field, so a reply that lands after another keystroke is never drawn, or pasted,
     /// under a query it does not answer (the re-check's `2+2` → `2+20` race).
     pub query: String,
     pub kind: AnswerKind,
-    /// The question as the grammar read it — the row's left half: `100 USD → AED`,
+    /// The question as the grammar read it, the row's left half: `100 USD → AED`,
     /// `3:00 PM Pacific time → Dubai`. Not the raw query: what the grammar *understood* is the
     /// thing a user needs to check, which is why `PST` comes back as "Pacific time".
     pub expression: String,
-    /// The answer — the row's right half, and its emphasis: `367.25 AED`.
+    /// The answer: the row's right half, and its emphasis: `367.25 AED`.
     pub text: String,
-    /// What ↵ pastes and ⌘C copies: `367.25`. Often shorter than `text` — a number pasted into
-    /// a spreadsheet must not carry its unit — and empty when there is nothing to paste yet
+    /// What ↵ pastes and ⌘C copies: `367.25`. Often shorter than `text`, a number pasted into
+    /// a spreadsheet must not carry its unit, and empty when there is nothing to paste yet
     /// ([`Answer::pending`], [`Answer::needs_live`]).
     pub value_to_paste: String,
     /// The interpretation and the provenance: `1 USD = 3.6725 AED · Rates 27 Oct · Frankfurter`,
     /// `PST read as Pacific time (PDT now)`. Never empty: an answer with no subtitle has hidden
     /// either what it assumed or where it came from.
     pub subtitle: String,
-    /// A network grammar matched while `answers.live` is off. The row is an offer — ↵ opens a
-    /// confirmation whose "Turn on" (or ⌘↵) turns live answers on — and `text` says so.
+    /// A network grammar matched while `answers.live` is off. The row is an offer, ↵ opens a
+    /// confirmation whose "Turn on" (or ⌘↵) turns live answers on, and `text` says so.
     pub needs_live: bool,
     /// The answer is being fetched. The row is drawn now, so the list does not jump when it
     /// arrives; `answers:ready` says when to ask again.
@@ -143,16 +143,16 @@ impl Answer {
 }
 
 /// What the grammars need from the world, passed in so each one is a pure function of the query
-/// and this — and so every test can say what day it is.
+/// and this, and so every test can say what day it is.
 #[derive(Debug, Clone)]
 pub struct Env {
     /// Now, in the Mac's own time zone.
     pub now: jiff::Zoned,
     /// Where the Mac is: the country of its time zone (`Asia/Dubai` → `AE`). Decides the
-    /// readings that depend on place — `IST`, `CST`, `$`, `¥`, "rupees", Thanksgiving.
+    /// readings that depend on place: `IST`, `CST`, `$`, `¥`, "rupees", Thanksgiving.
     pub place: Option<String>,
-    /// The user's locale region (`en-US` → `US`). Decides the readings that are preferences —
-    /// °F and the 12-hour clock — which follow the language a user chose rather than the city
+    /// The user's locale region (`en-US` → `US`). Decides the readings that are preferences,
+    /// °F and the 12-hour clock, which follow the language a user chose rather than the city
     /// they are in.
     pub locale: Option<String>,
     /// The webview's own answer to "12-hour clock?", when it had one (`Intl`'s `hourCycle`).
@@ -219,7 +219,7 @@ pub fn locale_region(locale: &str) -> Option<String> {
 }
 
 /// What the router decided. Network grammars hand back what they need rather than an answer,
-/// because whether one can be given — and from which cache — is [`live`]'s business, not a
+/// because whether one can be given, and from which cache, is [`live`]'s business, not a
 /// grammar's.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Intent {
@@ -230,7 +230,7 @@ pub enum Intent {
 
 /// The router: ask each grammar in turn, and let the first that claims the query answer it.
 ///
-/// Pure, and fast by construction — every grammar is a few string scans over at most
+/// Pure, and fast by construction, every grammar is a few string scans over at most
 /// [`MAX_QUERY_BYTES`], and the city table is indexed once ([`geo`]). `None` is the ordinary
 /// answer, as it is in calc.
 pub fn route(query: &str, env: &Env) -> Option<Intent> {
@@ -279,7 +279,7 @@ fn calculation(query: &str) -> Option<Answer> {
     Some(Answer::ready(kind, query, calc.display, calc.copy, calc.explanation))
 }
 
-/// A query lowered, with runs of whitespace collapsed and a trailing `?` dropped — the form
+/// A query lowered, with runs of whitespace collapsed and a trailing `?` dropped, the form
 /// every word grammar matches against. `What time is it in Tokyo?` and `what time is it in
 /// tokyo` are one question.
 pub(crate) fn normalise(query: &str) -> String {
@@ -433,7 +433,7 @@ pub(crate) mod tests {
     ];
 
     /// Calc's negative corpus entries the router *does* answer, each with the grammar that
-    /// claims it. Calc still refuses them — its own test says so — and this list is the record
+    /// claims it. Calc still refuses them, its own test says so, and this list is the record
     /// that the router's answer is deliberate, not a regression of calc's gates.
     pub(crate) static CALC_NEVER_THE_ROUTER_ANSWERS: &[(&str, &str)] = &[
         ("100 usd in eur", "currency: the design's own example of a currency grammar"),
@@ -538,7 +538,7 @@ pub(crate) mod tests {
     }
 
     /// The design's budget: grammars run in Rust in under 2 ms (keystroke to row under 50 ms).
-    /// Timing, so ignored and run on purpose — a shared builder under load is no place for a
+    /// Timing, so ignored and run on purpose, a shared builder under load is no place for a
     /// latency assertion that runs on every commit:
     ///
     /// `cargo test --lib -- --ignored answers::tests::every_offline_grammar_answers_in_under_two_milliseconds --nocapture`

@@ -1,13 +1,13 @@
 //! Reveal, version, trash and the icon, for an application bundle.
 //!
-//! The AppKit calls behind [`Bundles`], and nothing else — the bundle *size* is a
+//! The AppKit calls behind [`Bundles`], and nothing else, the bundle *size* is a
 //! `std::fs` walk and lives in `actions::appverbs` so it can be tested without a Mac.
 //!
 //! None of these spawns a process. That is why the verbs above them declare no
 //! `Permission::Shell`, unlike `apps::AppAction`, which runs `/usr/bin/open`.
 
 use crate::platform::{Bundles, PlatformError, Result};
-// `AnyThread` is what provides `NSBitmapImageRep::alloc` — and its name is the statement
+// `AnyThread` is what provides `NSBitmapImageRep::alloc`, and its name is the statement
 // that matters here: objc2 marks a main-thread-only class with `MainThreadOnly` instead,
 // and nothing in the icon path carries that marker. That is the compiler agreeing that the
 // rasterisation below can run on whatever thread the icon cache gives it.
@@ -54,7 +54,7 @@ impl Bundles for MacBundles {
         // non-activating `NSPanel` sitting above the normal window level. So Finder
         // dutifully opened a window *behind* Dibs and nothing appeared to happen.
         //
-        // This one is documented to display the URLs **and activate the Finder** — the
+        // This one is documented to display the URLs **and activate the Finder**, the
         // activation is in the selector name, and it is the half that was missing.
         let url = NSURL::fileURLWithPath(&ns_path(path));
         let urls = NSArray::from_slice(&[&*url]);
@@ -98,7 +98,7 @@ impl Bundles for MacBundles {
 
     fn open_url(&self, url: &str) -> Result<()> {
         // The allowlist lives here rather than at the call site, so every route to this
-        // capability is bounded by it — a verb, a command, or whatever asks next. Clip text is
+        // capability is bounded by it, a verb, a command, or whatever asks next. Clip text is
         // arbitrary data from another application; a scheme that is not one of these three does
         // not get handed to Launch Services.
         const ALLOWED: &[&str] = &["http://", "https://", "mailto:"];
@@ -145,7 +145,7 @@ impl Bundles for MacBundles {
         // otherwise paint that generic mark in its row, which reads as a bug in Dibs rather
         // than as a stale list. Same trap `reveal` records above, same answer.
         //
-        // Only *absence* is filtered, and that is deliberate — see the trait's docs for the
+        // Only *absence* is filtered, and that is deliberate, see the trait's docs for the
         // measurement. A path that exists but is not a usable bundle gets the generic
         // application icon, which is what the rest of macOS shows for it.
         if edge == 0 || std::fs::symlink_metadata(path).is_err() {
@@ -157,7 +157,7 @@ impl Bundles for MacBundles {
     }
 }
 
-/// An icon drawn into an `edge` × `edge` bitmap and encoded as PNG — the half of [`MacBundles`]'s
+/// An icon drawn into an `edge` × `edge` bitmap and encoded as PNG, the half of [`MacBundles`]'s
 /// `icon_png` after the image is in hand, shared with a System Settings pane's declared-type icon
 /// (`system_settings.rs`). Runs on any thread, for the reason `AnyThread` above gives.
 pub(crate) fn image_png(icon: &objc2_app_kit::NSImage, edge: u32) -> Option<Vec<u8>> {
@@ -165,7 +165,7 @@ pub(crate) fn image_png(icon: &objc2_app_kit::NSImage, edge: u32) -> Option<Vec<
     //
     // That was the first design and it is a trap: an icon `NSImage` carries around
     // thirty representations from 16 px to 2048 px and `TIFFRepresentation`
-    // serialises every one of them — 73,949,448 bytes for Calculator alone,
+    // serialises every one of them: 73,949,448 bytes for Calculator alone,
     // measured. Drawing asks AppKit to pick the right representation for the rect
     // and hands back a few kilobytes.
     let side = f64::from(edge);
@@ -235,7 +235,7 @@ mod tests {
     /// The pre-check, which is the half of `reveal` that is testable without a Finder.
     ///
     /// Worth its own test because it is the difference between a verb that reports "the
-    /// launcher's list is out of date" and one that silently does nothing —
+    /// launcher's list is out of date" and one that silently does nothing:
     /// `activateFileViewerSelectingURLs:` returns `void`, so a missing bundle produces no
     /// error of its own.
     #[test]
@@ -249,7 +249,7 @@ mod tests {
     ///
     /// `/System/Applications/Calculator.app` ships a binary `Info.plist`, which is the
     /// whole reason this goes through AppKit rather than reusing `apps::display_name`'s
-    /// XML sniffing — so a pass here is evidence about the *binary* plist path.
+    /// XML sniffing, so a pass here is evidence about the *binary* plist path.
     #[test]
     fn a_system_bundles_version_is_readable() {
         let calculator = Path::new("/System/Applications/Calculator.app");
@@ -309,7 +309,7 @@ mod tests {
     /// blocking pool so a keystroke never waits on Icon Services, and that is only legal
     /// because nothing in the chain is main-thread-only (`NSGraphicsContext`'s current
     /// context is per *thread*, which is the mechanism). Cheap to pin, and the failure it
-    /// would catch — an AppKit assertion or a blank bitmap — is otherwise invisible until
+    /// would catch, an AppKit assertion or a blank bitmap, is otherwise invisible until
     /// it happens on a user's machine.
     #[test]
     fn an_icon_is_identical_when_rasterised_off_the_main_thread() {
@@ -333,7 +333,7 @@ mod tests {
     /// Ignored rather than deleted for the same reason as `reveal_activates_finder` below:
     /// no assertion can see whether the picture is the *right* picture. A PNG signature
     /// and a byte count pass just as happily for a blank bitmap, a 1-pixel smear or the
-    /// generic document icon — which is precisely the failure this file's existence check
+    /// generic document icon, which is precisely the failure this file's existence check
     /// exists to prevent, and the one a reviewer should check with their eyes once.
     #[test]
     #[ignore = "writes PNGs for a human to inspect; run explicitly"]

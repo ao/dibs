@@ -1,4 +1,4 @@
-//! The environment a command runs in: the user's login shell's, captured once — and nothing of
+//! The environment a command runs in: the user's login shell's, captured once, and nothing of
 //! Dibs's.
 //!
 //! ## Why capture it
@@ -8,9 +8,9 @@
 //! user's shell builds the real environment in `~/.zprofile` and `~/.zshrc` (Homebrew's
 //! `shellenv`, nvm, pyenv, asdf, `PATH` edits). So Dibs asks that shell, once, to print its
 //! environment: `$SHELL -l -i -c 'printf <marker>; env -0'`, stdin `/dev/null`, ten seconds at
-//! most — the way VS Code resolves a shell environment for the same reason.
+//! most, the way VS Code resolves a shell environment for the same reason.
 //!
-//! - **`-l -i`**: login *and* interactive, so both `.zprofile` and `.zshrc` run — most `PATH`
+//! - **`-l -i`**: login *and* interactive, so both `.zprofile` and `.zshrc` run, most `PATH`
 //!   edits live in the second.
 //! - **The marker** separates what the rc files print (a motd, `fortune`, a warning) from the
 //!   environment that follows it, and **`env -0`** separates variables with NULs, so a value with a
@@ -20,13 +20,13 @@
 //! - **The capture's own environment is the minimal one** ([`base_env`]), not Dibs's, so the
 //!   result is the user's shell's and not a copy of whatever launched Dibs.
 //!
-//! When that fails — a shell that hangs, prints nothing, or is not there — [`fallback`] builds one
+//! When that fails, a shell that hangs, prints nothing, or is not there, [`fallback`] builds one
 //! from `path_helper -s` (the system's `/etc/paths`) and `/opt/homebrew/bin`, and says so.
 //!
 //! ## What a child gets (safety rule 7)
 //!
 //! [`child_env`]: the captured variables, minus the ones that describe a terminal Dibs is not or
-//! belong to Dibs ([`DROP`], [`DROP_PREFIXES`]), plus [`OVERLAY`] — `PAGER=cat` and friends,
+//! belong to Dibs ([`DROP`], [`DROP_PREFIXES`]), plus [`OVERLAY`]: `PAGER=cat` and friends,
 //! which make a program that would wait on a terminal print and exit instead. The runner clears
 //! the environment before applying it (`run.rs`), so **nothing of Dibs's own process reaches a
 //! command**: not a provider key, not the AWS profile Bedrock was configured with, not
@@ -97,12 +97,12 @@ pub const DROP_PREFIXES: &[&str] = &["DIBS_", "TAURI_", "__CF", "WEBKIT_", "RUST
 ///
 /// - `PAGER`, `GIT_PAGER`, `MANPAGER` = `cat`: `git log` and `man` print rather than wait in `less`.
 /// - `GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`: git fails rather than ask for a password
-///   on a terminal there is not (safety rule 5 — Dibs never handles one).
+///   on a terminal there is not (safety rule 5: Dibs never handles one).
 /// - `SSH_ASKPASS_REQUIRE=never`: ssh under git fails rather than putting up an askpass dialog.
 /// - `TERM=dumb`, `NO_COLOR=1`, `CLICOLOR=0`: fewer escape sequences to strip.
 /// - `HOMEBREW_NO_ENV_HINTS=1`: no hint paragraphs in the output that is pasted.
 /// - `ZSH_TMUX_AUTOSTART=false`: with "Load aliases" a command runs in `zsh -i`, whose `.zshrc`
-///   would otherwise start tmux under oh-my-zsh's plugin and never return — the capture's guard,
+///   would otherwise start tmux under oh-my-zsh's plugin and never return, the capture's guard,
 ///   kept for every run.
 pub const OVERLAY: &[(&str, &str)] = &[
     ("ZSH_TMUX_AUTOSTART", "false"),
@@ -145,7 +145,7 @@ impl LoginEnv {
     }
 }
 
-/// The variables the capture process itself starts with — what launchd would give a login, and
+/// The variables the capture process itself starts with, what launchd would give a login, and
 /// nothing of Dibs's.
 pub fn base_env(identity: &Identity) -> Vec<(OsString, OsString)> {
     let mut env = vec![
@@ -170,7 +170,7 @@ pub fn base_env(identity: &Identity) -> Vec<(OsString, OsString)> {
     env
 }
 
-/// Who the user is, for [`base_env`] — read once from this process's own environment and the
+/// Who the user is, for [`base_env`], read once from this process's own environment and the
 /// password database, never from anything a command could have set.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
@@ -180,13 +180,13 @@ pub struct Identity {
     pub tmpdir: Option<PathBuf>,
     pub lang: Option<String>,
     /// The ssh agent launchd gave this login (`SSH_AUTH_SOCK`), handed on so `git push` over ssh
-    /// works from a command — a socket path, not a secret; the agent asks before it signs.
+    /// works from a command, a socket path, not a secret; the agent asks before it signs.
     pub ssh_auth_sock: Option<OsString>,
 }
 
 impl Identity {
     /// This user. `$SHELL` when it names an absolute path that exists, else the password
-    /// database's shell, else `/bin/zsh` — macOS's default since Catalina.
+    /// database's shell, else `/bin/zsh`, macOS's default since Catalina.
     pub fn current() -> Self {
         let from_env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty());
         let (pw_home, pw_shell, pw_user) = password_entry();
@@ -252,7 +252,7 @@ pub fn capture_argv(shell: &Path) -> Vec<OsString> {
 }
 
 /// The environment in a capture's stdout: the NUL-separated `KEY=value` pairs after the **last**
-/// marker. `None` when there is no marker — the shell died before it got that far.
+/// marker. `None` when there is no marker, the shell died before it got that far.
 pub fn parse_env_output(stdout: &[u8]) -> Option<BTreeMap<OsString, OsString>> {
     let marker = MARKER.as_bytes();
     let at = stdout.windows(marker.len()).rposition(|w| w == marker)?;
@@ -322,7 +322,7 @@ const POSIX_SHELLS: &[&str] = &["zsh", "bash", "sh", "dash", "ksh", "mksh", "ash
 
 /// The shell a command runs in: the login shell when it reads POSIX syntax, else `/bin/zsh`. A
 /// fish, nu or xonsh user's `!cmd` would otherwise be read by a different grammar from the one
-/// it was classified in — `fish -c 'a; b'` is fine, but quoting, `$(…)` and `&&` are not the same.
+/// it was classified in: `fish -c 'a; b'` is fine, but quoting, `$(…)` and `&&` are not the same.
 pub fn posix_shell(login: &Path) -> PathBuf {
     let name = login.file_name().and_then(|n| n.to_str()).unwrap_or("");
     if POSIX_SHELLS.contains(&name) {
@@ -332,7 +332,7 @@ pub fn posix_shell(login: &Path) -> PathBuf {
     }
 }
 
-/// The complete environment of a command run in `cwd` — the runner clears the child's environment
+/// The complete environment of a command run in `cwd`, the runner clears the child's environment
 /// and applies exactly this.
 pub fn child_env(login: &LoginEnv, cwd: &Path) -> Vec<(OsString, OsString)> {
     let mut vars: BTreeMap<OsString, OsString> = login

@@ -23,7 +23,7 @@
 //! different answers for BYTE-IDENTICAL input. `tests::two_criteria_demand_different_answers_for_identical_bytes`
 //! constructs the identical pair and proves it. The trailer is one way out; a second checksum over
 //! the header alone is another. The specs choose neither, and this model does not get to decide for
-//! them — it only shows that something must be chosen.
+//! them, it only shows that something must be chosen.
 
 use crate::crc::crc32_parts;
 
@@ -312,7 +312,7 @@ mod tests {
         assert_eq!(r.stop, Stop::UnsupportedFormat { got: 2 });
     }
 
-    /// `DIBS-M57` criterion 3, in the SEALED case — the only case in which it can pass. A complete
+    /// `DIBS-M57` criterion 3, in the SEALED case, the only case in which it can pass. A complete
     /// two-record segment whose first length field has had its high byte raised returns 0 records
     /// and reports damage, not a truncated tail.
     #[test]
@@ -362,7 +362,7 @@ mod tests {
 
         // Fixture B, `DIBS-496` criterion 1's shape: a record that genuinely declares 131,572 bytes
         // and whose first 500 have arrived. Its checksum is whatever the writer computed over the
-        // whole payload — unknowable from a prefix — so we write fixture A's checksum into it,
+        // whole payload, unknowable from a prefix, so we write fixture A's checksum into it,
         // which a real writer could legitimately have produced.
         let mut b = file_header();
         let mut header6 = vec![KIND_CLIP, 0u8];

@@ -1,10 +1,10 @@
-//! Reading a file's contents for a verb — Copy contents, SHA-256, Ask about it — and the rule
+//! Reading a file's contents for a verb, Copy contents, SHA-256, Ask about it, and the rule
 //! that governs every such read: **a placeholder is never read without the user's OK.**
 //!
 //! A file in OneDrive or iCloud whose bytes are not on this Mac (`SF_DATALESS`) is downloaded by
 //! the first read of it. So each read here takes a [`Download`]: `Refuse` (the default, what
 //! every verb starts with) answers [`ReadError::NotHere`], which the panel turns into "it is in
-//! OneDrive, not on this Mac — download it?", and only the user's yes comes back as `Allow`.
+//! OneDrive, not on this Mac, download it?", and only the user's yes comes back as `Allow`.
 //!
 //! Only regular files are read, through [`super::disk::checked_regular`] and
 //! [`super::disk::open_checked_regular`] (no FIFO, no device, never a blocking `open`), and never
@@ -446,7 +446,7 @@ mod tests {
 
     /// A real OneDrive or iCloud placeholder, on the Mac that has one: listing its folder judges it
     /// without reading it, every verb's read refuses it, and afterwards it is **still** a
-    /// placeholder — nothing was downloaded. `#[ignore]`d: it needs a cloud folder with a file in
+    /// placeholder, nothing was downloaded. `#[ignore]`d: it needs a cloud folder with a file in
     /// it whose bytes are not on this Mac (`cargo test -- --ignored a_real_cloud_placeholder`).
     #[cfg(target_os = "macos")]
     #[test]

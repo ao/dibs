@@ -2,7 +2,7 @@
 //!
 //! Two families in one table, because they are one family from the palette's point of view:
 //! things you do that are not about a clip. *Lock Screen*, *Mute*, *Empty Trash*, *Left
-//! Half*. Every one is [`ActionKind::Global`] — it needs no noun, which is exactly why it
+//! Half*. Every one is [`ActionKind::Global`], it needs no noun, which is exactly why it
 //! could not be a `Transform` and why it is not an [`AppVerb`](super::appverbs::AppVerb)
 //! either.
 //!
@@ -10,15 +10,15 @@
 //!
 //! Every row makes a native call, so like the app verbs these cannot be a table of pure
 //! functions: each carries an `Arc<dyn SystemControls>` and an `Arc<dyn Windows>`, bundled at
-//! call time into a [`Machine`]. That is also what makes them testable — [`fake::FakeSystem`]
+//! call time into a [`Machine`]. That is also what makes them testable: [`fake::FakeSystem`]
 //! and [`fake::FakeWindows`] record what was asked of them, so
 //! `muting_a_muted_mac_unmutes_it` asserts on the *decision* rather than on the machine the
 //! test happens to run on.
 //!
 //! ## Why some of them declare `Permission::Shell` and what that costs
 //!
-//! Seven of the sixteen system verbs spawn exactly one process with a fixed argument vector
-//! — `osascript`, `screencapture`, `shortcuts`. There is no public API for restarting a Mac,
+//! Seven of the sixteen system verbs spawn exactly one process with a fixed argument vector:
+//! `osascript`, `screencapture`, `shortcuts`. There is no public API for restarting a Mac,
 //! for setting the system appearance, or for Focus; `platform::macos::system`'s header has
 //! the table of what each alternative would have cost. Spawning is the same thing
 //! `apps::AppAction` does for `/usr/bin/open`, so these declare the same
@@ -26,11 +26,11 @@
 //!
 //! **This is not free.** `actions::resolve` hands every *registry* action
 //! [`Grants::none`](super::Grants::none), so a `Shell` verb reached that way refuses itself
-//! with a `PermissionDenied` naming the permission — visibly, not silently, but it refuses.
+//! with a `PermissionDenied` naming the permission, visibly, not silently, but it refuses.
 //! [`grants`] is what a caller passes on the run path to make those seven work; see its docs.
 //! The nine native verbs and all twelve window verbs declare nothing and work either way.
 //!
-//! Window management needs the Accessibility permission, which is not a `Permission` at all —
+//! Window management needs the Accessibility permission, which is not a `Permission` at all,
 //! it is granted by the OS rather than by Dibs, so it cannot be declared here. It is
 //! checked before every placement and reported as [`ACCESSIBILITY_HINT`]. A window verb that
 //! silently did nothing is the bug class this codebase has shipped twice in a week.
@@ -155,7 +155,7 @@ pub fn all(controls: Arc<dyn SystemControls>, windows: Arc<dyn Windows>) -> Vec<
 
 /// The capabilities the seven spawning verbs need, for whoever owns the run path.
 ///
-/// `Grants::none().grant(Permission::Shell)` — nothing more. Deliberately a function here
+/// `Grants::none().grant(Permission::Shell)`: nothing more. Deliberately a function here
 /// rather than a `Grants` built at the call site, so that the set is defined next to the
 /// [`SHELL`] table it has to match and an audit has one name to grep for.
 ///
@@ -163,7 +163,7 @@ pub fn all(controls: Arc<dyn SystemControls>, windows: Arc<dyn Windows>) -> Vec<
 /// from whichever *source* produced the action precisely so that permitting one thing does
 /// not permit another: a future `json.jq` runs an arbitrary binary over clipboard content and
 /// must stay refused. Handing this to every registry action would undo that, and there is a
-/// test in `actions::mod` named for it —
+/// test in `actions::mod` named for it:
 /// `a_registry_action_never_inherits_a_capability_granted_for_a_source`.
 pub fn grants() -> Grants {
     Grants::none().grant(Permission::Shell)
@@ -181,8 +181,8 @@ static SHELL: &[Permission] = &[Permission::Shell];
 
 /// The message a window verb gives when Accessibility has not been granted.
 ///
-/// It names the pane, because "accessibility permission not granted" — [`PlatformError`]'s
-/// own wording — does not tell anyone what to do, and an unhelpful message is only marginally
+/// It names the pane, because "accessibility permission not granted", [`PlatformError`]'s
+/// own wording, does not tell anyone what to do, and an unhelpful message is only marginally
 /// better than the silent no-op it replaced.
 pub const ACCESSIBILITY_HINT: &str = "Dibs needs the Accessibility permission to move \
      another application's window. Grant it in System Settings → Privacy & Security → \
@@ -190,7 +190,7 @@ pub const ACCESSIBILITY_HINT: &str = "Dibs needs the Accessibility permission to
 
 /// How much one press of Volume Up or Volume Down moves the slider.
 ///
-/// A sixteenth, which is what the keyboard's own volume keys do — so holding ⌘K's verb and
+/// A sixteenth, which is what the keyboard's own volume keys do, so holding ⌘K's verb and
 /// holding F12 feel like the same control rather than two.
 pub const VOLUME_STEP: f64 = 1.0 / 16.0;
 
@@ -467,8 +467,8 @@ static VERBS: &[Spec] = &[
         run: |m| {
             m.controls.screenshot_region().map_err(platform_error)?;
             // `Close` is load-bearing here rather than tidy: the region selector is a
-            // full-screen overlay, and Dibs's panel sits *above* the normal window level
-            // — so a panel left open would be in the middle of the thing being framed.
+            // full-screen overlay, and Dibs's panel sits *above* the normal window level,
+            // so a panel left open would be in the middle of the thing being framed.
             Ok(ActionResult::Close)
         },
     },
@@ -607,7 +607,7 @@ fn platform_error(err: PlatformError) -> ActionError {
 /// Move the volume by `delta`, and say where it landed.
 ///
 /// Raising the volume also unmutes. A muted Mac whose volume goes from 40% to 46% in silence
-/// is the thing people report as "volume up doesn't work" — the slider moved and nothing
+/// is the thing people report as "volume up doesn't work", the slider moved and nothing
 /// came out. Lowering does *not* mute at zero, because a user turning the volume down has
 /// not asked for the mute indicator to appear in their menu bar.
 fn adjust_volume(controls: &dyn SystemControls, delta: f64) -> Result<ActionResult> {
@@ -654,8 +654,8 @@ fn move_to_next_display(windows: &dyn Windows) -> Result<ActionResult> {
 
 /// Place a window, then check what actually happened and correct it.
 ///
-/// The second placement is the point. An application may refuse the size it was given —
-/// Calculator has a minimum width, a terminal quantises to whole character cells — and a
+/// The second placement is the point. An application may refuse the size it was given,
+/// Calculator has a minimum width, a terminal quantises to whole character cells, and a
 /// window that came back *wider* than the right half it asked for now hangs off the edge of
 /// the display, which is the one thing `geometry` exists to prevent. So the achieved size is
 /// re-fitted through [`fit_actual`] and, only if that moves the origin, written again.
@@ -669,7 +669,7 @@ fn settle(windows: &dyn Windows, want: Rect, screen: Rect) -> Result<ActionResul
     }
 
     // No toast. The user is looking at the window that just moved, and a toast per keystroke
-    // on a verb people press all day is noise — `Close` gets the panel out of the way so
+    // on a verb people press all day is noise: `Close` gets the panel out of the way so
     // they can see the result, which is the same choice `app.reveal` makes.
     Ok(ActionResult::Close)
 }
@@ -734,7 +734,7 @@ pub fn slot_frame(slot: Slot, fraction: f64, window: Rect, screen: Rect) -> Rect
             let height = h * fraction;
             Rect::new(screen.x, screen.bottom() - height, w, height)
         }
-        // The quarters do not cycle, so they ignore `fraction` — a quarter that could
+        // The quarters do not cycle, so they ignore `fraction`, a quarter that could
         // become two thirds of a quarter is not a shape anyone asked for.
         Slot::TopLeftQuarter => Rect::new(screen.x, screen.y, w / 2.0, h / 2.0),
         Slot::TopRightQuarter => Rect::new(screen.x + w / 2.0, screen.y, w / 2.0, h / 2.0),
@@ -777,7 +777,7 @@ pub fn is_cyclable(slot: Slot) -> bool {
 ///
 /// Derived from where the window is now, and deliberately not from a counter. A counter would
 /// be wrong the moment the user dragged the window, resized it, or ran a different verb in
-/// between — all of which happen constantly — and it would also make two windows share one
+/// between, all of which happen constantly, and it would also make two windows share one
 /// cycle position. The window's own frame is the state.
 pub fn next_fraction(slot: Slot, window: Rect, screen: Rect) -> f64 {
     if !is_cyclable(slot) {
@@ -788,7 +788,7 @@ pub fn next_fraction(slot: Slot, window: Rect, screen: Rect) -> f64 {
         .position(|fraction| same_frame(slot_frame(slot, *fraction, window, screen), window))
     {
         Some(index) => CYCLE[(index + 1) % CYCLE.len()],
-        // Not currently in the cycle at all — the window is wherever the user left it — so
+        // Not currently in the cycle at all, the window is wherever the user left it, so
         // the first press means a half.
         None => CYCLE[0],
     }
@@ -814,7 +814,7 @@ pub fn fit_actual(requested: Rect, actual: (f64, f64), screen: Rect) -> Rect {
 
 /// The next display around, and where the window should land on it.
 ///
-/// `None` when there is only one display — the caller says so rather than doing nothing.
+/// `None` when there is only one display, the caller says so rather than doing nothing.
 ///
 /// The window keeps its *proportions*, not its size: a window filling half of a 1512-point
 /// laptop screen should fill half of the 2560-point monitor it is thrown at, and a window
@@ -880,8 +880,8 @@ pub(crate) mod fake {
     //! costs nothing but a `use`.
     //!
     //! Recording, not merely answering: five of these verbs are destructive, and the property
-    //! worth asserting about *Empty Trash* is not what it returned but **which calls it made**
-    //! — a fake that answered `Ok(())` could not tell a refused verb from a performed one.
+    //! worth asserting about *Empty Trash* is not what it returned but **which calls it made**,
+    //! a fake that answered `Ok(())` could not tell a refused verb from a performed one.
 
     use super::*;
     use crate::platform::{Appearance, Result as PlatformResult, WindowSnapshot};
@@ -935,7 +935,7 @@ pub(crate) mod fake {
             }
         }
 
-        /// A Mac that will not say what state it is in — no audio device, a Finder that did
+        /// A Mac that will not say what state it is in, no audio device, a Finder that did
         /// not answer. Every toggle has to refuse rather than guess.
         pub fn silent() -> Self {
             let fake = Self::new();
@@ -947,7 +947,7 @@ pub(crate) mod fake {
             fake
         }
 
-        /// A Mac where every setter fails — a read-only Trash, a refused Apple event.
+        /// A Mac where every setter fails, a read-only Trash, a refused Apple event.
         pub fn failing(reason: &str) -> Self {
             let fake = Self::new();
             *fake.fails_with.lock().unwrap() = Some(reason.to_owned());
@@ -998,7 +998,7 @@ pub(crate) mod fake {
 
         fn record(&self, call: Call) -> PlatformResult<()> {
             // Refused *before* recording, so a failed write never looks like a performed
-            // one — the same order `FakeBundles::trash` uses.
+            // one, the same order `FakeBundles::trash` uses.
             if let Some(reason) = self.fails_with.lock().unwrap().clone() {
                 return Err(PlatformError::Failed(reason));
             }
@@ -1135,7 +1135,7 @@ pub(crate) mod fake {
             }
         }
 
-        /// An application that will not shrink past this size — Calculator, a terminal.
+        /// An application that will not shrink past this size: Calculator, a terminal.
         pub fn refusing_to_shrink_below(mut self, width: f64, height: f64) -> Self {
             self.min_size = (width, height);
             self
@@ -1346,7 +1346,7 @@ mod tests {
 
     #[test]
     fn pressing_left_half_again_narrows_to_two_thirds_then_a_third_then_back_to_a_half() {
-        // The state is the window, not a counter — see `next_fraction`. So this walks the
+        // The state is the window, not a counter, see `next_fraction`. So this walks the
         // cycle by feeding each result back in, which is exactly what a user pressing the
         // same chord four times does.
         let mut current = window();
@@ -1414,7 +1414,7 @@ mod tests {
     fn a_window_bigger_than_the_screen_is_shrunk_rather_than_left_over_the_edge() {
         // `clamp_into` shrinks as well as slides, which is why nothing here writes a second
         // clamp. Reproduced at this layer because a window verb is the one place a frame
-        // larger than the display is *routine* — an app with a 2000-point minimum width on
+        // larger than the display is *routine*, an app with a 2000-point minimum width on
         // a 1512-point laptop.
         let fitted = fit_actual(laptop(), (2000.0, 1200.0), laptop());
 
@@ -1472,7 +1472,7 @@ mod tests {
 
     #[test]
     fn a_zero_sized_screen_does_not_produce_a_frame_full_of_not_a_number() {
-        // `visibleFrame` has been observed zero-sized during display reconfiguration — a
+        // `visibleFrame` has been observed zero-sized during display reconfiguration, a
         // monitor waking, a resolution change. A NaN frame is worse than a wrong one: every
         // comparison against it answers `false`, so the clamp silently passes it through
         // and the window vanishes.
@@ -1567,8 +1567,8 @@ mod tests {
 
     #[test]
     fn no_verb_declares_a_permission_beyond_shell() {
-        // `Fs` and `Net` cannot be honest here — `needs` returns a `&'static [Permission]`
-        // and an `Fs` grant would have to name a path — and nothing in this file touches the
+        // `Fs` and `Net` cannot be honest here, `needs` returns a `&'static [Permission]`
+        // and an `Fs` grant would have to name a path, and nothing in this file touches the
         // network. So `Shell` is the only permission this namespace may ever want.
         for verb in verbs() {
             for permission in verb.needs() {
@@ -1579,7 +1579,7 @@ mod tests {
 
     #[test]
     fn a_spawning_verb_is_refused_rather_than_run_when_shell_is_not_granted() {
-        // What `Grants::none()` — which is what `resolve` hands a registry action — does to
+        // What `Grants::none()`, which is what `resolve` hands a registry action, does to
         // these seven today. It is a visible refusal naming the permission, not a silent
         // no-op, and `grants()` is what makes it run.
         let controls = Arc::new(FakeSystem::new());
@@ -1641,7 +1641,7 @@ mod tests {
     #[test]
     fn every_verb_is_searchable_by_a_word_someone_would_type() {
         // Nobody types "system.displaysleep". They type "screen off", "reboot", "louder",
-        // "snip" — and `keywords` is the only reason those find anything.
+        // "snip", and `keywords` is the only reason those find anything.
         let by_word = |word: &str| {
             verbs()
                 .iter()
@@ -1670,7 +1670,7 @@ mod tests {
     fn merely_offering_the_verbs_never_touches_the_machine() {
         // Ranking runs on every keystroke and reads `id`, `title`, `keywords`, `icon`,
         // `kind` and `destructive` off every candidate. If any of those read the platform,
-        // opening the palette would change the volume — so the fake asserts it was not
+        // opening the palette would change the volume, so the fake asserts it was not
         // called at all.
         let controls = Arc::new(FakeSystem::new());
         let windows = Arc::new(FakeWindows::on(laptop(), window()));
@@ -1847,7 +1847,7 @@ mod tests {
         // The regression this guards is in the reader, one layer down: `boolForKey` on an
         // absent `CreateDesktop` answers `false`, which would make the first press write
         // `true` and show icons that were already showing. The fake models the *documented*
-        // default — shown — so a reader that regressed would fail here too.
+        // default, shown, so a reader that regressed would fail here too.
         let controls = Arc::new(FakeSystem::new());
 
         let result = run("system.desktopicons", controls.clone());
@@ -1986,7 +1986,7 @@ mod tests {
     fn a_window_verb_without_accessibility_names_the_permission_and_moves_nothing() {
         // The bug class this file's window half exists to avoid, asserted from the top: no
         // placement, and a message that names the pane. "accessibility permission not
-        // granted" — the platform's own wording — would technically be a report and would
+        // granted", the platform's own wording, would technically be a report and would
         // still leave the user with nothing to do about it.
         let windows = Arc::new(FakeWindows::denied(laptop(), window()));
         let registry = registry(Arc::new(FakeSystem::new()), windows.clone());

@@ -1,7 +1,7 @@
 //! Remembering where each surface's window was.
 //!
 //! `appearance.popupAt = "lastPosition"` is the shipped default, so this is not a
-//! nicety — it is how the panel behaves out of the box. The user drags the panel
+//! nicety, it is how the panel behaves out of the box. The user drags the panel
 //! once to where they like it and it stays there, across restarts.
 //!
 //! Position is stored as a **fraction of the screen**, not as pixels. Absolute
@@ -35,7 +35,7 @@ pub struct WindowGeometry {
     ///
     /// They used to be physical pixels, and that is the bug a tester hit on 2026-10-22: a
     /// size saved on a 1× display (860×800 pixels = 860×800 points) came back on the 2×
-    /// laptop screen as 860×800 *pixels* — 430×400 points, half size — and the panel could
+    /// laptop screen as 860×800 *pixels*, 430×400 points, half size, and the panel could
     /// not be resized to undo it. Points mean the same size on every display. A size from
     /// an older file says nothing about which display it was measured on, so it is not
     /// guessed at: [`WindowGeometry::size_in_points`] ignores it and the window keeps its
@@ -48,7 +48,7 @@ impl WindowGeometry {
     /// Clamp fractions into range and enforce a minimum size.
     ///
     /// Defends against a corrupted settings file putting the panel off-screen or
-    /// at zero size — states a user cannot recover from without editing JSON,
+    /// at zero size, states a user cannot recover from without editing JSON,
     /// because the window they would use to fix it is the broken one.
     pub fn sanitised(self) -> Self {
         Self {
@@ -60,13 +60,13 @@ impl WindowGeometry {
         }
     }
 
-    /// The size to restore, in points — `None` for a size from before 0.1.6, which was
+    /// The size to restore, in points: `None` for a size from before 0.1.6, which was
     /// measured in pixels on an unknown display (see [`WindowGeometry::points`]), and `None` for
     /// one below the panel's minimum (`geometry::MIN_PANEL_SIZE`).
     ///
     /// The second is not hypothetical. 0.1.6 to 0.1.8 saved 0×0: a 0×0 `visibleFrame` while a
     /// display reconfigured clamped the panel to nothing, and blur wrote that down. A size the
-    /// user cannot drag the window down to is not theirs, so it is not restored — the window keeps
+    /// user cannot drag the window down to is not theirs, so it is not restored, the window keeps
     /// its configured size, 860×800, rather than coming back at the minimum.
     pub fn size_in_points(&self) -> Option<(f64, f64)> {
         let (min_width, min_height) = crate::platform::geometry::MIN_PANEL_SIZE;
@@ -75,7 +75,7 @@ impl WindowGeometry {
     }
 
     /// Where this puts a window on a monitor whose top-left corner is at `origin` and which
-    /// measures `size`, both in points — the same fraction of it that was saved.
+    /// measures `size`, both in points, the same fraction of it that was saved.
     pub fn placed_on(&self, origin: (f64, f64), size: (f64, f64)) -> Restored {
         Restored {
             origin: (
@@ -148,8 +148,8 @@ impl WindowState {
         // that fails to parse on next launch. Deliberately *not* flushed, unlike
         // `settings.json`: this runs every time a panel loses focus (`lib.rs`'s
         // `Focused(false)` arm, on the main thread), a flush costs ~6 ms, and what a
-        // kernel panic or power loss can do to it without one — lose the newest
-        // position, or leave a file `load` cannot parse and so ignores — costs the user
+        // kernel panic or power loss can do to it without one, lose the newest
+        // position, or leave a file `load` cannot parse and so ignores, costs the user
         // one drag of the panel. Owner-only (0600), like everything in the directory.
         crate::private_files::replace(
             &self.path,
@@ -168,7 +168,7 @@ impl WindowState {
 /// and each save is a JSON write plus a rename.
 ///
 /// `chosen` is the size to keep, in points, when the panel knows it better than the window's
-/// measurement — the user's size, while a small screen has forced a smaller one
+/// measurement, the user's size, while a small screen has forced a smaller one
 /// (`geometry::ChosenSize`). Saving the measurement there shrank the panel for good.
 pub fn save(
     state: &WindowState,
@@ -195,7 +195,7 @@ pub fn save(
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
 
     // Points: what the window measures on the display it is on now, divided by that display's
-    // scale (`WindowGeometry::points`) — unless the panel says the user chose otherwise.
+    // scale (`WindowGeometry::points`), unless the panel says the user chose otherwise.
     let (width, height) = chosen.unwrap_or((
         f64::from(size.width) / scale,
         f64::from(size.height) / scale,
@@ -211,7 +211,7 @@ pub fn save(
     state.put(surface, geometry)
 }
 
-/// Where a surface's remembered geometry puts its window now — `Ok(None)` when nothing was
+/// Where a surface's remembered geometry puts its window now: `Ok(None)` when nothing was
 /// saved, and the caller falls back to the configured popup position.
 ///
 /// Computed here and applied by the panel (`MacPanel::restore`), on the `NSPanel` itself. This
@@ -352,7 +352,7 @@ mod tests {
     }
 
     /// A remembered position is the same fraction of whichever monitor it comes back on, in
-    /// points — here a second display to the right of a laptop, the case where an origin of
+    /// points, here a second display to the right of a laptop, the case where an origin of
     /// zero would be assumed and wrong.
     #[test]
     fn a_restored_position_is_the_saved_fraction_of_the_monitor_in_points() {

@@ -19,7 +19,7 @@
   says sync keeps a copy only once another Mac joins or the user asks for one (`sync.backup`).
 
   Calendars and Reminders are EventKit (src-tauri/src/agenda/): the *FullAccess* keys are macOS 14+'s, the
-  plain ones macOS 13's older single grant — without the one for the running OS, EventKit's
+  plain ones macOS 13's older single grant, without the one for the running OS, EventKit's
   request ends the process rather than asking.
 -->
 <plist version="1.0">

@@ -12,7 +12,7 @@
 //!   * it writes nothing to SQLite and names no migration. The lattice this file joins is stored
 //!     by `sync::persist`, in the `sync_*` tables of migration 10 (`LATEST_VERSION` 10 in
 //!     `src-tauri/src/store/migrations.rs`; 8 is the history-order indexes, DIBS-084, 9 the delete
-//!     window, DIBS-M55, and 10's sync half is `persist::SYNC_SCHEMA`) — the LATTICE, never the
+//!     window, DIBS-M55, and 10's sync half is `persist::SYNC_SCHEMA`), the LATTICE, never the
 //!     rows. The merge resolves records into VALUES.
 //!   * it does not apply anything. The apply step is `sync::apply` (the pure plan) and
 //!     `sync::store_history` (its executor), which writes through `store/`'s own functions so the
@@ -27,35 +27,35 @@
 //!
 //! THE RULES IMPLEMENTED HERE, each with the criterion that fixes it:
 //!   * existence is a union over the content hash; `first_copied_at` is a min and `last_copied_at`
-//!     a max — `DIBS-M62` criteria 1-2, `DIBS-496` criterion 3.
+//!     a max: `DIBS-M62` criteria 1-2, `DIBS-496` criterion 3.
 //!   * deletion is a hash-keyed 2P-Set whose tombstone loses only to a STRICTLY greater existence
-//!     stamp — `DIBS-M63` criteria 1-4, and criterion 6 for the field edit above a tombstone.
+//!     stamp: `DIBS-M63` criteria 1-4, and criterion 6 for the field edit above a tombstone.
 //!   * five stamps, independent per field: `existence_lamport` plus `pinned_stamp`, `alias_stamp`,
-//!     `label_stamp`, `secret_stamp` — `DIBS-M65` criteria 1-7. A pin at stamp 5 does not take a
+//!     `label_stamp`, `secret_stamp`: `DIBS-M65` criteria 1-7. A pin at stamp 5 does not take a
 //!     label written at stamp 4, which is the single most important behaviour in this file.
 //!   * `secret` is a max-register whose EQUAL-counter tie resolves to HIDDEN, compared
-//!     counter-then-value and NEVER as one packed string — `DIBS-M65` criterion 7.
+//!     counter-then-value and NEVER as one packed string: `DIBS-M65` criterion 7.
 //!   * `copy_count` is a per-device G-Counter generation-keyed on `incarnation`, summed across
-//!     devices — `DIBS-M62` criterion 1 as amended, reconciled with `DIBS-M63` criterion 2.
-//!   * `pin_alias` claims converge on the LETTER, not on the clip — `DIBS-M65` criterion 8.
-//!   * commutative, associative, idempotent, and per-field independent — `DIBS-M66` criteria 1-5.
+//!     devices: `DIBS-M62` criterion 1 as amended, reconciled with `DIBS-M63` criterion 2.
+//!   * `pin_alias` claims converge on the LETTER, not on the clip: `DIBS-M65` criterion 8.
+//!   * commutative, associative, idempotent, and per-field independent: `DIBS-M66` criteria 1-5.
 //!   * AND A FIFTH PROPERTY NO CRITERION NAMES: `merge(A ++ B)` equals
 //!     `merge_into(MergeState::from_resolved(&merge(A)), B)`. The first four are about the ORDER of
 //!     a record set; this one is about the PARTITION, which is what a resume point produces, and it
 //!     is a property a permutation test cannot reach: the thing between the two halves is a resolved
 //!     state, and only a split goes through one. Two defects hid behind
-//!     that gap — a field edit arriving before its own insert was discarded for good, un-hiding a
+//!     that gap, a field edit arriving before its own insert was discarded for good, un-hiding a
 //!     clip the user had hidden, and the uninterpreted count was summed in one path and maxed in
 //!     the other. See [`PendingFields`] and
 //!     `the_resolved_history_does_not_depend_on_where_the_resume_point_fell`. Worth proposing as a
 //!     criterion; not written into the spec by this stream.
 //!
 //!     A THIRD, AND THE LARGEST, HID THERE TOO: `from_resolved` rebuilt the lattice from the rows,
-//!     and the rows are a lossy view of it — one id per hash where the lattice holds a claim per
+//!     and the rows are a lossy view of it, one id per hash where the lattice holds a claim per
 //!     id. Thirteen fields diverged across a resume point. The fix is not a better rebuild but no
 //!     rebuild: a [`ResolvedState`] carries the lattice it was resolved from, and the resume point
-//!     is that lattice. The property is now held at the state level —
-//!     `from_resolved(&resolve(s)) == s` — and `tests/sync_convergence.rs` asserts it, the
+//!     is that lattice. The property is now held at the state level,
+//!     `from_resolved(&resolve(s)) == s`, and `tests/sync_convergence.rs` asserts it, the
 //!     partition property and a 3-5 Mac simulation over generated histories.
 //!
 //! WHAT IS NOT MERGED HERE, and the omission is the privacy fix. `kind`, `preview_text`,
@@ -63,8 +63,8 @@
 //! replaced the whole-record rule for all four on 2026-10-08 because taking `preview_text` whole
 //! from the earlier record "took the plaintext preview from the earlier record for a clip the user
 //! had marked secret on the later one, and both Macs then drew the contents of a hidden clip".
-//! [`ResolvedClip`] carries the INGREDIENTS — the UTI union, the resolved label, the resolved
-//! secret flag, the peer's own preview as an explicit fallback — and a separate still-pure stage
+//! [`ResolvedClip`] carries the INGREDIENTS, the UTI union, the resolved label, the resolved
+//! secret flag, the peer's own preview as an explicit fallback, and a separate still-pure stage
 //! ([`derive_preview_text`]) turns them into a row value using this machine's local text.
 //!
 //! COORDINATION, because this file was written beside a sibling that owns `sync/record.rs`.
@@ -79,7 +79,7 @@
 //! `every_source_file_is_reachable_from_a_module_declaration` is red.
 //!
 //! TWO NAMES NOW EXIST TWICE IN `src/sync/`, measured against the sibling's landed `record.rs`.
-//! Neither is a compile error — they are in sibling modules — and both are a drift hazard:
+//! Neither is a compile error, they are in sibling modules, and both are a drift hazard:
 //!   * `record::Record` (`src/sync/record.rs:249`) is the WIRE record: `{ kind: u8, flags: u8,
 //!     payload: Vec<u8>, ordinal: u32, interpreted: bool }`, and its own doc says "The record enum
 //!     proper is a later stream's" (`record.rs:252`). [`Record`] here is that enum. The recommended
@@ -94,8 +94,8 @@
 //!     the two machines stop agreeing on who wins a tie. Stated here because no spec says it.
 //!
 //! AND THE STEP NEITHER FILE OWNS: `record::Record` stops at `payload: Vec<u8>` and this file
-//! starts at typed values, so the PAYLOAD CODEC — bytes to [`Insert`] / [`Tombstone`] /
-//! [`FieldEdit`] / [`AliasClaim`] — is unimplemented and unassigned in this wave. It is reported
+//! starts at typed values, so the PAYLOAD CODEC, bytes to [`Insert`] / [`Tombstone`] /
+//! [`FieldEdit`] / [`AliasClaim`], is unimplemented and unassigned in this wave. It is reported
 //! rather than invented here, because its versioning (`v` field, unknown-field policy) is a wire
 //! decision and the wire is the sibling's.
 
@@ -105,8 +105,8 @@ use std::fmt;
 // ---------------------------------------------------------------------------------------------
 // Newtypes.
 //
-// Declared here as aliases rather than as newtypes because `sync/mod.rs` — which the layout gives
-// the shared newtypes — is a sibling's file and does not exist yet. When it lands, these aliases
+// Declared here as aliases rather than as newtypes because `sync/mod.rs`, which the layout gives
+// the shared newtypes, is a sibling's file and does not exist yet. When it lands, these aliases
 // should become `use super::{ContentHash, DeviceId, ...}` and nothing else in this file changes.
 // ---------------------------------------------------------------------------------------------
 
@@ -212,14 +212,14 @@ pub struct Stamped<T> {
 ///
 /// Two requirements, and they used to conflict:
 ///
-/// * **`Cleared` must beat `Set`** on an equal stamp — that is this type's whole reason for
+/// * **`Cleared` must beat `Set`** on an equal stamp, that is this type's whole reason for
 ///   existing, stated in `Cleared`'s own doc below, and it is why `Cleared` sits *after* `Set`.
 /// * **`NeverSet` must be the LEAST element**, because it is what `#[default]` and therefore
 ///   `BTreeMap::or_default()` produce. A join that takes the maximum has to start from the bottom.
 ///
 /// **`NeverSet` used to be declared LAST, which made it the GREATEST element** while still being
 /// the default. So an empty slot *outranked every real value*, and `MergeState::default()` was not
-/// the identity of a keyed join — a join against a default-constructed slot could keep the default.
+/// the identity of a keyed join, a join against a default-constructed slot could keep the default.
 /// Moving it to the front satisfies both requirements at once: `NeverSet < Set(_) < Cleared`.
 ///
 /// **This order is free to change only until something serialises a discriminant.** Nothing writes
@@ -236,7 +236,7 @@ pub enum FieldValue<T> {
     /// `label` and `secret`, never as `false` and never as `""`, because "a second spelling for one
     /// state would make two Macs disagree on a field the user cannot see and could not fix".
     ///
-    /// **Last, so it still beats `Set` on an equal stamp** — the property the previous order got
+    /// **Last, so it still beats `Set` on an equal stamp**: the property the previous order got
     /// right and which this reordering preserves.
     Cleared,
 }
@@ -260,7 +260,7 @@ impl<T> FieldValue<T> {
 /// A max-register per `(device, incarnation)`, summed across devices at the incarnation the
 /// resolved state sits above. A plain G-Counter keyed on `(hash, device)` alone computed
 /// `max(3,1) + 2 = 5` for A at 3, B at 2, deleted at 7 and re-copied by A at 9, where `DIBS-M63`
-/// criterion 2 requires 1 — "and because each component is a max-register the re-copy's own 1 was
+/// criterion 2 requires 1: "and because each component is a max-register the re-copy's own 1 was
 /// not merely overruled but INVISIBLE".
 ///
 /// Rows at a superseded incarnation are RETAINED rather than deleted, because a device that has not
@@ -307,8 +307,8 @@ impl CopyVector {
 /// `(object key, replay ordinal)`: which object a record was read from, and where in it.
 ///
 /// This is the record identity `DIBS-M62` criterion 3's idempotence turns on, and both values a
-/// reader already has — the key from the listing, the ordinal from the record's position in the
-/// replay — so nothing is added to the wire for it. `DIBS-M62` criterion 3 defers the definition to
+/// reader already has, the key from the listing, the ordinal from the record's position in the
+/// replay, so nothing is added to the wire for it. `DIBS-M62` criterion 3 defers the definition to
 /// `DIBS-M56`, and `DIBS-M56` does not define it; this shape is PROPOSED.
 ///
 /// # THE KEY, AND NOT `(device, segment)`
@@ -359,7 +359,7 @@ impl RecordId {
 /// the user copied from Safari.
 /// `Ord` is derived **so that it can be the second key of a stamp tie-break** in
 /// [`ExistenceClaim::join`], exactly as `String` is for `preview`. It carries no ordering meaning
-/// of its own — no provenance is "greater" than another — it exists only so that two devices
+/// of its own, no provenance is "greater" than another, it exists only so that two devices
 /// holding different provenance at the same stamp converge on one of them deterministically
 /// instead of on whichever arrived last.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Default)]
@@ -402,7 +402,7 @@ pub struct Insert {
 impl fmt::Debug for Insert {
     /// Prints the preview's LENGTH and `meta_json`'s length, never either one's text.
     ///
-    /// The same rule and the same spelling as `record.rs`'s `Record`, which redacts its payload —
+    /// The same rule and the same spelling as `record.rs`'s `Record`, which redacts its payload,
     /// and this layer has a stronger reason than that one does, because this is the layer that
     /// knows the clip is secret. A derived `Debug` put the plaintext of a hidden clip into any log
     /// line, panic message or error chain that happened to format a record or a merged state.
@@ -464,7 +464,7 @@ pub enum Literal {
     Text(String),
 }
 
-/// One field, one stamp, one explicit value — including an explicit CLEAR.
+/// One field, one stamp, one explicit value, including an explicit CLEAR.
 ///
 /// `value: None` is a CLEAR and never "no opinion": a `FieldEdit` names the field it edits, so its
 /// silence is not expressible and does not have to be. That is `DIBS-M65` criterion 3's last clause
@@ -489,8 +489,8 @@ pub struct AliasClaim {
     pub counter: u64,
 }
 
-/// Something that is not a clip, kept in a named collection: a note, a chosen setting, and — later,
-/// through these same records — a board or a snippet.
+/// Something that is not a clip, kept in a named collection: a note, a chosen setting, and, later,
+/// through these same records, a board or a snippet.
 ///
 /// ONE SHAPE FOR EVERY COLLECTION, so a new collection is a new name and not a new record kind, a new
 /// lattice field and a new persistence column. The rule is the clip fields' rule: one stamped
@@ -510,7 +510,7 @@ impl ItemKey {
     }
 }
 
-/// One field of one item, one stamp, one explicit value — including an explicit clear (`None`).
+/// One field of one item, one stamp, one explicit value, including an explicit clear (`None`).
 #[derive(Clone, PartialEq, Eq)]
 pub struct ItemEdit {
     pub item: ItemKey,
@@ -533,7 +533,7 @@ impl fmt::Debug for ItemEdit {
 }
 
 /// An item removed. Like a clip's tombstone it is a stamp and not an erasure of the registers, so
-/// an edit made after it — on a Mac that had not seen it yet — brings the item back with every field
+/// an edit made after it, on a Mac that had not seen it yet, brings the item back with every field
 /// it had, rather than half of one. See [`resolve`] for why a removed note comes back whole.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemRemoval {
@@ -546,7 +546,7 @@ pub struct ItemRemoval {
 /// THE BYTES ARE KEPT, which they were not. The lattice is now what a resume point stores, and a
 /// resume point outlives the build that wrote it: a later build that does understand kind 7 resumes
 /// from a lattice holding every kind-7 record this one saw. With only the identities it would have
-/// to re-read every segment to find them — and a segment compacted away in the meantime would leave
+/// to re-read every segment to find them, and a segment compacted away in the meantime would leave
 /// it nothing to find. So the payload rides along, and a later build interprets it from here.
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Carried {
@@ -557,8 +557,8 @@ pub struct Carried {
 }
 
 impl fmt::Debug for Carried {
-    /// The payload is unread bytes from another Mac, which may be anything — a note, a board, a
-    /// clip from a later format — so only its length is printed.
+    /// The payload is unread bytes from another Mac, which may be anything, a note, a board, a
+    /// clip from a later format, so only its length is printed.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Carried")
             .field("id", &self.id)
@@ -587,8 +587,8 @@ pub enum Record {
     AliasClaim(AliasClaim),
     ItemEdit(ItemEdit),
     ItemRemoval(ItemRemoval),
-    /// A record kind this build does not interpret. It merges to nothing but its own carriage — see
-    /// [`Carried`] for why the bytes come too — and it is reported, so a count over a replay is a
+    /// A record kind this build does not interpret. It merges to nothing but its own carriage, see
+    /// [`Carried`] for why the bytes come too, and it is reported, so a count over a replay is a
     /// count of what arrived.
     Unknown { kind: u8, flags: u8, payload: Vec<u8> },
 }
@@ -618,7 +618,7 @@ impl Record {
 /// converge. Both are defensible. They give opposite answers to 'I renamed this on my laptop last
 /// week.'"
 ///
-/// This function takes the standard Lamport rule — raise to one past the highest stamp seen — and
+/// This function takes the standard Lamport rule, raise to one past the highest stamp seen, and
 /// exists as ONE named function with one call site per edit path so a ruling changes one line. It
 /// is not called by the merge at all: the merge only ever compares stamps. It is here because the
 /// edit paths that will call it must not each invent their own.
@@ -634,8 +634,8 @@ pub fn advance(highest_seen: u64) -> u64 {
 /// this device has SEEN must be raised past even when the edit carrying it resolved to nothing: the
 /// alternative is to re-issue a counter a peer has already used, and then two devices hold one
 /// counter and the tie-break on the device id becomes load-bearing for an edit the user made
-/// deliberately. Before `pending` existed this was an open defect — the number was dropped, so
-/// there was nothing to read — and it is closed here rather than left as the known gap it was.
+/// deliberately. Before `pending` existed this was an open defect, the number was dropped, so
+/// there was nothing to read, and it is closed here rather than left as the known gap it was.
 pub fn highest_stamp_seen(state: &ResolvedState) -> u64 {
     let mut high = 0u64;
     for clip in state.clips.values() {
@@ -726,20 +726,20 @@ impl Life {
 /// Bounded by the number of distinct ids for one hash, which is the number of devices that
 /// independently captured those bytes. Keeping the claims separate rather than collapsing them
 /// immediately is what lets the tombstone comparison filter by STAMP at resolve time without
-/// retaining records — which is the per-record shape `DIBS-M65` finding 1 rejects.
+/// retaining records, which is the per-record shape `DIBS-M65` finding 1 rejects.
 ///
-/// # A REUSED ID AFTER A TOMBSTONE IS A NEW LIFE — the ruling of 2026-10-28
+/// # A REUSED ID AFTER A TOMBSTONE IS A NEW LIFE, the ruling of 2026-10-28
 ///
 /// The times and the UTIs used to be one min, one max and one union over EVERY insert that named
-/// this id. An id outlives a delete in two ordinary ways — the delete window revives the same row
+/// this id. An id outlives a delete in two ordinary ways, the delete window revives the same row
 /// (`trash::revive` keeps the id), and a Mac that applied a peer's clip re-copies it under the
-/// peer's id — so a clip deleted in March and copied again in October came back saying it was
+/// peer's id, so a clip deleted in March and copied again in October came back saying it was
 /// first copied in March, with the flavours of a copy that no longer exists. The ruling: the new
 /// life's `first_copied_at`, `last_copied_at` and UTIs come ONLY from inserts after the tombstone.
 ///
 /// That needs to know which insert said what, so the facts are kept per existence stamp in
 /// [`ExistenceClaim::lives`], and [`resolve`] reads only the lives above the tombstone. It is still a
-/// join — a keyed union of per-stamp min/max/unions — and it costs one entry per distinct stamp an
+/// join, a keyed union of per-stamp min/max/unions, and it costs one entry per distinct stamp an
 /// id was asserted at. Collapsing the entries at or below a tombstone is the pruning the same ruling
 /// defers.
 ///
@@ -792,7 +792,7 @@ impl ExistenceClaim {
         Self { lives: BTreeMap::from([(existence_lamport, life)]), preview, provenance }
     }
 
-    /// Max over this id's inserts — 0 for a claim with no life at all, which only a stored or
+    /// Max over this id's inserts: 0 for a claim with no life at all, which only a stored or
     /// hand-built state can hold, and which therefore loses to any tombstone.
     pub fn existence_lamport(&self) -> u64 {
         self.lives.keys().next_back().copied().unwrap_or(0)
@@ -817,7 +817,7 @@ impl ExistenceClaim {
             }
         }
         // THE VALUE IS THE SECOND KEY, and it was missing. These two were `other.X.stamp >
-        // self.X.stamp` — a bare stamp compare — while `raise` (the other place in this file that
+        // self.X.stamp`, a bare stamp compare, while `raise` (the other place in this file that
         // joins a `Stamped`) compares `(&stamp, &value)` under a doc comment that says mutation
         // testing found exactly this hazard and that without the value key "the merge stops being
         // commutative on a fixture no criterion contains". `ExistenceClaim` never got the same
@@ -872,7 +872,7 @@ pub struct HashState {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MergeState {
     pub hashes: BTreeMap<ContentHash, HashState>,
-    /// Notes, chosen settings — every collection that is not clips. See [`ItemKey`].
+    /// Notes, chosen settings, every collection that is not clips. See [`ItemKey`].
     pub items: BTreeMap<ItemKey, ItemState>,
     /// Record kinds this build did not interpret, as a G-Set of carried records per kind.
     /// Carried, not dropped, and with their bytes: see [`Carried`]. See
@@ -898,7 +898,7 @@ impl ItemState {
     /// Whether the item exists: some edit is newer than the newest removal.
     ///
     /// EDIT WINS OVER A CONCURRENT REMOVAL, deliberately and unlike a clip's re-copy. A note edited
-    /// on the laptop while the desktop deleted it comes back WHOLE — title, body, everything — rather
+    /// on the laptop while the desktop deleted it comes back WHOLE, title, body, everything, rather
     /// than with only the field the laptop touched, because a note with a body and no title, or a
     /// title and no body, is a worse surprise than a note that comes back. Losing the user's writing
     /// to a delete they made on another machine before they saw the edit is the one outcome this
@@ -919,7 +919,7 @@ pub struct ResolvedClip {
     pub id: ClipId,
     /// Every other id that named these bytes. `DIBS-M62` criterion 6's `latch::retarget` rewrites
     /// `query_latches` rows naming these, and without that "the user's 'type tok, get the deploy
-    /// token' stops working — with no event, no message, and no way to tell which of their habits
+    /// token' stops working, with no event, no message, and no way to tell which of their habits
     /// died".
     pub superseded_ids: BTreeSet<ClipId>,
     pub existence_lamport: u64,
@@ -947,7 +947,7 @@ impl fmt::Debug for ResolvedClip {
     /// `peer_preview` is redacted for the same reason [`Insert::preview`] is, and with one extra
     /// turn of the screw: by the time a clip is RESOLVED this type knows whether the user hid it,
     /// and `DIBS-M62` criterion 5's whole subject is that a hidden clip's text must not reach a
-    /// place it can be read. `label` is NOT redacted — a secret clip deliberately shows its name,
+    /// place it can be read. `label` is NOT redacted, a secret clip deliberately shows its name,
     /// which is what [`derive_preview_text`] returns for one.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ResolvedClip")
@@ -975,7 +975,7 @@ impl ResolvedClip {
     /// `idx_clips_pinned_copy_count` (migration 8 in `src-tauri/src/store/migrations.rs`, which
     /// replaced migration 1's `idx_clips_copy_count`) and every sort order are untouched.
     ///
-    /// # AT LEAST ONE — the ruling of 2026-10-28
+    /// # AT LEAST ONE: the ruling of 2026-10-28
     ///
     /// A clip that exists was copied, so its count is never 0. The vector can say 0: a Mac that had
     /// not yet read a tombstone at 7 re-copies at 9 and writes its count under incarnation 0, the
@@ -1035,25 +1035,25 @@ impl fmt::Debug for ResolvedItem {
 ///
 /// WHY THIS TYPE EXISTS, and it is the defect it was added to repair rather than a refinement.
 /// A pull reads one object per device per poll, and the objects arrive independently: iCloud can
-/// present one device's log while the other's is still a `.icloud` placeholder — the fault
-/// [`crate::sync::backend::fake::FakeNest`] models on purpose — or can present it with a truncated
+/// present one device's log while the other's is still a `.icloud` placeholder, the fault
+/// [`crate::sync::backend::fake::FakeNest`] models on purpose, or can present it with a truncated
 /// tail. So a field edit arriving in an EARLIER pull than its own insert is the ordinary shape of
 /// an incremental reader.
 ///
 /// Without this map, [`resolve`] dropped such a hash entirely and [`MergeState::from_resolved`]
 /// had nothing to restore, so the edit was lost PERMANENTLY across a resume point while being
 /// kept when both logs happened to land in one pull. Two Macs on one Nest therefore converged to
-/// DIFFERENT history on a user-visible field — `DIBS-M66` criterion 2 is about exactly this partial
-/// pull — and for `secret` the lost edit un-hid a clip the user had deliberately hidden, putting
+/// DIFFERENT history on a user-visible field, `DIBS-M66` criterion 2 is about exactly this partial
+/// pull, and for `secret` the lost edit un-hid a clip the user had deliberately hidden, putting
 /// its plaintext back through [`derive_preview_text`]'s fallback. That is the privacy regression
 /// `DIBS-M62` criterion 5 forbids, reached by a different route.
 ///
 /// WHERE THIS MAP LIVES BETWEEN TWO RUNS OF THE APP, which this comment used to leave open: in the
 /// lattice. These registers are the hash's own registers in [`MergeState`], so a resume point that
-/// stores [`ResolvedState::lattice`] — which is what a resume point must store, see
-/// [`ResolvedState`] — stores them, and a restart between the two pulls no longer loses the edit.
+/// stores [`ResolvedState::lattice`], which is what a resume point must store, see
+/// [`ResolvedState`], stores them, and a restart between the two pulls no longer loses the edit.
 /// This map is the VIEW of them: what a caller may read without walking the lattice. What is still
-/// open is the storage itself — sync's migration, the next free number, is barriered — and that
+/// open is the storage itself, sync's migration, the next free number, is barriered, and that
 /// question is now "how is a `MergeState` saved", not "where does this one map go".
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PendingFields {
@@ -1109,7 +1109,7 @@ pub enum MergeNote {
     UninterpretedRecordKind { kind: u8, count: u64 },
 }
 
-/// The values the apply step writes — and the lattice element they were resolved from.
+/// The values the apply step writes, and the lattice element they were resolved from.
 ///
 /// # THE RESUME POINT IS THE LATTICE, NOT THE ROWS
 ///
@@ -1119,7 +1119,7 @@ pub enum MergeNote {
 /// where the lattice holds a claim per id, each with its own stamp; registers a tombstone
 /// suppressed, which the row shows as unset; an ⌥-letter a loser held, which the row shows as
 /// cleared; the copy vector and the claims of a hash with no surviving row; the devices whose
-/// `meta_json` would not parse. Every one of those was measured diverging across a resume point —
+/// `meta_json` would not parse. Every one of those was measured diverging across a resume point:
 /// `clips.id` first, because two Macs copying the same bytes is this product's first sentence, and
 /// then twelve more fields once the comparator stopped stopping at `id`.
 ///
@@ -1135,12 +1135,12 @@ pub enum MergeNote {
 ///
 /// The field is private so that only [`resolve`] can pair a view with a lattice; the view's own
 /// fields stay public because the apply step reads them and tests tamper with them. Editing the
-/// view does not edit the lattice — it is a projection, not a second source of truth.
+/// view does not edit the lattice, it is a projection, not a second source of truth.
 ///
 /// NO `Default`, DELIBERATELY. With one, `ResolvedState::default()` plus the public view fields let
 /// a caller fill a "state" in from database rows; [`MergeState::from_resolved`] then hands back the
 /// EMPTY lattice the default carried, the next pull resumes from nothing, and a deleted clip comes
-/// back — the original defect, with every comparison of the views still agreeing. Without it, the
+/// back, the original defect, with every comparison of the views still agreeing. Without it, the
 /// only way to hold a `ResolvedState` is to have resolved a lattice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedState {
@@ -1156,7 +1156,7 @@ pub struct ResolvedState {
     ///
     /// A SET AND NOT A COUNT, because a count is not a lattice. `accumulate` summed per record
     /// while [`join`] took a max, so one pull of four unknown records reported 4 and two pulls of
-    /// two reported 2 — the same partition dependence the `pending` map was added to remove, in a
+    /// two reported 2, the same partition dependence the `pending` map was added to remove, in a
     /// field the type's own doc comment claimed was "a function of the input set like everything
     /// else here". A union of identities is order-, batch- and duplication-independent by
     /// construction, and [`MergeNote::UninterpretedRecordKind`]'s count is its cardinality.
@@ -1164,14 +1164,14 @@ pub struct ResolvedState {
     /// GROWTH, stated rather than discovered: one [`Carried`] per record this build could not
     /// interpret, payload included. That is bounded by the uninterpreted history, not by the clip
     /// count, and the place to prune it is the snapshot stage (`sync/compact.rs`, not this wave).
-    /// The alternative — keep a count and redefine it as "the most any one replay saw" — is bounded
+    /// The alternative, keep a count and redefine it as "the most any one replay saw", is bounded
     /// but reports a number that is not the number of records, and this field is the only place a
     /// future group record is visible at all.
     pub uninterpreted: BTreeMap<u8, BTreeSet<Carried>>,
     /// Every item the lattice knows, live or removed. See [`ResolvedItem`].
     pub items: BTreeMap<ItemKey, ResolvedItem>,
     /// What the merge refused, discarded or could not decide. Sorted and deduplicated, and a
-    /// function of the lattice alone — so of the input SET, and of the input PARTITION too.
+    /// function of the lattice alone, so of the input SET, and of the input PARTITION too.
     pub notes: Vec<MergeNote>,
     /// The lattice element this view was resolved from. See the type's doc: this, and not the
     /// view, is what a resume point must store.
@@ -1179,7 +1179,7 @@ pub struct ResolvedState {
 }
 
 impl ResolvedState {
-    /// The lattice element this state was resolved from — what a resume point stores.
+    /// The lattice element this state was resolved from, what a resume point stores.
     pub fn lattice(&self) -> &MergeState {
         &self.lattice
     }
@@ -1195,7 +1195,7 @@ impl ResolvedState {
 // ---------------------------------------------------------------------------------------------
 
 /// Read `meta_json` leniently. Unparseable JSON, or JSON that is not an object, reads as NO
-/// metadata — the same choice the shipped readers already make
+/// metadata, the same choice the shipped readers already make
 /// (`src-tauri/src/store/clips.rs:649`, "corrupt JSON as no metadata").
 ///
 /// `META_LABEL_KEY` is `"label"` (`src-tauri/src/store/clips.rs:437`) and `META_SECRET_KEY` is
@@ -1213,13 +1213,13 @@ fn parse_meta(meta_json: &str) -> Option<(Option<String>, Option<bool>)> {
 /// and which `DIBS-M66` criterion 4 is the property of: "without a tie-break the two merges differ
 /// and criterion 1 fails on a fixture nobody would think to write".
 ///
-/// THE SECOND TIE-BREAK — THE VALUE — WAS FOUND BY MUTATION TESTING AND NO SPEC NAMES IT.
+/// THE SECOND TIE-BREAK, THE VALUE, WAS FOUND BY MUTATION TESTING AND NO SPEC NAMES IT.
 /// `DIBS-M65` criterion 4's tie-break is the device id, which makes `(counter, device)` the key. That
-/// key is NOT total: one device can publish two different values for one field at one counter — a
+/// key is NOT total: one device can publish two different values for one field at one counter, a
 /// buggy writer, a restored backup that re-used a counter, or a peer that simply does not advance.
 /// With `(counter, device)` alone, `join(a, b)` keeps `a`'s value and `join(b, a)` keeps `b`'s, so
 /// the merge stops being commutative on a fixture no criterion contains. Comparing `(stamp, value)`
-/// makes this a genuine join — idempotent, commutative and associative — at the cost of one
+/// makes this a genuine join, idempotent, commutative and associative, at the cost of one
 /// `T: Ord` bound and one arbitrary-but-deterministic choice in a case that should never occur.
 /// Reported as an implementation choice, not presented as a ruling.
 fn raise<T: Clone + Ord>(slot: &mut Stamped<FieldValue<T>>, stamp: FieldStamp, value: FieldValue<T>) {
@@ -1238,7 +1238,7 @@ fn raise<T: Clone + Ord>(slot: &mut Stamped<FieldValue<T>>, stamp: FieldStamp, v
 /// change the answer.
 ///
 /// It is a MAX-REGISTER and NOT a monotone OR-join. An un-mark at a strictly greater counter WINS
-/// and leaves a value with no `secret` key at all — "and specifically not to `secret` of `false`".
+/// and leaves a value with no `secret` key at all: "and specifically not to `secret` of `false`".
 /// The spec rejects monotonicity by name: "A pure monotone OR-join would be safer and simpler and
 /// would break that criterion silently: the un-mark would be local-only and the next pull would
 /// re-hide the clip, with no event and nothing on screen."
@@ -1269,7 +1269,7 @@ fn secret_join(
     }
     // Step 3, reached only when the counters AND the hiddenness agree: the device id and then the
     // value, so that the STORED stamp and the stored spelling both converge. Nothing a user can see
-    // turns on this branch — the resolved hiddenness is already decided — but `DIBS-M66` criterion
+    // turns on this branch, the resolved hiddenness is already decided, but `DIBS-M66` criterion
     // 1's field-by-field comparison reads `secret` and `secret_stamp`, so a merge that left either
     // one to arrival order would fail a convergence assertion on a field the user cannot see. The
     // value is the second key for the same reason it is in `raise`: `(counter, device)` is not a
@@ -1442,9 +1442,9 @@ fn ingest(state: &mut MergeState, id: &RecordId, record: &Record) {
 /// arrival-order either), then the hash the tombstone names.
 ///
 /// THE HASH IS THERE ONLY TO MAKE THE ORDER TOTAL, and the case it decides cannot come from a
-/// record: `ingest` files a tombstone under its own hash. It can come from a STORED lattice — a
+/// record: `ingest` files a tombstone under its own hash. It can come from a STORED lattice, a
 /// tombstone whose `hash` disagrees with the key it sits under, from a half-written or hand-repaired
-/// row — and the resume point is a stored lattice now. With two keys, two such tombstones at one
+/// row, and the resume point is a stored lattice now. With two keys, two such tombstones at one
 /// stamp and one `deleted_at` made `join` keep whichever side it was called on, so
 /// `join(a, b) != join(b, a)`: measured by `the_join_is_a_join_over_every_state_and_not_only_over_
 /// folded_records` in `tests/sync_convergence.rs`, which generates states directly.
@@ -1466,9 +1466,9 @@ const ALIAS_RELEASE_PSEUDO_KIND: u8 = 0xFE;
 /// Build a lattice element from a set of records.
 ///
 /// A FOLD OF [`ingest`], AND ITS ORDER CANNOT MATTER: `ingest(s, r)` is `join(s, accumulate(&[r]))`,
-/// and [`join`] is commutative, associative and idempotent. So iCloud Drive re-presenting a file —
+/// and [`join`] is commutative, associative and idempotent. So iCloud Drive re-presenting a file,
 /// the normal behaviour of this transport rather than a fault
-/// (`../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:42-43`), and `DIBS-M62` criterion 3's case —
+/// (`../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:42-43`), and `DIBS-M62` criterion 3's case,
 /// changes nothing, and needs no deduplication to change nothing.
 ///
 /// IT USED TO DEDUPLICATE BY [`RecordId`] FIRST, keeping the LAST record for each identity, and
@@ -1497,7 +1497,7 @@ pub fn join(left: &MergeState, right: &MergeState) -> MergeState {
 
 /// [`join`] in place: `*out = join(out, right)`, at a cost proportional to `right` alone.
 ///
-/// THE ONE BODY OF THE JOIN — `join` is a clone and this — so the two cannot drift. It exists for
+/// THE ONE BODY OF THE JOIN, `join` is a clone and this, so the two cannot drift. It exists for
 /// the engine, which folds each round's records into a lattice of the whole history: cloning that
 /// lattice once per record made a first sync of a large history quadratic.
 pub fn join_into(out: &mut MergeState, right: &MergeState) {
@@ -1566,9 +1566,9 @@ pub fn join_into(out: &mut MergeState, right: &MergeState) {
 ///      insert resurrected the clip. `DIBS-M63` criterion 6 rules the edit ABOVE a tombstone
 ///      (discarded) and `DIBS-M63` criterion 2 rules the insert above it (a new clip whose count is
 ///      its own); nothing rules a pre-delete pin against a post-delete re-copy. Suppressing is the
-///      reading consistent with both — "the user deleted it, so the history went with it".
+///      reading consistent with both: "the user deleted it, so the history went with it".
 ///   2. A field edit for a hash with no insert anywhere is reported AND CARRIED, in
-///      [`ResolvedState::pending`]. It is not applied — there is no row to apply it to — but it is
+///      [`ResolvedState::pending`]. It is not applied, there is no row to apply it to, but it is
 ///      not discarded either, because discarding it made the merge depend on how the pull was
 ///      partitioned. Carrying the four REGISTERS rather than the records is what keeps this out of
 ///      the per-record shape `DIBS-M65` finding 1 rejects: the registers are bounded by four per
@@ -1629,7 +1629,7 @@ pub fn resolve(state: &MergeState) -> ResolvedState {
                 });
             }
             // `DIBS-M63` CRITERION 6: an edit above a tombstone is discarded and REPORTED, naming
-            // the field and the device that wrote it — and specifically not resurrecting the clip
+            // the field and the device that wrote it, and specifically not resurrecting the clip
             // and not applied to a row that does not exist.
             for (field, stamp) in field_stamps {
                 if stamp.is_unset() {
@@ -1663,8 +1663,8 @@ pub fn resolve(state: &MergeState) -> ResolvedState {
             //
             // DISCARDING AN EDIT AND FORGETTING THE REGISTER THAT HOLDS IT ARE DIFFERENT ACTS, and
             // conflating them is what made the merge depend on how the pull was partitioned.
-            // `DIBS-M63` criterion 6 rules the RESOLUTION — an edit above a tombstone is discarded,
-            // reported, not resurrecting the clip and not applied to a row that does not exist —
+            // `DIBS-M63` criterion 6 rules the RESOLUTION, an edit above a tombstone is discarded,
+            // reported, not resurrecting the clip and not applied to a row that does not exist,
             // and all of that still holds: nothing here builds a clip, because a clip is built from
             // surviving CLAIMS and never from a register.
             //
@@ -1674,7 +1674,7 @@ pub fn resolve(state: &MergeState) -> ResolvedState {
             // applies to it, and a reader whose resume point fell between the two reached a
             // different history from a reader who saw both in one pull. Found by this function's own
             // partition-invariance test at the tombstone fixture, after the no-tombstone case was
-            // already fixed — the same defect twice.
+            // already fixed, the same defect twice.
             //
             // Registers at or BELOW the tombstone are carried too, even though implementation
             // choice 1 suppresses them: carrying them costs nothing (the suppression runs again on
@@ -1728,15 +1728,15 @@ pub fn resolve(state: &MergeState) -> ResolvedState {
             // A tie here was never a convergence bug the way the one in `join` was: this fold
             // walks `claims`, a `BTreeMap<ClipId, _>`, so with `>` being strict the winner was
             // the SMALLEST ClipId and that is a pure function of the state. But it left the file
-            // with two different undocumented answers to one question — `join` kept the greater
-            // VALUE, `resolve` kept the smaller ClipId — and a reader comparing the two sites
+            // with two different undocumented answers to one question, `join` kept the greater
+            // VALUE, `resolve` kept the smaller ClipId, and a reader comparing the two sites
             // would reasonably assume they agreed. Worse, the determinism was a property of the
             // container rather than of the comparison, so a later change from `BTreeMap` to
             // anything unordered would silently change the resolved preview with every test
             // still green.
             //
             // Comparing the tuple makes the answer a function of the stamps and values alone,
-            // independent of iteration order, and makes `resolve` agree with `join` — which is
+            // independent of iteration order, and makes `resolve` agree with `join`, which is
             // what the lattice-to-view correspondence needs if it is ever to be asserted.
             if preview.is_none_or(|current| {
                 (&claim.preview.stamp, &claim.preview.value) > (&current.stamp, &current.value)
@@ -1901,7 +1901,7 @@ pub fn merge(records: &[(RecordId, Record)]) -> ResolvedState {
     resolve(&accumulate(records))
 }
 
-/// Merge several already-resolved states and a batch of new records — which is what a device with a
+/// Merge several already-resolved states and a batch of new records, which is what a device with a
 /// resume point actually does. `DIBS-M65` criterion 6 hands the merge "one row and one record", and
 /// `DIBS-M66` criterion 2's associativity is about exactly this partial pull.
 pub fn merge_into(state: &MergeState, records: &[(RecordId, Record)]) -> ResolvedState {
@@ -1913,7 +1913,7 @@ impl MergeState {
     ///
     /// # THIS USED TO REBUILD THE LATTICE FROM THE ROWS, AND THAT WAS THE CONVERGENCE DEFECT
     ///
-    /// It walked `state.clips` — one [`ResolvedClip`] per hash — and inserted ONE
+    /// It walked `state.clips`, one [`ResolvedClip`] per hash, and inserted ONE
     /// [`ExistenceClaim`] keyed by the surviving `clip.id`, stamped with the MAX existence stamp of
     /// the claims it stood for. So a hash two Macs had copied came back with one claim wearing the
     /// younger claim's stamp, and a tombstone that fell between the two stamps could suppress the
@@ -1930,9 +1930,9 @@ impl MergeState {
     ///   * the DEVICE of the preview and provenance stamps, which it replaced with the clip id, so
     ///     an equal-stamp tie between two Macs broke on an id instead of a device;
     ///   * every register a tombstone suppressed, which the row shows as unset;
-    ///   * `pinned`'s third state, spelling `Cleared` as `Set(false)` — so a clear and a set at one
+    ///   * `pinned`'s third state, spelling `Cleared` as `Set(false)`, so a clear and a set at one
     ///     stamp resolved to unpinned in one pass and PINNED across a resume point;
-    ///   * the ⌥-letter of a clip that lost the namespace, which the row shows as cleared — so when
+    ///   * the ⌥-letter of a clip that lost the namespace, which the row shows as cleared, so when
     ///     the winner later let the letter go, one pass gave it to the loser and a resumed pull gave
     ///     it to nobody;
     ///   * the claims and the copy vector of a hash with no surviving row;
@@ -2015,12 +2015,12 @@ impl fmt::Display for Difference {
 ///
 /// [`first_difference`] used to be the only comparator, and it `return`ed on the first mismatch
 /// with `id` compared FIRST. So once `id` diverged nothing after it was examined, and a sweep run
-/// through it reported the resume-point defect as "exactly one field, `id`" — a claim that was an
+/// through it reported the resume-point defect as "exactly one field, `id`", a claim that was an
 /// artefact of the oracle and had to be withdrawn (`bf3292e`). A comparator that stops at the
 /// first field cannot measure how far a defect reaches. This one does not stop.
 ///
 /// [`first_difference`] and [`first_field_difference`] are now VIEWS of this list, so the field
-/// list exists once and the three cannot drift apart — two hand-maintained lists of the same
+/// list exists once and the three cannot drift apart, two hand-maintained lists of the same
 /// fields with different message shapes was the audit's other finding.
 ///
 /// # WHAT IT COMPARES
@@ -2131,8 +2131,8 @@ pub fn differences(left: &ResolvedState, right: &ResolvedState) -> Vec<Differenc
 
     // [`ResolvedState::pending`] IS IN THE CENSUS AND NOT IN `first_difference`. It is a function
     // of the record set like everything else, so it can and must converge; what it does not have is
-    // a COLUMN, which is why criterion 1's list — the comparison two Macs could run against their
-    // own `clips` rows — does not name it. A measurement has no such constraint.
+    // a COLUMN, which is why criterion 1's list, the comparison two Macs could run against their
+    // own `clips` rows, does not name it. A measurement has no such constraint.
     let parked: BTreeSet<&ContentHash> = left.pending.keys().chain(right.pending.keys()).collect();
     for hash in parked {
         let subject = || Subject::Pending(hash.clone());
@@ -2196,7 +2196,7 @@ pub fn differences(left: &ResolvedState, right: &ResolvedState) -> Vec<Differenc
     }
 
     // THE ITEMS. Field values are the user's writing (a note's body), so a difference names the
-    // field and the two lengths and never either text — the same rule as `peer_preview`.
+    // field and the two lengths and never either text, the same rule as `peer_preview`.
     let keys: BTreeSet<&ItemKey> = left.items.keys().chain(right.items.keys()).collect();
     for key in keys {
         let subject = || Subject::Item(key.clone());
@@ -2264,8 +2264,8 @@ pub fn differences(left: &ResolvedState, right: &ResolvedState) -> Vec<Differenc
         }
     }
 
-    // THE REPORT. `MergeNote` carries hashes, field names, device ids, counters and letters — never
-    // a clip's text — so its `Debug` is safe to print.
+    // THE REPORT. `MergeNote` carries hashes, field names, device ids, counters and letters, never
+    // a clip's text, so its `Debug` is safe to print.
     if left.notes != right.notes {
         let a: BTreeSet<&MergeNote> = left.notes.iter().collect();
         let b: BTreeSet<&MergeNote> = right.notes.iter().collect();
@@ -2296,7 +2296,7 @@ pub fn differences(left: &ResolvedState, right: &ResolvedState) -> Vec<Differenc
     }
     // The lattice's `uninterpreted` needs no entry of its own: `resolve` copies it into the view
     // verbatim, so the `Uninterpreted` entries above already compare it. Its `items` DO need one:
-    // the view spells a cleared field and a never-set one at the same stamp alike — both absent —
+    // the view spells a cleared field and a never-set one at the same stamp alike, both absent,
     // and only a stored state can hold the second, so only the lattice can show them apart.
     let item_sources: BTreeSet<&ItemKey> =
         left.lattice.items.keys().chain(right.lattice.items.keys()).collect();
@@ -2320,7 +2320,7 @@ pub fn differences(left: &ResolvedState, right: &ResolvedState) -> Vec<Differenc
 fn clip_differences(hash: &ContentHash, a: &ResolvedClip, b: &ResolvedClip, out: &mut Vec<Difference>) {
     // A COMPILE-TIME CENSUS. This names every field of `ResolvedClip` and has no `..`, so a field
     // added to the type without being added below is a build error here rather than a field no
-    // comparison reads — which is how `peer_preview` and `peer_provenance` went unread.
+    // comparison reads, which is how `peer_preview` and `peer_provenance` went unread.
     let ResolvedClip {
         hash: _,
         id: _,
@@ -2376,7 +2376,7 @@ fn clip_differences(hash: &ContentHash, a: &ResolvedClip, b: &ResolvedClip, out:
     //
     // The exclusion mapped this field onto `DIBS-M66` criterion 1's exclusion of `preview_text`.
     // That is a category error. `preview_text` is excluded because it is RE-DERIVED LOCALLY from the
-    // merged state — `derive_preview_text` runs over a resolved clip and local facts — so two Macs
+    // merged state, `derive_preview_text` runs over a resolved clip and local facts, so two Macs
     // may legitimately render it differently. `peer_preview` is not derived from the merged state;
     // it is PART of the merged state that `preview_text` is derived from. Excluding an input
     // because its output is excluded leaves the input unchecked.
@@ -2387,7 +2387,7 @@ fn clip_differences(hash: &ContentHash, a: &ResolvedClip, b: &ResolvedClip, out:
     // the time a clip is resolved this type knows whether the user hid it, and `DIBS-M62`
     // criterion 5's whole subject is that a hidden clip's text must not reach a place it can be
     // read. `field!` formats with `{:?}` applied to the FIELD, not to the struct, so it would walk
-    // straight around that redaction and put clip text — possibly a password — into test output
+    // straight around that redaction and put clip text, possibly a password, into test output
     // and CI logs. So the lengths are reported and the values never are.
     if a.peer_preview != b.peer_preview {
         out.push(Difference::new(
@@ -2422,10 +2422,10 @@ fn clip_differences(hash: &ContentHash, a: &ResolvedClip, b: &ResolvedClip, out:
 /// Where two resolved states first differ, as a sentence, or `None` if they agree.
 ///
 /// THE CROSS-MACHINE VIEW of [`differences`]: the first [`Difference`] whose field `DIBS-M66`
-/// criterion 1 names — `hash`, `clips.id`, `copy_count`, `first_copied_at`, `last_copied_at`,
+/// criterion 1 names: `hash`, `clips.id`, `copy_count`, `first_copied_at`, `last_copied_at`,
 /// `pinned`, `pin_alias`, `meta_json` and the stamp, amended on 2026-10-08 so that the one
 /// `lamport` becomes FIVE stamps, `copy_count` gains the vector behind it, and the flavour UTI SET is
-/// added while the flavour BYTES are explicitly excluded — plus `peer_preview`, for the reason at
+/// added while the flavour BYTES are explicitly excluded, plus `peer_preview`, for the reason at
 /// that field in [`clip_differences`].
 ///
 /// FOUR FIELDS ARE DELIBERATELY ABSENT and that is what makes per-machine re-derivation legal:
@@ -2446,7 +2446,7 @@ pub fn first_difference(left: &ResolvedState, right: &ResolvedState) -> Option<S
 
 /// Per-field independence, which `DIBS-M66`'s Mechanism names as the fourth property and asserts
 /// without a criterion ("No criterion here asserts P7 yet"), and which
-/// `40-validation/sync-conflict-matrix.md:877-881` proposes as P7 — "stronger than P1-P3 together
+/// `40-validation/sync-conflict-matrix.md:877-881` proposes as P7: "stronger than P1-P3 together
 /// and cheaper to test". It became satisfiable only once `DIBS-M65` gave each field its own stamp.
 ///
 /// Returns the first of the four stamped fields on which the two states disagree for some hash,
@@ -2475,7 +2475,7 @@ pub fn first_field_difference(left: &ResolvedState, right: &ResolvedState) -> Op
 #[derive(Debug, Clone, Default)]
 pub struct LocalFacts<'a> {
     /// The primary text flavour's bytes as a string, or `None` for `DIBS-496` criterion 7's
-    /// unavailable-content state — permanent above `sync.maxBlobBytes` and transient for
+    /// unavailable-content state, permanent above `sync.maxBlobBytes` and transient for
     /// everything else.
     pub primary_text: Option<&'a str>,
 }
@@ -2489,8 +2489,8 @@ pub struct LocalFacts<'a> {
 /// plaintext of a hidden clip gets back onto a screen.
 ///
 /// NOT the whole of `DIBS-M62` criterion 5, and the gap is reported rather than papered over.
-/// `preview_text` in `src-tauri/src/capture/pipeline.rs:289` is PRIVATE, so the shipped derivation
-/// — including `truncate_on_char_boundary` — is unreachable from `sync/`. This function implements
+/// `preview_text` in `src-tauri/src/capture/pipeline.rs:289` is PRIVATE, so the shipped derivation,
+/// including `truncate_on_char_boundary`, is unreachable from `sync/`. This function implements
 /// the ordering and the three sources; the truncation and `kind` belong to the apply step in
 /// `store/`, which can reach them. `capture::classify::classify` IS public
 /// (`src-tauri/src/capture/classify.rs:100`) and takes exactly
@@ -2512,7 +2512,7 @@ pub fn derive_preview_text(clip: &ResolvedClip, local: &LocalFacts<'_>) -> Strin
 }
 
 /// The two inputs `capture::classify::classify(text, utis)` takes, as a function of the MERGED
-/// state alone — which is what makes `kind` trivially order-independent. `DIBS-M62`'s own words: "a
+/// state alone, which is what makes `kind` trivially order-independent. `DIBS-M62`'s own words: "a
 /// derived field has no merge rule to get wrong, which is the cheapest form of convergence
 /// available".
 pub fn classify_inputs<'a>(clip: &'a ResolvedClip, local: &LocalFacts<'a>) -> (&'a str, Vec<String>) {
@@ -2732,7 +2732,7 @@ mod tests {
     }
 
     /// Heap's algorithm. Every permutation of `0..n`, so an order-independence claim is tested over
-    /// ORDERS rather than over one order — which is `DIBS-M66`'s whole subject and the thing a
+    /// ORDERS rather than over one order, which is `DIBS-M66`'s whole subject and the thing a
     /// two-element "and the same in the other order" clause cannot reach.
     fn permutations(n: usize) -> Vec<Vec<usize>> {
         let mut state: Vec<usize> = (0..n).collect();
@@ -2782,7 +2782,7 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-M62 — bytes copied on two machines are one clip.
+    // DIBS-M62, bytes copied on two machines are one clip.
     // =======================================================================================
 
     #[test]
@@ -2879,19 +2879,19 @@ mod tests {
     fn nothing_in_this_file_prints_a_clips_contents() {
         // THE SIBLING FILE ALREADY DOES THIS AND ASSERTS IT: `record.rs`'s `Record` prints its
         // payload as `<N bytes>`, with a test. This file derived `Debug` on the types that carry
-        // the SAME bytes in their decoded form — and it is the layer that actually knows the clip
+        // the SAME bytes in their decoded form, and it is the layer that actually knows the clip
         // is secret, which `record.rs` does not.
         //
         // One `dbg!`, one panic message or one error chain that formats a record is then a hidden
         // clip's plaintext in a log or a crash report. There is no logger, `dbg!`, `println!` or
         // `eprintln!` anywhere under `src/sync/` today, so this is a leak that is closed before it
-        // is reachable rather than after — which is the only time it is cheap.
+        // is reachable rather than after, which is the only time it is cheap.
         // TWO MARKERS, because two different rules apply and one assertion cannot tell them apart.
         // `sk-live-…` is the clip's CONTENTS and must never be printed. The unknown `note` key is a
         // peer's RAW `meta_json` and must never be printed either, because printing the blob whole
         // is the same whole-record habit `DIBS-M62` criterion 5 withdrew. The `label`, by contrast,
-        // IS printable and deliberately so: a secret clip shows its name — that is exactly what
-        // `derive_preview_text` returns for one — so redacting it would be theatre.
+        // IS printable and deliberately so: a secret clip shows its name, that is exactly what
+        // `derive_preview_text` returns for one, so redacting it would be theatre.
         let secret_meta =
             "{\"secret\":true,\"label\":\"deploy token\",\"note\":\"raw-meta-marker\"}";
         let record = ins("aaa", 0, "H").preview(PLAINTEXT).meta(secret_meta).rec();
@@ -2929,7 +2929,7 @@ mod tests {
             "the label stays printable on purpose"
         );
 
-        // And the redaction says how much it is hiding, so a Debug line is still worth reading —
+        // And the redaction says how much it is hiding, so a Debug line is still worth reading,
         // the same shape `record.rs` uses for its payload.
         let rendered = format!("{:?}", record.1);
         assert!(rendered.contains("preview: <22 chars>"), "{rendered}");
@@ -3005,8 +3005,8 @@ mod tests {
     fn source_bundle_id_and_source_name_are_not_convergence_subjects() {
         // Criterion 5's last two clauses, and the reason they are a SEPARATE test: the criterion
         // "asserts the disagreement rather than hiding it". ResolvedClip has no `source_bundle_id`
-        // field at all — only `peer_provenance`, which the apply step takes only for a clip this
-        // machine never captured — so the disagreement is structural rather than asserted.
+        // field at all, only `peer_provenance`, which the apply step takes only for a clip this
+        // machine never captured, so the disagreement is structural rather than asserted.
         let a = ins("aaa", 0, "H").stamp(1).source("com.apple.Terminal", "Terminal").rec();
         let b = ins("bbb", 0, "H").stamp(2).source("com.google.Chrome", "Chrome").rec();
         let merged = merge(&[a, b]);
@@ -3029,13 +3029,13 @@ mod tests {
         // THIS TEST USED TO ASSERT THE OPPOSITE, and the reversal is the fix rather than a change of
         // mind. It was `superseded_ids_is_an_instruction_to_this_machine_and_not_a_convergence_
         // subject`, and it asserted that a Mac reading three ids across a resume point kept only
-        // the one that arrived after it — "the stored row could not carry b1" — and that the two
+        // the one that arrived after it, "the stored row could not carry b1", and that the two
         // Macs' states were therefore structurally UNEQUAL. That was true of the rows, and the rows
         // were the resume point. It was the same loss as the `clips.id` defect, pinned as a feature.
         //
         // The resume point is now the lattice, which holds a claim per id, so the losing ids come
-        // back with it. The field is still outside `DIBS-M66` criterion 1's list — it is the apply
-        // step's instruction to `latch::retarget`, not a column — but it is no longer a field two
+        // back with it. The field is still outside `DIBS-M66` criterion 1's list, it is the apply
+        // step's instruction to `latch::retarget`, not a column, but it is no longer a field two
         // Macs may disagree on, and the census asserts that they do not.
         let a = ins("aaa", 0, "H").id("a1").stamp(2).rec();
         let b = ins("bbb", 0, "H").id("b1").stamp(3).rec();
@@ -3078,7 +3078,7 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-M63 — a delete reaches the other Mac and stays.
+    // DIBS-M63, a delete reaches the other Mac and stays.
     // =======================================================================================
 
     #[test]
@@ -3144,7 +3144,7 @@ mod tests {
     #[test]
     fn an_edit_above_a_tombstone_is_discarded_and_reported_rather_than_resurrecting() {
         // Criterion 6, added 2026-10-08 and "the one criterion in this domain whose absence left the
-        // largest hole" — the matrix counts twelve unruled cells closed by it.
+        // largest hole", the matrix counts twelve unruled cells closed by it.
         let records = vec![tomb("aaa", 0, "H", 7), pin("bbb", 0, "H", true, 9)];
         for order in [records.clone(), reversed(&records)] {
             let merged = merge(&order);
@@ -3168,7 +3168,7 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-M64 — a forgotten delete is the one that comes back.
+    // DIBS-M64, a forgotten delete is the one that comes back.
     // =======================================================================================
 
     #[test]
@@ -3185,7 +3185,7 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-M65 — a token named on the desktop is named on the laptop. THE FIVE STAMPS.
+    // DIBS-M65, a token named on the desktop is named on the laptop. THE FIVE STAMPS.
     // =======================================================================================
 
     #[test]
@@ -3210,7 +3210,7 @@ mod tests {
 
     #[test]
     fn a_pin_on_one_mac_and_a_label_on_the_other_both_survive() {
-        // Criterion 2 — THE P0. "Under per-row last-write-wins the first case returns a pinned clip
+        // Criterion 2: THE P0. "Under per-row last-write-wins the first case returns a pinned clip
         // with NO label, which is the exact outcome the plan forbids."
         for (pin_stamp, label_stamp) in [(5u64, 4u64), (4u64, 5u64)] {
             let records = vec![
@@ -3288,7 +3288,7 @@ mod tests {
     #[test]
     fn an_equal_stamp_breaks_on_the_device_id_and_not_on_arrival() {
         // Criterion 4. Without a tie-break "a last-write-wins is not deterministic, so this
-        // criterion is not a refinement — it is the difference between a merge that converges and
+        // criterion is not a refinement, it is the difference between a merge that converges and
         // one that does not".
         let records = vec![
             ins("aaa", 0, "H").stamp(1).rec(),
@@ -3377,7 +3377,7 @@ mod tests {
         assert_eq!(
             clip(&second, "H").label_text(),
             Some("prod deploy token"),
-            "and a label at 2 is REJECTED — the two excluded answers are 'reject 4' and 'accept 2'"
+            "and a label at 2 is REJECTED, the two excluded answers are 'reject 4' and 'accept 2'"
         );
 
         // "the two applications in the other order produce the same row".
@@ -3412,7 +3412,7 @@ mod tests {
         }
 
         // "the same two logs at stamps 6 and 7, with the UN-MARK at 7, merge to a meta_json with no
-        // secret key at all — and specifically NOT to secret of false."
+        // secret key at all, and specifically NOT to secret of false."
         let records = vec![
             ins("sss", 0, "H").stamp(1).rec(),
             secret_true("bbb", 0, "H", 6),
@@ -3440,7 +3440,7 @@ mod tests {
     fn a_packed_string_compare_of_the_secret_stamp_would_un_hide_the_clip() {
         // THE SPECIFIC MISTAKE, with the device ids arranged so that the one-line optimisation
         // fails. `DIBS-M65`'s Mechanism packs a stamp as "%020d/<device_id>" and says a comparison is
-        // "a single lexicographic string compare" — for four of the five fields. Here `aaa` hides at
+        // "a single lexicographic string compare", for four of the five fields. Here `aaa` hides at
         // 6 and `bbb` un-marks at 6, so the packed compare "…006/bbb" > "…006/aaa" elects the
         // UN-MARK and both Macs draw the contents of a clip the user hid.
         let hide = FieldStamp::new(6, "aaa");
@@ -3493,7 +3493,7 @@ mod tests {
             assert_eq!(merged.aliases.get("t"), Some(&"C2".to_owned()));
             let c1 = clip(&merged, "C1");
             assert_eq!(c1.pin_alias.value, FieldValue::Cleared, "C1's pin_alias is null");
-            assert!(c1.pinned.value, "and C1 is STILL PINNED — the loser keeps its row and its pin");
+            assert!(c1.pinned.value, "and C1 is STILL PINNED, the loser keeps its row and its pin");
             let reported = merged.notes.iter().any(|note| {
                 matches!(note, MergeNote::AliasClaimSkipped { letter, hash, .. } if letter == "t" && hash == "C1")
             });
@@ -3531,11 +3531,11 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-M66 — two Macs reach the same history whatever order they read in.
+    // DIBS-M66, two Macs reach the same history whatever order they read in.
     // =======================================================================================
 
     /// Two logs over an overlapping set of hashes, each carrying inserts, a tombstone and a pin
-    /// edit — `DIBS-M66` criterion 1's Given, and the substrate for the property tests below.
+    /// edit: `DIBS-M66` criterion 1's Given, and the substrate for the property tests below.
     fn two_overlapping_logs() -> (Log, Log) {
         let log_a = vec![
             ins("aaa", 0, "H1").id("a1").count(3).stamp(2).times(T0, T1).rec(),
@@ -3574,7 +3574,7 @@ mod tests {
 
     #[test]
     fn three_logs_merge_the_same_however_they_are_grouped() {
-        // Criterion 2. ASSOCIATIVITY — "what makes a PARTIAL pull safe".
+        // Criterion 2. ASSOCIATIVITY: "what makes a PARTIAL pull safe".
         let (a, b) = two_overlapping_logs();
         let c = vec![
             ins("ccc", 0, "H1").id("c1").count(4).stamp(9).rec(),
@@ -3675,7 +3675,7 @@ mod tests {
     }
 
     // =======================================================================================
-    // DIBS-496 — history arrives on the second Mac. The three criteria it holds in this file.
+    // DIBS-496, history arrives on the second Mac. The three criteria it holds in this file.
     // =======================================================================================
 
     #[test]
@@ -3795,7 +3795,7 @@ mod tests {
         // IDEMPOTENCE, per record rather than per log: for every record in the set, re-presenting
         // that one record leaves the resolved state untouched. iCloud Drive re-presents a FILE, so
         // the real case is a subset re-arriving rather than the whole log.
-        // Segment 9 for the second fixture, so the two do not share a record identity — see
+        // Segment 9 for the second fixture, so the two do not share a record identity, see
         // `in_segment`.
         let records = concat(&[&adversarial_set(), &in_segment(&two_overlapping_logs().1, 9)]);
         let baseline = merge(&records);
@@ -3873,7 +3873,7 @@ mod tests {
     #[test]
     fn no_ordering_resurrects_a_deleted_clip() {
         // MONOTONICITY in the other direction. Every record here sits at or below the tombstone, so
-        // no permutation may produce a clip — and the tombstone must survive every one of them, or
+        // no permutation may produce a clip, and the tombstone must survive every one of them, or
         // the NEXT peer resurrects it.
         let records = vec![
             ins("aaa", 0, "H").id("a").count(3).stamp(2).rec(),
@@ -3894,7 +3894,7 @@ mod tests {
     #[test]
     fn every_field_resolves_independently_of_order() {
         // `DIBS-M66`'s FOURTH property, which its Mechanism asserts without a criterion ("No
-        // criterion here asserts P7 yet") and which the conflict matrix proposes as P7 — "stronger
+        // criterion here asserts P7 yet") and which the conflict matrix proposes as P7: "stronger
         // than P1-P3 together and cheaper to test". It became satisfiable only once each field got
         // its own stamp.
         let records = adversarial_set();
@@ -3921,7 +3921,7 @@ mod tests {
         // before folding anything, so it NORMALISED the order: permuting a record list could not
         // reach an arrival-order bug, because every permutation was ingested in the same sorted
         // order. (It folds in list order now, so permutations do reach it; see `accumulate`.) Two
-        // mutations survived every permutation test in this file for exactly that reason —
+        // mutations survived every permutation test in this file for exactly that reason:
         // `raise` taking an equal stamp (`>` for `>=`), and the tombstone register taking whichever
         // arrived last. Both are reachable only through `join`, which is the real arrival order: a
         // device that pulls A's segment now and B's segment in ten seconds calls `join` twice, in
@@ -3961,7 +3961,7 @@ mod tests {
             "and the tombstone register is a max rather than whichever arrived last"
         );
 
-        // ONE DEVICE, ONE COUNTER, TWO VALUES — the case `(counter, device)` cannot order, found by
+        // ONE DEVICE, ONE COUNTER, TWO VALUES, the case `(counter, device)` cannot order, found by
         // mutation testing rather than by reading a spec. No criterion contains it and a real writer
         // should never produce it, but a restored backup that re-used a counter can, and the merge
         // must not stop converging because a peer misbehaved.
@@ -3998,8 +3998,8 @@ mod tests {
     #[test]
     fn the_secret_join_commutes_even_at_a_fully_equal_stamp() {
         // THE LAST MUTATION SURVIVOR, and closing it needed the lattice rather than records.
-        // `secret_join`'s final tie-break — the value, at an equal counter, equal hiddenness and
-        // equal device — is UNREACHABLE from any record: `ingest` normalises an edit to `Set(true)`
+        // `secret_join`'s final tie-break, the value, at an equal counter, equal hiddenness and
+        // equal device, is UNREACHABLE from any record: `ingest` normalises an edit to `Set(true)`
         // or `Cleared` and never emits `Set(false)` or `NeverSet`. It IS reachable through
         // `MergeState`, whose fields are public and which is the type a snapshot and a resume point
         // round-trip through. A branch that cannot be reached from records and can be reached from
@@ -4095,7 +4095,7 @@ mod tests {
         ];
         for order in [records.clone(), reversed(&records)] {
             let merged = merge(&order);
-            assert!(merged.clips.is_empty(), "the delete holds — the pin does not bring it back");
+            assert!(merged.clips.is_empty(), "the delete holds: the pin does not bring it back");
             assert!(merged.tombstones.contains_key("H"));
             assert_eq!(
                 merged.notes.iter().filter(|n| matches!(n, MergeNote::EditDiscardedAboveTombstone { .. })).count(),
@@ -4129,7 +4129,7 @@ mod tests {
     fn a_device_that_rejoins_stale_resurrects_nothing_and_still_lands_its_own_edit() {
         // §4.2 in full. The laptop was away 30 days; it carries its own stale copy of a deleted clip
         // AND one genuine rename of a clip that still exists. The first must not land and the second
-        // must. The open question §4.2 names — who advances the counter — decides WHICH rename wins
+        // must. The open question §4.2 names, who advances the counter, decides WHICH rename wins
         // between two live devices, not whether a stale insert resurrects.
         let desktop = vec![
             ins("aaa", 0, "KEEP").id("a-keep").stamp(2).rec(),
@@ -4211,7 +4211,7 @@ mod tests {
         // The input it takes reads ALL FIVE stamps, because raising past only the existence stamp
         // would let a locally made field edit lose to one already merged. The fixture is arranged so
         // that the highest stamp in the whole state is a FIELD stamp and not the existence stamp or
-        // the tombstone — which is the arrangement a mutation test found this test was missing: with
+        // the tombstone, which is the arrangement a mutation test found this test was missing: with
         // the tombstone highest, an implementation that read only the existence stamps still
         // returned the right number.
         let merged = merge(&[
@@ -4229,8 +4229,8 @@ mod tests {
         // THE GAP THIS FUNCTION USED TO HAVE, now closed, and the assertion is kept rather than
         // deleted because the reason it closed is worth reading.
         //
-        // It used to be that a DISCARDED edit's stamp was nowhere in the resolved state — `DIBS-M63`
-        // criterion 6 drops the edit — so a device whose only knowledge of a counter came from one
+        // It used to be that a DISCARDED edit's stamp was nowhere in the resolved state, `DIBS-M63`
+        // criterion 6 drops the edit, so a device whose only knowledge of a counter came from one
         // could re-issue a counter a peer had already used, and this test asserted 7 "and NOT 900,
         // which is a stamp this Nest has really seen". That was a defect the test recorded instead
         // of fixing, and it could not be fixed then: the number was gone.
@@ -4259,7 +4259,7 @@ mod tests {
     fn an_uninterpreted_record_kind_is_carried_and_reported_rather_than_dropped() {
         // `DIBS-M57` criterion 6's rule, seen from the merge's side: an unknown kind merges to
         // nothing and is REPORTED, so a count over a replay is a count of what arrived. This is also
-        // where a future GROUP record lands — groups have a proposed shape and zero acceptance
+        // where a future GROUP record lands, groups have a proposed shape and zero acceptance
         // criteria, so this wave implements no group rule.
         let records = vec![
             ins("aaa", 0, "H").rec(),
@@ -4279,7 +4279,7 @@ mod tests {
     #[test]
     fn a_field_edit_for_a_hash_no_insert_has_arrived_for_is_dropped_and_reported() {
         // IMPLEMENTATION CHOICE WITH NO SPEC RULE, asserted so it is visible rather than discovered.
-        // The alternative — hold the edit until the insert arrives — needs the records retained,
+        // The alternative, hold the edit until the insert arrives, needs the records retained,
         // which is the per-record shape `DIBS-M65` finding 1 rejects.
         let merged = merge(&[label("aaa", 0, "H", "a name for nothing", 5)]);
         assert!(merged.clips.is_empty());
@@ -4307,7 +4307,7 @@ mod tests {
         // can present `aaa`'s log while `bbb`'s is still a `.icloud` placeholder (`FakeNest`
         // models exactly that), or `bbb`'s can arrive with a truncated tail. So a field edit
         // arriving in an EARLIER pull than its own insert is the ordinary shape of an incremental
-        // reader, not a corner case — and `resolve` then `from_resolved` is what the poll loop
+        // reader, not a corner case, and `resolve` then `from_resolved` is what the poll loop
         // does across a restart, because the resume point exists precisely so the logs are not
         // replayed again.
         //
@@ -4466,7 +4466,7 @@ mod tests {
             ),
             (
                 // The rebuild spelled `pinned`'s `Cleared` as `Set(false)`, which a `Set(true)` at the
-                // same stamp outranks — a Mac restored from a backup re-uses a counter exactly so.
+                // same stamp outranks, a Mac restored from a backup re-uses a counter exactly so.
                 // One pass: unpinned. Across a resume point: PINNED.
                 "a clear and a set at one stamp from one Mac",
                 vec![
@@ -4518,7 +4518,7 @@ mod tests {
                     );
                     // EVERY FIELD, and THE REPORT WITH NO EXCLUSION. The report used to be invariant
                     // with one exception, `AliasClaimSkipped`, because the row DESTROYED the losing
-                    // claim — a clip that lost the letter had its `pin_alias` replaced by `Cleared` —
+                    // claim, a clip that lost the letter had its `pin_alias` replaced by `Cleared`,
                     // so a second resolve over the stored row had nothing left to skip. That was the
                     // namespace defect seen from the report's side ("a letter its holder lets go of"
                     // above). The lattice keeps the loser's claim, the note is re-derived on every
@@ -4560,7 +4560,7 @@ mod tests {
         assert_eq!(skipped(&staged), 1, "and so does every later pull over the stored state");
 
         // And the case that made the old exclusion a defect: the holder lets go, and the letter goes
-        // to the clip that lost it — after a resume point exactly as in one pass.
+        // to the clip that lost it, after a resume point exactly as in one pass.
         let release = [clear("bbb", 2, "H2", Field::PinAlias, 8)];
         let let_go = merge_into(&MergeState::from_resolved(&at_once), &release);
         assert_eq!(let_go.aliases.get("t"), Some(&"H1".to_owned()), "the next claim takes the letter");
@@ -4604,7 +4604,7 @@ mod tests {
     /// across any resume point.
     ///
     /// `accumulate` used to key its input by `RecordId` and keep the LAST record for each, so the
-    /// answer depended on list order — and a resume point between the two kept both, which neither
+    /// answer depended on list order, and a resume point between the two kept both, which neither
     /// order did. The collision is not hypothetical: two Macs that both believe they are one device
     /// (`DIBS-M72`'s `DeviceIdentityConflict`, which `publish.rs` models) allocate the same segment
     /// numbers, and a Mac restored from a backup can too. The second fixture is the one that
@@ -4647,13 +4647,13 @@ mod tests {
     ///
     /// # THE DEFECT
     ///
-    /// Two Macs copy the same bytes. `DIBS-M62` is the capability for exactly that — one clip for
-    /// one hash — and criterion 4 is the comparison that decides WHICH clip id survives. Then the
+    /// Two Macs copy the same bytes. `DIBS-M62` is the capability for exactly that, one clip for
+    /// one hash, and criterion 4 is the comparison that decides WHICH clip id survives. Then the
     /// clip is deleted, with a tombstone whose stamp falls between the two inserts' stamps.
     ///
     /// Merged in one pass, the tombstone suppresses the older claim and the survivor is `"b"`.
     /// Merged across a resume point that falls between the inserts and the tombstone, the survivor
-    /// is `"a"`. Same records, same order, different history — so two Macs that pulled on different
+    /// is `"a"`. Same records, same order, different history, so two Macs that pulled on different
     /// schedules disagree on `clips.id` for identical content.
     ///
     /// # WHY, EXACTLY
@@ -4661,12 +4661,12 @@ mod tests {
     /// [`MergeState::from_resolved`] collapses the claim set. Its loop (`:1415`) walks
     /// `state.clips`, which holds ONE `ResolvedClip` per hash, and inserts ONE `ExistenceClaim`
     /// keyed by the surviving `clip.id` (`:1417-1433`). The loser's claim is destroyed, and the
-    /// survivor's claim is re-stamped with `clip.existence_lamport` (`:1426`) — the MAX over the
+    /// survivor's claim is re-stamped with `clip.existence_lamport` (`:1426`), the MAX over the
     /// claims that were collapsed. So after a resume the older claim is wearing the younger claim's
     /// stamp, and a tombstone that could suppress it before the resume cannot suppress it after.
     ///
     /// `from_resolved`'s own doc comment (`:1409-1412`) already concedes "ONE THING IS LOST AND IT
-    /// IS LOST IN THE DATABASE TOO: the superseded ids" — but it frames that as a recoverability
+    /// IS LOST IN THE DATABASE TOO: the superseded ids", but it frames that as a recoverability
     /// limit. It is not only that. It is a convergence break, and `DIBS-M62` criterion 6's
     /// `latch::retarget` runs in the same transaction as the id rewrite, so the two Macs' latches
     /// diverge with the id.
@@ -4678,7 +4678,7 @@ mod tests {
     /// existence claim per hash**, and two claims on one hash is the precondition here. It passes
     /// as a property of its fixture list, not of the engine.
     ///
-    /// MEASURED, not inferred: the divergence appears for a tombstone stamp in `[3, 5)` — at or
+    /// MEASURED, not inferred: the divergence appears for a tombstone stamp in `[3, 5)`, at or
     /// above the older claim's stamp and strictly below the younger's. A sweep over tombstone
     /// stamps `0..=8` crossed with the eight present/absent combinations of a pin, a label and an
     /// alias produced 40 divergences, every one of them reported against `id`.
@@ -4691,13 +4691,13 @@ mod tests {
     /// finding.** [`first_difference`] is not a field census: its `field!` macro `return`s on the
     /// first mismatch (`:1503`) and `field!("id", …)` is the **first** comparison it makes
     /// (`:1510`). So the moment `id` differs it never looks at `copy_count`, `copies`,
-    /// `first_copied_at`, `last_copied_at` or `utis` — and `peer_preview` and `peer_provenance`
+    /// `first_copied_at`, `last_copied_at` or `utis`, and `peer_preview` and `peer_provenance`
     /// are not in its list at all, while `superseded_ids` is excluded on purpose (`:1528`).
     ///
     /// So the honest statement is: **`id` diverges, and whether anything else does is unknown**,
     /// because nothing in this repository can currently answer it. The sibling claim that an
     /// earlier report of five diverging fields "did not reproduce" rests on the same broken oracle
-    /// and is withdrawn too — it was not reproduced, which is not the same as refuted.
+    /// and is withdrawn too, it was not reproduced, which is not the same as refuted.
     ///
     /// Fixing the oracle therefore comes **before** fixing what it measures: make the census
     /// explicit, bring `peer_preview` and `peer_provenance` in or document their exclusion the way
@@ -4709,7 +4709,7 @@ mod tests {
     /// generated record sets it found thirteen fields diverging against the old `from_resolved`,
     /// not one (`tests/sync_convergence.rs`, `the_census_finds_no_field_that_depends_on_a_resume_
     /// point`). The fix is that a resolved state carries the lattice it was resolved from and the
-    /// resume point is that lattice — see [`ResolvedState`]. Un-ignored as the acceptance check,
+    /// resume point is that lattice, see [`ResolvedState`]. Un-ignored as the acceptance check,
     /// and asserted now through the census as well as through `first_difference`.
     #[test]
     fn an_id_chosen_for_bytes_copied_on_two_macs_survives_a_resume_point() {
@@ -4773,10 +4773,10 @@ mod tests {
     /// and would break again on the next thing that reads a per-claim stamp.
     ///
     /// MEASURED at the commit that adds this test: `claims.len()` is **1**, and the surviving key is
-    /// `"a"` — so the assertion below fails on the count, not on the identity.
+    /// `"a"`, so the assertion below fails on the count, not on the identity.
     ///
     /// FIXED by carrying the lattice rather than rebuilding it: `from_resolved` now returns the
-    /// state `resolve` was given, so both claims come back with their own stamps — and so does
+    /// state `resolve` was given, so both claims come back with their own stamps, and so does
     /// everything else the rebuild dropped, which the last assertion here checks wholesale.
     #[test]
     fn from_resolved_carries_every_existence_claim_and_not_only_the_winner() {
@@ -4854,7 +4854,7 @@ mod tests {
              called on, which makes two Macs disagree on the preview and the source badge"
         );
 
-        // And idempotent, which the bare compare happened to satisfy — asserted so a fix that
+        // And idempotent, which the bare compare happened to satisfy, asserted so a fix that
         // reaches for `>=` instead of a second key is caught here rather than in a sweep.
         let mut aa = a.clone();
         aa.join(&a);
@@ -4867,11 +4867,11 @@ mod tests {
     /// Both halves matter and the second is the one a reviewer should not drop: the message must
     /// NOT contain the preview. `ResolvedClip`'s manual `Debug` omits `peer_preview` because a
     /// resolved clip knows whether the user hid it, and `field!` formats the FIELD rather than the
-    /// struct — so the obvious implementation walks around that redaction and puts clip text,
+    /// struct, so the obvious implementation walks around that redaction and puts clip text,
     /// possibly a password, into test output and CI logs.
     #[test]
     fn the_comparison_notices_a_preview_two_macs_disagree_on_without_printing_it() {
-        // One hash, one clip id, one stamp — only the preview differs. So every other compared
+        // One hash, one clip id, one stamp, only the preview differs. So every other compared
         // field agrees and `peer_preview` is the only thing left to notice.
         let left = merge(&[ins("aaa", 0, "H").preview("alpha-side-text").rec()]);
         let right = merge(&[ins("aaa", 0, "H").preview("bravo-side-text").rec()]);
@@ -4898,7 +4898,7 @@ mod tests {
 
     /// The census is a census: given two clips that differ in EVERY field, it names every field,
     /// where `first_difference` names one. That gap is how the resume-point defect was once
-    /// reported as "exactly one field, `id`" — the oracle stopped at `id`, which it compares first.
+    /// reported as "exactly one field, `id`", the oracle stopped at `id`, which it compares first.
     ///
     /// Each field is also mutated ON ITS OWN, so a field the census silently skipped would fail
     /// here by name rather than by a count being off by one.
@@ -5055,7 +5055,7 @@ mod tests {
     }
 
     /// `FieldValue`'s `#[default]` variant was declared LAST, so the derived `Ord` made
-    /// `NeverSet` the GREATEST element while `or_default()` kept producing it — an empty slot
+    /// `NeverSet` the GREATEST element while `or_default()` kept producing it, an empty slot
     /// outranked every real value, and `MergeState::default()` was not the identity of a keyed
     /// join.
     #[test]
@@ -5084,7 +5084,7 @@ mod tests {
     #[test]
     fn a_tombstone_is_resolved_deterministically_when_two_devices_publish_one() {
         // Two devices both delete the same clip. `DIBS-M63` names no rule for which tombstone's
-        // `deleted_at` survives, and `DIBS-M64`'s horizon is measured against that string — so an
+        // `deleted_at` survives, and `DIBS-M64`'s horizon is measured against that string, so an
         // arrival-order answer would make the horizon arrival-order too.
         // THE STAMPS DIFFER AND THEY DISAGREE WITH THE RECORD ORDER, which a mutation test showed
         // this fixture needed. `accumulate` then ingested in `RecordId` order (it folds in list

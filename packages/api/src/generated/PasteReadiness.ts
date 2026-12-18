@@ -25,7 +25,7 @@ accessibility: boolean,
  *
  * A name rather than a flag, because naming it *is* the message.
  * `com.apple.keylayout.Turkmen` ships with macOS and the Turkmen alphabet has no `v`,
- * so there is no ⌘V to send and no permission that would change that — "paste failed"
+ * so there is no ⌘V to send and no permission that would change that: "paste failed"
  * would send the user hunting for a grant they already have (§1.1).
  */
 layoutWithoutV: string | null, };

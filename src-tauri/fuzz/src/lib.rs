@@ -29,7 +29,7 @@ pub fn chunks<'a>(data: &'a [u8], cuts: &[u16]) -> Vec<&'a [u8]> {
 }
 
 /// Three ways to cut `data`: one byte at a time (every boundary at once), in two, and at
-/// positions drawn from a generator seeded by the bytes themselves — so a raw-bytes target can be
+/// positions drawn from a generator seeded by the bytes themselves, so a raw-bytes target can be
 /// seeded with a real recorded stream and still have its chunking vary from input to input.
 pub fn cut_patterns(data: &[u8]) -> Vec<Vec<&[u8]>> {
     let mut state = crc32fast::hash(data) | 1;
@@ -63,7 +63,7 @@ pub enum EsValue {
     Uuid([u8; 16]),
 }
 
-/// A headers block, encoded from the format's table — independently of `ai::eventstream`, so a
+/// A headers block, encoded from the format's table, independently of `ai::eventstream`, so a
 /// round trip through the decoder checks it against the specification rather than against itself.
 /// Names longer than 255 bytes and values longer than 65,535 are cut, as no encoder can write them.
 pub fn es_headers(headers: &[(String, EsValue)]) -> Vec<u8> {
@@ -235,7 +235,7 @@ thread_local! {
 /// libFuzzer's Rust shim installs a panic hook that aborts on *every* panic, caught or not. That
 /// is right everywhere else, so outside `f` the hook installed here still reports and aborts. Inside
 /// it, the panic is only remembered: if `f` catches it, it was handled as designed; if it escapes,
-/// the guard below prints it while unwinding, and the shim's own `catch_unwind` aborts — a crash,
+/// the guard below prints it while unwinding, and the shim's own `catch_unwind` aborts, a crash,
 /// with its message.
 pub fn tolerating_caught_panics<T>(f: impl FnOnce() -> T) -> T {
     static HOOK: Once = Once::new();
@@ -265,7 +265,7 @@ pub fn tolerating_caught_panics<T>(f: impl FnOnce() -> T) -> T {
     f()
 }
 
-/// Poll a future that has nothing to wait for — an in-memory parse behind an `async fn` — to
+/// Poll a future that has nothing to wait for, an in-memory parse behind an `async fn`, to
 /// completion. Panics rather than spinning if it ever does wait, which would be a harness bug.
 pub fn ready<F: std::future::Future>(future: F) -> F::Output {
     let waker = std::task::Waker::noop();

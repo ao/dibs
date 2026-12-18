@@ -12,7 +12,7 @@
 //! rewrite.
 //!
 //! **What it adds to what leaves the Mac**: today's date and time, the time zone, the locale
-//! and its units, and — only if the user wrote one — their own "About me" text, verbatim. Never
+//! and its units, and, only if the user wrote one, their own "About me" text, verbatim. Never
 //! anything inferred about them. `ai.aboutMe`'s tooltip says so where the field is.
 //!
 //! A system prompt the caller supplies (an AI action, a saved prompt's instruction) still works:
@@ -60,7 +60,7 @@ pub struct Locale {
     pub locale: Option<String>,
     /// The first preferred language: `en-GB`.
     pub language: Option<String>,
-    /// Every preferred language, in order — `language` is the first. What a translation without
+    /// Every preferred language, in order: `language` is the first. What a translation without
     /// a named target goes into (`ai::presets::translation_target`).
     pub languages: Vec<String>,
     /// `Some(true)` for metric, `Some(false)` for US customary.
@@ -81,8 +81,8 @@ pub trait Environment: Send + Sync {
 }
 
 /// How long the locale is trusted before it is read again: a user who changes their region in
-/// System Settings sees it in Ask within the hour, and the read — a `defaults` process on macOS
-/// — is paid at most once an hour.
+/// System Settings sees it in Ask within the hour, and the read, a `defaults` process on macOS,
+/// is paid at most once an hour.
 const LOCALE_TTL: Duration = Duration::from_secs(3600);
 
 /// The machine: `libc`'s clock and zone, `/etc/localtime` for the zone's name, and on macOS the
@@ -90,8 +90,8 @@ const LOCALE_TTL: Duration = Duration::from_secs(3600);
 pub struct SystemEnvironment {
     clock: SystemClock,
     cached: Mutex<Cache>,
-    /// The program that prints the global preferences — `defaults read -g` on macOS, nothing
-    /// elsewhere — and how long it may take.
+    /// The program that prints the global preferences, `defaults read -g` on macOS, nothing
+    /// elsewhere, and how long it may take.
     reader: Option<Reader>,
 }
 
@@ -125,7 +125,7 @@ impl Default for SystemEnvironment {
 }
 
 impl SystemEnvironment {
-    /// Read the preferences with `reader` — a test's slow command, say.
+    /// Read the preferences with `reader`, a test's slow command, say.
     pub fn with_reader(reader: Reader) -> Self {
         Self { reader: Some(reader), ..Self::default() }
     }
@@ -133,7 +133,7 @@ impl SystemEnvironment {
 
 impl Environment for SystemEnvironment {
     /// The read runs with the lock released, so a question asked meanwhile is answered from the
-    /// last read — or, the first time, from the POSIX locale — rather than queueing behind a
+    /// last read, or, the first time, from the POSIX locale, rather than queueing behind a
     /// `defaults` process. A read that fails or times out is remembered like one that worked,
     /// for [`LOCALE_TTL`], so a wedged `cfprefsd` costs one second an hour and not one a question.
     fn facts(&self) -> Facts {
@@ -162,7 +162,7 @@ impl Environment for SystemEnvironment {
     }
 }
 
-/// A fixed set of facts — the tests', and anything else that must not depend on the machine.
+/// A fixed set of facts, the tests', and anything else that must not depend on the machine.
 pub struct FixedEnvironment(pub Facts);
 
 impl Environment for FixedEnvironment {
@@ -226,7 +226,7 @@ fn zone_name() -> Option<String> {
 }
 
 /// `defaults read -g`: the global domain, as text. One process an hour ([`LOCALE_TTL`]).
-/// The reader's output, or `None` when it fails or outlives its timeout — in which case it is
+/// The reader's output, or `None` when it fails or outlives its timeout, in which case it is
 /// killed. Its output is read on a thread of its own, so a process that fills the pipe cannot
 /// stall waiting for a reader that is waiting for it to exit.
 fn globals(reader: &Reader) -> Option<String> {
@@ -273,7 +273,7 @@ pub(crate) fn apply_globals(locale: &mut Locale, text: &str) {
         })
     };
     if let Some(value) = scalar("AppleLocale") {
-        // `en_GB@rg=gbzzzz` — the region override says the same thing for this purpose.
+        // `en_GB@rg=gbzzzz`: the region override says the same thing for this purpose.
         locale.locale = Some(value.split('@').next().unwrap_or_default().to_owned());
     }
     match scalar("AppleMetricUnits").as_deref() {
@@ -293,7 +293,7 @@ pub(crate) fn apply_globals(locale: &mut Locale, text: &str) {
         Some("Fahrenheit") => locale.temperature = Some(Temperature::Fahrenheit),
         _ => {}
     }
-    // `AppleLanguages = (\n "en-GB",\n ...);` — the quoted entries after the key, up to `);`.
+    // `AppleLanguages = (\n "en-GB",\n ...);`: the quoted entries after the key, up to `);`.
     if let Some(at) = text.find("\n    AppleLanguages =") {
         // From the key's own line, so the line after it is the first entry.
         let after = &text[at + 1..];
@@ -476,7 +476,7 @@ pub const COMPACT_ABOUT_ME_CHARS: usize = 600;
 /// about a fifth of the words, because its whole window is about 4,096 tokens (`ai::apple::budget`)
 /// and every token of instructions is one the question cannot have.
 ///
-/// No tool list, because that model calls none — the calculators and look-ups ran before sending
+/// No tool list, because that model calls none, the calculators and look-ups ran before sending
 /// (`service::AiService::presend`), and their results are in the question, under the headings this
 /// prompt names as data. No citation rules: the IDs are in those results, and a 3-billion-parameter
 /// model asked to cite them mostly invents the syntax.
@@ -533,7 +533,7 @@ pub fn build_compact(facts: &Facts, about_me: Option<&str>, caller: Option<&str>
     out
 }
 
-/// Tuesday 27 October 2026, 14:05 in London (GMT: the clocks went back on the 25th) — the facts
+/// Tuesday 27 October 2026, 14:05 in London (GMT: the clocks went back on the 25th), the facts
 /// every test that needs a system prompt is built on.
 #[cfg(test)]
 pub(crate) fn london() -> Facts {
@@ -712,7 +712,7 @@ mod tests {
 
     #[test]
     fn a_preferences_read_that_hangs_is_given_up_on_and_its_failure_remembered() {
-        // `defaults` can stall — a wedged cfprefsd — and the question waits on the facts.
+        // `defaults` can stall, a wedged cfprefsd, and the question waits on the facts.
         let env = slow(5, 300);
         let started = Instant::now();
         let first = env.facts();

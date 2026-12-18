@@ -1,4 +1,4 @@
-//! Platform abstraction — spec §5.4.
+//! Platform abstraction: spec §5.4.
 //!
 //! Every native call in Dibs goes through one of these traits. Two payoffs,
 //! and the second matters more day to day:
@@ -24,7 +24,7 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum PlatformError {
     /// The user has not granted Accessibility. Surfaced to the UI as a visible
-    /// banner and a degraded copy-only mode — never a silent no-op (spec §10).
+    /// banner and a degraded copy-only mode, never a silent no-op (spec §10).
     #[error("accessibility permission not granted")]
     AccessibilityDenied,
 
@@ -40,11 +40,11 @@ pub enum PlatformError {
     ///
     /// Carries the layout's *localised* name, because that is the only part the user can act
     /// on: `com.apple.keylayout.Turkmen` ships with macOS and the Turkmen alphabet has no
-    /// `v`, so paste-back genuinely cannot work there. Naming it is the whole message — "paste
+    /// `v`, so paste-back genuinely cannot work there. Naming it is the whole message: "paste
     /// failed" would send the user looking for a permission they have already granted (§1.1).
     ///
     /// Never a fallback to the QWERTY keycode. That posts ⌘ plus whatever key that position
-    /// holds, which is a chord the user never pressed arriving in their document — worse than
+    /// holds, which is a chord the user never pressed arriving in their document, worse than
     /// refusing, because it goes *somewhere*.
     #[error(
         "no key on the {0} keyboard layout types \"v\", so Dibs cannot press ⌘V for you, \
@@ -54,8 +54,8 @@ pub enum PlatformError {
 
     /// A clipboard write that failed part-way while the pasteboard was still Dibs's.
     ///
-    /// `counts` are the changes it made, and they are certainly Dibs's own — nothing else
-    /// wrote in between — so `self_write` marks them rather than let capture record half a paste
+    /// `counts` are the changes it made, and they are certainly Dibs's own, nothing else
+    /// wrote in between, so `self_write` marks them rather than let capture record half a paste
     /// as a copy. The clipboard holds part of the clip; `why` is what the user reads.
     #[error("{why}")]
     PartlyWritten {
@@ -79,13 +79,13 @@ pub type Result<T> = std::result::Result<T, PlatformError>;
 /// The write is Dibs's own only when `written == cleared`. On macOS 26.6.2 `clearContents` moves
 /// the count and returns the new value (0 → 1 on a fresh private pasteboard, measured twice with
 /// JXA), and `writeObjects:` leaves it where it is; the live test named below found the same on
-/// 26.7.3 (2026-12-14). This rule used to require `cleared + 1` — the belief that the publish
-/// moves the count too — and so every paste from the history in 0.5.0 and 0.5.1 said "Another app
+/// 26.7.3 (2026-12-14). This rule used to require `cleared + 1`, the belief that the publish
+/// moves the count too, and so every paste from the history in 0.5.0 and 0.5.1 said "Another app
 /// copied at the same moment" and did not paste (after-0.5.1 item 1).
 ///
 /// Only the measured shape is accepted. **macOS 13–15 are unmeasured.** If one of them moves the
 /// count on the write, every write there is refused here, out loud and with the text left on the
-/// clipboard — which is a bug someone reports — rather than a guessed second shape letting another
+/// clipboard, which is a bug someone reports, rather than a guessed second shape letting another
 /// app's copy pass as Dibs's, which nobody would. The relationship is held to the live pasteboard by
 /// `platform/macos/clipboard.rs`'s `appkit_moves_the_count_on_the_clear_and_not_on_the_write`, so
 /// a macOS that changes it fails a test rather than a user.
@@ -131,7 +131,7 @@ impl DatalessFilePolicy for PortableDatalessFilePolicy {
 }
 
 /// Pasteboard types that mean "do not record this". Reading these UTIs from the
-/// *type list* — before touching any data — is the product's core privacy
+/// *type list*, before touching any data, is the product's core privacy
 /// guarantee (spec §7.1).
 ///
 /// `ConcealedType` is what password managers set. `TransientType` and
@@ -144,7 +144,7 @@ impl DatalessFilePolicy for PortableDatalessFilePolicy {
 /// moved to the convention is exactly the case a marker rule has to cover. They
 /// are the five Maccy ships by default in `ignoredPasteboardTypes`, each exact
 /// string read at source (Maccy's README and `Defaults.Keys+Names.swift`; four of
-/// them on `nspasteboard.org` too) rather than spelled from memory — the same
+/// them on `nspasteboard.org` too) rather than spelled from memory, the same
 /// argument the settings keys in `capture/filter.rs` carry applies to a pasteboard
 /// type: one misspelled is a privacy rule that silently does nothing. 1Password's
 /// pre-convention type and Peter Maurer's transient type (TextExpander, Butler)
@@ -164,8 +164,8 @@ impl DatalessFilePolicy for PortableDatalessFilePolicy {
 /// §1.7), not a fix.
 ///
 /// **What no entry here reaches, and adding one cannot fix it.** Apple's own
-/// Passwords app puts nothing but `public.utf8-plain-text` on the pasteboard —
-/// FB16674754, open against macOS 15.2 — and the copy can come from its menu-bar
+/// Passwords app puts nothing but `public.utf8-plain-text` on the pasteboard,
+/// FB16674754, open against macOS 15.2, and the copy can come from its menu-bar
 /// popover, where the frontmost application is whatever the user was logging in
 /// to. So neither this array nor an application denylist reaches it.
 /// `tests/privacy.rs` asserts that Dibs *captures* that clip rather than
@@ -202,7 +202,7 @@ pub trait Clipboard: Send + Sync {
     /// There is no way on macOS to learn a flavor's size without fetching it (see
     /// `capture::limits`), so this cannot spare the pasteboard transfer. What it spares is
     /// the copy into Rust, and everything downstream of that, for a flavor the capture
-    /// pipeline is going to drop anyway — so an implementation measures **before** it
+    /// pipeline is going to drop anyway, so an implementation measures **before** it
     /// copies, and decides with [`FlavorRead::fits`].
     ///
     /// There used to be an unbounded `read` beside it. Once capture moved to this, nothing in
@@ -232,7 +232,7 @@ pub trait Clipboard: Send + Sync {
     /// could already name another application's copy.
     ///
     /// The default reads the count either side of [`Self::replace_contents`], which is exact only when
-    /// nothing else writes in between — true of a test double, and the reason the macOS
+    /// nothing else writes in between, true of a test double, and the reason the macOS
     /// implementation overrides it with the numbers AppKit returns.
     fn replace_contents_counted(
         &self,
@@ -245,7 +245,7 @@ pub trait Clipboard: Send + Sync {
 
     /// The TIFF AppKit makes of this PNG: an `NSBitmapImageRep` read from the PNG's bytes, tagged
     /// with `profile` when there is one, and its `TIFFRepresentation`, which writes the profile
-    /// and the resolution out — so the picture pastes in the same colours at the same size.
+    /// and the resolution out, so the picture pastes in the same colours at the same size.
     ///
     /// `profile` is the PNG's own `iCCP` profile, and the tag is not redundant: since macOS 26
     /// ImageIO writes a `cICP` chunk beside `iCCP`, AppKit's PNG reader prefers `cICP`, and a
@@ -262,7 +262,7 @@ pub trait Clipboard: Send + Sync {
     fn tiff_from_png(&self, png: &[u8], profile: Option<&[u8]>) -> Result<Vec<u8>>;
 
     /// The file URLs of the pasteboard's items, in item order, each as a path URL
-    /// (`file:///Users/…`) — what a copy of several files in Finder is — at most
+    /// (`file:///Users/…`), what a copy of several files in Finder is, at most
     /// [`MAX_FILE_URLS`] of them, and no more than `max_bytes` of URL in all; and how many
     /// items there are. An item whose URL is not one, or names no file, is left out.
     ///
@@ -323,13 +323,13 @@ pub trait Panel: Send + Sync {
     fn is_visible(&self) -> bool;
 
     /// Whether the user is using the panel: on screen, on the Space they are looking at, and
-    /// with Dibs holding the keyboard — the panel or a window it opened (the save dialog, the
+    /// with Dibs holding the keyboard, the panel or a window it opened (the save dialog, the
     /// colour picker). Requiring the panel itself to be key made the chord, with either of those
     /// open, re-show the panel instead of closing it (re-check, 2026-10-26).
     ///
     /// Not the same as [`Self::is_visible`], and treating the two as one was a bug. The panel
     /// does not hide when the user clicks into another application, so it can be on screen while
-    /// someone else's window takes the typing — or, after a display is unplugged, nowhere the
+    /// someone else's window takes the typing, or, after a display is unplugged, nowhere the
     /// user can see. The chord read all of those as "open, so close it": the first press hid the
     /// panel the user was reaching for, and only a second brought it back; Settings… opened its
     /// pane in a panel that could not be typed into (review, 2026-10-26). `Surfaces` closes only
@@ -339,7 +339,7 @@ pub trait Panel: Send + Sync {
     /// Whether one of Dibs's windows holds the keyboard, wherever the panel is.
     ///
     /// For the one state between "in use" and "not": visible and holding the keyboard, but not
-    /// where the user is looking — a show whose Space repair did not land. Showing it again is a
+    /// where the user is looking, a show whose Space repair did not land. Showing it again is a
     /// retry, so the chord could never close it; `Surfaces::toggle` closes it on a second press.
     fn has_keyboard(&self) -> bool;
 
@@ -350,7 +350,7 @@ pub trait Panel: Send + Sync {
     /// Default-on in Dibs.
     fn set_excluded_from_capture(&self, excluded: bool);
 
-    /// Whether this panel has the keyboard — is the key window — now.
+    /// Whether this panel has the keyboard, is the key window, now.
     ///
     /// A synthetic ⌘V goes to the key window, and while the panel is up *it* is the key window
     /// ([`Self::show`] makes it so, or it could not be typed in). So a paste waits for this to be
@@ -361,11 +361,11 @@ pub trait Panel: Send + Sync {
     /// Put the panel back on screen where it was, **without** taking the keyboard.
     ///
     /// For "keep open after paste": the panel steps aside so the ⌘V reaches the app the user was
-    /// in, and comes back without becoming key — becoming key at once could take the ⌘V back
+    /// in, and comes back without becoming key, becoming key at once could take the ⌘V back
     /// before that app has read it. [`Self::make_key`] gives it the keyboard back a moment later.
     fn show_without_key(&self);
 
-    /// Take the keyboard again, where the panel already is — without activating Dibs, which
+    /// Take the keyboard again, where the panel already is, without activating Dibs, which
     /// would make it the frontmost app and the next paste's target.
     fn make_key(&self);
 }
@@ -424,10 +424,10 @@ pub trait Paster: Send + Sync {
 /// [`Paster::held_modifiers`]' answer.
 ///
 /// ⌘ is not in it: the keystroke carries ⌘ anyway, so a ⌘ still down changes nothing. Nor are
-/// Caps Lock — a state, not a key held — and fn, which changes nothing about a letter.
+/// Caps Lock, a state, not a key held, and fn, which changes nothing about a letter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct HeldModifiers {
-    /// ⌃ — kept apart because ⌃⌘V is the chord that opens Dibs: a ⌃ that rides on the ⌘V
+    /// ⌃: kept apart because ⌃⌘V is the chord that opens Dibs: a ⌃ that rides on the ⌘V
     /// reopens the panel instead of pasting.
     pub control: bool,
     /// ⇧ or ⌥.
@@ -442,7 +442,7 @@ pub struct AppInfo {
 
 /// Inspect and act on an application bundle on disk.
 ///
-/// The three native calls behind the launcher's app verbs — "for the applications in
+/// The three native calls behind the launcher's app verbs: "for the applications in
 /// the list that appear, it would be great to have Actions for them as well.. you could
 /// 'open in Finder', 'Delete them', 'view their filesize'".
 ///
@@ -461,7 +461,7 @@ pub trait Bundles: Send + Sync {
     /// Show the bundle in Finder, selected, the way Finder's own Reveal does.
     fn reveal(&self, path: &std::path::Path) -> Result<()>;
 
-    /// `CFBundleShortVersionString` — the version a user would recognise.
+    /// `CFBundleShortVersionString`: the version a user would recognise.
     ///
     /// `None` is ordinary: a bundle may omit the key, and this reads the plist through
     /// AppKit precisely so a *binary* plist answers too (which is why
@@ -470,7 +470,7 @@ pub trait Bundles: Send + Sync {
 
     /// Hand a path to whatever application owns it, the way a double-click would.
     ///
-    /// "how do i access files/folders, go to links, go to urls, all that sort of thing?" — the
+    /// "how do i access files/folders, go to links, go to urls, all that sort of thing?", the
     /// answer was *you cannot*: `file.open`, `file.reveal` and `file.quickLook` were all in
     /// `builtin::DEFERRED`, so a `File` clip had no verbs and could only be pasted.
     ///
@@ -483,7 +483,7 @@ pub trait Bundles: Send + Sync {
     ///
     /// **Allowlisted, and the allowlist is the whole point.** A clip's text is arbitrary user
     /// data that arrived from another application, so a scheme this does not recognise is
-    /// refused rather than handed to Launch Services — `x-apple.systempreferences:` reaches
+    /// refused rather than handed to Launch Services: `x-apple.systempreferences:` reaches
     /// every pane on the machine, and the `PrivacyPane` enum exists precisely so the webview
     /// can never name one. This is the same rule for clip content.
     fn open_url(&self, url: &str) -> Result<()>;
@@ -494,7 +494,7 @@ pub trait Bundles: Send + Sync {
     /// unrecoverable without a re-download and, for anything bought outside the App
     /// Store, possibly without a licence key; the Trash is the same gesture Finder
     /// makes and the user can put it back. An error here is expected and must be
-    /// surfaced — `/Applications` is often not writable by the logged-in user.
+    /// surfaced: `/Applications` is often not writable by the logged-in user.
     fn trash(&self, path: &std::path::Path) -> Result<()>;
 
     /// The bundle's own icon as PNG bytes, `edge` × `edge` device pixels, or `None`.
@@ -505,7 +505,7 @@ pub trait Bundles: Send + Sync {
     /// per bundle. Measured on this machine: 13–50 ms the first time a bundle is asked
     /// for, 0.4–2 ms once Icon Services has it. Neither belongs between a key and a list.
     ///
-    /// `None` is an ordinary answer, not a failure — the same discipline
+    /// `None` is an ordinary answer, not a failure, the same discipline
     /// [`Self::version`] uses, and the reason this is not a `Result`: a bundle whose icon
     /// will not rasterise leaves the row's fallback glyph in place, and there is nothing
     /// a user could do about it if we told them.
@@ -514,13 +514,13 @@ pub trait Bundles: Send + Sync {
     /// it.** `-[NSWorkspace iconForFile:]` is typed to return an image rather than an
     /// optional, and for a path that is not there it answers a generic icon rather than
     /// nothing. Without the check, a bundle deleted since the catalogue last walked would
-    /// paint that generic mark in the row — a plausible-looking wrong answer, which is the
+    /// paint that generic mark in the row, a plausible-looking wrong answer, which is the
     /// same trap [`Self::reveal`] records above.
     ///
     /// A path that *does* exist but is not a usable bundle is a different case and is
     /// deliberately **not** filtered. Measured, at 72 px: an empty `Foo.app` directory and
     /// one with a `Contents` but no readable plist both rasterise to the same 5,795-byte
-    /// image — the generic *application* icon, distinct from the generic document icon a
+    /// image, the generic *application* icon, distinct from the generic document icon a
     /// plain file gets (4,397 bytes) and from a folder's (1,863). That is exactly what
     /// Finder and Spotlight show for the same bundle, so answering it is agreeing with the
     /// rest of the machine; suppressing it in favour of Dibs's own outline glyph would
@@ -528,11 +528,11 @@ pub trait Bundles: Send + Sync {
     ///
     /// `edge` is a parameter rather than a constant because the leading slot is
     /// `calc(var(--dibs-text) * 1.6)` and the text size is a user dial, so the pixel count
-    /// is the caller's decision — and a test can ask for one pixel.
+    /// is the caller's decision, and a test can ask for one pixel.
     fn icon_png(&self, path: &std::path::Path, edge: u32) -> Option<Vec<u8>>;
 }
 
-/// The system's own save dialog — "when we go into the actions of an image, we should be
+/// The system's own save dialog: "when we go into the actions of an image, we should be
 /// able to 'save as' the image to somewhere".
 ///
 /// Asks for a location and nothing else; writing the file is the caller's, in portable Rust
@@ -542,24 +542,24 @@ pub trait Bundles: Send + Sync {
 pub trait SaveDialog: Send + Sync {
     /// Show the dialog with `suggested_name` in its name field and wait for the user.
     ///
-    /// `Ok(None)` is the user cancelling — ordinary, not a failure. **Blocks the calling
+    /// `Ok(None)` is the user cancelling, ordinary, not a failure. **Blocks the calling
     /// thread** until they answer, for as long as they take, so it must never be called on
     /// the main thread (the dialog runs there) or on an async executor's own thread.
     fn ask(&self, suggested_name: &str) -> Result<Option<std::path::PathBuf>>;
 }
 
-/// The system's folder chooser — Settings › Obsidian's "Choose folder…" (`vault::commands`).
+/// The system's folder chooser: Settings › Obsidian's "Choose folder…" (`vault::commands`).
 ///
 /// Asks for a folder and nothing else; whether it is a vault is the caller's to check, in
 /// portable Rust. `Ok(None)` is the user cancelling. **Blocks the calling thread** until they
 /// answer, so like [`SaveDialog::ask`] it must never be called on the main thread or on an
-/// async executor's own thread; and it shares the save dialog's one-at-a-time rule — a second
+/// async executor's own thread; and it shares the save dialog's one-at-a-time rule, a second
 /// request, of either kind, is refused while one is open.
 pub trait FolderDialog: Send + Sync {
     fn ask(&self, message: &str) -> Result<Option<std::path::PathBuf>>;
 
     /// [`Self::ask`], opened on `start` when it is a folder, its button saying `prompt`: Settings ›
-    /// Sync's chooser, which opens on a cloud service's own folder — choosing it in the system's
+    /// Sync's chooser, which opens on a cloud service's own folder, choosing it in the system's
     /// window is how macOS lets Dibs use that service's files (sync's providers.md R35).
     fn ask_from(&self, message: &str, prompt: &str, start: Option<&std::path::Path>) -> Result<Option<std::path::PathBuf>> {
         let _ = (prompt, start);
@@ -584,7 +584,7 @@ impl Appearance {
     /// The other one.
     ///
     /// So a toggle verb reads `set_appearance(current.toggled())` and the *decision* lives
-    /// in `actions::system` where a test can watch it — not inside a native `toggle_dark_mode`
+    /// in `actions::system` where a test can watch it, not inside a native `toggle_dark_mode`
     /// where nothing can.
     pub fn toggled(self) -> Self {
         match self {
@@ -644,7 +644,7 @@ pub trait SystemControls: Send + Sync {
     /// Flip Do Not Disturb / Focus.
     ///
     /// The one switch here that cannot be *read*, so it cannot follow the read-decide-set
-    /// shape the rest of this trait uses — see the implementation for why (macOS 12
+    /// shape the rest of this trait uses, see the implementation for why (macOS 12
     /// replaced Do Not Disturb with Focus and exposes no state at all).
     fn toggle_do_not_disturb(&self) -> Result<()>;
 
@@ -671,7 +671,7 @@ pub trait SystemControls: Send + Sync {
     ///
     /// The count is returned rather than discarded so the verb's toast can be specific.
     /// "Emptied the Trash" is indistinguishable from a no-op on an already-empty Trash,
-    /// and this is a destructive verb — the user is entitled to know whether it did
+    /// and this is a destructive verb, the user is entitled to know whether it did
     /// anything.
     fn empty_trash(&self) -> Result<usize>;
 
@@ -692,14 +692,14 @@ pub trait SystemControls: Send + Sync {
 
 /// One window, and the screens it could be moved to.
 ///
-/// **Everything here is in logical points, top-left origin** — [`geometry`]'s space. That
+/// **Everything here is in logical points, top-left origin**: [`geometry`]'s space. That
 /// is also the Accessibility API's own space, so the AX numbers need no conversion; it is
 /// `NSScreen` that disagrees, and the flip from its bottom-left origin happens in
 /// `macos::windows` next to the call that supplies the primary screen's height. See
 /// [`geometry`]'s module docs: the flip lives in one place, beside the `NSScreen` call.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WindowSnapshot {
-    /// Where the window is now. The input to the cycling logic — pressing *Left Half*
+    /// Where the window is now. The input to the cycling logic, pressing *Left Half*
     /// twice narrows the window to a third, and the only way to know it is the second
     /// press is to look at where the window already is.
     pub frame: geometry::Rect,
@@ -720,7 +720,7 @@ pub struct WindowSnapshot {
 ///
 /// Deliberately three methods and no verbs: "left half" is arithmetic over a visible
 /// frame, and arithmetic that lives next to an `AXUIElementSetAttributeValue` call cannot
-/// be tested — the same argument [`geometry`] makes for the panel's own placement. The
+/// be tested, the same argument [`geometry`] makes for the panel's own placement. The
 /// slots, the cycling and the clamping are all in `actions::system`.
 pub trait Windows: Send + Sync {
     /// Whether the OS has granted the permission moving another app's window requires
@@ -728,7 +728,7 @@ pub trait Windows: Send + Sync {
     ///
     /// Never cached: the user can revoke it in System Settings while Dibs runs. Checked
     /// before every placement, because `AXUIElementSetAttributeValue` answers
-    /// `kAXErrorAPIDisabled` when the grant is absent — and a verb that mapped that to
+    /// `kAXErrorAPIDisabled` when the grant is absent, and a verb that mapped that to
     /// `Ok(())` would be the silent no-op this codebase has shipped twice.
     fn is_permitted(&self) -> bool;
 
@@ -740,8 +740,8 @@ pub trait Windows: Send + Sync {
 
     /// Place the focused window, and report the frame it **actually** got.
     ///
-    /// The return value is not a courtesy. An application may refuse a size — Calculator
-    /// has a minimum width, a terminal quantises to whole character cells — and a window
+    /// The return value is not a courtesy. An application may refuse a size, Calculator
+    /// has a minimum width, a terminal quantises to whole character cells, and a window
     /// that came back wider than the right half it was asked for now hangs off the edge of
     /// the display. The caller compares and re-places; see `actions::system::fit_actual`.
     fn place(&self, frame: geometry::Rect) -> Result<geometry::Rect>;
@@ -750,7 +750,7 @@ pub trait Windows: Send + Sync {
 /// Inspect the frontmost application.
 pub trait FocusedApp: Send + Sync {
     /// Used for clip source attribution and for the app allow/deny lists.
-    /// `None` on platforms that cannot report it — Wayland, notably.
+    /// `None` on platforms that cannot report it: Wayland, notably.
     fn frontmost(&self) -> Option<AppInfo>;
 
     /// The process that will receive a synthetic paste if the panel lets go of the keyboard.
@@ -769,11 +769,11 @@ pub trait FocusedApp: Send + Sync {
     /// permission may simply not be granted.
     fn selected_text(&self) -> Option<String>;
 
-    /// The frontmost application's selection — the Selection row's read (`ai::selection`), which
-    /// is another app's content going to a model — decided before anything is read: `refuse` is
+    /// The frontmost application's selection, the Selection row's read (`ai::selection`), which
+    /// is another app's content going to a model, decided before anything is read: `refuse` is
     /// asked about the app first, and a secure text field is refused next. The text comes from
     /// **that app's own** focused element, so it is the text of the app `refuse` was asked about
-    /// (not whatever window holds the keyboard — Dibs's own panel, while it is up).
+    /// (not whatever window holds the keyboard: Dibs's own panel, while it is up).
     ///
     /// The default asks [`Self::frontmost`] and reads [`Self::selected_text`], which is right for
     /// a platform that cannot tell a secure field apart; macOS overrides it. An app that cannot be
@@ -794,11 +794,11 @@ pub enum FocusedSelection {
     Refused(AppInfo),
     /// A secure text field has the focus, or secure keyboard entry is on: nothing was read.
     Secure,
-    /// The selected text — `None` when there is none to read — and the app it was read from.
+    /// The selected text, `None` when there is none to read, and the app it was read from.
     Text { text: Option<String>, app: AppInfo },
 }
 
-/// One flavor's bytes, or why there are none — [`Clipboard::read_at_most`]'s answer.
+/// One flavor's bytes, or why there are none: [`Clipboard::read_at_most`]'s answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FlavorRead {
     /// Not on the pasteboard.
@@ -828,7 +828,7 @@ pub const MAX_FILE_URLS: usize = 1_000;
 pub struct FileUrls {
     /// The path URLs read, at most [`MAX_FILE_URLS`].
     pub urls: Vec<String>,
-    /// How many items the pasteboard holds — for a copy of files in Finder, how many files,
+    /// How many items the pasteboard holds, for a copy of files in Finder, how many files,
     /// which can be more than `urls` lists.
     pub items: usize,
 }

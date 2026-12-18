@@ -1,4 +1,4 @@
-//! Typed event bus — spec §5.6.
+//! Typed event bus: spec §5.6.
 //!
 //! Emit through these constants, never a raw string literal: the TypeScript
 //! listener keys off these exact strings, so a typo produces a listener that
@@ -31,11 +31,11 @@ impl DibsEvent {
     /// The tray's "Clear history…" item was chosen.
     ///
     /// The tray cannot show a confirmation dialog, and clearing history is
-    /// destructive — recoverable only for the delete window, which §1.2 still
-    /// counts — so the tray asks the UI to confirm rather than doing it.
+    /// destructive, recoverable only for the delete window, which §1.2 still
+    /// counts, so the tray asks the UI to confirm rather than doing it.
     pub const TRAY_CLEAR_REQUESTED: &'static str = "tray:clear-requested";
 
-    /// The updater's state moved — a check started or finished, or an install advanced.
+    /// The updater's state moved: a check started or finished, or an install advanced.
     /// Payload: `updates::UpdateStatus`. The hub's banner and About both listen, so an update
     /// found while the panel is open appears without the user reopening it.
     pub const UPDATE_STATUS: &'static str = "update:status";
@@ -52,7 +52,7 @@ impl DibsEvent {
     /// panel that is already open; `database_damage` answers the one that opens later.
     pub const DATABASE_DAMAGED: &'static str = "database:damaged";
 
-    /// A quit the user asked for did not happen, and the payload (a sentence) says why —
+    /// A quit the user asked for did not happen, and the payload (a sentence) says why,
     /// today only `clipboard.clearHistoryOnQuit` failing to erase the history. The tray's
     /// Quit cannot show it, so it opens the panel and the panel does.
     pub const QUIT_REFUSED: &'static str = "app:quit-refused";
@@ -61,11 +61,11 @@ impl DibsEvent {
     ///
     /// Settings › Ask and the Ask tab live in the same window, and Ask stays mounted behind
     /// Settings, so a key added in one had to reach the other: without this, the Ask tab kept
-    /// the catalogue it loaded at mount and went on saying "No key" — or sending with a key
-    /// that had just been removed — until its cache aged out two minutes later.
+    /// the catalogue it loaded at mount and went on saying "No key", or sending with a key
+    /// that had just been removed, until its cache aged out two minutes later.
     pub const AI_PROVIDERS_CHANGED: &'static str = "ai:providers-changed";
 
-    /// A live answer's fetch ended — the day's rates or a forecast arrived, or failed. No
+    /// A live answer's fetch ended, the day's rates or a forecast arrived, or failed. No
     /// payload: the panel asks `answer_query` again for whatever is typed now, which is a cache hit,
     /// so the row it reserved (`pending`) becomes the answer without the list moving
     /// (`answers::live`). Nothing about the query is in it, because nothing about the query
@@ -125,13 +125,13 @@ pub struct AiDeltaPayload {
     /// Which turn of the conversation this belongs to: the `turn_id` `ask_send` was given,
     /// echoed on every event of that turn. Absent when the caller sent none.
     ///
-    /// One conversation has many turns, and a stopped one still ends — with `ai:done`, so a
+    /// One conversation has many turns, and a stopped one still ends, with `ai:done`, so a
     /// panel left streaming hears the end. Matched on the conversation alone, that late end
     /// closed the follow-up the user had already sent, and its answer was dropped.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub turn_id: Option<String>,
-    /// The next piece of the answer — or `""`, which says only that the turn is alive: the model
+    /// The next piece of the answer, or `""`, which says only that the turn is alive: the model
     /// is thinking, or the ask is being sent again (`ai::provider::StreamEvent::Alive`, at most once
     /// a second). The panel re-arms its watchdog on it and draws nothing.
     pub delta: String,
@@ -147,7 +147,7 @@ pub struct AiErrorPayload {
     #[ts(optional)]
     pub turn_id: Option<String>,
     /// The provider's real message, never swallowed or replaced with something
-    /// generic — a 401 and a rate limit need different responses from the user
+    /// generic, a 401 and a rate limit need different responses from the user
     /// (spec §10).
     pub message: String,
     pub status: Option<u16>,
@@ -182,7 +182,7 @@ pub struct AiVaultPayload {
 /// `ai:providers-changed`: which provider's key was stored or removed.
 ///
 /// Only the id. Whether a key is now stored is the catalogue's to say (`list_ai_providers`),
-/// so a listener re-reads it rather than trusting a second copy of the fact — and nothing
+/// so a listener re-reads it rather than trusting a second copy of the fact, and nothing
 /// about the key itself ever travels to a webview (AGENTS.md §1.4).
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -206,7 +206,7 @@ pub struct SurfaceVisibilityPayload {
     /// Which mode the hub should show, when the caller has an opinion.
     ///
     /// The clipboard window is the hub, and Ask and the launcher are modes inside
-    /// it rather than windows of their own — so `⌥Space` is not "show the Ask
+    /// it rather than windows of their own, so `⌥Space` is not "show the Ask
     /// window", it is "show the hub, in Ask mode". Two doors into one room.
     ///
     /// `None` means "leave the mode alone", which is what an ordinary re-show of
@@ -214,7 +214,7 @@ pub struct SurfaceVisibilityPayload {
     /// switched to.
     #[ts(optional)]
     pub mode: Option<String>,
-    /// Which application pane the hub should raise over its modes — `"settings"`,
+    /// Which application pane the hub should raise over its modes: `"settings"`,
     /// `"permissions"`, `"tour"`, or a settings section name.
     ///
     /// Separate from `mode` rather than a fifth mode value, because the two mean
@@ -223,7 +223,7 @@ pub struct SurfaceVisibilityPayload {
     /// mode you were in. Folding them together would mean leaving Settings had to
     /// guess which mode to restore.
     ///
-    /// `None` means "no pane", which is what every ordinary show wants — including a
+    /// `None` means "no pane", which is what every ordinary show wants, including a
     /// re-show, since coming back to the hub must not reopen a pane the user closed.
     #[ts(optional)]
     pub pane: Option<String>,
@@ -330,7 +330,7 @@ pub fn emit_ai_providers_changed(app: &AppHandle, provider: &str) {
 /// Called by the grant poll in `platform::macos::double_tap::start`, when [`GrantWatch`] sees a
 /// change. Until that call existed this had no caller, so `usePasteReadiness.ts` never heard a
 /// grant land while the panel was open: it kept the "denied" it read on mount, and a paste that
-/// had just worked was toasted as "Copied — press ⌘V yourself".
+/// had just worked was toasted as "Copied, press ⌘V yourself".
 pub fn emit_accessibility_changed(app: &AppHandle, granted: bool) {
     emit(
         app,
@@ -350,7 +350,7 @@ pub struct GrantWatch {
 }
 
 impl GrantWatch {
-    /// Start from the reading the poll began with — the webview reads its own on mount, so that
+    /// Start from the reading the poll began with, the webview reads its own on mount, so that
     /// one is not news.
     pub fn new(granted: bool) -> Self {
         Self { last: granted }
@@ -370,7 +370,7 @@ impl GrantWatch {
 /// Announce that a surface became visible, optionally asking for a hub mode.
 ///
 /// Worth knowing: until now **nothing called this**, so `surface:shown` never
-/// fired at all — and the Ask surface refreshes its provider catalogue on that
+/// fired at all, and the Ask surface refreshes its provider catalogue on that
 /// event, so that refresh was dead code reacting to an event that did not exist.
 /// A declared event with no emitter is indistinguishable from a working one from
 /// either side of the boundary, which is the same class of gap the IPC contract
@@ -409,7 +409,7 @@ pub fn emit_surface_hidden(app: &AppHandle, surface: &str) {
             surface: surface.into(),
             // Both always `None`. Hiding has nothing to ask for, and the two events
             // share a payload type because they describe the same thing happening
-            // in two directions — a second struct differing by two always-absent
+            // in two directions, a second struct differing by two always-absent
             // fields would be worse.
             mode: None,
             pane: None,

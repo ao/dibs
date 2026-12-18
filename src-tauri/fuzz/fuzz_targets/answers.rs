@@ -1,4 +1,4 @@
-//! The answers router (`answers::route`), which reads every query typed into the panel — on the
+//! The answers router (`answers::route`), which reads every query typed into the panel, on the
 //! main thread until 2026-10-27, which is why a byte-index slice through a multibyte character
 //! (`time in utc+1é5`) took the app down.
 //!

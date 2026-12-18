@@ -6,8 +6,8 @@
 //!   folder 2`), claimed atomically: `create_new` for a file, `mkdir` for a folder, a rename that
 //!   refuses an existing target (`renamex_np(RENAME_EXCL)` on the Mac, `renameat2
 //!   (RENAME_NOREPLACE)` on Linux). A rename onto a taken name is refused and says so.
-//! - **A move between disks is a copy and then the Trash** — the source goes to the Trash, never
-//!   `unlink`, so it is recoverable — and a move within a disk is one rename.
+//! - **A move between disks is a copy and then the Trash**: the source goes to the Trash, never
+//!   `unlink`, so it is recoverable, and a move within a disk is one rename.
 //! - Trashing is `Bundles::trash` (`NSFileManager trashItemAtURL:`), asked first, elsewhere
 //!   (`commands.rs`).
 //!
@@ -19,10 +19,10 @@ use std::path::{Path, PathBuf};
 
 use super::system::Runner;
 
-/// How many free names are tried before giving up — Finder stops long before.
+/// How many free names are tried before giving up: Finder stops long before.
 const MAX_TRIES: usize = 1000;
 
-/// `Q3.pdf` → (`Q3`, `.pdf`); a folder or a dot-file has no extension — but a package does, as
+/// `Q3.pdf` → (`Q3`, `.pdf`); a folder or a dot-file has no extension, but a package does, as
 /// Finder reads it: `Deck.key` → (`Deck`, `.key`), so its copy is `Deck copy.key` and still a deck.
 fn split_name(name: &str, is_dir: bool) -> (String, String) {
     if is_dir && !super::is_package(Path::new(name)) {
@@ -52,7 +52,7 @@ fn taken() -> io::Error {
     io::Error::new(io::ErrorKind::AlreadyExists, "every name was taken")
 }
 
-/// Rename `from` to `to`, refusing if `to` exists — atomically, by the kernel.
+/// Rename `from` to `to`, refusing if `to` exists, atomically, by the kernel.
 pub fn rename_no_replace(from: &Path, to: &Path) -> io::Result<()> {
     use std::os::unix::ffi::OsStrExt;
     let a = std::ffi::CString::new(from.as_os_str().as_bytes()).map_err(|_| io::Error::other("a NUL in a path"))?;
@@ -80,7 +80,7 @@ pub fn rename_no_replace(from: &Path, to: &Path) -> io::Result<()> {
     Err(err)
 }
 
-/// Copy one regular file to `to`, which must not exist, keeping what Finder keeps — on the Mac
+/// Copy one regular file to `to`, which must not exist, keeping what Finder keeps, on the Mac
 /// `copyfile(3)` with `COPYFILE_ALL | COPYFILE_EXCL` (extended attributes, tags, ACLs, dates;
 /// refused if `to` exists); elsewhere the bytes and the mode.
 fn copy_file_new(from: &Path, to: &Path, meta: &std::fs::Metadata) -> io::Result<()> {
@@ -94,7 +94,7 @@ fn copy_file_new(from: &Path, to: &Path, meta: &std::fs::Metadata) -> io::Result
         let _ = meta;
         // Descriptors, not paths: the source through the door that opens only a regular file and
         // never blocks (a FIFO swapped in after the caller's `stat` is refused, not waited on), and
-        // the target created new — so nothing is written over, as `COPYFILE_EXCL` would promise.
+        // the target created new, so nothing is written over, as `COPYFILE_EXCL` would promise.
         let src = super::disk::open_regular(from)?;
         let dst = std::fs::OpenOptions::new().write(true).create_new(true).open(to)?;
         // SAFETY: two open descriptors that outlive the call; a null state is "no state".
@@ -138,7 +138,7 @@ pub fn copy_new(from: &Path, to: &Path) -> io::Result<()> {
 }
 
 /// The entries of the folder `from` into the folder `to`, made already and empty, each with
-/// [`copy_new`]; then `to` given what Finder keeps of a folder — on the Mac its tags, extended
+/// [`copy_new`]; then `to` given what Finder keeps of a folder, on the Mac its tags, extended
 /// attributes, ACL, mode and dates (`copyfile(3)`, `COPYFILE_METADATA`, after the contents, which
 /// would move the dates again), elsewhere its mode. A folder moved between disks used to arrive
 /// with its mode alone (a nit of the 0.3.0 hunt's).
@@ -170,12 +170,12 @@ fn copy_contents(from: &Path, to: &Path) -> io::Result<()> {
 const PLACEHOLDER_SCAN_ENTRIES: usize = 200_000;
 const PLACEHOLDER_SCAN_DEPTH: usize = 64;
 
-/// Whether copying `path` would read a placeholder — it is one, or a folder holding one — and so
+/// Whether copying `path` would read a placeholder, it is one, or a folder holding one, and so
 /// download it. Metadata only (a `stat` never downloads); never following a link; stepping around
 /// Dibs's own folders.
 ///
-/// A scan cut short — past [`PLACEHOLDER_SCAN_ENTRIES`] entries or [`PLACEHOLDER_SCAN_DEPTH`]
-/// levels — answers "yes" only where placeholders can be: a cloud folder, or Desktop and
+/// A scan cut short, past [`PLACEHOLDER_SCAN_ENTRIES`] entries or [`PLACEHOLDER_SCAN_DEPTH`]
+/// levels, answers "yes" only where placeholders can be: a cloud folder, or Desktop and
 /// Documents, which iCloud can hold. A big local folder (a repository and its `node_modules`, a
 /// photo library) cut short is not a cloud one, and asking "download it?" about it would be false.
 pub fn reads_placeholders(path: &Path, own: &[PathBuf], home: &Path) -> bool {
@@ -214,7 +214,7 @@ pub fn reads_placeholders(path: &Path, own: &[PathBuf], home: &Path) -> bool {
 }
 
 /// Where placeholders can be: a cloud folder, or Desktop and Documents (iCloud's "Desktop &
-/// Documents Folders") and what is in them — each where it really is, so a link to one is one, and
+/// Documents Folders") and what is in them, each where it really is, so a link to one is one, and
 /// `~/documents/`, which the disk takes for Documents, is Documents. Quick Look's early exit stands
 /// on this: judged by the name alone, a deck in Documents reached through a link was never looked
 /// into, and Quick Look downloaded it. By name, then one `realpath` (and home's own only for a
@@ -226,7 +226,7 @@ pub fn may_hold_placeholders(path: &Path, home: &Path) -> bool {
     }
     let Ok(real) = super::disk::canonicalize(path) else { return false };
     // Home behind a link (moved to another disk; a test's temporary folder): its real path, asked
-    // only when this one could be in its Desktop or Documents — not for every app of `/Applications`
+    // only when this one could be in its Desktop or Documents, not for every app of `/Applications`
     // Quick Look passes over.
     let maybe_under_real_home = || real.components().any(|c| c.as_os_str() == "Desktop" || c.as_os_str() == "Documents") && !real.starts_with(home);
     in_desktop_or_documents(&real, home)
@@ -237,14 +237,14 @@ pub fn may_hold_placeholders(path: &Path, home: &Path) -> bool {
 /// Claim the first free name for a copy of `from` in `dir`, and copy it there. Returns where.
 ///
 /// Only the name itself being taken moves on to the next one. A folder's name is claimed first
-/// (`mkdir`), so a clash *inside* the copy — `README` and `readme` from a case-sensitive disk,
-/// onto one that is not — is that copy failing: what it made is cleared, and it says why, rather
+/// (`mkdir`), so a clash *inside* the copy, `README` and `readme` from a case-sensitive disk,
+/// onto one that is not, is that copy failing: what it made is cleared, and it says why, rather
 /// than being taken for the name and tried again under `Folder 2` … `Folder 1000`.
 pub fn copy_to_free_name(from: &Path, dir: &Path, suffix: &str) -> io::Result<PathBuf> {
     copy_to_free_name_with(from, dir, suffix, &copy_contents)
 }
 
-/// [`copy_to_free_name`], with what fills a folder once its name is claimed — `copy_contents`, or
+/// [`copy_to_free_name`], with what fills a folder once its name is claimed: `copy_contents`, or
 /// a test's.
 fn copy_to_free_name_with(from: &Path, dir: &Path, suffix: &str, fill: &dyn Fn(&Path, &Path) -> io::Result<()>) -> io::Result<PathBuf> {
     let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or_else(|| io::Error::other("no name"))?;
@@ -307,7 +307,7 @@ pub struct Placed {
     /// A move between disks: copied, and the original put in the Trash.
     pub trashed_original: bool,
     /// A move between disks whose original the Trash would not take (a read-only disk): copied,
-    /// and the original left where it was — both kept, never one lost.
+    /// and the original left where it was, both kept, never one lost.
     pub kept_original: bool,
 }
 
@@ -321,7 +321,7 @@ pub fn copy_into(path: &Path, dir: &Path) -> io::Result<Placed> {
     Ok(Placed { renamed: to.file_name() != path.file_name(), to, trashed_original: false, kept_original: false })
 }
 
-/// *Move to…*: into `dir` — a rename on one disk; between disks a copy, then the original to the
+/// *Move to…*: into `dir`, a rename on one disk; between disks a copy, then the original to the
 /// Trash through `trash` (never deleted).
 pub fn move_into(path: &Path, dir: &Path, trash: &dyn Fn(&Path) -> Result<(), String>) -> io::Result<Placed> {
     use std::os::unix::fs::MetadataExt;
@@ -351,8 +351,8 @@ pub fn move_into(path: &Path, dir: &Path, trash: &dyn Fn(&Path) -> Result<(), St
     Err(taken())
 }
 
-/// A move between disks: a copy, then the original to the Trash. When the Trash will not take it
-/// — the disk is read-only — the copy stays: it is the user's data, made, and an error would
+/// A move between disks: a copy, then the original to the Trash. When the Trash will not take it,
+/// the disk is read-only, the copy stays: it is the user's data, made, and an error would
 /// leave them a copy they were told was not made, and a second try a `… 2.app` beside it.
 fn move_across(path: &Path, dir: &Path, trash: &dyn Fn(&Path) -> Result<(), String>) -> io::Result<Placed> {
     let placed = copy_into(path, dir)?;
@@ -365,7 +365,7 @@ fn move_across(path: &Path, dir: &Path, trash: &dyn Fn(&Path) -> Result<(), Stri
     }
 }
 
-/// *Rename*: to `name` in the same folder. A taken name is refused, never written over — except
+/// *Rename*: to `name` in the same folder. A taken name is refused, never written over, except
 /// the file's own name in another case (`q3.pdf` → `Q3.pdf`), which on a case-insensitive disk
 /// is the same entry.
 pub fn rename(path: &Path, name: &str) -> io::Result<PathBuf> {
@@ -386,7 +386,7 @@ pub fn rename(path: &Path, name: &str) -> io::Result<PathBuf> {
     Ok(to)
 }
 
-/// *Compress*: `Q3.pdf.zip` (or `Q3.pdf 2.zip`) beside it, named and made as Finder makes one —
+/// *Compress*: `Q3.pdf.zip` (or `Q3.pdf 2.zip`) beside it, named and made as Finder makes one,
 /// the whole name and `.zip`, by `ditto -c -k --sequesterRsrc --keepParent`. The name is claimed
 /// first (`create_new`), so `ditto` writes a file this made and no other.
 pub fn zip(path: &Path, runner: &dyn Runner) -> io::Result<PathBuf> {
@@ -419,7 +419,7 @@ pub fn zip(path: &Path, runner: &dyn Runner) -> io::Result<PathBuf> {
     Err(taken())
 }
 
-/// *Eject*: a volume under `/Volumes`, by `diskutil` — never the start-up disk, which appears
+/// *Eject*: a volume under `/Volumes`, by `diskutil`, never the start-up disk, which appears
 /// there as a link to `/`.
 pub fn eject(volume: &Path, volumes_dir: &Path, runner: &dyn Runner) -> Result<(), String> {
     if volume.parent() != Some(volumes_dir) {
@@ -432,7 +432,7 @@ pub fn eject(volume: &Path, volumes_dir: &Path, runner: &dyn Runner) -> Result<(
 }
 
 /// *Open in Terminal*: a new window of the user's terminal in `folder` (a file's folder for a
-/// file) — `open -b <terminal> <folder>`, which every one of the three opens a window at. No
+/// file): `open -b <terminal> <folder>`, which every one of the three opens a window at. No
 /// AppleScript, so no Automation prompt.
 pub fn terminal_argv(folder: &Path, terminal: crate::shell::terminal::ShellTerminal) -> Vec<OsString> {
     match terminal {
@@ -465,7 +465,7 @@ pub enum OpenWith<'a> {
 
 // ─── Get info and the folder summary ──────────────────────────────────────────
 
-/// `1.2 MB` — decimal, as Finder counts.
+/// `1.2 MB`: decimal, as Finder counts.
 pub fn human_size(bytes: u64) -> String {
     const UNITS: &[&str] = &["bytes", "KB", "MB", "GB", "TB"];
     if bytes < 1000 {
@@ -495,7 +495,7 @@ pub struct Walked {
     /// The walk stopped at its limit: there is more.
     pub partial: bool,
     /// Folders stepped around because they are fenced ([`super::fence`]): Desktop, Documents,
-    /// Downloads, a disk, a cloud, apps' data — read only when the user goes into one.
+    /// Downloads, a disk, a cloud, apps' data, read only when the user goes into one.
     pub skipped: u64,
 }
 
@@ -503,12 +503,12 @@ pub struct Walked {
 pub const SUMMARY_MAX_ENTRIES: usize = 20_000;
 pub const SUMMARY_MAX_DEPTH: usize = 8;
 
-/// Walk `folder` — no symlink followed, at most [`SUMMARY_MAX_ENTRIES`] entries and
+/// Walk `folder`: no symlink followed, at most [`SUMMARY_MAX_ENTRIES`] entries and
 /// [`SUMMARY_MAX_DEPTH`] deep, stepping around Dibs's own folders (`own`) and every folder the
-/// fence stands at (counted in [`Walked::skipped`]) — so Get info on Home asks for no privacy
-/// prompt and enumerates no cloud — and, in a cloud (where it really is: a link to one too),
+/// fence stands at (counted in [`Walked::skipped`]), so Get info on Home asks for no privacy
+/// prompt and enumerates no cloud, and, in a cloud (where it really is: a link to one too),
 /// staying in the folder itself (a walk of a OneDrive tree is a provider enumerating it). Reads
-/// metadata only — never a file's bytes.
+/// metadata only, never a file's bytes.
 pub fn walk(folder: &Path, own: &[PathBuf], fence: &super::fence::Fence) -> Walked {
     let depth = if super::cloud::cloud_of_target(folder, fence.home()).is_some() { 1 } else { SUMMARY_MAX_DEPTH };
     walk_with_depth(folder, own, fence, depth)
@@ -622,7 +622,7 @@ fn rel(path: &Path, base: &Path) -> String {
     path.strip_prefix(base).unwrap_or(path).to_string_lossy().into_owned()
 }
 
-/// *Get info*: kind, size, where, dates, and whether it is in the cloud — one stat (and a bounded
+/// *Get info*: kind, size, where, dates, and whether it is in the cloud, one stat (and a bounded
 /// walk for a folder's size, which says how many folders it stepped around).
 pub fn info(path: &Path, own: &[PathBuf], fence: &super::fence::Fence) -> io::Result<String> {
     let home = fence.home();
@@ -859,8 +859,8 @@ mod tests {
         }
     }
 
-    /// The 0.3.0 hunt's 1: a cloud was judged by the path as given, so `~/Dropbox` — a link to
-    /// `~/Library/CloudStorage/Dropbox`, as Dropbox makes it — was walked eight levels deep, said
+    /// The 0.3.0 hunt's 1: a cloud was judged by the path as given, so `~/Dropbox`, a link to
+    /// `~/Library/CloudStorage/Dropbox`, as Dropbox makes it, was walked eight levels deep, said
     /// nothing of the cloud in Get info, and a copy cut short there was not asked about.
     #[test]
     fn a_link_into_a_cloud_is_walked_scanned_and_described_as_the_cloud_it_is() {
@@ -883,7 +883,7 @@ mod tests {
 
     /// The hunt's 3: Get info and Summarise on Home, `~/Library` or `~/Library/CloudStorage`
     /// walked eight levels into every cloud (a provider enumerating it), every app's container
-    /// (macOS 14's "access data from other apps"), iCloud, and Desktop, Documents and Downloads —
+    /// (macOS 14's "access data from other apps"), iCloud, and Desktop, Documents and Downloads,
     /// a privacy prompt each. From above, a walk steps around them, and says how many.
     #[test]
     fn a_walk_from_above_steps_around_private_folders_clouds_and_apps_data_and_says_how_many() {
@@ -939,7 +939,7 @@ mod tests {
     }
 
     /// The hunt's 6: a folder from a case-sensitive disk holding `README` and `readme`, copied to
-    /// a case-insensitive one, clashes *inside* the copy — and the clash was taken for the name
+    /// a case-insensitive one, clashes *inside* the copy, and the clash was taken for the name
     /// being taken: `Folder`, `Folder 2` … `Folder 1000`, each a half copy left behind.
     #[test]
     fn a_clash_inside_a_folder_being_copied_is_not_taken_for_its_name_being_taken() {
@@ -959,7 +959,7 @@ mod tests {
     }
 
     /// The hunt's 7: a move off a read-only disk image copies, then cannot put the original in the
-    /// Trash — and said it had failed, though the copy was made; trying again made `… 2.app`.
+    /// Trash, and said it had failed, though the copy was made; trying again made `… 2.app`.
     #[test]
     fn a_move_between_disks_whose_original_will_not_go_to_the_trash_keeps_both() {
         let dir = tempfile::tempdir().unwrap();
@@ -975,7 +975,7 @@ mod tests {
     }
 
     /// The hunt's 8: a package's extension was never split, so a duplicate of `Deck.key` was
-    /// `Deck.key copy` — a folder Keynote no longer opens. Finder's names, and a folder with a dot
+    /// `Deck.key copy`: a folder Keynote no longer opens. Finder's names, and a folder with a dot
     /// in its name (`v1.2`) is still not split.
     #[test]
     fn a_package_is_named_as_finder_names_it_and_a_folder_with_a_dot_is_not_split() {
@@ -1009,7 +1009,7 @@ mod tests {
     }
 
     /// A disk image of the kind `hdiutil` makes, attached out of sight under `at`, and detached when
-    /// dropped — for the two clashes a temporary folder on the start-up disk cannot have.
+    /// dropped, for the two clashes a temporary folder on the start-up disk cannot have.
     #[cfg(target_os = "macos")]
     struct Image {
         mount: PathBuf,
@@ -1071,8 +1071,8 @@ mod tests {
         assert!(left.is_empty(), "left behind: {left:?}");
     }
 
-    /// The hunt's 7 on a real disk: a move off a read-only disk image copies, and the original —
-    /// which no Trash can take from a read-only disk — stays, with the copy kept.
+    /// The hunt's 7 on a real disk: a move off a read-only disk image copies, and the original,
+    /// which no Trash can take from a read-only disk, stays, with the copy kept.
     #[cfg(target_os = "macos")]
     #[test]
     #[ignore = "makes and attaches a disk image with hdiutil"]
@@ -1089,7 +1089,7 @@ mod tests {
         assert!(image.mount.join("Q3.pdf").exists());
     }
 
-    /// A nit of the hunt's: a folder copied — or moved between disks, which is a copy — arrived with
+    /// A nit of the hunt's: a folder copied, or moved between disks, which is a copy, arrived with
     /// its mode alone, its tags, other extended attributes and dates lost. Finder keeps them.
     #[cfg(target_os = "macos")]
     #[test]

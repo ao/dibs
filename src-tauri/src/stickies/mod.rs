@@ -3,14 +3,14 @@
 //!
 //! "a 'sticky', so i can create a note and make it 'sticky' and then it will sit on screen the
 //! whole time and when i reopen [Dibs] on reboot or whatever then the sticky/s will open again,
-//! then i can toggle them to smaller so only their heading stays" — the owner, 2026-10-30.
+//! then i can toggle them to smaller so only their heading stays", the owner, 2026-10-30.
 //!
 //! ## What is stored, and where
 //!
 //! **The layout only, never the note.** A sticky is a note: its title and body live in
 //! `dibs.db`'s `notes` table and are read and written through the same `store::notes` calls the
-//! Notes editor uses. What this module keeps is how each sticky sits on screen — its frame, whether
-//! it is folded to its header, whether it floats and follows the Spaces, its colour — in
+//! Notes editor uses. What this module keeps is how each sticky sits on screen, its frame, whether
+//! it is folded to its header, whether it floats and follows the Spaces, its colour, in
 //! `stickies.json` beside the database (`SIDECAR`). A sidecar rather than a migration, so a
 //! release with stickies changes nothing in the history's schema, and so erasing the history
 //! leaves it alone exactly as it leaves the notes alone.
@@ -21,7 +21,7 @@
 //! ## Written whole, by rename
 //!
 //! `private_files::replace` with `Flush::ToStableStorage`: a sibling `.tmp`, flushed to the media,
-//! then renamed into place, 0600. A reader — the next launch, after a power cut too — sees the old
+//! then renamed into place, 0600. A reader, the next launch, after a power cut too, sees the old
 //! file or the new one, never half of one. `Flush::No` would have been cheaper and can leave an
 //! *empty* file after a power loss, which here would read as "no stickies": every sticky gone
 //! from the screen on the reboot the owner named.
@@ -29,8 +29,8 @@
 //! ## A file that will not read is set aside, not deleted
 //!
 //! A damaged `stickies.json` (hand-edited, truncated by a disk error) is renamed to
-//! `stickies.json.unreadable` and Dibs starts with no stickies — the notes are all still in
-//! Notes — and says so once (`Stickies::take_notice`). AGENTS.md §1.6: quarantine, keep going,
+//! `stickies.json.unreadable` and Dibs starts with no stickies, the notes are all still in
+//! Notes, and says so once (`Stickies::take_notice`). AGENTS.md §1.6: quarantine, keep going,
 //! say so.
 //!
 //! ## Bounded
@@ -63,7 +63,7 @@ pub const QUARANTINE: &str = "stickies.json.unreadable";
 
 /// The most stickies on screen at once.
 ///
-/// Each is a window with a webview of its own — tens of megabytes apiece — so a bound is a
+/// Each is a window with a webview of its own, tens of megabytes apiece, so a bound is a
 /// promise about memory as much as about clutter. Fifty is far past what fits on a screen and
 /// leaves room for a wall of reminders.
 pub const MAX_STICKIES: usize = 50;
@@ -71,7 +71,7 @@ pub const MAX_STICKIES: usize = 50;
 /// The largest sidecar read. Fifty entries are about 15 KB; anything near this is not ours.
 pub const MAX_SIDECAR_BYTES: u64 = 256 * 1024;
 
-/// What the bound says when it is reached — on screen, where the user is looking (§1.1).
+/// What the bound says when it is reached, on screen, where the user is looking (§1.1).
 pub const LIMIT_MESSAGE: &str =
     "Dibs keeps at most 50 stickies, shown or hidden. Close one (its note stays in Notes) to make another.";
 
@@ -106,7 +106,7 @@ pub enum Colour {
     Grey,
 }
 
-/// A window's frame in logical points, top-left origin — `geometry::Rect`'s space, so a frame
+/// A window's frame in logical points, top-left origin: `geometry::Rect`'s space, so a frame
 /// saved on a Retina display comes back the same size on a 1× one (the panel's lesson, D-0.1.6).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Frame {
@@ -230,8 +230,8 @@ impl Change {
     }
 }
 
-/// Whether `id` can name a window. Note ids are uuidv7s (`store::notes::new_id`); anything else —
-/// a hand-edited sidecar, a page asking for `../` — is refused before it reaches a window label or
+/// Whether `id` can name a window. Note ids are uuidv7s (`store::notes::new_id`); anything else,
+/// a hand-edited sidecar, a page asking for `../`, is refused before it reaches a window label or
 /// a URL.
 pub fn is_note_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 64 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
@@ -260,7 +260,7 @@ pub fn min_height(collapsed: bool) -> f64 {
     }
 }
 
-/// What a note is called on screen — its title, else its first line, else "Empty note" — as the
+/// What a note is called on screen, its title, else its first line, else "Empty note", as the
 /// webview's `noteTitle` says it, for a sentence Rust says about one.
 pub fn note_name(note: &crate::store::notes::Note) -> String {
     let title = note.title.trim();
@@ -319,10 +319,10 @@ pub fn default_frame(existing: usize, visible: Rect) -> Frame {
 
 /// Put a remembered frame back on a screen that exists now.
 ///
-/// `screens` pairs each display's full frame with its visible frame, primary first — the shape
+/// `screens` pairs each display's full frame with its visible frame, primary first, the shape
 /// `geometry::after_screens_changed` takes. A frame wholly inside a display's visible area is left
-/// exactly where the user put it. One that is not — its display unplugged, a resolution dropped, a
-/// hand-edited number — goes into the display holding most of it, or the primary when it is on
+/// exactly where the user put it. One that is not, its display unplugged, a resolution dropped, a
+/// hand-edited number, goes into the display holding most of it, or the primary when it is on
 /// none, shrunk if it must be. A frame that is not a frame (NaN, a negative size) starts again at
 /// the primary's default place. No screens at all: left alone, and placed when one appears.
 ///
@@ -360,12 +360,12 @@ pub enum Follow {
 }
 
 /// The stickies' answer to a sync round: a removed note's sticky closes and a rewritten note's
-/// sticky reads it again, so none goes on showing words its note no longer holds — or a note that
+/// sticky reads it again, so none goes on showing words its note no longer holds, or a note that
 /// is gone. A note that is no sticky asks nothing; each sticky is answered once, by the last thing
 /// the round did to its note.
 pub fn follow_synced(stickies: &Stickies, applied: &[crate::sync::store_history::NoteApplied]) -> Vec<Follow> {
     use crate::sync::store_history::NoteApplied;
-    // The stickies first — at most `MAX_STICKIES`, under one lock — so a round that wrote every
+    // The stickies first, at most `MAX_STICKIES`, under one lock, so a round that wrote every
     // note of a large history costs one pass over what it applied, not a search of it per note.
     let ours: std::collections::HashSet<String> = stickies.entries().into_iter().map(|entry| entry.note_id).collect();
     let mut last: Vec<(&str, bool)> = Vec::new();
@@ -397,7 +397,7 @@ pub enum OnClose {
     Let,
 }
 
-/// The re-check's open item 4. A close from outside the page is held for the page — **except**
+/// The re-check's open item 4. A close from outside the page is held for the page: **except**
 /// when Dibs is quitting, where nothing may hold the way out (the page saved on its blur and
 /// the frames are written by `save_now`), and when the note is no sticky any more (deleted here or
 /// on another Mac): there is nothing to save, and a page that no longer answers would otherwise
@@ -444,14 +444,14 @@ impl std::fmt::Display for StickyError {
 /// flushed to the media and a rename, tens of milliseconds on a busy disk, and the window being
 /// dragged would stutter for each. A change takes the list's lock, makes its change and its bytes
 /// and a generation number, and lets go; the write itself is under the writer's lock (`written`),
-/// which remembers the generation on disk and writes nothing older — so two writers can still
+/// which remembers the generation on disk and writes nothing older, so two writers can still
 /// never put an older list over a newer one, whichever reaches the disk first.
 pub struct Stickies {
     path: PathBuf,
     list: Mutex<List>,
     /// The generation on disk; held across a write, and only a write.
     written: Mutex<u64>,
-    /// How the bytes reach the file — `private_files::replace`, flushed — or, in a test, a writer
+    /// How the bytes reach the file, `private_files::replace`, flushed, or, in a test, a writer
     /// that waits on the test's word.
     write: Writer,
     /// Said once, then taken: the sidecar would not read and was set aside.
@@ -468,7 +468,7 @@ struct List {
 }
 
 impl List {
-    /// The bytes to write for the list as it is now, and their generation — taken under the list's
+    /// The bytes to write for the list as it is now, and their generation, taken under the list's
     /// lock, so generations are in the order the changes were made.
     fn snapshot(&mut self) -> Result<(u64, Vec<u8>), StickyError> {
         let file = SidecarFile { version: VERSION, stickies: self.entries.clone() };
@@ -603,7 +603,7 @@ impl Stickies {
         self.persist(snapshot).map(|()| Some(layout))
     }
 
-    /// Record where the window is now, in memory only — a drag reports a frame per display frame,
+    /// Record where the window is now, in memory only, a drag reports a frame per display frame,
     /// so the write is [`Self::save`]'s, later. While folded only the origin and width are taken:
     /// the window's height then is the header's, not the user's. Never waits for a write: it runs
     /// on the main thread (the type's header).
@@ -642,12 +642,12 @@ impl Stickies {
         self.persist(snapshot).map(|()| true)
     }
 
-    /// Keep only the stickies whose notes `exists` still finds — a note deleted while Dibs was
+    /// Keep only the stickies whose notes `exists` still finds, a note deleted while Dibs was
     /// not running (or by a build without stickies) leaves no window behind. The ones dropped.
     ///
     /// `exists` answers `None` when it could not tell (the read failed): that sticky is kept, so a
     /// database that would not answer at one launch does not cost every sticky its place for good.
-    /// Asked with no lock held — each answer is a read of the database.
+    /// Asked with no lock held, each answer is a read of the database.
     pub fn retain_existing(&self, exists: impl Fn(&str) -> Option<bool>) -> Vec<String> {
         let ids: Vec<String> = lock(&self.list).entries.iter().map(|entry| entry.note_id.clone()).collect();
         let dropped: Vec<String> = ids.into_iter().filter(|id| exists(id) == Some(false)).collect();
@@ -665,14 +665,14 @@ impl Stickies {
         dropped
     }
 
-    /// Write the list as it is now — what the debounced frame save calls.
+    /// Write the list as it is now, what the debounced frame save calls.
     pub fn save(&self) -> Result<(), StickyError> {
         let snapshot = lock(&self.list).snapshot();
         self.persist(snapshot)
     }
 
     /// The write, under the writer's lock only (the type's header): a generation already on disk,
-    /// or older than the one there, is not written again — a newer list holds its change too.
+    /// or older than the one there, is not written again, a newer list holds its change too.
     fn persist(&self, snapshot: Result<(u64, Vec<u8>), StickyError>) -> Result<(), StickyError> {
         let (generation, bytes) = snapshot?;
         let mut written = lock(&self.written);
@@ -695,7 +695,7 @@ enum ReadError {
 /// Entries that cannot name a window (a bad id, a frame that is not one) are dropped one by one
 /// rather than failing the file: one bad line in a hand edit should not cost every other sticky.
 /// Duplicates keep the first. More than [`MAX_STICKIES`] keep the first fifty, and how many were
-/// left out is the second answer — said once, at launch, never left silent (re-check #18).
+/// left out is the second answer, said once, at launch, never left silent (re-check #18).
 fn read_sidecar(path: &Path) -> Result<(Vec<Entry>, usize), ReadError> {
     use std::os::unix::fs::OpenOptionsExt as _;
 
@@ -779,7 +779,7 @@ impl QuitAsk {
     }
 
     /// One sticky's answer: `unsaved` is why it could not write what it held. Whether it was this
-    /// question's — an answer to an older quit, or from a note not asked, is not counted.
+    /// question's, an answer to an older quit, or from a note not asked, is not counted.
     pub fn answer(&mut self, request: u64, note_id: &str, unsaved: Option<String>) -> bool {
         if request != self.request || !self.waiting.remove(note_id) {
             return false;
@@ -830,7 +830,7 @@ impl QuitAnswers {
         }
     }
 
-    /// Wait until every sticky answered, one refused, or `deadline` passed — then the outcome, and
+    /// Wait until every sticky answered, one refused, or `deadline` passed, then the outcome, and
     /// the question is over.
     pub fn wait(&self, deadline: std::time::Duration) -> QuitOutcome {
         let asked = lock(&self.asked);
@@ -842,7 +842,7 @@ impl QuitAnswers {
     }
 }
 
-/// The notes whose sticky held typing it could not write when Dibs quit without asking it —
+/// The notes whose sticky held typing it could not write when Dibs quit without asking it:
 /// [`HELD_RECORD`]. Ids only: the next launch names them from the notes themselves.
 #[derive(Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct HeldRecord {
@@ -972,7 +972,7 @@ mod tests {
         assert_eq!(stickies.count(), 1);
     }
 
-    /// A field this build does not know — one 0.4.0 adds — must not cost the sticky.
+    /// A field this build does not know, one 0.4.0 adds, must not cost the sticky.
     #[test]
     fn a_sidecar_from_a_later_build_still_reads() {
         let dir = tempfile::tempdir().unwrap();
@@ -1118,7 +1118,7 @@ mod tests {
         assert_eq!(mode, 0o600);
     }
 
-    /// A failed write says so and keeps the change for the session — a sticky does not vanish from
+    /// A failed write says so and keeps the change for the session, a sticky does not vanish from
     /// the screen because the disk is full.
     #[test]
     fn a_write_that_fails_is_said_and_the_change_stays_in_effect() {
@@ -1143,7 +1143,7 @@ mod tests {
         assert_eq!(keys, ["allSpaces", "collapsed", "colour", "frame", "noteId", "onTop", "translucent"]);
     }
 
-    /// Folding changes the window and not the remembered size, so unfolding restores it — and a
+    /// Folding changes the window and not the remembered size, so unfolding restores it, and a
     /// drag while folded moves it without making the header its new height.
     #[test]
     fn a_move_while_folded_keeps_the_unfolded_height() {
@@ -1212,7 +1212,7 @@ mod tests {
             [Follow::Close(A.into())]
         );
         assert!(follow_synced(&stickies, &[]).is_empty());
-        // At the scale a first sync applies — every note of a large history — still only the
+        // At the scale a first sync applies, every note of a large history, still only the
         // stickies' own, in the order the round reached them.
         let mut many: Vec<NoteApplied> = (0..20_000).map(|i| NoteApplied::Written(format!("0192f3a0-0000-7000-8000-{i:012}"))).collect();
         many.push(NoteApplied::Removed(B.into()));
@@ -1220,8 +1220,8 @@ mod tests {
         assert_eq!(follow_synced(&stickies, &many), [Follow::Close(B.into()), Follow::Reread(A.into())]);
     }
 
-    /// The re-check's open item 3: the list's lock was held across the write — a file flushed to
-    /// the media and a rename — and a drag takes that lock on the main thread for every frame, so a
+    /// The re-check's open item 3: the list's lock was held across the write, a file flushed to
+    /// the media and a rename, and a drag takes that lock on the main thread for every frame, so a
     /// slow disk stalled the window being dragged. A write is parked here mid-flush; the drag's
     /// `moved` and a `get` must answer meanwhile. A bounded count of yields, never a time; on a
     /// regression the write is let go, so the test fails rather than hangs.
@@ -1355,7 +1355,7 @@ mod tests {
         assert_eq!(answers.wait(std::time::Duration::ZERO), QuitOutcome::GoOn { unanswered: vec![] });
 
         // Counted, not timed: the waiter is let go once every sticky has answered, or at the first
-        // refusal — before the others have.
+        // refusal, before the others have.
         let mut ask = QuitAsk::new(11, [A.to_owned(), B.to_owned()]);
         assert!(!ask.decided());
         assert!(ask.answer(11, A, None));
@@ -1365,8 +1365,8 @@ mod tests {
         assert!(refused.decided(), "a refusal decides before every sticky has answered");
     }
 
-    /// Re-check #3: what a quit that could not ask left unsaid is said once at the next launch —
-    /// note ids only, never text — and a record that is not ours says nothing.
+    /// Re-check #3: what a quit that could not ask left unsaid is said once at the next launch,
+    /// note ids only, never text, and a record that is not ours says nothing.
     #[test]
     fn the_held_record_names_notes_once_and_holds_no_text() {
         let dir = tempfile::tempdir().unwrap();
@@ -1450,7 +1450,7 @@ mod tests {
         assert_eq!(place_on_screen(f, &[]), f);
     }
 
-    /// New stickies step down from the corner, and each lands on screen — the eleventh too.
+    /// New stickies step down from the corner, and each lands on screen, the eleventh too.
     #[test]
     fn new_stickies_cascade_from_the_top_right_and_never_leave_the_screen() {
         let visible = laptop().1;

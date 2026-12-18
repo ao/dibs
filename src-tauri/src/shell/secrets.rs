@@ -6,8 +6,8 @@
 //! credentials those two agree on, plus the generic forms (a `--password` flag, a `*_TOKEN=`
 //! assignment, credentials in a URL).
 //!
-//! **Redacted, not dropped.** Atuin skips a matching command entirely; Dibs keeps the run —
-//! its exit status and the rest of its output are what the user came back for — with each secret
+//! **Redacted, not dropped.** Atuin skips a matching command entirely; Dibs keeps the run,
+//! its exit status and the rest of its output are what the user came back for, with each secret
 //! replaced by [`MARK`], and marks it [`Redacted::any`] so a re-run is refused rather than sent
 //! with a placeholder where the token was (`store::RunRecord::redacted`).
 //!
@@ -23,7 +23,7 @@ pub const MARK: &str = "‹secret›";
 /// What the whole output of a command that prints a secret is replaced with.
 pub const MARK_OUTPUT: &str = "‹output not kept: this command prints a secret›";
 
-/// Commands whose whole job is to print a credential — their output is not kept at all, whatever
+/// Commands whose whole job is to print a credential, their output is not kept at all, whatever
 /// shape the secret has (`prints_secret`). Matched as the start of a pipeline segment.
 const PRINTS_SECRET: &[&str] = &[
     "gh auth token",

@@ -14,7 +14,7 @@ reasons: Array<string>,
  */
 interactive: string | null, 
 /**
- * More than one line — every line runs, and a paste can hide the second below the fold.
+ * More than one line: every line runs, and a paste can hide the second below the fold.
  */
 multiline: boolean, 
 /**

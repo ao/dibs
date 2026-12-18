@@ -8,7 +8,7 @@
 # Columns, tab separated: <input-id> <query> <mode> <row-count>.
 #
 # `row-count` is the number of rows a store holding ALL TEN inputs returned for that
-# (query, mode). It is not "did this input match" — a query derived from one hostile
+# (query, mode). It is not "did this input match", a query derived from one hostile
 # input often reaches another, and that collision is the finding. Which modes returned
 # the input's own row is recorded at the foot of this file.
 #

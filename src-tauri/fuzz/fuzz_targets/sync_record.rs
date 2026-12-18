@@ -1,12 +1,12 @@
 //! The Nest's segment framing (`sync::record`): what a Mac reads back from a shared folder that
-//! another Mac — or a sync provider, or a stray file — wrote. Not wired to anything yet (`lib.rs`
+//! another Mac, or a sync provider, or a stray file, wrote. Not wired to anything yet (`lib.rs`
 //! says why), and fuzzed now because it is a parser of bytes from outside, and its claims are
 //! easier to keep than to retrofit.
 //!
 //! Properties:
 //! - `replay` never panics and never copies more than it was given (`allocated_bytes`);
 //! - a segment `encode_segment` wrote replays to exactly its records, sealed or not;
-//! - any prefix of one replays to a prefix of its records and says more may arrive — a download in
+//! - any prefix of one replays to a prefix of its records and says more may arrive, a download in
 //!   flight is never called damage (`DIBS-M57`);
 //! - a segment with one byte changed replays to a prefix of its records: the reader stops at the
 //!   damage and never resynchronises past it.

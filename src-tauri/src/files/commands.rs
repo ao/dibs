@@ -1,8 +1,8 @@
-//! `files_op` — the second step of the file verbs, and the keys that act on a file row
+//! `files_op`: the second step of the file verbs, and the keys that act on a file row
 //! without the ⌘K list (⌘Y, ⌘T, ⌥↵, → into a folder).
 //!
 //! **One command with a tagged request** rather than a dozen: every one of them is the same
-//! boundary — a path from the panel's page, checked again here before anything is touched — so
+//! boundary, a path from the panel's page, checked again here before anything is touched, so
 //! one door is one place to read the rules, and one line in `lib.rs` and one arm in the browser
 //! mock to keep in step.
 //!
@@ -11,8 +11,8 @@
 //! - **From the clipboard panel's page and no other** (`require_panel`, as `files_*` and the
 //!   shell are): Ask's page draws model output, which must never be able to point a verb at the
 //!   disk.
-//! - **Every path checked** with `FileNoun::from_wire` — absolute, no `..`, there, not Dibs's
-//!   own — and by the op's own rule ([`super::guard`]).
+//! - **Every path checked** with `FileNoun::from_wire`, absolute, no `..`, there, not Dibs's
+//!   own, and by the op's own rule ([`super::guard`]).
 //! - **Nothing overwritten, nothing deleted** ([`super::ops`]); the Trash only with the native
 //!   question answered yes (`file.trash`, `actions::fileverbs`).
 //! - **A placeholder read only with the user's yes**: `runDownloading` is that yes, for one verb
@@ -40,17 +40,17 @@ use crate::contracts::{ActionResult, Permission};
 pub enum FileOp {
     /// → went into this folder: remember it for `~`'s "often" rows.
     Visit { path: String },
-    /// ⌘Y — or, while Quick Look is up, the row the cursor moved to.
+    /// ⌘Y, or, while Quick Look is up, the row the cursor moved to.
     QuickLook { path: String },
     /// ⌘Y again, ⎋, or the panel going away.
     QuickLookClose,
     /// ⌘T.
     Terminal { path: String },
-    /// ⌥↵ — the forms to choose from.
+    /// ⌥↵: the forms to choose from.
     PasteForms { path: String },
     /// One of them, pasted where the user was typing.
     PasteAs { path: String, form: PasteForm },
-    /// *Move to…* / *Copy to…*, into the folder the field browsed to — `into` a path, or the
+    /// *Move to…* / *Copy to…*, into the folder the field browsed to: `into` a path, or the
     /// field's own text (`~/Documents/`), read as the field reads it (`files::field_path`). `row`
     /// is the folder row under the cursor, for a field that names no folder ([`destination`]).
     Transfer {
@@ -63,7 +63,7 @@ pub enum FileOp {
     },
     /// *Rename…*.
     Rename { path: String, name: String },
-    /// *Open with…* — the applications to choose from.
+    /// *Open with…*: the applications to choose from.
     OpenWithApps { path: String },
     /// One of them.
     OpenWith { path: String, app: String },
@@ -122,7 +122,7 @@ fn require_panel(label: &str) -> Result<(), String> {
 }
 
 /// Whether Quick Look of the folder at `path` would download something: it is a placeholder
-/// itself (its listing is not on this Mac), or a package with one in it — Quick Look of a Keynote
+/// itself (its listing is not on this Mac), or a package with one in it: Quick Look of a Keynote
 /// deck reads the files inside it. A package is looked into only where placeholders can be
 /// (`ops::may_hold_placeholders`): Quick Look follows the cursor, and walking every app of
 /// `/Applications` on the way down, to an answer that can only be no, made each one wait.
@@ -131,7 +131,7 @@ pub fn quick_look_reads_placeholders(path: &Path, own: &[PathBuf], home: &Path) 
         || (super::is_package(path) && super::ops::may_hold_placeholders(path, home) && super::ops::reads_placeholders(path, own, home))
 }
 
-/// The cloud a move from `from` into `into` takes it out of — `None` when it stays in its cloud
+/// The cloud a move from `from` into `into` takes it out of: `None` when it stays in its cloud
 /// (or was in none). Judged where each really is, iCloud's Desktop & Documents included.
 fn leaves_its_cloud(from: &Path, into: &Path, home: &Path) -> Option<super::cloud::Cloud> {
     let src = super::cloud::cloud_of_entry(from, home)?;
@@ -143,8 +143,8 @@ fn leaves_its_cloud(from: &Path, into: &Path, home: &Path) -> Option<super::clou
 
 /// The folder a move or a copy goes into, from what the panel sent (the owner's ruling on the
 /// hunt's 11): the field's text when it names a folder that is there (`~/Documents/`, read as the
-/// field reads it — [`super::field_path`]), whatever row is under the cursor; otherwise the
-/// folder row under the cursor (`row`) — a field still being guessed at, `~/s/di/`, lists
+/// field reads it, [`super::field_path`]), whatever row is under the cursor; otherwise the
+/// folder row under the cursor (`row`), a field still being guessed at, `~/s/di/`, lists
 /// folders it does not name, and ↵ on one went into it in 0.3.0's first build; otherwise why not.
 /// A field naming something that is there but refused (a package, Dibs's own folder) is
 /// refused after, by `noun` and the folder check: it named that, not the row.
@@ -181,7 +181,7 @@ fn transfer_message(copy: bool, from: &Path, placed: &super::ops::Placed, dest: 
     message
 }
 
-/// The op, judged and done — everything but the paste, which needs the app (`files_op`).
+/// The op, judged and done, everything but the paste, which needs the app (`files_op`).
 pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
     let files = &deps.files;
     let own = files.own_folders();
@@ -198,7 +198,7 @@ pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
             let n = noun(path)?;
             // A placeholder is downloaded by Quick Look: the panel is answered with the download
             // sheet ⌘K's Quick Look shows, and comes back through `runDownloading` with
-            // `files.quickLook` — for a package in the cloud as for a file, which the panel can
+            // `files.quickLook`: for a package in the cloud as for a file, which the panel can
             // tell from its row (`dataless`) and a package it cannot.
             let ask = || Ok(FileOpResult::Action { result: ActionResult::Reveal { view: "files:download:files.quickLook".into() } });
             if !n.is_dir {
@@ -251,14 +251,14 @@ pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
                     return Err(super::guard::Refusal::HoldsVault.to_string());
                 }
                 // The note judged where it is (a link as a link); where it goes, as the move
-                // lands it — into a link to the vault is into the vault.
+                // lands it, into a link to the vault is into the vault.
                 match (super::guard::entry_in_vault(&n.path, vault.as_deref()), super::guard::in_vault(&dest.path, vault.as_deref())) {
                     (true, true) => return Err(super::guard::Refusal::MoveInVault.to_string()),
                     (true, false) | (false, true) => return Err(super::guard::Refusal::VaultMove.to_string()),
                     (false, false) => {}
                 }
             }
-            // A copy — and a move to another disk, which is one — reads every byte, so a cloud
+            // A copy, and a move to another disk, which is one, reads every byte, so a cloud
             // placeholder (or a folder holding one) would be downloaded: refused with how to do it.
             // A move out of its cloud on the one disk too: the rename out of the File Provider is
             // the download.
@@ -313,7 +313,7 @@ pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
         }
         FileOp::OpenWith { path, app } => {
             let n = noun(path)?;
-            // Only an application macOS itself offered for this file — never a path the page made up.
+            // Only an application macOS itself offered for this file, never a path the page made up.
             let offered = deps.shell.apps_for(&n.path);
             let chosen = offered.iter().find(|a| a.path == *app).ok_or("That application does not open this file.")?;
             // A script opens fine in an editor; what must not happen is a terminal or a runner
@@ -414,7 +414,7 @@ pub async fn files_op(
             }
             let n = super::guard::noun(path, deps.files.own_folders()).map_err(|e| e.to_string())?;
             let action = state.actions.get(verb).cloned().ok_or_else(|| format!("no action with id '{verb}'"))?;
-            // The one grant: this path, for this run — what `fileverbs::download` reads as yes.
+            // The one grant: this path, for this run, what `fileverbs::download` reads as yes.
             let grants = crate::actions::Grants::none().grant(Permission::Fs(n.path.to_string_lossy().into_owned()));
             let ctx = crate::actions::ActionContext::for_file(n).with_grants(grants);
             let mut result = crate::actions::run_checked(action.as_ref(), &ctx).await.map_err(|e| e.to_string())?;
@@ -641,7 +641,7 @@ mod tests {
     }
 
     /// O's follow-up: checking a file noun walks every folder above it, and on a network volume
-    /// or a cloud folder a `stat` can wait — so `list_actions`, which checks one, must not run on
+    /// or a cloud folder a `stat` can wait, so `list_actions`, which checks one, must not run on
     /// the main thread. A sync `#[tauri::command]` does; `(async)` puts it on the runtime's pool.
     /// Read from the source, as `tests/ipc_contract.rs` reads the seam.
     #[test]
@@ -685,7 +685,7 @@ mod tests {
     }
 
     /// A folder deeper than the placeholder scan looks, under `at`: where placeholders can be (a
-    /// cloud), a folder like that is taken to hold one — the stand-in for a real placeholder, which
+    /// cloud), a folder like that is taken to hold one, the stand-in for a real placeholder, which
     /// only a File Provider can make.
     fn deeper_than_the_scan(at: &Path) {
         let mut deep = at.to_path_buf();
@@ -695,7 +695,7 @@ mod tests {
         std::fs::create_dir_all(deep).unwrap();
     }
 
-    /// The hunt's 4: a move out of a cloud onto the same disk is one rename — and renaming a
+    /// The hunt's 4: a move out of a cloud onto the same disk is one rename, and renaming a
     /// placeholder out of its File Provider downloads it. Asked about as a copy is.
     #[test]
     fn a_move_out_of_a_cloud_is_refused_as_a_copy_is_and_one_inside_it_is_done() {
@@ -715,7 +715,7 @@ mod tests {
         assert!(run(&inside, &w.deps).is_ok(), "a move within the one cloud downloads nothing");
     }
 
-    /// The hunt's 5: the vault was guarded only from inside — so Rename or Move on the folder
+    /// The hunt's 5: the vault was guarded only from inside, so Rename or Move on the folder
     /// holding it (`~/src`) took the whole vault away, and Move on a note broke every `[[link]]`
     /// to it, which is why Rename is refused there.
     #[test]
@@ -740,7 +740,7 @@ mod tests {
     }
 
     /// The re-check of the hunt's 5: the vault was judged through a link to it, so a link to the
-    /// vault — or to a folder holding it — could not be renamed or moved, though that moves only
+    /// vault, or to a folder holding it, could not be renamed or moved, though that moves only
     /// the link. Judged as the link itself now. And a move *within* the vault, refused still, says
     /// so in its own words rather than "into or out of".
     #[test]
@@ -763,7 +763,7 @@ mod tests {
         assert_eq!(run(&through, &w.deps), Err(super::super::guard::Refusal::VaultMove.to_string()));
     }
 
-    /// The hunt's 11: with the field on `~/Archive/`, ↵ means that folder — the panel sends the
+    /// The hunt's 11: with the field on `~/Archive/`, ↵ means that folder, the panel sends the
     /// field as it reads, and Rust reads it as it listed it.
     #[test]
     fn a_move_goes_into_the_folder_the_field_names() {
@@ -777,8 +777,8 @@ mod tests {
         assert!(run(&FileOp::Transfer { path: p(&w, "Clients/Q3 2.pdf"), into: "~/Nowhere/".into(), copy: false, row: None }, &w.deps).is_err());
     }
 
-    /// The re-check of the hunt's 11, as the owner refined the ruling: a field that names no folder
-    /// — `~/Rep/`, still being guessed at — goes into the folder row under the cursor, as 0.3.0's
+    /// The re-check of the hunt's 11, as the owner refined the ruling: a field that names no folder,
+    /// `~/Rep/`, still being guessed at, goes into the folder row under the cursor, as 0.3.0's
     /// first build did; with no folder row it says what is wrong; and a field naming a folder that
     /// is there wins over the row.
     #[test]
@@ -798,7 +798,7 @@ mod tests {
         assert!(said.contains("No folder is at ~/Rep/"), "{said}");
     }
 
-    /// The hunt's 14: ⌘Y checked a file for a placeholder and not a folder — and Quick Look of a
+    /// The hunt's 14: ⌘Y checked a file for a placeholder and not a folder, and Quick Look of a
     /// Keynote deck in OneDrive reads the files inside it.
     #[test]
     fn quick_look_of_a_package_in_the_cloud_is_refused_until_downloaded() {
@@ -811,8 +811,8 @@ mod tests {
         assert_eq!(out, Ok(FileOpResult::Action { result: ActionResult::Reveal { view: "files:download:files.quickLook".into() } }));
     }
 
-    /// The re-check of the hunt's 14: Quick Look follows the cursor, and every package row — each
-    /// app in `/Applications` — had up to 200,000 entries walked before it showed, to an answer
+    /// The re-check of the hunt's 14: Quick Look follows the cursor, and every package row, each
+    /// app in `/Applications`, had up to 200,000 entries walked before it showed, to an answer
     /// that outside a cloud could only be no. No walk there; in a cloud, the package and no more.
     #[test]
     fn quick_look_walks_no_package_outside_a_cloud_and_only_the_package_in_one() {
@@ -860,7 +860,7 @@ mod tests {
     }
 
     /// Judging Desktop and Documents where a package really is asked home's own real path too, for
-    /// any package outside home as given — a second `realpath` for every app of `/Applications`
+    /// any package outside home as given, a second `realpath` for every app of `/Applications`
     /// Quick Look passed over. Home is asked only for a path that could be in its Desktop or
     /// Documents.
     #[test]
@@ -874,8 +874,8 @@ mod tests {
         assert!(!asked.contains(&w.home), "{asked:?}");
     }
 
-    /// The hunt's 7: a move between disks whose original the Trash would not take — a read-only
-    /// disk image — said "Could not move it there" with the copy made. It is a result, and says
+    /// The hunt's 7: a move between disks whose original the Trash would not take, a read-only
+    /// disk image, said "Could not move it there" with the copy made. It is a result, and says
     /// what is true: copied, and the original where it was.
     #[test]
     fn a_move_whose_original_could_not_be_trashed_says_it_was_copied() {

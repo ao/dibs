@@ -1,10 +1,10 @@
 //! Reading a source file as a census does: the code, without its test modules.
 //!
 //! Shared by `tests/architecture.rs` and `tests/network_calls.rs` (`#[path]`-included), because a
-//! census that cut at the first `#[cfg(test)]` instead read none of the production code after it —
+//! census that cut at the first `#[cfg(test)]` instead read none of the production code after it,
 //! most of `sync/service.rs` and `ai/aws.rs`, whose first is a test-only field (S-PRIV review I1).
 
-/// `src` with every `#[cfg(test)] mod … { … }` removed, by matching its braces — not by
+/// `src` with every `#[cfg(test)] mod … { … }` removed, by matching its braces, not by
 /// cutting at the first `#[cfg(test)]`, which also dropped any production code after it.
 pub fn without_test_modules(src: &str) -> String {
     let mut out = String::with_capacity(src.len());
@@ -28,7 +28,7 @@ pub fn without_test_modules(src: &str) -> String {
     out
 }
 
-/// The byte just past the `}` that closes the `{` `body` starts with — skipping braces inside
+/// The byte just past the `}` that closes the `{` `body` starts with, skipping braces inside
 /// string, raw-string and char literals and comments, which a test module is full of
 /// (`"{\"text\":\"a \\\" }\"}"`): counted, they closed the module early and the rest of its tests
 /// read as production code. A lifetime (`'a`) is not a char literal. The whole of `body` if none.
@@ -113,7 +113,7 @@ fn matching_brace(body: &str) -> usize {
     b.len()
 }
 
-/// Whether `item` — what follows a `#[cfg(test)]` — declares a module: `mod`, `pub mod`, or a
+/// Whether `item`, what follows a `#[cfg(test)]`, declares a module: `mod`, `pub mod`, or a
 /// restricted `pub(crate) mod` / `pub(super) mod` (eleven files have one).
 fn is_a_module(item: &str) -> bool {
     let rest = match item.strip_prefix("pub") {

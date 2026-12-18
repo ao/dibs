@@ -2,7 +2,7 @@
 //!
 //! Every surface's window is created at startup and kept warm; showing one is a
 //! `Panel::show`, never a construction. That is what buys the sub-300ms
-//! keypress-to-cursor budget for Ask (spec §8.1) — building a webview on demand
+//! keypress-to-cursor budget for Ask (spec §8.1), building a webview on demand
 //! could never hit it.
 
 use crate::contracts::SurfaceId;
@@ -22,14 +22,14 @@ const SECOND_PRESS: Duration = Duration::from_secs(2);
 ///
 /// The clipboard window is the hub; Ask and the launcher are modes inside it. So
 /// the three surface hotkeys are three doors into one room, which is how Tuna
-/// describes its own modes — *"not four separate apps, four ways into the same
+/// describes its own modes: *"not four separate apps, four ways into the same
 /// command system"*.
 ///
 /// `Clipboard` returns `None` rather than `Some("clips")` on purpose: its hotkey
 /// means "show the hub", not "show the hub and reset it". Pressing ⌘⇧M twice must
 /// not throw away a mode the user switched to with ⌘2.
 ///
-/// `Settings` returns `None` because it is not a *mode* — it is a pane over the
+/// `Settings` returns `None` because it is not a *mode*, it is a pane over the
 /// modes, requested through the payload's `pane` field instead. The distinction is
 /// the hub's information architecture: the mode tabs are the four places your
 /// **content** lives, and Settings, Permissions, Tour and About are screens about
@@ -61,14 +61,14 @@ pub fn hub_mode_for(surface: SurfaceId) -> Option<&'static str> {
 ///    from*: the panel is `alwaysOnTop` and 860×800, a floating panel outranks any
 ///    ordinary window, and it covered all but a margin of the 900×700 window.
 ///
-/// Both produced the identical symptom — "when we click 'settings', nothing opens" —
+/// Both produced the identical symptom, "when we click 'settings', nothing opens",
 /// and in both cases nothing had failed, so nothing was logged. A pane inside the
 /// panel cannot be behind the panel, and needs no activation policy at all.
 ///
 /// The status-item route is the one that must keep working whatever else breaks: a
-/// status item can be invisible for at least three reasons the app cannot detect —
+/// status item can be invisible for at least three reasons the app cannot detect,
 /// under a MacBook's notch on a crowded menu bar (macOS does not reflow items around
-/// it), swallowed by a menu-bar manager, or `general.showInStatusBar` simply off —
+/// it), swallowed by a menu-bar manager, or `general.showInStatusBar` simply off,
 /// and each left the user unable to reach the setting that would have fixed it.
 ///
 /// `pane` names the screen to land on (`"permissions"`, `"tour"`, or a settings
@@ -85,7 +85,7 @@ pub fn open_settings(
 
     // Emitted unconditionally, because the pane request *is* the message and a panel
     // that was already visible still has to hear it. This is the same shape as the
-    // mode requests — one event, one payload, and the webview decides what to render.
+    // mode requests, one event, one payload, and the webview decides what to render.
     crate::ipc::events::emit_surface_shown_with_pane(
         app,
         SurfaceId::Clipboard.label(),
@@ -106,13 +106,13 @@ pub const TOUR_ON_LAUNCH: &str = "general.showTourOnLaunch";
 /// The pane name the hub reads as the Tour.
 pub const TOUR_PANE: &str = "tour";
 
-/// A pane the hub asked for before its page could listen — the first-run Tour.
+/// A pane the hub asked for before its page could listen, the first-run Tour.
 ///
 /// Setup used to open the Tour with [`open_settings`], whose `surface:shown` is emitted while
 /// setup is still running: before the webview has subscribed to anything, so the event reached
 /// no listener and was dropped. And the flag was spent in the same breath, so the Tour never
 /// opened on any launch at all. Rust holds the request here instead, and the page asks for it
-/// when it mounts (`take_pending_pane`) — which cannot be answered before setup has returned,
+/// when it mounts (`take_pending_pane`), which cannot be answered before setup has returned,
 /// because commands are handled on the event loop and setup runs before the loop starts.
 #[derive(Debug, Default)]
 pub struct PendingPane(std::sync::Mutex<Option<String>>);
@@ -133,7 +133,7 @@ impl PendingPane {
 /// default.
 ///
 /// **Not while `settings.json` could not be read** (`Settings::unreadable`). The flag then reads as
-/// its default, on, so a user of weeks was shown the first-run Tour — and the Tour's
+/// its default, on, so a user of weeks was shown the first-run Tour, and the Tour's
 /// acknowledgement ([`spend_tour_flag`]) then wrote a new `settings.json`, which the safe mode
 /// leaves to the user's first change of a setting (`settings::store`). Where stab-fix-updater's
 /// safe mode and stab-fix-ui's held Tour met; the login item stands down for the same reason
@@ -142,12 +142,12 @@ pub fn tour_due_at_launch(settings: &Settings) -> bool {
     settings.unreadable().is_none() && settings.get_bool(TOUR_ON_LAUNCH).unwrap_or(true)
 }
 
-/// Spend the Tour's first-run flag — when the page says the Tour is on screen (`tour_shown`).
+/// Spend the Tour's first-run flag, when the page says the Tour is on screen (`tour_shown`).
 ///
 /// The flag means "put the tour in front of the user unasked", and only showing it pays that.
 /// Clearing it when the request was *made* is what lost the Tour for good when the request was
 /// dropped; clearing it when the page *took* the request would lose it to a Tour that then failed
-/// to draw. So the page acknowledges it once the Tour has mounted. A failed write is not fatal —
+/// to draw. So the page acknowledges it once the Tour has mounted. A failed write is not fatal,
 /// the Tour appears again next launch, which is the old behaviour rather than a broken one.
 pub fn spend_tour_flag(settings: &Settings) {
     if let Err(e) = settings.set(TOUR_ON_LAUNCH, false.into()) {
@@ -181,8 +181,8 @@ impl Surfaces {
 
     /// Call `listener` every time a surface that was on screen is hidden, by any route here.
     ///
-    /// Here rather than at each caller because there are eight of them — the hotkey, double
-    /// tap, the status item, paste, ⎋, Reveal log, the permission request — and the reset
+    /// Here rather than at each caller because there are eight of them, the hotkey, double
+    /// tap, the status item, paste, ⎋, Reveal log, the permission request, and the reset
     /// it drives has to happen on all of them. **A hide, not a show**, and that is the
     /// review's finding: `open_settings` sends `surface:shown` to a panel that is already up,
     /// so a reset on show emptied the field the user was typing in when they chose
@@ -206,7 +206,7 @@ impl Surfaces {
         self.panels.get(&id)
     }
 
-    /// Show the surface, or hide it if the user is using it — what a global hotkey should do.
+    /// Show the surface, or hide it if the user is using it, what a global hotkey should do.
     ///
     /// **In use, not merely visible** ([`Panel::is_in_use`]). The panel stays up when the user
     /// clicks into another application, and the chord used to read that as "open, so close it":
@@ -228,7 +228,7 @@ impl Surfaces {
     /// half happened, and the bug that made this a `bool` is worth recording: the
     /// hotkey handler toggled and then announced a hub mode unconditionally, so
     /// ⌥Space pressed to *dismiss* the hub still asked it to switch to Ask mode on
-    /// the way out — and the next show landed in Ask rather than where the user
+    /// the way out, and the next show landed in Ask rather than where the user
     /// had been. "Toggle" is two operations, and a caller that cannot tell them
     /// apart will eventually attribute a side effect to the wrong one.
     pub fn toggle(&self, id: SurfaceId, at: PanelPosition) -> bool {
@@ -279,11 +279,11 @@ impl Surfaces {
 
     /// Show the surface unless the user is already using it, and leave it alone if they are.
     ///
-    /// Returns **true when this call showed it** — put it on screen, or brought back one that was
+    /// Returns **true when this call showed it**: put it on screen, or brought back one that was
     /// up without the keyboard ([`Panel::is_in_use`]). Settings… from the menu bar on a panel the
     /// user had clicked away from used to send the pane to a window that could not be typed into.
     /// Distinct from [`Self::toggle`] because "open the Settings pane" must not close the window
-    /// when the panel is already up — a toggle there would make the Settings button
+    /// when the panel is already up, a toggle there would make the Settings button
     /// dismiss the app every second press.
     pub fn show(&self, id: SurfaceId, at: PanelPosition) -> bool {
         let Some(panel) = self.panels.get(&id) else {
@@ -433,7 +433,7 @@ mod tests {
     #[test]
     fn showing_one_surface_hides_another_that_was_open() {
         // Two overlay panels at once is never intended, and the second would
-        // take key status from the first — so typing would go to the wrong one.
+        // take key status from the first, so typing would go to the wrong one.
         let (s, clip, ask) = surfaces_with_two();
 
         s.toggle(SurfaceId::Clipboard, PanelPosition::ScreenCenter);
@@ -452,7 +452,7 @@ mod tests {
     }
 
     /// Every route that takes a visible panel off screen is heard, once, and a hide of a
-    /// panel already hidden is not — it would empty the field of a panel nobody closed.
+    /// panel already hidden is not, it would empty the field of a panel nobody closed.
     #[test]
     fn every_hide_of_a_visible_surface_is_announced_once() {
         let heard = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -486,13 +486,13 @@ mod tests {
         s.toggle(SurfaceId::Ask, PanelPosition::ScreenCenter);
         assert_eq!(take(), vec![SurfaceId::Clipboard]);
 
-        // `show` of a panel already up — `open_settings` on an open hub — hides nothing.
+        // `show` of a panel already up, `open_settings` on an open hub, hides nothing.
         s.show(SurfaceId::Ask, PanelPosition::ScreenCenter);
         assert_eq!(take(), vec![]);
     }
 
     /// The chord on a panel the user clicked away from brings it back rather than closing it. It
-    /// used to close it — visible was read as in use — so the first press hid the panel the user
+    /// used to close it, visible was read as in use, so the first press hid the panel the user
     /// was reaching for and a second was needed (review, 2026-10-26).
     #[test]
     fn the_chord_brings_back_a_panel_the_user_clicked_away_from_rather_than_hiding_it() {
@@ -606,7 +606,7 @@ mod tests {
         // should be where the mouse cursor is, like Maccy". It was `LastPosition`.
         //
         // Whatever this returns, `MacPanel::reposition` clamps the window fully inside
-        // the screen's visible frame — including for `LastPosition`, which used to return
+        // the screen's visible frame, including for `LastPosition`, which used to return
         // early and leave a window wherever it had been dragged.
         let dir = tempfile::tempdir().unwrap();
         let settings = Settings::load(dir.path());

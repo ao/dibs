@@ -3,8 +3,8 @@
 //!
 //! ## The recogniser is someone else's
 //!
-//! Apple Vision does the reading, on the Mac — `platform::macos::vision_text::MacTextRecognizer`,
-//! over the same request as recall's OCR (`platform::macos::vision`) — and it is macOS-only code
+//! Apple Vision does the reading, on the Mac, `platform::macos::vision_text::MacTextRecognizer`,
+//! over the same request as recall's OCR (`platform::macos::vision`), and it is macOS-only code
 //! no Linux builder compiles. This module owns only the geometry, behind [`TextRecognizer`]:
 //! image bytes in, lines with bounding boxes out. [`FakeRecognizer`] plays back fixtures, which is how every rule
 //! below is tested without a Mac or an image.
@@ -18,20 +18,20 @@
 //! 2. **Columns by the gaps nobody crosses.** Over every row with two or more boxes,
 //!    count how many rows cover each horizontal position. A column boundary is a run of
 //!    positions almost no row covers, at least ~two-thirds of a line height wide (wider
-//!    than the space between two words). "Almost" — up to 15% of rows — so one box the
+//!    than the space between two words). "Almost", up to 15% of rows, so one box the
 //!    recogniser merged across two cells does not erase the boundary for every row.
 //! 3. **A box across a boundary is split by its words.** Vision sometimes reads
 //!    `1/1   Running` as one line. Each word is placed at its share of the box's width
 //!    and goes to the column under it.
 //! 4. **A wrapped cell is one cell.** A row much closer to the one above than rows
-//!    usually are — and within a line and a half of it — filling fewer than half the
+//!    usually are, and within a line and a half of it, filling fewer than half the
 //!    columns, is the second line of a cell in the row above and is merged into it.
 //! 5. **A title is not a row.** A leading or trailing row whose only box spans several
 //!    columns, or is far wider than the column it sits in, is the heading or footer
 //!    around the table, not part of it.
 //!
 //! The result is scored like every other detector: density (a real table is mostly
-//! filled), rows, and the recogniser's own confidence — and refused when its cells read
+//! filled), rows, and the recogniser's own confidence, and refused when its cells read
 //! like sentences, which is what two columns of prose in a screenshot would otherwise be.
 
 use super::table::{first_row_is_header, looks_numeric, Table};
@@ -43,7 +43,7 @@ use crate::platform::geometry::Rect;
 /// `platform::geometry`. Pixels, not any unit: the rebuild compares *horizontal* gaps with
 /// the *vertical* line height (a column gap is wider than ~0.6 of a line), so both axes must
 /// be measured in one unit. Vision reports rectangles normalised to 0…1 per axis with a
-/// bottom-left origin — on a 1000×200 screenshot, 0.1 across is 100 px and 0.1 up is 20 px —
+/// bottom-left origin, on a 1000×200 screenshot, 0.1 across is 100 px and 0.1 up is 20 px,
 /// and the recogniser converts them with [`from_normalized`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecognizedLine {
@@ -58,14 +58,14 @@ pub struct RecognizedLine {
 /// Not `recall::ocr::Recognizer`, which answers the text alone for search and has no use for
 /// where a line sat; a table is nothing *but* where lines sat. The macOS implementation is
 /// `platform::macos::vision_text::MacTextRecognizer`, beside recall's `MacRecognizer`. `png` is
-/// the encoded image the preview pane shows — a PNG for a screenshot — and any format the
+/// the encoded image the preview pane shows, a PNG for a screenshot, and any format the
 /// platform decoder reads is accepted.
 pub trait TextRecognizer: Send + Sync {
     fn recognize(&self, png: &[u8]) -> crate::platform::Result<Vec<RecognizedLine>>;
 }
 
-/// A rectangle from Vision — normalised to 0…1 and with its origin at the image's
-/// bottom-left — in the pixels of a `width` × `height` image, top-left origin.
+/// A rectangle from Vision, normalised to 0…1 and with its origin at the image's
+/// bottom-left, in the pixels of a `width` × `height` image, top-left origin.
 ///
 /// `VNImageRectForNormalizedRect` and a flip: x and the width scale by the image's width, the
 /// height by its height, and the top edge is `1 − y − h` of the way down.
@@ -74,7 +74,7 @@ pub fn from_normalized(x: f64, y: f64, w: f64, h: f64, width: u32, height: u32) 
     Rect::new(x * width, (1.0 - y - h) * height, w * width, h * height)
 }
 
-/// An encoded image's size in pixels, read from its header without decoding it — what
+/// An encoded image's size in pixels, read from its header without decoding it, what
 /// [`from_normalized`] needs, since Vision's rectangles carry no size of their own.
 pub fn image_pixel_size(bytes: &[u8]) -> Option<(u32, u32)> {
     ::image::ImageReader::new(std::io::Cursor::new(bytes))
@@ -212,7 +212,7 @@ struct GridRow {
     centre: f64,
     last_centre: f64,
     /// The row is one box that spans more than one column, or is far wider than the
-    /// column it sits in — a title or a footer line.
+    /// column it sits in, a title or a footer line.
     lone_outsider: bool,
 }
 
@@ -396,7 +396,7 @@ pub mod fixtures {
         }
     }
 
-    /// A box of `text` with its right edge at `right` — a right-aligned number.
+    /// A box of `text` with its right edge at `right`, a right-aligned number.
     pub fn right(text: &str, right: f64, y: f64) -> RecognizedLine {
         let w = 8.0 * text.chars().count() as f64;
         RecognizedLine {
@@ -429,7 +429,7 @@ pub mod fixtures {
 
     /// A bank statement: a title above, a footer below, multi-word descriptions.
     pub fn statement() -> Vec<RecognizedLine> {
-        let mut lines = vec![at("Statement for October 2026 — Current Account", 10.0, 0.0)];
+        let mut lines = vec![at("Statement for October 2026 \u{2014} Current Account", 10.0, 0.0)];
         let rows = [
             ("Date", "Description", "Amount", "Balance"),
             ("01 Oct", "Opening balance", "", "2,000.00"),
@@ -451,7 +451,7 @@ pub mod fixtures {
     }
 
     /// A terminal screenshot of `kubectl get pods`, where the recogniser read two cells
-    /// of one row as one line — the gap between `1/1` and `Running` is no wider than a
+    /// of one row as one line, the gap between `1/1` and `Running` is no wider than a
     /// few spaces.
     pub fn kubectl_merged() -> Vec<RecognizedLine> {
         let mut lines = vec![

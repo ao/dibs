@@ -11,14 +11,14 @@
 //! 1. **Not in the list payload.** The launcher is a full IPC round trip per keystroke
 //!    (`useLauncher.ts`'s 60 ms debounce, `list_actions`'s ranked path), so an icon
 //!    inlined into `ranking::RankedAction` would be re-serialised on every key. The row
-//!    paints with its glyph and asks for the icon afterwards, one row at a time — the
+//!    paints with its glyph and asks for the icon afterwards, one row at a time, the
 //!    same shape `ClipThumbnail` already uses for a clip's full-resolution image.
 //!    `ranking::MAX_DISCOVERED_ROWS` is 12, so at most twelve icons are ever in flight.
 //!
 //! 2. **Extracted once, keyed by path.** The expensive part is the first rasterisation of
 //!    a given bundle: 13–50 ms measured on this machine, 0.4–2 ms once Icon Services has
 //!    it. [`IconCache`] holds the finished `data:` URL so the second ask costs a hash
-//!    lookup, and it caches the **negative** too — a bundle AppKit will not rasterise is
+//!    lookup, and it caches the **negative** too, a bundle AppKit will not rasterise is
 //!    extracted once rather than once per keystroke for as long as it stays on screen.
 //!
 //!    The key is the bundle's path, not its `app.<slug>` id. Both are stable, but a path
@@ -80,14 +80,14 @@ use std::time::{Duration, Instant};
 ///
 /// One size for every row rather than a parameter from the webview: asking the row for its
 /// own size would mean a `getComputedStyle` on the render path to read a CSS variable,
-/// which is a layout flush per row per keystroke — strictly worse than sending 72 px to a
+/// which is a layout flush per row per keystroke, strictly worse than sending 72 px to a
 /// 24 px slot and letting the compositor downscale.
 pub const ICON_EDGE_PX: u32 = 72;
 
 /// Hard ceiling on the `data:` URL this module will hand the webview.
 ///
 /// **Derived from [`ICON_EDGE_PX`], not chosen.** 32 KiB is the next power of two above
-/// `capture::thumbnail::worst_case_data_url_len(72)` = 27,858 — the length of a 72×72 RGBA
+/// `capture::thumbnail::worst_case_data_url_len(72)` = 27,858, the length of a 72×72 RGBA
 /// image encoded with *no* compression at all. Since AppKit's PNG is genuinely compressed,
 /// that figure is an upper bound on the pixel payload rather than an estimate of it, and
 /// the measured reality is far below: across the 120 bundles installed on this machine the
@@ -96,11 +96,11 @@ pub const ICON_EDGE_PX: u32 = 72;
 ///
 /// The relationship to the edge is asserted at compile time just below, which corrects a
 /// claim this comment used to make. It is true that no `const` can give the *exact* size of
-/// a compressed PNG — `capture::thumbnail` can only do that because it hand-rolls a
+/// a compressed PNG: `capture::thumbnail` can only do that because it hand-rolls a
 /// *stored* deflate stream, whose length is a closed-form function of the pixel count. But
 /// an exact size was never what was needed: a **bound** is, and the stored-stream length is
 /// one. So the two budgets can be tied together after all, and the tie is what stops a
-/// future edge bump from silently moving every large icon onto the failure path — at 128 px
+/// future edge bump from silently moving every large icon onto the failure path, at 128 px
 /// the bound is 87,674 and the assertion fires instead.
 ///
 /// The runtime check in [`to_data_url`] stays regardless, because the bound covers the
@@ -109,7 +109,7 @@ pub const ICON_EDGE_PX: u32 = 72;
 pub const MAX_DATA_URL_BYTES: usize = 32 * 1024;
 
 // The cap must be able to hold anything the edge can produce. Without this the symptom
-// would be large icons silently failing the length check in `to_data_url` — a feature that
+// would be large icons silently failing the length check in `to_data_url`, a feature that
 // quietly stops working for some applications and not others, which is the failure mode
 // this project keeps designing against. Same shape, and the same reasoning, as
 // `capture::thumbnail`'s own assertion over its pair.
@@ -123,7 +123,7 @@ const DATA_URL_PREFIX: &str = "data:image/png;base64,";
 
 /// How long "this bundle has no icon" is believed before the bundle is asked again.
 ///
-/// The negative has to be cached — a `.app` AppKit will not rasterise would otherwise be
+/// The negative has to be cached, a `.app` AppKit will not rasterise would otherwise be
 /// re-extracted on every keystroke for as long as its row is on screen, which is the worst
 /// case rather than the rare one. But it must not be cached *for ever*, and that is the one
 /// staleness here that cannot heal by itself: an application asked about while it was
@@ -135,13 +135,13 @@ const DATA_URL_PREFIX: &str = "data:image/png;base64,";
 /// A minute is chosen against the two costs it sits between: a keystroke burst is over in
 /// well under a second, so nothing within one re-extracts, and the price of being wrong in
 /// the other direction is one 13–50 ms rasterisation per minute per *failing* bundle that
-/// a user is actively looking at. Successes are never aged — only the negative.
+/// a user is actively looking at. Successes are never aged, only the negative.
 const NEGATIVE_TTL: Duration = Duration::from_secs(60);
 
 /// What the cache remembers about one bundle.
 enum Remembered {
     Icon(Arc<str>),
-    /// Asked, and there was no icon — with *when*, so [`NEGATIVE_TTL`] can expire it.
+    /// Asked, and there was no icon, with *when*, so [`NEGATIVE_TTL`] can expire it.
     Missing(Instant),
 }
 
@@ -179,7 +179,7 @@ impl IconCache {
     /// The write lock is taken *after* the extraction, never around it, for the same
     /// reason `AppCatalog::refresh` builds its replacement outside the lock: two rows
     /// asking for two different applications at once must not queue behind each other.
-    /// The cost is that two simultaneous asks for the *same* bundle can both extract —
+    /// The cost is that two simultaneous asks for the *same* bundle can both extract,
     /// which is a duplicated 20 ms once, against a lock held across every extraction for
     /// the life of the process.
     pub fn data_url(&self, path: &Path) -> Option<Arc<str>> {
@@ -231,7 +231,7 @@ impl IconCache {
             None => None,
             Some(Remembered::Icon(url)) => Some(Some(url.clone())),
             // `duration_since` saturates at zero rather than panicking, so a `now` behind
-            // the stamp — which a monotonic clock does not produce, but a caller could —
+            // the stamp, which a monotonic clock does not produce, but a caller could,
             // reads as "just asked" rather than as an expiry.
             Some(Remembered::Missing(at)) if now.duration_since(*at) < NEGATIVE_TTL => Some(None),
             Some(Remembered::Missing(_)) => None,
@@ -260,7 +260,7 @@ impl IconCache {
 /// because `app.trash` moves a directory to the Trash, so the set of directories the
 /// webview can name has to be the set the launcher itself found under the configured
 /// search paths. A `path` argument here would hand the webview a read primitive pointed at
-/// anything on disk — and an icon is a picture of a file, which is worth something to an
+/// anything on disk, and an icon is a picture of a file, which is worth something to an
 /// attacker who can choose the file.
 ///
 /// Resolving through `noun` first also keeps the cache honest when the launcher is
@@ -268,7 +268,7 @@ impl IconCache {
 /// for every id, so a cache that outlives the setting cannot serve an icon for an
 /// application the catalogue no longer admits.
 ///
-/// An unknown id is an `Err`, matching `action_context`'s wording for the same lookup —
+/// An unknown id is an `Err`, matching `action_context`'s wording for the same lookup:
 /// `Ok(None)` would be the answer for "this application has no icon", and conflating the
 /// two would let a typo look like a plain bundle.
 pub fn for_app(
@@ -372,7 +372,7 @@ mod tests {
         // Padded to a multiple of four, asserted separately because the round trip above
         // does **not** catch missing padding: 68 bytes unpadded still decode to 68 bytes,
         // so a decoder tolerant enough to be useful is also tolerant enough to hide the
-        // bug. Measured — dropping the `=` left the round trip green.
+        // bug. Measured, dropping the `=` left the round trip green.
         assert_eq!(
             payload.len() % 4,
             0,
@@ -398,7 +398,7 @@ mod tests {
         assert_eq!(
             cache.extractions(),
             1,
-            "three requests cost {} extractions — the cache is not holding",
+            "three requests cost {} extractions, the cache is not holding",
             cache.extractions()
         );
         // Asserted across the boundary as well as inside the cache: the counter could be
@@ -413,7 +413,7 @@ mod tests {
     #[test]
     fn a_bundle_with_no_icon_is_asked_about_once_and_then_remembered() {
         let (_dir, bundle) = a_bundle("Pretend");
-        // The default fake has no icon — the managed-Mac case, and the one that would
+        // The default fake has no icon, the managed-Mac case, and the one that would
         // otherwise re-extract on every keystroke for as long as the row is on screen.
         let fake = Arc::new(FakeBundles::new());
         let cache = IconCache::new(fake.clone());
@@ -463,7 +463,7 @@ mod tests {
         assert_eq!(
             cache.data_url_at(&bundle, asked + NEGATIVE_TTL - Duration::from_millis(1)),
             None,
-            "the negative is not being cached at all — every keystroke would re-extract"
+            "the negative is not being cached at all, every keystroke would re-extract"
         );
         assert_eq!(cache.extractions(), 1);
 
@@ -561,7 +561,7 @@ mod tests {
         // time spent on pixels the compositor throws away.
         //
         // Both numbers are read out of the dial's own module rather than written here. The test
-        // this replaces wrote `22.0 * 1.6 * 2.0` — a figure no element computed, because the slot
+        // this replaces wrote `22.0 * 1.6 * 2.0`, a figure no element computed, because the slot
         // was resolved once at 13 px on `:root` and sat at 20.8 px at every size (TKT-080). It
         // agreed with three comments and with nothing on screen. Now `textSizeStyle` emits
         // `--dibs-icon` from `MAX_TEXT_SIZE` and `ICON_RATIO`, so these are the numbers the slot is.
@@ -594,8 +594,8 @@ mod tests {
     /// was holding". The only thing it does not cover is Tauri's own `invoke`, which the
     /// browser-mock contract tests cover from the other side.
     ///
-    /// Writes **nothing**. It used to drop a 7 KB PNG in the temp dir on every `cargo test`
-    /// — the `fs::write` was unconditional, and only the `println!` beside it was suppressed
+    /// Writes **nothing**. It used to drop a 7 KB PNG in the temp dir on every `cargo test`,
+    /// the `fs::write` was unconditional, and only the `println!` beside it was suppressed
     /// without `--nocapture`, so the default gate quietly acquired a filesystem side effect
     /// it was never described as having. Looking at the picture is a separate job and
     /// [`icons_for_a_human_to_look_at`] is the `#[ignore]`d test that has it, which is where

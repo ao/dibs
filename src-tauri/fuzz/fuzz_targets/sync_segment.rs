@@ -3,7 +3,7 @@
 //! and the placement check against the key the object was found under.
 //!
 //! `sync_record` fuzzes the framing alone, over plaintext. This is the path a poll loop runs over
-//! bytes another Mac — or a sync provider, or a stray file — put in the folder, and it reaches what
+//! bytes another Mac, or a sync provider, or a stray file, put in the folder, and it reaches what
 //! `sync_record` cannot: ciphertext cut mid-chunk or damaged, an object sealed with another Nest's
 //! secret, a forgery wearing this Nest's key id, and a segment found under a key that does not
 //! match its own header. `tests/sync_segment_reader.rs`
@@ -16,21 +16,21 @@
 //! - the whole object opens to exactly its plaintext and replays to exactly its records, `Clean`
 //!   if and only if it was sealed;
 //! - cut anywhere short of its end, it opens to a PREFIX of its plaintext, replays to a prefix of its
-//!   records byte for byte, is never called complete, and says more may arrive — a download in
+//!   records byte for byte, is never called complete, and says more may arrive, a download in
 //!   flight is never damage (`DIBS-M57`);
 //! - more ciphertext never yields fewer records: a resume point only moves forward;
 //! - one changed ciphertext byte is never the whole object and never yields a record that was not
 //!   written;
 //! - bytes nobody sealed with this Nest's secret never hand up a byte and are never complete;
 //! - an object sealed with another Nest's secret is refused as a different key, and one wearing
-//!   this Nest's key id over another secret's ciphertext — a FORGERY — yields nothing and is damage;
+//!   this Nest's key id over another secret's ciphertext, a FORGERY, yields nothing and is damage;
 //! - the placement check passes under the segment's own key and names the mismatch under another
 //!   device's or another number, and a segment copied under another prefix does not open there at
 //!   all: the envelope binds the object's key into its encryption key. Authorship is the secret's:
 //!   only a holder of it can seal an object that opens.
 //!
 //! The two secrets are generated once per process, so a saved crash reproduces its shape rather
-//! than its exact ciphertext — sealing draws a fresh salt per object (`crypto.rs` says why) — and
+//! than its exact ciphertext, sealing draws a fresh salt per object (`crypto.rs` says why), and
 //! every property above holds for any key pair.
 #![no_main]
 

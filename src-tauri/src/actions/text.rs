@@ -8,7 +8,7 @@
 //! ## Two families of case conversion, deliberately different
 //!
 //! `upper`, `lower` and [`title_case`] are **prose** transforms: they preserve
-//! every byte of layout — punctuation, multiple spaces, newlines — and change
+//! every byte of layout, punctuation, multiple spaces, newlines, and change
 //! only letters. Reflowing a paragraph because someone wanted it capitalised
 //! would be a bug.
 //!
@@ -111,7 +111,7 @@ pub fn title_case(text: &str) -> String {
 ///
 /// **By grapheme cluster, not by `char`.** A combining mark is part of the letter
 /// before it, and `char::is_alphanumeric` says no to every mark Unicode does not
-/// also call alphabetic — so this split a word at each one and threw the mark
+/// also call alphabetic, so this split a word at each one and threw the mark
 /// away: `snake_case` of a decomposed `café` (`e` + U+0301, how a name copied off
 /// an HFS+ volume arrives) was `cafe`, of `नमस्ते` (the virama is such a mark)
 /// `नमस_ते`, and Thai lost its tone marks. Found by the `text_transforms` fuzz
@@ -123,7 +123,7 @@ pub fn words(text: &str) -> Vec<String> {
 
     let clusters: Vec<&str> = text.graphemes(true).collect();
     // The letter a cluster is built on: its first letter or digit, which is its first character
-    // unless a prepended sign comes before it — Arabic's U+0600–U+0605 are written before the
+    // unless a prepended sign comes before it: Arabic's U+0600–U+0605 are written before the
     // letter they belong to and cluster with it. Reading only the first character dropped such a
     // cluster, letter and marks too (`text_transforms` again). A cluster with neither is never
     // empty, so the placeholder is never read as a letter.
@@ -198,7 +198,7 @@ pub fn kebab_case(text: &str) -> String {
 /// `helloWorld`.
 ///
 /// The first word is fully lowercased and the rest are capitalised, so
-/// `HTTPServer` becomes `httpServer` rather than `HTTPServer` — a `camelCase`
+/// `HTTPServer` becomes `httpServer` rather than `HTTPServer`, a `camelCase`
 /// that left the first word's interior capitals alone would not be camelCase.
 pub fn camel_case(text: &str) -> String {
     let mut out = String::new();
@@ -232,7 +232,7 @@ pub struct LineShape {
     ///
     /// A clip with mixed endings is normalised to CRLF. Mixed endings are
     /// already a defect, and picking the *more* structured of the two loses no
-    /// information — the reverse would silently strip carriage returns.
+    /// information, the reverse would silently strip carriage returns.
     pub ending: &'static str,
     /// Whether the clip ended with a line break. `str::lines()` cannot tell
     /// `"a\nb"` from `"a\nb\n"`, and a transform that dropped the final newline
@@ -252,7 +252,7 @@ pub fn split_lines(text: &str) -> (Vec<&str>, LineShape) {
 /// Rejoin lines in the shape they came from.
 ///
 /// The final newline goes back whenever there is a line to end, even an empty one. Testing the
-/// joined text for emptiness instead — what this did — read a clip of one blank line (`"\n"`)
+/// joined text for emptiness instead, what this did, read a clip of one blank line (`"\n"`)
 /// as nothing, so sorting, reversing or deduplicating it returned an empty clip: found by the
 /// `text_transforms` fuzz target, whose first property is that splitting and joining is the
 /// identity.
@@ -294,7 +294,7 @@ pub fn reverse_lines(text: &str) -> String {
 /// Drop duplicate lines, keeping the first occurrence.
 ///
 /// Order-preserving, not sorted. `sort -u` is two verbs, and a user who wanted
-/// their list reordered can run `lines.sort` as well — whereas a dedupe that
+/// their list reordered can run `lines.sort` as well, whereas a dedupe that
 /// sorted has destroyed an ordering they cannot get back.
 ///
 /// Compares whole lines byte-for-byte, including whitespace: two lines that
@@ -324,7 +324,7 @@ pub struct Stats {
 /// Count lines, words, characters and bytes.
 ///
 /// `lines` counts what a user sees, which is why an empty clip has zero lines and
-/// a clip with no trailing newline still counts its last line — unlike `wc -l`,
+/// a clip with no trailing newline still counts its last line, unlike `wc -l`,
 /// which counts newline characters and reports 0 for `"hello"`.
 pub fn stats(text: &str) -> Stats {
     Stats {
@@ -394,7 +394,7 @@ mod tests {
     fn trim_removes_surrounding_whitespace_and_nothing_else() {
         assert_eq!(trim("  hello  "), "hello");
         assert_eq!(trim("\n\thello world\r\n"), "hello world");
-        // Interior whitespace, including newlines, is untouched — this is not a
+        // Interior whitespace, including newlines, is untouched, this is not a
         // reflow.
         assert_eq!(trim("  a\n  b  \n"), "a\n  b");
         assert_eq!(trim(""), "");
@@ -630,7 +630,7 @@ mod tests {
     fn sorting_fifty_thousand_lines_completes() {
         // Clips get large. `sort_lines` folds case once per line rather than
         // once per comparison, and the difference between those two only shows
-        // up at this size — a comparator that allocated would make this test
+        // up at this size, a comparator that allocated would make this test
         // take seconds.
         //
         // 7919 is coprime with 50_000, so this is a permutation: exactly 50_000
@@ -796,8 +796,8 @@ mod tests {
     fn a_mark_stays_with_its_letter_exactly_when_this_builds_unicode_knows_it() {
         // Found by the `text_transforms` fuzz target, minimised to `9` + U+0B53 (it first followed
         // a Devanagari `स`): `snake_case` gave `9`. Not the splitter's fault, and not a mark from
-        // another script: U+0B53 is a mark from Unicode 18.0, and this build's Unicode — Rust's
-        // `char` and unicode-segmentation 1.13.3 — is 17.0, where it is unassigned. A code point
+        // another script: U+0B53 is a mark from Unicode 18.0, and this build's Unicode, Rust's
+        // `char` and unicode-segmentation 1.13.3, is 17.0, where it is unassigned. A code point
         // the tables do not know clusters with nothing and is no letter, so it goes with the
         // separators; the fuzz oracle's table, unicode-normalization 0.1.26, was 18.0, and the
         // oracle now asks the app's. Asserted as the relationship, so the day the tables reach
@@ -842,7 +842,7 @@ mod tests {
         use proptest::prelude::*;
 
         /// Few distinct characters and many newlines, so blank lines, duplicates and a trailing
-        /// break — the cases the line verbs exist to preserve — come up in most clips.
+        /// break, the cases the line verbs exist to preserve, come up in most clips.
         fn clip() -> impl Strategy<Value = String> {
             prop_oneof!["[ab\n]{0,24}", "[ab \r\n]{0,24}", any::<String>()]
         }
@@ -852,8 +852,8 @@ mod tests {
         }
 
         /// `lines` as a joined clip can say them. A clip with no final newline cannot end in an
-        /// empty line — joined, that line *is* the newline, and read back it ends the line before
-        /// it — so reversing `"\na"` gives `"a\n"`: the blank line last, as one would see it, and
+        /// empty line, joined, that line *is* the newline, and read back it ends the line before
+        /// it, so reversing `"\na"` gives `"a\n"`: the blank line last, as one would see it, and
         /// one line to `split_lines`. That is the line model, not a lost line.
         fn as_joined(mut lines: Vec<&str>, trailing: bool) -> Vec<&str> {
             if !trailing && lines.last() == Some(&"") {
@@ -863,7 +863,7 @@ mod tests {
         }
 
         /// A clip whose last line ends in a carriage return. Moved before another line, that `\r`
-        /// meets the `\n` the join puts after it and becomes CRLF — a line ending — which no line
+        /// meets the `\n` the join puts after it and becomes CRLF, a line ending, which no line
         /// model can avoid. (A `\r` before a `\n` anywhere else already is one.)
         fn ends_in_cr(text: &str) -> bool {
             text.ends_with('\r')

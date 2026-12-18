@@ -4,7 +4,7 @@
 //! leaves `copy_count` at 3 rather than 6, and its closing sentence hands the problem on: "A sum
 //! that is idempotent is a sum over the set of records keyed by their own identity; the record
 //! identity that makes it so is `DIBS-M56`'s to define." `DIBS-M56` defines the key namespace, the
-//! six-digit counter, the 999,999 ceiling, the three writable prefixes and an ignore rule — and no
+//! six-digit counter, the 999,999 ceiling, the three writable prefixes and an ignore rule, and no
 //! record identity. This model uses `(device_id, segment, ordinal)`, all three of which a reader
 //! already has: the first two from the object's key and the third from its position in the replay.
 //! Nothing is added to the wire for it.
@@ -57,8 +57,8 @@ pub struct Tombstone {
     pub lamport: u64,
 }
 
-/// One field, one stamp. This is `DIBS-M65`'s third shape — "one counter per clip, carried PER
-/// RECORD rather than per row" — which its finding 1 calls "the cheapest shape that satisfies both
+/// One field, one stamp. This is `DIBS-M65`'s third shape, "one counter per clip, carried PER
+/// RECORD rather than per row", which its finding 1 calls "the cheapest shape that satisfies both
 /// documents". The plan's single `clips.lamport` column cannot give the per-field independence
 /// `DIBS-496` criterion 5 asserts; a record that names the field it edited can.
 #[derive(Debug, Clone, PartialEq, Eq)]

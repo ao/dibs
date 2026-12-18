@@ -3,13 +3,13 @@
 //! ## Native where a native call exists, a process where one does not
 //!
 //! Nine of these are direct framework calls and cost nothing. Seven are not, and each of
-//! those spawns exactly one process with a fixed argument vector — which is why the verbs
+//! those spawns exactly one process with a fixed argument vector, which is why the verbs
 //! above them in `actions::system` declare [`Permission::Shell`], the same declaration
 //! `actions::apps` makes for `/usr/bin/open`.
 //!
 //! | Switch | How | Why not the other way |
 //! |---|---|---|
-//! | Lock screen | `CGEvent` ⌃⌘Q | `SACLockScreenImmediate` lives in `login.framework`, a *private* framework with no linkable stub in the SDK — reaching it means `dlopen` and a new `libc` dependency for one symbol. ⌃⌘Q is the OS's own Lock Screen chord since 10.13 and needs a permission Dibs already models. |
+//! | Lock screen | `CGEvent` ⌃⌘Q | `SACLockScreenImmediate` lives in `login.framework`, a *private* framework with no linkable stub in the SDK, reaching it means `dlopen` and a new `libc` dependency for one symbol. ⌃⌘Q is the OS's own Lock Screen chord since 10.13 and needs a permission Dibs already models. |
 //! | Sleep displays | IOKit `IORequestIdle` on `IODisplayWrangler` | This is what `pmset displaysleepnow` does; doing it directly saves the process. |
 //! | Volume, mute | CoreAudio HAL | `NSSound` has no system-volume API (`_setSystemVolume` was private and is gone), and `osascript -e 'set volume'` is a process per keystroke on a verb people hold down. |
 //! | Desktop icons | `NSUserDefaults` + `NSRunningApplication::terminate` | `defaults write … && killall Finder` is two processes for one boolean. `terminate` is Finder's own Quit, and launchd brings it straight back. |
@@ -44,7 +44,7 @@ use std::sync::Arc;
 ///
 /// A character and not a keycode, for the reason `keylayout` gives for paste's `v`: the chord is
 /// a menu key equivalent, matched by what the key *types*, and a keycode is physical. This was
-/// `const KEY_Q: u16 = 12` under a comment calling the QWERTY position layout-independent — on
+/// `const KEY_Q: u16 = 12` under a comment calling the QWERTY position layout-independent, on
 /// Dvorak keycode 12 types `'`, so Lock Screen pressed ⌃⌘' and nothing locked.
 const LOCK_CHARACTER: char = 'q';
 
@@ -58,7 +58,7 @@ const LAYOUT_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_sec
 pub const DND_SHORTCUT: &str = "Toggle Do Not Disturb";
 
 pub struct MacSystemControls {
-    /// Which physical key types `q`, remembered until the layout moves — a `LayoutCache` like
+    /// Which physical key types `q`, remembered until the layout moves, a `LayoutCache` like
     /// the paster's, asked for `q` rather than `v`.
     keys: Arc<LayoutCache<TisLayouts>>,
 }
@@ -74,7 +74,7 @@ impl MacSystemControls {
     ///
     /// Asked **on the main thread**, where Text Input Services must be asked
     /// (`keylayout::with_current_source` refuses anywhere else), while the verbs run on a Tokio
-    /// worker — so this hands the question over and waits for the answer.
+    /// worker, so this hands the question over and waits for the answer.
     fn lock_key(&self) -> Result<u16> {
         let resolved = if MainThreadMarker::new().is_some() {
             self.keys.resolve(LOCK_CHARACTER)
@@ -113,7 +113,7 @@ impl Default for MacSystemControls {
 impl SystemControls for MacSystemControls {
     fn lock_screen(&self) -> Result<()> {
         // Checked here rather than left to the OS, because a `CGEvent` posted without
-        // Accessibility is *dropped silently* — the same failure paste-back had, and the
+        // Accessibility is *dropped silently*, the same failure paste-back had, and the
         // reason `paster` checks on every call instead of caching.
         if !super::permissions::accessibility_granted() {
             return Err(PlatformError::AccessibilityDenied);
@@ -133,7 +133,7 @@ impl SystemControls for MacSystemControls {
         // the screens dim", told that the answer is "now".
         //
         // SAFETY: `IOServiceMatching` returns a dictionary that
-        // `IOServiceGetMatchingService` consumes — so it must not be released here, and
+        // `IOServiceGetMatchingService` consumes, so it must not be released here, and
         // this is the one CF object in this file without a guard. The returned service is
         // ours and is released below.
         unsafe {
@@ -231,7 +231,7 @@ impl SystemControls for MacSystemControls {
         finder.setBool_forKey(visible, &NSString::from_str(CREATE_DESKTOP));
         // `synchronize` is documented as unnecessary for one's *own* defaults. This is
         // another process's domain, and Finder is about to be restarted and will read the
-        // plist on the way up — so the write has to have landed first.
+        // plist on the way up, so the write has to have landed first.
         finder.synchronize();
 
         // `terminate`, not `forceTerminate`: Finder's own Quit, which launchd answers by
@@ -289,7 +289,7 @@ impl SystemControls for MacSystemControls {
                 continue;
             };
             // **A symlink is unlinked, never walked.** A symlink to `/` in the Trash would
-            // otherwise turn "Empty Trash" into "delete the disk" — `remove_dir_all`
+            // otherwise turn "Empty Trash" into "delete the disk": `remove_dir_all`
             // follows nothing at its root, but relying on that for a destructive verb is
             // not a risk worth taking for one `if`.
             let outcome = if meta.is_dir() && !meta.is_symlink() {
@@ -362,7 +362,7 @@ impl SystemControls for MacSystemControls {
 
     fn set_bluetooth_power(&self, on: bool) -> Result<()> {
         // SAFETY: the matching setter, which takes 0 or 1 and returns nothing. It is not
-        // an error channel — hence the read-back below rather than a status check.
+        // an error channel, hence the read-back below rather than a status check.
         unsafe { IOBluetoothPreferenceSetControllerPowerState(i32::from(on)) };
         Ok(())
     }
@@ -381,8 +381,8 @@ impl SystemControls for MacSystemControls {
 /// A `shortcuts` failure, plus what to do about it.
 ///
 /// Separate from the call so it is assertable without toggling the machine's Focus mode. The
-/// overwhelmingly likely cause is that the shortcut does not exist — this verb has a one-time
-/// setup step and its first failure is the only chance to explain it — and `shortcuts`' own
+/// overwhelmingly likely cause is that the shortcut does not exist, this verb has a one-time
+/// setup step and its first failure is the only chance to explain it, and `shortcuts`' own
 /// message ("No shortcut named …") does not say why Dibs wanted one.
 fn do_not_disturb_hint(cause: &PlatformError) -> PlatformError {
     PlatformError::Failed(format!(
@@ -419,7 +419,7 @@ fn finder_defaults() -> Option<objc2::rc::Retained<NSUserDefaults>> {
 /// The logged-in user's Trash.
 ///
 /// **Only theirs.** Each mounted volume keeps its own `.Trashes/<uid>`, and emptying those
-/// is what Finder's Empty Trash also does — but reaching them needs either root or an Apple
+/// is what Finder's Empty Trash also does, but reaching them needs either root or an Apple
 /// event to Finder, and a verb that silently needed a password would be worse than one that
 /// is honest about its scope. The toast says "the Trash", the doc says which.
 fn trash_dir() -> Result<PathBuf> {
@@ -468,7 +468,7 @@ fn post_chord(key: u16, flags: CGEventFlags) -> Result<()> {
 /// Every script passed in here is a `&'static str` or a `format!` over a `bool`.
 ///
 /// `NSAppleScript` would run the same script in-process and save the fork. It is not used
-/// because it wants a run loop on the main thread, and these verbs run on a Tokio worker —
+/// because it wants a run loop on the main thread, and these verbs run on a Tokio worker,
 /// the failure mode is an occasional hang rather than an error, which is the wrong trade for
 /// a verb whose alternative costs 20ms once.
 fn osascript(script: &str) -> Result<()> {
@@ -550,7 +550,7 @@ const fn fourcc(code: &[u8; 4]) -> u32 {
     u32::from_be_bytes(*code)
 }
 
-/// `kAudioObjectSystemObject` — the one object that knows which device is the default.
+/// `kAudioObjectSystemObject`: the one object that knows which device is the default.
 const SYSTEM_OBJECT: AudioObjectID = 1;
 /// `kAudioHardwarePropertyDefaultOutputDevice`.
 const DEFAULT_OUTPUT_DEVICE: u32 = fourcc(b"dOut");
@@ -726,7 +726,7 @@ mod tests {
     // A reader's *value* depends on the machine, so these assert the shape of the
     // answer and that the FFI declaration is right. A wrong `extern "C"` signature or a
     // mistyped four-character code is what regresses here, and it regresses as a crash
-    // or as a permanent `None` — both of which these catch.
+    // or as a permanent `None`, both of which these catch.
 
     #[test]
     fn the_appearance_reader_always_commits_to_light_or_dark() {
@@ -760,7 +760,7 @@ mod tests {
     #[test]
     fn the_desktop_icon_reader_treats_an_unset_preference_as_shown() {
         // The regression: `boolForKey` on an absent key answers `false`, which would make
-        // the first press of *Hide Desktop Icons* on a stock Mac a no-op — it would write
+        // the first press of *Hide Desktop Icons* on a stock Mac a no-op, it would write
         // `true` and show what was already shown.
         let visible = MacSystemControls::new().desktop_icons_visible();
         assert!(
@@ -772,7 +772,7 @@ mod tests {
     #[test]
     fn the_bluetooth_reader_reports_a_state_rather_than_nothing() {
         // Proves the two `IOBluetooth` symbols resolved. If they had not, this would fail
-        // at link time — which is the point of asserting on them at all.
+        // at link time, which is the point of asserting on them at all.
         assert!(MacSystemControls::new().bluetooth_power().is_some());
     }
 
@@ -792,7 +792,7 @@ mod tests {
     #[test]
     fn the_lock_key_is_the_one_the_active_layout_says_types_q() {
         // A relationship, as the paster's `v` test is: on QWERTY `12 == 12` is also what the old
-        // constant produced, so the number proves nothing — what must hold is that the verb asks
+        // constant produced, so the number proves nothing, what must hold is that the verb asks
         // the layout. (On the test thread, which is not the main one; `with_current_source` lets
         // tests ask from any thread.)
         use crate::platform::macos::keylayout::LayoutSource;
@@ -836,7 +836,7 @@ mod tests {
     fn the_do_not_disturb_error_says_how_to_make_the_verb_work() {
         // There is no Focus API, so this verb *will* fail on a Mac that has not been set up
         // for it. That first failure is the only chance to tell the user what to do, and the
-        // name in the message has to be the one the verb actually runs — asserted through
+        // name in the message has to be the one the verb actually runs, asserted through
         // the constant, so renaming one renames both.
         //
         // The hint is tested rather than the call: invoking the verb would toggle the Focus
@@ -883,7 +883,7 @@ mod tests {
     ///
     /// Ignored rather than deleted for the same reason as `reveal_activates_finder`: no
     /// assertion can observe a dark display, and the IOKit path is the half of this file
-    /// most likely to stop working on a new machine — `IODisplayWrangler` is not
+    /// most likely to stop working on a new machine: `IODisplayWrangler` is not
     /// guaranteed to exist. A human watching is the only oracle.
     #[test]
     #[ignore = "puts the displays to sleep; run explicitly"]
@@ -896,7 +896,7 @@ mod tests {
     /// Moves the machine's volume. **Run it on purpose:**
     /// `cargo test -- --ignored the_output_volume_round_trips`
     ///
-    /// Restores what it found, but it is still the user's speakers — and on a shared CI
+    /// Restores what it found, but it is still the user's speakers, and on a shared CI
     /// machine an unexpected 50% volume is a real surprise.
     #[test]
     #[ignore = "changes the system volume; run explicitly"]
@@ -911,7 +911,7 @@ mod tests {
 
         assert!(
             (after - 0.25).abs() < 0.05,
-            "asked for 0.25 and got {after} — the property is being written to the wrong \
+            "asked for 0.25 and got {after}, the property is being written to the wrong \
              scope or element"
         );
     }

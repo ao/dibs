@@ -9,7 +9,7 @@
 //! one level at a time, and an archive's references are followed only as far as the caller
 //! asks); and nothing is allocated for an object larger than the caller's own limit. The same
 //! design as `recall::source::bplist`, which reads one kind of object; this one reads the five
-//! these files hold — dictionaries, arrays, data, strings and the archiver's `UID`s.
+//! these files hold, dictionaries, arrays, data, strings and the archiver's `UID`s.
 
 /// Big-endian unsigned integer of one to eight bytes.
 fn be(bytes: &[u8]) -> Option<u64> {
@@ -158,7 +158,7 @@ impl<'a> Doc<'a> {
         be(self.bytes.get(at..at.checked_add(width)?)?)
     }
 
-    /// An array's elements, as object references — at most `max` of them.
+    /// An array's elements, as object references, at most `max` of them.
     pub fn array(&self, object: usize, max: usize) -> Option<Vec<usize>> {
         let (kind, len, at) = self.header(object)?;
         if kind != 0xA || len > max || len > self.count {
@@ -182,7 +182,7 @@ impl<'a> Doc<'a> {
         })
     }
 
-    /// Follow an archiver `UID` to the object it names — `$objects[uid]` — or return `object`
+    /// Follow an archiver `UID` to the object it names, `$objects[uid]`, or return `object`
     /// itself when it is not one. `objects` is the archive's `$objects` array.
     pub fn deref(&self, object: usize, objects: &[usize]) -> Option<usize> {
         if self.kind(object) == Kind::Uid {

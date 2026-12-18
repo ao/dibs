@@ -2,7 +2,7 @@
 //
 // `platform/macos/native/fm.rs` is the only caller; `ai/apple/mod.rs` is the provider over it. The
 // three rules in `Probe.swift` hold here too: every API newer than macOS 13 is behind
-// `if #available(macOS 26.0, *)` — `tokenCount(for:)` behind 26.4, the release that added it — and
+// `if #available(macOS 26.0, *)`: `tokenCount(for:)` behind 26.4, the release that added it, and
 // nothing here is newer than 26 (no macOS 27 API); only the on-device model is ever named; and
 // bytes crossing the C boundary are the caller's.
 //
@@ -11,8 +11,8 @@
 // of its own (the blocking pool), and waits at most as long as it says.
 //
 // How a snapshot crosses: `streamResponse` yields the whole answer so far each time. Each `next`
-// hands over only the edit from the last snapshot handed out — keep `base` bytes, then add
-// `text` — so a long answer is not copied across the bridge once per word (`ai/apple/differ.rs`
+// hands over only the edit from the last snapshot handed out, keep `base` bytes, then add
+// `text`, so a long answer is not copied across the bridge once per word (`ai/apple/differ.rs`
 // applies it, and its `encode` is this file's `edit`, in Rust, for the tests).
 
 import Foundation
@@ -198,8 +198,8 @@ private func unavailableWord(_ reason: SystemLanguageModel.Availability.Unavaila
 }
 #endif
 
-/// Start a generation from a JSON request — `{"instructions","prompt","maxResponseTokens",
-/// "temperature"}` — and return its handle, or 0 with `{"failure","detail"}` written into `error`.
+/// Start a generation from a JSON request, `{"instructions","prompt","maxResponseTokens",
+/// "temperature"}`, and return its handle, or 0 with `{"failure","detail"}` written into `error`.
 @_cdecl("dibs_fm_start")
 public func dibsFmStart(
     _ request: UnsafePointer<UInt8>?,
@@ -221,7 +221,7 @@ public func dibsFmStart(
     let maximum = (fields["maxResponseTokens"] as? NSNumber)?.intValue
     let temperature = (fields["temperature"] as? NSNumber)?.doubleValue
     // `false` is the provider's one retry after `rateLimited`: the SDK says a background app is
-    // limited and suggests `respond(to:)`, which answers whole — one snapshot, then the end.
+    // limited and suggests `respond(to:)`, which answers whole, one snapshot, then the end.
     let streamed = (fields["stream"] as? Bool) ?? true
 
     #if canImport(FoundationModels)
@@ -291,9 +291,9 @@ public func dibsFmCancel(_ handle: Int64) {
     generations.remove(handle)?.cancel()
 }
 
-/// 1 where `dibs_fm_token_count` can answer — macOS 26.4 and later — else 0. An `#available`
+/// 1 where `dibs_fm_token_count` can answer, macOS 26.4 and later, else 0. An `#available`
 /// check and nothing more: Rust asks it once a question, to decide whether to cap the answer
-/// (`Apple::complete` — with no cap, how the framework ends the answer says whether it finished).
+/// (`Apple::complete`, with no cap, how the framework ends the answer says whether it finished).
 @_cdecl("dibs_fm_counts_tokens")
 public func dibsFmCountsTokens() -> Int32 {
     #if canImport(FoundationModels)
@@ -320,7 +320,7 @@ private final class CountBox: @unchecked Sendable {
     }
 }
 
-/// How many tokens `text` is to the on-device model — `tokenCount(for:)`, macOS 26.4 and later —
+/// How many tokens `text` is to the on-device model, `tokenCount(for:)`, macOS 26.4 and later,
 /// or -1 where it cannot be asked: an earlier macOS, the model unavailable, or no answer in five
 /// seconds. Rust asks only for an answer its estimate puts at its cap (`Apple::reached_the_cap`),
 /// on the blocking pool, so the wait is never on the main thread.

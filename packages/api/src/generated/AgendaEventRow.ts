@@ -5,7 +5,7 @@
  */
 export type AgendaEventRow = { title: string, 
 /**
- * `10:00 AM – 11:00 AM`, `All day`.
+ * `10:00 AM`, an en dash between spaces, `11:00 AM`; or `All day`.
  */
 time: string, calendar: string, location: string | null, 
 /**

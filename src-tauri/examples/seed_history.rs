@@ -1,16 +1,16 @@
-//! `seed_history` — fills an empty Dibs history with a realistic 100,000 clips, for the whole-app
+//! `seed_history`: fills an empty Dibs history with a realistic 100,000 clips, for the whole-app
 //! numbers (`docs/numbers.md`, `scripts/measure-app.mjs`).
 //!
 //! Every clip goes **through the capture pipeline** (`capture::capture_once` over a
 //! `FakeClipboard`), so the rows, flavours, blob files and search index are the ones a real copy
-//! makes — not a second opinion about what a clip is. Then its copy time is moved back, so the
+//! makes, not a second opinion about what a clip is. Then its copy time is moved back, so the
 //! spans the last two years, oldest first.
 //!
 //! # The mix (`seed_history v1`)
 //!
 //! - **Text:** lengths from `depth_probe`'s `text_len` (the shape of the 999 fixture clips), words
 //!   from its `synth_text` (`support/mix.rs`), each ending in the clip's number in base 36 so no
-//!   two are alike — the pipeline dedupes, and a short text drawn from 25 words repeats often.
+//!   two are alike, the pipeline dedupes, and a short text drawn from 25 words repeats often.
 //! - **Images:** one clip in `--image-every` (100) is a 640×480 PNG of seeded noise, about 1.2 MB,
 //!   stored as the PNG alone. Noise, because it does not compress: the pessimistic size.
 //! - **Pins:** one in `--pin-every` (166, the fixture's rate).
@@ -36,8 +36,8 @@
 //!     --into "$HOME/Library/Application Support/com.ataiva.dibs" --clips 100000
 //! ```
 //!
-//! It writes `<folder>/.seeded.json` last — counts, version, the commit it was built from and the
-//! schema it wrote — which `scripts/measure-app.mjs` requires before it measures a seeded history,
+//! It writes `<folder>/.seeded.json` last, counts, version, the commit it was built from and the
+//! schema it wrote, which `scripts/measure-app.mjs` requires before it measures a seeded history,
 //! and holds to the measured build: **build it in a git checkout of the candidate's own commit.**
 
 #[path = "support/mix.rs"]
@@ -256,7 +256,7 @@ fn run() -> Result<(), String> {
             Some(CaptureOutcome::Inserted { clip, evicted, .. }) => {
                 if !evicted.is_empty() {
                     return Err(format!(
-                        "clip {i}: capture evicted {} clips — the seed has left the shipped defaults",
+                        "clip {i}: capture evicted {} clips, the seed has left the shipped defaults",
                         evicted.len()
                     ));
                 }

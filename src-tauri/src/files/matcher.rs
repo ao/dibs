@@ -1,18 +1,18 @@
 //! How a typed segment matches a name: prefix, then the start of a word, then anywhere, then its
-//! letters in order — `rea` finds `README.md`, `cust` finds `Customers`, `odr` finds
+//! letters in order: `rea` finds `README.md`, `cust` finds `Customers`, `odr` finds
 //! `OneDrive-contoso.com`.
 //!
-//! One function, [`score`], used for every list the field draws from the disk — a folder's
-//! entries, the segments of `~/s/di/rea`, and the names of places (`~onedrive`) — so a name
+//! One function, [`score`], used for every list the field draws from the disk, a folder's
+//! entries, the segments of `~/s/di/rea`, and the names of places (`~onedrive`), so a name
 //! that ranks first in one ranks first in all of them.
 //!
 //! Case never matters. What a name *is* never changes either: the score is computed over the
 //! name's characters, lower-cased one by one, so a name whose lower case is longer than it (`İ`)
 //! cannot move a match position or split a character.
 //!
-//! **Nor does how an accent was written.** macOS hands a name back as it was made — a download, a
+//! **Nor does how an accent was written.** macOS hands a name back as it was made, a download, a
 //! zip or a disk from elsewhere can name a file `Re\u{301}sume\u{301}.pdf`, an `e` and a combining
-//! accent — and an accent typed on a Mac is one character. Both sides are composed first, as the
+//! accent, and an accent typed on a Mac is one character. Both sides are composed first, as the
 //! clip search composes (`store::normalize::for_index`), so each finds the other; positions and
 //! lengths are then of the composed name.
 
@@ -35,7 +35,7 @@ pub enum Tier {
     InOrder,
 }
 
-/// A match: its tier, then where in the name it starts and how long the name is — so `doc`
+/// A match: its tier, then where in the name it starts and how long the name is, so `doc`
 /// ranks `docs` above `my-docs` within a tier, and a short name above a long one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Score {
@@ -88,7 +88,7 @@ fn word_starts(name: &[char]) -> impl Iterator<Item = usize> + '_ {
     })
 }
 
-/// `text` composed (and full-width forms made plain), as the clip search keeps text — borrowed
+/// `text` composed (and full-width forms made plain), as the clip search keeps text, borrowed
 /// when it is ASCII, which is nearly every name and needs nothing.
 pub fn composed(text: &str) -> Cow<'_, str> {
     if text.is_ascii() {
@@ -190,8 +190,8 @@ mod tests {
         assert_eq!((s.tier, s.at), (Tier::WordStart, 9));
     }
 
-    /// The hunt's 9: macOS hands a name back decomposed — `Re\u{301}sume\u{301}.pdf`, an `e` and a
-    /// combining accent — when it was made so (a download, a zip, a disk from elsewhere), and an
+    /// The hunt's 9: macOS hands a name back decomposed, `Re\u{301}sume\u{301}.pdf`, an `e` and a
+    /// combining accent, when it was made so (a download, a zip, a disk from elsewhere), and an
     /// accent typed on a Mac keyboard is one character. Neither matched the other.
     #[test]
     fn a_decomposed_name_matches_the_accent_typed_and_the_other_way_round() {
@@ -227,7 +227,7 @@ mod tests {
         }
 
         /// The case of what is typed never decides. (The name's case can: `myReadme` has a word
-        /// starting at `R`, which `MYREADME` does not — proptest found `aG` / `g`.)
+        /// starting at `R`, which `MYREADME` does not, proptest found `aG` / `g`.)
         #[test]
         fn the_case_typed_never_changes_the_tier(name in "[a-zA-Z0-9 ._-]{0,16}", typed in "[a-zA-Z0-9._-]{0,6}") {
             prop_assert_eq!(tier(&name, &typed.to_uppercase()), tier(&name, &typed.to_lowercase()));

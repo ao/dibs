@@ -1,12 +1,12 @@
 //! Chaos for the clipboard database: what happens to a user's history when the world misbehaves
-//! underneath it — the process killed mid-write, the file damaged, its `-wal` and `-shm` lost or
+//! underneath it, the process killed mid-write, the file damaged, its `-wal` and `-shm` lost or
 //! left over, the directory taken away, the disk full, a newer version's schema.
 //!
 //! The one promise every test here holds the store to is the product's: **a committed clip is
 //! never lost, and nothing on disk makes Dibs crash or touch what it cannot read.** Damage
-//! Dibs did not cause may cost the user a history — a truncated file *is* gone — but then the
+//! Dibs did not cause may cost the user a history, a truncated file *is* gone, but then the
 //! damaged file is kept, the app starts on a new one, and it says so (`store::recovery`). Every
-//! other failure — a read-only or missing folder, a full disk, a lock, a newer version's schema —
+//! other failure, a read-only or missing folder, a full disk, a lock, a newer version's schema,
 //! moves nothing and is refused with an alert that names the file and the remedy
 //! (`startup::for_database`, stab-fix-updater). stab-chaos ran those launches on a history in
 //! memory instead (`open_for_launch`, 86231a1); the integration of 2026-10-26 kept the refusal,
@@ -78,8 +78,8 @@ fn quarantined(dir: &Path) -> Vec<PathBuf> {
 
 // ── SIGKILL, mid-write, many times ─────────────────────────────────────────────────────────────
 
-/// The child half: capture in a loop — small clips, large ones written to `blobs/`, pins, held
-/// deletes, a Clear now and then, and the checkpoint an erase runs — printing each committed
+/// The child half: capture in a loop, small clips, large ones written to `blobs/`, pins, held
+/// deletes, a Clear now and then, and the checkpoint an erase runs, printing each committed
 /// clip's id once `capture_once` has returned it. The parent kills it with SIGKILL at a random
 /// moment, so every one of those writes is somewhere a kill can land.
 #[test]
@@ -203,7 +203,7 @@ fn a_history_killed_mid_write_again_and_again_loses_no_committed_clip() {
     // A harness that never got a capture in proves nothing about captures.
     assert!(
         committed.len() >= kills,
-        "only {} clips committed across {kills} rounds — the child is not capturing",
+        "only {} clips committed across {kills} rounds, the child is not capturing",
         committed.len()
     );
     // Not asserted, and reported: a kill between a blob's write and its row's commit leaves
@@ -279,7 +279,7 @@ const FOUND_DAMAGE_SEED: u64 = 1_793_038_715_297_511_817;
 
 /// The shapes every run tries, the same each time: the hand-picked ones, the two `scripts/chaos.sh`
 /// found that `quick_check` passes, the one the 0.3.0 release gate found the launch refusing, and 24 drawn from [`FOUND_DAMAGE_SEED`]. Random shapes, seeded
-/// from the clock and printed, only when `DIBS_CHAOS_DAMAGE` asks for them — as `scripts/chaos.sh`
+/// from the clock and printed, only when `DIBS_CHAOS_DAMAGE` asks for them, as `scripts/chaos.sh`
 /// does, 300 of them. The ordinary run used to draw 24 from the clock, and could fail a gate on an
 /// unlucky draw: a test of the draw, not of the change being gated.
 fn damage_shapes(len: u64) -> Vec<Damage> {
@@ -333,7 +333,7 @@ fn damage_shapes(len: u64) -> Vec<Damage> {
     shapes
 }
 
-/// Truncated, zeroed, overwritten with garbage, bit-flipped, padded or replaced — the shapes a
+/// Truncated, zeroed, overwritten with garbage, bit-flipped, padded or replaced, the shapes a
 /// full disk, an interrupted copy, a sync tool or another program leave. Whatever the shape, the
 /// launch path (`recovery::open_or_recover`) must give the app a store or a classified error,
 /// never a panic; a file it moves aside must be byte-for-byte the damaged one; the store it hands
@@ -342,10 +342,10 @@ fn damage_shapes(len: u64) -> Vec<Damage> {
 ///
 /// Damage the open does not notice is a history the app runs on, so it must be found while the app
 /// runs: by the daily `integrity_check` (`store::integrity`), run here at once, or by the copy, if
-/// the copy met it. Either marks it, and then the next launch moves it aside — once, like any other
+/// the copy met it. Either marks it, and then the next launch moves it aside, once, like any other
 /// recovery. Damage found by neither is collected rather than asserted first, and so is damage
 /// refused as something other than damage, which is a launch that stops with an alert telling the
-/// user to fix a disk that is fine — with one exception: a header whose `user_version` the damage
+/// user to fix a disk that is fine, with one exception: a header whose `user_version` the damage
 /// pushed past this build's is read as a newer version's (`StoreError::NewerSchema`,
 /// stab-fix-updater), which is the one thing that field can say, and is refused untouched.
 ///
@@ -402,8 +402,8 @@ fn a_damaged_database_is_recovered_once_and_never_becomes_a_crash_loop() {
                     assert!(problems.is_empty(), "{damage:?}: the recovered store is unsound: {problems:?}");
                     drop(store);
                 } else {
-                    // Opened as sound: what the launch could not see, the daily check — or the
-                    // copy, if it met the damage — must have marked, for the next launch to repair.
+                    // Opened as sound: what the launch could not see, the daily check, or the
+                    // copy, if it met the damage, must have marked, for the next launch to repair.
                     let verdict = integrity::check(&store);
                     let problems = chaos::audit(&store);
                     let marked = store.damage().is_some();
@@ -467,7 +467,7 @@ fn a_damaged_database_is_recovered_once_and_never_becomes_a_crash_loop() {
     assert!(undetected.is_empty(), "damage the launch path did not handle:\n{}", undetected.join("\n"));
     // Which path the two escapes take depends on the SQLite build: on Linux both pass
     // `quick_check` and are caught by the marker; on macOS (2026-10-27) `quick_check` caught one of
-    // them at launch. Either is correct — what matters is the assertion above, that every shape was
+    // them at launch. Either is correct, what matters is the assertion above, that every shape was
     // handled by one of the two. The marker path itself is pinned by `store::integrity`'s tests.
 }
 
@@ -475,7 +475,7 @@ fn a_damaged_database_is_recovered_once_and_never_becomes_a_crash_loop() {
 
 /// A history with committed transactions still in its write-ahead log, as a process killed
 /// before its last connection closed leaves it: `dibs.db`, `-wal` and `-shm` copied into
-/// `into`. `std::mem::forget` stands in for the kill — the connection is never closed, so
+/// `into`. `std::mem::forget` stands in for the kill, the connection is never closed, so
 /// SQLite never checkpoints the log into the file or deletes it.
 fn history_with_a_live_wal(into: &Path, clips: usize) -> BTreeSet<String> {
     let src = tempfile::tempdir().unwrap();
@@ -497,7 +497,7 @@ fn history_with_a_live_wal(into: &Path, clips: usize) -> BTreeSet<String> {
 }
 
 /// The `-shm` is an index of the `-wal` that SQLite can rebuild; losing it, or finding one full
-/// of garbage or from another session, must cost nothing — every clip the log holds is still
+/// of garbage or from another session, must cost nothing, every clip the log holds is still
 /// there, and nothing is quarantined.
 #[test]
 fn a_missing_or_stale_shm_costs_no_committed_clip() {
@@ -523,7 +523,7 @@ fn a_missing_or_stale_shm_costs_no_committed_clip() {
     }
 }
 
-/// The `-wal` holds committed clips, so losing it loses them — that is SQLite's design, not a
+/// The `-wal` holds committed clips, so losing it loses them, that is SQLite's design, not a
 /// fault here, and the database underneath must still open as the history it was at the last
 /// checkpoint. A log that is garbage, zero-length or cut mid-frame must be read up to its last
 /// good commit and no further, never taken for corruption of the file beside it.
@@ -559,13 +559,13 @@ fn a_missing_truncated_or_garbage_wal_never_costs_the_file_beside_it() {
     }
 }
 
-/// A `-wal` that belongs to another database — a `dibs.db` restored from a backup beside the
+/// A `-wal` that belongs to another database, a `dibs.db` restored from a backup beside the
 /// log of the one it replaced. SQLite's database file does not name its log, so it replays a
 /// valid foreign one into the file; what Dibs must do with the result is never panic, give the
-/// app a store or a refusal it can put in an alert, and — if the result is damage — quarantine
+/// app a store or a refusal it can put in an alert, and, if the result is damage, quarantine
 /// it once, with its log, and not again. Measured on stab-chaos: three times in four the result
-/// was damage, quarantined once; once a consistent database, the other history, opened as sound
-/// — which nothing at Dibs's level can tell from its own pages (the checklist doc records it).
+/// was damage, quarantined once; once a consistent database, the other history, opened as sound,
+/// which nothing at Dibs's level can tell from its own pages (the checklist doc records it).
 #[test]
 fn a_write_ahead_log_from_another_database_is_survived_once() {
     let mut outcomes = Vec::new();
@@ -603,7 +603,7 @@ fn a_write_ahead_log_from_another_database_is_survived_once() {
 
 // ── The directory, read-only or gone ────────────────────────────────────────────────────────────
 
-/// The data folder made read-only while Dibs runs — a permissions
+/// The data folder made read-only while Dibs runs, a permissions
 /// repair, a managed Mac's profile. The database file is already open, so its writes go on; what
 /// fails is a new file: a large copy's blob. That copy must fail as an error (never a panic, never
 /// a row naming a file that was not written), and the next small copy must still land.
@@ -630,7 +630,7 @@ fn a_data_directory_made_read_only_while_running_fails_the_copies_it_must_and_no
     assert!(chaos::audit(&store).is_empty(), "{:?}", chaos::audit(&store));
 }
 
-/// The data directory deleted while Dibs runs — by hand, or by an "uninstaller" that cleans
+/// The data directory deleted while Dibs runs, by hand, or by an "uninstaller" that cleans
 /// Application Support. SQLite keeps writing to the unlinked file, so every copy from then on
 /// lands in a history that vanishes at quit. Whoever deleted it meant it gone, so the old
 /// history does not come back; what should not happen is the copies made *after* the deletion
@@ -639,8 +639,8 @@ fn a_data_directory_made_read_only_while_running_fails_the_copies_it_must_and_no
 /// **A known gap, not fixed in this tree.** stab-chaos closed it with `Store::reattach_if_moved`
 /// (86231a1: two `stat`s per capture, and a reopen that closes the old connection first, because
 /// closing it after would delete the new database's `-wal` by name). The integration of
-/// 2026-10-26 did not take that commit — its in-memory launch fallback and its acceptance of an
-/// additive newer schema were rejected for stab-fix-updater's refusal — and the reattach went
+/// 2026-10-26 did not take that commit, its in-memory launch fallback and its acceptance of an
+/// additive newer schema were rejected for stab-fix-updater's refusal, and the reattach went
 /// with it. Kept, ignored, as the measurement of the gap and the shape of the fix: twice, once
 /// with the process quitting normally and once killed before it could close the database.
 #[test]
@@ -698,14 +698,14 @@ fn copy_or_error(store: &Store, settings: &Settings, dir: &Path, text: &str) -> 
 
 /// The downgrade this product actually performs: an update's first launch runs its migration,
 /// the successor fails to report in, and the handover's waiter relaunches the previous copy
-/// (`instance.rs`) — which then meets a schema newer than it knows. Additive or not, it is
+/// (`instance.rs`), which then meets a schema newer than it knows. Additive or not, it is
 /// refused before anything writes (`StoreError::NewerSchema`, never quarantined), the file is
 /// left byte for byte as the newer copy left it, and the alert says how to get back.
 ///
 /// stab-chaos had the older copy use an additive newer schema as it was and refuse only one it
 /// could not write, running the session on a history in memory (86231a1). The integration of
-/// 2026-10-26 kept stab-fix-updater's design instead — every newer schema refused, with
-/// `dibs.db.pre-v<N>` as the way back — so the additive case no longer "still takes copies":
+/// 2026-10-26 kept stab-fix-updater's design instead, every newer schema refused, with
+/// `dibs.db.pre-v<N>` as the way back, so the additive case no longer "still takes copies":
 /// it is held to the same refusal as the other, which is what this test now says.
 #[test]
 fn a_history_from_a_newer_dibs_is_refused_untouched_whether_or_not_its_migration_was_additive() {
@@ -737,15 +737,15 @@ fn a_history_from_a_newer_dibs_is_refused_untouched_whether_or_not_its_migration
     }
 }
 
-/// Every cause the launch path refuses to touch — a read-only folder, a database path that is a
-/// directory — used to be "Dibs quit unexpectedly", with the remedy in the log alone. Each
+/// Every cause the launch path refuses to touch, a read-only folder, a database path that is a
+/// directory, used to be "Dibs quit unexpectedly", with the remedy in the log alone. Each
 /// must now be a refusal whose alert names the file and what to do, with the file exactly as it
 /// was (`startup::for_database`, stab-fix-updater).
 ///
 /// stab-chaos held these to a running app on a history in memory (`open_for_launch`, 86231a1),
 /// which the integration of 2026-10-26 did not take; the premise is the alert now, and the
-/// promises that do not depend on the design — nothing moved, nothing written, a healthy history
-/// opened as itself — are unchanged.
+/// promises that do not depend on the design, nothing moved, nothing written, a healthy history
+/// opened as itself, are unchanged.
 #[cfg(unix)]
 #[test]
 fn every_history_the_launch_cannot_open_is_an_alert_that_says_why_and_moves_nothing() {
@@ -790,7 +790,7 @@ fn every_history_the_launch_cannot_open_is_an_alert_that_says_why_and_moves_noth
 
 // ── The disk full ──────────────────────────────────────────────────────────────────────────────
 
-/// A file that fills the filesystem it is on, removed when dropped — on a panic too, because the
+/// A file that fills the filesystem it is on, removed when dropped, on a panic too, because the
 /// tmpfs is shared and a filler left behind fails every disk test after it for a reason that has
 /// nothing to do with the code under test (which is how the first run of this suite went).
 struct Filler(PathBuf);
@@ -841,7 +841,7 @@ impl Drop for Tiny {
 }
 
 /// Copies arriving into a history whose disk fills up: each one must be captured or fail as an
-/// error — never a panic — and the history must stay sound, keep every clip it said it took, leave
+/// error, never a panic, and the history must stay sound, keep every clip it said it took, leave
 /// no blob file behind that no row names, and take copies again once there is room.
 #[test]
 #[ignore = "fills a filesystem: needs DIBS_CHAOS_TINY (scripts/chaos.sh sets it on the EC2 builder)"]
@@ -893,10 +893,10 @@ fn a_disk_that_fills_during_capture_keeps_every_clip_it_took_and_leaks_nothing()
     assert!(copy(&store, &settings, &dir, "after the disk had room again").is_some());
 }
 
-/// The first launch on a disk with almost no room — every migration still to run. Swept across
+/// The first launch on a disk with almost no room, every migration still to run. Swept across
 /// how much room there is, so the failure lands at a different point of the migration sequence
 /// each time. A launch that cannot finish must be refused as a full disk and leave the file as a
-/// database the next launch, with room, migrates to the end — never one it takes for corruption.
+/// database the next launch, with room, migrates to the end, never one it takes for corruption.
 #[test]
 #[ignore = "fills a filesystem: needs DIBS_CHAOS_TINY (scripts/chaos.sh sets it on the EC2 builder)"]
 fn a_first_launch_on_a_full_disk_is_refused_as_full_and_recovers_once_there_is_room() {
@@ -936,7 +936,7 @@ fn a_first_launch_on_a_full_disk_is_refused_as_full_and_recovers_once_there_is_r
 }
 
 /// A settings save on a full disk: refused as not saved (the value stays in effect for the
-/// session — `settings::store`), the file on disk still the one before, and no half-written
+/// session: `settings::store`), the file on disk still the one before, and no half-written
 /// temporary left holding the space the user is trying to free.
 #[test]
 #[ignore = "fills a filesystem: needs DIBS_CHAOS_TINY (scripts/chaos.sh sets it on the EC2 builder)"]

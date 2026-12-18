@@ -2,8 +2,8 @@
 //!
 //! `DIBS-M57` names the seam: `src-tauri/src/capture/thumbnail.rs:448-463` already holds a CRC-32
 //! with the reflected polynomial `0xEDB8_8320` at `:457`, written for PNG chunks, with a
-//! known-value test at `:1243`. It is `fn crc32`, not `pub fn`, so a `sync` module cannot reach it
-//! — which is why this model carries its own copy rather than pretending to share one.
+//! known-value test at `:1243`. It is `fn crc32`, not `pub fn`, so a `sync` module cannot reach it,
+//! which is why this model carries its own copy rather than pretending to share one.
 //!
 //! This is a MODEL. The real implementation has to decide whether to make that function `pub` or
 //! to move it; this file is not that decision.
@@ -45,7 +45,7 @@ mod tests {
     }
 
     /// `thumbnail.rs:1244`'s second assertion: splitting the input across two slices does not
-    /// change the answer. This model depends on that property — the record checksum is computed
+    /// change the answer. This model depends on that property, the record checksum is computed
     /// over a header slice and a payload slice without joining them.
     #[test]
     fn splitting_the_input_does_not_change_the_answer() {

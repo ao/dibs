@@ -4,19 +4,19 @@
 //!
 //! Dibs's panel is non-activating: it takes the keyboard while the app you were in stays
 //! frontmost, which is what lets a paste land back there. `NSSavePanel` is not like that. In an
-//! inactive app it draws, but your typing goes on into the app behind it — a name field you
+//! inactive app it draws, but your typing goes on into the app behind it, a name field you
 //! could not type in. And an `Accessory` app cannot reliably make itself active at all
 //! (`d181da8`, the Settings window that opened behind everything). So while the dialog is up
 //! Dibs is a `Regular` app and active, the same route Settings took; when it closes Dibs
-//! goes back to `Accessory`, hands activation back to the app that had it, and — once the
-//! window server says Dibs is no longer active — makes the panel key again. Leaving Dibs
+//! goes back to `Accessory`, hands activation back to the app that had it, and, once the
+//! window server says Dibs is no longer active, makes the panel key again. Leaving Dibs
 //! active would point the next paste at Dibs itself, and the paste path refuses that.
 //!
 //! ## Why at the panel's level and not above it
 //!
 //! The panel sits at level 101 (`panel::PANEL_LEVEL`), above ordinary windows and modal dialogs
 //! alike, so a dialog at its own default level would open underneath the window that asked for
-//! it. It goes to 101 as well — ordered front after the panel, so above it — and not 102,
+//! it. It goes to 101 as well, ordered front after the panel, so above it, and not 102,
 //! because 101 is `NSPopUpMenuWindowLevel`: at 102 the dialog's own menus (the "Where:" pop-up,
 //! the sidebar's context menus) would open behind it. While the panel steps aside for another
 //! process's dialog (level 0, `native::eventkit::PanelPromptHost`) the dialog is above it all the
@@ -27,12 +27,12 @@
 //!
 //! The dialog is modeless, so the panel under it still takes ↵. A second dialog would see Dibs
 //! as the app to give focus back to, and whichever closed first would take the keyboard from the
-//! other, so a second request is refused while one is open — and until the first has finished
+//! other, so a second request is refused while one is open, and until the first has finished
 //! handing the keyboard back ([`Release`]).
 //!
 //! ## In front of the panel, whatever shows the panel
 //!
-//! "Ordered front after the panel" holds only until the panel is ordered front again — the chord
+//! "Ordered front after the panel" holds only until the panel is ordered front again, the chord
 //! does that, hiding and showing it, or showing it after a click into the dialog. Then the panel
 //! was on top and key, with Dibs still the active `Regular` app: a paste was refused as pasting
 //! into Dibs, a second Save as one already open, and the dialog that would end both was under
@@ -58,7 +58,7 @@ pub struct MacSaveDialog;
 
 /// The folder chooser (`NSOpenPanel`, folders only), under every rule above: the panel's level,
 /// Dibs `Regular` and active while it is up and the keyboard handed back after, and one
-/// dialog at a time — the same `OPEN` flag, so a Save and a Choose cannot overlap either.
+/// dialog at a time, the same `OPEN` flag, so a Save and a Choose cannot overlap either.
 pub struct MacFolderDialog;
 
 thread_local! {
@@ -67,12 +67,12 @@ thread_local! {
     static SHOWN: RefCell<Option<Retained<NSSavePanel>>> = const { RefCell::new(None) };
 }
 
-/// Put an open save dialog back in front of the panel, with the keyboard — `false` when none is
+/// Put an open save dialog back in front of the panel, with the keyboard: `false` when none is
 /// open. See "In front of the panel" above; `panel::show` calls it after every show.
 ///
 /// **Dibs is activated again first** when it is not the active app. It is `Regular` while the
 /// dialog is up but need not be active: a click into another app deactivates it, and then the
-/// dialog is an ordinary window in an inactive app — an order-front stops at the front of its
+/// dialog is an ordinary window in an inactive app, an order-front stops at the front of its
 /// level's inactive windows, under the panel, and typing goes on into the other app (the module
 /// docs' first paragraph). So: activate as `present` does, then order front regardless and make
 /// it key (re-check, 2026-10-26).
@@ -97,18 +97,18 @@ pub(super) fn keep_in_front() -> bool {
 /// Whether a dialog is open now, or still handing the keyboard back. See "One at a time" above.
 static OPEN: AtomicBool = AtomicBool::new(false);
 
-/// Clears [`OPEN`] when dropped — when the hand-back finishes, not when `ask` returns.
+/// Clears [`OPEN`] when dropped, when the hand-back finishes, not when `ask` returns.
 ///
 /// `ask` returns as soon as the user answers, and the hand-back goes on for up to a second after
 /// it (`give_the_panel_the_keyboard_back`). Cleared on return, the guard let a second Save inside
-/// that second read Dibs — still the active app — as the one to give the focus back to, while
+/// that second read Dibs, still the active app, as the one to give the focus back to, while
 /// the first hand-back, still polling, made the panel key over the second dialog (review,
 /// 2026-10-26). So it travels: into `present`, the completion handler and the hand-back, and drops
-/// where that ends, or wherever the chain stops short — no main thread, or a dialog released
+/// where that ends, or wherever the chain stops short, no main thread, or a dialog released
 /// without answering.
 pub(super) struct Release;
 
-/// Take the one-dialog-at-a-time guard, or `None` while a dialog is open or still closing — for
+/// Take the one-dialog-at-a-time guard, or `None` while a dialog is open or still closing, for
 /// the shell's enable alert (`alert.rs`), which shares it so no two of them overlap.
 pub(super) fn claim() -> Option<Release> {
     (!OPEN.swap(true, Ordering::SeqCst)).then_some(Release)
@@ -241,7 +241,7 @@ fn show(
 ) {
     let app = NSApplication::sharedApplication(mtm);
 
-    // Who to give the focus back to, and which window to make key again — read before Dibs
+    // Who to give the focus back to, and which window to make key again, read before Dibs
     // activates and both answers change. The panel is the key window when the verb ran from it;
     // the visible window at the panel's level is the fallback, should AppKit not report one.
     let previous: Option<Retained<NSRunningApplication>> =
@@ -325,7 +325,7 @@ pub(super) fn give_the_panel_the_keyboard_back(
     drop(release);
 }
 
-/// The panel — the hub — when AppKit reports no key window: the window whose number the panel's
+/// The panel, the hub, when AppKit reports no key window: the window whose number the panel's
 /// last show recorded (`panel::PANEL_WINDOW`), **at whatever level and whether or not it is on
 /// screen**. It was the visible window at the panel's level, 101: while the panel stepped aside for
 /// another process's dialog (level 0, `native::eventkit::PanelPromptHost`) that found nothing, or
@@ -349,7 +349,7 @@ pub(super) struct WindowSeen {
     pub level: isize,
 }
 
-/// Which of `windows` is the panel: the one numbered `recorded`, by identity — never by its level
+/// Which of `windows` is the panel: the one numbered `recorded`, by identity, never by its level
 /// or by being on screen, both of which the step aside and a hide change. `None` before the first
 /// show (`recorded` 0) and when no window has the number now.
 pub(super) fn which_is_the_panel(windows: &[WindowSeen], recorded: isize) -> Option<usize> {
@@ -373,7 +373,7 @@ mod lookup_tests {
     fn the_panel_is_found_by_the_number_its_show_recorded_at_any_level() {
         let own = super::super::panel::PANEL_LEVEL as isize;
         // Stepped aside for a shortcut's question: the panel at 0, and an alert of Dibs's at the
-        // panel's own level. The old rule — the visible window at 101 — took the alert.
+        // panel's own level. The old rule, the visible window at 101, took the alert.
         let aside = [window(5, true, own), window(PANEL, true, 0)];
         assert_eq!(which_is_the_panel(&aside, PANEL), Some(1), "Save image as… gave the keyboard back to the wrong window");
         // At its own level, alone: found as before.

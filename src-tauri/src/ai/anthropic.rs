@@ -42,7 +42,7 @@ const API_BASE: &str = "https://api.anthropic.com";
 
 /// Pinned rather than tracking "latest". The Messages API's response shape is
 /// versioned by this header, and the SSE event names this module parses are the
-/// ones this version emits — letting it float would let a server-side change
+/// ones this version emits, letting it float would let a server-side change
 /// break streaming with no code change on our side.
 const API_VERSION: &str = "2023-06-01";
 
@@ -92,7 +92,7 @@ pub(crate) fn build_completion_request(
         .map(|m| json!({ "role": m.role.as_str(), "content": m.content }))
         .collect();
     // Each tool round is an assistant turn of `tool_use` blocks and a user turn of their
-    // `tool_result`s, after the question — the order the Messages API requires.
+    // `tool_result`s, after the question, the order the Messages API requires.
     for round in &req.tool_rounds {
         // The turn exactly as it streamed when there is one: its `thinking` and
         // `redacted_thinking` blocks must come back unchanged, signatures and all, or the API
@@ -227,7 +227,7 @@ pub(crate) fn parse_models(body: &Value) -> Vec<ModelInfo> {
 /// when it happens before the stream opens.
 ///
 /// Mid-stream errors arrive inside a 200 response, so there is no real status to
-/// report — but spec §10 needs the UI to tell "your key is wrong" from "you are
+/// report, but spec §10 needs the UI to tell "your key is wrong" from "you are
 /// being throttled", and these type strings are the only signal available.
 /// Best-effort by nature: an unrecognised type yields `None` rather than a
 /// misleading number.
@@ -247,13 +247,13 @@ fn status_for_error_type(error_type: &str) -> Option<u16> {
 
 /// Frames Anthropic's SSE stream into `StreamEvent`s.
 ///
-/// Stateful because usage accumulates across frames — see this module's header.
+/// Stateful because usage accumulates across frames, see this module's header.
 #[derive(Debug, Default)]
 pub struct AnthropicParser {
     sse: SseBuffer,
     input_tokens: u32,
     output_tokens: u32,
-    /// Every content block of the turn, by index, as it streams — for the [`StreamEvent::Replay`]
+    /// Every content block of the turn, by index, as it streams, for the [`StreamEvent::Replay`]
     /// a tool round has to send back unchanged.
     blocks: BTreeMap<u64, Block>,
     /// Bytes held in `blocks`. Past [`MAX_REPLAY_BYTES`] the turn is not kept for replay: a
@@ -273,7 +273,7 @@ const MAX_REPLAY_BYTES: usize = 1024 * 1024;
 /// One content block of a streaming turn.
 #[derive(Debug)]
 enum Block {
-    /// `thinking`, with its text and its signature — both sent back unchanged.
+    /// `thinking`, with its text and its signature, both sent back unchanged.
     Thinking { thinking: String, signature: String },
     Text(String),
     Tool(PendingCall),
@@ -355,7 +355,7 @@ impl AnthropicParser {
                 Vec::new()
             }
             "content_block_delta" => {
-                // `text_delta` is the answer; the rest is kept for the replay and never rendered —
+                // `text_delta` is the answer; the rest is kept for the replay and never rendered,
                 // showing the model's thinking, or raw tool JSON, as prose would be worse than
                 // showing nothing.
                 let index = value.get("index").and_then(Value::as_u64).unwrap_or(0);
@@ -463,7 +463,7 @@ impl AnthropicParser {
         self.held = self.held.saturating_add(bytes);
     }
 
-    /// The turn's blocks, in order, as the next round must send them — or `None` when there is
+    /// The turn's blocks, in order, as the next round must send them, or `None` when there is
     /// nothing to replay, or more than [`MAX_REPLAY_BYTES`] of it.
     fn replay(&mut self) -> Option<Value> {
         let blocks = std::mem::take(&mut self.blocks);
@@ -522,7 +522,7 @@ impl ChunkParser for AnthropicParser {
     }
 
     /// Anthropic's stream is SSE, so the only unrecoverable framing failure is
-    /// the buffer ceiling — reachable from a proxy or gateway in front of the
+    /// the buffer ceiling, reachable from a proxy or gateway in front of the
     /// real API that answers 200 and then streams something else.
     fn decode_failure(&self) -> Option<String> {
         self.sse.overflow_message()
@@ -955,7 +955,7 @@ mod tests {
         }
     }
 
-    /// A tool round from a model that thinks — as current Claude models do unasked: a signed
+    /// A tool round from a model that thinks, as current Claude models do unasked: a signed
     /// `thinking` block (empty text under `display: "omitted"` would be signed the same), a
     /// `redacted_thinking` block, the text, then the call.
     const THINKING_TOOL_STREAM: &str = concat!(
@@ -1088,7 +1088,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_missing_key_fails_before_any_request_is_sent() {
-        // Spec §10: the UI prompts inline. Nothing may reach the network first —
+        // Spec §10: the UI prompts inline. Nothing may reach the network first,
         // a request without a key would be a wasted 401 and a log line.
         let transport = Arc::new(FakeTransport::new());
         let provider = Anthropic::new(transport.clone(), Arc::new(Secrets::new()))

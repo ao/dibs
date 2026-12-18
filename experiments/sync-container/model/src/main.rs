@@ -84,7 +84,7 @@ fn provenance(repo: &Path) {
     match std::fs::write(&probe, b"x") {
         Ok(()) => {
             let _ = std::fs::remove_file(&probe);
-            println!("    MOUNT IS WRITABLE — this harness expects :ro and the run should be rejected");
+            println!("    MOUNT IS WRITABLE: this harness expects :ro and the run should be rejected");
         }
         Err(e) => println!("    mount refuses writes, as required: {e}"),
     }
@@ -105,7 +105,7 @@ fn main() {
             let device = arg_or(&args, "device", "example-device");
             println!("log      {}", nest::log_key(&device, 42).unwrap());
             println!("snapshot {}", nest::snapshot_key(&device, 7).unwrap());
-            println!("blob     {}  (the NAME IS AN HMAC in the real thing — DIBS-M61 — and this model refuses to compute one)", nest::blob_key("<opaque>"));
+            println!("blob     {}  (the NAME IS AN HMAC in the real thing, DIBS-M61, and this model refuses to compute one)", nest::blob_key("<opaque>"));
             println!("registry meta/devices.json.age");
             println!("temp     {}", nest::temp_name(&nest::log_key(&device, 42).unwrap(), &device));
             println!("writable prefixes, DIBS-M56 criterion 5:");

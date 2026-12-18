@@ -140,7 +140,7 @@ fn log_keys(nest: &FakeNest, device: &dibs_lib::sync::DeviceUuid) -> Vec<String>
 }
 
 /// Security #2: a clip copied, stamped, and waiting in the outbox because publishing is blocked (a
-/// full disk), then hidden: its text never leaves the Mac — not when the disk is freed, not ever.
+/// full disk), then hidden: its text never leaves the Mac, not when the disk is freed, not ever.
 /// The hide rewrote what was waiting; it does not only follow it.
 #[test]
 fn a_clip_hidden_while_its_capture_waits_in_the_outbox_never_leaves_the_mac() {
@@ -164,7 +164,7 @@ fn a_clip_hidden_while_its_capture_waits_in_the_outbox_never_leaves_the_mac() {
     }
 }
 
-/// Security #12: a large flavour waiting to be published — the disk holding the folder is full —
+/// Security #12: a large flavour waiting to be published, the disk holding the folder is full,
 /// leaves neither its bytes nor the clip's bare content hash in `sync_state`, which is not sealed.
 #[test]
 fn a_blob_waiting_to_publish_leaves_no_clip_bytes_or_bare_content_hash_in_the_sync_state() {
@@ -189,7 +189,7 @@ fn a_blob_waiting_to_publish_leaves_no_clip_bytes_or_bare_content_hash_in_the_sy
     }
 }
 
-/// Security #12: what the apply records of a snippet — a hidden one's body is often a secret — is
+/// Security #12: what the apply records of a snippet, a hidden one's body is often a secret, is
 /// not a bare SHA-256 of it, which a short body is a brute force away from.
 #[test]
 fn the_apply_bookkeeping_holds_no_bare_digest_of_a_snippets_body() {
@@ -227,8 +227,8 @@ fn the_apply_bookkeeping_holds_no_bare_digest_of_a_snippets_body() {
     }
 }
 
-/// Security #6: a Mac whose sync state starts again — a `dibs.db` restored from before sync, a
-/// folder change, a join with a history of its own — seeds what it has. A clip another Mac deleted
+/// Security #6: a Mac whose sync state starts again, a `dibs.db` restored from before sync, a
+/// folder change, a join with a history of its own, seeds what it has. A clip another Mac deleted
 /// is not brought back by it: the seed is judged after the pull, below the tombstone.
 #[test]
 fn a_reseed_never_brings_back_a_clip_deleted_on_another_mac() {
@@ -253,7 +253,7 @@ fn a_reseed_never_brings_back_a_clip_deleted_on_another_mac() {
 }
 
 /// The re-check of the 0.4.0 integration: a segment another Mac's registry entry counts and the
-/// folder does not list yet — iCloud can bring the entry before the segment — is a file on its way
+/// folder does not list yet, iCloud can bring the entry before the segment, is a file on its way
 /// as much as a placeholder is (FX-T's heads). The seed waits for it as it waits for a placeholder
 /// (FX-S1, security #6): stamped before the delete in it is read, and above it, the seed brought the
 /// deleted clip back on every Mac.
@@ -289,7 +289,7 @@ fn a_reseed_waits_for_a_segment_another_macs_entry_counts_and_the_folder_does_no
 
 /// Recheck (f): an erase made on a THIRD Mac, whose file is a file late, after the one that brought
 /// a clip copied on another: the clip waits for it, as it would for an erase by the Mac that copied
-/// it — so it is never shown here whole and pasteable before the erase arrives.
+/// it, so it is never shown here whole and pasteable before the erase arrives.
 #[test]
 fn an_erase_from_a_third_mac_a_file_late_holds_a_clip_another_mac_copied() {
     let key = NestKey::generate().expect("random");
@@ -312,7 +312,7 @@ fn an_erase_from_a_third_mac_a_file_late_holds_a_clip_another_mac_copied() {
 }
 
 /// Recheck (g): a snippet hidden while sync was off is seeded again when it comes back on. The Nest
-/// still shows it, so its hide is published — a seed of an item the Nest knows says only that.
+/// still shows it, so its hide is published, a seed of an item the Nest knows says only that.
 #[test]
 fn a_seed_of_a_snippet_hidden_while_sync_was_off_hides_it_on_the_other_macs() {
     let key = NestKey::generate().expect("random");
@@ -334,8 +334,8 @@ fn a_seed_of_a_snippet_hidden_while_sync_was_off_hides_it_on_the_other_macs() {
     assert_eq!(b.history.snippets.get("snippet-1").map(|s| s.2), Some(true), "the seed's hide never reached the other Mac");
 }
 
-/// Re-check g, its clip half: a clip hidden while sync could not hear — off, or before this Mac
-/// joined — is seeded hidden. The seed tells the Nest its HIDE, where the Nest shows the clip, and
+/// Re-check g, its clip half: a clip hidden while sync could not hear, off, or before this Mac
+/// joined, is seeded hidden. The seed tells the Nest its HIDE, where the Nest shows the clip, and
 /// nothing else: one the Nest never had sends nothing at all, text least of all.
 #[test]
 fn a_seed_of_a_clip_hidden_while_sync_was_off_hides_it_on_the_other_macs_and_sends_no_text() {
@@ -360,7 +360,7 @@ fn a_seed_of_a_clip_hidden_while_sync_was_off_hides_it_on_the_other_macs_and_sen
 }
 
 /// Recheck (i): a clip from an app excluded from sync, whose bytes the Nest holds only as a dead
-/// entry — copied and deleted elsewhere — is not named by a board it is put on here: its membership
+/// entry, copied and deleted elsewhere, is not named by a board it is put on here: its membership
 /// would tell the Nest this Mac holds those bytes.
 #[test]
 fn a_board_membership_of_an_excluded_apps_clip_is_never_published_over_a_dead_entry() {
@@ -453,7 +453,7 @@ impl dibs_lib::sync::apply::LocalHistory for Crowded {
     }
 }
 
-/// Recheck (b): a board that waits here — at the cap — is said as a wait, with why, and is not a
+/// Recheck (b): a board that waits here, at the cap, is said as a wait, with why, and is not a
 /// failure: the footer's state is not "problem", and the wait is planned again only every few
 /// rounds while nothing else changes, not the whole history every round.
 #[test]
@@ -490,8 +490,8 @@ fn a_board_that_waits_here_is_a_wait_and_not_a_sync_problem() {
     assert!(planned <= 2, "an idle Mac tried the waiting board {planned} times in {WAITS_EVERY} rounds");
 }
 
-/// The owner's ruling 3: "Erase everything" takes the boards and the snippets with the history —
-/// where the store's constant says it does — and with sync on it takes them on every Mac: each is
+/// The owner's ruling 3: "Erase everything" takes the boards and the snippets with the history,
+/// where the store's constant says it does, and with sync on it takes them on every Mac: each is
 /// removed at the erase's stamp, so the next round does not bring them back from the other Macs.
 #[test]
 fn erase_everything_removes_the_boards_and_snippets_on_every_mac() {
@@ -517,7 +517,7 @@ fn erase_everything_removes_the_boards_and_snippets_on_every_mac() {
     assert_eq!(!b.history.snippets.contains_key("snippet-1"), erased, "the erase did to the other Mac's snippet what the store's constant does not say");
 }
 
-/// A folder that runs `then` once, the first time a round lists this Mac's own files — in a round
+/// A folder that runs `then` once, the first time a round lists this Mac's own files, in a round
 /// with something queued, that is `publish::next_segment`, after the round has read the queue and
 /// before it commits what it stamped from it: where a hook on another thread can land.
 struct Midway {
@@ -559,7 +559,7 @@ impl Nest for Midway {
 }
 
 /// Security #2, its last stage: the user hides a clip while the round that stamps its copy is under
-/// way — after the round read the queue, before it committed. The hide's hook, on a connection of
+/// way, after the round read the queue, before it committed. The hide's hook, on a connection of
 /// its own as the service's is (`intake`), takes the copy back from the queue and finds nothing of
 /// it in the outbox yet; the round then commits the copy it had read. It must not publish its text:
 /// a clip hidden before it ever synced never leaves the Mac (test plan 4.1, "within a second").
@@ -596,7 +596,7 @@ fn a_clip_hidden_while_the_round_stamps_its_copy_never_leaves_the_mac() {
 
 /// Security #6's wait, bounded per seed as a clip's hold-back is per clip (step 7a): a Mac that goes
 /// on writing while iCloud is slow always has a later file on its way, so a seed waits behind those
-/// files at most `download_polls` rounds in a row and is then stamped — never held for as long as
+/// files at most `download_polls` rounds in a row and is then stamped, never held for as long as
 /// the other Mac goes on writing.
 #[test]
 fn a_seed_waits_behind_late_files_a_bounded_number_of_rounds_however_long_another_mac_writes() {
@@ -626,7 +626,7 @@ fn a_seed_waits_behind_late_files_a_bounded_number_of_rounds_however_long_anothe
 }
 
 /// Final-regressions #4, the round's half: the queue holds what a hook said when it ran, and two
-/// hooks can reach it in another order than their writes — hide, show, hide quickly, and the
+/// hooks can reach it in another order than their writes, hide, show, hide quickly, and the
 /// "show" built before the second hide lands after it. Its row, with the text, was published as a
 /// capture. Now the round asks this Mac's history before it stamps anything that publishes a
 /// clip's content (`LocalHistory::may_publish`): hidden here again since, it publishes nothing.
@@ -651,7 +651,7 @@ fn a_show_queued_for_a_clip_hidden_here_again_since_publishes_nothing() {
 }
 
 /// rc-s1's seed rule (D5): a seed of a clip another Mac deleted was published when this Mac's "last
-/// copied" was later than the other Mac's "deleted at" — two wall clocks. A Mac whose clock runs
+/// copied" was later than the other Mac's "deleted at", two wall clocks. A Mac whose clock runs
 /// days fast, seeding again, brought back a clip every other Mac had deleted. Now no clock is
 /// compared across Macs: this Mac never applied that delete, so the tombstone wins and the row stays
 /// here alone.
@@ -678,8 +678,8 @@ fn a_reseed_dated_after_the_delete_by_a_fast_clock_never_brings_the_clip_back() 
     assert!(!a.engine.view().clips.contains_key("sha-x"), "the seed made the deleted clip live in the Nest");
 }
 
-/// D5, the other half: a Mac that APPLIED another Mac's delete of a clip, and has it live again —
-/// copied again while sync was off, by a clock that runs slow — publishes it when it seeds: it is
+/// D5, the other half: a Mac that APPLIED another Mac's delete of a clip, and has it live again,
+/// copied again while sync was off, by a clock that runs slow, publishes it when it seeds: it is
 /// a copy after the delete. Before, its "last copied", earlier than the other Mac's "deleted at",
 /// kept the user's copy off every other Mac.
 #[test]

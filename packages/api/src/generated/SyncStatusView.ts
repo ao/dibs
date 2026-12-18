@@ -13,11 +13,11 @@ import type { SyncState } from "./SyncState";
 /**
  * What the UI is sent: the engine's status, and what only the service knows. The webview's type
  * is GENERATED from this one (`packages/api/src/generated/SyncStatusView.ts`), so the two cannot
- * drift — the hand-written copy had already lost `notice`.
+ * drift, the hand-written copy had already lost `notice`.
  */
 export type SyncStatusView = { enabled: boolean, state: SyncState, paused: SyncPauseReason | null, problems: Array<SyncProblem>, pending: number, devices: Array<SyncDevice>, notes: Array<SyncNote>, keptHere: Record<string, number>, lastRoundAt: string | null, folder: string | null, folderIsICloud: boolean, keyStorage: KeyStorage | null, 
 /**
- * Why sync is not running although it is on — iCloud Drive off, another Mac's code needed.
+ * Why sync is not running although it is on, iCloud Drive off, another Mac's code needed.
  */
 notice: string | null, 
 /**
@@ -25,9 +25,9 @@ notice: string | null,
  */
 noticeKind: SyncNoticeKind | null, 
 /**
- * Whether this Mac holds a sync key — a Nest of its own, which "Erase synced data", "Show
+ * Whether this Mac holds a sync key, a Nest of its own, which "Erase synced data", "Show
  * recovery code" and "A Mac was lost…" act on, with sync on or off. `None`: not read yet (sync
- * is off, and the Keychain is read only when Settings › Sync asks — `SyncService::check_key`).
+ * is off, and the Keychain is read only when Settings › Sync asks: `SyncService::check_key`).
  */
 hasKey: boolean | null, 
 /**
@@ -41,7 +41,7 @@ publishing: SyncPublishing,
 provider: SyncProvider | null, 
 /**
  * The Macs whose files have all gone from the folder and that this Mac waits for, by name
- * (an empty name: one it never knew the name of) — a folder tidied by hand — while the wait
+ * (an empty name: one it never knew the name of), a folder tidied by hand, while the wait
  * lasts and nothing is sent (`Engine::holding_for`; the final round's L13).
  */
 waitingFor: Array<string>, 

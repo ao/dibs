@@ -56,7 +56,7 @@ impl Maccy {
         Ok(u32::try_from(n.max(0)).unwrap_or(u32::MAX))
     }
 
-    /// Every item, pinned first, then by last copy, newest first — so a history too big for the
+    /// Every item, pinned first, then by last copy, newest first, so a history too big for the
     /// room leaves out its oldest. One item's contents are read at a time, and of those only the
     /// types `cleared` allows, each only within its bound: a length is read before any bytes.
     pub fn items<'a>(&'a self, cleared: &'a Cleared<'a>) -> Result<impl Iterator<Item = ReadItem> + 'a, ImportError> {
@@ -66,7 +66,7 @@ impl Maccy {
                FROM ZHISTORYITEM
               ORDER BY (COALESCE(ZPIN, '') <> '') DESC, ZLASTCOPIEDAT DESC, Z_PK DESC"
         ))?;
-        // The rows alone — times, counts, pins — are a few dozen bytes each; the contents are read
+        // The rows alone, times, counts, pins, are a few dozen bytes each; the contents are read
         // one item at a time below.
         let rows: Vec<rusqlite::Result<Row>> = stmt
             .query_map([], |r| {
@@ -193,8 +193,8 @@ pub fn core_data_time(seconds: f64) -> Result<SystemTime, Unreadable> {
 /// `NSFilenamesPboardType`'s property list of paths, as `file://` URLs. Read within the gate's bound
 /// for a file URL, and walked before it is parsed (finding F3-8): a binary property list may name
 /// one string from every place in its array, and `plist` builds a `String` for each, so a few MB
-/// became GBs. The walk allows what the value could hold if nothing in it were shared — one value
-/// and one byte of string per byte of it — which no list AppKit writes passes; one that would is no
+/// became GBs. The walk allows what the value could hold if nothing in it were shared, one value
+/// and one byte of string per byte of it, which no list AppKit writes passes; one that would is no
 /// list of files.
 pub fn legacy_paths(plist_bytes: &[u8]) -> Vec<String> {
     let len = plist_bytes.len() as u64;
@@ -534,7 +534,7 @@ mod tests {
     #[test]
     fn reading_a_closed_maccy_leaves_no_files_beside_it() {
         // Review I5. Maccy quit cleanly: no -wal, no -shm. A read-only open of a WAL database
-        // creates both when the folder is writable — a write into Maccy's container that stays.
+        // creates both when the folder is writable, a write into Maccy's container that stays.
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Storage.sqlite");
         let conn = fixture::create(&path, fixture::ITEMS);

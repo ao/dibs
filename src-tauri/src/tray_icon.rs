@@ -8,8 +8,8 @@
 //! - **It filled the whole square.** Tail tip to beak, the bird ran edge to edge of the 22-point
 //!   image, where the system's own icons keep about 3 points of air on every side. Next to Wi-Fi
 //!   and the battery it looked cramped and larger than everything else.
-//! - **Its features were sub-pixel.** The tail's hairline and the wing's hole — the two things that
-//!   said which bird it was — are one or two pixels at 22 points, so they turned into noise. A
+//! - **Its features were sub-pixel.** The tail's hairline and the wing's hole, the two things that
+//!   said which bird it was, are one or two pixels at 22 points, so they turned into noise. A
 //!   letter survives that size, a picture rarely does.
 //!
 //! And the app is Dibs now, so a bird says nothing about it. The owner picked the tile from five
@@ -23,7 +23,7 @@
 //!    rasterises at 22 px for a standard display and 44 px for a Retina one. A PNG has to be exported
 //!    twice and the two drift.
 //! 2. **It is a template image, which is a mask.** macOS wants menu bar icons as alpha-only artwork
-//!    and tints them itself — black on a light menu bar, white on a dark one, white again when the
+//!    and tints them itself, black on a light menu bar, white on a dark one, white again when the
 //!    menu is open. So the *only* channel that matters is alpha: there is no colour to get wrong.
 //! 3. **The shape is assertable.** A silhouette is a claim about which pixels are opaque, and the
 //!    tests below check the ones that make it a D tile rather than a blob.
@@ -74,7 +74,7 @@ fn to_segment((px, py): (f32, f32), (ax, ay): (f32, f32), (bx, by): (f32, f32)) 
 
 /// On the D's stroke: within half a stroke of its centre line. Measuring distance to the line,
 /// rather than filling an outline, is what gives the corners where the stem meets the bars their
-/// round join — the same as the SVG's `stroke-linejoin="round"`.
+/// round join, the same as the SVG's `stroke-linejoin="round"`.
 fn on_d(x: f32, y: f32) -> bool {
     let p = (x, y);
     let stem = to_segment(p, (D_LEFT, D_TOP), (D_LEFT, D_BOTTOM));
@@ -98,8 +98,8 @@ const SUPERSAMPLE: u32 = 4;
 
 /// Rasterise the tile as RGBA, `size` × `size`.
 ///
-/// Black with a coverage alpha. The colour is irrelevant under `icon_as_template(true)` — macOS
-/// reads only alpha and tints the result — but black is the honest value to store, and it also means
+/// Black with a coverage alpha. The colour is irrelevant under `icon_as_template(true)`, macOS
+/// reads only alpha and tints the result, but black is the honest value to store, and it also means
 /// the icon still looks right if the template flag is ever lost.
 pub fn tile_rgba(size: u32) -> Vec<u8> {
     let mut out = vec![0u8; (size as usize) * (size as usize) * 4];

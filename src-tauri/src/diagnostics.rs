@@ -4,11 +4,11 @@
 //! ## Why this exists
 //!
 //! Until now `tracing_subscriber::fmt()` wrote only to stdout, and every way the app is
-//! actually launched — LaunchServices, the login item, `./run.sh` — discards stdout. So the
+//! actually launched, LaunchServices, the login item, `./run.sh`, discards stdout. So the
 //! log a support question starts from did not exist: `../dibs-spec/app-docs/superpowers/CONTINUE-sync-and-
 //! convergence.md` records that the one panel diagnostic anyone has read was obtained by
 //! running the bundle's executable by hand with its output redirected. A crash left nothing
-//! at all — not even the panic message, which the default hook prints to the same stderr.
+//! at all, not even the panic message, which the default hook prints to the same stderr.
 //!
 //! ## What is written, and where
 //!
@@ -21,7 +21,7 @@
 //! the launch after it**, which is the one launch where somebody goes looking.
 //!
 //! The file records what a *shipped* build logs ([`SHIPPED_FILTER`], `dibs_lib=info,warn`)
-//! even in a debug build, whose terminal shows `debug` — see that constant for why. `RUST_LOG`
+//! even in a debug build, whose terminal shows `debug`, see that constant for why. `RUST_LOG`
 //! overrides both, deliberately, for someone who is debugging.
 //!
 //! ## What is never written (AGENTS.md §1.4)
@@ -30,7 +30,7 @@
 //! those is in this change's hand-back. The panic hook is the one place that prints text
 //! nobody chose to log: Rust's own panic messages quote values. `unwrap()` on an `Err` prints
 //! the error's `Debug`, `assert_eq!` prints both sides, and a char-boundary slice panic prints
-//! the character it landed in — measured on rustc 1.96: *"end byte index 9 is not a char
+//! the character it landed in, measured on rustc 1.96: *"end byte index 9 is not a char
 //! boundary; it is inside 'é' (bytes 8..10 of string)"*; older toolchains printed up to 256
 //! bytes of the string itself. In a clipboard manager the value is usually a clip. So the
 //! message goes through [`redact`], which removes everything quoted, before it reaches disk.
@@ -67,7 +67,7 @@ pub const LOG_FOLDER: &str = "Dibs";
 /// `~/Library/Logs/Dibs` ([`LOG_FOLDER`]), or `None` with no home to put it in.
 ///
 /// Not `app_log_dir()`: that needs a running Tauri app, and the log has to exist before one
-/// does — the single-instance handover and anything that fails in `setup` happen first. Nor its
+/// does, the single-instance handover and anything that fails in `setup` happen first. Nor its
 /// folder: Tauri names that for the bundle identifier, `~/Library/Logs/com.ataiva.dibs`, which
 /// nobody would recognise as this app's in Console or Finder.
 pub fn default_log_dir(home: Option<&Path>) -> Option<PathBuf> {
@@ -87,7 +87,7 @@ pub fn rotated_path(dir: &Path, n: usize) -> PathBuf {
 /// An append-only log file that rolls over at a size cap.
 ///
 /// A `MakeWriter` for `tracing_subscriber::fmt`, which formats each event into a buffer and
-/// writes it with one call — so a rollover always happens between two events, never through
+/// writes it with one call, so a rollover always happens between two events, never through
 /// one. Unbuffered on purpose: a line that was logged before a crash is on disk, not in a
 /// buffer that died with the process.
 pub struct RotatingLog {
@@ -104,7 +104,7 @@ struct Open {
 impl Open {
     /// Whether this handle is still the file at `path`.
     ///
-    /// It stops being so when **another process** rolls the log over — and one always can:
+    /// It stops being so when **another process** rolls the log over, and one always can:
     /// every second launch logs its startup line here before it hands off and exits
     /// (instance.rs). A handle kept past that writes the rest of this session into
     /// `dibs.1.log`, while About reveals `dibs.log` and the panic hook appends there.
@@ -124,7 +124,7 @@ impl Open {
         true
     }
 
-    /// The file's real length — including what other processes appended, which a count of
+    /// The file's real length, including what other processes appended, which a count of
     /// our own writes would miss.
     fn len(&self) -> u64 {
         self.file.metadata().map_or(0, |m| m.len())
@@ -144,7 +144,7 @@ impl RotatingLog {
         })
     }
 
-    /// The live file — what the About panel reveals and what the panic hook appends to.
+    /// The live file: what the About panel reveals and what the panic hook appends to.
     pub fn path(&self) -> PathBuf {
         rotated_path(&self.dir, 0)
     }
@@ -229,7 +229,7 @@ impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for RotatingLog {
 /// cannot drift.
 pub const SHIPPED_FILTER: &str = "dibs_lib=info,warn";
 
-/// `RUST_LOG` when it parses, else `default` — the rule `EnvFilter::try_from_default_env` had,
+/// `RUST_LOG` when it parses, else `default`, the rule `EnvFilter::try_from_default_env` had,
 /// with the variable passed in so a test does not depend on the environment it runs in.
 fn filter(rust_log: Option<&str>, default: &str) -> tracing_subscriber::EnvFilter {
     rust_log
@@ -268,7 +268,7 @@ where
 
 /// Install the global subscriber: stdout as before, plus the file in `dir` when it opens.
 ///
-/// Returns the live log file's path, or `None` when there is no file log this session — in
+/// Returns the live log file's path, or `None` when there is no file log this session, in
 /// which case the About panel draws no "Reveal" control, because it would reveal nothing.
 pub fn init_tracing(terminal_default: &str, dir: Option<&Path>) -> Option<PathBuf> {
     use tracing_subscriber::util::SubscriberInitExt;
@@ -350,10 +350,10 @@ pub fn panic_report(facts: &PanicFacts, build: &str, when: &str, pid: u32, backt
 /// Replace every quoted span in a panic message with its length.
 ///
 /// What std quotes is what it is printing *a value*: `"…"` in a `Debug` string, `'é'` in a
-/// `Debug` char, and `` of `…` `` in a slice panic on toolchains before 1.96 — and the one value
+/// `Debug` char, and `` of `…` `` in a slice panic on toolchains before 1.96, and the one value
 /// it prints unquoted, a list of integers, goes through [`collapse_number_lists`]. In this app any
 /// of those can be a clip. The shape
-/// of the message survives — which index, which bounds, which call — and that is what a bug
+/// of the message survives, which index, which bounds, which call, and that is what a bug
 /// report needs; the value is what §1.4 forbids. An unclosed quote redacts to the end rather
 /// than guessing where the value stopped.
 pub fn redact(message: &str) -> String {
@@ -399,8 +399,8 @@ pub fn redact(message: &str) -> String {
 
 /// `[104, 117, 110]` → `‹3 numbers redacted›`, in the `{:?}` or the `{:#?}` layout.
 ///
-/// That is what a `Vec<u8>` of clip bytes looks like in `Debug` — `String::from_utf8(clip)
-/// .unwrap()` prints `FromUtf8Error { bytes: [104, 117, …] }` — and it carries no quote for the
+/// That is what a `Vec<u8>` of clip bytes looks like in `Debug`, `String::from_utf8(clip)
+/// .unwrap()` prints `FromUtf8Error { bytes: [104, 117, …] }`, and it carries no quote for the
 /// pass above to find. Only a bracket holding nothing but comma-separated integers is taken for
 /// one, so `[3..5]`, `[a, b]` and `[]` keep their text.
 fn collapse_number_lists(text: &str) -> String {
@@ -424,7 +424,7 @@ fn collapse_number_lists(text: &str) -> String {
     out
 }
 
-/// When `body` — what follows a `[` — is integers separated by commas and closed by `]`
+/// When `body`, what follows a `[`, is integers separated by commas and closed by `]`
 /// (a trailing comma allowed, as `{:#?}` writes one), how many, and how many bytes up to and
 /// including the `]`.
 fn number_list(body: &str) -> Option<(usize, usize)> {
@@ -506,7 +506,7 @@ pub fn append_report(log_file: &Path, report: &str) -> io::Result<()> {
 ///
 /// Before, not instead: the default hook's stderr output is still what a developer sees in
 /// the terminal under `./run.sh dev`. The capture poller catches a panicking iteration and
-/// carries on, and this still records it — a panic that did not take the app down is exactly
+/// carries on, and this still records it, a panic that did not take the app down is exactly
 /// the one nobody would otherwise know happened.
 pub fn install_panic_hook(log_file: PathBuf, build: String) {
     let previous = std::panic::take_hook();
@@ -527,14 +527,14 @@ pub const PANIC_PROBE_VAR: &str = "DIBS_PANIC_ON_START";
 /// the app starts.
 ///
 /// The only way to watch [`install_panic_hook`] work in the real app, which has no panic a
-/// user can reach on purpose — so without it "a panic leaves a report" is verifiable only in
+/// user can reach on purpose, so without it "a panic leaves a report" is verifiable only in
 /// `tests/panic_log.rs`. The thread dies and the app carries on starting, so it costs nothing
 /// to try. Its message quotes a value, as std's own panics do, so the report also shows the
 /// redaction working: the log must carry `‹N bytes redacted›`, never the value.
 ///
 /// Debug builds only, and the signed bundle used day to day is one (`tauri build --debug`).
-/// A shipped build would survive it — the release profile keeps `panic = "unwind"`
-/// (`Cargo.toml`, for the poller's `catch_unwind`), so only the probe's own thread dies — but a
+/// A shipped build would survive it, the release profile keeps `panic = "unwind"`
+/// (`Cargo.toml`, for the poller's `catch_unwind`), so only the probe's own thread dies, but a
 /// shipped build carries no switches whose only purpose is a test.
 pub fn panic_probe(requested: bool) -> Option<std::thread::JoinHandle<()>> {
     if !(cfg!(debug_assertions) && requested) {
@@ -574,7 +574,7 @@ impl LogFile {
     }
 }
 
-/// Capturing `tracing` output in a unit test — without the flake.
+/// Capturing `tracing` output in a unit test, without the flake.
 ///
 /// ## The flake
 ///
@@ -582,7 +582,7 @@ impl LogFile {
 /// it, and recomputes the max level only when a dispatcher registers (tracing-core 0.1.36
 /// `callsite.rs:407-421`, `:484-506`). While at most one dispatcher is registered, a callsite's
 /// **first** hit takes its interest from *the hitting thread's* default (`callsite.rs:544-549`,
-/// `Rebuilder::JustOne`) — and a test thread with no subscriber has the no-op one, which caches
+/// `Rebuilder::JustOne`), and a test thread with no subscriber has the no-op one, which caches
 /// `never`. So a test capturing a `warn!` lost it whenever another test, on a thread with no
 /// subscriber, reached the same `warn!` first. `capture/filter.rs`'s unparseable-pattern test
 /// failed that way in a full suite: another filter test reaches the same warning.
@@ -591,8 +591,8 @@ impl LogFile {
 ///
 /// One global subscriber, installed once per test binary before any capture, interested in
 /// every callsite at every level and keeping nothing ([`always_listening`]). Every rebuild then
-/// combines its `always` with whatever a test's own subscriber says — `always` with anything is
-/// at least `sometimes`, which defers to the thread's current subscriber — so no callsite can
+/// combines its `always` with whatever a test's own subscriber says, `always` with anything is
+/// at least `sometimes`, which defers to the thread's current subscriber, so no callsite can
 /// be cached as `never`, and the max level stays TRACE. Each test still captures through a
 /// subscriber scoped to its own thread, so tests never see each other's lines.
 #[cfg(test)]
@@ -662,7 +662,7 @@ pub(crate) mod test_logs {
         }
     }
 
-    /// Capture this thread's lines at `level` and above until the guard drops — for an async
+    /// Capture this thread's lines at `level` and above until the guard drops, for an async
     /// test on a current-thread runtime, where the closure form cannot span an `.await`.
     pub(crate) fn capture_until_dropped(
         level: tracing::Level,
@@ -686,8 +686,8 @@ pub(crate) mod test_logs {
         (value, logs.text())
     }
 
-    /// The flake itself, made deterministic: while a capture is in place, another thread — with
-    /// no subscriber — reaches the callsite first. Without the global listener that thread's
+    /// The flake itself, made deterministic: while a capture is in place, another thread, with
+    /// no subscriber, reaches the callsite first. Without the global listener that thread's
     /// no-op default cached the callsite as `never` for the whole process, and the capture
     /// missed its own line: run alone, every time; in a full suite, whenever no other test's
     /// subscriber happened to be registered at that moment.
@@ -810,7 +810,7 @@ mod tests {
         assert!(!oldest.contains("line 00"), "the oldest line survived: {oldest}");
     }
 
-    /// One event larger than the cap is still written — losing the line that explains a crash
+    /// One event larger than the cap is still written, losing the line that explains a crash
     /// to honour a size limit would be the wrong way round.
     #[test]
     fn an_event_larger_than_the_cap_is_written_rather_than_dropped() {
@@ -823,7 +823,7 @@ mod tests {
 
     /// Two processes write this file: the running copy, and every second launch, which logs
     /// its startup line before it hands off and exits (instance.rs). When that line is the one
-    /// that crosses the cap, the *second* process renames the file — and a running process
+    /// that crosses the cap, the *second* process renames the file, and a running process
     /// that kept its handle went on writing its session into `dibs.1.log`, while About
     /// revealed `dibs.log` and the panic hook appended there: one session's evidence split
     /// across two files, with the live one missing it.
@@ -975,12 +975,12 @@ mod tests {
 
     /// The signed build the user runs every day is a *debug* build (`tauri build --debug`), so
     /// a file that inherited the terminal's `dibs_lib=debug` would put on disk the debug lines
-    /// `lib.rs` keeps out of a shipped build — the AI layer's request specs, the ignore pattern a
+    /// `lib.rs` keeps out of a shipped build, the AI layer's request specs, the ignore pattern a
     /// clip just matched. The file logs what a shipped build logs; `RUST_LOG` is the one way to
     /// widen it, on purpose, for someone who is debugging.
     #[test]
     fn the_file_logs_what_a_shipped_build_logs_whatever_the_terminal_shows() {
-        // Its own subscriber, because the layered filters are what is under test — so only the
+        // Its own subscriber, because the layered filters are what is under test, so only the
         // global listener, which keeps another thread from caching these callsites as unwanted.
         test_logs::always_listening();
         let dir = tempfile::tempdir().expect("temp dir");

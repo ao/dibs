@@ -1,11 +1,11 @@
-//! The delete window — `DIBS-M55`: a deleted clip is held for a number of days the user
+//! The delete window: `DIBS-M55`: a deleted clip is held for a number of days the user
 //! chose and can be put back; past the window it leaves no row and no file.
 //!
 //! "I cleared my clipboard, which had important info that I needed to save. Is there any way
 //! to recover the deleted clipboard history?" (DL-04). In every rival the answer is no, or is
 //! `sqlite3` against the write-ahead log by hand. And the one rival that *appears* to have a
-//! recovery story has it by accident — Maccy's `Clear` nulls one column and leaves the rows
-//! behind (DL-07, PV-43) — so a user who clears before handing over a laptop has cleared
+//! recovery story has it by accident, Maccy's `Clear` nulls one column and leaves the rows
+//! behind (DL-07, PV-43), so a user who clears before handing over a laptop has cleared
 //! nothing. **A window has to be a window**: a declared interval, after which the bytes are
 //! gone. Both halves are this module.
 //!
@@ -15,8 +15,8 @@
 //! else. [`clips::sweep_at_launch`] moves aside, and a week later deletes, every file under the
 //! blob root that no `clip_flavors.file_path` names; a window that removed the row and kept the
 //! file would be emptied by that sweep on a schedule nobody controls. Keeping the row keeps its flavours,
-//! which keeps its files referenced. Every reader of the list — `clips::get`, `find_by_hash`,
-//! the eviction budgets' walks and every statement in `store::search` — asks for
+//! which keeps its files referenced. Every reader of the list, `clips::get`, `find_by_hash`,
+//! the eviction budgets' walks and every statement in `store::search`, asks for
 //! `deleted_at IS NULL`, and `count` and `total_bytes` leave the window out through the census
 //! (migration 9), which keeps the held clips' costs (`store::cost`) in a sum of their own. Each
 //! one is a silent bug if it does not: an unfiltered `count` would let a deleted clip consume
@@ -30,14 +30,14 @@
 //! | ⌥⌫ on a row ([`clips::delete`]) | **yes** | the mistake this exists for |
 //! | Clear, either button ([`clips::clear`]) | **yes** | DL-04 is a *clear* the user regretted |
 //! | either of those, on a **hidden** clip | no | marking a clip hidden is the user saying its contents should stop existing; a window would keep a credential on disk for a week after they asked for it to go (criterion 7) |
-//! | eviction — age, count, bytes | no | a budget exists to free the space *now*: a held row still occupies the disk, so holding would make `clipboard.maxTotalBytes` a lie for a week. And no user did anything, so there is nothing to undo |
+//! | eviction: age, count, bytes | no | a budget exists to free the space *now*: a held row still occupies the disk, so holding would make `clipboard.maxTotalBytes` a lie for a week. And no user did anything, so there is nothing to undo |
 //! | the window expiring ([`purge_trash_at`]) | no | it is the erasure |
 //! | forgetting on quit ([`forget_on_quit`]) | no | `clipboard.clearHistoryOnQuit` promises that quitting forgets; holding would leave a full history on disk behind a label that says otherwise (criterion 8) |
-//! | the Clear sheet's "Erase everything now" ([`forget_everything`]) | no | the one way to make a history gone *now* — handing over a laptop is the case — and it says it cannot be undone; Ask's kept conversations go with it (the owner, 2026-11-05) |
-//! | Settings' "Erase deleted items now" ([`erase_window`]) | no | it empties the window itself — deleted boards and snippets too |
+//! | the Clear sheet's "Erase everything now" ([`forget_everything`]) | no | the one way to make a history gone *now*, handing over a laptop is the case, and it says it cannot be undone; Ask's kept conversations go with it (the owner, 2026-11-05) |
+//! | Settings' "Erase deleted items now" ([`erase_window`]) | no | it empties the window itself, deleted boards and snippets too |
 //!
 //! The first three are decided by [`held_in_window`]; eviction never reaches it, because the
-//! budgets call `delete_ids` directly — which is the whole of how "eviction is not a delete"
+//! budgets call `delete_ids` directly, which is the whole of how "eviction is not a delete"
 //! is enforced, and `eviction_erases_at_once_rather_than_filling_the_window` holds it.
 //!
 //! ## Undo order
@@ -47,14 +47,14 @@
 //! every stamp already in the window, so ⌘Z after a clear puts back that clear's 900 rows and
 //! not also the single clip deleted in the same millisecond. [`restore_latest`] takes the
 //! largest stamp. Because the stack *is* the table, it survives the panel closing and the app
-//! restarting, and repeated ⌘Z walks back through the whole window — which is what makes every
+//! restarting, and repeated ⌘Z walks back through the whole window, which is what makes every
 //! held clip reachable without a second surface.
 //!
 //! **A ⌘Z puts back what the history would have kept had the delete never happened**
 //! ([`fitting`], by rank among the live clips, not by the room left): the rest of the batch
 //! stays held under its stamp and the toast says so, a batch with nothing that fits is passed
-//! over so it cannot wall off older deletes, and the eviction the restore implies — exactly the
-//! live clips the rank pushes past a limit ([`Ranked::displaced`]) — is made at once, by id, and
+//! over so it cannot wall off older deletes, and the eviction the restore implies, exactly the
+//! live clips the rank pushes past a limit ([`Ranked::displaced`]), is made at once, by id, and
 //! named. The rank is the merged eviction's: the same order, the same age cutoff and count, and
 //! the byte budget's own charges, each clip's stored cost (`store::cost`). A restored clip keeps
 //! its old timestamps, so restoring what ranks below the limit would have the next copy's
@@ -70,10 +70,10 @@
 //!
 //! ## Erased means the bytes
 //!
-//! Every erasure that tells the user something is gone — the purge, a hidden clip's delete,
+//! Every erasure that tells the user something is gone, the purge, a hidden clip's delete,
 //! "Erase everything now" (Ask's kept conversations too), "Erase deleted items now", quitting with
-//! `clearHistoryOnQuit` — ends in [`Store::scrub`]. `secure_delete` (set on every connection) overwrites what the
-//! deletes freed; the index's terms go with the row — row by row through FTS5's own
+//! `clearHistoryOnQuit`, ends in [`Store::scrub`]. `secure_delete` (set on every connection) overwrites what the
+//! deletes freed; the index's terms go with the row, row by row through FTS5's own
 //! `secure-delete` for a small erase, and for one past `clips::bulk_erase_threshold` (64 rows,
 //! more on a big history) by one `optimize` instead, because per-row cost a millisecond a clip and more as the index grew
 //! (`clips::erase`); and the checkpoint empties the write-ahead log that still held the old
@@ -88,7 +88,7 @@
 //! Not encryption at rest, exactly as `clips::set_secret` is not: a held clip's flavours are in
 //! the database and its blobs on disk, in the clear, until the purge, as they were while it was
 //! live. The window lengthens how long a non-hidden clip's bytes exist after the user removed
-//! it from view — that is the bargain, and it is why hidden clips and the quit path are outside
+//! it from view, that is the bargain, and it is why hidden clips and the quit path are outside
 //! it.
 
 use super::clips::{self, EvictionPolicy, EvictionReport};
@@ -132,8 +132,8 @@ fn keep_days_bounds() -> (i64, i64) {
 /// Whether a clip the user removed is held in the window or erased at once.
 ///
 /// `hidden` is "the user marked this clip secret, or its metadata cannot be read". The second
-/// half is [`clips::may_index_contents`]' rule — *"I cannot tell" must not resolve to "publish
-/// it"* — applied to keeping rather than to indexing: a clip whose flag cannot be read is
+/// half is [`clips::may_index_contents`]' rule, *"I cannot tell" must not resolve to "publish
+/// it"*, applied to keeping rather than to indexing: a clip whose flag cannot be read is
 /// treated as hidden, and so costs its undo rather than possibly holding a credential.
 pub fn held_in_window(hidden: bool) -> bool {
     !hidden
@@ -144,7 +144,7 @@ pub fn held_in_window(hidden: bool) -> bool {
 pub struct Discarded {
     /// Moved into the window: off the list, row and files intact, restorable with ⌘Z.
     pub held: Vec<String>,
-    /// Erased at once — the hidden clips, which never enter the window. `blobs_removed` here is
+    /// Erased at once: the hidden clips, which never enter the window. `blobs_removed` here is
     /// the only unlinking a delete does inside its own call.
     pub erased: EvictionReport,
 }
@@ -164,7 +164,7 @@ impl Discarded {
 ///
 /// **Its own shape, deliberately not `clips::iso8601`'s.** Every comparison against
 /// `deleted_at` is a string comparison, which is chronological only while every value has one
-/// shape — so this column is only ever compared with itself and with [`expiry_cutoff`], which
+/// shape, so this column is only ever compared with itself and with [`expiry_cutoff`], which
 /// this same function writes, and never with the second-resolution copy timestamps. The
 /// milliseconds are what keep two quick ⌥⌫ presses in two batches without [`unused_stamp`]
 /// having to walk forward.
@@ -178,7 +178,7 @@ pub fn stamp(t: SystemTime) -> String {
 /// The first stamp at or after `now` that no batch in the window already carries.
 ///
 /// Walking forward a millisecond at a time rather than appending a counter, so the result is
-/// still a [`stamp`] — fixed-width, comparable — and a collision costs at most a few
+/// still a [`stamp`], fixed-width, comparable, and a collision costs at most a few
 /// milliseconds of window, never a second shape in the column.
 pub fn unused_stamp(
     now: SystemTime,
@@ -205,14 +205,14 @@ pub fn expiry_cutoff(now: SystemTime, keep_days: u32) -> String {
 /// A Clear of 100,000 clips held the store's one connection for 3.9 s, and its ⌘Z for 5.2 s
 /// (the verifier, at the merge): every read of the panel and every capture waited behind it.
 /// In transactions of this many the connection is free between them, and a chunk is ~70 ms
-/// there. The batch stays one batch — one stamp, chosen once — and the window lock
+/// there. The batch stays one batch, one stamp, chosen once, and the window lock
 /// ([`Store::window_lock`]) keeps another change to the window from landing in a gap.
 pub const WINDOW_CHUNK: usize = 2_000;
 
 /// Between two chunks of a window change: release the connection for long enough that a
-/// waiting reader or capture takes it. A mutex is not fair — the thread that just unlocked it
+/// waiting reader or capture takes it. A mutex is not fair, the thread that just unlocked it
 /// takes it straight back, and the panel's read measured 3.5 s waiting through every chunk of
-/// a Clear at 100,000 clips — so the gap has to be a real one. A millisecond a chunk is 50 ms
+/// a Clear at 100,000 clips, so the gap has to be a real one. A millisecond a chunk is 50 ms
 /// over a 100,000-clip Clear.
 fn let_others_in() {
     std::thread::sleep(std::time::Duration::from_millis(1));
@@ -222,7 +222,7 @@ fn let_others_in() {
 /// the rest. One batch stamp for the whole call.
 ///
 /// Classified and stamped in the same transaction, clip by clip, so a clip cannot be marked
-/// hidden between being judged holdable and being held — the store is one connection behind a
+/// hidden between being judged holdable and being held, the store is one connection behind a
 /// mutex, and `set_secret` takes the same lock. In [`WINDOW_CHUNK`]s, so a Clear of a long
 /// history does not hold the connection for seconds; a capture between two chunks is not in
 /// the list the Clear read, so it is not cleared. The erasure runs after the commits because
@@ -288,14 +288,14 @@ fn discard_in_chunks(
 struct ClearPending {
     /// The batch's stamp, chosen before its first chunk.
     stamp: String,
-    /// The newest row the Clear's list held: a clip inserted after it — copied while the Clear
-    /// ran — has a larger rowid, because SQLite gives a new row the largest rowid plus one.
+    /// The newest row the Clear's list held: a clip inserted after it, copied while the Clear
+    /// ran, has a larger rowid, because SQLite gives a new row the largest rowid plus one.
     max_rowid: i64,
     /// Whether it was the Clear that keeps pins.
     keep_pinned: bool,
     /// When it began, in the copy timestamps' shape: no clip first copied after it was in its
     /// list. The second bound beside `max_rowid`, because a rowid is not forever: erasing the
-    /// clip that held the largest one — a hidden clip, which a Clear erases rather than holds —
+    /// clip that held the largest one, a hidden clip, which a Clear erases rather than holds,
     /// gives the next insert that same rowid back.
     started: String,
 }
@@ -334,7 +334,7 @@ fn stamp_len() -> usize {
     stamp(UNIX_EPOCH).len()
 }
 
-/// The marker a Clear leaves beside the database while it is part-done — [`ClearPending`],
+/// The marker a Clear leaves beside the database while it is part-done: [`ClearPending`],
 /// four lines, no clip content.
 pub const CLEAR_PENDING: &str = "clear-pending";
 
@@ -356,7 +356,7 @@ fn discard_batch(
     let mut erase = Vec::new();
     let mut batch: Option<String> = fixed.map(str::to_owned);
     // A Clear is recorded before its first transaction: killed between two, it would leave the
-    // history half-cleared on the next launch with nothing to say so — and killed after its
+    // history half-cleared on the next launch with nothing to say so, and killed after its
     // last, the hidden clips it found not yet erased. The launch finishes it
     // (`finish_pending_clear`).
     let marker = match pending {
@@ -429,8 +429,8 @@ fn discard_batch(
 
     let erased = clips::delete_ids(store, &erase)?;
     // The Clear is done once its rows are: held, and the hidden ones erased. The marker goes
-    // now, before the scrub, which is the step most likely to fail — busy, while a reader holds
-    // a snapshot — and a marker that outlived a failure the running app reported would have
+    // now, before the scrub, which is the step most likely to fail, busy, while a reader holds
+    // a snapshot, and a marker that outlived a failure the running app reported would have
     // the next launch hold, silently, everything the user had restored since (the verifier,
     // round 4: 3,001 re-held, the live history from 3,010 to 9). Not before the hidden erase,
     // though: an app killed between the last chunk and it would leave a hidden clip on the
@@ -454,18 +454,18 @@ struct ClearList {
     started: String,
 }
 
-/// Clear the history: every live clip into the window as one batch, or every live unpinned one
-/// — `clips::clear`'s body.
+/// Clear the history: every live clip into the window as one batch, or every live unpinned one:
+/// `clips::clear`'s body.
 ///
 /// **A Clear killed between its chunks is finished at the next launch**, not abandoned and not
 /// announced: the user asked for the history to be cleared, and the finish makes it the Clear
-/// they would have had — one batch, one stamp, so one ⌘Z still puts all of it back. Abandoning
+/// they would have had, one batch, one stamp, so one ⌘Z still puts all of it back. Abandoning
 /// it would bring back clips the user had cleared, perhaps before handing the screen to someone;
 /// leaving it half-done is a history half there, which nothing on screen explains. A copy made
 /// while the Clear ran was not in its list, and the finish does not take it either.
 ///
 /// **A Clear that fails in a running app leaves no marker:** the error reaches the user, who
-/// carries on — restores, copies — and a marker left behind would have the next launch finish
+/// carries on, restores, copies, and a marker left behind would have the next launch finish
 /// the Clear over all of it.
 pub(super) fn clear_history(store: &Store, keep_pinned: bool, now: SystemTime) -> Result<Discarded> {
     let cleared = clear_in_chunks(store, keep_pinned, now, WINDOW_CHUNK, |_| Ok(()));
@@ -500,7 +500,7 @@ fn clear_in_chunks(
     discard_batch(store, &ids, now, chunk, between, DiscardPlan::clear(list))
 }
 
-/// The live clips a Clear takes — unpinned only if it keeps pins — at or below `max_rowid` and
+/// The live clips a Clear takes, unpinned only if it keeps pins, at or below `max_rowid` and
 /// first copied at or before `started` (`"~"` is after every timestamp), and the largest rowid
 /// among them.
 fn clear_list(
@@ -532,7 +532,7 @@ fn clear_list(
 }
 
 /// At launch, before capture starts: finish a Clear the [`CLEAR_PENDING`] marker says was cut
-/// short ([`clear_history`]), under its own stamp — `Ok(None)` on every ordinary launch, and the
+/// short ([`clear_history`]), under its own stamp: `Ok(None)` on every ordinary launch, and the
 /// rest of the batch otherwise, which the panel then says once ([`take_clear_notice`]).
 ///
 /// Only clips that were in the Clear's list: at or below its largest rowid, and first copied by
@@ -586,7 +586,7 @@ pub struct Candidate {
     /// In the copy timestamps' shape (`clips::iso8601`), which is what the budgets order by.
     pub last_copied_at: String,
     /// Its cost (`store::cost`): exactly what putting it back adds to the byte budget's total,
-    /// and what evicting it takes off — the number the eviction walk charges, so this rank and
+    /// and what evicting it takes off, the number the eviction walk charges, so this rank and
     /// the eviction that follows cannot disagree about whether a clip fits.
     pub cost: u64,
 }
@@ -627,7 +627,7 @@ impl Limits {
 
 /// Whether the whole of `batch` fits without ranking it: the history as it stands (`total`,
 /// `live_unpinned`) with the batch put back is inside the byte and the count budget, so the
-/// rank walk in [`fitting`] would reach neither and keeps every clip the age budget would —
+/// rank walk in [`fitting`] would reach neither and keeps every clip the age budget would,
 /// the same answer, without reading every live clip. `total` and `live_unpinned` count clips
 /// the age budget would take too, which `fitting` leaves out, so this errs only towards
 /// ranking.
@@ -639,23 +639,23 @@ fn fits_whole(batch: &[Candidate], total: u64, live_unpinned: u64, limits: &Limi
 }
 
 /// Which clips of a batch would still be in the history after the next eviction pass if
-/// they were put back now, among the `live` clips — the decision behind one ⌘Z.
+/// they were put back now, among the `live` clips, the decision behind one ⌘Z.
 ///
 /// **By rank, not by free room**, and the difference is the whole of why this exists. A
 /// history in use sits at its limit, so measuring the room left (`limit − live`) refused
 /// the clip a user most often wants back: they delete the newest clip by mistake, copy one
-/// thing, press ⌘Z — and nothing came back. A clip is restorable when, put back, it ranks
+/// thing, press ⌘Z, and nothing came back. A clip is restorable when, put back, it ranks
 /// among what eviction keeps: the newest `max_items` unpinned clips, the newest that fit
 /// the byte budget beside the pinned ones, and nothing older than the age cutoff. That is
-/// exactly the history the user would have had without the delete — so the undo is what it
+/// exactly the history the user would have had without the delete, so the undo is what it
 /// says it is, and the clips that do not fit are the ones eviction would have erased anyway,
 /// which the window keeps for a while longer instead.
 ///
 /// Pinned clips always go back: they are outside the count and age budgets, and the byte
 /// budget makes room for them by evicting unpinned clips, which is also what would have
-/// happened without the delete. The order is the eviction walks' read backwards —
+/// happened without the delete. The order is the eviction walks' read backwards,
 /// `last_copied_at`, then `id`, both descending, where `OVERFLOW_SQL`, `AGE_SQL` and
-/// `BYTE_WALK_SQL` take the oldest first — so this and the eviction that follows can never
+/// `BYTE_WALK_SQL` take the oldest first, so this and the eviction that follows can never
 /// disagree about a tie. Bytes are the walk's own charges ([`Candidate::cost`]), and they add:
 /// what this keeps is exactly what the byte walk would keep.
 pub fn fitting(batch: &[Candidate], live: &[Candidate], limits: &Limits) -> Vec<String> {
@@ -667,7 +667,7 @@ pub fn fitting(batch: &[Candidate], live: &[Candidate], limits: &Limits) -> Vec<
 pub struct Ranked {
     /// The batch's clips that go back.
     pub fits: Vec<String>,
-    /// Live clips that rank below the cut once the batch is back — the eviction the history
+    /// Live clips that rank below the cut once the batch is back, the eviction the history
     /// would have made had the delete never happened, by id. `undo` erases exactly these, and
     /// with costs that add they are exactly what the history is over by.
     pub displaced: Vec<String>,
@@ -750,7 +750,7 @@ fn live_for(conn: &rusqlite::Connection, limits: &Limits) -> Result<Vec<Candidat
         ));
     }
     // The byte budget's charges (`store::cost`): each clip its cost, and what no eviction can
-    // free — the pins — as one pinned candidate.
+    // free, the pins, as one pinned candidate.
     let mut live = read(concat!(
         "SELECT c.id, 0, c.last_copied_at, c.cost
            FROM clips c
@@ -776,7 +776,7 @@ pub struct Restored {
     /// batch that had nothing that fits. Still held, so raising a limit brings them back.
     pub still_held: usize,
     /// When this press passed over a newer batch and restored an older one, that older
-    /// batch's stamp — so the toast can say *which* delete came back. A days-old "Clear
+    /// batch's stamp, so the toast can say *which* delete came back. A days-old "Clear
     /// everything" returning when the user meant their last ⌥⌫ must not look like the
     /// latest delete. `None` when the newest batch is the one restored.
     pub earlier: Option<String>,
@@ -785,12 +785,12 @@ pub struct Restored {
     pub displaced: Vec<String>,
 }
 
-/// Put back the newest batch that has anything the history has room for — one ⌘Z.
+/// Put back the newest batch that has anything the history has room for, one ⌘Z.
 ///
 /// Newest first, as the stack says. **A batch with nothing that fits is passed over rather
 /// than answered forever**: otherwise one stuck clear would wall off every older delete
-/// behind a toast saying "nothing put back", and a clip deleted the day before — copied
-/// recently, so it *would* fit — could never be reached.
+/// behind a toast saying "nothing put back", and a clip deleted the day before, copied
+/// recently, so it *would* fit, could never be reached.
 pub fn restore_latest(
     store: &Store,
     policy: &EvictionPolicy,
@@ -874,7 +874,7 @@ fn decide_restore(
     // answers, so reading all of it is cheaper than asking batch by batch.
     let held: Vec<(String, Candidate)> = {
         let mut stmt = tx.prepare(
-            // Kept — pinned, or on a board — goes back as a pin does (`store::boards`).
+            // Kept, pinned, or on a board, goes back as a pin does (`store::boards`).
             concat!(
                 "SELECT c.deleted_at, c.id, (c.pinned <> 0 OR ", super::boards::on_a_board!("c"), "), c.last_copied_at, c.cost
                FROM clips c
@@ -948,7 +948,7 @@ fn decide_restore(
     Ok(Decision { chosen, held: held.len() })
 }
 
-/// The most clips a ⌘Z answers with — one page of the panel's list (`useClips.ts`'s `PAGE`).
+/// The most clips a ⌘Z answers with, one page of the panel's list (`useClips.ts`'s `PAGE`).
 ///
 /// A ⌘Z of a Clear of 100,000 clips answered with every one of them: 54.6 MB of JSON, built
 /// from 100,000 reads, which the panel then merged into its list one by one (the verifier).
@@ -959,18 +959,18 @@ pub const UNDO_PAGE: usize = 200;
 /// What the `undo_delete` command answers.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Undone {
-    /// The clips put back, as the list draws them — all of them when they are at most
+    /// The clips put back, as the list draws them, all of them when they are at most
     /// [`UNDO_PAGE`], and none when they are more: the panel reloads then.
     pub restored: Vec<Clip>,
     /// How many clips were put back, of which `restored` is at most a page.
     pub restored_count: usize,
-    /// Every clip put back, by id — all of them, whatever the page: what sync tells the other Macs
+    /// Every clip put back, by id, all of them, whatever the page: what sync tells the other Macs
     /// were copied again (`sync::service::undone_changes`). A ⌘Z of a Clear of more than a page
     /// put back nothing there, because only the page was named.
     pub restored_ids: Vec<String>,
     /// See [`Restored::still_held`].
     pub still_held: usize,
-    /// Live clips the history's limits evicted to make room for the restored ones — exactly
+    /// Live clips the history's limits evicted to make room for the restored ones, exactly
     /// [`Ranked::displaced`], the clips the user would have lost anyway had they never deleted
     /// anything. The panel drops their rows and the toast names how many.
     pub evicted: Vec<String>,
@@ -979,7 +979,7 @@ pub struct Undone {
 }
 
 /// [`restore_latest`] against the budgets the settings name, then the eviction the restore
-/// implies, then the clips as the list draws them — under one [`Store::window_lock`], so a ⌘Z
+/// implies, then the clips as the list draws them, under one [`Store::window_lock`], so a ⌘Z
 /// pressed during a Clear waits for it and puts all of it back.
 ///
 /// Expired rows are purged first, so the window the user set is the window they get: without
@@ -987,13 +987,13 @@ pub struct Undone {
 ///
 /// **The eviction is the rank's, by id, and nothing else.** Putting back the newest clip of a
 /// full history leaves it one over its limit, and leaving that to the next copy would have that
-/// copy evict two clips at once, unannounced — so the live clips the rank pushed past a limit
+/// copy evict two clips at once, unannounced, so the live clips the rank pushed past a limit
 /// ([`Ranked::displaced`]) are erased here, and the history is what it would have been without
 /// the delete. Costs add (`store::cost`), so that is exact: the history ends at or under its
 /// byte budget, having erased only clips the history without the delete would not have had.
 /// While its costs were pages it was not: a hold and a restore themselves wrote pages, the
-/// history measured over its budget after the ⌘Z, and the patches for that — a measured pass,
-/// then holding restored clips again — erased clips the user never lost, or left a tenth of a
+/// history measured over its budget after the ⌘Z, and the patches for that, a measured pass,
+/// then holding restored clips again, erased clips the user never lost, or left a tenth of a
 /// Clear in the window (the verifier, rounds 2 and 3).
 pub fn undo(
     store: &Store,
@@ -1005,7 +1005,7 @@ pub fn undo(
 }
 
 /// [`undo`] with the restore's chunk size and a call between its chunks, so a test can make
-/// something happen in a gap — a capture's eviction pass, which is what the gap must not let in.
+/// something happen in a gap, a capture's eviction pass, which is what the gap must not let in.
 fn undo_in_chunks(
     store: &Store,
     keep_days: u32,
@@ -1058,13 +1058,13 @@ fn first_page(store: &Store, ids: &[String]) -> Result<Vec<Clip>> {
 /// budget's room is judged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HeldCopy {
-    /// Its flavours' bytes — the copy's size, as a refusal names it.
+    /// Its flavours' bytes: the copy's size, as a refusal names it.
     pub bytes: u64,
     /// Its cost (`store::cost`): what bringing it back adds to the byte budget's total.
     pub cost: u64,
 }
 
-/// [`HeldCopy`] for the clip a copy of `hash` would bring back — `None` when there is none, or
+/// [`HeldCopy`] for the clip a copy of `hash` would bring back: `None` when there is none, or
 /// when it has outlived its window and would be erased rather than brought back.
 ///
 /// Its own cost and not the copy's plan, because a revived clip comes back with the flavours it
@@ -1099,10 +1099,10 @@ pub fn held_copy(
 /// A copy of bytes whose clip is in the window brings that clip back, rather than failing on
 /// `hash`'s `UNIQUE` or inserting a second row for one content.
 ///
-/// The same row, bumped exactly as a dedupe bumps a live one — so a clip the user deleted by
+/// The same row, bumped exactly as a dedupe bumps a live one, so a clip the user deleted by
 /// mistake and then copied again comes back with its name and its pin rather than as a stranger.
 /// "Exactly" includes the app: this is a revival that names none (sync's, applying another Mac's
-/// copy — the source is a per-Mac fact, not merged); a copy made here names its app through
+/// copy, the source is a per-Mac fact, not merged); a copy made here names its app through
 /// [`revive_as_copied`], with the decision a dedupe takes (`capture::provenance`).
 /// `Ok(None)` when no held clip has this hash, **or when the one that does has outlived its
 /// window**: that clip is gone in every sense the user was promised, so it is erased here,
@@ -1113,7 +1113,7 @@ pub fn held_copy(
 /// content to the user, and must not slip past a pattern they added after deleting it.
 ///
 /// **On no board** (the boards design §5.2, as ruled for re-check h): "a re-copy after a delete is
-/// not on the board, as a re-copy is not pinned" — the board kept the membership while the clip was
+/// not on the board, as a re-copy is not pinned", the board kept the membership while the clip was
 /// held, for ⌘Z, which puts it back with the clip (`restore_latest`). A copy is not a ⌘Z: its
 /// memberships go, here as on every other Mac, where sync applies the copy above the delete.
 pub fn revive(
@@ -1135,7 +1135,7 @@ pub fn revive(
 }
 
 /// [`revive`], for a copy made in an app on this Mac: `source` is told the app the held clip
-/// names and answers what the copy makes it name — `None` keeps it — as a dedupe's bump is
+/// names and answers what the copy makes it name, `None` keeps it, as a dedupe's bump is
 /// (`clips::bump_copy`, `capture::provenance::recopied_source`), in the same `UPDATE`. Before, a
 /// clip copied in Safari, deleted, and copied again in Notes came back saying Safari. When
 /// `annotate` is present, the copy is a generated production with ancestry of its own. The same
@@ -1211,7 +1211,7 @@ pub(crate) fn revive_as_copied(
 /// Erase every held clip whose window has run out: row, flavours, files and directory.
 ///
 /// **Its own function, deliberately not a fourth phase of `evict`.** `EvictionReport` attributes
-/// a removal to exactly three budgets — `by_age`, `by_count`, `by_bytes` — and `DIBS-M05` is
+/// a removal to exactly three budgets, `by_age`, `by_count`, `by_bytes`, and `DIBS-M05` is
 /// where that list is asserted closed. An expiry is not a budget: it runs over rows the user has
 /// already deleted, on wall-clock time, and a budget runs over live rows to free space. So the
 /// report this returns carries the ids and the unlink count and leaves all three at zero.
@@ -1254,7 +1254,7 @@ fn purge_trash_in_window(store: &Store, keep_days: u32, now: SystemTime) -> Resu
 /// [`purge_trash_at`] at the window the settings name, now. What the hourly task runs.
 ///
 /// **Nothing at all while `settings.json` could not be read** (`Settings::unreadable`): the
-/// window would be the 7-day default, and the first tick runs at launch — so a user who keeps
+/// window would be the 7-day default, and the first tick runs at launch, so a user who keeps
 /// deleted clips for a month lost three weeks of them, for good, before the alert saying their
 /// settings were unreadable had been read. What is held stays held until the settings are back.
 pub fn purge_trash(store: &Store, settings: &Settings) -> Result<EvictionReport> {
@@ -1277,22 +1277,22 @@ pub fn purge_trash(store: &Store, settings: &Settings) -> Result<EvictionReport>
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Held {
     pub count: u64,
-    /// What the held clips cost, as the byte budget costs a clip (`store::cost`) — about the
+    /// What the held clips cost, as the byte budget costs a clip (`store::cost`), about the
     /// disk a delete has not yet given back, which `total_bytes` deliberately leaves out.
     pub bytes: u64,
-    /// Deleted boards the window holds — ⌘Z in `@boards` puts them back.
+    /// Deleted boards the window holds: ⌘Z in `@boards` puts them back.
     pub boards: u64,
-    /// Deleted snippets the window holds, bodies and all — ⌘Z in `;` puts them back.
+    /// Deleted snippets the window holds, bodies and all: ⌘Z in `;` puts them back.
     pub snippets: u64,
 }
 
-/// Only clips still inside their window — `cutoff` is [`expiry_cutoff`] — because one past
+/// Only clips still inside their window, `cutoff` is [`expiry_cutoff`], because one past
 /// it is gone in every sense the user was told, whether or not the hourly purge has reached
 /// it, and a count that included it would advertise a ⌘Z that cannot answer. `""` counts
 /// every held row, for an erase reporting what it removed, and reads the census.
 ///
 /// The bytes are the clips' costs, the byte budget's own measure, so what this row says erasing
-/// frees is what the history's total would be charged for them — the same number from the same
+/// frees is what the history's total would be charged for them, the same number from the same
 /// model. Summing the flavours instead named a fourteenth of it for a window of text.
 pub fn held(store: &Store, cutoff: &str) -> Result<Held> {
     let conn = store.conn();
@@ -1340,7 +1340,7 @@ pub struct Erased {
     pub snippets: usize,
 }
 
-/// Erase everything in the window now, rows and files — Settings' "Erase deleted items now".
+/// Erase everything in the window now, rows and files: Settings' "Erase deleted items now".
 pub fn erase_window(store: &Store) -> Result<EvictionReport> {
     Ok(erase_window_counted(store)?.clips)
 }
@@ -1377,7 +1377,7 @@ pub fn erase_window_counted(store: &Store) -> Result<Erased> {
     Ok(Erased { clips, boards, snippets })
 }
 
-/// Erase the clip with these bytes at once — live, or held in the delete window — as an erase is:
+/// Erase the clip with these bytes at once, live, or held in the delete window, as an erase is:
 /// no window, no ⌘Z, its files gone and its rows overwritten (`secure_delete`). Sync's door for an
 /// "Erase everything" made on another Mac, which must not leave its clips readable here. Returns
 /// how many rows went.
@@ -1551,8 +1551,8 @@ fn forget_shell_output_of(store: &Store, ids: &[String]) -> Result<()> {
         })
 }
 
-/// Erase the whole history, held clips included, pins included — nothing is kept and nothing is
-/// put in the window — and Ask's kept conversations with it. The Clear sheet's "Erase everything
+/// Erase the whole history, held clips included, pins included, nothing is kept and nothing is
+/// put in the window, and Ask's kept conversations with it. The Clear sheet's "Erase everything
 /// now"; the quit path's `clipboard.clearHistoryOnQuit` is [`forget_history_on_quit`], which
 /// differs in what it does to the boards and the snippets (`store::boards`'s two constants) and
 /// keeps the conversations.
@@ -1572,7 +1572,7 @@ pub fn forget_everything(store: &Store) -> Result<EvictionReport> {
 }
 
 /// What "Clear history when Dibs quits" erases: [`forget_everything`]'s history, every board
-/// emptied — and the boards' names and the snippets kept (`boards::CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPETS`):
+/// emptied, and the boards' names and the snippets kept (`boards::CLEAR_ON_QUIT_KEEPS_BOARDS_AND_SNIPPETS`):
 /// owner ruling 3 is Erase everything's alone. **Ask's conversations are kept**, as the setting's
 /// tooltip says (`boards::CLEAR_ON_QUIT_TOOLTIP`): the owner's decision of 2026-11-05 to erase them
 /// is the Clear sheet's button's alone.
@@ -1605,20 +1605,20 @@ fn forget_all(
     // Every board emptied; board names and snippets kept or not by each door's constant
     // (`store::boards`).
     boards_half(store)?;
-    // Ask's kept conversations, or not, by door — before the scrub, so it overwrites them too.
+    // Ask's kept conversations, or not, by door, before the scrub, so it overwrites them too.
     conversations_half(store)?;
     store.scrub()?;
     forget_what_outlives_the_rows(store);
     Ok(report)
 }
 
-/// The files that still hold a history once its rows are gone — the last step of an erase of
+/// The files that still hold a history once its rows are gone, the last step of an erase of
 /// everything, here and in the launch that finishes one ([`finish_pending_forget`]). Each is
 /// logged and none is fatal: the rows are erased whatever these do.
 ///
 /// - The copies taken before a migration, or the bytes are not gone.
 /// - The files the launch sweep is holding for a week (`clips::ORPHANS_DIR`), for the same
-///   reason: each is a clip's bytes whose row an erase took and whose file it did not — an erase
+///   reason: each is a clip's bytes whose row an erase took and whose file it did not, an erase
 ///   on quit that a logout cut short is the usual one.
 /// - Recall's sidecar, `semantic.db` (`recall::erase_sidecar`): its vectors are of the clips the
 ///   rows held.
@@ -1631,8 +1631,8 @@ fn forget_all(
 /// - Every blob file no row names (`clips::forget_unnamed_blobs`), and then every quarantined
 ///   history (`recovery::forget_quarantined`). A history moved aside outlived both erases: neither
 ///   ever looked beside the store, and the sweep that would reclaim its files stands down for as
-///   long as one is there. So "Clear history when Dibs quits" that met damage — the erase failed,
-///   the next launch moved the whole history aside and "finished" on the empty one — kept every
+///   long as one is there. So "Clear history when Dibs quits" that met damage, the erase failed,
+///   the next launch moved the whole history aside and "finished" on the empty one, kept every
 ///   clip. The files first: a quarantine is the only record that names them, and an erase stopped
 ///   between the two leaves that record rather than files nothing names. Not the quarantines at
 ///   all if the files could not be read for.
@@ -1648,7 +1648,7 @@ fn forget_what_outlives_the_rows(store: &Store) {
     crate::recall::erase_sidecar(dir);
     crate::vault::forget_index_with_history();
     // The commands run from the field: what runs is stopped, and `commands.db` (and any damaged
-    // copy of it) goes — in place when the shell is up, as files when it is not.
+    // copy of it) goes, in place when the shell is up, as files when it is not.
     if let Err(e) = crate::shell::erase_with_history(dir) {
         tracing::error!("the shell's history was not erased with the clips: {e}");
     }
@@ -1686,13 +1686,13 @@ pub enum QuitErase {
 }
 
 /// What a quit the **user** asked for does to the history: `clipboard.clearHistoryOnQuit`
-/// ("Clear history when Dibs quits — pinned items are removed too") forgets everything,
+/// ("Clear history when Dibs quits, pinned items are removed too") forgets everything,
 /// the window included.
 ///
 /// `settle` stops capture and says whether the erase may go ahead. It runs only when the
-/// setting is on. The Quit button's says no when capture has not stopped within two seconds —
+/// setting is on. The Quit button's says no when capture has not stopped within two seconds,
 /// a capture still running would write its clip after the erase, the one thing to outlive
-/// "clear on quit" — and then nothing is erased and the quit is refused, saying so; pressing
+/// "clear on quit", and then nothing is erased and the quit is refused, saying so; pressing
 /// Quit again retries. The exit arm's (`lib.rs::on_exit`) always says yes, because an exit
 /// cannot be refused and keeping the whole history for one copy mid-write would break the
 /// setting's promise worse.
@@ -1712,7 +1712,7 @@ pub enum QuitErase {
 /// capture starts and says so once ([`finish_pending_forget`]).
 ///
 /// **A quit that did not happen leaves no marker.** An erase that fails returns its error with
-/// the marker still there — right for the exit arm, whose process is ending either way — and
+/// the marker still there, right for the exit arm, whose process is ending either way, and
 /// the user's quit door, which is refused and keeps running, removes it
 /// ([`abandon_pending_forget`]): left, it would have the next launch erase a history the user
 /// went on using, perhaps with the setting switched off. The rowid is the second line of that:
@@ -1752,7 +1752,7 @@ fn forget_on_quit_with(
     if let Some(marker) = &marker {
         // Not fatal: without the marker the erase still runs; it is the cut-short case that
         // loses its second chance, and the log says so. The quit's time, in the copy
-        // timestamps' shape, and then the newest clip's rowid — what the finish erases up to
+        // timestamps' shape, and then the newest clip's rowid, what the finish erases up to
         // ([`ForgetUpTo::Rowid`] says why the time alone was not enough).
         let newest = store
             .conn()
@@ -1775,8 +1775,8 @@ fn forget_on_quit_with(
     Ok(QuitErase::Erased(report))
 }
 
-/// The user's quit was refused after [`forget_on_quit`] had begun — its erase failed, or capture
-/// would not settle — so Dibs keeps running, and the marker that would have the next launch
+/// The user's quit was refused after [`forget_on_quit`] had begun, its erase failed, or capture
+/// would not settle, so Dibs keeps running, and the marker that would have the next launch
 /// finish the erase must go. `quit_by_user` calls this on every `Err`.
 pub fn abandon_pending_forget(store: &Store) {
     if let Some(dir) = store.dir() {
@@ -1788,20 +1788,20 @@ pub fn abandon_pending_forget(store: &Store) {
     }
 }
 
-/// At launch, before capture starts: finish an erase on quit that was cut short — the marker
-/// [`forget_on_quit`] leaves is still there — and remember how many clips it erased, for the
+/// At launch, before capture starts: finish an erase on quit that was cut short, the marker
+/// [`forget_on_quit`] leaves is still there, and remember how many clips it erased, for the
 /// panel to say once ([`take_forget_notice`]). `Ok(None)` on every ordinary launch.
 ///
 /// Only clips that were in the history when the quit began: the erase was asked for of the
-/// history as it was then, and anything copied since — a marker some failure left behind, a
-/// launch after it — is not its to take. The marker records that as the newest rowid at the
+/// history as it was then, and anything copied since, a marker some failure left behind, a
+/// launch after it, is not its to take. The marker records that as the newest rowid at the
 /// quit ([`ForgetUpTo::Rowid`]); one written before it did is dated by the quit's time, or by
 /// its file's. The setting is not read again: the marker is the record that the user's quit
 /// asked for the erase.
 ///
 /// **One try.** The marker goes whether the finish succeeds or fails, and a failure is the
 /// caller's to tell the user (`startup::finish_interrupted_erasures`). Left for a later launch to
-/// retry, it outlived a session that went on capturing — and rowids are reused (the table has no
+/// retry, it outlived a session that went on capturing, and rowids are reused (the table has no
 /// `AUTOINCREMENT`): an erase that committed and then failed its scrub had freed the top rowids,
 /// so the next copies took numbers at or under the marker's and the retry erased them with the
 /// history they were copied after. A clip from before the quit that is copied again after it
@@ -1810,7 +1810,7 @@ pub fn abandon_pending_forget(store: &Store) {
 /// **And the files the erase would have taken after its rows** ([`forget_what_outlives_the_rows`]):
 /// the copies before a migration, the held orphans, the blob files no row names, and every
 /// history moved aside. Those are all from before this launch, which the marker's quit asked to
-/// forget — with one exception it accepts: a session run in the settings safe mode, which holds
+/// forget, with one exception it accepts: a session run in the settings safe mode, which holds
 /// the marker back, and in which the user resumed capture, can leave a quarantine made after it
 /// that holds copies from after the quit too.
 pub fn finish_pending_forget(store: &Store) -> Result<Option<EvictionReport>> {
@@ -1830,7 +1830,7 @@ pub fn finish_pending_forget(store: &Store) -> Result<Option<EvictionReport>> {
         tracing::error!("could not remove the erase on quit's marker after one try: {e}");
     }
     let report = erased?;
-    // And what the quit's `forget_history_on_quit` would have removed after its rows had it finished —
+    // And what the quit's `forget_history_on_quit` would have removed after its rows had it finished,
     // above all a history this launch moved aside: an erase on quit that met damage failed with
     // the damage marked, so this launch's `open_or_recover` quarantined the very history the user
     // asked to forget, and the rows above were the empty replacement's. Before capture starts, as
@@ -1851,7 +1851,7 @@ enum ForgetUpTo {
     /// Every clip whose rowid is at most this: the newest clip when the quit began.
     ///
     /// A rowid, not the quit's time, because `first_copied_at` is the wall clock's. A clip
-    /// copied while the clock ran fast — and was then stepped back before the quit — carries a
+    /// copied while the clock ran fast, and was then stepped back before the quit, carries a
     /// stamp after the quit's, and the finish that compared stamps left it in a history
     /// "Clear history when Dibs quits" had promised to empty. SQLite gives a new row a rowid
     /// past every one in the table, so rowids order the clips by when they were captured,
@@ -1863,7 +1863,7 @@ enum ForgetUpTo {
 }
 
 /// Where the history a [`FORGET_PENDING`] marker records ends: its rowid line, else its
-/// stamp, else the file's own modification time — it was written at the quit.
+/// stamp, else the file's own modification time, it was written at the quit.
 fn forget_stamp(marker: &std::path::Path) -> Option<ForgetUpTo> {
     let written = std::fs::read_to_string(marker).unwrap_or_default();
     let mut lines = written.lines().map(str::trim);
@@ -1930,7 +1930,7 @@ mod tests {
         Store::open_in_memory().unwrap()
     }
 
-    /// A fixed instant, so a window of days is testable in milliseconds — the pattern `evict_at`
+    /// A fixed instant, so a window of days is testable in milliseconds, the pattern `evict_at`
     /// already uses.
     fn now() -> SystemTime {
         UNIX_EPOCH + Duration::from_secs(1_790_000_000)
@@ -2030,7 +2030,7 @@ mod tests {
         restore_latest(s, &EvictionPolicy::UNLIMITED, now()).unwrap().ids
     }
 
-    /// Every live clip's id, at any depth — `listed` stops at a page of the list.
+    /// Every live clip's id, at any depth: `listed` stops at a page of the list.
     fn live_ids(s: &Store) -> Vec<String> {
         let conn = s.conn();
         let mut stmt = conn.prepare("SELECT id FROM clips WHERE deleted_at IS NULL ORDER BY id").unwrap();
@@ -2057,7 +2057,7 @@ mod tests {
     #[test]
     fn a_deleted_clip_leaves_the_list_and_keeps_its_row_and_its_files() {
         // DIBS-M55 criterion 1, and the exact negation of DIBS-098 criterion 3 inside the
-        // window. The cheap version of this feature — stop unlinking — is Maccy's 10 GB bug;
+        // window. The cheap version of this feature, stop unlinking, is Maccy's 10 GB bug;
         // this one keeps the bytes *and* says when they go (criterion 2).
         let dir = tempfile::tempdir().unwrap();
         let s = store();
@@ -2104,7 +2104,7 @@ mod tests {
     #[test]
     fn a_purge_whose_file_is_already_gone_still_erases_the_row() {
         // DIBS-098 criterion 4, on the side of the window it moved to: "already gone is
-        // success". The window makes "removed by something else" more likely, not less —
+        // success". The window makes "removed by something else" more likely, not less,
         // the file sits unreferenced by any list for days.
         let dir = tempfile::tempdir().unwrap();
         let s = store();
@@ -2228,7 +2228,7 @@ mod tests {
     #[test]
     fn a_clear_costs_no_copy_after_it_its_place_under_the_byte_budget() {
         // Criterion 6 on the merged byte budget. A held clip still occupies the disk, and every
-        // eviction walk skips held rows — so a total that still counted them left the walk only
+        // eviction walk skips held rows, so a total that still counted them left the walk only
         // the live clips to take. A history at its budget, cleared, then copied into: each copy
         // after the clear evicted the one before it, to pay for clips the user had just put in
         // the window. Through `evict_sparing`, the pass a capture runs. Clips of a few KB of
@@ -2299,9 +2299,9 @@ mod tests {
         let _capture_turns = crate::self_write::share_capture_turns();
         // `clip_census` (migration 9) is how the byte budget knows how many rows there are, how
         // many are held, and what each side costs, without a `COUNT(*)` and a `SUM` on every
-        // capture — 33 ms at a million clips (s-forever). Kept by triggers, so it is one
+        // capture: 33 ms at a million clips (s-forever). Kept by triggers, so it is one
         // transaction with the write that moved it; this walks every kind of write the store
-        // makes and compares it with the table each time — and every clip's stored cost with
+        // makes and compares it with the table each time, and every clip's stored cost with
         // the cost recomputed from what it now stores (`store::cost::COST_SQL`), so a write that
         // changes what a clip stores and forgets to re-cost it fails here.
         let dir = tempfile::tempdir().unwrap();
@@ -2391,7 +2391,7 @@ mod tests {
         check("an eviction");
         // The screenshot rebuild's writes to a stored clip (`capture::rebuild`, `store::reclaim`):
         // a capture that stores a screenshot's PNG alone, a paste that marks its rebuild stale,
-        // and a reclaim that drops one old screenshot's TIFF and keeps another's — each changes
+        // and a reclaim that drops one old screenshot's TIFF and keeps another's, each changes
         // what a clip stores, and each must leave its cost the formula's.
         {
             use crate::capture::rebuild::fixtures::{png, samples, tiff, tiff_of, Spec};
@@ -2456,7 +2456,7 @@ mod tests {
 
     #[test]
     fn a_held_clip_is_in_no_count_no_byte_total_and_no_eviction_and_costs_no_live_clip() {
-        // The cheapest version of this row — add the column, leave the aggregates — makes
+        // The cheapest version of this row, add the column, leave the aggregates, makes
         // deleting a clip evict a different one the user still wanted.
         let dir = tempfile::tempdir().unwrap();
         let s = store();
@@ -2476,7 +2476,7 @@ mod tests {
         assert_eq!(super::held(&s, "").unwrap().bytes, cost_of(&s, &held));
 
         // At the item ceiling, at the byte ceiling, and with every live clip older than the
-        // age budget's cutoff would be in a year — the held clip must be in none of the three.
+        // age budget's cutoff would be in a year, the held clip must be in none of the three.
         let policy = EvictionPolicy {
             max_items: 3,
             max_total_bytes: live_bytes,
@@ -2530,7 +2530,7 @@ mod tests {
                     max_items: 3,
                     ..EvictionPolicy::UNLIMITED
                 },
-                // Half a file under what the four live clips cost, so one must go — the oldest,
+                // Half a file under what the four live clips cost, so one must go, the oldest,
                 // whose cost (a 4 KiB file and its rows) is more than the 2 KiB it is over.
                 _ => EvictionPolicy {
                     max_total_bytes: total_bytes(&s).unwrap() - 2048,
@@ -2549,7 +2549,7 @@ mod tests {
     #[test]
     fn a_held_pin_takes_no_place_from_the_count_budget() {
         // A pinned clip keeps `pinned = 1` in the window. The count phase sizes its overflow
-        // as the live unpinned clips — the census's live rows less the live pins — so a held
+        // as the live unpinned clips, the census's live rows less the live pins, so a held
         // pin counted among the pins took a place the budget had to give back: one over the
         // ceiling, and nothing was evicted.
         let s = store();
@@ -2746,7 +2746,7 @@ mod tests {
     #[test]
     fn the_orphan_sweep_leaves_a_held_clips_files_alone() {
         // The reason the window is a column: a held clip's flavours still name its files, so
-        // the sweep — which unlinks whatever no flavour names — cannot empty the window.
+        // the sweep, which unlinks whatever no flavour names, cannot empty the window.
         let dir = tempfile::tempdir().unwrap();
         let s = store();
         let (id, path) = two_flavours(&s, dir.path(), "h1", "2026-09-14T10:00:00Z");
@@ -2827,7 +2827,7 @@ mod tests {
     fn a_stale_id_cannot_rename_pin_hide_or_bump_a_held_clip() {
         // A stack or the ⌘K overlay can outlive the row it was opened on. Through a bare
         // `WHERE id = ?1`, each of these changed a clip the user cannot see and then reported
-        // it gone — and `set_secret` put a hidden clip in the window, which criterion 7 exists
+        // it gone, and `set_secret` put a hidden clip in the window, which criterion 7 exists
         // to forbid. The row comparison is what catches a write whose read-back said `None`.
         let s = store();
         let id = insert(&s, &text("h1", "marmalade")).unwrap().id;
@@ -2847,7 +2847,7 @@ mod tests {
     #[test]
     fn a_held_clip_has_no_text_for_a_stack_or_a_verb_to_use() {
         // A stack keeps ids. Its Join reads each one's text, and a held clip's would be pasted
-        // although the user deleted it — before the window, a deleted clip had no flavours and
+        // although the user deleted it, before the window, a deleted clip had no flavours and
         // was skipped. The first assertion is the control: the same read sees a live clip.
         let s = store();
         let id = insert(&s, &text("h1", "marmalade")).unwrap().id;
@@ -2907,7 +2907,7 @@ mod tests {
         // The verifier's probe: a history at its limit of 3, ⌥⌫ on the newest row by
         // mistake, one copy elsewhere, ⌘Z. Measured as free room (3 − 3 = 0) that refused
         // the very clip the user wanted. By rank it is the second newest of four, inside
-        // the three eviction keeps — so it goes back, and the oldest is what makes room.
+        // the three eviction keeps, so it goes back, and the oldest is what makes room.
         let live = [
             candidate("c0", false, "2026-10-10T10:00:00Z", 1),
             candidate("c1", false, "2026-10-11T10:00:00Z", 1),
@@ -2935,7 +2935,7 @@ mod tests {
     fn a_pinned_clip_always_goes_back_and_its_bytes_push_the_rank_down() {
         // Pinned clips are outside the count and age budgets, so they always fit. Their bytes
         // count in the byte budget beside every pinned clip, and the byte pass evicts the
-        // oldest unpinned clips to make up for them — so the unpinned clip below no longer fits.
+        // oldest unpinned clips to make up for them, so the unpinned clip below no longer fits.
         let live = [candidate("live", false, "2026-10-12T10:00:00Z", 10)];
         let batch = [
             candidate("pin", true, "2020-01-01T00:00:00Z", 40),
@@ -2955,7 +2955,7 @@ mod tests {
         assert_eq!(got, ["pin", "plain"]);
     }
 
-    /// Run eviction passes until one removes nothing and leaves no backlog — what the drain does
+    /// Run eviction passes until one removes nothing and leaves no backlog, what the drain does
     /// after a ⌘Z or a capture hands it the rest.
     fn evict_to_rest(s: &Store, policy: &EvictionPolicy) -> usize {
         let mut removed = 0;
@@ -2972,7 +2972,7 @@ mod tests {
     #[test]
     fn an_undo_erases_exactly_the_clips_its_restore_displaces_however_many() {
         // Fifteen newer clips put back into a history at its limit of twenty displace the
-        // fifteen oldest — the eviction the history would have made without the delete. It is
+        // fifteen oldest, the eviction the history would have made without the delete. It is
         // made at once and by id (`Ranked::displaced`), not by a measured pass: a pass removes
         // at most a dozen, and a measured one also erases what the restore's own pages cost
         // (`a_clear_undone_at_the_byte_budget_erases_nothing_of_the_history`). So all fifteen,
@@ -3024,7 +3024,7 @@ mod tests {
         // the history ends exactly as it would have without the delete.
         //
         // 3,000 clips at the budget; the newest 1,500 deleted as one batch; 200 copies after;
-        // ⌘Z. Put back, the batch ranks above the oldest live clips, so those are displaced —
+        // ⌘Z. Put back, the batch ranks above the oldest live clips, so those are displaced,
         // and in the gaps, before they are, the history is over.
         let s = store();
         let at = |i: u64| clips::iso8601(UNIX_EPOCH + Duration::from_secs(1_780_000_000 + i));
@@ -3154,7 +3154,7 @@ mod tests {
 
     #[test]
     fn a_cmd_z_during_a_clear_waits_for_it_and_puts_all_of_it_back() {
-        // Between two chunks of a Clear the connection is free, so a read and a capture go on —
+        // Between two chunks of a Clear the connection is free, so a read and a capture go on,
         // and a ⌘Z must not land in that gap and put back half a Clear that then carries on
         // emptying the list. It waits for the Clear (`Store::window_lock`) and puts back all
         // of it; the copy made meanwhile was never part of the Clear and stays.
@@ -3190,8 +3190,8 @@ mod tests {
     #[test]
     fn a_clear_undone_at_the_byte_budget_erases_nothing_of_the_history() {
         // The verifier's finding at the merge: a history at its byte budget, cleared by
-        // accident, ⌘Z. While the budget measured pages, holding and restoring changed them — a
-        // stamp written into every row and taken out again — so the restored history measured
+        // accident, ⌘Z. While the budget measured pages, holding and restoring changed them, a
+        // stamp written into every row and taken out again, so the restored history measured
         // larger than before the Clear, and the undo's eviction and the drain erased 250 of
         // 3,000 clips for good; then holding the excess again left 6–13% of a Clear in the
         // window (the verifier, round 3). With costs that add, the whole Clear comes back, to
@@ -3235,7 +3235,7 @@ mod tests {
 
     #[test]
     fn a_batch_that_fits_whole_is_put_back_exactly_as_ranking_it_would() {
-        // `restore_latest` skips the rank — and the read of every live clip it needs — when
+        // `restore_latest` skips the rank, and the read of every live clip it needs, when
         // the history with the batch put back is inside every limit. That shortcut is only
         // sound if it answers what `fitting` would, so it is checked against `fitting` over a
         // grid of limits, including the age cutoff it does not look at.
@@ -3305,7 +3305,7 @@ mod tests {
     /// "The next copy", as production makes it: the capture pipeline, with whatever eviction
     /// it runs, and the history limit read from settings as the app reads it. The two-store
     /// tests go through this rather than through a copy of eviction's logic, so a change to
-    /// eviction that [`fitting`] does not follow — the merge brings two — fails them.
+    /// eviction that [`fitting`] does not follow, the merge brings two, fails them.
     struct Copier {
         clipboard: crate::platform::fake::FakeClipboard,
         app: crate::platform::fake::FakeFocusedApp,
@@ -3337,7 +3337,7 @@ mod tests {
                 .clone()
         }
 
-        /// A copy of an image — one PNG flavour of these bytes.
+        /// A copy of an image, one PNG flavour of these bytes.
         fn copy_image(&self, s: &Store, bytes: Vec<u8>) -> String {
             self.clipboard.set_contents(&[("public.png", bytes)]);
             crate::capture::capture_once(&self.clipboard, &self.app, s, &self.settings, self.dir.path())
@@ -3382,7 +3382,7 @@ mod tests {
         // holding them again took the clip the erasure had made room for. And the clip deleted
         // comes back whenever the history without the delete still has it. (`mistaken` may keep
         // a little more than `plain`: a held clip takes no room, so a clip older than it that
-        // `plain` evicted can still fit beside it — the oldest, and the first the next copy
+        // `plain` evicted can still fit beside it, the oldest, and the first the next copy
         // evicts. That is the window's room, not a loss.)
         fn lcg(seed: u64) -> impl FnMut() -> u64 {
             let mut x = seed;
@@ -3415,7 +3415,7 @@ mod tests {
 
         let (mut came_back, mut stayed) = (0, 0);
         for round in 0..200 {
-            // Oldest first, and two times in three one of the oldest few — the clips a copy pushes
+            // Oldest first, and two times in three one of the oldest few, the clips a copy pushes
             // past the budget, so some rounds' deletes cannot come back.
             let live: Vec<String> = {
                 let conn = mistaken.conn();
@@ -3487,7 +3487,7 @@ mod tests {
         let _capture_turns = crate::self_write::share_capture_turns();
         // Clear 3 at a limit of 3, copy 2, ⌘Z. Without the clear the two copies would have
         // evicted the two oldest for good; with it, the undo gives back the one the history
-        // would still have, and the other two stay in the window — strictly more than the
+        // would still have, and the other two stay in the window, strictly more than the
         // user would have had.
         let copier = Copier::with_limit(3);
         let (plain, cleared) = (store(), store());
@@ -3549,7 +3549,7 @@ mod tests {
     fn the_byte_budget_keeps_the_newest_clips_that_fit_beside_the_pinned_ones() {
         // 3 live clips and room for one more. Of five cleared clips put back, eviction would
         // keep newest-first until the total passes the budget: the three new ones and one
-        // more. The rank is what decides which one — the newest.
+        // more. The rank is what decides which one, the newest.
         //
         // Every clip here is the same fixture, so each costs the same (`store::cost`), and the
         // budget leaves room for one and a half of them.
@@ -3577,7 +3577,7 @@ mod tests {
         assert!(total_bytes(&s).unwrap() <= budget);
     }
 
-    /// What a history holds, by the hash of each clip's content — for images, whose previews
+    /// What a history holds, by the hash of each clip's content, for images, whose previews
     /// are all "PNG image".
     fn hashes(s: &Store) -> Vec<String> {
         let mut h: Vec<String> =
@@ -3594,7 +3594,7 @@ mod tests {
         // have evicted the two oldest for good; with it, the undo gives back the one the
         // history would still have and the other two stay in the window.
         //
-        // `fitting` once ranked by flavour bytes against a limit that counted more — so it
+        // `fitting` once ranked by flavour bytes against a limit that counted more, so it
         // judged clips to fit that the budget did not have room for, put them back, and the
         // eviction the undo runs erased them for good: the same history on screen, and the
         // window, the user's way back, emptied. Both measure costs now (`store::cost`).
@@ -3638,8 +3638,8 @@ mod tests {
     //
     // Every check here reads the bytes of `dibs.db` and `dibs.db-wal` and never asks
     // SQLite: a SELECT answers for rows, and the defect was text that no row pointed at any
-    // more, still sitting in a page or in the log. Each test runs twice — once with the text
-    // checkpointed into the database, once with it only in the log — and each run first proves
+    // more, still sitting in a page or in the log. Each test runs twice, once with the text
+    // checkpointed into the database, once with it only in the log, and each run first proves
     // the text is where it says, so neither half can pass by reading an empty file.
 
     const SECRET: &[u8] = b"MARMALADE-SECRET-7731";
@@ -3649,7 +3649,7 @@ mod tests {
         bytes.windows(needle.len()).any(|w| w == needle)
     }
 
-    /// A file the test expects to be there and to hold something — loudly, because a missing
+    /// A file the test expects to be there and to hold something, loudly, because a missing
     /// or empty file makes every "the text is absent" pass.
     fn bytes_of(path: &Path) -> Vec<u8> {
         let bytes = std::fs::read(path)
@@ -3660,7 +3660,7 @@ mod tests {
 
     /// The log after an erase, which may rightly be empty (TRUNCATE leaves zero bytes) or gone
     /// (a clean close deletes it). Only ever read after [`on_disk`] has proved, through
-    /// [`bytes_of`], that this same file held the text — so "absent" here means removed.
+    /// [`bytes_of`], that this same file held the text, so "absent" here means removed.
     fn log_after(path: &Path) -> Vec<u8> {
         std::fs::read(path).unwrap_or_default()
     }
@@ -3684,7 +3684,7 @@ mod tests {
     }
 
     /// A store on disk with `pads` ordinary clips, a live control carrying [`CONTROL`], and
-    /// one clip carrying [`SECRET`] that [`Sits`] where asked — and is found there.
+    /// one clip carrying [`SECRET`] that [`Sits`] where asked, and is found there.
     fn on_disk(dir: &Path, pads: usize, sits: Sits) -> OnDisk {
         let db = dir.join("dibs.db");
         let wal = dir.join("dibs.db-wal");
@@ -3743,7 +3743,7 @@ mod tests {
     #[test]
     fn erasing_everything_leaves_an_ask_conversations_text_in_neither_the_database_nor_its_log() {
         // The owner's decision (2026-11-05): "Erase everything now" takes Ask's kept conversations,
-        // which hold the text of every clip a question handed over — so it overwrites them as it
+        // which hold the text of every clip a question handed over, so it overwrites them as it
         // does the clips, and empties the log of them. A conversation citing a clip, with that
         // clip's text in its question; a saved prompt as the control, which the erase keeps: an
         // erase that zeroed the whole file would pass the first assertions too.
@@ -4051,12 +4051,12 @@ mod tests {
 
     #[test]
     fn deleting_a_hidden_clip_erases_its_text_from_the_files_at_once() {
-        // "Deleted for good — hidden clips are not kept." A hidden clip is the user's
+        // "Deleted for good, hidden clips are not kept." A hidden clip is the user's
         // credential; the one clip whose bytes most need to be gone.
         for sits in BOTH {
             let dir = tempfile::tempdir().unwrap();
             let d = on_disk(dir.path(), 10, sits);
-            // Hiding clears `preview_text`, so the text left is the flavour's — the bytes that matter.
+            // Hiding clears `preview_text`, so the text left is the flavour's, the bytes that matter.
             set_secret(&d.store, &d.secret, true).unwrap();
 
             clips::delete(&d.store, &d.secret).unwrap();
@@ -4070,7 +4070,7 @@ mod tests {
         // FTS5 keeps a deleted row's terms in its old segment until a merge rewrites it,
         // unless `secure-delete` is on. The terms are trigrams, prefix-compressed, so no byte
         // scan can find them; what can be asserted is that the index is configured to remove
-        // them — on open, and again after a bulk erase, which turns it off for the erase and
+        // them, on open, and again after a bulk erase, which turns it off for the erase and
         // must leave it on.
         let dir = tempfile::tempdir().unwrap();
         let d = on_disk(dir.path(), 100, Sits::InDatabase);
@@ -4110,8 +4110,8 @@ mod tests {
     fn a_bulk_erase_still_spares_a_clip_put_back_in_the_meantime() {
         // The bulk path applies the "still held, still expired" guard once, to the whole set,
         // inside its transaction. A batch put back between the purge choosing it and erasing
-        // it is live and must come through whole; and a batch only *partly* put back — the
-        // history's limits took 30 of 70 — must lose exactly the 40 still held, and not one of
+        // it is live and must come through whole; and a batch only *partly* put back, the
+        // history's limits took 30 of 70, must lose exactly the 40 still held, and not one of
         // the 30, which is the case a guard applied per batch rather than per row would miss.
         let n = clips::BULK_ERASE_MIN + 6;
         for restore_at_most in [None, Some(30u64)] {
@@ -4148,7 +4148,7 @@ mod tests {
     #[test]
     fn erasing_a_history_takes_a_fraction_of_the_time_it_took_to_fill() {
         // The verifier's finding: with the index's per-row `secure-delete` on, erasing cost a
-        // millisecond a clip and more as the index grew — 22 s for 20k clips, minutes at 100k,
+        // millisecond a clip and more as the index grew: 22 s for 20k clips, minutes at 100k,
         // with the store locked throughout and macOS free to kill Dibs at logout half-way.
         //
         // **Measured against the fill, not against a clock**, so a machine slowed by other
@@ -4178,8 +4178,8 @@ mod tests {
         // At logout the exit arm runs inside `applicationWillTerminate:`, and macOS can end the
         // process part-way through an erase of a long history: the transaction rolls back, and
         // the next launch showed everything with nothing to say why. The marker is written
-        // before the erase begins, so a launch that finds it finishes the erase — before capture
-        // starts — and leaves the panel one notice to give.
+        // before the erase begins, so a launch that finds it finishes the erase, before capture
+        // starts, and leaves the panel one notice to give.
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("dibs.db");
         let settings = Settings::load(dir.path());
@@ -4209,8 +4209,8 @@ mod tests {
         assert_eq!(take_forget_notice(&s), None, "the panel would say it twice");
     }
 
-    /// Erase everything erases every board and snippet waiting for ⌘Z — a deleted snippet's body
-    /// is exactly what ⌘Z keeps — and empties every board (`boards::forget_with_history`, 0.4.0).
+    /// Erase everything erases every board and snippet waiting for ⌘Z, a deleted snippet's body
+    /// is exactly what ⌘Z keeps, and empties every board (`boards::forget_with_history`, 0.4.0).
     /// "Clear history when Dibs quits" does the same to those (`forget_with_history_on_quit`),
     /// and one cut short is finished by the next launch: which erased the clips and left the
     /// deleted board, the deleted snippet and its body in the database.
@@ -4271,7 +4271,7 @@ mod tests {
     }
 
     /// Owner ruling 3 is Erase everything's alone. "Clear history when Dibs quits" erases the
-    /// history and empties every board, as it always has — and keeps the boards' names and the
+    /// history and empties every board, as it always has, and keeps the boards' names and the
     /// snippets, hidden ones too: the user's own writing is not lost to every quit.
     #[test]
     fn clearing_on_quit_keeps_board_names_and_snippets_where_erase_everything_takes_them() {
@@ -4304,7 +4304,7 @@ mod tests {
     #[test]
     fn a_refused_quit_leaves_no_marker_and_the_next_launch_erases_nothing() {
         // The verifier's sequence (round 3): a quit with "Clear history when Dibs quits" on is
-        // refused because its erase fails — the TRUNCATE checkpoint busy — and the marker stayed.
+        // refused because its erase fails, the TRUNCATE checkpoint busy, and the marker stayed.
         // The user turned the setting off, copied 40 clips, and the next launch erased all 40.
         // `quit_by_user` now removes the marker on every refusal (`abandon_pending_forget`);
         // the exit arm, whose process ends either way, keeps it.
@@ -4343,7 +4343,7 @@ mod tests {
     #[test]
     fn a_marker_left_behind_erases_only_what_was_in_the_history_at_the_quit() {
         // The second line of the same defence: the marker records the newest clip at the quit,
-        // and the launch's finish erases only clips up to it — so a marker some failure did leave
+        // and the launch's finish erases only clips up to it, so a marker some failure did leave
         // behind cannot take the copies made after it.
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("dibs.db");
@@ -4380,7 +4380,7 @@ mod tests {
         // `first_copied_at` is the wall clock's. Two clips copied while it ran an hour fast, the
         // clock stepped back, then a quit cut short: the finish compared stamps, and those two
         // outlived "Clear history when Dibs quits". The marker now carries the newest rowid,
-        // which orders rows by capture, so they go — and two clips copied after the quit stay.
+        // which orders rows by capture, so they go, and two clips copied after the quit stay.
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("dibs.db");
         let settings = Settings::load(dir.path());
@@ -4471,8 +4471,8 @@ mod tests {
         assert!(!new.exists(), "\"Erase everything now\" left a copy of the history");
     }
 
-    /// A launch killed mid-copy — the handover SIGTERMs a successor that has not reported in 20 s,
-    /// and the copy before a migration runs before it can — leaves `dibs.db.pre-v<N>.partial`,
+    /// A launch killed mid-copy, the handover SIGTERMs a successor that has not reported in 20 s,
+    /// and the copy before a migration runs before it can, leaves `dibs.db.pre-v<N>.partial`,
     /// as much of the history as the copy had reached. `migrations::backups` reads a version where
     /// the name ends, so it never matched, and the copy survived every erase.
     #[test]
@@ -4497,8 +4497,8 @@ mod tests {
 
     /// The launch sweep holds what it takes for a week (`clips::ORPHANS_DIR`), and what it takes
     /// is mostly what an erase left: the rows of an erase on quit committed, its unlinks cut short
-    /// by a logout. "Erase everything now" left all of it there — the sweep and the copies
-    /// before a migration came from two streams, and only the copies were erased — so a history
+    /// by a logout. "Erase everything now" left all of it there, the sweep and the copies
+    /// before a migration came from two streams, and only the copies were erased, so a history
     /// the user had erased was still on disk for a week.
     #[test]
     fn forgetting_everything_takes_the_files_the_launch_sweep_is_holding() {
@@ -4556,7 +4556,7 @@ mod tests {
 
     #[test]
     fn erasing_everything_takes_the_shell_s_history_too_even_before_the_shell_has_started() {
-        // At launch — the erase a logout cut short is finished before the shell is built — and by
+        // At launch, the erase a logout cut short is finished before the shell is built, and by
         // any erase in a process whose shell never opened `commands.db`: the files are deleted.
         let dir = tempfile::tempdir().unwrap();
         let s = Store::open(&dir.path().join("dibs.db")).unwrap();
@@ -4614,7 +4614,7 @@ mod tests {
             .collect()
     }
 
-    /// A history moved aside as damaged is the user's history — the banner said where it went —
+    /// A history moved aside as damaged is the user's history, the banner said where it went,
     /// and "Erase everything now" left it on disk for good, with the screenshots only it names: the
     /// erase looked at the rows and the files they name, and the launch sweep stands down while a
     /// quarantine is there, so nothing ever took them.
@@ -4691,8 +4691,8 @@ mod tests {
     }
 
     /// The other half of the same erase: what no row names is taken, and a capture's files are
-    /// named by nothing until its row commits. A copy landing during "Erase everything now" — after
-    /// the erase chose its rows, before it looked at the files — kept its row and lost its image.
+    /// named by nothing until its row commits. A copy landing during "Erase everything now", after
+    /// the erase chose its rows, before it looked at the files, kept its row and lost its image.
     /// The capture's span is `Store::blob_lock`, and the erase reads the rows under it.
     #[test]
     fn a_copy_whose_row_lands_while_everything_is_erased_keeps_its_file() {
@@ -4738,7 +4738,7 @@ mod tests {
     /// The path that made the first test matter. "Clear history when Dibs quits" met damage: the
     /// erase's delete answered `SQLITE_CORRUPT`, which marked the history, so the erase failed and
     /// left its marker. The next launch moved the whole history aside for the damage and opened an
-    /// empty one — and the finish erased the empty one's rows, dropped its marker, and said the
+    /// empty one, and the finish erased the empty one's rows, dropped its marker, and said the
     /// history was cleared, with every clip still on disk beside it.
     #[test]
     fn a_quit_erase_that_met_damage_is_finished_on_the_history_the_next_launch_moved_aside() {
@@ -4790,10 +4790,10 @@ mod tests {
     #[test]
     fn a_clear_killed_between_its_chunks_is_finished_at_the_next_launch_as_one_batch() {
         // A Clear holds in chunks (`WINDOW_CHUNK`), so an app killed between two commits left
-        // the history half-cleared on the next launch, with nothing to say so — and the hidden
+        // the history half-cleared on the next launch, with nothing to say so, and the hidden
         // clips it had found not erased. The launch finishes it under its own stamp: the history
         // is the Clear the user asked for, one ⌘Z puts all of it back, and a copy made while
-        // the Clear ran — not in its list — stays.
+        // the Clear ran, not in its list, stays.
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("dibs.db");
         let marker = dir.path().join(CLEAR_PENDING);
@@ -4846,8 +4846,8 @@ mod tests {
     #[test]
     fn a_clear_that_fails_in_a_running_app_leaves_nothing_for_the_next_launch_to_clear() {
         // The verifier's probe (round 4): 3,000 clips and a hidden one, "Clear all". Every chunk
-        // commits and the hidden clip is erased, then the scrub fails busy — another reader
-        // holds a snapshot — and the Clear returns its error with the marker still beside the
+        // commits and the hidden clip is erased, then the scrub fails busy, another reader
+        // holds a snapshot, and the Clear returns its error with the marker still beside the
         // database. The user ⌘Z's the 3,000 back and copies 10 more; the next launch finished
         // the "interrupted" Clear over all of it, silently: 3,001 held, live 3,010 → 9.
         let dir = tempfile::tempdir().unwrap();
@@ -4961,7 +4961,7 @@ mod tests {
 
     #[test]
     fn an_erase_on_quit_that_finishes_leaves_nothing_for_the_next_launch() {
-        // The ordinary quit: the marker comes and goes, and the next launch erases nothing —
+        // The ordinary quit: the marker comes and goes, and the next launch erases nothing,
         // which matters, because a marker left behind would erase the history of a launch
         // whose user turned the setting off since.
         let dir = tempfile::tempdir().unwrap();
@@ -5004,7 +5004,7 @@ mod tests {
     #[test]
     fn a_clip_put_back_between_the_purge_choosing_it_and_erasing_it_survives() {
         // The store's lock is released between the purge's SELECT and its DELETE. A ⌘Z in that
-        // gap made the clip live, and the bare DELETE then erased it — row and files.
+        // gap made the clip live, and the bare DELETE then erased it, row and files.
         let dir = tempfile::tempdir().unwrap();
         let s = store();
         let (id, path) = two_flavours(&s, dir.path(), "h1", "2026-09-14T10:00:00Z");
@@ -5030,7 +5030,7 @@ mod tests {
         let live = insert(&s, &text("h3", "live")).unwrap().id;
         deleted_ago(&s, &old, 6 * DAY);
         clips::delete(&s, &recent).unwrap();
-        // The bytes as the byte budget costs a clip (`store::cost`) — the blob and each clip's
+        // The bytes as the byte budget costs a clip (`store::cost`), the blob and each clip's
         // rows (it was the flavours, 7 + 4096 + 6).
         let summary = held(&s, "").unwrap();
         assert_eq!(summary.count, 2);
@@ -5048,7 +5048,7 @@ mod tests {
     #[test]
     fn erasing_the_deleted_items_now_takes_deleted_boards_and_snippets_too() {
         // Final hunt 040 #5: Settings' "Erase deleted items now" erased only clips. A deleted
-        // snippet keeps its body in the window — "hunter2" — and a deleted board its name, so after
+        // snippet keeps its body in the window, "hunter2", and a deleted board its name, so after
         // the erase they were still on disk for the rest of the window while Storage said
         // "Nothing deleted is being kept". They are counted with the window and erased with it.
         let s = store();
@@ -5096,8 +5096,8 @@ mod tests {
 
     #[test]
     fn quitting_forgets_everything_only_when_the_setting_says_so() {
-        // DIBS-115's promise, now kept: "Clear history when Dibs quits — pinned items are
-        // removed too". Off, a quit keeps everything — the default, and the case that must not
+        // DIBS-115's promise, now kept: "Clear history when Dibs quits, pinned items are
+        // removed too". Off, a quit keeps everything, the default, and the case that must not
         // regress into wiping a history on every quit.
         let dir = tempfile::tempdir().unwrap();
         let settings = Settings::load(dir.path());
@@ -5107,7 +5107,7 @@ mod tests {
         let held_one = insert(&s, &text("h2", "held")).unwrap().id;
         clips::delete(&s, &held_one).unwrap();
 
-        // Off: nothing touched, and capture is not even paused — an ordinary quit waits for
+        // Off: nothing touched, and capture is not even paused, an ordinary quit waits for
         // nothing.
         let settled = std::cell::Cell::new(false);
         assert_eq!(forget_on_quit(&s, &settings, || settled.replace(true) || true).unwrap(), QuitErase::Off);
@@ -5128,7 +5128,7 @@ mod tests {
     #[test]
     fn a_quit_whose_capture_would_not_settle_erases_nothing() {
         // The settle gives up after two seconds. Erasing anyway let a capture still running
-        // write its clip after the erase — the one clip that outlived "clear on quit". Nothing
+        // write its clip after the erase, the one clip that outlived "clear on quit". Nothing
         // is erased, and the caller refuses the quit with this as the reason.
         let dir = tempfile::tempdir().unwrap();
         let settings = Settings::load(dir.path());
@@ -5147,7 +5147,7 @@ mod tests {
     #[test]
     fn the_window_cannot_be_set_to_zero_and_a_zero_on_disk_reads_as_one_day() {
         // Zero means forever on the three neighbouring `clipboard.*` ints. Here forever would
-        // mean the bytes are never released, so the floor is the assertion — a later author
+        // mean the bytes are never released, so the floor is the assertion, a later author
         // who lowers `min` to 0 "for consistency" fails this rather than shipping a window that
         // never empties.
         let dir = tempfile::tempdir().unwrap();

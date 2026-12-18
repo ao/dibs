@@ -5,14 +5,14 @@
 //!
 //! | Moment | What runs | EventKit? |
 //! |---|---|---|
-//! | Typing | [`Agenda::preview`] — the grammar, with the clock: the row and the moment it resolved to | **never** |
-//! | Typing, with `agenda.readAsYouType` on | [`Agenda::peek`] — a *read*, and only once access was already granted | reads, never asks, never writes |
-//! | ↵ | [`Agenda::run_previewed`] — the text is **read again here**, from the field's text, at the instant its row was drawn (the row's [`PreviewStamp`]), and acted on | asks the first time; reads; writes |
-//! | ⌘Z within 30 s of a new reminder | [`Agenda::undo`] — the reminder is removed | removes |
+//! | Typing | [`Agenda::preview`], the grammar, with the clock: the row and the moment it resolved to | **never** |
+//! | Typing, with `agenda.readAsYouType` on | [`Agenda::peek`], a *read*, and only once access was already granted | reads, never asks, never writes |
+//! | ↵ | [`Agenda::run_previewed`]: the text is **read again here**, from the field's text, at the instant its row was drawn (the row's [`PreviewStamp`]), and acted on | asks the first time; reads; writes |
+//! | ⌘Z within 30 s of a new reminder | [`Agenda::undo`]: the reminder is removed | removes |
 //!
 //! **The webview never supplies a reminder's fields.** ↵ sends the field's text and the row's
 //! stamp, which this module made and checks; the title and the due time are what it reads out of
-//! the text at the stamp's instant — the moment the row showed, so a ↵ just past midnight or the
+//! the text at the stamp's instant, the moment the row showed, so a ↵ just past midnight or the
 //! hour acts on what the user saw, and a moment passed by then is said, not written. A stale row, a
 //! crafted call or a race with a keystroke can only ever write what the user's own text says.
 //!
@@ -73,7 +73,7 @@ pub const EVENTS_CAP: usize = 50;
 pub const NEXT_WITHIN_DAYS: i64 = 7;
 
 /// How long a read or a write may go unanswered before the row says the calendar is not
-/// answering. The call itself is not stopped — EventKit has no way to — but it holds the one slot,
+/// answering. The call itself is not stopped, EventKit has no way to, but it holds the one slot,
 /// so nothing stacks behind it.
 pub const CALL_WAIT: Duration = Duration::from_secs(15);
 
@@ -95,7 +95,7 @@ pub enum AgendaKind {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct AgendaPreview {
-    /// The text this reads, trimmed — so a reply that lands after another keystroke is not drawn.
+    /// The text this reads, trimmed, so a reply that lands after another keystroke is not drawn.
     pub query: String,
     pub kind: AgendaKind,
     /// `Next meeting`, `Today's agenda`, `Remind me: call Sam`.
@@ -126,7 +126,7 @@ pub struct PreviewStamp {
 #[ts(export, export_to = "../../packages/api/src/generated/")]
 pub struct AgendaEventRow {
     pub title: String,
-    /// `10:00 AM – 11:00 AM`, `All day`.
+    /// `10:00 AM`, an en dash between spaces, `11:00 AM`; or `All day`.
     pub time: String,
     pub calendar: String,
     pub location: Option<String>,
@@ -180,7 +180,7 @@ pub enum AgendaError {
     #[error("Calendar did not answer. Try again in a moment.")]
     NotAnswering,
     /// A reminder's write went unanswered within [`CALL_WAIT`]. EventKit cannot be told to stop,
-    /// so it may still land — and [`Self::NotAnswering`]'s "try again" would make it two, the
+    /// so it may still land, and [`Self::NotAnswering`]'s "try again" would make it two, the
     /// first with no ⌘Z. So it is said as what it is.
     #[error("Reminders has not answered yet, so “{title}” may still be added. Look in Reminders before you add it again.")]
     WriteUnconfirmed { title: String },
@@ -259,7 +259,7 @@ impl Agenda {
         }
     }
 
-    /// With shorter waits — for the chaos tests, so a hung store is reported in milliseconds.
+    /// With shorter waits: for the chaos tests, so a hung store is reported in milliseconds.
     pub fn with_waits(mut self, call: Duration, prompt: Duration) -> Self {
         self.call_wait = call;
         self.prompt_wait = prompt;
@@ -300,12 +300,12 @@ impl Agenda {
     /// ↵ on a row: **what the row said**, never the text read again at ↵'s clock.
     ///
     /// The text is resolved at the instant its row was (`stamp.as_of`), so a ↵ that lands after
-    /// midnight, or after the hour, acts on the day and the moment the row showed — read again,
+    /// midnight, or after the hour, acts on the day and the moment the row showed, read again,
     /// "tomorrow at 9" at 23:59:59 became Thursday's two seconds later, and "at 9" at 20:59:59
     /// tomorrow's 9 AM. A moment the row said that has passed by ↵ is said, and nothing is added
-    /// ([`AgendaError::MomentPassed`]). And a stamp that is not this text's row — the text changed,
-    /// or a stamp from somewhere else — is said too, and nothing is asked ([`AgendaError::RowChanged`]).
-    /// Everything else — the events read, "now" on a row, the undo window — is ↵'s own clock.
+    /// ([`AgendaError::MomentPassed`]). And a stamp that is not this text's row, the text changed,
+    /// or a stamp from somewhere else, is said too, and nothing is asked ([`AgendaError::RowChanged`]).
+    /// Everything else, the events read, "now" on a row, the undo window, is ↵'s own clock.
     pub async fn run_previewed(&self, text: &str, stamp: &PreviewStamp, env: &Env) -> Result<AgendaAnswer, AgendaError> {
         let query = text.trim();
         let as_of: jiff::Timestamp = stamp.as_of.parse().map_err(|_| AgendaError::RowChanged)?;
@@ -319,13 +319,13 @@ impl Agenda {
         self.run_resolved(text, &shown, env).await
     }
 
-    /// ↵: read `text` at `env`'s clock, ask macOS the first time, and read or write — for a caller
+    /// ↵: read `text` at `env`'s clock, ask macOS the first time, and read or write, for a caller
     /// with no row. The panel's ↵ is [`Self::run_previewed`].
     pub async fn run(&self, text: &str, env: &Env) -> Result<AgendaAnswer, AgendaError> {
         self.run_resolved(text, env, env).await
     }
 
-    /// `text` resolved at `shown`'s clock — the row's — and acted on at `env`'s, ↵'s own.
+    /// `text` resolved at `shown`'s clock, the row's, and acted on at `env`'s, ↵'s own.
     async fn run_resolved(&self, text: &str, shown: &Env, env: &Env) -> Result<AgendaAnswer, AgendaError> {
         if !(self.enabled)() {
             return Err(AgendaError::Disabled);
@@ -346,11 +346,11 @@ impl Agenda {
             AgendaAccess::Restricted => {
                 return Ok(needs_access(query, entity, Access::Restricted));
             }
-            // Never asked — or calendars write-only and this is a read, which full access upgrades.
+            // Never asked, or calendars write-only and this is a read, which full access upgrades.
             AgendaAccess::NotDetermined | AgendaAccess::WriteOnly => {
                 let host = self.host.clone();
                 // The panel steps aside and back on the EventKit thread itself, around the question,
-                // so the prompt is never asked for before the panel has moved — and back through a
+                // so the prompt is never asked for before the panel has moved, and back through a
                 // guard, so an exception across the bridge does not leave it lowered for the session.
                 let granted = self
                     .call(self.prompt_wait, For::Return, move |store| {
@@ -375,13 +375,13 @@ impl Agenda {
             Intent::Remind { title, due } => self.remind(query, title, due, env).await,
         };
         match answer {
-            // Access went between the check and the call — System Settings, mid-session.
+            // Access went between the check and the call: System Settings, mid-session.
             Err(AgendaError::NotAllowed) => Ok(needs_access(text.trim().to_owned(), entity, Access::Denied)),
             other => other,
         }
     }
 
-    /// What macOS says about `entity` now — and, when that changed since it was last asked, the
+    /// What macOS says about `entity` now, and, when that changed since it was last asked, the
     /// store told to look again first (`EventStore::reset`), in the same call. A grant made in
     /// System Settings while Dibs runs is otherwise invisible to a store made before it: the
     /// read went on answering "Nothing on." until a relaunch (bug hunt 030, mini #8).
@@ -440,7 +440,7 @@ impl Agenda {
             entry
         };
         let id = entry.reminder_id;
-        // `false` is a reminder already gone — deleted in Reminders first — which is what undo wanted.
+        // `false` is a reminder already gone, deleted in Reminders first, which is what undo wanted.
         self.call(self.call_wait, For::Return, move |store| store.remove_reminder(&id)).await?.map_err(failure)?;
         self.undo.lock().unwrap().retain(|u| u.token != entry.token);
         Ok(())
@@ -453,7 +453,7 @@ impl Agenda {
 
     /// One call on the EventKit thread, waited for at most `wait`.
     ///
-    /// The thread has room for one call ([`worker`]), so a second is told the calendar is busy —
+    /// The thread has room for one call ([`worker`]), so a second is told the calendar is busy,
     /// except that **↵ waits for a read as you type** rather than being told that: the read is
     /// Dibs's own, made while the user was still typing, and "Calendar is still answering the
     /// last request." was the answer to a request nobody made. It waits as long as a call may take
@@ -470,7 +470,7 @@ impl Agenda {
         };
         match tokio::time::timeout(wait, answer).await {
             Ok(Ok(value)) => Ok(value),
-            // The call panicked — an exception across the bridge — and the thread lived on.
+            // The call panicked, an exception across the bridge, and the thread lived on.
             Ok(Err(_)) => Err(AgendaError::Store("Calendar stopped answering that request.".into())),
             Err(_) => Err(AgendaError::NotAnswering),
         }
@@ -484,7 +484,7 @@ impl Agenda {
         // Every event past what the store sent is counted, as well as what this cut: the store
         // cuts to the limit it was asked for, so the length of what came back cannot say how many
         // there were (bug hunt 030, mini #9). One past the page that the user declined is counted
-        // too — a "more" a little high, never one that hides a day's events.
+        // too, a "more" a little high, never one that hides a day's events.
         let unsent = list.total.saturating_sub(list.events.len());
         let mut events: Vec<CalendarEvent> = list.events.into_iter().filter(going).collect();
         events.sort_by_key(|e| (!e.all_day, e.start));
@@ -525,7 +525,7 @@ impl Agenda {
         Ok(AgendaAnswer::Added { query, title, when, undo_token: token, undo_seconds: UNDO_WINDOW.as_secs() as u32 })
     }
 
-    /// Events in `[from, to)`, cut to `limit` whatever the store sent — and how many there were.
+    /// Events in `[from, to)`, cut to `limit` whatever the store sent, and how many there were.
     async fn events(&self, from: i64, to: i64, limit: usize, who: For) -> Result<store::EventList, AgendaError> {
         let mut list = self.call(self.call_wait, who, move |store| store.events(from, to, limit)).await?.map_err(failure)?;
         list.total = list.total.max(list.events.len());
@@ -538,7 +538,7 @@ impl Agenda {
     ///
     /// **Whose the slot is comes from the one compare-and-swap that found it taken**
     /// (`Worker::try_submit`), never from a count read beside it: a count and then a submit left a
-    /// moment in which a read as you type could take the slot after ↵ had looked — and ↵ was told
+    /// moment in which a read as you type could take the slot after ↵ had looked, and ↵ was told
     /// the calendar is busy. And ↵ is woken only once the slot is free (`Worker::freed`, told after
     /// the slot is given back): a read's own count, dropped inside its call, woke ↵ a moment before.
     async fn submit_after_peeks<T: Send + 'static>(
@@ -580,7 +580,7 @@ static STAMP_KEY: std::sync::LazyLock<std::collections::hash_map::RandomState> =
     std::sync::LazyLock::new(std::collections::hash_map::RandomState::new);
 
 /// A row's stamp: `as_of`, and a check over it, the row's text and the clock settings the text was
-/// read with — any of which, different at ↵, would read the text differently.
+/// read with, any of which, different at ↵, would read the text differently.
 fn stamp(query: &str, as_of: &str, env: &Env) -> PreviewStamp {
     use std::hash::BuildHasher;
     let check = STAMP_KEY.hash_one((query, as_of, env.hour12(), env.locale.as_deref(), env.now.time_zone().iana_name()));
@@ -638,7 +638,7 @@ enum Access {
     Denied,
     /// A profile or Screen Time forbids it.
     Restricted,
-    /// Calendars are write-only — Dibs may add events and not read them — and the user did not
+    /// Calendars are write-only, Dibs may add events and not read them, and the user did not
     /// give full access when asked. "May not use Calendars" was the wrong sentence for it.
     WriteOnly,
 }
@@ -705,7 +705,7 @@ fn due_text(due: Option<&Due>, env: &Env) -> String {
     match due {
         None => "No date".to_owned(),
         Some(Due::On(date)) if *date == env.now.date() => "Today".to_owned(),
-        // The date, not "Tomorrow" — see `on_day`.
+        // The date, not "Tomorrow", see `on_day`.
         Some(Due::On(date)) => crate::answers::time::date_text(*date),
         Some(Due::At(at)) => {
             // Within three hours it reads relative to now, the way `in 20 minutes` was typed; later
@@ -730,8 +730,8 @@ fn row(event: &CalendarEvent, env: &Env, now: i64) -> AgendaEventRow {
         "All day".to_owned()
     } else {
         match (zoned(event.start, env), zoned(event.end, env)) {
-            (Some(start), Some(end)) if start.date() == end.date() => format!("{} – {}", moment(&start, env), moment(&end, env)),
-            (Some(start), Some(end)) => format!("{} – {}", on_day(&start, env), on_day(&end, env)),
+            (Some(start), Some(end)) if start.date() == end.date() => format!("{} \u{2013} {}", moment(&start, env), moment(&end, env)),
+            (Some(start), Some(end)) => format!("{} \u{2013} {}", on_day(&start, env), on_day(&end, env)),
             _ => String::new(),
         }
     };
@@ -854,7 +854,7 @@ mod tests {
         let AgendaAnswer::Day { events, title, .. } = answer else { panic!("{answer:?}") };
         assert_eq!(title, "Today, Tue 27 Oct");
         assert_eq!(events.iter().map(|e| e.title.as_str()).collect::<Vec<_>>(), ["Standup"]);
-        assert_eq!(events[0].time, "11:00 AM – 11:15 AM");
+        assert_eq!(events[0].time, "11:00 AM \u{2013} 11:15 AM");
         assert_eq!(h.fake.prompts(), 1);
         assert_eq!((h.host.before.load(Ordering::SeqCst), h.host.after.load(Ordering::SeqCst)), (1, 1));
         // Asked once: the second ↵ reads without a question.
@@ -1093,7 +1093,7 @@ mod tests {
     #[tokio::test]
     async fn a_read_as_you_type_says_it_ended_only_once_the_eventkit_thread_is_free() {
         // A waiting ↵ is told the moment a read as you type ends, and takes the thread then. Told
-        // from inside the read's own call — before the worker gave its one slot back — a ↵ woken at
+        // from inside the read's own call, before the worker gave its one slot back, a ↵ woken at
         // once found the slot still taken and was told the calendar is busy: the answer #14 removed.
         // So the waker here reads the slot as it is woken, on whatever thread wakes it.
         struct Probe {
@@ -1152,7 +1152,7 @@ mod tests {
     #[tokio::test]
     async fn a_reminder_in_twenty_minutes_as_the_clocks_go_back_is_due_twenty_minutes_from_now() {
         // London's clocks went back at 02:00 BST on 25 October 2026. 01:50 BST + 20 minutes is
-        // 01:10 GMT; handed to EventKit as the wall clock's 01:10 it is the first 01:10, BST — forty
+        // 01:10 GMT; handed to EventKit as the wall clock's 01:10 it is the first 01:10, BST, forty
         // minutes in the past.
         let london = env_at("2026-10-25T01:50:00+01:00[Europe/London]");
         let h = harness(FakeEventStore::granted());
@@ -1174,7 +1174,7 @@ mod tests {
 
     #[test]
     fn tomorrow_just_after_midnight_says_which_day_it_is() {
-        // At 00:30 on Wednesday, "tomorrow" is Thursday — the row says the date, so a user who
+        // At 00:30 on Wednesday, "tomorrow" is Thursday, the row says the date, so a user who
         // meant the day they are still awake in sees it before ↵.
         let h = harness(FakeEventStore::granted());
         let late = env_at("2026-10-28T00:30:00[Asia/Dubai]");
@@ -1214,7 +1214,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_moment_the_row_said_that_passed_before_return_is_said_and_nothing_is_added() {
-        // At 20:59:59 "at 9" is tonight's nine. At 21:00:01 the text alone reads tomorrow's 9 AM —
+        // At 20:59:59 "at 9" is tonight's nine. At 21:00:01 the text alone reads tomorrow's 9 AM,
         // which no row said.
         let before = env_at("2026-10-27T20:59:59[Asia/Dubai]");
         let after = env_at("2026-10-27T21:00:01[Asia/Dubai]");

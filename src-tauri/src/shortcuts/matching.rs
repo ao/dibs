@@ -1,10 +1,10 @@
-//! Which shortcuts a query names — pure, so the rules are tests.
+//! Which shortcuts a query names, pure, so the rules are tests.
 //!
 //! ## Prefixes, never a fuzzy match
 //!
 //! All is a list of things the user *has*, and a row there is a claim that the user meant it.
-//! A subsequence matcher claims far too much on a short query — `launcherIpc.ts` measured
-//! nucleo answering `api` with 86 applications on one Mac — and a Shortcut row is worse to
+//! A subsequence matcher claims far too much on a short query, `launcherIpc.ts` measured
+//! nucleo answering `api` with 86 applications on one Mac, and a Shortcut row is worse to
 //! claim by accident than an application, because ↵ on it *runs* something. So a shortcut is
 //! named only by a prefix: of its whole name (`take` → "Take a Break") or of one of its words
 //! (`brea` → "Take a Break"). Under `@shortcuts` the user has said what they are looking for, so
@@ -14,7 +14,7 @@
 //!
 //! `translate bonjour tout le monde` names "Translate" **and** says what to give it: when the
 //! query starts with a shortcut's whole name and then a space, what follows is the shortcut's
-//! input ([`Match::input`]). That is the field-text path — Alfred's keyword-and-argument, without
+//! input ([`Match::input`]). That is the field-text path: Alfred's keyword-and-argument, without
 //! a second field to fill in. A shortcut whose name the query only begins (`transl`) takes no
 //! input, and ↵ runs it with none.
 //!
@@ -26,7 +26,7 @@
 
 use super::list::Shortcut;
 
-/// Shortcut rows in All, at most — fewer than applications (`MIXED_CAPS.apps`, 5), because a
+/// Shortcut rows in All, at most, fewer than applications (`MIXED_CAPS.apps`, 5), because a
 /// shortcut row runs something on ↵.
 pub const ALL_CAP: usize = 3;
 
@@ -112,7 +112,7 @@ pub fn matches(library: &[Shortcut], query: &str, scope: Scope) -> Vec<Match> {
 /// `Some(None)` when the input is past [`MAX_INPUT_BYTES`]. `None` when it is not.
 fn input_after(typed: &str, name: &str) -> Option<Option<String>> {
     // Sliced at the name's own length in bytes, so a case variant of a different length simply
-    // does not match — and `get` makes a slice through a character no match rather than a panic.
+    // does not match, and `get` makes a slice through a character no match rather than a panic.
     let head = typed.get(..name.len())?;
     let rest = typed.get(name.len()..)?.strip_prefix(' ')?;
     if !head.eq_ignore_ascii_case(name) && head.to_lowercase() != name.to_lowercase() {
@@ -185,7 +185,7 @@ mod tests {
         let found = matches(&lib, "translate bonjour tout le monde", Scope::All);
         assert_eq!(names(&found), ["Translate"]);
         assert_eq!(found[0].input.as_deref(), Some("bonjour tout le monde"));
-        // The input is what was typed, its case and inner spacing kept — only the one space after
+        // The input is what was typed, its case and inner spacing kept, only the one space after
         // the name is the separator.
         let found = matches(&lib, "Translate  Hello,  World ", Scope::All);
         assert_eq!(found[0].input.as_deref(), Some(" Hello,  World"));

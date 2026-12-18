@@ -1,13 +1,13 @@
 //! THE DIVERGE-AND-CONVERGE EXPERIMENT.
 //!
 //! Three "devices", each a separate process in a separate container, over one shared volume. Each
-//! writes ONLY into its own `devices/<id>/` prefix. A fourth process — the observer, which wrote
-//! nothing — reads the whole Nest and asserts. The observer is a separate process on purpose:
+//! writes ONLY into its own `devices/<id>/` prefix. A fourth process, the observer, which wrote
+//! nothing, reads the whole Nest and asserts. The observer is a separate process on purpose:
 //! `../dibs-spec/app-docs/superpowers/plans/2026-09-16-dibs-m4-sync.md:158-159` requires the gate's assertions to
 //! come from a third process that wrote none of it, and the M0 lesson at `:44-48` is what happens
 //! when they do not.
 //!
-//! WHAT THIS IS NOT. There is no sync code in Dibs — 21 specs, all `missing`, zero lines. This
+//! WHAT THIS IS NOT. There is no sync code in Dibs: 21 specs, all `missing`, zero lines. This
 //! experiment therefore tests the TEST APPROACH against an executable model of the design, not the
 //! product. A green run here says "this is how the real merge can be tested, and these cases are
 //! reachable without a GUI and without macOS". It does not say sync works.
@@ -53,7 +53,7 @@ fn clip(hash: &str, id: &str, count: i64, first: &str, last: &str, lamport: u64,
 }
 
 /// The record `DIBS-496` criterion 6 describes: a secret clip contributes a ROW and zero bytes of
-/// `clip_flavors`, and its preview field equals the clip's NAME. Note that the row still travels —
+/// `clip_flavors`, and its preview field equals the clip's NAME. Note that the row still travels:
 /// "a secret clip contributes nothing" is not what any document says, and whether the row should
 /// travel at all is `DIBS-496` OQ3 and `DIBS-M60` OQ3, both open.
 fn secret_clip(hash: &str, id: &str, name: &str, lamport: u64) -> Insert {
@@ -442,7 +442,7 @@ pub fn observe(nest: &Path, phase: u32) -> i32 {
             "the completeness signal this harness proposes, exercised by separate processes",
         );
 
-        // `DIBS-M64`'s horizon, with an INJECTED now rather than a clock — which is why no container
+        // `DIBS-M64`'s horizon, with an INJECTED now rather than a clock, which is why no container
         // clock had to be moved for it. Moving a container's clock is unsafe anyway: it is not
         // namespaced (see the README).
         let mut pruned_at_365 = history.clone();
@@ -474,7 +474,7 @@ pub fn observe(nest: &Path, phase: u32) -> i32 {
     println!("---");
     println!("CHECKS pass={} fail={}", c.pass, c.fail);
     if c.fail == 0 {
-        println!("RESULT PASS (phase {phase}) — and see the harness README for what this does NOT prove");
+        println!("RESULT PASS (phase {phase}), and see the harness README for what this does NOT prove");
         0
     } else {
         println!("RESULT FAIL (phase {phase})");

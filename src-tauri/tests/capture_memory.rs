@@ -1,4 +1,4 @@
-//! What classifying a copy allocates, measured — in a test binary of its own, because the
+//! What classifying a copy allocates, measured, in a test binary of its own, because the
 //! measurement is a global allocator, and in the library's test binary it would count ~1,900
 //! other tests' allocations running beside it (`store::clips`'s RSS note is the same argument).
 //!

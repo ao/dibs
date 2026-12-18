@@ -2,7 +2,7 @@
 import type { InstanceNoticeKind } from "./InstanceNoticeKind";
 
 /**
- * Which build is running, when it is not the one the user last asked for — carried to a
+ * Which build is running, when it is not the one the user last asked for, carried to a
  * banner in the hub (`InstanceNoticeBanner.tsx`), the `HotkeyConflict` pattern (AGENTS.md
  * §1.1: a failure the user can act on reaches the screen, not the log).
  */
@@ -12,13 +12,13 @@ export type InstanceNotice = { kind: InstanceNoticeKind,
  */
 other: string, 
 /**
- * This build's log file, or empty when it has none — then the banner offers no reveal.
+ * This build's log file, or empty when it has none, then the banner offers no reveal.
  */
 logPath: string, 
 /**
  * Set when the build that came back is the previous version, running from the copy an
  * update moved aside (`updates::is_previous_version_copy`), to that version: the failed
  * successor is the update, which is now what Applications holds, and the fix is to reinstall
- * *this* version — so the banner names it.
+ * *this* version, so the banner names it.
  */
 previousVersion: string | null, };

@@ -1,4 +1,4 @@
-//! Image thumbnails for the list — spec §7.1 step 8 ("thumbnails inline") and
+//! Image thumbnails for the list, spec §7.1 step 8 ("thumbnails inline") and
 //! §15.5.2.
 //!
 //! Without this an image clip renders as a blank mark: the frontend's
@@ -30,13 +30,13 @@
 //!
 //! `classify::image_dimensions` deliberately reads a header rather than
 //! decoding, to keep a decoder's CVE surface off a path that runs on every copy.
-//! A thumbnail cannot be made that way — pixels have to be decoded — so this
+//! A thumbnail cannot be made that way, pixels have to be decoded, so this
 //! module carries the risk explicitly and narrows it:
 //!
 //! - **The formats macOS actually uses.** PNG, JPEG, **TIFF**, GIF and BMP, via
 //!   the `image` crate. TIFF is the one that made this necessary rather than
 //!   nice: macOS frequently declares `public.tiff` *ahead* of PNG on the
-//!   pasteboard, so a PNG-only decoder silently missed most screenshots — which
+//!   pasteboard, so a PNG-only decoder silently missed most screenshots, which
 //!   was the reported symptom. HEIC and WebP are still `None`: neither has a
 //!   decoder in the tree, and HEIC's would be a whole new codec (and a whole new
 //!   CVE feed) for a format that macOS puts on the pasteboard alongside a TIFF
@@ -48,7 +48,7 @@
 //! - **Bounded before it starts, twice.** The header parse gates on
 //!   [`MAX_SOURCE_PIXELS`] *before* a decoder is even constructed, so a declared
 //!   20000×20000 image costs one comparison instead of a 1.6 GB allocation. The
-//!   decoder's own `dimensions()` — also header-only — is then checked against
+//!   decoder's own `dimensions()`, also header-only, is then checked against
 //!   the same budget, so a container whose outer header disagrees with the image
 //!   it holds cannot slip a bomb through. `image`'s own `Limits` is set as a
 //!   third backstop for a decoder that would allocate beyond what its pixel
@@ -56,9 +56,9 @@
 //! - **A panic costs the thumbnail, not the clip.** The decode runs inside
 //!   `catch_unwind`, which the release profile's `panic = "unwind"` (see
 //!   `Cargo.toml`) keeps effective. Without it, one hostile image would lose the
-//!   whole clip — the user pressed ⌘C and would get nothing.
+//!   whole clip, the user pressed ⌘C and would get nothing.
 //! - **After the gate, always.** Every entry point here is reached from
-//!   `classify::extract_meta`, which the pipeline calls at step 8 — after the
+//!   `classify::extract_meta`, which the pipeline calls at step 8, after the
 //!   privacy gate cleared the flavor at step 2 and after the content filter at
 //!   step 7. This module never touches a pasteboard; it is handed bytes the gate
 //!   already permitted.
@@ -71,7 +71,7 @@
 //! [`MAX_EDGE_PX`] to [`MAX_DATA_URL_BYTES`] is only possible because the output
 //! size of a *stored* deflate stream is a closed-form function of the pixel
 //! count. A real compressor's output is data-dependent, so the same relationship
-//! would become a runtime hope — a thumbnail that quietly failed the length check
+//! would become a runtime hope, a thumbnail that quietly failed the length check
 //! for one screenshot in a thousand, which is the exact failure mode this project
 //! keeps designing against.
 //!
@@ -84,7 +84,7 @@
 /// 48 px is sized for the job it does: the list's mark is 30×21 CSS px with
 /// `object-fit: cover` (`clipboard.css`), so 48 px covers it on a Retina display
 /// with room to spare, and every pixel beyond that is paid for in *every* row of
-/// *every* query. Growing this to serve the preview pane is the wrong lever —
+/// *every* query. Growing this to serve the preview pane is the wrong lever,
 /// with a stored-deflate PNG the cost is quadratic in the edge, and a sharp
 /// preview should come from the clip's real flavor bytes on demand (spec §15.5.7
 /// already says the detail pane reads the real flavor), not from a fatter base64
@@ -95,7 +95,7 @@ pub const MAX_EDGE_PX: u32 = 48;
 /// would exceed it is dropped rather than stored.
 ///
 /// 16 KiB is roughly 1.3× the worst case [`MAX_EDGE_PX`] can produce, so it is a
-/// backstop rather than the operative limit — the point is that no future change
+/// backstop rather than the operative limit, the point is that no future change
 /// to the encoder or the edge can quietly put 200 KB in a row. At the worst case
 /// a full 999-clip history of nothing but images costs ~12 MB of `meta_json`,
 /// which is 0.6% of the shipped 2 GiB byte budget.
@@ -103,11 +103,11 @@ pub const MAX_DATA_URL_BYTES: usize = 16 * 1024;
 
 /// The largest source image this module will decode, in pixels.
 ///
-/// **A 6K frame — 6016×3384, the native resolution of Apple's Studio Display and
+/// **A 6K frame: 6016×3384, the native resolution of Apple's Studio Display and
 /// Pro Display XDR.** It was a 4K frame, and that was set from the wrong premise:
 /// "covers every built-in Mac display" is not the bound that matters, because the
 /// most common large image a Mac user copies is a *full-screen grab*, and on this
-/// machine that is 6016×3384 — 2.45× over a 4K cap. The log said so plainly, four
+/// machine that is 6016×3384: 2.45× over a 4K cap. The log said so plainly, four
 /// times in one session:
 ///
 /// ```text
@@ -122,9 +122,9 @@ pub const MAX_DATA_URL_BYTES: usize = 16 * 1024;
 /// The cost being bounded is transient but real: the decoder materialises the whole
 /// frame, so at this cap an 8-bit image is ~81 MB of peak allocation and a 16-bit
 /// one ~244 MB (the wide buffer plus the RGBA8 it narrows to). Both are a fraction
-/// of a second of work on the poller's task — which
+/// of a second of work on the poller's task, which
 /// [`poller::start`](crate::capture::poller::start) explicitly asks callers to keep
-/// short — and both are freed before the next poll. Above the cap there is still no
+/// short, and both are freed before the next poll. Above the cap there is still no
 /// thumbnail, and that remains the correct trade: an 8K grab still stores, still
 /// pastes and still searches.
 pub const MAX_SOURCE_PIXELS: u64 = 6016 * 3384;
@@ -160,7 +160,7 @@ pub(crate) const fn worst_case_data_url_len(edge: u32) -> usize {
 
 // The two budgets must agree. If they ever do not, the symptom without this
 // would be every thumbnail silently failing the length check at the end of
-// `data_url` — a feature that quietly stops working, which is the failure mode
+// `data_url`: a feature that quietly stops working, which is the failure mode
 // this project keeps designing against.
 const _: () = assert!(worst_case_data_url_len(MAX_EDGE_PX) <= MAX_DATA_URL_BYTES);
 
@@ -169,17 +169,17 @@ const _: () = assert!(worst_case_data_url_len(MAX_EDGE_PX) <= MAX_DATA_URL_BYTES
 /// `None` is an ordinary answer, not a failure: the format is not one of the
 /// five this build decodes, the image is larger than [`MAX_SOURCE_PIXELS`], the
 /// bytes are truncated or malformed, or the decoder panicked. In every case the
-/// clip is stored and pasteable and simply has no thumbnail — a missing mark is
+/// clip is stored and pasteable and simply has no thumbnail, a missing mark is
 /// a cosmetic loss, and anything louder would mean a hostile image could cost
 /// the user a copy.
 ///
-/// **Only ever called with bytes the privacy gate already cleared** — see this
+/// **Only ever called with bytes the privacy gate already cleared**: see this
 /// module's header.
 pub fn data_url(bytes: &[u8]) -> Option<String> {
     // The header parse first, so an implausibly large image is refused for the
     // price of a comparison, before a decoder object exists. `image_dimensions`
     // covers exactly the five formats `is_supported` admits, so this doubles as
-    // the format check — HEIC and anything unrecognised stop here having cost a
+    // the format check: HEIC and anything unrecognised stop here having cost a
     // handful of magic-byte comparisons.
     let (width, height) = crate::capture::classify::image_dimensions("", bytes)?;
     if !within_source_budget(width, height) {
@@ -190,7 +190,7 @@ pub fn data_url(bytes: &[u8]) -> Option<String> {
     let (rgba, w, h) = decode_and_downscale(bytes, MAX_EDGE_PX)?;
     let url = to_data_url(&encode_png(&rgba, w, h));
 
-    // Unreachable while the `const` assertion above holds — kept because a
+    // Unreachable while the `const` assertion above holds, kept because a
     // bound that is only true by construction stops being true the moment
     // someone changes the construction.
     if url.len() > MAX_DATA_URL_BYTES {
@@ -212,7 +212,7 @@ fn within_source_budget(width: u32, height: u32) -> bool {
     u64::from(width) * u64::from(height) <= MAX_SOURCE_PIXELS
 }
 
-/// The formats this module decodes — the same five `Cargo.toml` enables.
+/// The formats this module decodes, the same five `Cargo.toml` enables.
 ///
 /// Stated as an allowlist rather than inferred from the enabled features, for two
 /// reasons. `ImageReader::with_guessed_format` recognises magic bytes for formats
@@ -245,8 +245,8 @@ fn decoder_limits() -> image::Limits {
 
 /// Decode `bytes` and box-average them down to fit `max_edge`.
 ///
-/// Both halves live in one function so the decoded image — up to
-/// [`MAX_SOURCE_PIXELS`] × 4 bytes of it — is borrowed rather than copied out,
+/// Both halves live in one function so the decoded image, up to
+/// [`MAX_SOURCE_PIXELS`] × 4 bytes of it, is borrowed rather than copied out,
 /// and so the `catch_unwind` covers the decoder without the caller having to
 /// remember it.
 fn decode_and_downscale(bytes: &[u8], max_edge: u32) -> Option<(Vec<u8>, u32, u32)> {
@@ -270,8 +270,8 @@ fn decode_and_downscale(bytes: &[u8], max_edge: u32) -> Option<(Vec<u8>, u32, u3
         // Header-only, and the second of the two area gates. The first read this
         // file's own outer header in `classify::image_dimensions`; this one asks
         // the decoder, so a container whose header disagrees with the image it
-        // actually holds — a TIFF whose first directory understates its page,
-        // say — cannot get a 20000×20000 frame allocated.
+        // actually holds, a TIFF whose first directory understates its page,
+        // say, cannot get a 20000×20000 frame allocated.
         let decoder = reader.into_decoder().ok()?;
         let (declared_w, declared_h) = decoder.dimensions();
         if !within_source_budget(declared_w, declared_h) {
@@ -318,7 +318,7 @@ fn decode_and_downscale(bytes: &[u8], max_edge: u32) -> Option<(Vec<u8>, u32, u3
 /// Target dimensions: the source, scaled so its longest edge is `max_edge`.
 ///
 /// `None` for a degenerate image. Aspect ratio is preserved, and neither edge is
-/// ever rounded down to zero — a 4000×3 banner becomes 48×1 rather than 48×0,
+/// ever rounded down to zero, a 4000×3 banner becomes 48×1 rather than 48×0,
 /// which no decoder would accept.
 fn fit(width: u32, height: u32, max_edge: u32) -> Option<(u32, u32)> {
     if width == 0 || height == 0 || max_edge == 0 {
@@ -341,8 +341,8 @@ fn fit(width: u32, height: u32, max_edge: u32) -> Option<(u32, u32)> {
 /// Averaging rather than nearest-neighbour sampling because a thumbnail is
 /// mostly *recognised*, not read: dropping 99% of the pixels of a screenshot of
 /// text produces aliased noise, while averaging produces the grey block a user
-/// recognises as a page of text. The boxes tile the source exactly — each source
-/// pixel contributes to one destination pixel — so no pixel is counted twice and
+/// recognises as a page of text. The boxes tile the source exactly, each source
+/// pixel contributes to one destination pixel, so no pixel is counted twice and
 /// none is skipped.
 ///
 /// Alpha is averaged alongside the colour channels rather than composited onto a
@@ -385,7 +385,7 @@ fn downscale(src: &[u8], src_w: u32, src_h: u32, dst_w: u32, dst_h: u32) -> Vec<
 /// Encode 8-bit RGBA pixels as a PNG.
 ///
 /// Colour type 6 (RGBA) with no interlacing and the `None` row filter, in a
-/// single uncompressed zlib stream — the simplest thing a conforming decoder
+/// single uncompressed zlib stream, the simplest thing a conforming decoder
 /// must accept. See the module header for why nothing here compresses.
 fn encode_png(rgba: &[u8], width: u32, height: u32) -> Vec<u8> {
     let mut raw = Vec::with_capacity(height as usize * (1 + width as usize * 4));
@@ -505,8 +505,8 @@ fn to_data_url(png: &[u8]) -> String {
 /// [`classify`](crate::capture::classify) and
 /// [`pipeline`](crate::capture::pipeline).
 ///
-/// The fixtures those modules already have are *headers* — enough to read
-/// dimensions from, and rejected by any decoder — so a thumbnail test needs
+/// The fixtures those modules already have are *headers*, enough to read
+/// dimensions from, and rejected by any decoder, so a thumbnail test needs
 /// something a decoder will actually accept. Built with this module's own
 /// encoder, which is only sound because the round-trip test verifies that
 /// encoder against a real decoder rather than against itself.
@@ -534,7 +534,7 @@ pub(crate) fn png_fixture(width: u32, height: u32) -> Vec<u8> {
 /// would declare it under.
 ///
 /// Shared with [`pipeline`](crate::capture::pipeline)'s privacy tests, which have
-/// to prove that *no* format's bytes are decoded for a clip the gate refused — a
+/// to prove that *no* format's bytes are decoded for a clip the gate refused, a
 /// list that only named PNG went stale the moment TIFF was added, and this is the
 /// one place that cannot.
 ///
@@ -626,7 +626,7 @@ mod tests {
     ///
     /// Built by surgery on a real three-component JPEG, because the only JPEG
     /// encoder in the tree writes RGB and Luma. The scan data is therefore
-    /// inconsistent with the header it now carries — which is the point. The
+    /// inconsistent with the header it now carries, which is the point. The
     /// property under test is not "CMYK renders" but "a decoder handed a colour
     /// model and a component count it cannot reconcile returns an error", and an
     /// inconsistent file exercises that harder than a well-formed one.
@@ -634,7 +634,7 @@ mod tests {
         let jpeg = fixture(image::ImageFormat::Jpeg, width, height);
 
         let mut out = jpeg[..2].to_vec();
-        // APP14 "Adobe", transform 0 — the marker that says "these components are
+        // APP14 "Adobe", transform 0, the marker that says "these components are
         // CMYK, not YCbCr".
         out.extend_from_slice(&[0xFF, 0xEE, 0x00, 0x0E]);
         out.extend_from_slice(b"Adobe\x00\x64\x00\x00\x00\x00\x00");
@@ -739,7 +739,7 @@ mod tests {
     #[test]
     fn a_png_wide_enough_to_need_several_stored_blocks_still_decodes() {
         // A stored deflate block holds 65,535 bytes. Anything larger needs a
-        // second block, and only the last may set BFINAL — get that wrong and
+        // second block, and only the last may set BFINAL, get that wrong and
         // the failure appears only for large images.
         let width = 300;
         let height = 200;
@@ -788,10 +788,10 @@ mod tests {
     fn the_thumbnail_is_the_same_size_whatever_the_source_format_was() {
         // The byte budget is what makes this module safe to run on every row of
         // every query, and it is a property of the *output* encoder. A JPEG
-        // source must not cost more `meta_json` than a PNG one — if it did, the
+        // source must not cost more `meta_json` than a PNG one, if it did, the
         // `const` assertion tying MAX_EDGE_PX to MAX_DATA_URL_BYTES would be
         // guarding one format and missing four.
-        // A square source, so every format lands on a 48×48 output — the largest
+        // A square source, so every format lands on a 48×48 output, the largest
         // MAX_EDGE_PX admits. A stored deflate stream's length depends only on
         // the pixel count, so this is an equality rather than a bound, and
         // `worst_case_data_url_len` is exactly tight rather than conservative.
@@ -847,7 +847,7 @@ mod tests {
     #[test]
     fn a_jpeg_declaring_a_colour_model_this_build_cannot_convert_fails_soft() {
         // Adobe apps and scanners put CMYK and YCCK JPEGs on the pasteboard. What
-        // must hold is not that they render — the tree has no CMYK conversion —
+        // must hold is not that they render, the tree has no CMYK conversion,
         // but that a decoder handed four components with three components' worth
         // of tables answers with an error. A panic here would cost the clip, and
         // an unbounded loop would stall the poller.
@@ -917,12 +917,12 @@ mod tests {
                 "{format:?} does not decode at all, so the sweep proved nothing"
             );
             // And the other way round: a decoder that answered for most prefixes
-            // would be inventing pixels, not decoding them. Half is generous —
+            // would be inventing pixels, not decoding them. Half is generous:
             // BMP is the loosest, because its pixel data is uncompressed and a
             // truncated run is indistinguishable from a short one.
             assert!(
                 produced * 2 <= sampled,
-                "{format:?}: {produced} of {sampled} truncations decoded — \
+                "{format:?}: {produced} of {sampled} truncations decoded, \
                  the decoder is guessing"
             );
         }
@@ -931,7 +931,7 @@ mod tests {
     #[test]
     fn a_header_declaring_an_enormous_image_is_refused_in_every_format() {
         // The property that keeps a decoder bomb cheap. Each fixture below is a
-        // *header* claiming 20000×20000 — 400 megapixels, 1.6 GB as RGBA — with
+        // *header* claiming 20000×20000, 400 megapixels, 1.6 GB as RGBA, with
         // no pixel data behind it. A pipeline that decoded first and checked the
         // budget afterwards would have to allocate that to fail this test.
         let mut png = png_fixture(1, 1);
@@ -957,7 +957,7 @@ mod tests {
             ("TIFF", tiff_header_only(20_000, 20_000)),
             ("BMP", bmp_header_only(20_000, 20_000)),
         ] {
-            // The gate is `image_dimensions`, so the size must be *readable* —
+            // The gate is `image_dimensions`, so the size must be *readable*,
             // a fixture that merely failed to parse would pass this test for the
             // wrong reason and leave the budget untested.
             assert_eq!(
@@ -1034,7 +1034,7 @@ mod tests {
 
     #[test]
     fn an_image_already_smaller_than_the_max_edge_is_not_upscaled() {
-        // Upscaling costs bytes in every row and adds no information — the
+        // Upscaling costs bytes in every row and adds no information, the
         // renderer can stretch a 12×12 icon just as well.
         let (_, w, h) = decode_thumbnail(&png_fixture(12, 9));
 
@@ -1072,7 +1072,7 @@ mod tests {
         // would mean building a 33 MB fixture inside a unit test.
         // The case that made the cap wrong, and the reason this test now leads with
         // it: the user reported "image did not paste", and the log said
-        // `no thumbnail for a 6016×3384 image: over the pixel budget` — four times.
+        // `no thumbnail for a 6016×3384 image: over the pixel budget`: four times.
         // Every screenshot they took drew a row with no picture on it. A 4K cap
         // "covers every built-in Mac display" and still misses the single most
         // common large clip there is.
@@ -1100,7 +1100,7 @@ mod tests {
     #[test]
     fn every_truncation_of_a_png_is_either_refused_or_a_valid_thumbnail() {
         // Any application can put anything on the pasteboard, so these bytes
-        // are attacker-influenced, and a crash here would cost the *clip* —
+        // are attacker-influenced, and a crash here would cost the *clip*,
         // the user pressed ⌘C and would get nothing.
         //
         // The property is deliberately not "a truncated image is refused":
@@ -1131,7 +1131,7 @@ mod tests {
         assert!(produced > 0, "not one truncation decoded, so nothing was exercised");
         assert!(
             produced < png.len() / 2,
-            "{produced} of {} truncations decoded — the decoder is guessing",
+            "{produced} of {} truncations decoded, the decoder is guessing",
             png.len()
         );
     }
@@ -1157,7 +1157,7 @@ mod tests {
         // WebP and HEIC are the two a browser or a modern iPhone puts on a
         // pasteboard, and neither has a decoder in the tree. `is_supported` is
         // what makes that a decision rather than an `Unsupported` error deep
-        // inside the crate — and `image_dimensions` refuses them one step
+        // inside the crate, and `image_dimensions` refuses them one step
         // earlier still, which is why these cost four magic bytes.
         let webp = b"RIFF\x24\x00\x00\x00WEBPVP8 ".to_vec();
         let heic = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00heicmif1".to_vec();

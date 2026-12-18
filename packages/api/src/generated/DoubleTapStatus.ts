@@ -5,7 +5,7 @@
  *
  * Four facts rather than one verdict, because each has its own sentence and its own
  * remedy: switched off; waiting for Accessibility (the taps are only watched once it is
- * granted — `platform::macos::double_tap`); starting (granted, monitors not installed yet,
+ * granted: `platform::macos::double_tap`); starting (granted, monitors not installed yet,
  * up to one poll); or paused because an app is protecting the keyboard, where only the chord
  * works. Which sentence to show is the front end's call (`DoubleTapStatus.tsx`).
  */

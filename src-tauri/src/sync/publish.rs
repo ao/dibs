@@ -1,6 +1,6 @@
 //! Publishing an object: the guard that makes the exclusive-path rule real.
 //!
-//! Pure in the sense that matters — no clock, no filesystem. Every byte that leaves here goes
+//! Pure in the sense that matters, no clock, no filesystem. Every byte that leaves here goes
 //! through a [`Nest`], and the one in a test is in memory. (Sealing draws a random salt; that is
 //! `crypto`'s one impurity, reached through [`crypto::seal`].)
 //!
@@ -43,10 +43,10 @@
 //! review's item #13). But a whole object is linked into place in one step, here and by every
 //! provider that downloads to a temporary first, so a blob ON this Mac and short of its length is
 //! cut, not arriving. It is replaced like any other blob that does not open: its name is its
-//! content, so replacing it changes nobody's history. (Only an iCloud placeholder — not on this Mac
-//! at all — is left for the provider to finish.)
+//! content, so replacing it changes nobody's history. (Only an iCloud placeholder, not on this Mac
+//! at all, is left for the provider to finish.)
 //!
-//! A re-publish re-sealed after a restart — the case byte comparison got wrong — now reads as what
+//! A re-publish re-sealed after a restart, the case byte comparison got wrong, now reads as what
 //! it is: the same plaintext, success.
 
 use super::backend::{Nest, NestError};
@@ -60,10 +60,10 @@ pub enum Published {
     /// The object was written and published. The ordinary case.
     Written,
     /// The object was already there holding the same plaintext, so nothing was written and the
-    /// operation is a success: this device resuming its own interrupted publish — re-sealed or not.
+    /// operation is a success: this device resuming its own interrupted publish, re-sealed or not.
     AlreadyPresent,
-    /// A blob was there and did not open — damaged, truncated by a provider that will not finish,
-    /// or not sealed with this Nest's secret — so it was removed and ours linked in its place. Its
+    /// A blob was there and did not open, damaged, truncated by a provider that will not finish,
+    /// or not sealed with this Nest's secret, so it was removed and ours linked in its place. Its
     /// name is a function of its content, so a damaged one is of use to nobody, and replacing it
     /// changes no one's history. Or a segment of this device's own was there and short, on this
     /// Mac: its own torn write, replaced whole (the providers re-check's #3).
@@ -75,9 +75,9 @@ pub enum Published {
 /// Refuses, in this order:
 ///
 /// 1. a key this device may not write, before touching the backend;
-/// 2. a key under this device's own prefix that already holds a DIFFERENT plaintext — a
+/// 2. a key under this device's own prefix that already holds a DIFFERENT plaintext, a
 ///    [`SyncError::DeviceIdentityConflict`];
-/// 3. a blob name already holding a different plaintext — a [`SyncError::BlobCollision`], which is
+/// 3. a blob name already holding a different plaintext, a [`SyncError::BlobCollision`], which is
 ///    reachable now (and only by something writing the wrong bytes under a content-derived name).
 pub fn publish(
     nest: &dyn Nest,
@@ -134,8 +134,8 @@ fn settle_existing(
     // Bounded, never through a link (`Nest::get`): the path is ours to name, the bytes are anyone's.
     let existing = match nest.get(object) {
         Ok(bytes) => Some(bytes),
-        // Listed but not readable yet: an iCloud placeholder. For a blob — this Mac's own copy,
-        // evicted to the cloud — the content is the content; for our own segment it is a question for the next round.
+        // Listed but not readable yet: an iCloud placeholder. For a blob, this Mac's own copy,
+        // evicted to the cloud, the content is the content; for our own segment it is a question for the next round.
         Err(NestError::NotDownloaded { .. } | NestError::EvictedDuringRead { .. }) if blob => {
             return Ok(Published::AlreadyPresent);
         }
@@ -153,7 +153,7 @@ fn settle_existing(
         Ok(theirs) if theirs == plaintext => Ok(Published::AlreadyPresent),
         Ok(_) if blob => Err(SyncError::BlobCollision { key: object.to_string() }),
         Ok(_) => Err(SyncError::DeviceIdentityConflict { key: object.to_string() }),
-        // Short, and on this Mac (a placeholder answered above): this device's own write, torn —
+        // Short, and on this Mac (a placeholder answered above): this device's own write, torn,
         // a share's `O_EXCL` copy cut by a dropped connection, a sleep or a quit (the providers
         // re-check's #3). Every key under this device's prefix has one writer, this one, so nobody
         // else's write is in progress there; and no Mac read a record of it, since none of a
@@ -164,7 +164,7 @@ fn settle_existing(
             nest.link(temp, object)?;
             Ok(Published::Repaired)
         }
-        // A blob on this Mac and short — cut, not arriving — falls through to the repair below.
+        // A blob on this Mac and short, cut, not arriving, falls through to the repair below.
         Err(_) if blob => {
             // Damaged, forged, or another key's: nobody can use it, and its name is the content's,
             // so put the real content there. Removing a blob is the one removal of an object this
@@ -185,13 +185,13 @@ fn settle_existing(
 ///   and a counter that restarted at 40 while the Nest holds 43 segments would try to publish over
 ///   three sealed objects.
 /// * **`floor`**, this device's own durable "next segment" (`sync/persist.rs`): the Nest can lose
-///   objects — "Erase synced data" removes this device's prefix, a user tidies the folder, a
-///   provider loses a file — and a listing that restarted at 0 would re-use numbers peers have
+///   objects, "Erase synced data" removes this device's prefix, a user tidies the folder, a
+///   provider loses a file, and a listing that restarted at 0 would re-use numbers peers have
 ///   already read to the end. A peer whose resume point says "40 records of `log-000000` read" would
 ///   skip the first 40 records of a new `log-000000`. (The resume point is bound to the object's
 ///   salt as well, so a peer would notice; this keeps the number from being re-used at all.)
 ///
-/// Returns `None` if the series is full, rather than wrapping — a wrapped counter is a publish over
+/// Returns `None` if the series is full, rather than wrapping, a wrapped counter is a publish over
 /// segment 0.
 pub fn next_segment(
     nest: &dyn Nest,
@@ -342,7 +342,7 @@ mod tests {
         let nest = FakeNest::new();
         let (a, k) = (device_a(), nest_key());
         let object = keys::blob_key(&a, &k.blob_name("sha-content")).expect("formats");
-        // An earlier seal of the same plaintext — this Mac's own publish, cut short by a crash and
+        // An earlier seal of the same plaintext, this Mac's own publish, cut short by a crash and
         // resumed (each Mac publishes its own copy of a blob since providers.md R15): different
         // bytes, same content.
         nest.preload(&object, &crypto::seal(&k, &object, b"the content").expect("sealed"));
@@ -381,7 +381,7 @@ mod tests {
         assert_eq!(publish(&nest, &a, &k, &other, b"x").expect("ok"), Published::Repaired);
 
         // A blob on this Mac and shorter than its contents (review item #13): no provider is still
-        // writing it here — a whole object is linked into place in one step — so it is replaced,
+        // writing it here, a whole object is linked into place in one step, so it is replaced,
         // and the Macs waiting for it get it. An iCloud placeholder is a different thing, below.
         let truncated = keys::blob_key(&a, &"12".repeat(32)).expect("formats");
         let whole = crypto::seal(&k, &truncated, &vec![9u8; 100_000]).expect("sealed");

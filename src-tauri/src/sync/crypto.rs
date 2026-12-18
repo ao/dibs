@@ -5,11 +5,11 @@
 //! target: `aws-lc-rs` is already compiled into the app for TLS, and its ChaCha20-Poly1305, HKDF,
 //! HMAC and random number generator are what this file is built from.
 //!
-//! # WHY NOT `age` ANY MORE — the ruling of 2026-10-28
+//! # WHY NOT `age` ANY MORE, the ruling of 2026-10-28
 //!
 //! The first version sealed every object with `age` to each device's X25519 public key. `age`'s
 //! own documentation is explicit that this is not authentication: *anyone who knows a recipient
-//! can encrypt a file to it*, and a Nest's recipients are public by design — they sat in
+//! can encrypt a file to it*, and a Nest's recipients are public by design, they sat in
 //! `meta/devices/` in the clear. So anyone with write access to the synced folder (a shared iCloud
 //! folder's other members, a sync client gone wrong, malware with Drive access but not Keychain
 //! access) could write a segment every Mac would decrypt, believe and merge. The record framing
@@ -17,8 +17,8 @@
 //!
 //! The fix is a SHARED SECRET. Every object is sealed with a key derived from one 128-bit secret
 //! that only the owner's Macs hold, using an AEAD whose tag a party without the secret cannot
-//! produce. That makes a forged, altered or relocated object fail to open — the same check that
-//! decrypts it — with no signature, no per-device key pair and no registry of public keys.
+//! produce. That makes a forged, altered or relocated object fail to open, the same check that
+//! decrypts it, with no signature, no per-device key pair and no registry of public keys.
 //!
 //! The cost is stated, not hidden: every Mac holding the secret can write an object any other Mac
 //! accepts. That is the right trust boundary for one person's own Macs, and it is the same one
@@ -45,24 +45,24 @@
 //! # THE ENVELOPE
 //!
 //! ```text
-//! HEADER — 56 bytes, authenticated as associated data by every chunk
+//! HEADER: 56 bytes, authenticated as associated data by every chunk
 //!   0   8  magic        b"DIBNEST2"
 //!   8   8  key id       which secret sealed it
 //!  16  32  salt         random, per object
 //!  48   8  inner length u64 LE, the PADDED length of what the chunks hold (below)
-//! INNER — what the chunks encrypt, `padded_len(8 + n)` bytes for an n-byte plaintext
-//!   0   8  length       u64 LE, the plaintext's own byte count — inside the encryption
+//! INNER, what the chunks encrypt, `padded_len(8 + n)` bytes for an n-byte plaintext
+//!   0   8  length       u64 LE, the plaintext's own byte count, inside the encryption
 //!   8   n  plaintext
 //!   …      zeros, to the padded length
-//! CHUNKS — max(1, ⌈inner length / 64 KiB⌉) of them
+//! CHUNKS, max(1, ⌈inner length / 64 KiB⌉) of them
 //!   ciphertext (64 KiB, the last may be shorter) ‖ 16-byte Poly1305 tag
 //!   nonce = chunk index, u64 BE in bytes 3..11 ‖ 0x01 if last else 0x00
 //! ```
 //!
 //! The 64 KiB chunk and the last-chunk flag are `age`'s STREAM construction, kept on purpose: a
 //! download in flight still yields every whole chunk that has arrived. (The engine no longer
-//! APPLIES a segment's prefix — a cut needs no secret, and what it cuts off may be the undoing of
-//! what it leaves — but a prefix still opens, and the record layer still frames it.)
+//! APPLIES a segment's prefix, a cut needs no secret, and what it cuts off may be the undoing of
+//! what it leaves, but a prefix still opens, and the record layer still frames it.)
 //!
 //! The magic and every label in the table above took Dibs's name once, in 0.5.1, keeping their
 //! width and their version numbers. Nothing had to be re-keyed or read twice: no object had ever
@@ -70,32 +70,32 @@
 //! (no sync folder and no sync key, checked 2026-12-08). From here they are a format again, frozen
 //! because two builds on two Macs read each other's objects.
 //!
-//! # PADDING — what the length of a file says (review item #10, 2026-10-29)
+//! # PADDING: what the length of a file says (review item #10, 2026-10-29)
 //!
 //! Version 1 of the envelope, `DIBNEST1`, declared the plaintext's exact length in the clear, and a
 //! text clip rides in a segment twice (preview and inline), so a password's length could be read
 //! off the folder to a few bytes.
 //! Now the exact length is inside the first chunk and the object is padded: to [`MIN_PADDED_BYTES`]
 //! below it, and above it to Padmé's buckets (Nikitin et al., "Reducing Metadata Leakage from
-//! Encrypted Files and Communication with PURBs", 2019) — the length is rounded up so that only its
+//! Encrypted Files and Communication with PURBs", 2019), the length is rounded up so that only its
 //! top `⌊log2 E⌋ + 1` bits survive, where `E = ⌊log2 L⌋`, which leaks O(log log L) bits and costs at
 //! most 6.25 % above 1 KiB (3.2 % above 64 KiB). Every clip, registry entry and retirement under
-//! 1 KiB — nearly all of them — is one size; an image's size says which of about 16 steps per
+//! 1 KiB, nearly all of them, is one size; an image's size says which of about 16 steps per
 //! doubling it is in. Measured over the shapes the folder holds: `../dibs-spec/app-docs/superpowers/CONTINUE-sync-and-convergence.md`.
 //!
 //! # ARRIVAL AND DAMAGE ARE NOW TOLD APART HERE, and `age` could not
 //!
-//! `age` could not distinguish a file cut mid-chunk from a file with a flipped byte — both read as
+//! `age` could not distinguish a file cut mid-chunk from a file with a flipped byte, both read as
 //! "decryption error". The envelope declares its plaintext length, so it knows exactly how many
 //! bytes a whole object has:
 //!
 //! * fewer bytes than that, every present chunk authentic → [`Stop::Truncated`], arrival;
 //! * a chunk whose bytes are ALL present that fails its tag → [`Stop::Unauthenticated`], damage or
-//!   tampering — no download in flight explains it;
+//!   tampering, no download in flight explains it;
 //! * more bytes than that → [`Stop::TrailingBytes`], damage.
 //!
 //! The declared length is authenticated by the first chunk's tag. Until that chunk has arrived it is
-//! a claim, and an attacker can make a short object claim to be long — so "truncated" can be a lie
+//! a claim, and an attacker can make a short object claim to be long, so "truncated" can be a lie
 //! that never resolves. The transport's give-up policy owns that case (`sync/engine.rs`): an object
 //! that stays truncated while the provider says it is fully downloaded and its length does not move
 //! is damage after a bounded number of polls.
@@ -153,7 +153,7 @@ const SEGMENT_CHAIN_LABEL: &[u8] = b"dibs/segment-chain/v1";
 pub enum CryptoError {
     /// Not a Nest object at all: the magic is wrong. A `.DS_Store`, a stray file, another tool's.
     NotOurs,
-    /// A Nest object sealed with a different secret — another Nest's, or this one's before the
+    /// A Nest object sealed with a different secret, another Nest's, or this one's before the
     /// user chose a new one. Not damage, and said differently, because the remedy is the recovery
     /// code from the Mac that made it.
     WrongKey,
@@ -220,7 +220,7 @@ impl Stop {
 /// What [`open_prefix`] recovered.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Opened {
-    /// The plaintext of every chunk that authenticated, in order — always a prefix of the real
+    /// The plaintext of every chunk that authenticated, in order, always a prefix of the real
     /// plaintext, never garbage.
     pub plaintext: Vec<u8>,
     /// Why it stopped.
@@ -283,7 +283,7 @@ impl NestKey {
 
     /// The name a blob of `content_hash` goes by in the Nest: 64 lowercase hex characters that say
     /// nothing about the content to anyone without the secret. A raw hash would let anyone who can
-    /// list the folder test whether it holds a clip they can guess — a password, an address.
+    /// list the folder test whether it holds a clip they can guess, a password, an address.
     pub fn blob_name(&self, content_hash: &str) -> String {
         let key = hmac::Key::new(hmac::HMAC_SHA256, &self.derive(BLOB_NAME_LABEL, &[]));
         hex::encode(hmac::sign(&key, content_hash.as_bytes()).as_ref())
@@ -296,7 +296,7 @@ impl NestKey {
 
     /// What this Mac's directory in the Nest is named from: an HMAC of its hardware id under a key
     /// derived from the secret (review item #11). It was a digest of the hardware id and the KEY
-    /// ID — and the key id is in every header, so anyone with the folder and a candidate hardware
+    /// ID, and the key id is in every header, so anyone with the folder and a candidate hardware
     /// UUID (an MDM inventory, an analytics feed) could name the Mac behind each directory.
     pub fn device_tag(&self, hardware_id: &str) -> [u8; 32] {
         let key = hmac::Key::new(hmac::HMAC_SHA256, &self.derive(DEVICE_ID_LABEL, &[]));
@@ -310,8 +310,8 @@ impl NestKey {
     }
 
     /// [`Self::device_tag`] of this machine AND a user account on it: both length-prefixed under the
-    /// same keyed HMAC, so moving the boundary between them — a character across, one side emptied
-    /// into the other, a separator or a NUL inside either — never gives another pair's tag, nor the
+    /// same keyed HMAC, so moving the boundary between them, a character across, one side emptied
+    /// into the other, a separator or a NUL inside either, never gives another pair's tag, nor the
     /// machine's tag alone (whose input is one length and one id, 8 bytes shorter than any pair's).
     pub fn device_tag_for(&self, hardware_id: &str, account: &str) -> [u8; 32] {
         let key = hmac::Key::new(hmac::HMAC_SHA256, &self.derive(DEVICE_ID_LABEL, &[]));
@@ -438,7 +438,7 @@ impl fmt::Display for KeyId {
 /// it on the second. It is also the backstop if iCloud Keychain is off or reset.
 ///
 /// Crockford's alphabet has no I, L, O or U, decodes `i`/`l` as 1 and `o` as 0, and ignores case,
-/// dashes and spaces — so a code read aloud, written down or retyped survives the usual confusions.
+/// dashes and spaces, so a code read aloud, written down or retyped survives the usual confusions.
 /// The checksum turns a typo into "that code has a mistake in it" with odds of 4,095 in 4,096,
 /// rather than into "this file was encrypted by a different sync key" after a download.
 #[derive(Clone)]
@@ -567,7 +567,7 @@ fn chunk_count(len: u64) -> u64 {
     len.div_ceil(CHUNK_PLAINTEXT_BYTES as u64).max(1)
 }
 
-/// The length `inner` bytes are padded to: [`MIN_PADDED_BYTES`] at least, and above it Padmé —
+/// The length `inner` bytes are padded to: [`MIN_PADDED_BYTES`] at least, and above it Padmé,
 /// rounded up so that only the top `⌊log2 E⌋ + 1` bits of the length remain, `E = ⌊log2 inner⌋`.
 /// See the module comment for what that leaks and what it costs.
 pub fn padded_len(inner: u64) -> u64 {
@@ -580,7 +580,7 @@ pub fn padded_len(inner: u64) -> u64 {
     (inner + mask) & !mask
 }
 
-/// The inner length — the length prefix, the plaintext and its padding — of an `len`-byte plaintext.
+/// The inner length, the length prefix, the plaintext and its padding, of an `len`-byte plaintext.
 fn inner_len(len: u64) -> u64 {
     padded_len(LENGTH_PREFIX_BYTES as u64 + len)
 }
@@ -682,7 +682,7 @@ pub fn key_id_of(bytes: &[u8]) -> Option<KeyId> {
 
 /// The byte length the header at the front of `bytes` says its whole object has: `None` when the
 /// header is not all there, is not ours, or declares less than a length prefix or more than any
-/// object holds. A CLAIM — only the first chunk's tag authenticates it — for a reader that cannot
+/// object holds. A CLAIM, only the first chunk's tag authenticates it, for a reader that cannot
 /// open the object and must tell a plausible one of another key from a few bytes of junk with the
 /// magic (`service::owners_of`).
 pub fn declared_sealed_len(bytes: &[u8]) -> Option<u64> {
@@ -710,7 +710,7 @@ pub fn salt_of(bytes: &[u8]) -> Option<[u8; SALT_BYTES]> {
 /// Open as much of the object at `object` as authenticates, and say why it stopped.
 ///
 /// The function a poll loop needs. Never panics and never allocates more than the bytes it was given
-/// plus one chunk. Errors are for objects that are not ours or not our key's — a stopped object is
+/// plus one chunk. Errors are for objects that are not ours or not our key's, a stopped object is
 /// an [`Opened`], however little it yielded.
 pub fn open_prefix(key: &NestKey, object: &str, bytes: &[u8]) -> Result<Opened, CryptoError> {
     let magic_present = bytes.len().min(MAGIC.len());
@@ -800,7 +800,7 @@ pub fn open_prefix(key: &NestKey, object: &str, bytes: &[u8]) -> Result<Opened, 
     Ok(Opened { plaintext, stop: Stop::Complete, salt })
 }
 
-/// Open the whole object or fail: for anything that must be all or nothing — a registry file, a
+/// Open the whole object or fail: for anything that must be all or nothing, a registry file, a
 /// blob, the Nest's own marker.
 pub fn open(key: &NestKey, object: &str, bytes: &[u8]) -> Result<Vec<u8>, CryptoError> {
     let opened = open_prefix(key, object, bytes)?;
@@ -817,8 +817,8 @@ pub fn open(key: &NestKey, object: &str, bytes: &[u8]) -> Result<Vec<u8>, Crypto
 
 /// The key that seals this Mac's sync rows in `dibs.db`: the lattice and the outbox.
 ///
-/// The ruling of 2026-10-28: the lattice is encrypted at rest. It holds what the Nest holds — every
-/// clip's peer preview, every note's text — and `dibs.db` is a plaintext file a backup, a support
+/// The ruling of 2026-10-28: the lattice is encrypted at rest. It holds what the Nest holds, every
+/// clip's peer preview, every note's text, and `dibs.db` is a plaintext file a backup, a support
 /// request or a stolen disk carries. Derived from the Nest secret, so a Mac that has left a Nest
 /// cannot read the lattice it kept for it.
 #[derive(Clone)]
@@ -1006,8 +1006,8 @@ mod tests {
     #[test]
     fn a_party_without_the_secret_cannot_make_an_object_that_opens() {
         // THE RULING'S TEST. Under `age` to a public recipient, anyone holding the public key could
-        // seal a file every device would accept. Here the forger has everything public — the key
-        // id, the format, a real object to copy the header from — and a secret of their own.
+        // seal a file every device would accept. Here the forger has everything public, the key
+        // id, the format, a real object to copy the header from, and a secret of their own.
         let owner = key();
         let forger = key();
         let real = seal(&owner, OBJECT, b"MGNEST a real segment").expect("sealed");
@@ -1146,8 +1146,8 @@ mod tests {
         assert_ne!(opened_a.salt, opened_b.salt, "the salt is what tells two seals apart");
     }
 
-    /// Review item #10: a short clip's length is not readable from the folder. Six bytes and sixteen
-    /// — a PIN and a password — seal to the same length, and the header does not say either.
+    /// Review item #10: a short clip's length is not readable from the folder. Six bytes and sixteen,
+    /// a PIN and a password, seal to the same length, and the header does not say either.
     #[test]
     fn a_sealed_objects_length_does_not_say_how_long_its_plaintext_is() {
         let k = key();
@@ -1187,7 +1187,7 @@ mod tests {
 
     // --- restored for the 0.4.0 gate: what the v0.2.1 tests guarded and nothing else did -------
 
-    /// The key id is public — it is in every header, and Settings and the log may name it — so it
+    /// The key id is public, it is in every header, and Settings and the log may name it, so it
     /// prints in full, in both forms, and never as anything that leads back to the secret.
     /// (v0.2.1's `a_recipient_prints_in_full_because_it_is_public`, for the one public value the
     /// shared-secret design has.)
@@ -1263,8 +1263,8 @@ mod tests {
         }
     }
 
-    /// The envelope's numbers are a FORMAT now — two builds on two Macs must read each other's
-    /// objects — so they are pinned to their values, and the length arithmetic to them. (v0.2.1's
+    /// The envelope's numbers are a FORMAT now, two builds on two Macs must read each other's
+    /// objects, so they are pinned to their values, and the length arithmetic to them. (v0.2.1's
     /// `the_chunk_constants_are_ages_own_numbers`, for the format that replaced age's.) The magic is
     /// pinned to the name 0.5.1 gave it: renamed once for Dibs, at the same width and version, before
     /// any object had been sealed under the earlier one (sync had never been set up on the only
@@ -1293,7 +1293,7 @@ mod tests {
     }
 
     /// What padding costs, and that it is a bucket: idempotent, monotone, never smaller than what it
-    /// pads, never more than 1/16 above it past the minimum — and so never more than 1/32 past 64 KiB.
+    /// pads, never more than 1/16 above it past the minimum, and so never more than 1/32 past 64 KiB.
     #[test]
     fn padding_is_a_bucket_and_costs_at_most_a_sixteenth() {
         let mut previous = 0u64;

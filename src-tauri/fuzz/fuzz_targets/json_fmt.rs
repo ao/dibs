@@ -1,7 +1,7 @@
 //! "Format JSON" and "Minify JSON" (`actions::json_fmt`), which re-indent a document token by
 //! token so that key order, number spelling and escapes survive.
 //!
-//! Properties, for any input the grammar accepts — classification's own,
+//! Properties, for any input the grammar accepts, classification's own,
 //! `capture::classify::validate_json`, which the verbs share:
 //! - the output is JSON, and it means the same document (`serde_json::Value` equality, wherever a
 //!   `Value` can hold it);

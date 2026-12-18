@@ -4,7 +4,7 @@
 //! ## Typing only what cannot be misread
 //!
 //! The typed writer turns a column into numbers or booleans only when **every** filled
-//! cell in it is one, by JSON's own grammar — so a column of ZIP codes with one `02134`
+//! cell in it is one, by JSON's own grammar, so a column of ZIP codes with one `02134`
 //! stays strings rather than becoming `2134` everywhere else, and `1,204` (a thousands
 //! separator, or a decimal comma?) stays a string. A number keeps the digits it was
 //! written with (`1.50` is written `1.50`, not `1.5`), and a number with more than 15
@@ -17,7 +17,7 @@
 //! ## Why the reader is hand-written
 //!
 //! `serde_json` without `preserve_order` sorts an object's keys, and without
-//! `arbitrary_precision` reads `1.50` as `1.5` — and turning either feature on would
+//! `arbitrary_precision` reads `1.50` as `1.5`, and turning either feature on would
 //! change it for every other user of `serde_json` in the crate, because Cargo features
 //! unify. A table's columns have an order and its cells have the digits the user typed,
 //! so this reads JSON itself: RFC 8259, strict, bounded in depth.
@@ -30,7 +30,7 @@ use std::collections::HashMap;
 const MAX_DEPTH: usize = 64;
 
 /// The most significant digits a cell may have and still be typed as a number: what an
-/// IEEE double — a JavaScript number — holds exactly.
+/// IEEE double, a JavaScript number, holds exactly.
 const MAX_SIGNIFICANT_DIGITS: usize = 15;
 
 /// A JSON value that keeps what `serde_json::Value` throws away.
@@ -71,7 +71,7 @@ pub fn table(text: &str) -> Option<Table> {
     items_table(items)
 }
 
-/// The complete elements at the start of a JSON array that has been cut off — what a
+/// The complete elements at the start of a JSON array that has been cut off, what a
 /// 4 KiB preview of a long JSON clip is. `None` unless at least two elements are whole,
 /// and never for text that is not an array, so prose cannot get here.
 pub fn table_of_prefix(text: &str) -> Option<Table> {
@@ -225,7 +225,7 @@ enum ColumnType {
 /// it every value is a string and an empty cell is `""`.
 ///
 /// Keys come from the header row, trimmed; an empty one is `column3`, and a repeated one
-/// gets a suffix (`name`, `name_2`) — an object cannot hold two values under one key,
+/// gets a suffix (`name`, `name_2`), an object cannot hold two values under one key,
 /// and dropping a column silently would be worse than renaming it visibly. A table with
 /// no header is keyed `column1`, `column2`, … for the same reason.
 pub fn write(table: &Table, typed: bool) -> String {
@@ -263,7 +263,7 @@ pub fn write(table: &Table, typed: bool) -> String {
             } else if types[c] == ColumnType::String {
                 out.push_str(&quote(cell));
             } else {
-                // A number as written, or `true` / `false` — both already valid JSON.
+                // A number as written, or `true` / `false`, both already valid JSON.
                 out.push_str(cell);
             }
         }

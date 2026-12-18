@@ -1,10 +1,10 @@
 //! Chaos for boards and snippets (design §9): what happens to them when the world misbehaves
-//! underneath — a 0.3.0 history migrated, a migration that cannot finish, a write cut off half-way,
+//! underneath, a 0.3.0 history migrated, a migration that cannot finish, a write cut off half-way,
 //! rows another build or a damaged file left behind.
 //!
 //! The promise each test holds is the store's: **a committed board or snippet is never half there,
-//! and nothing on disk makes Dibs panic.** Damage is read past — clamped, skipped or repaired the
-//! next time the list is written — never trusted into a crash.
+//! and nothing on disk makes Dibs panic.** Damage is read past, clamped, skipped or repaired the
+//! next time the list is written, never trusted into a crash.
 
 use dibs_lib::contracts::{ClipKind, ClipSource};
 use dibs_lib::store::clips::{self, FlavorBytes, NewClip, NewFlavor};
@@ -29,7 +29,7 @@ fn clip(store: &Store, hash: &str, text: &str) -> String {
     .id
 }
 
-/// Every object migration 10 makes, sync's half and this stream's, dropped — and the version put
+/// Every object migration 10 makes, sync's half and this stream's, dropped, and the version put
 /// back to 9. What is left is a 0.3.0 history: schema 9 is schema 10 less exactly these.
 fn back_to_schema_nine(db: &Path) {
     let conn = rusqlite::Connection::open(db).unwrap();
@@ -52,7 +52,7 @@ fn back_to_schema_nine(db: &Path) {
 }
 
 /// A 0.3.0 history with clips in it opens at 10, with its boards and snippets tables, every clip
-/// where it was — and the copy taken before the migration is a whole schema-9 file.
+/// where it was, and the copy taken before the migration is a whole schema-9 file.
 #[test]
 fn a_0_3_0_history_is_copied_aside_and_migrated_with_every_clip_kept() {
     let dir = tempfile::tempdir().unwrap();
@@ -83,8 +83,8 @@ fn a_0_3_0_history_is_copied_aside_and_migrated_with_every_clip_kept() {
     assert_eq!(boards_in_copy, 0, "the copy is the history as it was");
 }
 
-/// Migration 10 is one transaction for both halves: one that cannot finish — here, a table already
-/// in the way of the boards half — leaves the file at 9 with **no** sync table either, so the
+/// Migration 10 is one transaction for both halves: one that cannot finish, here, a table already
+/// in the way of the boards half, leaves the file at 9 with **no** sync table either, so the
 /// previous build still opens it, and the next launch tries again.
 #[test]
 fn a_migration_ten_that_cannot_finish_leaves_schema_nine_whole() {
@@ -114,8 +114,8 @@ fn a_migration_ten_that_cannot_finish_leaves_schema_nine_whole() {
     assert_eq!(migrations::current_version(&store.conn()).unwrap(), migrations::LATEST_VERSION);
 }
 
-/// Putting many clips on a board is one transaction: a write cut off half-way — a full disk, a
-/// lock lost, here a trigger that fails the 250th row — leaves the board as it was, not with 249.
+/// Putting many clips on a board is one transaction: a write cut off half-way, a full disk, a
+/// lock lost, here a trigger that fails the 250th row, leaves the board as it was, not with 249.
 #[test]
 fn adding_many_clips_is_all_or_nothing() {
     let store = Store::open_in_memory().unwrap();
@@ -135,7 +135,7 @@ fn adding_many_clips_is_all_or_nothing() {
     assert_eq!(boards::add(&store, &b.id, &ids).unwrap().added, 500, "and the next try puts them all on");
 }
 
-/// Rows no build of this one wrote — damage, or a newer build — are read past without a panic: a
+/// Rows no build of this one wrote, damage, or a newer build, are read past without a panic: a
 /// position that is not an order key, a name far over the limit, a membership whose board is gone,
 /// a snippet whose body is not a template anyone could parse. Moving and adding still work, and the
 /// list gives the damaged keys fresh ones the first time it is written.
@@ -282,8 +282,8 @@ fn a_snippet_whose_write_fails_half_way_says_so_records_nothing_and_counts_no_us
     assert_eq!(clips::count(&store).unwrap(), 0);
 }
 
-/// Design §9: a `{clipboard}` clip erased between the lookup and the read is refused — "that clip
-/// is gone" — never replaced by the next one, which the preview never showed.
+/// Design §9: a `{clipboard}` clip erased between the lookup and the read is refused, "that clip
+/// is gone", never replaced by the next one, which the preview never showed.
 #[test]
 fn a_clipboard_clip_erased_between_the_lookup_and_the_read_is_refused() {
     let store = Store::open_in_memory().unwrap();
@@ -300,7 +300,7 @@ fn a_clipboard_clip_erased_between_the_lookup_and_the_read_is_refused() {
 }
 
 /// Design §9: the clock goes past midnight while an input sheet is open. The sheet's preview said
-/// the 29th; the paste, expanded again when it is made, says the 30th — the webview sends the
+/// the 29th; the paste, expanded again when it is made, says the 30th, the webview sends the
 /// answers, never the text a preview showed.
 #[test]
 fn a_paste_after_midnight_says_the_new_day_whatever_the_open_sheet_showed() {

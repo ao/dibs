@@ -1,4 +1,4 @@
-//! Conversations, messages, and saved prompts — the persistent half of Ask
+//! Conversations, messages, and saved prompts, the persistent half of Ask
 //! (spec §8.2).
 //!
 //! Reads and writes the three tables migration 2 already created. It adds no
@@ -10,12 +10,12 @@
 //!
 //! **The writer is `ai::kept`**: `ask_send` and `ask_verb` wrap their event sink in
 //! it, and it writes each finished turn with [`keep_turn`]. Until it existed the
-//! table had no production writer at all — `append_message` was called only from
-//! tests — so ⌘Y and resume read an archive that was always empty.
+//! table had no production writer at all, `append_message` was called only from
+//! tests, so ⌘Y and resume read an archive that was always empty.
 //!
 //! **Nothing here consults `ai.keepConversationHistory`.** A store that silently
 //! discarded writes depending on a setting is a store whose bugs are
-//! unreproducible — the caller looks at its own successful `append_message` and
+//! unreproducible, the caller looks at its own successful `append_message` and
 //! at an empty table and has nowhere to go. The gate belongs one level up, where
 //! "do not persist this" is an explicit decision at the call site: `ai::keep_history`,
 //! read per turn by the two commands that wrap their sink.
@@ -53,7 +53,7 @@ const CONVERSATION_COLUMNS: &str =
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Conversation {
-    /// uuidv7 — time-sortable, so id order matches creation order and ties in
+    /// uuidv7: time-sortable, so id order matches creation order and ties in
     /// `updated_at` break deterministically.
     pub id: String,
     /// Empty until something names it. Not `Option`, because the column is
@@ -65,7 +65,7 @@ pub struct Conversation {
     /// ISO 8601 UTC.
     pub created_at: String,
     /// ISO 8601 UTC. Bumped by `append_message`, so "recent" means "recently
-    /// spoken in" rather than "recently created" — which is what a resumable
+    /// spoken in" rather than "recently created", which is what a resumable
     /// archive needs.
     pub updated_at: String,
 }
@@ -176,7 +176,7 @@ pub fn append_message(
         .map_err(|e| StoreError::Sqlite(rusqlite::Error::ToSqlConversionFailure(Box::new(e))))?;
 
     // A message whose conversation does not exist is rejected by the foreign key
-    // rather than orphaned — `store::init` turns `foreign_keys` on for exactly
+    // rather than orphaned: `store::init` turns `foreign_keys` on for exactly
     // this class of guarantee.
     let created_at: String = tx.query_row(
         &format!(
@@ -209,7 +209,7 @@ pub fn append_message(
 pub struct KeptAnswer<'a> {
     pub text: &'a str,
     pub usage: Option<Usage>,
-    /// The clips cited anywhere in what the turn sent — the thread the panel resent, less what a clip
+    /// The clips cited anywhere in what the turn sent, the thread the panel resent, less what a clip
     /// hidden since took out of it (`ipc::commands::resendable`), or a verb's clip. The answer was made from all of it, so a clip among them that is hidden by the
     /// time the turn is kept takes the answer with it (`keep_turn`).
     ///
@@ -223,12 +223,12 @@ pub struct KeptAnswer<'a> {
     /// card, a new card is a new thread (`useFieldAsk.ts`), and a resumed one replays the kept
     /// question, link and all. If a verb card ever takes a follow-up in memory, its thread must
     /// carry the link as well, or an answer that streams across the hide is kept with the clip's
-    /// text — and the next follow-up resends it, since `resendable` finds a hidden clip by its link
+    /// text, and the next follow-up resends it, since `resendable` finds a hidden clip by its link
     /// too.
     pub sent_clips: &'a [String],
 }
 
-/// Keep one Ask turn — its question and, if any text arrived, its answer — in one transaction.
+/// Keep one Ask turn, its question and, if any text arrived, its answer, in one transaction.
 ///
 /// Creates the conversation if `conversation_id` has no row, with `provider`, `model` and an empty
 /// title, which are never changed after (`create`'s doc: reopening a thread shows what answered
@@ -268,7 +268,7 @@ pub fn keep_turn(
 
     let answer = answer.filter(|a| !a.text.trim().is_empty());
     // A clip hidden while this turn streamed was hidden after `set_secret`'s scrub ran over the
-    // archive, so the write is the last chance to keep it out — under the same lock the hide
+    // archive, so the write is the last chance to keep it out, under the same lock the hide
     // takes, so one of the two always sees the other.
     let question_hidden = cites_a_hidden_clip(&tx, question)?;
     let answer_hidden = match answer {
@@ -345,7 +345,7 @@ fn cited(text: &str) -> Vec<&str> {
     ids
 }
 
-/// Whether `text` cites `clip_id` — that id exactly, not one it is the start of.
+/// Whether `text` cites `clip_id`, that id exactly, not one it is the start of.
 fn cites(text: &str, clip_id: &str) -> bool {
     cited(text).contains(&clip_id)
 }
@@ -389,22 +389,22 @@ fn conversations_citing_on(conn: &Connection, clip_id: &str) -> rusqlite::Result
     Ok(ids)
 }
 
-/// How many kept conversations cite `clip_id` — what hiding it will take out, for the hide's toast.
+/// How many kept conversations cite `clip_id`, what hiding it will take out, for the hide's toast.
 pub fn citing_clip(store: &Store, clip_id: &str) -> Result<u32> {
     let conn = store.conn();
     Ok(conversations_citing_on(&conn, clip_id)?.len() as u32)
 }
 
 /// Take a clip the user has just hidden out of every kept conversation: each question that cites
-/// it becomes [`HIDDEN_QUESTION`], and every answer from the first message citing it on — a question,
-/// or an answer a look-up made from it — becomes [`HIDDEN_ANSWER`]. The user's own later questions
+/// it becomes [`HIDDEN_QUESTION`], and every answer from the first message citing it on, a question,
+/// or an answer a look-up made from it, becomes [`HIDDEN_ANSWER`]. The user's own later questions
 /// stay. Returns how many conversations changed.
 ///
 /// Called by `clips::set_secret` inside its own transaction, so a clip is never marked hidden
 /// with its text still in the archive. Whole messages rather than the clip's block: a verb's
 /// question is the clip's first sixty characters, a saved prompt's has the clip's text inlined,
 /// and an answer may quote any of it, so nothing short of the message is known to be clean.
-/// Not undone by showing the clip again — the text is gone, as a hidden clip's preview is — and
+/// Not undone by showing the clip again, the text is gone, as a hidden clip's preview is, and
 /// `updated_at` is left alone: this is not the thread being spoken in.
 pub fn redact_clip_on(conn: &Connection, clip_id: &str) -> rusqlite::Result<usize> {
     let mut changed = 0;
@@ -427,7 +427,7 @@ pub fn redact_clip_on(conn: &Connection, clip_id: &str) -> rusqlite::Result<usiz
     Ok(changed)
 }
 
-/// What hiding takes out of a thread, message by message — `(is the user's, content)` in order —
+/// What hiding takes out of a thread, message by message, `(is the user's, content)` in order,
 /// when `hidden` says which of the clips it cites are hidden: a question citing one becomes
 /// [`HIDDEN_QUESTION`], and every answer from the first message citing one on becomes
 /// [`HIDDEN_ANSWER`]; `None` keeps the message. The archive's rule ([`redact_clip_on`]), and the one
@@ -437,7 +437,7 @@ pub fn redaction<'a>(
     thread: impl IntoIterator<Item = (bool, &'a str)>,
     hidden: impl Fn(&str) -> bool,
 ) -> Vec<Option<&'static str>> {
-    // Whether a message so far — a question, or an answer a look-up made from the clip — cited
+    // Whether a message so far, a question, or an answer a look-up made from the clip, cited
     // it. Not reset at the next question: the thread is resent whole with every follow-up, so
     // every answer after it was made with the clip in its context (REREVIEW N1, REREVIEW2 N8).
     let mut used_it = false;
@@ -515,13 +515,13 @@ pub fn delete(store: &Store, id: &str) -> Result<bool> {
     Ok(affected > 0)
 }
 
-/// **"Erase everything now" erases Ask's kept conversations too** — the owner's decision of
+/// **"Erase everything now" erases Ask's kept conversations too**: the owner's decision of
 /// 2026-11-05, which reversed the bug hunt's sentence (F2-3) that they were kept. A conversation
 /// holds the text of every clip a question attached or handed over, in the same database, so an
 /// erase that left them would leave that text readable. This constant is the whole of the
 /// decision: [`forget_with_history`] reads it, `ipc::commands::erase_history` reads it to stop and
 /// forget the turns in flight first, and the sheet's sentence
-/// (`src/surfaces/clipboard/boards/eraseCopy.ts`) mirrors it —
+/// (`src/surfaces/clipboard/boards/eraseCopy.ts`) mirrors it:
 /// `the_erase_copy_says_what_the_erase_does_to_conversations` holds the two together.
 ///
 /// "Clear history when Dibs quits" keeps them whatever this says (`trash::forget_history_on_quit`):
@@ -575,7 +575,7 @@ const PREVIEW_CHARS: usize = 200;
 /// Distinct from `Conversation` because a list row needs two things a row of the
 /// table does not have: how many turns it holds, and the opening question to
 /// show as its label. Computing both in the same statement rather than letting
-/// the caller loop is the difference between one query and one per row — the
+/// the caller loop is the difference between one query and one per row, the
 /// archive is opened by a keystroke and sits on spec §8.1's latency budget.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -595,10 +595,10 @@ pub struct ConversationSummary {
 /// Which messages of a thread a search reads.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Within {
-    /// Titles, questions and answers — ⌘Y's search, where "the one where it told me the vault
+    /// Titles, questions and answers: ⌘Y's search, where "the one where it told me the vault
     /// number" is found by the answer.
     Everything,
-    /// Titles and questions only — All's, which runs on every keystroke on the store's one lock
+    /// Titles and questions only: All's, which runs on every keystroke on the store's one lock
     /// and labels its rows by the question. An answer is usually the longest text in a thread, so
     /// leaving it out is most of the cost of a `LIKE` over the archive.
     Questions,
@@ -611,7 +611,7 @@ pub(crate) const VAULT_OUTCOME_SUFFIX: &str = "\n\u{1e}dibs-vault-outcomes:";
 /// The archive: recent threads, or those matching `query`, with a row label.
 ///
 /// One entry point for both cases because the surface has one search box that
-/// starts empty — a caller that had to choose between two functions would have
+/// starts empty, a caller that had to choose between two functions would have
 /// to encode "empty means everything" itself, and would eventually get it wrong
 /// in one of the two places.
 ///
@@ -670,7 +670,7 @@ pub fn list_summaries(store: &Store, query: &str, limit: u32, within: Within) ->
 /// The first non-empty line of `text`, truncated to `PREVIEW_CHARS`.
 ///
 /// Truncates by characters, not bytes, so a multi-byte character can never be
-/// cut in half — a preview is rendered directly, and half a character renders as
+/// cut in half, a preview is rendered directly, and half a character renders as
 /// a replacement glyph.
 fn first_line(text: &str) -> String {
     let line = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("").trim();
@@ -686,7 +686,7 @@ fn first_line(text: &str) -> String {
 /// Why a saved prompt could not be stored.
 ///
 /// A local error type rather than a new `StoreError` variant, because
-/// `store/mod.rs` is shared and a bad keyword is not a storage failure — it is a
+/// `store/mod.rs` is shared and a bad keyword is not a storage failure, it is a
 /// validation failure that happens to be caught on the way to storage.
 #[derive(Debug, Error)]
 pub enum PromptError {
@@ -725,7 +725,7 @@ impl SavedPrompt {
 
 /// Normalise a keyword, or `None` if the string cannot be one.
 ///
-/// Lowercased so `TR` and `tr` are the same prompt — the keyword is typed in a
+/// Lowercased so `TR` and `tr` are the same prompt, the keyword is typed in a
 /// hurry, and a case-sensitive lookup would fail in a way that looks like the
 /// prompt was lost. Whitespace is rejected rather than stripped: silently turning
 /// "to french" into "tofrench" would leave the user typing something that never
@@ -781,7 +781,7 @@ pub fn upsert_prompt(
     })
 }
 
-/// Every saved prompt, in keyword order — which is the order a list of things
+/// Every saved prompt, in keyword order, which is the order a list of things
 /// invoked by typing should be in.
 pub fn list_prompts(store: &Store) -> Result<Vec<SavedPrompt>> {
     let conn = store.conn();
@@ -827,7 +827,7 @@ pub fn delete_prompt(store: &Store, keyword: &str) -> Result<bool> {
 /// What a template's placeholders may resolve to.
 ///
 /// Every field is optional because spec §8.4 makes context explicit: a chip the
-/// user removed, or never had, is simply absent. The type mirrors that — there is
+/// user removed, or never had, is simply absent. The type mirrors that, there is
 /// no "empty selection" distinct from "no selection".
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PromptContext {
@@ -846,7 +846,7 @@ impl PromptContext {
     /// `{{input}}` is accepted as an alias for `{{query}}` because the Ask
     /// surface's own docs tell users to write `{{input}}`. Without the alias that
     /// spelling would fall through to the "not ours" rule and survive into the
-    /// prompt verbatim — a placeholder that is documented and visibly broken is
+    /// prompt verbatim, a placeholder that is documented and visibly broken is
     /// worse than one name too many. The two spellings are not independently
     /// meaningful, and which one is canonical wants settling in one place.
     fn lookup(&self, name: &str) -> Option<Option<&str>> {
@@ -874,7 +874,7 @@ static PLACEHOLDER: LazyLock<regex::Regex> = LazyLock::new(|| {
 /// Two rules, and they are deliberately different:
 ///
 /// - **A known placeholder with no value becomes empty.** Sending a model the
-///   literal text `{{clip}}` is worse than sending it nothing — it makes the
+///   literal text `{{clip}}` is worse than sending it nothing, it makes the
 ///   model answer about the placeholder. Spec §8.4 already says absent context is
 ///   absent, and an empty expansion is what that means in a string.
 /// - **An unknown placeholder is left verbatim.** It is not Dibs's, so deleting
@@ -882,7 +882,7 @@ static PLACEHOLDER: LazyLock<regex::Regex> = LazyLock::new(|| {
 ///   a typo like `{{clipp}}` obvious the first time the prompt is used.
 ///
 /// Substitution is single-pass, so a value that happens to contain `{{query}}` is
-/// inserted as text rather than expanded again — otherwise a clipped template
+/// inserted as text rather than expanded again, otherwise a clipped template
 /// could rewrite the prompt around it.
 pub fn render_template(template: &str, context: &PromptContext) -> String {
     PLACEHOLDER
@@ -1047,7 +1047,7 @@ mod tests {
     ///
     /// Ordering tests need distinguishable timestamps. `strftime`'s finest
     /// resolution is a millisecond, and two conversations created in the same test
-    /// land inside one — so asserting order against the wall clock would be
+    /// land inside one, so asserting order against the wall clock would be
     /// asserting how fast the machine is. Setting the values makes the test about
     /// the ordering rule instead.
     fn backdate(store: &Store, id: &str, when: &str) {
@@ -1451,7 +1451,7 @@ mod tests {
     #[test]
     fn keeping_a_first_turn_creates_the_thread_under_the_callers_id() {
         // The panel names the conversation before the first token arrives, and every `ai:*` event
-        // is tagged with that name — so the row must be found under it, or ⌘Y's ↵ resumes a
+        // is tagged with that name, so the row must be found under it, or ⌘Y's ↵ resumes a
         // thread the panel cannot match to anything it has heard.
         let store = store();
         let created = keep_turn(&store, "conv-abc", "anthropic", "m", "why?", answer("because")).unwrap();
@@ -1493,7 +1493,7 @@ mod tests {
     fn a_thread_is_kept_from_the_turn_it_was_first_kept() {
         // Premise: "Keep conversation history" was off for this thread's first questions and was
         // switched on before this one. Nothing asked while it was off was written then, and
-        // nothing written now may bring it back — so the thread begins at this turn, even though
+        // nothing written now may bring it back, so the thread begins at this turn, even though
         // the panel's thread (and what it resent) is longer.
         let store = store();
         keep_turn(&store, "c", "anthropic", "m", "the third question", answer("the third answer")).unwrap();
@@ -1518,7 +1518,7 @@ mod tests {
     #[test]
     fn a_blank_answer_keeps_the_question_alone() {
         // A turn that failed before its first word, or was stopped before one, still had a
-        // question worth finding again — but an empty assistant row would draw as a blank answer
+        // question worth finding again, but an empty assistant row would draw as a blank answer
         // and be resent to the provider as one.
         let store = store();
         keep_turn(&store, "blank", "anthropic", "m", "q", answer("  \n")).unwrap();
@@ -1603,7 +1603,7 @@ mod tests {
     #[test]
     fn hiding_a_clip_takes_it_out_of_the_conversations_it_was_used_in() {
         // REVIEW I1. Ask keeps a question as it was sent and its answer as it came, so a clip
-        // used in one — @-attached, handed over, or rewritten with ⌘⇧R — stayed in ⌘Y, in All's
+        // used in one, @-attached, handed over, or rewritten with ⌘⇧R, stayed in ⌘Y, in All's
         // search and in what a resumed thread resends, after the user hid it: the one thing
         // hiding is for (AGENTS.md §1.4). Hiding now replaces every kept turn that cites it.
         let store = store();
@@ -1611,7 +1611,7 @@ mod tests {
         let other = a_clip(&store, "the shopping list");
         let link = format!("{CLIP_LINK}{secret}");
 
-        // An @-chip, then a follow-up that names no clip — but was answered with the clip in its
+        // An @-chip, then a follow-up that names no clip, but was answered with the clip in its
         // context, because the whole thread goes with every question.
         let attached = format!(
             "what is this key for?\n\nAttached clip “AWS_SECRET_ACCESS_KEY=wJalr” ({link}):\n\"\"\"\nAWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI\n\"\"\""
@@ -1651,7 +1651,7 @@ mod tests {
     #[test]
     fn a_follow_up_answered_from_a_hidden_clip_is_taken_out_with_it() {
         // REREVIEW N1, in Ask's most common flow: attach a clip, then follow up without naming it.
-        // The follow-up's answer was made from the clip — the thread is resent whole — so hiding it
+        // The follow-up's answer was made from the clip, the thread is resent whole, so hiding it
         // has to take that answer too, or ⌘Y finds the key, a resumed thread shows it and the next
         // follow-up sends it to a provider again.
         let store = store();
@@ -1675,7 +1675,7 @@ mod tests {
     #[test]
     fn a_follow_up_to_a_look_up_that_cited_a_hidden_clip_is_taken_out_with_it() {
         // REREVIEW2 N8: the clip came in through a look-up, so only the *answer* cites it. The
-        // follow-up's answer was made with that answer — and the key — in its context, because the
+        // follow-up's answer was made with that answer, and the key, in its context, because the
         // thread is resent whole, so it goes as well; the user's own questions stay.
         let store = store();
         let secret = a_clip(&store, "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI");
@@ -1697,7 +1697,7 @@ mod tests {
     #[test]
     fn a_follow_up_that_ends_after_the_hide_is_kept_without_its_answer() {
         // The follow-up was streaming when the clip was hidden: its question names no clip, but the
-        // panel sent the clip with it from the thread it holds — so what the turn *sent* cites a
+        // panel sent the clip with it from the thread it holds, so what the turn *sent* cites a
         // clip that is hidden now, and its answer goes (REREVIEW2 N9: decided from what was sent,
         // not from what the thread holds).
         let store = store();
@@ -1715,7 +1715,7 @@ mod tests {
     #[test]
     fn a_resumed_thread_keeps_its_new_answers_after_a_hide() {
         // REREVIEW2 N9. Resumed after the hide, a thread resends only the sentences that replaced
-        // the clip, so its new answers cannot hold it — and stamping each one "This answer used a
+        // the clip, so its new answers cannot hold it, and stamping each one "This answer used a
         // clip you have since hidden" would be a sentence that is false, forever, in every later
         // turn of the thread.
         let store = store();
@@ -1771,7 +1771,7 @@ mod tests {
     #[test]
     fn the_quit_clear_keeps_ask_conversations_and_its_tooltip_says_so() {
         // REVIEW M5. "Clear history when Dibs quits" lists what the quit's erase keeps, and Ask
-        // conversations — attachments, verb results made from clips — survive it unsaid. A user
+        // conversations, attachments, verb results made from clips, survive it unsaid. A user
         // who turned it on for privacy would find clip text kept across quits. Behaviour and copy
         // in one test: if the erase ever takes conversations, this sentence has to change with it.
         let store = store();
@@ -1868,7 +1868,7 @@ mod tests {
 
     #[test]
     fn a_keyword_that_could_never_be_invoked_is_rejected_at_the_write() {
-        // A keyword with a space is unreachable — the first word is what matches —
+        // A keyword with a space is unreachable, the first word is what matches,
         // so storing it would leave the user with a prompt that mysteriously
         // never fires.
         let store = store();
@@ -1973,7 +1973,7 @@ mod tests {
     #[test]
     fn an_unknown_placeholder_is_left_verbatim() {
         // It is not Dibs's, so deleting part of someone's prompt would be
-        // presumptuous — and leaving it visible makes a typo obvious.
+        // presumptuous, and leaving it visible makes a typo obvious.
         let rendered = render_template("{{clipp}} and {{unknown}}", &full_context());
         assert_eq!(rendered, "{{clipp}} and {{unknown}}");
     }

@@ -5,12 +5,12 @@
 //! Dibs's two hardest support problems are both permissions, and neither
 //! announces itself:
 //!
-//! 1. **Accessibility.** Without it `CGEvent` posts a ⌘V that goes nowhere — the
+//! 1. **Accessibility.** Without it `CGEvent` posts a ⌘V that goes nowhere, the
 //!    OS drops it silently, so paste-back appears to work and does nothing. The
 //!    app already degrades to copy-only when it notices, but the user still has to
 //!    be told which switch to flick.
 //! 2. **Pasteboard access (macOS 15.4+).** The general pasteboard defaults to
-//!    *ask on programmatic access*, and there is **no API to query the answer** —
+//!    *ask on programmatic access*, and there is **no API to query the answer**:
 //!    `NSPasteboard` exposes `accessBehavior` as a request, not as a report. So
 //!    this module reports the OS version and lets the UI say what that implies,
 //!    rather than inventing a grant state it cannot observe. Claiming "granted"
@@ -21,7 +21,7 @@
 //! [`prompt_for_accessibility`] uses `AXIsProcessTrustedWithOptions` with the
 //! prompt option, which is materially better than opening System Settings: it
 //! adds Dibs to the Accessibility list itself, already selected. Opening the
-//! pane leaves the user hunting for a `+` button and a file picker — the step
+//! pane leaves the user hunting for a `+` button and a file picker, the step
 //! most people abandon.
 //!
 //! The prompt is shown **once per launch by the OS**, whatever we do, so a second
@@ -43,7 +43,7 @@ extern "C" {
 /// Whether posting a synthetic ⌘V will actually reach the frontmost app.
 ///
 /// Never cached. The user can revoke this in System Settings while Dibs is
-/// running, and a stale `true` turns every paste into a silent no-op — the worst
+/// running, and a stale `true` turns every paste into a silent no-op, the worst
 /// failure this app has available.
 pub fn accessibility_granted() -> bool {
     unsafe { AXIsProcessTrusted() }
@@ -79,7 +79,7 @@ pub fn os_version() -> (u32, u32) {
 
 /// Whether this OS gates programmatic pasteboard reads behind a user prompt.
 ///
-/// macOS 15.4 introduced it. Not a grant state — see the module header: there is
+/// macOS 15.4 introduced it. Not a grant state, see the module header: there is
 /// no API that reports whether the user allowed it, so this is the *question*
 /// being asked, not the answer.
 pub fn pasteboard_access_is_gated() -> bool {
@@ -93,7 +93,7 @@ mod tests {
 
     #[test]
     fn the_os_version_is_plausible() {
-        // Not asserting a specific version — this runs on whatever machine builds
+        // Not asserting a specific version, this runs on whatever machine builds
         // it. The claim is that the read works at all, because a zeroed version
         // would silently make `pasteboard_access_is_gated` answer `false` on every
         // machine and the Permissions pane would stop mentioning the one gate that

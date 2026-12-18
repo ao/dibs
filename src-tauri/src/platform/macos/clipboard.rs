@@ -10,7 +10,7 @@
 //! for the rest of the session. objc2 0.6.4 returns `method_family = none` results
 //! through `Retained::retain_autoreleased` (`src/__macro_helpers/retain_semantics.rs:745`),
 //! which by its own documentation "can **sometimes** avoid putting the object into
-//! the autorelease pool" (`src/rc/retained.rs:441-443`) — so `dataForType:`'s
+//! the autorelease pool" (`src/rc/retained.rs:441-443`), so `dataForType:`'s
 //! `NSData` sometimes lands in a pool that is never popped. The verifier measured
 //! it on a uniquely named pasteboard: six 64 MB reads with no pool grew the process
 //! footprint from 130 to 450 MB, and the same reads with a pool per read stayed
@@ -53,7 +53,7 @@ impl Default for MacClipboard {
 impl Clipboard for MacClipboard {
     fn change_count(&self) -> u64 {
         // `changeCount` is monotonic for the life of the pasteboard server and
-        // is the only cheap way to detect a change — macOS has no push
+        // is the only cheap way to detect a change, macOS has no push
         // notification for clipboard writes. Polled five times a second. The pool
         // is defensive: 100,000 of these with no pool measured flat (module docs),
         // and it keeps the rule the reads need from depending on that staying true.
@@ -75,8 +75,8 @@ impl Clipboard for MacClipboard {
 
     /// The length is read off the `NSData` **before** `to_vec`, so a flavor the pipeline is
     /// going to drop is never copied into the Rust heap. The transfer from the pasteboard
-    /// server has already happened by then — `dataForType:` is the only way to learn the
-    /// length, and for promised data it is also what makes the source app produce the bytes —
+    /// server has already happened by then, `dataForType:` is the only way to learn the
+    /// length, and for promised data it is also what makes the source app produce the bytes,
     /// so this spares the second copy of an over-limit flavor, not the first. The first is
     /// freed when this call's pool drains (module docs), not at the end of the session.
     fn read_at_most(&self, uti: &str, max_bytes: u64) -> FlavorRead {
@@ -98,9 +98,9 @@ impl Clipboard for MacClipboard {
     }
 
     /// The counts for the atomic write: `clearContents`'s return and `changeCount` immediately
-    /// after `writeObjects:` publishes the one prepared item. The two must be equal — AppKit's
+    /// after `writeObjects:` publishes the one prepared item. The two must be equal, AppKit's
     /// publish does not move the count (`classify_clipboard_write_counts` says which macOS was
-    /// measured) — or `self_write` registers the resulting state as refused.
+    /// measured), or `self_write` registers the resulting state as refused.
     fn replace_contents_counted(
         &self,
         flavors: &[(String, Vec<u8>)],
@@ -167,7 +167,7 @@ fn path_url(text: &str) -> Option<String> {
 }
 
 impl MacClipboard {
-    /// Both writes' body. **Inside the caller's autorelease pool** — `replace_contents` and
+    /// Both writes' body. **Inside the caller's autorelease pool**: `replace_contents` and
     /// `replace_contents_counted` each open one around this, which is the shape
     /// `tests/architecture.rs` holds them to.
     ///
@@ -236,7 +236,7 @@ mod tests {
     //
     // `--test-threads=1` is required, not optional: there is exactly one system
     // pasteboard, so concurrent tests overwrite each other's fixtures and fail
-    // intermittently. Verified — running them in parallel silently drops tests.
+    // intermittently. Verified, running them in parallel silently drops tests.
 
     #[test]
     #[ignore = "touches the real system clipboard"]
@@ -368,8 +368,8 @@ mod tests {
     /// The relationship `classify_clipboard_write_counts` is built on, held to AppKit itself on a
     /// live pasteboard: `clearContents` moves `changeCount` by one and returns the new count, and
     /// `writeObjects:` leaves it there. Measured on macOS 26.6.2 (after-0.5.1 item 1), and this
-    /// test passed on 26.7.3 (2026-12-14); macOS 13–15 are unmeasured. The opposite belief — that
-    /// the write moves the count — shipped in 0.5.0 and 0.5.1 with every test green, because no
+    /// test passed on 26.7.3 (2026-12-14); macOS 13–15 are unmeasured. The opposite belief, that
+    /// the write moves the count, shipped in 0.5.0 and 0.5.1 with every test green, because no
     /// test asked AppKit, and every paste from the history said "Another app copied at the same
     /// moment". A macOS that changes the shape fails here.
     ///
