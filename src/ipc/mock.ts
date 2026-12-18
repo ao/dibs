@@ -788,7 +788,7 @@ function pasteClip(args: Record<string, unknown>): void {
   console.info(
     `[mock ipc] paste_clip -> "${clip.previewText.slice(0, 80).replace(/\s+/g, ' ')}" ` +
       `(${written.length} flavour${written.length === 1 ? '' : 's'}${plain === true ? ', plain' : ''})` +
-      (refusal === null ? '' : `copied; ⌘V refused: ${refusal}`),
+      (refusal === null ? '' : `: copied; ⌘V refused: ${refusal}`),
   );
   // No `mock IPC:` prefix, unlike the refusals above. Those are this harness's own words;
   // this one is Rust's `Display`, and `refusedPasteBack` matches on it.
@@ -2997,7 +2997,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const refusal = settings['behavior.pasteAutomatically'] === false ? null : pasteRefusal();
       console.info(
         `[mock ipc] paste_text -> "${text.slice(0, 80).replace(/\s+/g, ' ')}"` +
-          (refusal === null ? '' : `copied; ⌘V refused: ${refusal}`),
+          (refusal === null ? '' : `: copied; ⌘V refused: ${refusal}`),
       );
       if (refusal !== null) throw new Error(refusal);
       return undefined as T;

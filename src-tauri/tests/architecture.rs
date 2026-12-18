@@ -152,7 +152,7 @@ fn the_secure_input_read_does_not_escape_the_macos_module() {
         declaring[0].starts_with("platform/macos/"),
         "`{SYMBOL}` is declared in src/{}, outside platform/macos/. A `CGEvent`-adjacent \
          extern anywhere else passes `native_apis_are_confined_to_the_macos_platform_module` \
-it declares no `use` line, while breaking the rule that test exists for.",
+         it declares no `use` line, while breaking the rule that test exists for.",
         declaring[0]
     );
 }

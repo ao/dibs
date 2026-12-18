@@ -20,7 +20,7 @@
 //!   an exact match up to [`EXACT_MAX_CHARS`] in one block, and otherwise a range of
 //!   [`RANGE_WORDS`] words each end.
 //! - **Matching is on rendered text, case- and accent-insensitively**, with whitespace collapsed,
-//! so whitespace is collapsed here, and list markers a copy can begin with (`•`, `1.`) are
+//!   so whitespace is collapsed here, and list markers a copy can begin with (`•`, `1.`) are
 //!   dropped, because the page draws them with `::marker` and they are not text to find.
 //!
 //! A browser that cannot find the text opens the page at its top, which is still the page.

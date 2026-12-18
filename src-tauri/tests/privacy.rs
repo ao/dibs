@@ -1657,7 +1657,7 @@ const HIDDEN_CLIP_READS: &[ContentRead] = &[
                      returns lands at the top of the history, unmarked",
         held_by: "shortcuts::catalog::tests::a_shortcut_is_a_verb_on_a_text_clip_and_never_on_a_hidden_one, \
                   with shortcuts::catalog::tests::a_hidden_clip_is_refused_by_the_run_path_too_and_nothing_runs \
-`run_checked` consults `applies_to` on every run, so a stale panel or a \
+                  `run_checked` consults `applies_to` on every run, so a stale panel or a \
                   hand-typed `run_action` is refused too",
     },
     // ── Sync across your Macs (0.4.0): hidden clips never leave the Mac ──────────────────

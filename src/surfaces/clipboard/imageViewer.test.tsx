@@ -609,7 +609,7 @@ describe('making it bigger', () => {
       //   2. `stage.scrollWidth - stage.clientWidth > 0` and the same for the block axis, and
       //      that ⇽/⇾/⇡/⇣ walk `scrollLeft`/`scrollTop` from 0 to that maximum and stop there.
       //   3. A screenshot at `scrollTop: 0` and one at the maximum differ, and neither is blank,
-      // the actual "I can see the whole thing" claim.
+      //      the actual "I can see the whole thing" claim.
       //   4. That `0` restores a state in which `scrollWidth === clientWidth`.
       //   5. That the pointer over a zoomed image is not a `zoom-out` cursor, and that clicking
       //      the image at that point leaves the viewer open with its scroll position intact.

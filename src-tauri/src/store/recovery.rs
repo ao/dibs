@@ -444,7 +444,7 @@ fn open_or_recover_at(path: &Path, now: SystemTime) -> Result<Store> {
 
     let mut reason = failure.to_string();
     if first != cause {
-        reason.push_str("and the schema it holds is not one Dibs wrote");
+        reason.push_str(", and the schema it holds is not one Dibs wrote");
     }
     tracing::error!(
         "database at {} is damaged ({bytes} bytes): {reason}, moving it aside",

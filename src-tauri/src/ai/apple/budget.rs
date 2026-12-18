@@ -9,7 +9,7 @@
 //! 1. **The answer's room first** ([`response_tokens`]): a question with no room left to answer
 //!    in is not worth sending.
 //! 2. **The instructions**: Dibs's compact prompt (`system_prompt::build_compact`) or a verb's,
-//! capped at [`MAX_INSTRUCTION_TOKENS`], so an About me cannot crowd out the question.
+//!    capped at [`MAX_INSTRUCTION_TOKENS`], so an About me cannot crowd out the question.
 //! 3. **The latest turn**: the question whole if it can be, then as much of what is attached to
 //!    it as fits, cut at the end with a marker the model can read.
 //! 4. **Earlier turns**, newest first, each capped, while they fit.

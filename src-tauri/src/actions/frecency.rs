@@ -136,7 +136,7 @@ pub trait FrecencyStore: Send + Sync {
 /// * **Bounded above by [`FRECENCY_MAX`]**, so frecency can break a tie but never
 ///   overrule the query.
 /// * **A timestamp in the future does not amplify anything.** Clocks go backwards,
-/// NTP corrections, a laptop restored from a backup, a user fixing their
+///   NTP corrections, a laptop restored from a backup, a user fixing their
 ///   timezone, and an unclamped `0.5^negative` grows without bound, so a single
 ///   bad row could pin one action to the top of the panel forever.
 pub fn factor(usage: Option<&Usage>, now: SystemTime) -> f64 {
