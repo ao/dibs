@@ -331,8 +331,8 @@ function Trailing({
       {stackPosition !== null && (
         <span
           className="dibs-row-badge dibs-hub-stack"
-          title={`Marked — position ${stackPosition} in the stack`}
-          aria-label={`Marked — position ${stackPosition} in the stack`}
+          title={`Marked: position ${stackPosition} in the stack`}
+          aria-label={`Marked: position ${stackPosition} in the stack`}
         >
           {stackPosition}
         </span>
@@ -352,7 +352,7 @@ function Trailing({
       {clip.pinAlias !== null && clip.pinAlias.length === 1 && (
         <span
           className="dibs-row-badge dibs-hub-pin"
-          title={`Pinned — ⌥${clip.pinAlias.toUpperCase()}`}
+          title={`Pinned: ⌥${clip.pinAlias.toUpperCase()}`}
         >
           ⌥{clip.pinAlias.toUpperCase()}
         </span>

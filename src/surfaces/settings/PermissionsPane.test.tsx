@@ -92,7 +92,7 @@ describe('the accessibility row', () => {
     await waitFor(() => expect(stateOf('Accessibility')).toBe('Not granted'));
     // The copy has to name the consequence: "Accessibility: not granted" tells someone
     // nothing about why their ↵ only copies.
-    expect(noteOf('Accessibility')).toMatch(/still copies — it just cannot paste for you/);
+    expect(noteOf('Accessibility')).toMatch(/still copies; it just cannot paste for you/);
   });
 
   it('offers the system prompt first and System Settings second', async () => {

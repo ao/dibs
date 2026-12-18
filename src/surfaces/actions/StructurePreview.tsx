@@ -134,7 +134,7 @@ export function StructurePreview({ clip, initialFormat, onBack, onPasted, onNoti
         const outcome = describeResult(result, `Copy as ${info.label}`);
         if (outcome !== null) onNotice(outcome);
       },
-      (err: unknown) => onNotice({ message: `Neither copied nor kept — ${errorMessage(err)}`, variant: 'error' }),
+      (err: unknown) => onNotice({ message: `Neither copied nor kept: ${errorMessage(err)}`, variant: 'error' }),
     );
   }, [clip.id, onNotice, shown]);
 
@@ -223,7 +223,7 @@ export function StructurePreview({ clip, initialFormat, onBack, onPasted, onNoti
         )}
         {ready && <pre className="dibs-actions-structure-text">{loaded.preview.text}</pre>}
         {ready && loaded.preview.truncated && (
-          <p className="dibs-actions-meta">The start of the table — the paste converts all {loaded.preview.rows} rows.</p>
+          <p className="dibs-actions-meta">The start of the table. The paste converts all {loaded.preview.rows} rows.</p>
         )}
       </div>
 

@@ -89,7 +89,7 @@ describe("the clipboard line's password-manager caveat", () => {
     expect(pm().default).toBe(true);
     const caveat = `Everything you copy, kept, except a password manager's (Settings › ${pm().section} › ${pm().label})`;
     expect(clipboardLine({ [CAP_KEY]: 2147483648 }, DEFS)).toBe(
-      `Always on. ${caveat} — up to 2 GiB, then the oldest make room, never one you pinned or put on a board.`,
+      `Always on. ${caveat}, up to 2 GiB. Then the oldest make room, never one you pinned or put on a board.`,
     );
     expect(clipboardLine({ [CAP_KEY]: 0 }, DEFS)).toBe(`Always on. ${caveat}, with no size limit.`);
     expect(clipboardLine({}, DEFS)).toContain(caveat);
@@ -97,7 +97,7 @@ describe("the clipboard line's password-manager caveat", () => {
 
   // Catches the caveat staying once the switch is off: those copies are then kept like any other.
   it('drops it once the switch is off', () => {
-    expect(clipboardLine({ [PM_KEY]: false }, DEFS)).toMatch(/^Always on\. Everything you copy, kept — up to /);
+    expect(clipboardLine({ [PM_KEY]: false }, DEFS)).toMatch(/^Always on\. Everything you copy, kept, up to /);
     expect(clipboardLine({ [PM_KEY]: false }, DEFS)).not.toContain('password');
   });
 

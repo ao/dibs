@@ -346,7 +346,7 @@ describe('the sheet, the hint line and the empty scope', () => {
   it('says that `;` typed first opens Snippets, which 0.3.0 searched for — and the row above it how to search for it', () => {
     // Upgrade #18: an upgrader typing `;` to find a `;` gets the Snippets chip now, by design.
     const rows = prefixHelp({ ai: false });
-    expect(rows.find((row) => row.prefix === ';')?.detail).toBe('Typed first, opens Snippets — ;sig, or ;greet Sam');
+    expect(rows.find((row) => row.prefix === ';')?.detail).toBe('Typed first, opens Snippets: ;sig, or ;greet Sam');
     expect(rows.find((row) => row.prefix === '␣')?.detail).toBe('A leading space makes the whole text literal');
   });
 
@@ -355,7 +355,7 @@ describe('the sheet, the hint line and the empty scope', () => {
     expect(HINT_LINE).toBe('⌘2 Clips · ⌘3 Apps · ⌘4 Notes · ⌘5 Ask · ! commands · ? help');
     expect(allPlaceholder({ apps: true })).toBe('Search clips, notes, apps… · ? for help');
     const line = emptyScopeLine('notes', 'x');
-    expect(`${line.lead} — ${line.action}`).toBe("Nothing in Notes for 'x' — search everything (⌘1)");
+    expect(`${line.lead}; ${line.action}`).toBe("Nothing in Notes for 'x'; search everything (⌘1)");
     expect(emptyScopeLine('vault', '  ').lead).toBe('Nothing in Vault');
   });
 });

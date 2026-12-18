@@ -660,7 +660,7 @@ export function useShell(options: ShellOptions): UseShell {
           filled = expansion.filled;
           expansionToken = expansion.token;
           if (expansion.provenance === 'clip') provenanceNow = 'clip';
-          note = `Filled in: ${expansion.filled.join(', ')} — handed to it as $1${expansion.filled.length > 1 ? '…' : ''}, never as part of the command. Read them first.`;
+          note = `Filled in: ${expansion.filled.join(', ')}, handed to it as $1${expansion.filled.length > 1 ? '…' : ''}, never as part of the command. Read them first.`;
         }
         // Judged by Rust as it will really run — its stored provenance, its stdin, the clipboard
         // it reads — with a token for the second ↵ when one is owed.
@@ -750,7 +750,7 @@ export function useShell(options: ShellOptions): UseShell {
       if (target.kind === 'run') {
         if (target.stdin !== null) {
           // A terminal cannot be handed a clip as stdin; saying so beats dropping it.
-          opts.current.notify('A command with something piped in runs here, not in the terminal — ↵ runs it.');
+          opts.current.notify('A command with something piped in runs here, not in the terminal; ↵ runs it.');
           return;
         }
         runTyped(target, { record: true, terminal: true, trigger: 'terminal' });
@@ -777,7 +777,7 @@ export function useShell(options: ShellOptions): UseShell {
       const o = opts.current;
       const summary = target.kind === 'history' ? target.entry.lastRun : null;
       if (summary?.redacted) {
-        o.notify('A secret was taken out of this command when it was saved, so it cannot run as it is — ⌘E to edit it.', 'error');
+        o.notify('A secret was taken out of this command when it was saved, so it cannot run as it is. Press ⌘E to edit it.', 'error');
         return;
       }
       const command = rowCommand(target);
@@ -853,7 +853,7 @@ export function useShell(options: ShellOptions): UseShell {
           return;
         case 'live':
           if (isRunning(target.run)) {
-            o.notify('Still running — ⌃C stops it, and ⎋ hides Dibs while it runs.');
+            o.notify('Still running: ⌃C stops it, and ⎋ hides Dibs while it runs.');
             return;
           }
           if (target.run.failed !== null) return;
@@ -868,7 +868,7 @@ export function useShell(options: ShellOptions): UseShell {
             return;
           }
           if (last.outputPurged) {
-            o.notify('Its output was erased after 30 days — ⌘R runs it again.');
+            o.notify('Its output was erased after 30 days; ⌘R runs it again.');
             return;
           }
           o.pasteRun(last.id);
@@ -877,7 +877,7 @@ export function useShell(options: ShellOptions): UseShell {
         case 'suggestion':
           edit(target.suggestion.command, 'imported');
           if (target.suggestion.redacted) {
-            o.notify('A secret was taken out of that command — put it back before you run it.');
+            o.notify('A secret was taken out of that command; put it back before you run it.');
           }
           return;
       }

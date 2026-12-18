@@ -39,7 +39,7 @@ export function doubleTapSentence(
     };
   }
   if (!status.watching) {
-    return { text: 'Starting — this takes a few seconds after Accessibility is granted.', tone: 'waiting' };
+    return { text: 'Starting. This takes a few seconds after Accessibility is granted.', tone: 'waiting' };
   }
   if (status.keyboardProtected) {
     const fallback = chord ? `${chord} still works.` : 'Your shortcut still works.';

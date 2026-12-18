@@ -786,7 +786,7 @@ describe('asked before the window goes', () => {
     act(() => emit('sticky:quit-requested', { request: 8 }));
     await waitFor(() => expect(callsTo('sticky_quit_answer')).toHaveLength(1));
     expect(callsTo('sticky_quit_answer')[0]!.args.unsaved).toContain('“Groceries” was changed somewhere else');
-    expect(screen.getAllByRole('alert').some((el) => el.textContent?.startsWith('Dibs did not quit — '))).toBe(true);
+    expect(screen.getAllByRole('alert').some((el) => el.textContent?.startsWith('Dibs did not quit: '))).toBe(true);
   });
 
   it('answers the hub’s Undo after writing what it holds, and refuses it when that fails', async () => {
@@ -800,7 +800,7 @@ describe('asked before the window goes', () => {
     await user.type(screen.getByLabelText('Note'), 'x');
     act(() => emit('sticky:undo-requested', { noteId: ID, request: 4 }));
     await waitFor(() => expect(callsTo('sticky_undo_answer')).toHaveLength(2));
-    expect(callsTo('sticky_undo_answer')[1]!.args).toEqual({ request: 4, refusal: '“Groceries” was not taken back — Could not save this note: disk full.' });
+    expect(callsTo('sticky_undo_answer')[1]!.args).toEqual({ request: 4, refusal: '“Groceries” was not taken back: Could not save this note: disk full.' });
     await turns();
   });
 });

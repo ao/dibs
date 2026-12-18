@@ -111,7 +111,7 @@ function Body({ card }: { readonly card: Card }) {
         <p className="dibs-hub-fieldcard-stopped">Removed “{answer.title}” from Reminders.</p>
       ) : (
         <p className="dibs-hub-agendahead">
-          Added to Reminders: <q>{answer.title}</q> — {answer.when}
+          Added to Reminders: <q>{answer.title}</q>, {answer.when}
         </p>
       );
     case 'needsAccess':

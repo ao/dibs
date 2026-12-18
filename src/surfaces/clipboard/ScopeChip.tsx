@@ -25,8 +25,8 @@ export function ScopeChip({ scope, onClear, label: override }: ScopeChipProps) {
   // The Shell chip is not a search of one kind but a place that runs things, so it says so.
   const title =
     scope === 'shell'
-      ? 'Shell — Backspace leaves it as a plain !, Esc in the empty field searches everything'
-      : `Searching ${label} only — ⌘1, or Esc in the empty field, searches everything`;
+      ? 'Shell: Backspace leaves it as a plain !, Esc in the empty field searches everything'
+      : `Searching ${label} only. ⌘1, or Esc in the empty field, searches everything`;
   return (
     <button
       type="button"

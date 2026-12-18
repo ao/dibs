@@ -73,7 +73,7 @@ export function MentionPicker({ kind, sort, onAttach, onRefused }: MentionPicker
             setRows([]);
             setFailure(
               kind === 'vault'
-                ? 'No Obsidian vault is connected — Settings › Obsidian chooses one.'
+                ? 'No Obsidian vault is connected. Settings › Obsidian chooses one.'
                 : `Could not search: ${errorMessage(err)}`,
             );
           });

@@ -154,7 +154,7 @@ export function BoardPicker({ mode, clipIds, marked = false, boards, onCreate, o
           const parts = [
             outcome.added > 0 ? `Added ${outcome.added === 1 ? '' : `${outcome.added} clips `}to ${outcome.board.name}` : null,
             outcome.already > 0 ? `${outcome.already} already on it` : null,
-            outcome.refused > 0 ? `${outcome.refused} not added — ${outcome.board.name} is full` : null,
+            outcome.refused > 0 ? `${outcome.refused} not added: ${outcome.board.name} is full` : null,
             outcome.missing > 0 ? `${outcome.missing} gone from the history` : null,
           ].filter((p): p is string => p !== null);
           finish(parts.length > 0 ? parts.join(' · ') : `Already on ${outcome.board.name}`);

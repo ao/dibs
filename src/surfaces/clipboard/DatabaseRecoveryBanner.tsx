@@ -50,7 +50,7 @@ export function DatabaseRecoveryBanner({ recovery, damage = null, onCopyPath }: 
           </span>
           <span>
             <strong>Your clipboard history could not be read.</strong> Dibs started with an empty
-            one and kept the damaged file — {formatBytes(recovery.bytes)} at{' '}
+            one and kept the damaged file: {formatBytes(recovery.bytes)} at{' '}
             {/* The path in monospace and selectable: it is the actionable half, and a proportional
                 face makes a long path harder to read back to a terminal. */}
             <code className="dibs-hub-banner-path">{recovery.quarantinedPath}</code>{' '}

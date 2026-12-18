@@ -77,7 +77,7 @@ export function droppedNote(dropped: readonly DroppedFlavor[]): string | null {
       limit === 'flavorBytes'
         ? `larger than ${LIMIT_SETTINGS.flavorBytes.label}`
         : `no room for it under ${LIMIT_SETTINGS.totalBytes.label}`;
-    return [`${names} ${verb} not kept — ${why}.`];
+    return [`${names} ${verb} not kept: ${why}.`];
   });
 
   return `${sentences.join(' ')} The clip still pastes its other types.`;

@@ -44,7 +44,7 @@ const NAMED: Readonly<Record<number, readonly [mark: string, name: string]>> = {
   0x202b: ['RLE', 'right-to-left embedding'],
   0x202c: ['PDF', 'pop directional formatting'],
   0x202d: ['LRO', 'left-to-right override'],
-  0x202e: ['RLO', 'right-to-left override — the text after it is drawn backwards'],
+  0x202e: ['RLO', 'right-to-left override: the text after it is drawn backwards'],
   0x2060: ['WJ', 'word joiner'],
   0x2061: ['FA', 'invisible function application'],
   0x2062: ['IT', 'invisible times'],

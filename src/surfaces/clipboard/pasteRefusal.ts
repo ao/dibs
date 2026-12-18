@@ -15,15 +15,15 @@ import type { PasteState } from './usePasteReadiness';
  * reads immediately after pressing ↵, and a user who is told one thing by the
  * banner and another by the toast learns to trust neither.
  */
-export const COPIED_PRESS_IT_YOURSELF = 'Copied — press ⌘V to paste it yourself.';
+export const COPIED_PRESS_IT_YOURSELF = 'Copied. Press ⌘V to paste it yourself.';
 
 /** A changed front application needs a different instruction: do not paste where you are now. */
 export const TARGET_CHANGED_AFTER_COPY =
-  'Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
+  'Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
 
 /** The layout reason, which names the layout because naming it *is* the message (§1.1). */
 export function copyOnlyMessage(layout: string): string {
-  return `Copied — the ${layout} layout has no v to press, so paste it from the app’s Edit menu.`;
+  return `Copied, but the ${layout} layout has no v to press, so paste it from the app’s Edit menu.`;
 }
 
 /**
@@ -92,7 +92,7 @@ export function refusedPasteBack(
 
   // Every other refusal that left the clip on the clipboard — Dibs's own panel still had the
   // keyboard when ⌘V was due — ends with this sentence, verbatim from `commands.rs`
-  // (`COPIED_NOT_PRESSED`). No banner explains it, and "Copied — press ⌘V" says all of it.
+  // (`COPIED_NOT_PRESSED`). No banner explains it, and "Copied. Press ⌘V" says all of it.
   if (text.includes('the clip is on the clipboard; press ⌘V')) {
     return { message: COPIED_PRESS_IT_YOURSELF, variant: 'info' };
   }

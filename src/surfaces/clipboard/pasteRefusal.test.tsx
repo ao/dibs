@@ -18,9 +18,9 @@ import { callsTo, defaultFakeSettings, fake, makeClip, resetFake } from './testi
 /** Rust's sentence, as `press_when_released` builds it around `COPIED_NOT_PRESSED`. */
 const STILL_HAD_THE_KEYBOARD =
   'Dibs still had the keyboard when it came to press ⌘V, so it pressed nothing rather than ' +
-  'paste into itself — the clip is on the clipboard; press ⌘V';
+  'paste into itself: the clip is on the clipboard; press ⌘V';
 const TARGET_CHANGED =
-  'Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
+  'Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
 
 beforeEach(() => {
   resetFake();
@@ -39,10 +39,10 @@ describe('a refusal that left the clip on the clipboard', () => {
 
     expect(
       await screen.findByText(
-        'Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.',
+        'Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Copied — press ⌘V/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Copied\. Press ⌘V/)).not.toBeInTheDocument();
   });
 
   it('says the clip was copied, not that the paste failed', async () => {
@@ -55,7 +55,7 @@ describe('a refusal that left the clip on the clipboard', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(callsTo('paste_clip')).toHaveLength(1));
-    expect(await screen.findByText(/Copied — press ⌘V/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied\. Press ⌘V/)).toBeInTheDocument();
     expect(screen.queryByText(/Paste failed/)).not.toBeInTheDocument();
     expect(document.querySelector('.dibs-toast')).not.toHaveAttribute('data-variant', 'error');
   });

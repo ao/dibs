@@ -805,7 +805,7 @@ describe('the boundaries a browser tab must still respect', () => {
     await expect(mockInvoke('push_clip', { text: 'paused generated row' })).resolves.toEqual({
       copied: true,
       kept: false,
-      message: 'Copied, but not kept in your history — capture is paused.',
+      message: 'Copied, but not kept in your history: capture is paused.',
     });
     expect(await listed()).toHaveLength(before);
 
@@ -822,7 +822,7 @@ describe('the boundaries a browser tab must still respect', () => {
       outcome: {
         copied: true,
         kept: false,
-        message: "Copied, but not kept in your history — your history's rules refused it.",
+        message: "Copied, but not kept in your history: your history's rules refused it.",
       },
     });
     expect(await listed()).toHaveLength(before);
@@ -1580,7 +1580,7 @@ describe('the commands a browser tab can only answer honestly', () => {
     __setPasteTargetChanged(true);
 
     await expect(mockInvoke('paste_clip', { id: clip!.id, plain: false })).rejects.toThrow(
-      'Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.',
+      'Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.',
     );
     expect(mockPastes()).toHaveLength(1);
   });
@@ -1693,8 +1693,8 @@ describe('the paste-path doubles answer each other', () => {
     );
     const DENIED = 'accessibility permission not granted';
     const NO_V =
-      'no key on the Turkmen keyboard layout types "v", so Dibs cannot press ⌘V for you — ' +
-      "the clip is on the clipboard; paste it from the app's Edit menu";
+      'no key on the Turkmen keyboard layout types "v", so Dibs cannot press ⌘V for you, ' +
+      "but the clip is on the clipboard: paste it from the app's Edit menu";
 
     async function both(
       set: { granted: boolean; layout: string | null; pasteAutomatically?: boolean },

@@ -42,15 +42,15 @@ export function keptHere(clip: Clip, excluded: readonly string[]): KeptHere {
 /** `KeptHere::snippet_refusal`. */
 export function snippetRefusal(why: Exclude<KeptHere, null>): string {
   return why === 'source'
-    ? 'This clip was made from something sync keeps on this Mac, and snippets go to your other Macs when sync is on — so it cannot become a snippet'
-    : `This clip came from ${why.app}, which you keep out of sync, and snippets go to your other Macs when sync is on — so it cannot become a snippet`;
+    ? 'This clip was made from something sync keeps on this Mac, and snippets go to your other Macs when sync is on, so it cannot become a snippet'
+    : `This clip came from ${why.app}, which you keep out of sync, and snippets go to your other Macs when sync is on, so it cannot become a snippet`;
 }
 
 /** `KeptHere::image_refusal`. */
 function imageRefusal(why: Exclude<KeptHere, null>): string {
   return why === 'source'
-    ? 'This image was made from something sync keeps on this Mac, and notes go to your other Macs when sync is on — so its text cannot become a note.'
-    : `This image came from ${why.app}, which you keep out of sync, and notes go to your other Macs when sync is on — so its text cannot become a note.`;
+    ? 'This image was made from something sync keeps on this Mac, and notes go to your other Macs when sync is on, so its text cannot become a note.'
+    : `This image came from ${why.app}, which you keep out of sync, and notes go to your other Macs when sync is on, so its text cannot become a note.`;
 }
 
 /** The picture `clip_image_bytes` hands out — the first it shows — if `clip` has one. */

@@ -159,7 +159,7 @@ describe('after a delete', () => {
     await waitFor(() => expect(callsTo('delete_clip')).toHaveLength(2));
     expect(callsTo('delete_clip')[1]!.args).toMatchObject({ hiddenConfirmed: true });
     const toast = await screen.findByRole('status');
-    expect(toast).toHaveTextContent('Deleted for good — hidden clips are not kept.');
+    expect(toast).toHaveTextContent('Deleted for good: hidden clips are not kept.');
     expect(within(toast).queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
@@ -447,7 +447,7 @@ describe('erasing everything now', () => {
     await user.click(screen.getByRole('button', { name: /^Clear/ }));
     const dialog = await screen.findByRole('dialog');
     const erase = within(dialog).getByRole('button', { name: /^Erase everything now/ });
-    expect(erase).toHaveAccessibleName('Erase everything now — cannot be undone');
+    expect(erase).toHaveAccessibleName('Erase everything now (cannot be undone)');
     expect(erase).toHaveAccessibleDescription(/pinned and named ones too/);
     expect(erase).toHaveAccessibleDescription(/Every saved shell command and its output is permanently removed/);
     expect(erase).toHaveAccessibleDescription(/Any command Dibs is still running is stopped and does not resume/);
@@ -479,7 +479,7 @@ describe('erasing everything now', () => {
     expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Clear unpinned' }));
 
     await user.keyboard('{Tab}');
-    expect(document.activeElement).toHaveAccessibleName('Erase everything now — cannot be undone');
+    expect(document.activeElement).toHaveAccessibleName('Erase everything now (cannot be undone)');
     await user.keyboard('{Enter}');
     const again = await screen.findByRole('dialog', { name: /^Erase / });
     await waitFor(() =>

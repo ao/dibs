@@ -174,7 +174,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
       // the panel's own matchers, as this layout types it — ⌘. is whichever key types a full stop.
       const fixed = fixedChordUnder(key, accelerator, typed);
       if (fixed !== undefined) {
-        return `${formatAccelerator(accelerator)} is the panel's own key for “${fixed.label}”, so a shortcut set here cannot use it — record a different chord.`;
+        return `${formatAccelerator(accelerator)} is the panel's own key for “${fixed.label}”, so a shortcut set here cannot use it. Record a different chord.`;
       }
       for (const def of defs) {
         if (def.kind.type !== 'hotkey' || def.key === key || !drawn(def)) continue;
@@ -200,13 +200,13 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
     // One the panel keeps for itself, from before the rule or from a hand-edited settings.json.
     const fixed = fixedChordUnder(def.key, mine);
     if (fixed !== undefined) {
-      return `${formatAccelerator(mine)} is the panel's own key for “${fixed.label}”, so only one of them can work — record a different chord.`;
+      return `${formatAccelerator(mine)} is the panel's own key for “${fixed.label}”, so only one of them can work. Record a different chord.`;
     }
     for (const other of defs) {
       if (other.key === def.key || other.kind.type !== 'hotkey' || !drawn(other)) continue;
       const theirs = asString(value(other.key), asString(other.default));
       if (theirs !== '' && sameChord(theirs, mine)) {
-        return `${formatAccelerator(mine)} is also used by “${other.label}”, so only one of them can work — record a different chord for one of them.`;
+        return `${formatAccelerator(mine)} is also used by “${other.label}”, so only one of them can work. Record a different chord for one of them.`;
       }
     }
     return undefined;
@@ -389,7 +389,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
         // failure an empty pane whose only action was Dismiss. The backend reason and the action
         // that can change it stay together, as the hotkey-conflict banner does.
         <div className="dibs-toast" data-variant="error" role="alert" aria-live="assertive">
-          Could not load settings — {store.loadError}{' '}
+          Could not load settings: {store.loadError}{' '}
           <button type="button" className="dibs-toast-action" onClick={store.reload}>
             Retry
           </button>

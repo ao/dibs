@@ -103,7 +103,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     fake.pushClipOutcome = {
       copied: false,
       kept: true,
-      message: 'Kept in your history, but not copied — the clipboard is unavailable',
+      message: 'Kept in your history, but not copied: the clipboard is unavailable',
     };
     const release = holdCommand('push_clip');
     await user.keyboard('{Meta>}c{/Meta}');
@@ -128,7 +128,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     fake.pushClipOutcome = {
       copied: true,
       kept: false,
-      message: 'Copied, but not kept in your history — capture is paused.',
+      message: 'Copied, but not kept in your history: capture is paused.',
     };
 
     await user.keyboard('{Meta>}c{/Meta}');
@@ -212,7 +212,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     fake.settings['ai.enabled'] = false;
     await renderAll();
     chord('KeyR');
-    expect(await screen.findByText('Ask AI is off, so nothing is rewritten — Settings › Ask turns it on.')).toBeInTheDocument();
+    expect(await screen.findByText('Ask AI is off, so nothing is rewritten. Settings › Ask turns it on.')).toBeInTheDocument();
     expect(callsTo('ask_verb')).toHaveLength(0);
     expect(callsTo('list_ai_providers')).toHaveLength(0);
 
@@ -248,7 +248,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     // answers `started: false` with why and who would do it; nothing is sent until ↵.
     fake.verbResults.translate = {
       started: false,
-      message: 'On-device translation needs macOS 26. ↵ translates it with Claude Opus 5 · Anthropic instead — the text is sent to Anthropic.',
+      message: 'On-device translation needs macOS 26. ↵ translates it with Claude Opus 5 · Anthropic instead: the text is sent to Anthropic.',
       settingsPane: null,
       offer: 'Claude Opus 5 · Anthropic',
     };
@@ -290,7 +290,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     ];
     fake.verbResults.translate = {
       started: false,
-      message: 'On-device translation needs macOS 26. ↵ translates it with claude-opus-5 · Anthropic instead — the text is sent to Anthropic.',
+      message: 'On-device translation needs macOS 26. ↵ translates it with claude-opus-5 · Anthropic instead: the text is sent to Anthropic.',
       settingsPane: null,
       offer: 'claude-opus-5 · Anthropic',
     };

@@ -43,7 +43,7 @@ describe('the rules both doubles answer by', () => {
   it('refuses a note of a picture from an app kept out of sync — and copies it', () => {
     const fromVault = [picture({ source: VAULT })];
     expect(() => mockImageText(fromVault, 'shot', ['com.work.vault'], true)).toThrow(
-      'This image came from Vault, which you keep out of sync, and notes go to your other Macs when sync is on — so its text cannot become a note.',
+      'This image came from Vault, which you keep out of sync, and notes go to your other Macs when sync is on, so its text cannot become a note.',
     );
     expect(mockImageText(fromVault, 'shot', ['com.work.vault'], false)).toBe('Order AB12CD34');
     expect(keptHere(picture({}, { derivedFromApps: ['com.work.vault'] }), ['com.work.vault'])).toEqual({ app: 'com.work.vault' });
@@ -102,7 +102,7 @@ describe("the harness's double", () => {
     if (!text) throw new Error('the fixtures have no text clip from an app');
     await mockInvoke('set_setting', { key: 'sync.excludeApps', value: [text.source.bundleId] });
     await expect(mockInvoke('snippet_from_clip', { clipId: text.id })).rejects.toThrow(
-      `This clip came from ${text.source.appName ?? text.source.bundleId}, which you keep out of sync, and snippets go to your other Macs when sync is on — so it cannot become a snippet`,
+      `This clip came from ${text.source.appName ?? text.source.bundleId}, which you keep out of sync, and snippets go to your other Macs when sync is on, so it cannot become a snippet`,
     );
   });
 });

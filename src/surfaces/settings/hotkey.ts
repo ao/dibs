@@ -261,7 +261,7 @@ export function captureChord(event: KeyEventLike): CaptureResult {
   if (!hasModifier && !isFunctionKey) {
     return {
       status: 'rejected',
-      message: 'Add ⌘, ⌥, ⌃ or ⇧ — a shortcut with no modifier would fire while you type.',
+      message: 'Add ⌘, ⌥, ⌃ or ⇧: a shortcut with no modifier would fire while you type.',
     };
   }
 

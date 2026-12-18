@@ -240,7 +240,7 @@ export function AppListEditor({ id, labelledBy, describedBy, itemLabel, values, 
           ))}
         </ul>
       )}
-      {more > 0 && <p className="dibs-set-hint">{more === 1 ? '1 more matches' : `${more} more match`} — type more of the name.</p>}
+      {more > 0 && <p className="dibs-set-hint">{more === 1 ? '1 more matches' : `${more} more match`}; type more of the name.</p>}
 
       {loadError !== null && (
         <p className="dibs-set-hint">The apps on this Mac could not be listed: {loadError}. A bundle id can still be typed.</p>

@@ -2195,7 +2195,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         if (unsaved !== null && !answering) {
           quitRefusedAt.current = Date.now();
           notify(
-            `Dibs did not quit — ${unsaved.replace(/\.$/, '')}. Quit again to leave without it.`,
+            `Dibs did not quit: ${unsaved.replace(/\.$/, '')}. Quit again to leave without it.`,
             'error',
           );
           return;
@@ -3981,7 +3981,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         case 'tabs:off':
           setSetting('ui.showTabs', id === 'tabs:on');
           clearField();
-          notify(id === 'tabs:on' ? 'The tab strip is back.' : 'The tab strip is hidden — the chip says where you are.');
+          notify(id === 'tabs:on' ? 'The tab strip is back.' : 'The tab strip is hidden; the chip says where you are.');
           return;
         case 'shell:on':
           // The same dialog as Settings' switch: commands run with Dibs's privacy grants.
@@ -4008,7 +4008,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       openFile(file.path, reveal)
         .then((revealed) => {
           // An app, a script or an alias is never opened from here: shown, to open there.
-          if (revealed && !reveal) notify('Shown in Finder — Dibs does not open apps, scripts or aliases.');
+          if (revealed && !reveal) notify('Shown in Finder. Dibs does not open apps, scripts or aliases.');
           close();
         })
         .catch(failed(`Could not ${reveal ? 'reveal' : 'open'} ${file.name}`));
@@ -4353,8 +4353,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         const key = formatAccelerator(actionsAccel);
         notify(
           mixedCurrent?.type === 'snippet' && mixedCurrent.snippet.kind === 'snippet'
-            ? `A snippet has no ${key} verbs — ↵ ${mixedCurrent.snippet.match.summary.blocked ? 'fixes' : 'pastes'} it, ⌘E edits it`
-            : `A board has no ${key} verbs — ↵ or → opens it`,
+            ? `A snippet has no ${key} verbs: ↵ ${mixedCurrent.snippet.match.summary.blocked ? 'fixes' : 'pastes'} it, ⌘E edits it`
+            : `A board has no ${key} verbs: ↵ or → opens it`,
         );
         return;
       }
@@ -4374,7 +4374,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       if (verb !== null) {
         event.preventDefault();
         if (composingRef.current || imeHoldsTheKeyboard(event)) {
-          notify('Finish what you are typing first — then the key works on it.');
+          notify('Finish what you are typing first; then the key works on it.');
           return;
         }
         field.runVerb(verb, mixedCurrent);
@@ -4391,7 +4391,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         // committed, and ⌘↵ must never send that. `isImeKeystroke` lets ⌘ chords through by
         // design, so this asks the composition's own two signals (`imeHoldsTheKeyboard`).
         if (composingRef.current || imeHoldsTheKeyboard(event)) {
-          notify('Finish what you are typing first — ⌘↵ asks it once it is in the field.');
+          notify('Finish what you are typing first: ⌘↵ asks it once it is in the field.');
           return;
         }
         // Whether the user put the cursor on this row, which is what lets it ride along.
@@ -5411,7 +5411,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               mode === 'all' && shell.naming !== null
                 ? 'Type a short name for the command…'
                 : mode === 'all' && shell.chip && shell.held !== null
-                ? 'A command of several lines is held — ↵ runs it, ⌫ drops it'
+                ? 'A command of several lines is held: ↵ runs it, ⌫ drops it'
                 : mode === 'all' && shell.chip
                 ? 'Type a command, or search the ones you ran…'
                 : mode === 'apps'
@@ -5423,7 +5423,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
                       ? `Search ${boards.open.name}…`
                       : 'Find a board, or name a new one…'
                     : allScope === 'snippets'
-                      ? 'A snippet’s name — and text to fill it in…'
+                      ? 'A snippet’s name, and text to fill it in…'
                       : allScope === 'vault'
                         ? 'Search your Obsidian vault…'
                         : allScope === 'dibs'
@@ -6574,7 +6574,7 @@ function MixedEmpty({ error, patternError, loading, query, onRetry }: EmptyState
       <p>Dibs keeps what you copy</p>
       <p className="dibs-hub-meta">
         Copy something and it appears here. Then <kbd>→</kbd> on anything to see what you can
-        do with it — or start typing to find an application or a note.
+        do with it, or start typing to find an application or a note.
       </p>
     </div>
   );

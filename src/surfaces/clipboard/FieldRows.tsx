@@ -66,19 +66,19 @@ export function ScopeRowBody({ scope }: { readonly scope: ScopeWord }) {
       </span>
       <span className="dibs-hub-commandtitle">@{scope.word}</span>
       <span className="dibs-hub-calcwhy">
-        {CHIP_LABELS[scope.scope]} — {scope.hint}
+        {CHIP_LABELS[scope.scope]}: {scope.hint}
       </span>
     </div>
   );
 }
 
-/** "Nothing in Notes for 'x' — search everything (⌘1)". */
+/** "Nothing in Notes for 'x'; search everything (⌘1)". */
 export function ScopeEmptyRowBody({ empty }: { readonly empty: { readonly scope: ChipScope; readonly query: string; readonly note?: string } }) {
   const line = emptyScopeLine(empty.scope, empty.query, empty.note);
   return (
     <div className="dibs-hub-commandrow dibs-hub-scopeempty">
       <span className="dibs-hub-commandtitle">
-        {line.lead} — <span className="dibs-hub-scopewiden">{line.action}</span>
+        {line.lead}; <span className="dibs-hub-scopewiden">{line.action}</span>
       </span>
     </div>
   );
@@ -100,7 +100,7 @@ export function ScopeEmptyLine({
   const line = emptyScopeLine(scope, query);
   return (
     <p className="dibs-hub-scopeempty">
-      {line.lead} —{' '}
+      {line.lead};{' '}
       <button
         type="button"
         className="dibs-hub-scopewiden"

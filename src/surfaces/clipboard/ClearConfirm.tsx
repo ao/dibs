@@ -191,7 +191,7 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
     return (
       <PanelSheet key="erase" title={eraseQuestion(counts)} onDismiss={onCancel}>
         <p className="dibs-hub-sheet-body">
-          This cannot be undone. Every clip — pinned and named ones too — and everything kept
+          This cannot be undone. Every clip (pinned and named ones too) and everything kept
           for ⌘Z is erased: its text is overwritten in Dibs&apos;s database and its files are
           deleted. {eraseEverythingKeeps()} {ERASE_SHELL_HISTORY}
         </p>
@@ -222,8 +222,8 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
     <PanelSheet title="Clear the history?" onDismiss={onCancel}>
       <p className="dibs-hub-sheet-body">{clearHorizon(keepDays)}</p>
       <p className="dibs-hub-sheet-note">
-        Pinned clips are kept. Naming a clip pins it, so anything you have named — a
-        token, a key — survives unless you choose otherwise below. {CLEAR_KEEPS_BOARD_CLIPS} Hidden
+        Pinned clips are kept. Naming a clip pins it, so anything you have named (a
+        token, a key) survives unless you choose otherwise below. {CLEAR_KEEPS_BOARD_CLIPS} Hidden
         clips are erased at once and cannot be put back.
       </p>
       {clearElsewhere !== null && (
@@ -261,8 +261,8 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
       </div>
 
       <p className="dibs-hub-sheet-note" id="dibs-hub-erase-note">
-        To make the history gone now instead, erase it: every clip — pinned and named ones
-        too — and everything deleted in the last {pluralize(keepDays, 'day')} has its text
+        To make the history gone now instead, erase it: every clip (pinned and named ones
+        too) and everything deleted in the last {pluralize(keepDays, 'day')} has its text
         overwritten in Dibs&apos;s database and its files deleted, and ⌘Z cannot bring any of
         it back. {eraseEverythingKeeps()} {ERASE_SHELL_HISTORY} It asks once more first.
       </p>
@@ -275,7 +275,7 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
           aria-describedby="dibs-hub-erase-note"
           onClick={askToErase}
         >
-          Erase everything now — cannot be undone
+          Erase everything now (cannot be undone)
         </button>
       </div>
 

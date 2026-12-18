@@ -259,7 +259,7 @@ describe('the Ask row with Ask AI off', () => {
   it('opens the Ask tab’s card with the question waiting — exactly ⌘5 — and turns nothing on', async () => {
     const user = await renderAll();
     await typeQuery(user, 'webhook', ['clip', 'ask']);
-    expect(askRow().textContent).toContain('off — opens Ask, sends nothing');
+    expect(askRow().textContent).toContain('off: opens Ask, sends nothing');
 
     await user.keyboard('{ArrowDown}{Enter}');
 
@@ -453,7 +453,7 @@ describe('⌘↵ from any row', () => {
 
     await user.keyboard('{Meta>}{Enter}{/Meta}');
 
-    expect(await screen.findByText(/Hidden clips are never sent to an AI provider — ⌘↵ asks a question/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hidden clips are never sent to an AI provider\. ⌘↵ asks a question/)).toBeInTheDocument();
     expect(callsTo('ask_send')).toHaveLength(0);
     expect(card()).toBeNull();
     expect(searchField().value).toBe('deploy');
@@ -1247,7 +1247,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
 
     await user.keyboard('{Enter}');
 
-    expect(await screen.findByText(/Type a question — ↵ asks about/)).toBeInTheDocument();
+    expect(await screen.findByText(/Type a question, and ↵ asks about/)).toBeInTheDocument();
     expect(callsTo('ask_send')).toHaveLength(0);
     expect(callsTo('paste_clip')).toHaveLength(0);
   });
@@ -1303,7 +1303,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
     await user.keyboard('{Meta>}{Enter}{/Meta}');
 
     expect(
-      await screen.findByText('Hidden clips are never sent to an AI provider — type a question to ask without it.'),
+      await screen.findByText('Hidden clips are never sent to an AI provider. Type a question to ask without it.'),
     ).toBeInTheDocument();
     expect(card()).toBeNull();
     expect(callsTo('ask_attachment')).toHaveLength(0);

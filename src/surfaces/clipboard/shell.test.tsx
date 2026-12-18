@@ -78,7 +78,7 @@ describe('the ! chip', () => {
     await waitFor(() => expect(shellList()).not.toBeNull());
     // The `!` is the chip, not text in the field.
     expect(field().value).toBe('');
-    expect(screen.getByTitle(/Shell — Backspace leaves it/)).toBeTruthy();
+    expect(screen.getByTitle(/Shell: Backspace leaves it/)).toBeTruthy();
   });
 
   it('turns back into a plain ! on Backspace, so !important can still be searched', async () => {
@@ -329,7 +329,7 @@ describe('running a command', () => {
     await waitFor(() => expect(shellList()).not.toBeNull());
     await user.keyboard('{Escape}');
     expect(field().value).toBe('');
-    expect(screen.getByTitle(/Shell — Backspace leaves it/)).toBeTruthy();
+    expect(screen.getByTitle(/Shell: Backspace leaves it/)).toBeTruthy();
     await user.keyboard('{Escape}');
     expect(shellList()).toBeNull();
     expect(document.querySelector('.dibs-hub-scopechip')).toBeNull();

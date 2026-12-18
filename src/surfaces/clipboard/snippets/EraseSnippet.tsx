@@ -20,7 +20,7 @@ export function EraseSnippet({ name, onErase, onDismiss }: EraseSnippetProps) {
   return (
     <PanelSheet title={`Erase ;${name}?`} onDismiss={onDismiss}>
       <p className="dibs-hub-snippetsheet-hidden">
-        <bdi>;{name}</bdi> is hidden, so it is erased at once — ⌘Z cannot bring it back.
+        <bdi>;{name}</bdi> is hidden, so it is erased at once, and ⌘Z cannot bring it back.
       </p>
       <div className="dibs-hub-sheet-buttons">
         <button type="button" className="dibs-hub-sheet-btn" data-default onClick={onDismiss}>

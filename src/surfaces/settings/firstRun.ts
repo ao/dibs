@@ -58,7 +58,7 @@ export function clipboardLine(values: Readonly<Record<string, unknown>>, defs: r
       ? `Everything you copy, kept, except a password manager's (Settings › ${managers.section} › ${managers.label})`
       : 'Everything you copy, kept';
   return cap > 0
-    ? `Always on. ${kept} — up to ${humanBytes(cap)}, then the oldest make room, never one you pinned or put on a board.`
+    ? `Always on. ${kept}, up to ${humanBytes(cap)}. Then the oldest make room, never one you pinned or put on a board.`
     : `Always on. ${kept}, with no size limit.`;
 }
 

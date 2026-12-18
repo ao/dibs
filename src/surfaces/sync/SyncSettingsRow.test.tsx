@@ -62,7 +62,7 @@ describe('the sync settings row', () => {
     await user.click(screen.getByRole('button', { name: 'Copy' }));
     expect(calls.filter(([c]) => c === 'sync_copy_recovery_code')).toHaveLength(1);
     expect(copiedCodes).toEqual(['7KQ2-M9XA-4RTD-P0WE-HN3C-ZB8F-V6JS']);
-    expect(await screen.findByText(/Copied — your clipboard history does not keep it/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied\. Your clipboard history does not keep it/)).toBeInTheDocument();
   });
 
   it('joins with a code, and a code with a mistake says so and joins nothing', async () => {
@@ -112,14 +112,14 @@ describe('the sync settings row', () => {
     expect(alert).toHaveTextContent('retires the recovery code it holds');
     expect(alert).toHaveTextContent('can read nothing written from now on');
     // Never "type it on MacBook Air": the list of Macs names the lost one too (the final hunt's #7).
-    expect(alert).toHaveTextContent('which you type under Join on each Mac you still use — not the lost one.');
+    expect(alert).toHaveTextContent('which you type under Join on each Mac you still use, but not the lost one.');
     expect(alert).toHaveTextContent('This cannot be undone.');
     expect(alert).not.toHaveTextContent('MacBook Air');
     expect(calls.some(([c]) => c === 'sync_lost_mac')).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Retire the old code and start again' }));
     expect(await screen.findByLabelText('Recovery code')).toHaveTextContent(NEW_MOCK_CODE);
     expect(
-      screen.getByText(/^The new recovery code\. Type it under Join on each Mac you still use — not the lost one; until then they do not sync\./),
+      screen.getByText(/^The new recovery code\. Type it under Join on each Mac you still use, but not the lost one; until then they do not sync\./),
     ).toBeInTheDocument();
   });
 
@@ -351,7 +351,7 @@ describe('the sync settings row', () => {
   it('says about how much a join sends before it is typed, once for either way round (L9)', async () => {
     setMockSyncStatus({ state: 'off', devices: [], hasKey: false, noticeKind: 'ready', notice: 'Sync is ready.' });
     render(<SyncSettingsRow values={values} onSet={() => {}} />);
-    expect(await screen.findByText(/Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted — about 1\.2 GB —/)).toBeInTheDocument();
+    expect(await screen.findByText(/Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted \(about 1\.2 GB\),/)).toBeInTheDocument();
     // Said once: it was said over "Show recovery code" too, in other words.
     expect(screen.getAllByText(/about 1\.2 GB/)).toHaveLength(1);
     expect(screen.queryByText(/When another Mac joins/)).not.toBeInTheDocument();
@@ -497,7 +497,7 @@ describe('joining with ↵ (the final hunt\'s item 16)', () => {
     // The final hunt's sentence named iCloud Drive; the folder may be any provider's (FX-P).
     expect(
       await screen.findByText(
-        /Type only a code shown in Settings › Sync on one of your own Macs\. macOS may ask to let Dibs use the sync folder — allow it\./,
+        /Type only a code shown in Settings › Sync on one of your own Macs\. macOS may ask to let Dibs use the sync folder: allow it\./,
       ),
     ).toBeInTheDocument();
   });

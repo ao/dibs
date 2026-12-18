@@ -1660,7 +1660,7 @@ describe('AskSurface — the answer as an artefact', () => {
       copied: false,
       kept: false,
       message:
-        'Neither copied nor kept — The result was not saved in the history because a source clip was deleted or is no longer in your history.',
+        'Neither copied nor kept: The result was not saved in the history because a source clip was deleted or is no longer in your history.',
     });
     const user = await answered();
     await user.keyboard('{Meta>}{Shift>}c{/Shift}{/Meta}');
@@ -1674,7 +1674,7 @@ describe('AskSurface — the answer as an artefact', () => {
     pushResponse = async () => ({
       copied: true,
       kept: false,
-      message: 'Copied, but not kept in your history — capture is paused.',
+      message: 'Copied, but not kept in your history: capture is paused.',
     });
     const user = await answered();
     await user.keyboard('{Meta>}{Shift>}c{/Shift}{/Meta}');

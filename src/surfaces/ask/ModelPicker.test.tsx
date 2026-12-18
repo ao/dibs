@@ -117,7 +117,7 @@ describe('ModelPicker — provider headers', () => {
     );
     const { dialog } = renderPicker(rejected);
     expect(header(dialog, 'Anthropic')).toHaveTextContent(
-      'Key rejected — anthropic returned 401: authentication_error: invalid x-api-key',
+      'Key rejected: anthropic returned 401: authentication_error: invalid x-api-key',
     );
     expect(within(header(dialog, 'Anthropic')).getByRole('button', { name: 'Replace key for Anthropic' })).toBeInTheDocument();
   });

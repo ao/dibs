@@ -109,7 +109,7 @@ export function isUndoChord(event: {
  */
 export function deletedMessage(outcome: DeleteOutcome): string {
   if (outcome.removed === 0) return 'That clip was already gone.';
-  if (outcome.recoverable === 0) return 'Deleted for good — hidden clips are not kept.';
+  if (outcome.recoverable === 0) return 'Deleted for good: hidden clips are not kept.';
   return `Deleted. ⌘Z puts it back for ${pluralize(outcome.keepDays, 'day')}.`;
 }
 
@@ -144,7 +144,7 @@ export function restoredMessage(outcome: UndoOutcome): string {
   if (back === 0 && left === 0) return 'Nothing deleted to put back.';
   const days = pluralize(outcome.keepDays, 'day');
   if (back === 0) {
-    return `Nothing put back: ${pluralize(left, 'clip')} would go past the history's limits (Settings › Storage). They stay deleted for up to ${days} — raise a limit and press ⌘Z again.`;
+    return `Nothing put back: ${pluralize(left, 'clip')} would go past the history's limits (Settings › Storage). They stay deleted for up to ${days}; raise a limit and press ⌘Z again.`;
   }
   // A full history makes room the way it would have without the delete: the oldest goes —
   // exactly the clips the restore pushed past a limit (`trash::Ranked::displaced`), erased
@@ -158,11 +158,11 @@ export function restoredMessage(outcome: UndoOutcome): string {
   // days-old "Clear everything" returning looks like the last ⌥⌫ otherwise.
   const which =
     outcome.earlierDeleteAt != null
-      ? ` from an earlier delete (${formatRelative(outcome.earlierDeleteAt)}) — the latest would go past the history's limits`
+      ? ` from an earlier delete (${formatRelative(outcome.earlierDeleteAt)}), because the latest would go past the history's limits`
       : '';
   const put = `Put back ${pluralize(back, 'clip')}${which}.${room}`;
   if (left === 0) return put;
-  return `${put} ${left} more would go past the history's limits (Settings › Storage) and stay deleted for up to ${days} — raise a limit and press ⌘Z again.`;
+  return `${put} ${left} more would go past the history's limits (Settings › Storage) and stay deleted for up to ${days}; raise a limit and press ⌘Z again.`;
 }
 
 /**

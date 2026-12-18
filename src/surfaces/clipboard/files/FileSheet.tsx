@@ -216,8 +216,8 @@ function DownloadSheet({ file, verb, files, notify }: { readonly file: FileHit; 
     <>
       <p className="dibs-hub-sheet-body">
         {file.isDir
-          ? `${file.name} holds files that are in ${where} and not on this Mac. This downloads them — Dibs never does that unless you say so.`
-          : `${file.name} is in ${where} and not on this Mac. Reading it downloads it — Dibs never does that unless you say so.`}
+          ? `${file.name} holds files that are in ${where} and not on this Mac. This downloads them, which Dibs never does unless you say so.`
+          : `${file.name} is in ${where} and not on this Mac. Reading it downloads it, which Dibs never does unless you say so.`}
       </p>
       <div className="dibs-hub-sheet-buttons">
         <button type="button" className="dibs-hub-sheet-btn" onClick={files.closeSheet} data-default>

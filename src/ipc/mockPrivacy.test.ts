@@ -33,7 +33,7 @@ describe('privacy facts in the harness', () => {
 
     __setClipSource(id, { bundleId: 'com.apple.Passwords', appName: 'Passwords' });
     await expect(mockInvoke('note_from_clip', { clipId: id })).rejects.toThrow(
-      'This clip came from Passwords, a password manager, and notes go to your other Macs when sync is on — so it cannot become a note.',
+      'This clip came from Passwords, a password manager, and notes go to your other Macs when sync is on, so it cannot become a note.',
     );
   });
 

@@ -117,19 +117,22 @@ export function isQuestion(text: string): boolean {
   return OPENERS.has(bare(first)) || OPENING_PHRASES.has(`${bare(first)} ${bare(second)}`);
 }
 
+/** What a clip that cannot ride along adds to its reason: how to ask without it. */
+const ASK_WITHOUT = '. Type a question to ask without it.';
+
 /** A clip's text can ride along unless it is hidden, has none, or is an image or a file. */
 function clipSubject(row: Extract<Row, { type: 'clip' }>): AttachSubject {
   const clip = row.ranked.clip;
   if (clipSecret(clip)) {
-    return { kind: 'clip', rides: false, why: 'Hidden clips are never sent to an AI provider — type a question to ask without it.' };
+    return { kind: 'clip', rides: false, why: `Hidden clips are never sent to an AI provider${ASK_WITHOUT}` };
   }
   // Rust refuses it as it refuses a hidden one (`ask_attachment`): no ⌘↵ attach is drawn.
   if (clipUncertain(clip)) {
-    return { kind: 'clip', rides: false, why: `${UNCERTAIN_TO_AI.replace(/\.$/, '')} — type a question to ask without it.` };
+    return { kind: 'clip', rides: false, why: `${UNCERTAIN_TO_AI.replace(/\.$/, '')}${ASK_WITHOUT}` };
   }
-  if (clip.kind === 'image') return { kind: 'clip', rides: false, why: 'An image has no text to attach — type a question to ask without it.' };
-  if (clip.kind === 'file') return { kind: 'clip', rides: false, why: 'A copied file has no text to attach — type a question to ask without it.' };
-  if (clip.previewText.trim() === '') return { kind: 'clip', rides: false, why: 'This clip has no text to attach — type a question to ask without it.' };
+  if (clip.kind === 'image') return { kind: 'clip', rides: false, why: `An image has no text to attach${ASK_WITHOUT}` };
+  if (clip.kind === 'file') return { kind: 'clip', rides: false, why: `A copied file has no text to attach${ASK_WITHOUT}` };
+  if (clip.previewText.trim() === '') return { kind: 'clip', rides: false, why: `This clip has no text to attach${ASK_WITHOUT}` };
   return { kind: 'clip', rides: true, why: null };
 }
 
@@ -190,15 +193,15 @@ export function askOrAttach(fieldText: string, subject: AttachSubject): AskOrAtt
     if (rides) return { action: 'attach', keep: false };
     return {
       action: 'nothing',
-      why: subject.kind === 'clip' && subject.why !== null ? subject.why : 'Type a question first — ⌘↵ asks it.',
+      why: subject.kind === 'clip' && subject.why !== null ? subject.why : 'Type a question first; ⌘↵ asks it.',
     };
   }
   if (isQuestion(typed)) return { action: 'send' };
   if (rides) return { action: 'attach', keep: !(subject.kind === 'file' && looksLikePath(typed)) };
   if (subject.kind === 'ask') return { action: 'send' };
   // A row that cannot ride along: its own reason, then how to ask.
-  const reason = subject.kind === 'clip' && subject.why !== null ? subject.why.split(' — ')[0]! : null;
-  return { action: 'nothing', why: reason === null ? HOW_TO_ASK : `${reason} — ${HOW_TO_ASK}` };
+  const reason = subject.kind === 'clip' && subject.why !== null ? subject.why.replace(ASK_WITHOUT, '') : null;
+  return { action: 'nothing', why: reason === null ? HOW_TO_ASK : `${reason}. ${HOW_TO_ASK}` };
 }
 
 

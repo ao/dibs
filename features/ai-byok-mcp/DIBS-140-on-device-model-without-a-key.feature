@@ -70,7 +70,7 @@ Feature: Apple's on-device model answers with no key, no account and no network
       When I open the "Tour" section of Settings
       Then ".dibs-tour-choices .dibs-ondevice[data-state='unsupported']" is in the document
       And ".dibs-tour-choices .dibs-ondevice-title" reads exactly "Apple's on-device model can't run on this Mac"
-      And ".dibs-tour-choices .dibs-ondevice-detail" reads exactly "It needs Apple silicon and Apple Intelligence. Ask can use your own API key, or a local model with Ollama — or skip it."
+      And ".dibs-tour-choices .dibs-ondevice-detail" reads exactly "It needs Apple silicon and Apple Intelligence. Ask can use your own API key or a local model with Ollama, or you can skip it."
       And ".dibs-tour-choices .dibs-ondevice-way[data-way='key']" is in the document
       And ".dibs-tour-choices .dibs-ondevice-way[data-way='local']" is in the document
       And ".dibs-tour-choices .dibs-ondevice-way[data-way='skip']" is in the document
@@ -80,7 +80,7 @@ Feature: Apple's on-device model answers with no key, no account and no network
       When I open the "Tour" section of Settings
       Then ".dibs-tour-choices .dibs-ondevice[data-reason='osTooOld']" is in the document
       And ".dibs-tour-choices .dibs-ondevice-title" reads exactly "Apple's on-device model needs macOS 26"
-      And ".dibs-tour-choices .dibs-ondevice-detail" reads exactly "Ask can use your own API key, or a local model with Ollama — or skip it."
+      And ".dibs-tour-choices .dibs-ondevice-detail" reads exactly "Ask can use your own API key or a local model with Ollama, or you can skip it."
       And ".dibs-tour-choices .dibs-ondevice-way" matches exactly 3 elements
 
   @DIBS-140

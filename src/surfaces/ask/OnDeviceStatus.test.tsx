@@ -52,7 +52,7 @@ const INTEL: OnDeviceStatus = {
   state: 'unsupported',
   reason: 'deviceNotEligible',
   title: "Apple's on-device model can't run on this Mac",
-  detail: 'It needs Apple silicon and Apple Intelligence. Ask can use your own API key, or a local model with Ollama — or skip it.',
+  detail: 'It needs Apple silicon and Apple Intelligence. Ask can use your own API key or a local model with Ollama, or you can skip it.',
   canOpenSettings: false,
 };
 

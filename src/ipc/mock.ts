@@ -126,7 +126,7 @@ const MOCK_ANSWERS: Record<string, Omit<Answer, 'query'>> = {
 
 /** `answers::WHAT_LIVE_ANSWERS_FETCH`, which every offer carries. Mirrored: the harness has no Rust. */
 const WHAT_LIVE_ANSWERS_FETCH =
-  'From Frankfurter: the whole rate table, once a day — nothing you type. ' +
+  'From Frankfurter: the whole rate table, once a day, and nothing you type. ' +
   'From Open-Meteo: the rounded coordinates of a city you ask about.';
 
 /** The demo's network answers, from the EC2 run against the real services on 2026-10-27. */
@@ -354,7 +354,7 @@ export function mockKeepsAskHistory(): boolean {
 /** `stickies::commands::refuse_unless_on`: every command that makes a sticky, refused while Stickies are off. */
 function refuseUnlessStickiesOn(): void {
   if (settings['stickies.enabled'] === false) {
-    throw new Error('Stickies are off — Settings › General › Keep notes on screen as stickies turns them on.');
+    throw new Error('Stickies are off. Settings › General › Keep notes on screen as stickies turns them on.');
   }
 }
 
@@ -806,11 +806,11 @@ function pasteRefusal(): string | null {
   if (layoutWithoutV !== null) {
     return (
       `no key on the ${layoutWithoutV} keyboard layout types "v", so Dibs cannot press ` +
-      "⌘V for you — the clip is on the clipboard; paste it from the app's Edit menu"
+      "⌘V for you, but the clip is on the clipboard: paste it from the app's Edit menu"
     );
   }
   if (pasteTargetChanged) {
-    return 'Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
+    return 'Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.';
   }
   return null;
 }
@@ -1332,13 +1332,13 @@ function pushClipOutcome(text: string): MockCopyOutcome {
     return {
       copied: true,
       kept: false,
-      message: 'Copied, but not kept in your history — capture is paused.',
+      message: 'Copied, but not kept in your history: capture is paused.',
     };
   }
   return {
     copied: true,
     kept: false,
-    message: "Copied, but not kept in your history — your history's rules refused it.",
+    message: "Copied, but not kept in your history: your history's rules refused it.",
   };
 }
 
@@ -1865,7 +1865,7 @@ function runAction(
 
   return {
     type: 'toast',
-    message: `${action.title} runs in Rust — there is no process, pasteboard or model in a browser tab.`,
+    message: `${action.title} runs in Rust: there is no process, pasteboard or model in a browser tab.`,
     variant: 'info',
   };
 }
@@ -2638,7 +2638,7 @@ function onDeviceStatus(takeNotice: boolean): OnDeviceStatus {
         reason: null,
         title: 'Ask is off',
         detail: appleChosen
-          ? "Apple's on-device model is ready on this Mac. Turn Ask on in Settings › Ask — nothing you ask would leave this Mac."
+          ? "Apple's on-device model is ready on this Mac. Turn Ask on in Settings › Ask; nothing you ask would leave this Mac."
           : "Apple's on-device model is ready on this Mac. Turn Ask on in Settings › Ask with Apple on-device as its provider, and nothing you ask leaves this Mac.",
       };
     case 'appleIntelligenceOff':
@@ -2665,7 +2665,7 @@ function onDeviceStatus(takeNotice: boolean): OnDeviceStatus {
         state: 'unsupported',
         reason: 'deviceNotEligible',
         title: "Apple's on-device model can't run on this Mac",
-        detail: 'It needs Apple silicon and Apple Intelligence. Ask can use your own API key, or a local model with Ollama — or skip it.',
+        detail: 'It needs Apple silicon and Apple Intelligence. Ask can use your own API key or a local model with Ollama, or you can skip it.',
       };
     case 'osTooOld':
       return {
@@ -2673,7 +2673,7 @@ function onDeviceStatus(takeNotice: boolean): OnDeviceStatus {
         state: 'unsupported',
         reason: 'osTooOld',
         title: "Apple's on-device model needs macOS 26",
-        detail: 'Ask can use your own API key, or a local model with Ollama — or skip it.',
+        detail: 'Ask can use your own API key or a local model with Ollama, or you can skip it.',
       };
   }
 }
@@ -2991,7 +2991,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const text = typeof args.text === 'string' ? args.text : '';
       // Rust pastes only text drawn from a turn it finished streaming (`ai::answered`).
       if (typeof args.turnId !== 'string' || !finishedTurns.has(args.turnId)) {
-        throw new Error('that answer is not one Ask has finished, so it is not pasted — ask again');
+        throw new Error('that answer is not one Ask has finished, so it is not pasted; ask again');
       }
       if (text.trim() === '') throw new Error('there is no text to paste');
       const refusal = settings['behavior.pasteAutomatically'] === false ? null : pasteRefusal();
@@ -3133,7 +3133,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
     case 'files_search':
       // `refuse_unless_files_on`, as Rust refuses.
       if (settings['files.enabled'] === false) {
-        throw new Error('Files are off — Settings › General › Find files with / and ~ turns them on.');
+        throw new Error('Files are off. Settings › General › Find files with / and ~ turns them on.');
       }
       return mockFilesSearch(String(args.query ?? ''), args.spotlight === true) as T;
     case 'files_open':
@@ -3194,7 +3194,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       // `shell::refuses_setting`: the shell goes on only through `shell_enable`'s dialog.
       if (key === 'shell.enabled' && args.value === true && !shellOn()) {
         throw new Error(
-          "Shell commands are turned on in a dialog of macOS's own — use the switch in Settings › Shell, or ! in the panel.",
+          "Shell commands are turned on in a dialog of macOS's own: use the switch in Settings › Shell, or ! in the panel.",
         );
       }
       // `Settings::refusal`'s one rule, in Rust's words: a Bedrock profile name is printed into
@@ -3203,8 +3203,8 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
         const name = args.value.trim();
         if (name !== '' && !/^[A-Za-z0-9_\-/.%@:+]+$/.test(name)) {
           throw new Error(
-            'ai.bedrockProfile has a character an AWS profile name cannot have. A profile name is ' +
-              'letters, digits and _ - / . % @ : + — the AWS CLI\'s own rule.',
+            'ai.bedrockProfile has a character an AWS profile name cannot have. By the AWS CLI\'s own rule, ' +
+              'a profile name is letters, digits and _ - / . % @ : +.',
           );
         }
       }
@@ -3605,13 +3605,13 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const clip = clips.find((candidate) => candidate.id === String(args.clipId));
       if (!clip) throw new Error('That clip is gone.');
       if ((clip.meta as Record<string, unknown>).secret === true) {
-        throw new Error('A hidden clip cannot become a note — show it first.');
+        throw new Error('A hidden clip cannot become a note. Show it first.');
       }
       // `KeptHere::Uncertain`'s refusal: a password manager's clip never syncs, and a note does.
       const manager = passwordManagerNamed(clip.source.bundleId);
       if (manager !== null) {
         throw new Error(
-          `This clip came from ${manager}, a password manager, and notes go to your other Macs when sync is on — so it cannot become a note.`,
+          `This clip came from ${manager}, a password manager, and notes go to your other Macs when sync is on, so it cannot become a note.`,
         );
       }
       const note = createNote();

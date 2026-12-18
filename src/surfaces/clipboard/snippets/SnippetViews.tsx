@@ -29,7 +29,7 @@ export function SnippetRowBody({ snippet }: { readonly snippet: SnippetRowData }
               </q>
             </span>
           ) : input !== null && input !== '' ? (
-            <span className="dibs-hub-snippetpreview">takes no input — ↵ pastes it as is</span>
+            <span className="dibs-hub-snippetpreview">takes no input; ↵ pastes it as is</span>
           ) : (
             <span className="dibs-hub-snippetpreview">{summary.preview}</span>
           )}
@@ -46,7 +46,7 @@ export function SnippetRowBody({ snippet }: { readonly snippet: SnippetRowData }
           {snippet.firstOne === true && (
             // What's new for an upgrader, where they meet it: 0.3.0 searched for a `;` typed first.
             // A leading space is the `?` sheet's "Search as typed", and it makes no chip.
-            <span className="dibs-hub-snippetpreview">New in 0.4.0: ; opens your snippets — to search for ; as typed, start with a space</span>
+            <span className="dibs-hub-snippetpreview">New in 0.4.0: ; opens your snippets. To search for ; as typed, start with a space</span>
           )}
         </div>
       );
@@ -57,7 +57,7 @@ export function SnippetRowBody({ snippet }: { readonly snippet: SnippetRowData }
             ;
           </span>
           <span className="dibs-hub-commandtitle">
-            Nothing in Snippets for <q>{snippet.text}</q> — search everything for <q>;{snippet.text}</q>
+            Nothing in Snippets for <q>{snippet.text}</q>; search everything for <q>;{snippet.text}</q>
           </span>
         </div>
       );

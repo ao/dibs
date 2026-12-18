@@ -339,7 +339,7 @@ describe('providerStatus', () => {
       error: 'anthropic returned 401: authentication_error: invalid x-api-key',
     });
     expect(providerStatus(rejected)).toEqual({
-      text: 'Key rejected — anthropic returned 401: authentication_error: invalid x-api-key',
+      text: 'Key rejected: anthropic returned 401: authentication_error: invalid x-api-key',
       tone: 'failed',
     });
   });
@@ -353,7 +353,7 @@ describe('providerStatus', () => {
       error: 'gemini returned 400: API key not valid. Please pass a valid API key.',
     });
     expect(providerStatus(gemini).text).toBe(
-      'Key rejected — gemini returned 400: API key not valid. Please pass a valid API key.',
+      'Key rejected: gemini returned 400: API key not valid. Please pass a valid API key.',
     );
     // A 400 about anything else is not the key's fault.
     const tooLong = provider({ id: 'gemini', name: 'Google Gemini', error: 'gemini returned 400: request too large' });
@@ -436,14 +436,14 @@ describe('providerStatus', () => {
     // Listed for Ask, nothing under `~/.aws` is read for a Bedrock nobody chose — so a key with no
     // Region typed, whose Region is the profile's, waits for the choice like the profile does.
     const waiting = viaProfile({ keyStored: true, signIn: { via: 'AWS profile example1', problem: null, waitsForChoice: true } });
-    expect(providerStatus(waiting)).toEqual({ text: 'Key saved — models listed once chosen in Settings › Ask', tone: 'ready' });
+    expect(providerStatus(waiting)).toEqual({ text: 'Key saved; models listed once chosen in Settings › Ask', tone: 'ready' });
   });
 
   it('says a stored Bedrock key is used in place of the profile', () => {
     // The key wins; a user who forgot one was stored should not wonder why the profile they
     // just configured is ignored.
     expect(providerStatus(viaProfile({ keyStored: true }))).toEqual({
-      text: 'Key saved — used instead of AWS profile example1',
+      text: 'Key saved, used instead of AWS profile example1',
       tone: 'ready',
     });
   });

@@ -41,7 +41,7 @@ export interface UseShellAsk {
 
 /** Where the `!` scope sends a user to fix what Ask is missing: the Ask tab, ⌘5. */
 const SHELL_DOOR: AskDoor = {
-  joiner: ' — ',
+  joiner: '; ',
   choose: 'choose one in the Ask tab (⌘5).',
   addKey: 'add one in the Ask tab (⌘5).',
   chooseModel: 'choose a model in the Ask tab (⌘5).',

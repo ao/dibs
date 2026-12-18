@@ -84,9 +84,9 @@ function validName(raw: unknown): string {
   const name = String(raw ?? '').trim();
   if (name === '') throw new Error('A snippet needs a name');
   if ([...name].length > 32) throw new Error('A name is at most 32 characters');
-  if (/\s/u.test(name)) throw new Error('A name has no spaces — the text after a space fills the snippet’s first input');
+  if (/\s/u.test(name)) throw new Error('A name has no spaces: the text after a space fills the snippet’s first input');
   const bad = [...name].find((c) => !/^[\p{L}\p{N}_.-]$/u.test(c));
-  if (bad !== undefined) throw new Error(`A name holds letters, digits, '-', '_' and '.' only — not '${bad}'`);
+  if (bad !== undefined) throw new Error(`A name holds letters, digits, '-', '_' and '.' only, not '${bad}'`);
   if (!/^[\p{L}\p{N}]/u.test(name)) throw new Error('A name starts with a letter or a digit');
   return name;
 }
@@ -213,7 +213,7 @@ export function mockSnippets(cmd: string, args: Record<string, unknown>, deps: M
     case 'snippet_from_clip': {
       const clip = deps.clips().find((c) => c.id === args.clipId);
       if (!clip) throw new Error('That clip is gone');
-      if ((clip.meta as { secret?: unknown }).secret === true) throw new Error('A hidden clip cannot become a snippet — show it first (⌥S)');
+      if ((clip.meta as { secret?: unknown }).secret === true) throw new Error('A hidden clip cannot become a snippet. Show it first (⌥S)');
       const kept = keptHere(clip, deps.excludedApps?.() ?? []);
       if (kept !== null) throw new Error(snippetRefusal(kept));
       let name = (clip.previewText.split(/\s+/u).find((w) => /^[\p{L}\p{N}]/u.test(w)) ?? 'snippet').replace(/[^\p{L}\p{N}_.-]/gu, '').toLowerCase().slice(0, 32) || 'snippet';

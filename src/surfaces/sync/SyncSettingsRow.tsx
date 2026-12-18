@@ -569,7 +569,7 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
             {newCode ? `${NEW_CODE_SENTENCE} ` : ''}
             Anyone with this code and access to the sync folder can read your synced history. Keep it like a password.{' '}
             {whereOtherMacsFindIt(status.provider, status.folder)}
-            {copied && ' Copied — your clipboard history does not keep it.'}
+            {copied && ' Copied. Your clipboard history does not keep it.'}
           </p>
         )}
         {codeError !== null && (

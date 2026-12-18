@@ -133,5 +133,5 @@ export function verbDone(verb: AskVerb): string {
 /** With Ask off: the sentence a rewrite or a summary says instead, or `null` — translate goes on. */
 export function verbWhileAskIsOff(verb: AskVerb): string | null {
   if (verb === 'translate') return null;
-  return `Ask AI is off, so nothing is ${VERB_DONE[verb]} — Settings › Ask turns it on.`;
+  return `Ask AI is off, so nothing is ${VERB_DONE[verb]}. Settings › Ask turns it on.`;
 }

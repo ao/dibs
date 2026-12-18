@@ -55,14 +55,14 @@ export function DegradedBanner({ state }: DegradedBannerProps) {
           */}
           <strong>Paste-back is off.</strong> <kbd>↵</kbd> copies the clip; press <kbd>⌘V</kbd>{' '}
           yourself to paste it. Enable Dibs under System Settings › Privacy &amp; Security ›
-          Accessibility to restore it. If Dibs is already on there, that entry is another copy’s —
-          a development build, or one signed differently — so select it, remove it with <kbd>−</kbd>,
+          Accessibility to restore it. If Dibs is already on there, that entry is another copy’s
+          (a development build, or one signed differently), so select it, remove it with <kbd>−</kbd>,
           and add this copy with <kbd>+</kbd>.
         </span>
       ) : (
         <span>
           <strong>Paste-back is off on the {state.layout} keyboard layout.</strong> No key on it
-          types <kbd>v</kbd>, so there is no <kbd>⌘V</kbd> for Dibs to press — this is not a
+          types <kbd>v</kbd>, so there is no <kbd>⌘V</kbd> for Dibs to press. This is not a
           permission, and granting one will not change it. <kbd>↵</kbd> still copies the clip:
           paste it from the app’s Edit menu, or switch to a layout that has a <kbd>v</kbd>.
         </span>

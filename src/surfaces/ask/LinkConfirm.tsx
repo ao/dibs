@@ -46,8 +46,8 @@ export function LinkConfirm({ url, onOpen, onCopy, onCancel }: LinkConfirmProps)
           {after}
         </p>
         <p className="ask-tool-note">
-          The model wrote this link. Everything in the address — including anything from your question, clips or
-          notes — goes to <strong>{host}</strong> when it opens.
+          The model wrote this link. Everything in the address, including anything from your question, clips or
+          notes, goes to <strong>{host}</strong> when it opens.
         </p>
         <div className="ask-tool-actions">
           <button type="button" className="ask-tool-allow" onClick={onOpen}>

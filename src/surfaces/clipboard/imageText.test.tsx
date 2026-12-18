@@ -99,13 +99,13 @@ describe('Copy text from image', () => {
       outcome: {
         copied: true,
         kept: false,
-        message: 'Copied, but not kept in your history — capture is paused.',
+        message: 'Copied, but not kept in your history: capture is paused.',
       },
     };
     const user = await renderHub([picture('shot', 'INVOICE 4471\nTotal due: 120 AED')]);
     await runVerb(user, 'image.copyText', 'Copy text from image', COPY_IMAGE_TEXT_VIEW);
     await waitFor(() =>
-      expect(toast()).toHaveTextContent('Copied 2 lines from the image, but not kept in your history — capture is paused.'),
+      expect(toast()).toHaveTextContent('Copied 2 lines from the image, but not kept in your history: capture is paused.'),
     );
     expect(toast()).not.toHaveTextContent('Neither copied nor kept');
   });
@@ -120,7 +120,7 @@ describe('Copy text from image', () => {
     const user = await renderHub([picture('vault', 'hunter2', { secret: true })]);
     await runVerb(user, 'image.copyText', 'Copy text from image', COPY_IMAGE_TEXT_VIEW);
     await waitFor(() =>
-      expect(toast()).toHaveTextContent("Neither copied nor kept — A hidden image's text is not read. Show it first."),
+      expect(toast()).toHaveTextContent("Neither copied nor kept: A hidden image's text is not read. Show it first."),
     );
     expect(toast()).not.toHaveTextContent('hunter2');
   });
@@ -318,7 +318,7 @@ describe('what the doubles refuse, as Rust does', () => {
     await runVerb(user, 'note.fromImage', 'Make a note from image text', NOTE_FROM_IMAGE_VIEW);
     await waitFor(() =>
       expect(toast()).toHaveTextContent(
-        'Could not make a note from the image: This image came from Vault, which you keep out of sync, and notes go to your other Macs when sync is on — so its text cannot become a note.',
+        'Could not make a note from the image: This image came from Vault, which you keep out of sync, and notes go to your other Macs when sync is on, so its text cannot become a note.',
       ),
     );
     expect(fake.notes).toHaveLength(0);
@@ -338,12 +338,12 @@ describe('imageCopyMessage', () => {
       imageCopyMessage(1, {
         copied: true,
         kept: false,
-        message: "Copied, but not kept in your history — your history's rules refused it.",
+        message: "Copied, but not kept in your history: your history's rules refused it.",
       }),
-    ).toBe("Copied 1 line from the image, but not kept in your history — your history's rules refused it.");
-    const keptOnly = { copied: false, kept: true, message: 'Kept in your history, but not copied — the clipboard is busy' };
+    ).toBe("Copied 1 line from the image, but not kept in your history: your history's rules refused it.");
+    const keptOnly = { copied: false, kept: true, message: 'Kept in your history, but not copied: the clipboard is busy' };
     expect(imageCopyMessage(4, keptOnly)).toBe(keptOnly.message);
-    const neither = { copied: false, kept: false, message: 'Neither copied nor kept — Dibs is erasing history.' };
+    const neither = { copied: false, kept: false, message: 'Neither copied nor kept: Dibs is erasing history.' };
     expect(imageCopyMessage(4, neither)).toBe(neither.message);
   });
 });

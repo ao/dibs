@@ -13,7 +13,7 @@ import { imageText, sourceHost } from './recall';
 export function SourceHost({ clip, openLabel }: { readonly clip: Clip; readonly openLabel?: string }) {
   const host = sourceHost(clip);
   if (host === null) return null;
-  const hint = openLabel ? `Copied from ${host} — ${openLabel} opens it at the text` : `Copied from ${host}`;
+  const hint = openLabel ? `Copied from ${host}; ${openLabel} opens it at the text` : `Copied from ${host}`;
   return (
     <span className="dibs-hub-source-host" title={hint} data-testid="source-host">
       ↩ {host}

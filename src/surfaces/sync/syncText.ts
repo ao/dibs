@@ -274,7 +274,7 @@ function reachAgain(provider: SyncProvider | null): string {
 
 /** Two copies writing as one Mac: one of them stops — never "Erase synced data", which ends sync on
  * every Mac (the final hunt's item 6; the providers re-check's #6). */
-const TWO_WRITERS_REMEDY = "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data — it stops sync on every Mac.";
+const TWO_WRITERS_REMEDY = "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data: it stops sync on every Mac.";
 
 /** One sentence and one remedy. Exhaustive over the problems Rust can report. */
 export function problemText(problem: ShownProblem, provider: SyncProvider | null = null): ProblemText {
@@ -286,7 +286,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
       };
     case 'wrongKey':
       return {
-        sentence: `${plural(problem.objects, 'file in the sync folder was', 'files in the sync folder were')} made by Dibs with a different recovery code — another Mac's synced copy, or one left from before it was erased.`,
+        sentence: `${plural(problem.objects, 'file in the sync folder was', 'files in the sync folder were')} made by Dibs with a different recovery code: another Mac's synced copy, or one left from before it was erased.`,
         remedy:
           'If one of your Macs syncs here with another code, type the recovery code its Settings › Sync shows under Join. Files left from an erased synced copy go when the Mac that wrote them next syncs.',
       };
@@ -301,7 +301,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
         // What can still write as this Mac (its id is the keyed hardware id AND the account's own
         // id): a second copy of the app in this account, or a virtual machine copied whole.
         sentence:
-          'Another copy of Dibs is writing to the sync folder as this Mac — a second copy of the app running in this user account, or a virtual machine copied from this Mac.',
+          'Another copy of Dibs is writing to the sync folder as this Mac: a second copy of the app running in this user account, or a virtual machine copied from this Mac.',
         // Never "Erase synced data": it retires the synced copy for every Mac (the final hunt's item 6).
         remedy: TWO_WRITERS_REMEDY,
       };
@@ -377,7 +377,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
       // be deleted at all — that deletes the real file on the other Mac.
       return problem.segments > 0
         ? {
-            sentence: `The app that syncs this folder made ${plural(problem.count, 'conflict copy', 'conflict copies')} of Dibs's files, and ${problem.segments === 1 ? 'one is a copy of another Mac’s sync file' : `${problem.segments} are copies of other Macs’ sync files`}, and say something else than the original: two copies of Dibs wrote as one Mac — a second copy of the app running in one user account, or a virtual machine copied from a Mac. Dibs reads none of them.`,
+            sentence: `The app that syncs this folder made ${plural(problem.count, 'conflict copy', 'conflict copies')} of Dibs's files, and ${problem.segments === 1 ? 'one is a copy of another Mac’s sync file' : `${problem.segments} are copies of other Macs’ sync files`}, and say something else than the original: two copies of Dibs wrote as one Mac (a second copy of the app running in one user account, or a virtual machine copied from a Mac). Dibs reads none of them.`,
             // The two-writers remedy, never "Erase synced data" (the providers re-check's #6).
             remedy: TWO_WRITERS_REMEDY,
           }
@@ -432,7 +432,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
       // The final round's L15: the side a Mac moved away from is told, rather than going on "Synced".
       const who = problem.name !== '' ? problem.name : 'One of your Macs';
       return {
-        sentence: `${who} left this sync folder — it now syncs through another folder, or joined another synced copy — so it no longer syncs with this Mac.`,
+        sentence: `${who} left this sync folder (it now syncs through another folder, or joined another synced copy), so it no longer syncs with this Mac.`,
         remedy: `To sync with it again, choose the folder it uses now with Choose folder… in Settings › Sync. If you meant ${problem.name !== '' ? problem.name : 'it'} to leave, choose OK.`,
       };
     }
@@ -464,7 +464,7 @@ export function forgetMacButton(problem: Extract<SyncProblem, { kind: 'vanished'
 export function forgetMacText(problem: Extract<SyncProblem, { kind: 'vanished' }>): string {
   const name = vanishedName(problem);
   return (
-    `Forget ${name}? Choose this only if ${name} was yours and you no longer use it — sold, erased, or set up again from scratch. ` +
+    `Forget ${name}? Choose this only if ${name} was yours and you no longer use it: sold, erased, or set up again from scratch. ` +
     `This Mac stops waiting for its files and syncs again, and tells your other Macs to do the same. ` +
     `If ${name} syncs again, your Macs follow it again. ` +
     'If its files went because Erase synced data was chosen on another Mac, forgetting it sends your history on into a synced copy that was meant to end: choose Erase synced data instead.'
@@ -475,7 +475,7 @@ export function forgetMacText(problem: Extract<SyncProblem, { kind: 'vanished' }
 export function noteText(note: SyncNote): string {
   switch (note.kind) {
     case 'aliasMoved':
-      return `⌥${note.letter.toUpperCase()} now opens “${note.toTitle}” — it was set on another Mac. “${note.fromTitle}” no longer has it.`;
+      return `⌥${note.letter.toUpperCase()} now opens “${note.toTitle}”; it was set on another Mac. “${note.fromTitle}” no longer has it.`;
     case 'historyErased': {
       // What another Mac's Erase everything takes here: every clip it knew of, and its boards and
       // snippets (the owner's ruling 3; `local::erase_scope`). What it never knew of — a clip that
@@ -631,7 +631,7 @@ function otherMacs(status: SyncStatusView): string[] {
 function afterDelete(status: SyncStatusView): string {
   return status.folderIsICloud
     ? 'iCloud Drive keeps deleted files in Recently Deleted for 30 days'
-    : 'the service behind that folder — Dropbox, OneDrive, a backup — may keep deleted files and earlier versions for a while';
+    : 'the service behind that folder (Dropbox, OneDrive, a backup) may keep deleted files and earlier versions for a while';
 }
 
 /** What THIS folder's provider keeps after Dibs deletes its files, in Rust's words per provider
@@ -683,8 +683,8 @@ function cutOffLostMac(status: SyncStatusView): string {
  * names (the final hunt's item 7). */
 export function lostMacText(status: SyncStatusView): string {
   return (
-    'Lost a Mac, or had one stolen? This retires the recovery code it holds: every Mac that has it — the lost one too, if it ever runs Dibs again — stops syncing. ' +
-    'This Mac then starts a new synced copy with a new recovery code, which you type under Join on each Mac you still use — not the lost one. ' +
+    'Lost a Mac, or had one stolen? This retires the recovery code it holds: every Mac that has it (the lost one too, if it ever runs Dibs again) stops syncing. ' +
+    'This Mac then starts a new synced copy with a new recovery code, which you type under Join on each Mac you still use, but not the lost one. ' +
     'The lost Mac keeps whatever it had already synced, on its own disk, but can read nothing written from now on. This cannot be undone. ' +
     cutOffLostMac(status)
   );
@@ -692,7 +692,7 @@ export function lostMacText(status: SyncStatusView): string {
 
 /** Under the new code, after "A Mac was lost…". */
 export const NEW_CODE_SENTENCE =
-  'The new recovery code. Type it under Join on each Mac you still use — not the lost one; until then they do not sync. The lost Mac’s code opens nothing written from now on.';
+  'The new recovery code. Type it under Join on each Mac you still use, but not the lost one; until then they do not sync. The lost Mac’s code opens nothing written from now on.';
 
 // ---------------------------------------------------------------------------------------------
 // What the Clear and Erase sheets say about the other Macs (the ruling of 2026-10-29 on Erase
@@ -734,7 +734,7 @@ export function eraseSyncText(status: SyncStatusView | null): string[] {
     ];
   }
   const folder = status.folderIsICloud ? 'the Dibs Sync folder in iCloud Drive' : 'the sync folder';
-  const stays = `Encrypted copies stay in ${folder} until you choose Settings › Sync › Erase synced data — Dibs does not compact the folder yet — and ${afterDelete(status)}.`;
+  const stays = `Encrypted copies stay in ${folder} until you choose Settings › Sync › Erase synced data (Dibs does not compact the folder yet), and ${afterDelete(status)}.`;
   if (!status.enabled) {
     // Published before, not now (the final hunt's wording): the erase is not sent, and the copy stays.
     return status.hasKey === true
@@ -863,7 +863,7 @@ function sizeOf(bytes: number): string {
  * too. Settings › Sync said the size twice — once over "Show recovery code", once under Join.
  */
 export function joinSizeText(bytes: number): string {
-  return `Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted — ${sizeOf(bytes)} — and your other Mac sends its own there too: check that the folder’s storage has room for both.`;
+  return `Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted (${sizeOf(bytes)}), and your other Mac sends its own there too: check that the folder’s storage has room for both.`;
 }
 
 /** Under the Macs listed: one not seen for more than a day is explained (the final round's L15). */
@@ -921,7 +921,7 @@ export function tourSyncLine(status: SyncStatusView | null): string | null {
  * (the final hunt's copy, which named iCloud Drive: the folder may be any provider's — FX-P).
  */
 export const JOIN_HINT =
-  'Type only a code shown in Settings › Sync on one of your own Macs. macOS may ask to let Dibs use the sync folder — allow it.';
+  'Type only a code shown in Settings › Sync on one of your own Macs. macOS may ask to let Dibs use the sync folder: allow it.';
 
 // ---------------------------------------------------------------------------------------------
 // The final re-check (ff2-life2): a move while this Mac's copy is in the folder.

@@ -120,10 +120,10 @@ export function ModelPicker({ providers, current, onPick, onKey, onRefresh, refr
             </span>
             <span className="dibs-row-text">
               <span className="ask-model-name">{row.model.label}</span>
-              {note !== null && <span className="ask-model-note"> — {note}</span>}
+              {note !== null && <span className="ask-model-note"> · {note}</span>}
             </span>
             {row.model.local && (
-              <span className="dibs-row-badge ask-badge-local" title="Served from this machine — nothing leaves it">
+              <span className="dibs-row-badge ask-badge-local" title="Served from this machine; nothing leaves it">
                 Local
               </span>
             )}

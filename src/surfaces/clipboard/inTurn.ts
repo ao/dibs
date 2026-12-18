@@ -54,7 +54,7 @@ export const UNANSWERED_AFTER_MS = 60_000;
 
 /** What a caller is told when its command has run for [`UNANSWERED_AFTER_MS`] and is still running. */
 export const STILL_RUNNING =
-  'Dibs has not answered yet — it may still finish. Wait a moment before trying again; if nothing changes, quit Dibs and open it again.';
+  'Dibs has not answered yet, but it may still finish. Wait a moment before trying again; if nothing changes, quit Dibs and open it again.';
 
 /** The refusal a caller hears after [`UNANSWERED_AFTER_MS`]. The command itself goes on. */
 export class StillRunning extends Error {

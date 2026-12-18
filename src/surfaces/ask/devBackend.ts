@@ -215,7 +215,7 @@ function catalogue(): AiProviderInfo[] {
     const keyStored = noKeys ? false : keysHeld.has(provider.id);
     const objection =
       provider.id === 'compatible' && badEndpoint
-        ? 'ai.compatibleBaseUrl is http://192.168.1.20:11434/v1 — plaintext HTTP to a host that is not this machine. Use https, or point it at localhost.'
+        ? 'ai.compatibleBaseUrl is http://192.168.1.20:11434/v1: plaintext HTTP to a host that is not this machine. Use https, or point it at localhost.'
         : null;
     const bedrock = provider.id === 'bedrock' && !keyStored ? param('bedrock') : null;
     const signIn =

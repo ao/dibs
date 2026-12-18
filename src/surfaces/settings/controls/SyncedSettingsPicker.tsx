@@ -128,7 +128,7 @@ export function SyncedSettingsPicker({
                   <span>
                     {choice.label}
                     {choice.with !== null && (
-                      <span className="dibs-set-syncwith"> — with “{choice.with}”: the two sync together</span>
+                      <span className="dibs-set-syncwith"> (with “{choice.with}”: the two sync together)</span>
                     )}
                   </span>
                 </label>

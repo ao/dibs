@@ -230,7 +230,7 @@ function NewNote({ clipId, clipText, vaultRoot, onDone, onError, onDismiss }: Va
               {t.problem
                 ? `${t.name} (${t.problem})`
                 : t.templater
-                  ? `${t.name} (Templater — only Obsidian can run it)`
+                  ? `${t.name} (Templater: only Obsidian can run it)`
                   : t.name}
             </option>
           ))}

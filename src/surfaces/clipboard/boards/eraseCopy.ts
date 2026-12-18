@@ -33,7 +33,7 @@ export const ERASE_EVERYTHING_ERASES_CONVERSATIONS = true;
 /** Under "Erase everything now": what it does to Ask's conversations, from the constant. */
 export const ERASE_ASK = ERASE_EVERYTHING_ERASES_CONVERSATIONS
   ? 'Ask’s conversations on this Mac are erased as well.'
-  : 'Ask’s kept conversations are kept too, with whatever clip text they hold — delete them in Ask’s ⌘Y.';
+  : 'Ask’s kept conversations are kept too, with whatever clip text they hold. Delete them in Ask’s ⌘Y.';
 
 export function eraseEverythingKeeps(): string {
   return ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS

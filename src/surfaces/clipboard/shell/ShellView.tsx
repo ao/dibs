@@ -309,7 +309,7 @@ function VisibleText({ text, label }: { readonly text: string; readonly label: s
           case 'newline':
             return (
               <span key={i}>
-                <span className="dibs-hub-shellmark" title="line break — the next line runs too">
+                <span className="dibs-hub-shellmark" title="line break: the next line runs too">
                   ↵
                 </span>
                 {'\n'}
@@ -323,7 +323,7 @@ function VisibleText({ text, label }: { readonly text: string; readonly label: s
             );
           case 'blanks':
             return (
-              <span key={i} className="dibs-hub-shellmark" data-hidden title={`${s.count} blanks in a row — text after them could sit out of sight`}>
+              <span key={i} className="dibs-hub-shellmark" data-hidden title={`${s.count} blanks in a row; text after them could sit out of sight`}>
                 ␣×{s.count}
               </span>
             );
@@ -385,7 +385,7 @@ function Unseen({ unseen, filled }: { readonly unseen: readonly ShellUnseen[]; r
             <p className="dibs-hub-shellwarn">{unseenTitle(u, placeholder)}</p>
             <VisibleText text={u.text} label={`What it would also use: ${u.label}`} />
             <p className="dibs-hub-shellfacts">
-              {formatBytes(u.bytes)} · {u.lines} line{u.lines === 1 ? '' : 's'} — all of it is shown
+              {formatBytes(u.bytes)} · {u.lines} line{u.lines === 1 ? '' : 's'} · all of it is shown
             </p>
           </section>
         );
@@ -397,13 +397,13 @@ function Unseen({ unseen, filled }: { readonly unseen: readonly ShellUnseen[]; r
 function unseenTitle(u: ShellUnseen, placeholder: string | null): string {
   switch (u.source) {
     case 'clip':
-      return 'It runs this clip as code — it is not in the field:';
+      return 'It runs this clip as code, and it is not in the field:';
     case 'run':
-      return 'It runs this output of an earlier command as code — it is not in the field:';
+      return 'It runs this output of an earlier command as code, and it is not in the field:';
     case 'clipboard':
-      return 'It runs what is on the clipboard — this, which is not in the field:';
+      return 'It runs what is on the clipboard, which is this and is not in the field:';
     case 'argument':
-      return `${u.label}${placeholder !== null ? ` (${placeholder})` : ''} — handed to it as data, never as part of the command:`;
+      return `${u.label}${placeholder !== null ? ` (${placeholder})` : ''}, handed to it as data, never as part of the command:`;
   }
 }
 
@@ -440,8 +440,8 @@ function Pane({
             pastes it.
           </p>
           <p className="dibs-hub-shellwarn">
-            Commands run as you, with Dibs’s privacy permissions: anything you have allowed Dibs — Accessibility,
-            Full Disk Access, your files and folders — a command can use too.
+            Commands run as you, with Dibs’s privacy permissions: anything you have allowed Dibs (Accessibility,
+            Full Disk Access, your files and folders) a command can use too.
           </p>
           <p>
             Dibs never types a password; commands that need one, or a terminal, open in your terminal app. Their
@@ -485,7 +485,7 @@ function Pane({
           <VisibleCommand command={pane.command} />
           <p className="dibs-hub-shellnote">
             {pane.alias === ''
-              ? 'Type a short name — letters, digits, - and _ — then ↵. Typing ! and the name runs it; what follows the name goes where the command says {query}, or after it.'
+              ? 'Type a short name (letters, digits, - and _), then ↵. Typing ! and the name runs it; what follows the name goes where the command says {query}, or after it.'
               : `↵ names it “${pane.alias.toLowerCase()}”: !${pane.alias.toLowerCase()} runs it. A named command is pinned.`}{' '}
             ⎋ cancels.
           </p>
@@ -513,7 +513,7 @@ function Pane({
           <p className="dibs-hub-shellnote">
             From your {pane.suggestion.source === 'atuin' ? 'Atuin history' : 'shell history file'}
             {pane.suggestion.cwd ? `, in ${pane.suggestion.cwd}` : ''}. <kbd>↵</kbd> puts it in the field.
-            {pane.suggestion.redacted ? ' A secret was taken out of it — put it back before you run it.' : ''}
+            {pane.suggestion.redacted ? ' A secret was taken out of it; put it back before you run it.' : ''}
           </p>
         </section>
       );
@@ -539,7 +539,7 @@ function Pane({
           <VisibleCommand command={command} />
           {held !== null && held === row.command && (
             <p className="dibs-hub-shellnote">
-              Held here: the field holds one line, and this is {commandFacts(held).lines} — every one of them runs. ⌫ or ⎋ drops it.
+              Held here: the field holds one line, and this is {commandFacts(held).lines}. Every one of them runs. ⌫ or ⎋ drops it.
             </p>
           )}
           {row.stdin !== null && (
@@ -554,7 +554,7 @@ function Pane({
           )}
           {armed !== null ? null : row.verdict?.interactive ? (
             <p className="dibs-hub-shellnote">
-              <kbd>↵</kbd> opens it in your terminal — {row.verdict.interactive} needs one.
+              <kbd>↵</kbd> opens it in your terminal, because {row.verdict.interactive} needs one.
             </p>
           ) : (
             <p className="dibs-hub-shellnote">
@@ -617,7 +617,7 @@ function LivePane({
         ) : running ? (
           <span>
             {run.background !== null
-              ? `the shell ended (${run.background.code !== null ? `exit ${run.background.code}` : `signal ${run.background.signal ?? '?'}`}) but left a job running in the background — still running ${formatDuration(elapsed)}`
+              ? `the shell ended (${run.background.code !== null ? `exit ${run.background.code}` : `signal ${run.background.signal ?? '?'}`}) but left a job running in the background, still running ${formatDuration(elapsed)}`
               : `running ${formatDuration(elapsed)}`}
             {left <= 30 && left > 0 ? ` · stops in ${left}s (⌘K › Keep running)` : ''}
           </span>
@@ -658,7 +658,7 @@ function HistoryPane({
       {entry.provenance !== 'typed' && entry.provenance !== 'history' && (
         <p className="dibs-hub-shellnote">
           {entry.provenance === 'paste' ? 'It was pasted' : entry.provenance === 'ai' ? 'Ask wrote it' : entry.provenance === 'clip' ? 'It came from a clip' : 'It came from your terminal’s history'}
-          {entry.provenance === 'imported' ? '.' : ' — it still asks for a second ↵.'}
+          {entry.provenance === 'imported' ? '.' : ', so it still asks for a second ↵.'}
         </p>
       )}
       <VisibleCommand command={entry.command} />

@@ -61,7 +61,7 @@ export function EmptyState({
               <span className="ask-model-pill-name">{resolved.model.label}</span>
               <span className="ask-model-pill-provider">{resolved.provider.name}</span>
               {resolved.model.local && (
-                <span className="ask-badge-local" title="Served from this machine — nothing leaves it">
+                <span className="ask-badge-local" title="Served from this machine; nothing leaves it">
                   Local
                 </span>
               )}
@@ -94,7 +94,7 @@ export function EmptyState({
             <>
               <p className="ask-setup-text">
                 {setup.reason ?? `${setup.providerName} has no model to answer with right now.`} Ask waits for it
-                rather than send your question off this Mac — a key you add is used only if you choose
+                rather than send your question off this Mac. A key you add is used only if you choose
                 that provider.
               </p>
               <button type="button" className="ask-setup-action" onClick={onOpenModels}>
@@ -104,7 +104,7 @@ export function EmptyState({
           ) : (
             <>
               <p className="ask-setup-text">
-                Choose a model to start — from a provider you have a key for, or one running on
+                Choose a model to start, from a provider you have a key for or one running on
                 this Mac.
               </p>
               <button type="button" className="ask-setup-action" onClick={onOpenModels}>

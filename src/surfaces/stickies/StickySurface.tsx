@@ -223,7 +223,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
       .then((unsaved) => {
         if (unsaved !== null) {
           leavingRef.current = false;
-          setProblem(`The sticky stayed open — ${unsaved.replace(/\.$/, '')}.`);
+          setProblem(`The sticky stayed open: ${unsaved.replace(/\.$/, '')}.`);
           return;
         }
         return stickyClose(noteId);
@@ -319,7 +319,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     // Unheld, Rust closes the window in a few seconds as it would a clean one: said, with the way
     // to keep the words (bug class 11).
     stickyHold(noteId).catch((err: unknown) =>
-      setProblem(`This sticky may close by itself in a few seconds (${message(err)}) — choose Keep as a new note to keep what you typed.`),
+      setProblem(`This sticky may close by itself in a few seconds (${message(err)}). Choose Keep as a new note to keep what you typed.`),
     );
   };
 
@@ -331,7 +331,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     const saving = gone !== null ? Promise.resolve(`“${nameRef.current}” was deleted, and what you typed is only in its sticky.`) : (flushRef.current?.() ?? Promise.resolve(null));
     void saving
       .then((unsaved) => {
-        if (unsaved !== null) setProblem(`Dibs did not quit — ${unsaved.replace(/\.$/, '')}.`);
+        if (unsaved !== null) setProblem(`Dibs did not quit: ${unsaved.replace(/\.$/, '')}.`);
         return stickyQuitAnswer(noteId, request, unsaved);
       })
       .catch(() => {});
@@ -343,7 +343,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     const saving = flushRef.current?.() ?? Promise.resolve(null);
     void saving
       .then((unsaved) => {
-        const refusal = unsaved === null ? null : `“${nameRef.current}” was not taken back — ${unsaved.replace(/\.$/, '')}.`;
+        const refusal = unsaved === null ? null : `“${nameRef.current}” was not taken back: ${unsaved.replace(/\.$/, '')}.`;
         return stickyUndoAnswer(request, refusal).catch((err: unknown) => {
           setProblem(message(err));
           return false;
@@ -471,7 +471,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     void saving
       .then((unsaved) => {
         if (unsaved !== null) {
-          setProblem(`Dibs did not quit — ${unsaved.replace(/\.$/, '')}.`);
+          setProblem(`Dibs did not quit: ${unsaved.replace(/\.$/, '')}.`);
           return;
         }
         return quitApp();
@@ -700,7 +700,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
           data-on={layout.onTop || undefined}
           aria-pressed={layout.onTop}
           aria-label="Keep on top"
-          title={layout.onTop ? 'On top of other windows — click to let them cover it' : 'Keep on top of other windows'}
+          title={layout.onTop ? 'On top of other windows. Click to let them cover it' : 'Keep on top of other windows'}
           onClick={() => apply({ onTop: !layout.onTop })}
         >
           ⇡
@@ -729,7 +729,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
           type="button"
           className="stk-btn"
           aria-label="Close sticky"
-          title="Close (⌘W) — the note stays in Notes"
+          title="Close (⌘W). The note stays in Notes"
           onClick={() => closeRef.current()}
         >
           ×

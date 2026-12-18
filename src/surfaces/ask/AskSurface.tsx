@@ -950,7 +950,7 @@ export function AskSurface({
       const outcome = await pushClip(text);
       notify(outcome.message, outcome.copied ? 'info' : 'error');
     } catch (err) {
-      notify(`Neither copied nor kept — ${errorMessage(err)}`, 'error');
+      notify(`Neither copied nor kept: ${errorMessage(err)}`, 'error');
     }
   }, [ask.lastAnswer, notify]);
 
@@ -1188,7 +1188,7 @@ export function AskSurface({
       const hold =
         routed ??
         (offTheMac
-          ? `This conversation has stayed on this Mac. ↵ sends your question to ${targetName} — and this conversation’s earlier messages go with it.`
+          ? `This conversation has stayed on this Mac. ↵ sends your question to ${targetName}, and this conversation’s earlier messages go with it.`
           : null);
 
       return {
@@ -1780,7 +1780,7 @@ export function AskSurface({
               <span className="ask-footer-model-name">{resolved.model.label}</span>
               <span className="ask-footer-model-provider">{resolved.provider.name}</span>
               {resolved.model.local && (
-                <span className="ask-badge-local" title="Served from this machine — nothing leaves it">
+                <span className="ask-badge-local" title="Served from this machine; nothing leaves it">
                   Local
                 </span>
               )}

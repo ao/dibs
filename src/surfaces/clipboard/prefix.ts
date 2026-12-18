@@ -125,12 +125,12 @@ export const SCOPE_WORDS: readonly ScopeWord[] = [
   // `dibs` is the app's name, so `@dibs` reaches its commands as `@cmd` does.
   { word: 'cmd', scope: 'dibs', hint: "Dibs's own commands, and the Mac's", aliases: ['dibs', 'dibs'] },
   // Apple's Shortcuts app's word — which is why the `?` sheet is "Help" (`FieldRoute`'s `help`).
-  { word: 'shortcuts', scope: 'shortcuts', hint: 'Your Apple Shortcuts — ↵ runs one', aliases: ['shortcut'] },
+  { word: 'shortcuts', scope: 'shortcuts', hint: 'Your Apple Shortcuts (↵ runs one)', aliases: ['shortcut'] },
   { word: 'calendar', scope: 'calendar', hint: 'Your agenda, and reminders to add', aliases: ['reminders'] },
   // Snippets have no word: `;` is their one door (design §4.2), so `@snippets` stays a search.
-  { word: 'boards', scope: 'boards', hint: 'Your boards — → opens one', aliases: ['board'] },
+  { word: 'boards', scope: 'boards', hint: 'Your boards (→ opens one)', aliases: ['board'] },
   // Apple's word. Dibs's own settings stay under `>`, which `@settings`' empty line points to.
-  { word: 'settings', scope: 'settings', hint: "System Settings' panes — → shows a pane's pages", aliases: ['prefs', 'preferences'] },
+  { word: 'settings', scope: 'settings', hint: "System Settings' panes (→ shows a pane's pages)", aliases: ['prefs', 'preferences'] },
 ];
 
 /**
@@ -380,9 +380,9 @@ export function prefixHelp({
     .join(' ');
   return [
     ...(ai ? [{ prefix: '? ', title: 'Ask first', detail: 'A question, with Ask AI on top', insert: '? ' }] : []),
-    { prefix: '>', title: "Dibs's commands", detail: 'Settings, About, Clear, Quit — and the Mac’s', insert: '>' },
+    { prefix: '>', title: "Dibs's commands", detail: 'Settings, About, Clear, Quit, and the Mac’s', insert: '>' },
     { prefix: '!', title: 'Run a command', detail: 'Shell commands, and the ones you ran before', insert: '!' },
-    { prefix: '=', title: 'Answer first', detail: 'A sum, a conversion, a date — then the results', insert: '=' },
+    { prefix: '=', title: 'Answer first', detail: 'A sum, a conversion or a date, then the results', insert: '=' },
     ...(files !== false
       ? [
           { prefix: '/', title: 'Files', detail: 'A path from the top of the disk, or a name Spotlight knows', insert: '/' },
@@ -395,7 +395,7 @@ export function prefixHelp({
     // pushed "Search as typed" down a row (final hunt 040 nit). And it says that `;` typed first is
     // the chip now, where 0.3.0 searched for it (upgrade #18); the row above says how to search.
     ...((scopes ?? REGISTERED_SCOPES).has('snippets')
-      ? [{ prefix: ';', title: 'Paste a snippet', detail: 'Typed first, opens Snippets — ;sig, or ;greet Sam', insert: ';' }]
+      ? [{ prefix: ';', title: 'Paste a snippet', detail: 'Typed first, opens Snippets: ;sig, or ;greet Sam', insert: ';' }]
       : []),
   ];
 }

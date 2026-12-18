@@ -270,7 +270,7 @@ export function ActionsPanel({
 
   const mark = useCallback(() => {
     if (target.type !== 'clip') {
-      setToast({ message: 'Select a clip first — ⇥ marks the selected clip.', variant: 'info' });
+      setToast({ message: 'Select a clip first: ⇥ marks the selected clip.', variant: 'info' });
       return;
     }
     stack

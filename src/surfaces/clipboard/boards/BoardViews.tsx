@@ -59,7 +59,7 @@ export function BoardRowBody({ board }: { readonly board: BoardRowData }) {
             {BOARD_GLYPH}
           </span>
           <span className="dibs-hub-commandtitle">
-            <bdi>{board.board.name}</bdi> is empty — → or ⌘K on any clip, then “Add to board…”
+            <bdi>{board.board.name}</bdi> is empty: → or ⌘K on any clip, then “Add to board…”
           </span>
         </div>
       );
@@ -71,7 +71,7 @@ export function BoardRowBody({ board }: { readonly board: BoardRowData }) {
           </span>
           <span className="dibs-hub-commandtitle">
             {board.error !== undefined ? (
-              <>Incomplete regular expression — {board.error}</>
+              <>Incomplete regular expression: {board.error}</>
             ) : (
               <>
                 Nothing on <bdi>{board.board.name}</bdi> for{' '}

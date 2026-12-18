@@ -38,7 +38,7 @@ describe('the copy of Dibs notes', () => {
     expect(copySentence(plan(1))).toBe(
       'Copy 1 of 7 Dibs notes to the “Dibs” folder in your vault, each as its title.md holding exactly what you wrote? ' +
         '1 is there already. 1 changed in Dibs since it was copied, and is not rewritten. ' +
-        '1 has a name another file already has, and is skipped — nothing is overwritten or numbered. ' +
+        '1 has a name another file already has, and is skipped: nothing is overwritten or numbered. ' +
         '1 was deleted from the vault after copying, and is not made again. ' +
         '1 is in the cloud and not on this Mac, so Dibs did not download or compare it. ' +
         '1 holds <%, which Templater would run, and is skipped. Your notes stay in Dibs as well.',
@@ -46,7 +46,7 @@ describe('the copy of Dibs notes', () => {
     expect(copySentence(plan(2))).toBe(
       'Copy 2 of 14 Dibs notes to the “Dibs” folder in your vault, each as its title.md holding exactly what you wrote? ' +
         '2 are there already. 2 changed in Dibs since they were copied, and are not rewritten. ' +
-        '2 have a name another file already has, and are skipped — nothing is overwritten or numbered. ' +
+        '2 have a name another file already has, and are skipped: nothing is overwritten or numbered. ' +
         '2 were deleted from the vault after copying, and are not made again. ' +
         '2 are in the cloud and not on this Mac, so Dibs did not download or compare them. ' +
         '2 hold <%, which Templater would run, and are skipped. Your notes stay in Dibs as well.',

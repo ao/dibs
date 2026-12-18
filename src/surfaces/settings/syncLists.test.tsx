@@ -104,7 +104,7 @@ describe('Settings that sync', () => {
     await user.click(screen.getByRole('button', { name: 'Choose…' }));
     const labels = screen.getAllByRole('checkbox').map((box) => box.closest('label')!.textContent ?? '');
     for (const d of DEFS.filter((x) => neverSynced(x.key))) {
-      expect(labels.some((l) => l === d.label || l.startsWith(`${d.label} —`))).toBe(false);
+      expect(labels.some((l) => l === d.label || l.startsWith(`${d.label} (with`))).toBe(false);
     }
     // By name, the families the tooltip lists: a hotkey, Ask, the shell, launch at login, sync's own.
     for (const name of ['Launch at login', 'Open clipboard history', 'Turn on Ask AI', 'Run shell commands from the field with !', 'Sync across your Macs', 'Vault folder']) {
@@ -117,7 +117,7 @@ describe('Settings that sync', () => {
   it('turns the ignored apps and their allowlist switch on and off together', async () => {
     const { onChange, user } = renderStateful(def('sync.settings'), DEFAULTS);
     await user.click(screen.getByRole('button', { name: 'Choose…' }));
-    const pair = screen.getByRole('checkbox', { name: /^Never capture from these applications — with “Treat the list as an allowlist instead”/ });
+    const pair = screen.getByRole('checkbox', { name: /^Never capture from these applications \(with “Treat the list as an allowlist instead”/ });
     expect(pair).toBeChecked();
     expect(screen.queryByRole('checkbox', { name: 'Treat the list as an allowlist instead' })).not.toBeInTheDocument();
 

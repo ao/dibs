@@ -87,13 +87,13 @@ export function blockerText(blocker: InstallBlocker, running: string): string {
     case 'translocated':
       return 'macOS is running this copy from a temporary location. Move Dibs to Applications and open it from there to update.';
     case 'readOnlyVolume':
-      return 'This copy is on a read-only disk — the disk image, most likely. Drag Dibs to Applications and open it from there to update.';
+      return 'This copy is on a read-only disk (the disk image, most likely). Drag Dibs to Applications and open it from there to update.';
     case 'previousVersionCopy':
       // After an update that did not start, the waiter brought this copy back from where the
       // update moved it aside. Updating it would install there, not in Applications.
       // Named: reinstalling Dibs with no version would install the latest release, which is
       // the update that did not start. `DIBS_VERSION` is install.sh's documented setting.
-      return `This is the previous version, running from a temporary copy because the update did not start. Reinstall Dibs ${running} — the install command in its README, with DIBS_VERSION=${running} — to put a working copy in Applications, or wait for a release that fixes the update.`;
+      return `This is the previous version, running from a temporary copy because the update did not start. Reinstall Dibs ${running} (the install command in its README, with DIBS_VERSION=${running}) to put a working copy in Applications, or wait for a release that fixes the update.`;
     case 'otherVolume':
       // Not "can't write here" — it can — but the swap goes through the startup disk's
       // temporary folder (`updates::swap_in`), and a rename cannot cross disks.
@@ -103,7 +103,7 @@ export function blockerText(blocker: InstallBlocker, running: string): string {
       // another account installed. Said before the click, not after a 17 MB download.
       // `DIBS_INSTALL_DIR` is install.sh's documented setting; without it, install.sh replaces
       // the copy in /Applications and refuses for the same reason.
-      return "This account can't replace Dibs where it is — an administrator installed it, most likely. Ask one to update it, or install your own copy with the install command in Dibs's README and DIBS_INSTALL_DIR=~/Applications.";
+      return "This account can't replace Dibs where it is: an administrator installed it, most likely. Ask one to update it, or install your own copy with the install command in Dibs's README and DIBS_INSTALL_DIR=~/Applications.";
   }
 }
 
@@ -145,11 +145,11 @@ export function statusLine(status: UpdateStatus, now: Date): string {
   const when = formatCheckedAt(last.atMs, now);
   switch (last.result.kind) {
     case 'upToDate':
-      return `Dibs ${status.currentVersion} is up to date — checked ${when}.${off}`;
+      return `Dibs ${status.currentVersion} is up to date (checked ${when}).${off}`;
     case 'found':
       return status.available === null
         ? `Checked ${when}.${off}`
-        : `Dibs ${status.available.version} is available — checked ${when}.${off}`;
+        : `Dibs ${status.available.version} is available (checked ${when}).${off}`;
     case 'failed':
       return `Last checked ${when}: ${checkFailureText(last.result.failure)}.${off}`;
   }
@@ -218,7 +218,7 @@ export function bannerFor(status: UpdateStatus): BannerModel | null {
         };
       }
       const consequence = install.intact
-        ? ` Nothing was changed — ${status.currentVersion} is still installed.`
+        ? ` Nothing was changed: ${status.currentVersion} is still installed.`
         : ` Dibs may be missing from its folder; reinstall with the command in the README. Your clipboard history is untouched.`;
       const actions: readonly BannerAction[] = status.installBlocker === null ? ['retry', 'later'] : ['later'];
       return {

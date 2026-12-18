@@ -166,8 +166,8 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
         <button type="button" className="dibs-hub-about-link" onClick={() => openUrl(CC_BY_4).catch(() => {})}>
           CC BY 4.0
         </button>
-        {', modified — trimmed to cities of 50,000 or more, capitals and regional seats, with ' +
-          'coordinates rounded — and provided as is, without warranty. Live answers, when on: ' +
+        {', modified (trimmed to cities of 50,000 or more, capitals and regional seats, with ' +
+          'coordinates rounded) and provided as is, without warranty. Live answers, when on: ' +
           'exchange rates from Frankfurter, forecasts from Open-Meteo.'}
       </p>
 

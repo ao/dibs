@@ -121,7 +121,7 @@ export function describeEffect(effect: StackEffect, options: EffectMessageOption
       return null;
 
     case 'marked':
-      return { message: `Marked — ${plural(effect.position, 'item')} in the stack.`, variant: 'info' };
+      return { message: `Marked: ${plural(effect.position, 'item')} in the stack.`, variant: 'info' };
 
     case 'unmarked':
       return { message: 'Unmarked.', variant: 'info' };
@@ -130,7 +130,7 @@ export function describeEffect(effect: StackEffect, options: EffectMessageOption
       return {
         message:
           effect.remaining > 0
-            ? `${verb}. ${effect.remaining} to go — ${options.nextLabel} for the next.`
+            ? `${verb}. ${effect.remaining} to go; ${options.nextLabel} for the next.`
             : `${verb} the last item. Stack empty.`,
         variant: 'info',
       };
@@ -142,7 +142,7 @@ export function describeEffect(effect: StackEffect, options: EffectMessageOption
       // Nothing was marked, so nothing was lost — saying so would be noise.
       return effect.was === 0
         ? null
-        : { message: `Stack cleared — ${plural(effect.was, 'item')} dropped.`, variant: 'info' };
+        : { message: `Stack cleared: ${plural(effect.was, 'item')} dropped.`, variant: 'info' };
   }
 }
 

@@ -245,7 +245,7 @@ export function resumedRoute(
       return {
         kind: 'ask',
         choice,
-        why: `This conversation has stayed on this Mac. ↵ sends your question to ${own.name} — and ${history}.`,
+        why: `This conversation has stayed on this Mac. ↵ sends your question to ${own.name}, and ${history}.`,
       };
     }
     return { kind: 'go', choice };
@@ -257,8 +257,8 @@ export function resumedRoute(
     kind: 'ask',
     choice: current,
     why: leaves
-      ? `${gone} ↵ asks ${nameOf(current.provider)} instead, off this Mac — and ${history}.`
-      : `${gone} ↵ asks ${nameOf(current.provider)} instead — and ${history}.`,
+      ? `${gone} ↵ asks ${nameOf(current.provider)} instead, off this Mac, and ${history}.`
+      : `${gone} ↵ asks ${nameOf(current.provider)} instead, and ${history}.`,
   };
 }
 
@@ -323,15 +323,15 @@ export function providerStatus(provider: AiProviderInfo): ProviderStatusLine {
   if (provider.error) {
     if (!provider.keyStored) return { text: provider.error, tone: 'failed' };
     return KEY_REFUSED.test(provider.error)
-      ? { text: `Key rejected — ${provider.error}`, tone: 'failed' }
+      ? { text: `Key rejected: ${provider.error}`, tone: 'failed' }
       : { text: `Key saved, but ${provider.error}`, tone: 'failed' };
   }
   if (provider.keyStored) {
     // A Bedrock key with no Region typed goes to the profile's Region, and the profile is not read
     // for a Bedrock nobody chose (`ListedFor` in `ai/service.rs`), so its models wait too.
-    if (signIn?.waitsForChoice) return { text: 'Key saved — models listed once chosen in Settings › Ask', tone: 'ready' };
+    if (signIn?.waitsForChoice) return { text: 'Key saved; models listed once chosen in Settings › Ask', tone: 'ready' };
     return signIn !== null
-      ? { text: `Key saved — used instead of ${signIn.via}`, tone: 'ready' }
+      ? { text: `Key saved, used instead of ${signIn.via}`, tone: 'ready' }
       : { text: 'Key saved', tone: 'ready' };
   }
   return provider.local

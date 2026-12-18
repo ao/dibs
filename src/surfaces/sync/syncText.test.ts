@@ -132,7 +132,7 @@ describe('a problem', () => {
   it('two copies writing as one Mac are told to sync from one of them only, never to erase', () => {
     const { remedy } = problemText({ kind: 'identityConflict', key: 'devices/x/log-000001.dibs' });
     expect(remedy).toBe(
-      "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data — it stops sync on every Mac.",
+      "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data: it stops sync on every Mac.",
     );
   });
 
@@ -187,7 +187,7 @@ describe('a problem', () => {
 describe('the notes', () => {
   it('names the letter and both clips when an alias moved, and the Mac when history was erased', () => {
     expect(noteText({ kind: 'aliasMoved', id: 'x', letter: 't', fromTitle: 'old token', toTitle: 'deploy token' })).toBe(
-      '⌥T now opens “deploy token” — it was set on another Mac. “old token” no longer has it.',
+      '⌥T now opens “deploy token”; it was set on another Mac. “old token” no longer has it.',
     );
     // Another Mac's Erase everything takes the boards and snippets too (the owner's ruling 3), and
     // leaves what it never knew of: it said "history" alone (the final hunt's item 9).
@@ -457,8 +457,8 @@ describe('the verbs that end a synced copy', () => {
     // The list of this copy's Macs names the lost one too: "type on Air" told the user to type the
     // new code on the very Mac that was stolen (the final hunt's item 7).
     expect(lostMacText(status())).toBe(
-      'Lost a Mac, or had one stolen? This retires the recovery code it holds: every Mac that has it — the lost one too, if it ever runs Dibs again — stops syncing. ' +
-        'This Mac then starts a new synced copy with a new recovery code, which you type under Join on each Mac you still use — not the lost one. ' +
+      'Lost a Mac, or had one stolen? This retires the recovery code it holds: every Mac that has it (the lost one too, if it ever runs Dibs again) stops syncing. ' +
+        'This Mac then starts a new synced copy with a new recovery code, which you type under Join on each Mac you still use, but not the lost one. ' +
         'The lost Mac keeps whatever it had already synced, on its own disk, but can read nothing written from now on. This cannot be undone. ' +
         'If it is still signed in to your Apple Account, remove it at appleid.apple.com › Devices so it can no longer reach iCloud Drive, and change any password you copied on it.',
     );
@@ -581,10 +581,10 @@ describe('the final round (ff2-life)', () => {
   });
 
   it('L9: says about how much a join sends, in the units the providers count', () => {
-    expect(joinSizeText(1_234_000_000)).toContain('— about 1.2 GB —');
+    expect(joinSizeText(1_234_000_000)).toContain('encrypted (about 1.2 GB), and');
     // Either way round — another Mac joining this one, or this one joining another — in one sentence.
     expect(joinSizeText(42_000_000)).toBe(
-      'Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted — about 42 MB — and your other Mac sends its own there too: check that the folder’s storage has room for both.',
+      'Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted (about 42 MB), and your other Mac sends its own there too: check that the folder’s storage has room for both.',
     );
     expect(joinSizeText(10)).toContain('less than 1 MB');
   });

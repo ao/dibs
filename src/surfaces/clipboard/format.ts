@@ -135,7 +135,7 @@ const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
 /** Decimal units, matching how macOS reports file sizes. */
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return '—';
+  if (!Number.isFinite(bytes) || bytes < 0) return '-';
   let value = bytes;
   let unit = 0;
   while (value >= 1000 && unit < UNITS.length - 1) {
@@ -158,7 +158,7 @@ const DAY = 24 * HOUR;
  */
 export function formatRelative(iso: string, now: number = Date.now()): string {
   const at = Date.parse(iso);
-  if (Number.isNaN(at)) return '—';
+  if (Number.isNaN(at)) return '-';
   const delta = now - at;
   if (delta < MINUTE) return 'just now';
   if (delta < HOUR) return `${Math.floor(delta / MINUTE)}m ago`;
@@ -170,7 +170,7 @@ export function formatRelative(iso: string, now: number = Date.now()): string {
 /** Full precision, for the preview pane's metadata. */
 export function formatAbsolute(iso: string): string {
   const at = Date.parse(iso);
-  if (Number.isNaN(at)) return '—';
+  if (Number.isNaN(at)) return '-';
   return new Date(at).toLocaleString(undefined, {
     year: 'numeric',
     month: 'short',

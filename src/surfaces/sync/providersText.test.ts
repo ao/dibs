@@ -46,7 +46,7 @@ describe('remedies that are true for every provider', () => {
       const { remedy } = problemText(p);
       const stop = p.kind === 'retired' || p.kind === 'vanished' || p.kind === 'statementRemoved';
       // A warning against it is not advice to choose it.
-      const advised = remedy.replace("Don't choose Erase synced data — it stops sync on every Mac.", '');
+      const advised = remedy.replace("Don't choose Erase synced data: it stops sync on every Mac.", '');
       if (!stop) expect(advised, JSON.stringify(p)).not.toContain('Erase synced data');
     }
   });
@@ -55,9 +55,9 @@ describe('remedies that are true for every provider', () => {
     const identity = problemText({ kind: 'identityConflict', key: 'devices/x/log-000001.dibs' });
     const copies = problemText({ kind: 'conflictCopies', count: 2, segments: 1 });
     expect(identity.sentence).toBe(
-      'Another copy of Dibs is writing to the sync folder as this Mac — a second copy of the app running in this user account, or a virtual machine copied from this Mac.',
+      'Another copy of Dibs is writing to the sync folder as this Mac: a second copy of the app running in this user account, or a virtual machine copied from this Mac.',
     );
-    const remedy = "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data — it stops sync on every Mac.";
+    const remedy = "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data: it stops sync on every Mac.";
     expect(identity.remedy).toBe(remedy);
     expect(copies.remedy).toBe(remedy);
     expect(identity.remedy).not.toMatch(/user account/);

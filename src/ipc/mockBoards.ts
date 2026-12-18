@@ -127,7 +127,7 @@ export function mockBoards(cmd: string, args: Record<string, unknown>, deps: Moc
       const name = clean(args.name);
       const taken = holder(name, null);
       if (taken) throw new Error(`There is already a board called ${taken.name}`);
-      if (live().length >= MAX_BOARDS) throw new Error(`Dibs keeps at most ${MAX_BOARDS} boards — delete one to make another`);
+      if (live().length >= MAX_BOARDS) throw new Error(`Dibs keeps at most ${MAX_BOARDS} boards; delete one to make another`);
       sequence += 1;
       const board: Board = {
         id: `board-${sequence}`,
@@ -167,7 +167,7 @@ export function mockBoards(cmd: string, args: Record<string, unknown>, deps: Moc
     case 'board_undo_delete': {
       const deleted = boards.filter((b) => b.deletedAt !== null).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))[0];
       if (!deleted) throw new Error('Nothing to put back');
-      if (live().length >= MAX_BOARDS) throw new Error(`Dibs keeps at most ${MAX_BOARDS} boards — delete one to make another`);
+      if (live().length >= MAX_BOARDS) throw new Error(`Dibs keeps at most ${MAX_BOARDS} boards; delete one to make another`);
       deleted.name = freeName(deleted.name, deleted.id);
       deleted.deletedAt = null;
       return summary(deleted, clips);

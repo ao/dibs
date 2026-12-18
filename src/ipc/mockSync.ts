@@ -217,7 +217,7 @@ export function mockSync<T>(cmd: string, args: Record<string, unknown>): T {
         provider,
         sentences: [
           `Dibs will make a folder “Dibs Sync” in ${provider.name} and sync your Macs through it.`,
-          "Each file is written beside Dibs's own data on this disk, then moved into the folder whole with an exclusive rename — this disk has one, checked just now — so your other Macs never see half of one.",
+          "Each file is written beside Dibs's own data on this disk, then moved into the folder whole with an exclusive rename (this disk has one, checked just now), so your other Macs never see half of one.",
           ...(provider.warning !== null ? [provider.warning] : []),
           ...(path.startsWith('~/Library/CloudStorage/')
             ? [`When you press Continue, a window opens on ${provider.name}’s folder: choose Use This Folder there, so macOS lets Dibs use it.`]
@@ -271,7 +271,7 @@ export function mockSync<T>(cmd: string, args: Record<string, unknown>): T {
     case 'sync_join': {
       const typed = String(args.code ?? '').replace(/[\s-]/g, '').toUpperCase();
       if (typed.length !== 28) throw new Error(`a recovery code is 28 letters and digits; that was ${typed.length}`);
-      if (typed !== code.replace(/-/g, '')) throw new Error('that code has a mistake in it — check each group of four');
+      if (typed !== code.replace(/-/g, '')) throw new Error('that code has a mistake in it; check each group of four');
       // "Find it…": joined in the folder macOS's window chose (`SyncService::join_in_folder`).
       if (typeof args.folder === 'string') {
         const folder = placedFolder(args.folder);
@@ -282,7 +282,7 @@ export function mockSync<T>(cmd: string, args: Record<string, unknown>): T {
         const there = MOCK_CHOICES.find((c) => c.provider.name === joinElsewhere);
         if (there === undefined) {
           throw new Error(
-            'That code opens nothing in iCloud Drive › Dibs Sync, so this Mac was left as it was. If your other Mac syncs through another folder — Dropbox, OneDrive, a shared folder — choose Find it… and choose that folder.',
+            'That code opens nothing in iCloud Drive › Dibs Sync, so this Mac was left as it was. If your other Mac syncs through another folder (Dropbox, OneDrive, a shared folder), choose Find it… and choose that folder.',
           );
         }
         // As `SyncService::join_in` says it, and moves only when asked.
@@ -300,7 +300,7 @@ export function mockSync<T>(cmd: string, args: Record<string, unknown>): T {
     case 'sync_follow_key': {
       // `SyncService::follow_key`: the folder found (Dropbox, in the mock), or the one chosen.
       const there = typeof args.path === 'string' ? placedFolder(args.path) : MOCK_CHOICES.find((c) => c.provider.kind === 'dropbox')?.path ?? null;
-      if (there === null) throw new Error('If your other Mac syncs through another folder — Dropbox, OneDrive, a shared folder — choose Find it… and choose that folder.');
+      if (there === null) throw new Error('If your other Mac syncs through another folder (Dropbox, OneDrive, a shared folder), choose Find it… and choose that folder.');
       emitMock('settings:changed', { key: 'sync.folder', value: there });
       return changed({ ...status, notice: null, noticeKind: null, state: 'syncing', folder: there, folderIsICloud: false }) as T;
     }

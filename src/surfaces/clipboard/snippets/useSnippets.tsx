@@ -204,7 +204,7 @@ export function useSnippets(host: SnippetsHost) {
         case 'snippet': {
           const { summary, input } = data.match;
           if (summary.blocked) {
-            notify(`Fix ;${summary.name} first — it has a placeholder that cannot be filled in`, 'error');
+            notify(`Fix ;${summary.name} first: it has a placeholder that cannot be filled in`, 'error');
             edit(summary.id, summary.name);
             return;
           }
@@ -240,7 +240,7 @@ export function useSnippets(host: SnippetsHost) {
       // to its question — which is never stored, synced or logged (design §4.5), so never sent to a
       // provider either: ⌘↵ does nothing on a snippet row (§4.3), and says what ↵ does.
       if (isAskChord(event)) {
-        notify('⌘↵ does not ask from Snippets — ↵ pastes the snippet');
+        notify('⌘↵ does not ask from Snippets; ↵ pastes the snippet');
         return take();
       }
       if (isUndoChord(event)) {
@@ -287,7 +287,7 @@ export function useSnippets(host: SnippetsHost) {
             refreshHeld();
             notify(`Deleted ;${gone.name} · ⌘Z brings it back`);
           } else {
-            notify(`Erased ;${gone.name} — a hidden snippet is not kept to undo`);
+            notify(`Erased ;${gone.name}. A hidden snippet is not kept to undo`);
           }
         })
         .catch((err: unknown) => notify(snippetError(err), 'error'));
@@ -308,7 +308,7 @@ export function useSnippets(host: SnippetsHost) {
         setSnippetSecret(summary.id, !summary.secret)
           .then((s) => {
             reload();
-            notify(s.secret ? `;${s.name} is hidden — its text stays off the screen` : `;${s.name} is shown`);
+            notify(s.secret ? `;${s.name} is hidden: its text stays off the screen` : `;${s.name} is shown`);
           })
           .catch((err: unknown) => notify(snippetError(err), 'error'));
       },
@@ -344,7 +344,7 @@ export function useSnippets(host: SnippetsHost) {
           enterSnippets();
           reload();
           edit(made.id, made.name, 'name');
-          notify(`Made ;${made.name} from the clip — rename it here`);
+          notify(`Made ;${made.name} from the clip; rename it here`);
         })
         .catch((err: unknown) => notify(snippetError(err), 'error'));
     },

@@ -78,7 +78,7 @@ export function OnDeviceStatusView({ status, variant }: OnDeviceStatusViewProps)
         <ul className="dibs-ondevice-ways" aria-label="Other ways to an answer">
           {ways.map((way) => (
             <li key={way.id} className="dibs-ondevice-way" data-way={way.id}>
-              <b>{way.title}</b> — {way.where}
+              <b>{way.title}</b>: {way.where}
             </li>
           ))}
         </ul>

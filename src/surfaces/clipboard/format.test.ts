@@ -60,8 +60,8 @@ describe('formatBytes', () => {
   });
 
   it('does not invent a number for nonsense input', () => {
-    expect(formatBytes(Number.NaN)).toBe('—');
-    expect(formatBytes(-1)).toBe('—');
+    expect(formatBytes(Number.NaN)).toBe('-');
+    expect(formatBytes(-1)).toBe('-');
   });
 });
 
@@ -152,7 +152,7 @@ describe('formatRelative', () => {
   });
 
   it('does not crash on a malformed timestamp', () => {
-    expect(formatRelative('not a date', now)).toBe('—');
+    expect(formatRelative('not a date', now)).toBe('-');
   });
 });
 

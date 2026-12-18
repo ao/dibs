@@ -115,19 +115,19 @@ function same(a: Bound, b: Bound): boolean {
 /** `Shell::redeem`: the token, once, for exactly what it was issued for. */
 function redeem(token: string | null | undefined, wanted: Bound): void {
   const found = token ? armed.get(token) : undefined;
-  if (found === undefined || !token) throw new Error('This command needs a second ↵ — read it first.');
+  if (found === undefined || !token) throw new Error('This command needs a second ↵. Read it first.');
   armed.delete(token);
-  if (!same(found, wanted)) throw new Error('What this command would run has changed since you read it — read it again, then press ↵.');
+  if (!same(found, wanted)) throw new Error('What this command would run has changed since you read it. Read it again, then press ↵.');
 }
 
 function checkExpansion(token: string | null | undefined, args: readonly string[], consume: boolean): void {
   if (!token && args.length === 0) return;
   const found = token ? expansions.get(token) : undefined;
   if (found === undefined || !token) {
-    throw new Error('The filled values are no longer available — press ↵ again to fill and review them.');
+    throw new Error('The filled values are no longer available. Press ↵ again to fill and review them.');
   }
   if (found !== JSON.stringify(args)) {
-    throw new Error('What this command would run has changed since you read it — read it again, then press ↵.');
+    throw new Error('What this command would run has changed since you read it. Read it again, then press ↵.');
   }
   if (consume) expansions.delete(token);
 }
@@ -141,7 +141,7 @@ export function mockArm(request: ShellArmRequest): ShellArmed {
   const verdict = mockClassify(command, provenance);
   const terminal = request.terminal || verdict.interactive !== null;
   if (terminal && !request.terminal && (request.stdin.kind !== 'none' || request.args.length > 0)) {
-    throw new Error(`${verdict.interactive ?? 'It'} needs a terminal — ⌘T opens it there.`);
+    throw new Error(`${verdict.interactive ?? 'It'} needs a terminal; ⌘T opens it there.`);
   }
   if (terminal && verdict.multiline) {
     throw new Error("A command of more than one line can't go to a terminal: it would run each line as it arrived. Run it here instead.");
@@ -195,22 +195,22 @@ export function mockClassify(command: string, provenance: ShellProvenance): Shel
     if (order.indexOf(r) > order.indexOf(risk)) risk = r;
     reasons.push(why);
   };
-  if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?)\b/.test(text)) raise('lure', 'downloads a script and runs it — the shape of a ClickFix attack');
-  if (/base64\s+(-d|-D|--decode)[^|]*\|\s*(sh|bash|zsh)\b/.test(text)) raise('lure', 'decodes hidden text and runs it — the shape of a ClickFix attack');
+  if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?)\b/.test(text)) raise('lure', 'downloads a script and runs it: the shape of a ClickFix attack');
+  if (/base64\s+(-d|-D|--decode)[^|]*\|\s*(sh|bash|zsh)\b/.test(text)) raise('lure', 'decodes hidden text and runs it: the shape of a ClickFix attack');
   if (/\bosascript\b/.test(text)) raise('lure', 'osascript can show a fake password dialog');
   if (/xattr\s+-[a-z]*[dc]/.test(text)) raise('lure', 'removes the quarantine Gatekeeper checks downloads with');
   if (/\brm\s+-[a-zA-Z]*[rRf]/.test(text)) raise('destructive', 'rm -r deletes whole folders, and not to the Trash');
   if (/git\s+push\s+.*(-f\b|--force)/.test(text)) raise('destructive', 'git push --force rewrites the remote’s history');
   if (/git\s+reset\s+--hard/.test(text)) raise('destructive', 'git reset --hard throws away uncommitted changes');
   if (/\b(python3?|perl|ruby|node)\s+-[ce]\b/.test(text) || /^\s*(\$\(|`|\$[A-Za-z{])/.test(text) || /\beval\b/.test(text)) {
-    raise('opaque', 'runs code this check cannot read — read it yourself');
+    raise('opaque', 'runs code this check cannot read; read it yourself');
   }
-  if (/[ \t]{8,}/.test(text.trim())) raise('opaque', 'has a long run of blanks — anything after them may be out of sight');
+  if (/[ \t]{8,}/.test(text.trim())) raise('opaque', 'has a long run of blanks; anything after them may be out of sight');
   const hidden = hiddenChars(text);
-  if (hidden > 0) raise('lure', `contains ${hidden} invisible character${hidden === 1 ? '' : 's'} — shown as marks in the field`);
+  if (hidden > 0) raise('lure', `contains ${hidden} invisible character${hidden === 1 ? '' : 's'}, shown as marks in the field`);
   const program = text.trim().split(/\s+/)[0] ?? '';
   const interactive = INTERACTIVE.test(program) && (program === 'sudo' || program === 'ssh' || text.trim().split(/\s+/).length === 1 || /^(vim?|nvim|nano|emacs|less|more)$/.test(program)) ? program : null;
-  if (interactive !== null) raise('interactive', `${interactive} needs a terminal — ⌘T opens it there`);
+  if (interactive !== null) raise('interactive', `${interactive} needs a terminal; ⌘T opens it there`);
   const multiline = /[\n\r]/.test(text);
   return {
     risk,
@@ -391,7 +391,7 @@ function run(request: ShellRunRequest, channel: MockChannel<ShellEvent> | undefi
   if (command === '') throw new Error('There is no command to run.');
   const provenance = effective(command, request.provenance);
   const verdict = mockClassify(command, provenance);
-  if (verdict.interactive !== null) throw new Error(`${verdict.interactive} needs a terminal — ⌘T opens it there.`);
+  if (verdict.interactive !== null) throw new Error(`${verdict.interactive} needs a terminal; ⌘T opens it there.`);
   if (verdict.needsConfirmation) redeem(request.token, bound(command, request.cwd, request.stdin, request.args, false));
   checkExpansion(request.expansionToken, request.args, true);
   // `Shell::stdin_for`: a run a hide took the output of is not piped on.
@@ -400,7 +400,7 @@ function run(request: ShellRunRequest, channel: MockChannel<ShellEvent> | undefi
   }
   const out = echoOutput(command);
   if (out === null) {
-    throw new Error('The browser harness runs only `echo` — run Dibs itself (npm run dev:signed) to try other commands.');
+    throw new Error('The browser harness runs only `echo`. Run Dibs itself (npm run dev:signed) to try other commands.');
   }
   sequence += 1;
   const runId = `run-${sequence}`;
@@ -547,7 +547,7 @@ export function mockShell(cmd: string, args: Record<string, unknown>, enabled: b
         .sort((a, b) => command.indexOf(`{${a}}`) - command.indexOf(`{${b}}`));
       const filled = names.map((name) => {
         if (name === 'query') {
-          if (query.trim() === '') throw new Error('This command takes text after it — type it after the name.');
+          if (query.trim() === '') throw new Error('This command takes text after it: type it after the name.');
           return query.trim();
         }
         const selected = deps.commandSelection();

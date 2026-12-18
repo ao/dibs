@@ -161,7 +161,7 @@ describe('Scenario: ↵ asks macOS once, then reads or writes what the text says
     // card goes on saying "Added to Reminders". So the card says why nothing was undone.
     expect(agenda().onKeyDown(key({ key: 'z', code: 'KeyZ', metaKey: true }))).toBe(true);
     expect(callsTo('agenda_undo')).toHaveLength(0);
-    expect(notified).toHaveBeenCalledWith('It is too late to undo that here — remove it in Reminders.');
+    expect(notified).toHaveBeenCalledWith('It is too late to undo that here. Remove it in Reminders.');
     expect(mockAgendaState().reminders).toEqual([{ title: 'call Sam', when: 'No date' }]);
   });
 

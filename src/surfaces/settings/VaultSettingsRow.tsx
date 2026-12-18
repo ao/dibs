@@ -72,8 +72,8 @@ export function copySentence(plan: MigrationReport): string {
   clause('changed', 'changed in Dibs since it was copied, and is not rewritten.', 'changed in Dibs since they were copied, and are not rewritten.');
   clause(
     'taken',
-    'has a name another file already has, and is skipped — nothing is overwritten or numbered.',
-    'have a name another file already has, and are skipped — nothing is overwritten or numbered.',
+    'has a name another file already has, and is skipped: nothing is overwritten or numbered.',
+    'have a name another file already has, and are skipped: nothing is overwritten or numbered.',
   );
   clause('missing', 'was deleted from the vault after copying, and is not made again.', 'were deleted from the vault after copying, and are not made again.');
   clause(
@@ -249,7 +249,7 @@ export function VaultSettingsRow({ values, onSet }: VaultSettingsRowProps) {
         {status !== null && dailySentence(status) !== null && <p className="dibs-set-hint">{dailySentence(status)}</p>}
         {confirmErase && (
           <p className="dibs-set-warning" role="alert">
-            Delete Dibs's index of your vault? Your notes are not touched — only Dibs's copy of
+            Delete Dibs's index of your vault? Your notes are not touched, only Dibs's copy of
             their text. Vault notes stop appearing in the field until the index is rebuilt.
           </p>
         )}

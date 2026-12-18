@@ -81,7 +81,7 @@ interface Group {
  * strip does not type-check until the tour can teach it.
  */
 const TAB_LESSONS: Record<Mode, string> = {
-  all: 'Everything you have kept, in one list — type to find or launch anything, or ? for help.',
+  all: 'Everything you have kept, in one list. Type to find or launch anything, or ? for help.',
   clips: 'Everything you have copied.',
   apps: 'Start typing to launch an application.',
   notes: 'Write something down. It saves itself.',
@@ -200,7 +200,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
             // `→` never shows them all, because each applies to some kinds of clip and not
             // others (fifteen for a URL, twelve for plain text). A number here is a number
             // that goes stale with the next verb, and nothing would fail when it did.
-            label: 'What you can do to the selected clip — change its case, format JSON, base64, open a link, save an image or copy the text in it.',
+            label: 'What you can do to the selected clip: change its case, format JSON, base64, open a link, save an image or copy the text in it.',
           },
           {
             id: 'pin',
@@ -309,7 +309,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
       {choices !== undefined && <FirstRunChoices {...choices} onDevice={onDevice} />}
 
       <p className="dibs-tour-lede">
-        Everything below is a chord — press each one here to get it under your fingers.
+        Everything below is a chord. Press each one here to get it under your fingers.
         Nothing happens yet; they do their real work behind this panel.
       </p>
 
@@ -363,7 +363,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
       <p className="dibs-tour-count" aria-live="polite">
         {complete
           ? 'That is all of them.'
-          : `${tried} of ${allSteps.length} tried — the rest are waiting.`}
+          : `${tried} of ${allSteps.length} tried; the rest are waiting.`}
       </p>
 
       <div className="dibs-tour-actions">

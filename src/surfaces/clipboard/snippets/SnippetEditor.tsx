@@ -49,7 +49,7 @@ const SAVE_AFTER_MS = 400;
 
 /** The one-line reference under the body. */
 export const PLACEHOLDER_HELP =
-  '{clipboard} {clipboard:1} {date} {date+1:EEEE} {time} {datetime} {input:Name} {input:Name=default} — \\{date} for the text';
+  '{clipboard} {clipboard:1} {date} {date+1:EEEE} {time} {datetime} {input:Name} {input:Name=default} · \\{date} for the text';
 
 export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify }: SnippetEditorProps) {
   const [id, setId] = useState<string | null>(givenId);
@@ -201,8 +201,8 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
     warned.current = true;
     setNameProblem(
       isNew
-        ? `${problem} — Done or ⎋ again throws this snippet away`
-        : `${problem} — Done or ⎋ again closes, keeping ;${saved.current.name}`,
+        ? `${problem}. Done or ⎋ again throws this snippet away`
+        : `${problem}. Done or ⎋ again closes, keeping ;${saved.current.name}`,
     );
     nameField.current?.focus();
   }, []);
@@ -238,7 +238,7 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
   const toggleSecret = useCallback(() => {
     const current = idRef.current;
     if (current === null) {
-      notify('Name the snippet first — then ⌥S hides it');
+      notify('Name the snippet first; then ⌥S hides it');
       return;
     }
     // The edit first, then the hide: a hidden snippet's body cannot be written from an editor that
@@ -250,7 +250,7 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
         .then((s) => {
           apply(s);
           if (s.secret) setBody('');
-          notify(s.secret ? `;${s.name} is hidden — its text stays off the screen` : `;${s.name} is shown`);
+          notify(s.secret ? `;${s.name} is hidden: its text stays off the screen` : `;${s.name} is shown`);
         })
         .catch((err: unknown) => notify(snippetError(err), 'error'));
     });
@@ -325,13 +325,13 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
         </p>
       )}
       {secret ? (
-        <p className="dibs-hub-snippetsheet-hidden">Hidden — its text stays off the screen. ⌥S shows it to edit.</p>
+        <p className="dibs-hub-snippetsheet-hidden">Hidden: its text stays off the screen. ⌥S shows it to edit.</p>
       ) : (
         <textarea
           ref={bodyField}
           className="dibs-hub-snippetsheet-body"
           aria-label="Snippet text"
-          placeholder="What it pastes — with {date}, {clipboard} or {input:Name} where they go"
+          placeholder="What it pastes, with {date}, {clipboard} or {input:Name} where they go"
           value={body}
           rows={8}
           data-default={focus === 'body' ? true : undefined}

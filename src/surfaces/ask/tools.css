@@ -37,7 +37,7 @@
 .ask-tool-glyph { color: var(--dibs-accent); font-variant-numeric: tabular-nums; }
 .ask-tool-summary { color: var(--dibs-fg); }
 .ask-tool-outcome { color: var(--dibs-fg-muted); }
-.ask-tool-outcome::before { content: '— '; }
+.ask-tool-outcome::before { content: '· '; }
 .ask-tool-more { margin-left: auto; }
 
 .ask-tool[data-phase='failed'] .ask-tool-outcome,

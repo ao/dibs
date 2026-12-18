@@ -56,7 +56,7 @@ export function openClipSource(clipId: string): Promise<void> {
   return invoke<void>('open_clip_source', { clipId });
 }
 
-/** Paste the clip as `> text` and `— [host](link)` where the user was typing. */
+/** Paste the clip as `> text` and `Source: [host](link)` where the user was typing. */
 export function pasteClipAsQuote(clipId: string): Promise<void> {
   return invoke<void>('paste_clip_as_quote', { clipId });
 }

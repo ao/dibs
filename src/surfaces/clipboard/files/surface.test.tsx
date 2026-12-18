@@ -395,7 +395,7 @@ describe('a file row’s keys in the panel', () => {
       await user.keyboard('{Meta>}{Enter}{/Meta}');
       const attached = await chips();
       expect(within(attached).getByText('README.md')).toBeInTheDocument();
-      expect(within(attached).getByText('In OneDrive, not on this Mac — ↵ downloads it to ask.')).toBeInTheDocument();
+      expect(within(attached).getByText('In OneDrive, not on this Mac; ↵ downloads it to ask.')).toBeInTheDocument();
       expect(attached.querySelector('[data-refused]')).toBeNull();
       // Not read: a read would download it, and nothing has been asked.
       expect(fileReads()).toEqual([]);
@@ -423,7 +423,7 @@ describe('a file row’s keys in the panel', () => {
       await user.keyboard('{Meta>}{Enter}{/Meta}');
       await chips();
       await user.keyboard('{Enter}');
-      expect(await screen.findByText(/Type a question — ↵ asks about README.md/)).toBeInTheDocument();
+      expect(await screen.findByText(/Type a question, and ↵ asks about README.md/)).toBeInTheDocument();
       await user.keyboard('{Escape}');
       await waitFor(() => expect(screen.queryByLabelText('Attached to the question')).toBeNull());
       expect(fileReads()).toEqual([]);

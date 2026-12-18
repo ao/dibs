@@ -250,7 +250,7 @@ describe('Settings › Ask — what each provider has', () => {
     expect(row('Anthropic')).toHaveTextContent('Key saved');
     expect(row('OpenAI')).toHaveTextContent('No key');
     expect(row('Google Gemini')).toHaveTextContent(
-      'Key rejected — gemini returned 400: API key not valid. Please pass a valid API key.',
+      'Key rejected: gemini returned 400: API key not valid. Please pass a valid API key.',
     );
     expect(row('OpenAI-compatible')).toHaveTextContent('No key needed (local)');
   });
@@ -644,7 +644,7 @@ describe('Settings › Ask — Amazon Bedrock', () => {
     bedrock = { profile: 'example1', found: true, chosen: false };
     keys.add('bedrock');
     await renderList(settings, BEDROCK_DEFS);
-    expect(row('Amazon Bedrock')).toHaveTextContent('Key saved — used instead of AWS profile example1');
+    expect(row('Amazon Bedrock')).toHaveTextContent('Key saved, used instead of AWS profile example1');
     expect(within(row('Amazon Bedrock')).getByRole('button', { name: 'Remove key for Amazon Bedrock' })).toBeInTheDocument();
   });
 });

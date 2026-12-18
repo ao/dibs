@@ -99,7 +99,7 @@ describe('the update banner in the hub', () => {
     await waitFor(() =>
       expect(updateBanner()).toHaveTextContent(/didn't match Dibs's update signature/),
     );
-    expect(updateBanner()).toHaveTextContent('Nothing was changed — 0.1.0 is still installed.');
+    expect(updateBanner()).toHaveTextContent('Nothing was changed: 0.1.0 is still installed.');
     expect(within(updateBanner()!).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 

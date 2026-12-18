@@ -74,13 +74,13 @@ describe('the About line', () => {
   it('names the running version when it is current, and the offered one when it is not', () => {
     expect(
       statusLine(status({ lastCheck: { atMs: TODAY_AT_NINE, result: { kind: 'upToDate' } } }), NOW),
-    ).toMatch(/^Dibs 0\.1\.0 is up to date — checked today at /);
+    ).toMatch(/^Dibs 0\.1\.0 is up to date \(checked today at /);
     expect(
       statusLine(
         status({ available: OFFER, lastCheck: { atMs: TODAY_AT_NINE, result: { kind: 'found' } } }),
         NOW,
       ),
-    ).toMatch(/^Dibs 0\.2\.0 is available — checked today at /);
+    ).toMatch(/^Dibs 0\.2\.0 is available \(checked today at /);
   });
 
   it('says "checking" while a check is in flight, whatever came before', () => {
@@ -159,7 +159,7 @@ describe('the banner', () => {
     );
     expect(intact?.tone).toBe('error');
     expect(intact?.text).toMatch(/would have switched off paste-back/);
-    expect(intact?.text).toMatch(/Nothing was changed — 0\.1\.0 is still installed\./);
+    expect(intact?.text).toMatch(/Nothing was changed: 0\.1\.0 is still installed\./);
     expect(intact?.actions).toEqual(['retry', 'later']);
 
     const gone = bannerFor(
@@ -182,7 +182,7 @@ describe('the banner', () => {
       }),
     );
     expect(banner?.text).toBe(
-      "Dibs 0.2.0 couldn't be installed: the download isn't the version that was offered, or isn't newer than this one, so it was not used. Nothing was changed — 0.1.0 is still installed.",
+      "Dibs 0.2.0 couldn't be installed: the download isn't the version that was offered, or isn't newer than this one, so it was not used. Nothing was changed: 0.1.0 is still installed.",
     );
     expect(banner?.actions).toEqual(['retry', 'later']);
   });

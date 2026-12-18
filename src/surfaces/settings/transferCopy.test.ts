@@ -240,7 +240,7 @@ describe('what an export says it did', () => {
     );
     const failed = exportSummary({ ...done, folder: left, failed: 'writeFailed' });
     expect(failed).toBe(
-      `The export stopped: a file couldn’t be written — the disk may be full. Dibs couldn’t remove the part it wrote, in “${left}”.`,
+      `The export stopped: a file couldn’t be written; the disk may be full. Dibs couldn’t remove the part it wrote, in “${left}”.`,
     );
     expect(failed).not.toContain('Nothing was left behind');
     expect(exportFailure('writeFailed')).toContain('Nothing was left behind.');

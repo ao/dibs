@@ -132,7 +132,7 @@ describe('Make a sticky', () => {
     fake.clips[0]!.meta = { secret: true };
     await runVerb(user, 'sticky.fromClip', 'Make a sticky', STICKY_FROM_CLIP_VIEW);
     await waitFor(() =>
-      expect(toast()).toHaveTextContent('Could not make a sticky from the clip: A hidden clip cannot become a note — show it first.'),
+      expect(toast()).toHaveTextContent('Could not make a sticky from the clip: A hidden clip cannot become a note. Show it first.'),
     );
     expect(fake.notes).toHaveLength(0);
     expect(fake.stickies.size).toBe(0);
@@ -156,7 +156,7 @@ describe('Undo under an unsaved draft', () => {
     action.onActivate();
     await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
     expect(callsTo('note_from_clip_undo')).toHaveLength(0);
-    expect(notify.mock.calls[1]![0]).toBe('“Call the bank” was not taken back — Could not save this note: disk full.');
+    expect(notify.mock.calls[1]![0]).toBe('“Call the bank” was not taken back: Could not save this note: disk full.');
     expect(fake.notes).toHaveLength(1);
   });
 });

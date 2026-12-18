@@ -450,7 +450,7 @@ export function mockRunFileVerb(id: string, title: string, noun: MockFileNoun, d
       return { type: 'toast', message: `${baseName(noun.path)} was left where it is: the Trash asks in a macOS alert, which the browser harness cannot show.`, variant: 'info' };
     default:
       ops.push({ op: id, path: noun.path });
-      return { type: 'toast', message: `${title} runs in Rust — there is no Finder, Terminal or Quick Look in a browser tab.`, variant: 'info' };
+      return { type: 'toast', message: `${title} runs in Rust: there is no Finder, Terminal or Quick Look in a browser tab.`, variant: 'info' };
   }
 }
 
@@ -491,7 +491,7 @@ export function mockFilesOp(
     }
     case 'quickLook': {
       const noun = mockFileNoun(path);
-      if (fs.get(noun.path)?.dataless) throw new Error(`That file is in ${cloudOf(noun.path) ?? 'the cloud'} and not on this Mac — reading it downloads it.`);
+      if (fs.get(noun.path)?.dataless) throw new Error(`That file is in ${cloudOf(noun.path) ?? 'the cloud'} and not on this Mac: reading it downloads it.`);
       ops.push({ op: 'quickLook', path: noun.path });
       return done();
     }
@@ -525,7 +525,7 @@ export function mockFilesOp(
       const named = /^[~/]/u.test(text) ? mockFieldPath(text) : null;
       const row = typeof request.row === 'string' ? request.row : null;
       const there = named !== null && fs.get(named)?.dir === true ? named : row;
-      if (there === null) throw new Error(named === null ? 'That is not a folder.' : `No folder is at ${text.trimEnd()} — go into the one you mean with →, then press ↵.`);
+      if (there === null) throw new Error(named === null ? 'That is not a folder.' : `No folder is at ${text.trimEnd()}. Go into the one you mean with →, then press ↵.`);
       const into = mockFileNoun(there);
       if (!into.isDir) throw new Error('That is not a folder.');
       if (noun.isDir && holdsDibsData(noun.path)) throw new Error("That folder holds Dibs's own data, so this does not act on it.");
@@ -538,13 +538,13 @@ export function mockFilesOp(
       const copy = request.copy === true;
       // A copy reads every byte: a placeholder, or a folder holding one, is refused as in Rust.
       const placeholders = [...fs.entries()].some(([p, e]) => e.dataless === true && (p === noun.path || p.startsWith(`${noun.path}/`)));
-      if (copy && placeholders) throw new Error(`${baseName(noun.path)} is not all on this Mac — copying it would download it. Download it in Finder first.`);
+      if (copy && placeholders) throw new Error(`${baseName(noun.path)} is not all on this Mac, and copying it would download it. Download it in Finder first.`);
       if (parent(noun.path) === into.path && !copy) return done(null, noun.path);
       const to = freeName(into.path, baseName(noun.path), noun.isDir);
       relocate(noun.path, to, copy);
       const renamed = baseName(to) !== baseName(noun.path);
       return done(
-        `${copy ? 'Copied' : 'Moved'} ${baseName(noun.path)} to ${friendly(into.path)}${renamed ? ` as ${baseName(to)} — a file there had its name` : ''}.`,
+        `${copy ? 'Copied' : 'Moved'} ${baseName(noun.path)} to ${friendly(into.path)}${renamed ? ` as ${baseName(to)}, because a file there had its name` : ''}.`,
         to,
       );
     }
@@ -615,20 +615,20 @@ export function mockFileAttachment(path: string, download: boolean): unknown[] {
   const noun = mockFileNoun(path);
   if (isSecret(noun.path)) throw new Error('That holds keys or passwords, so Dibs does not read it out.');
   const entry = fs.get(noun.path);
-  if (entry?.dataless && !download) throw new Error(`That file is in ${cloudOf(noun.path) ?? 'the cloud'} and not on this Mac — reading it downloads it.`);
+  if (entry?.dataless && !download) throw new Error(`That file is in ${cloudOf(noun.path) ?? 'the cloud'} and not on this Mac: reading it downloads it.`);
   let text: string;
   let withheld = 0;
   if (noun.isDir) {
     if (holdsDibsData(noun.path)) throw new Error("That folder holds Dibs's own data, so this does not act on it.");
     const files = [...fs.keys()].filter((p) => p.startsWith(`${noun.path}/`) && !fs.get(p)?.dir);
-    text = `${baseName(noun.path)} — ${files.length} ${files.length === 1 ? 'file' : 'files'}`;
+    text = `${baseName(noun.path)}: ${files.length} ${files.length === 1 ? 'file' : 'files'}`;
   } else {
     const passages = (entry?.text ?? '').split('\n\n');
     const kept = passages.filter((p) => !/password\s*[:=]\s*\S{6,}/iu.test(p));
     withheld = passages.length - kept.length;
     text = kept.join('\n\n');
   }
-  if (text.trim() === '') throw new Error('That file has no text Dibs can read — try Image text for a picture, or open it.');
+  if (text.trim() === '') throw new Error('That file has no text Dibs can read. Try Image text for a picture, or open it.');
   const detail = withheld === 0 ? `${friendly(noun.path)} · text` : `${friendly(noun.path)} · text · ${withheld} passage left out: it looks like a password or key`;
   return [{ cite: `${FILE_LINK}${encodeURI(noun.path)}`, label: baseName(noun.path), detail, text, chars: text.length, truncated: withheld > 0 }];
 }

@@ -246,7 +246,7 @@ describe('rows that cannot ride along', () => {
     }
     expect(askOrAttach('', subjectOf(HIDDEN))).toEqual({
       action: 'nothing',
-      why: 'Hidden clips are never sent to an AI provider — type a question to ask without it.',
+      why: 'Hidden clips are never sent to an AI provider. Type a question to ask without it.',
     });
   });
 
@@ -263,7 +263,7 @@ describe('rows that cannot ride along', () => {
     }
     expect(askOrAttach('weather tomorrow', subjectOf(HIDDEN))).toEqual({
       action: 'nothing',
-      why: 'Hidden clips are never sent to an AI provider — ⌘↵ asks a question: end it with “?”, or press ↵ on the Ask row.',
+      why: 'Hidden clips are never sent to an AI provider. ⌘↵ asks a question: end it with “?”, or press ↵ on the Ask row.',
     });
   });
 
@@ -278,7 +278,7 @@ describe('rows that cannot ride along', () => {
       expect(canRideAlong(subjectOf(row))).toBe(false);
       expect(askOrAttach('', subjectOf(row))).toEqual({
         action: 'nothing',
-        why: 'This clip came from a password manager or was marked private by its app, or was made from such a clip, so it is never sent to an AI provider — type a question to ask without it.',
+        why: 'This clip came from a password manager or was marked private by its app, or was made from such a clip, so it is never sent to an AI provider. Type a question to ask without it.',
       });
       expect(cmdEnterHint('', subjectOf(row), true)).toBeNull();
       expect(askOrAttach('what is the weather', subjectOf(row))).toEqual({ action: 'send' });

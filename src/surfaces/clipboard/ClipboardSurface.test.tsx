@@ -899,7 +899,7 @@ describe('the degraded banner', () => {
     await screen.findByText(/Paste-back is off/);
 
     await user.keyboard('{Enter}');
-    expect(await screen.findByText(/Copied — press ⌘V/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied\. Press ⌘V/)).toBeInTheDocument();
   });
 
   /**
@@ -941,7 +941,7 @@ describe('the degraded banner', () => {
     // "press ⌘V yourself" is useless advice on a layout with no `v`, so the toast says
     // the route that does work. Matched on the toast's own opening words rather than on
     // "Edit menu", which the banner above it also says.
-    expect(await screen.findByText(/^Copied — the Turkmen layout/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Copied, but the Turkmen layout/)).toBeInTheDocument();
   });
 
   it('re-reads as the panel comes back, because a layout switch has no event', async () => {
@@ -1890,24 +1890,24 @@ describe('the ⌘K action panel', () => {
     await user.keyboard('{Tab}');
     await waitFor(() => expect(callsTo('stack_mark')).toHaveLength(1));
     expect(callsTo('stack_mark')[0]!.args).toEqual({ clipId: 'one' });
-    expect(await screen.findByText('Marked — 1 item in the stack.')).toBeInTheDocument();
-    expect(within(clipRows()[0]!).getByTitle('Marked — position 1 in the stack')).toBeInTheDocument();
+    expect(await screen.findByText('Marked: 1 item in the stack.')).toBeInTheDocument();
+    expect(within(clipRows()[0]!).getByTitle('Marked: position 1 in the stack')).toBeInTheDocument();
 
     await user.keyboard('{ArrowDown}{Tab}');
     await waitFor(() =>
-      expect(within(clipRows()[1]!).getByTitle('Marked — position 2 in the stack')).toBeInTheDocument(),
+      expect(within(clipRows()[1]!).getByTitle('Marked: position 2 in the stack')).toBeInTheDocument(),
     );
     // The first clip keeps its place; ⌘⇧V pastes in mark order.
-    expect(within(clipRows()[0]!).getByTitle('Marked — position 1 in the stack')).toBeInTheDocument();
+    expect(within(clipRows()[0]!).getByTitle('Marked: position 1 in the stack')).toBeInTheDocument();
   });
 
   it('unmarks on a second ⇥', async () => {
     const user = await renderSurface(threeClips());
     await user.keyboard('{Tab}');
-    await waitFor(() => expect(screen.getAllByTitle(/Marked — position/)).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByTitle(/Marked: position/)).toHaveLength(1));
 
     await user.keyboard('{Tab}');
-    await waitFor(() => expect(screen.queryAllByTitle(/Marked — position/)).toHaveLength(0));
+    await waitFor(() => expect(screen.queryAllByTitle(/Marked: position/)).toHaveLength(0));
     expect(await screen.findByText('Unmarked.')).toBeInTheDocument();
   });
 
@@ -1924,7 +1924,7 @@ describe('the ⌘K action panel', () => {
     const user = await renderSurface(threeClips());
 
     await user.keyboard('{Tab}');
-    await waitFor(() => expect(screen.getAllByTitle(/Marked — position/)).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByTitle(/Marked: position/)).toHaveLength(1));
 
     const panel = await openPanel(user);
     // The overlay reads the same backend state, so it already knows about the
@@ -1937,7 +1937,7 @@ describe('the ⌘K action panel', () => {
 
     await user.keyboard('{Escape}');
     await waitFor(() => expect(overlay()).toBeNull());
-    await waitFor(() => expect(screen.queryAllByTitle(/Marked — position/)).toHaveLength(0));
+    await waitFor(() => expect(screen.queryAllByTitle(/Marked: position/)).toHaveLength(0));
   });
 
   // ── Before the Rust lands ───────────────────────────────────────────────
@@ -1964,7 +1964,7 @@ describe('the ⌘K action panel', () => {
     await user.keyboard('{Tab}');
 
     expect(await screen.findByText(/Mark failed: unhandled command 'stack_mark'/)).toBeInTheDocument();
-    expect(screen.queryAllByTitle(/Marked — position/)).toHaveLength(0);
+    expect(screen.queryAllByTitle(/Marked: position/)).toHaveLength(0);
     expect(clipRows().length).toBe(3);
   });
 
@@ -1972,7 +1972,7 @@ describe('the ⌘K action panel', () => {
     fake.unimplemented.add('stack_state');
     await renderSurface(threeClips());
     await waitFor(() => expect(callsTo('stack_state').length).toBeGreaterThan(0));
-    expect(screen.queryAllByTitle(/Marked — position/)).toHaveLength(0);
+    expect(screen.queryAllByTitle(/Marked: position/)).toHaveLength(0);
   });
 
   // ── The clip the overlay is about ───────────────────────────────────────
@@ -3346,7 +3346,7 @@ describe('a refused paste-back is not a failed paste', () => {
 
     await user.keyboard('{Enter}');
 
-    expect(await screen.findByText(/Copied — press ⌘V/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied\. Press ⌘V/)).toBeInTheDocument();
     expect(screen.queryByText(/Paste failed/)).not.toBeInTheDocument();
   });
 
@@ -3366,7 +3366,7 @@ describe('a refused paste-back is not a failed paste', () => {
     expect(banner?.textContent).toContain('copies the clip');
 
     await user.keyboard('{Enter}');
-    await screen.findByText(/Copied — press ⌘V/);
+    await screen.findByText(/Copied\. Press ⌘V/);
 
     expect(toast()).not.toHaveAttribute('data-variant', 'error');
   });
@@ -3376,15 +3376,15 @@ describe('a refused paste-back is not a failed paste', () => {
     fake.layoutWithoutV = 'Turkmen';
     fake.failures.set(
       'paste_clip',
-      'no key on the Turkmen keyboard layout types "v", so Dibs cannot press ⌘V for you — ' +
-        "the clip is on the clipboard; paste it from the app's Edit menu",
+      'no key on the Turkmen keyboard layout types "v", so Dibs cannot press ⌘V for you, ' +
+        "but the clip is on the clipboard: paste it from the app's Edit menu",
     );
     const user = await renderSurface([RETRY]);
     await screen.findByText(/Paste-back is off on the Turkmen keyboard layout/);
 
     await user.keyboard('{Enter}');
 
-    expect(await screen.findByText(/Copied —.*Turkmen/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied, but.*Turkmen/)).toBeInTheDocument();
     expect(screen.queryByText(/Paste failed/)).not.toBeInTheDocument();
   });
 
@@ -3421,7 +3421,7 @@ describe('a refused paste-back is not a failed paste', () => {
 
     await user.keyboard('{Enter}');
 
-    await screen.findByText(/Copied — press ⌘V/);
+    await screen.findByText(/Copied\. Press ⌘V/);
     expect(toast()).toHaveAttribute('data-variant', 'info');
   });
 
@@ -3458,7 +3458,7 @@ describe('a refused paste-back is not a failed paste', () => {
 
     await user.keyboard('{Enter}');
 
-    expect(await screen.findByText(/Copied — press ⌘V/)).toBeInTheDocument();
+    expect(await screen.findByText(/Copied\. Press ⌘V/)).toBeInTheDocument();
     expect(screen.queryByText(/Paste failed/)).not.toBeInTheDocument();
     // Resolved, not refused: the double reached its `.then`-producing arm, which is the
     // premise of this test.
@@ -3742,7 +3742,7 @@ describe('getting rid of an error toast', () => {
     const user = await renderSurface([RETRY]);
     await screen.findByText(/Paste-back is off/);
     await user.keyboard('{Enter}');
-    await screen.findByText(/Copied — press ⌘V/);
+    await screen.findByText(/Copied\. Press ⌘V/);
 
     fake.accessibilityGranted = true;
     emitMock('perm:accessibility-changed', { granted: true });

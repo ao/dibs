@@ -34,7 +34,7 @@ export function AskRowBody({ ask }: { readonly ask: AskModel }) {
       <span className="dibs-hub-asktitle">
         Ask AI: <q className="dibs-hub-askquestion">{ask.question}</q>
       </span>
-      <span className="dibs-hub-askwhy">{ask.enabled ? 'your own model' : 'off — opens Ask, sends nothing'}</span>
+      <span className="dibs-hub-askwhy">{ask.enabled ? 'your own model' : 'off: opens Ask, sends nothing'}</span>
     </div>
   );
 }

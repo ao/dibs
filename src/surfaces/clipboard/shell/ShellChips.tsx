@@ -11,7 +11,7 @@ import type { ShellRow } from './rows';
 
 export function ShellChip({ label }: { readonly label: string }) {
   return (
-    <span className="dibs-hub-scopechip" data-scope={label.toLowerCase()} title={`${label} — Backspace leaves it`}>
+    <span className="dibs-hub-scopechip" data-scope={label.toLowerCase()} title={`${label}: Backspace leaves it`}>
       {label === 'Shell' ? '!' : label}
     </span>
   );
@@ -36,7 +36,7 @@ const ORIGIN: Readonly<Record<ShellCwd['origin'], string>> = {
 
 export function CwdChip({ cwd }: { readonly cwd: ShellCwd }) {
   return (
-    <span className="dibs-hub-cwdchip" title={`Runs in ${cwd.path} — ${ORIGIN[cwd.origin]}. !cd changes it.`}>
+    <span className="dibs-hub-cwdchip" title={`Runs in ${cwd.path} (${ORIGIN[cwd.origin]}). !cd changes it.`}>
       {cwd.display}
     </span>
   );

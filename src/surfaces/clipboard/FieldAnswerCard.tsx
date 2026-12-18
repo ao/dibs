@@ -242,7 +242,7 @@ export function FieldAnswerCard({
           the user's whole selection with the result, so it is said before ↵ can be pressed. */}
       {card.verb?.truncated && card.verb.chars !== null && (
         <p className="dibs-hub-fieldcard-withheld" role="note">
-          Only the first {formatCount(card.verb.chars)} characters were {verbDone(card.verb.verb)} — ↵ pastes the
+          Only the first {formatCount(card.verb.chars)} characters were {verbDone(card.verb.verb)}; ↵ pastes the
           result for that part alone.
         </p>
       )}
@@ -269,10 +269,10 @@ export function FieldAnswerCard({
       {(overflows || card.confirmPaste) && (
         <p className="dibs-hub-fieldcard-more" role="status">
           {card.confirmPaste
-            ? '↵ again pastes all of it — the part out of view too.'
+            ? '↵ again pastes all of it, the part out of view too.'
             : atEnd
-              ? 'Longer than the card — ↑ to read the start.'
-              : 'More below — ↓ to read it all.'}
+              ? 'Longer than the card: ↑ to read the start.'
+              : 'More below: ↓ to read it all.'}
         </p>
       )}
 
@@ -305,7 +305,7 @@ function CardBody({
     const about = card.chips.length === 1 ? card.chips[0]!.label : `these ${card.chips.length}`;
     return (
       <p className="dibs-hub-fieldcard-waiting">
-        Nothing is sent yet. Type a question — <kbd>↵</kbd> asks about {about}.
+        Nothing is sent yet. Type a question, and <kbd>↵</kbd> asks about {about}.
       </p>
     );
   }

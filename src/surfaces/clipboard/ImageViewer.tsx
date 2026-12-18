@@ -459,7 +459,7 @@ export function ImageViewer({ clip, onClose, secretAcceleratorLabel = '⌥S' }: 
               <p className="dibs-hub-imageviewer-status" role="status">
                 {error === null
                   ? 'This clip has no stored image.'
-                  : `Could not read the image — ${error}`}
+                  : `Could not read the image: ${error}`}
               </p>
             )}
 

@@ -984,7 +984,7 @@ export function NoteEditor({
           ref={titleRef}
           className="dibs-hub-notetitlefield"
           value={title}
-          placeholder="Name it, or leave it — the first line will do"
+          placeholder="Name it, or leave it: the first line will do"
           aria-label="Note title"
           spellCheck={false}
           autoComplete="off"
@@ -1012,7 +1012,7 @@ export function NoteEditor({
           <button
             type="button"
             className="dibs-hub-notepin"
-            title={`Make sticky (${MAKE_STICKY_KEYS}) — keep this note on screen`}
+            title={`Make sticky (${MAKE_STICKY_KEYS}): keep this note on screen`}
             aria-label="Make sticky"
             onClick={onMakeSticky}
           >
@@ -1148,7 +1148,7 @@ function ConflictBar({
       <button
         type="button"
         className="dibs-hub-noteconflictbtn"
-        title="Save your text over the other change — ⌘Z brings the other back"
+        title="Save your text over the other change; ⌘Z brings the other back"
         onClick={onKeepMine}
       >
         Keep mine
@@ -1156,7 +1156,7 @@ function ConflictBar({
       <button
         type="button"
         className="dibs-hub-noteconflictbtn"
-        title="Show the other change instead — ⌘Z brings yours back"
+        title="Show the other change instead; ⌘Z brings yours back"
         onClick={onTakeTheirs}
       >
         Use the other

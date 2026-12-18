@@ -73,7 +73,7 @@ export function imageCopyMessage(lines: number, outcome: CopyOutcome): string {
   if (!outcome.copied) return outcome.message;
   const what = `${lines} ${lines === 1 ? 'line' : 'lines'} from the image`;
   if (outcome.kept) return `Copied and kept ${what}.`;
-  // `HistoryRefusal::copied_message`: "Copied, but not kept in your history — <reason>."
+  // `HistoryRefusal::copied_message`: "Copied, but not kept in your history: <reason>."
   return outcome.message.replace(/^Copied,/, `Copied ${what},`);
 }
 
@@ -114,7 +114,7 @@ function answer(view: string, clipId: string, host: FromClipHost, asIs: string |
         }
         host.notify(imageCopyMessage(lines, outcome), outcome.copied ? 'info' : 'error');
       })
-      .catch((err: unknown) => host.notify(`Neither copied nor kept — ${message(err)}`, 'error'));
+      .catch((err: unknown) => host.notify(`Neither copied nor kept: ${message(err)}`, 'error'));
   }
   const sticky = view === STICKY_FROM_IMAGE_VIEW;
   return noteFromImage(clipId, sticky)

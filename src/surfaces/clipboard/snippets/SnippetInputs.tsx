@@ -102,7 +102,7 @@ export function SnippetInputs({ summary, first, onPaste, onCopy, onDismiss }: Sn
         </label>
       ))}
       {summary.secret ? (
-        <p className="dibs-hub-snippetsheet-hidden">Hidden — what it pastes stays off the screen.</p>
+        <p className="dibs-hub-snippetsheet-hidden">Hidden: what it pastes stays off the screen.</p>
       ) : preview.error !== null ? (
         <p className="dibs-hub-snippetsheet-problem" role="alert">
           {preview.error}

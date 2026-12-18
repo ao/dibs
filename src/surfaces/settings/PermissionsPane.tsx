@@ -87,7 +87,7 @@ export type UnansweredRow = 'accessibility' | 'pasteBack' | 'agenda';
 const NOT_CHECKED_NOTES: Record<UnansweredRow, string> = {
   pasteBack:
     'Dibs could not ask whether it can paste for you, and keeps trying. Nothing here says it ' +
-    'cannot — the Accessibility row above is the half you can check yourself.',
+    'cannot: the Accessibility row above is the half you can check yourself.',
   accessibility: 'Dibs could not read this from macOS, and keeps trying. The message above says why.',
   agenda: 'Dibs could not ask macOS about this, and keeps trying.',
 };
@@ -223,7 +223,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
 
       {error !== null && (
         <p className="dibs-set-status dibs-perm-error" role="alert">
-          Could not read the permission state — {error}
+          Could not read the permission state: {error}
         </p>
       )}
 
@@ -242,14 +242,14 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
           // the Paste-back row carries the consequence.
           grantedNote={
             paste.kind === 'layoutHasNoV'
-              ? 'Dibs is allowed to press ⌘V for you — but the keyboard layout in force ' +
+              ? 'Dibs is allowed to press ⌘V for you, but the keyboard layout in force ' +
                 'has no ⌘V to press, so paste-back is still off. See the Paste-back row.'
               : 'Dibs can paste straight into the app you were using.'
           }
           missingNote={
             accessibilityView.note ??
-            'Without this, Dibs still copies — it just cannot paste for you. ' +
-              'Press ↵ on a clip and you will get “Copied — press ⌘V to paste it yourself.”'
+            'Without this, Dibs still copies; it just cannot paste for you. ' +
+              'Press ↵ on a clip and you will get “Copied. Press ⌘V to paste it yourself.”'
           }
         >
           {report?.accessibility !== true && (
@@ -270,7 +270,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
             <p className="dibs-perm-hint">
               macOS shows that prompt once per launch. If nothing appeared, open System
               Settings and switch Dibs on under Privacy &amp; Security →
-              Accessibility — this page notices as soon as you do.
+              Accessibility. This page notices as soon as you do.
             </p>
           )}
         </PermissionRow>
@@ -331,7 +331,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
           state="optional"
           grantedNote=""
           missingNote={
-            'Not a permission — but “Launch at login” under General puts Dibs here, ' +
+            'Not a permission, but “Launch at login” under General puts Dibs here, ' +
             'and macOS sometimes needs the switch confirmed on its side too.'
           }
         >
@@ -352,7 +352,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
           title="Calendars"
           access={agenda?.events ?? null}
           rejections={agendaRejections}
-          use={'Read when you press ↵ on “next meeting”, “agenda” or “tomorrow” — and as you type, if you turned that on.'}
+          use={'Read when you press ↵ on “next meeting”, “agenda” or “tomorrow”, and as you type, if you turned that on.'}
           onOpen={() => openPane('calendars')}
         />
         <AgendaRow
@@ -374,13 +374,13 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
           since sync, Files and the vault. */}
       <p className="dibs-set-status">
         Dibs asks macOS for anything else the first time you use what needs it: Calendars and
-        Reminders when you press ↵ on one of their rows, a folder — Desktop, Documents, Downloads, or
-        a cloud, USB or network folder — when you type a path into it, the Keychain and the sync
+        Reminders when you press ↵ on one of their rows, a folder (Desktop, Documents, Downloads, or
+        a cloud, USB or network folder) when you type a path into it, the Keychain and the sync
         folder when you set up sync, and System Events, Finder or Bluetooth when something you
         choose needs them. What you copy leaves this Mac only if you
-        use Ask AI with an online provider, or — encrypted, to the sync folder — once it syncs
+        use Ask AI with an online provider, or (encrypted, to the sync folder) once it syncs
         with another of your Macs or you choose to keep a copy there. The only other requests are the
-        update check — one small file from GitHub, shortly after launch and once a day — which
+        update check (one small file from GitHub, shortly after launch and once a day), which
         General can turn off, and, if you turn on live answers, the day&apos;s exchange rates and
         the forecast for a city you ask about.
         {onShowTour !== undefined && (
@@ -554,7 +554,7 @@ function pasteRowNote(paste: PasteState): string {
     case 'layoutHasNoV':
       return (
         `No key on the ${paste.layout} keyboard layout types v, so there is no ⌘V for Dibs ` +
-        'to press. This is not a permission and granting one will not change it — ↵ still ' +
+        'to press. This is not a permission, and granting one will not change it: ↵ still ' +
         'copies the clip; paste it from the app’s Edit menu, or switch to a layout that has a v.'
       );
     case 'accessibilityDenied':

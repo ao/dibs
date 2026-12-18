@@ -293,12 +293,12 @@ export function errorHint(error: AskError): ErrorHint | null {
   if (error.status !== null && error.status >= 500) {
     return text(
       error.status === 503
-        ? 'The provider is overloaded, not misconfigured — nothing here is wrong. Dibs already retried once; give it a minute, or switch model with ⌘M.'
+        ? 'The provider is overloaded, not misconfigured: nothing here is wrong. Dibs already retried once; give it a minute, or switch model with ⌘M.'
         : 'The provider had a server-side failure. Dibs already retried once; try again shortly, or switch model with ⌘M.',
     );
   }
   if (error.status === 404) {
-    return text('That model may no longer be offered — pick another with ⌘M.');
+    return text('That model may no longer be offered. Pick another with ⌘M.');
   }
   if (/api key|unauthor|credential|authentication/.test(message)) {
     return { kind: 'key' };
@@ -314,7 +314,7 @@ export function errorHint(error: AskError): ErrorHint | null {
   // Only with a status that is none of the above — a 4xx we have no specific reading
   // of — is the word "model" worth acting on.
   if (/unknown model|model not found|no such model|invalid model/.test(message)) {
-    return text('That model may no longer be offered — pick another with ⌘M.');
+    return text('That model may no longer be offered. Pick another with ⌘M.');
   }
   return null;
 }

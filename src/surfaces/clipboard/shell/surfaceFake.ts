@@ -150,8 +150,8 @@ function effective(command: string, requested: ShellProvenance): ShellProvenance
 function checkExpansion(token: string | null | undefined, args: readonly string[], consume: boolean): void {
   if (!token && args.length === 0) return;
   const found = token ? shellFake.expansions.get(token) : undefined;
-  if (found === undefined || !token) throw new Error('The filled values are no longer available — press ↵ again to fill and review them.');
-  if (found !== JSON.stringify(args)) throw new Error('What this command would run has changed since you read it — read it again, then press ↵.');
+  if (found === undefined || !token) throw new Error('The filled values are no longer available. Press ↵ again to fill and review them.');
+  if (found !== JSON.stringify(args)) throw new Error('What this command would run has changed since you read it. Read it again, then press ↵.');
   if (consume) shellFake.expansions.delete(token);
 }
 
@@ -165,11 +165,11 @@ function arm(request: ShellArmRequest): ShellArmed {
   if (piped && /^(sh|bash|zsh|python3?|xargs)\b/.test(request.command.trim())) {
     // Read by a shell: the text is code the field does not show — and not interactive.
     unseen.push({ source: request.stdin.kind === 'run' ? 'run' : 'clip', label: 'stdin', text: shellFake.stdinText, bytes: shellFake.stdinText.length, lines: 1 });
-    verdict = { ...verdict, interactive: null, risk: 'opaque', needsConfirmation: true, reasons: ['runs the text piped into it as code — shown in full above', ...verdict.reasons] };
+    verdict = { ...verdict, interactive: null, risk: 'opaque', needsConfirmation: true, reasons: ['runs the text piped into it as code, shown in full above', ...verdict.reasons] };
   }
   request.args.forEach((text, i) => unseen.push({ source: 'argument', label: `$${i + 1}`, text, bytes: text.length, lines: 1 }));
   const terminal = request.terminal || verdict.interactive !== null;
-  if (terminal && !request.terminal && (piped || request.args.length > 0)) throw new Error(`${verdict.interactive} needs a terminal — ⌘T opens it there.`);
+  if (terminal && !request.terminal && (piped || request.args.length > 0)) throw new Error(`${verdict.interactive} needs a terminal; ⌘T opens it there.`);
   let token: string | null = null;
   if (verdict.needsConfirmation) {
     tokens += 1;
@@ -184,9 +184,9 @@ function arm(request: ShellArmRequest): ShellArmed {
 
 function redeem(token: string | null, key: string): void {
   const found = token === null ? undefined : shellFake.armed.get(token);
-  if (found === undefined || token === null) throw new Error('This command needs a second ↵ — read it first.');
+  if (found === undefined || token === null) throw new Error('This command needs a second ↵. Read it first.');
   shellFake.armed.delete(token);
-  if (found !== key) throw new Error('What this command would run has changed since you read it — read it again, then press ↵.');
+  if (found !== key) throw new Error('What this command would run has changed since you read it. Read it again, then press ↵.');
 }
 
 export async function invoke<T>(cmd: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -203,7 +203,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
   }
   if (cmd === 'set_setting' && args.key === 'shell.enabled' && args.value === true && fake.settings['shell.enabled'] !== true) {
     fake.calls.push({ cmd, args });
-    throw new Error("Shell commands are turned on in a dialog of macOS's own — use the switch in Settings › Shell, or ! in the panel.");
+    throw new Error("Shell commands are turned on in a dialog of macOS's own: use the switch in Settings › Shell, or ! in the panel.");
   }
   if (!cmd.startsWith('shell_')) return baseInvoke<T>(cmd, args);
   fake.calls.push({ cmd, args });
@@ -235,7 +235,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // `arm` issued a token for the judgement; a run spends the one it was handed instead.
       if (judged.token !== null) shellFake.armed.delete(judged.token);
       const verdict = judged.verdict;
-      if (verdict.interactive !== null) throw new Error(`${verdict.interactive} needs a terminal — ⌘T opens it there.`);
+      if (verdict.interactive !== null) throw new Error(`${verdict.interactive} needs a terminal; ⌘T opens it there.`);
       if (verdict.needsConfirmation) redeem(request.token, boundKey(request.command, request.cwd, request.stdin, request.args, false));
       checkExpansion(request.expansionToken, request.args, true);
       shellFake.sequence += 1;

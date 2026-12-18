@@ -445,7 +445,7 @@ function goesWithout(why: string): string {
 
 /** What a cloud file's chip says until ↵: where it is, and that ↵ downloads it. */
 export function cloudFileNote(file: { readonly cloud?: string }): string {
-  return `In ${file.cloud ?? 'the cloud'}, not on this Mac — ↵ downloads it to ask.`;
+  return `In ${file.cloud ?? 'the cloud'}, not on this Mac; ↵ downloads it to ask.`;
 }
 
 /** A file read for a chip (`files::attach`): never a key or an `.env`; a placeholder only with `download`. */
@@ -891,12 +891,12 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       if (current !== null) {
         const same = current.chips.find((chip) => sameChip(chip, identity));
         if (same !== undefined) {
-          opts.notify(`${same.label} is already attached — ${keep ? '↵ asks it' : 'type a question, then ↵'}.`);
+          opts.notify(`${same.label} is already attached; ${keep ? '↵ asks it' : 'type a question, then ↵'}.`);
           settleField();
           return;
         }
         if (current.chips.length >= MAX_CHIPS) {
-          opts.notify(`${MAX_CHIPS} things are attached, the most one question takes — ↵ asks about them, ⎋ starts again.`);
+          opts.notify(`${MAX_CHIPS} things are attached, the most one question takes. ↵ asks about them, ⎋ starts again.`);
           return;
         }
       }
@@ -914,7 +914,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       const opts = optionsRef.current;
       // Nothing of Ask's is live with the switch off, and a chip could go nowhere.
       if (!opts.aiEnabled) {
-        opts.notify('Ask AI is off, so nothing is attached — Settings › Ask turns it on.');
+        opts.notify('Ask AI is off, so nothing is attached. Settings › Ask turns it on.');
         return;
       }
       // A row that cannot ride along is never a chip, and the key says why (§1.1).
@@ -973,7 +973,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         // Never a send, never the switch, never a chip: the Ask row is where the cursor goes, and
         // ↵ there opens Ask with the question waiting.
         if (question === '') {
-          opts.notify('Type a question first — ⌘↵ asks it.');
+          opts.notify('Type a question first; ⌘↵ asks it.');
           return;
         }
         opts.selectAskRow();
@@ -1017,7 +1017,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       // a cursor nobody moved, with the calculator's answer a debounce away. ↵ there is not a
       // choice of this row, and a choice of this row is the only ↵ that may ask.
       if (!moved && !row.ask.forced) {
-        opts.notify('⌘↵ asks AI — or move to the Ask row and press ↵.');
+        opts.notify('⌘↵ asks AI, or move to the Ask row and press ↵.');
         return;
       }
       if (!opts.aiEnabled || !row.ask.enabled) {
@@ -1274,7 +1274,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     const opts = optionsRef.current;
     void pushClip(text).then(
       (outcome) => opts.notify(outcome.message, outcome.copied ? 'info' : 'error'),
-      (err: unknown) => opts.notify(`Neither copied nor kept — ${errorMessage(err)}`, 'error'),
+      (err: unknown) => opts.notify(`Neither copied nor kept: ${errorMessage(err)}`, 'error'),
     );
   }, []);
 
@@ -1299,7 +1299,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         if (question === '') {
           const labels = current.chips.map((chip) => chip.label);
           const about = labels.length === 1 ? labels[0]! : `${labels.length} things`;
-          opts.notify(`Type a question — ↵ asks about ${about}.`);
+          opts.notify(`Type a question, and ↵ asks about ${about}.`);
           return true;
         }
         ask(question, undefined, null, current.chips);
@@ -1313,7 +1313,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       }
       if (commandLetter(event, 'KeyJ')) {
         event.preventDefault();
-        opts.notify('Nothing is asked yet — type a question and press ↵; ⌘J opens Ask once it is answering.');
+        opts.notify('Nothing is asked yet. Type a question and press ↵; ⌘J opens Ask once it is answering.');
         return true;
       }
       return false;
@@ -1368,7 +1368,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
           return true;
         }
         if (now.streaming) {
-          opts.notify('Still answering — ⎋ stops it, or wait for it to finish.');
+          opts.notify('Still answering: ⎋ stops it, or wait for it to finish.');
           return true;
         }
         const text = pasteableAnswer(now.text);
@@ -1389,7 +1389,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         }
         // A stopped or failed turn has no finished answer for Rust to paste from.
         if (now.turnId === null || now.stopped || now.error !== null) {
-          opts.notify('Only a finished answer is pasted — ⌘C copies what is here.');
+          opts.notify('Only a finished answer is pasted; ⌘C copies what is here.');
           return true;
         }
         opts.pasteAnswer(text, now.turnId);
@@ -1425,7 +1425,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
           // A rewrite or a summary is something to keep: a new clip, at the top of the history,
           // rather than a copy that is gone with the next one (`push_clip`, not `copy_text`).
           if (now.streaming) {
-            opts.notify('Still answering — ⌘C keeps it once it has finished.');
+            opts.notify('Still answering; ⌘C keeps it once it has finished.');
             return true;
           }
           keepAsClip(text);
@@ -1440,7 +1440,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         if (current.verb !== null) {
           // Rust built a verb's prompt from its source, so the thread holds the answer and not
           // the question — there is nothing coherent for the Ask tab to follow up on.
-          opts.notify(`A ${current.verb.title.toLowerCase()} stays on this card — ↵ pastes it, ⌘C keeps it as a clip.`);
+          opts.notify(`A ${current.verb.title.toLowerCase()} stays on this card: ↵ pastes it, ⌘C keeps it as a clip.`);
           return true;
         }
         if (current.stage === 'preparing' || current.stage === 'blocked') {
@@ -1452,7 +1452,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
           return true;
         }
         if (current.stage === 'sending') {
-          opts.notify('One moment — the question is still on its way.');
+          opts.notify('One moment: the question is still on its way.');
           return true;
         }
         setCard((was) => (was === null ? was : { ...was, handingOff: true }));

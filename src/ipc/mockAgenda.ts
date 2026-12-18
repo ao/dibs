@@ -280,7 +280,7 @@ export function mockAgenda(cmd: string, args: Record<string, unknown>, settings:
       const at = state.undo.findIndex((u) => u.token === token);
       if (at < 0) throw new Error('There is nothing to undo.');
       const [entry] = state.undo.splice(at, 1);
-      if (Date.now() - entry!.at > UNDO_MS) throw new Error('It is too late to undo that here — remove it in Reminders.');
+      if (Date.now() - entry!.at > UNDO_MS) throw new Error('It is too late to undo that here. Remove it in Reminders.');
       state.reminders = state.reminders.filter((r) => r.id !== entry!.id);
       return null;
     }

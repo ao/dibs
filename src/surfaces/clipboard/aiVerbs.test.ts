@@ -154,8 +154,8 @@ describe('verbTarget — what the verb works on', () => {
 describe('verbWhileAskIsOff', () => {
   it('refuses a rewrite and a summary with where to turn Ask on, and lets translation through', () => {
     // Translation can happen on this Mac with no model (macOS 26's own), so Rust decides it.
-    expect(verbWhileAskIsOff('rewrite')).toBe('Ask AI is off, so nothing is rewritten — Settings › Ask turns it on.');
-    expect(verbWhileAskIsOff('summarise')).toBe('Ask AI is off, so nothing is summarised — Settings › Ask turns it on.');
+    expect(verbWhileAskIsOff('rewrite')).toBe('Ask AI is off, so nothing is rewritten. Settings › Ask turns it on.');
+    expect(verbWhileAskIsOff('summarise')).toBe('Ask AI is off, so nothing is summarised. Settings › Ask turns it on.');
     expect(verbWhileAskIsOff('translate')).toBeNull();
   });
 });

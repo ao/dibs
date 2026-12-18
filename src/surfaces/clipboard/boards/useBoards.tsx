@@ -473,7 +473,7 @@ export function useBoards(host: BoardsHost) {
             deletedSinceTyping.current = true;
             reload();
             refreshHeld();
-            notify(`Deleted ${gone.name} — its ${gone.clipCount === 1 ? 'clip stays' : 'clips stay'} in your history · ⌘Z brings it back`);
+            notify(`Deleted ${gone.name}. Its ${gone.clipCount === 1 ? 'clip stays' : 'clips stay'} in your history · ⌘Z brings it back`);
           })
           .catch((err: unknown) => notify(boardError(err), 'error'));
       },

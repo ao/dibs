@@ -169,8 +169,8 @@ export function ReclaimRow() {
           <p className="dibs-set-warning" role="alert">
             Remove the TIFF copy of {what(state.twice)}
             {state.twice.bytes > 0 ? `, up to ${humanBytes(state.twice.bytes)}` : ''}? Each one is
-            checked first: its TIFF is deleted only where Dibs rebuilds it from the PNG exactly —
-            the same pixels, colour profile and size — so pasting it is unchanged, except that a
+            checked first: its TIFF is deleted only where Dibs rebuilds it from the PNG exactly
+            (the same pixels, colour profile and size), so pasting it is unchanged, except that a
             rebuilt TIFF carries no &ldquo;Screenshot&rdquo; comment where macOS wrote one. The
             deleted TIFF files cannot be put back; every PNG stays, and a screenshot whose TIFF
             differs keeps both.

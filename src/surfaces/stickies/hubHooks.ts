@@ -51,7 +51,7 @@ export function makeStickyFromHub(id: string, name: string, host: MakeStickyHost
   saving
     .then((unsaved) => {
       if (unsaved !== null) {
-        host.notify(`“${name}” was not made a sticky — ${unsaved.replace(/\.$/, '')}.`, 'error');
+        host.notify(`“${name}” was not made a sticky: ${unsaved.replace(/\.$/, '')}.`, 'error');
         return;
       }
       host.closeEditor(id);

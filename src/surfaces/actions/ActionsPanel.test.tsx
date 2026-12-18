@@ -301,7 +301,7 @@ describe('a shortcut running on the clip', () => {
     // on a run of its own, which a refused run never was, and the window's keys are off under the
     // overlay: ⌘. did nothing where the sentence told the user to press it.
     backend.actions = [makeAction({ id: 'shortcut.6BD27B46-3F85-4A42-B8B1-04781446C6A7', title: 'Run “Translate” on this clip', kind: 'clip' })];
-    backend.failures.set('run_action', '4 shortcuts are already running on clips. Each ends on its own within 120 seconds — or ⌘. stops them.');
+    backend.failures.set('run_action', '4 shortcuts are already running on clips. Each ends on its own within 120 seconds, or ⌘. stops them.');
     renderPanel();
     await rows();
     press({ key: 'Enter' });
@@ -415,7 +415,7 @@ describe('running an action', () => {
   it('does not record a run that returned an error toast', async () => {
     backend.result = {
       type: 'toast',
-      message: 'Kept in your history, but not copied — the clipboard is unavailable',
+      message: 'Kept in your history, but not copied: the clipboard is unavailable',
       variant: 'error',
     };
     renderPanel();
@@ -524,7 +524,7 @@ describe('Escape', () => {
 
     await waitFor(() => expect(callsTo('stack_clear')).toHaveLength(1));
     expect(onClose).not.toHaveBeenCalled();
-    expect(await screen.findByText('Stack cleared — 2 items dropped.')).toBeInTheDocument();
+    expect(await screen.findByText('Stack cleared: 2 items dropped.')).toBeInTheDocument();
   });
 
   it('drops a stack on a ⎋ pressed the moment the stack is drawn, and leaves the panel open', async () => {
@@ -553,7 +553,7 @@ describe('Escape', () => {
     expect(pressed).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
     expect(callsTo('stack_clear')).toHaveLength(1);
-    expect(await screen.findByText('Stack cleared — 2 items dropped.')).toBeInTheDocument();
+    expect(await screen.findByText('Stack cleared: 2 items dropped.')).toBeInTheDocument();
   });
 });
 
@@ -1110,7 +1110,7 @@ describe('paste table as…', () => {
     await openPreview();
     backend.failures.set('paste_structure', 'accessibility permission not granted');
     press({ code: 'Enter', key: 'Enter' });
-    expect(await screen.findByText('Copied — press ⌘V to paste it yourself.')).toBeInTheDocument();
+    expect(await screen.findByText('Copied. Press ⌘V to paste it yourself.')).toBeInTheDocument();
     expect(screen.queryByText(/Paste failed/)).toBeNull();
   });
 

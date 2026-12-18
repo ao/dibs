@@ -70,16 +70,16 @@ describe('describeEffect', () => {
 
   it('names the position a mark took', () => {
     expect(describeEffect({ type: 'marked', id: 'a', position: 1 }, OPTIONS)?.message).toBe(
-      'Marked — 1 item in the stack.',
+      'Marked: 1 item in the stack.',
     );
     expect(describeEffect({ type: 'marked', id: 'b', position: 2 }, OPTIONS)?.message).toBe(
-      'Marked — 2 items in the stack.',
+      'Marked: 2 items in the stack.',
     );
   });
 
   it('tells the user how to get the next item, and stops when there is none', () => {
     expect(describeEffect({ type: 'paste', id: 'a', remaining: 2 }, OPTIONS)?.message).toBe(
-      'Pasted. 2 to go — ⌘⇧V for the next.',
+      'Pasted. 2 to go; ⌘⇧V for the next.',
     );
     expect(describeEffect({ type: 'paste', id: 'c', remaining: 0 }, OPTIONS)?.message).toBe(
       'Pasted the last item. Stack empty.',
@@ -108,7 +108,7 @@ describe('describeEffect', () => {
   it('stays quiet about clearing a stack that was already empty', () => {
     expect(describeEffect({ type: 'cleared', was: 0 }, OPTIONS)).toBeNull();
     expect(describeEffect({ type: 'cleared', was: 3 }, OPTIONS)?.message).toBe(
-      'Stack cleared — 3 items dropped.',
+      'Stack cleared: 3 items dropped.',
     );
   });
 });

@@ -101,7 +101,7 @@ function undo(note: Note, name: string, sticky: boolean, host: FromClipHost): vo
     .flushEditor()
     .then((unsaved) => {
       if (unsaved !== null) {
-        host.notify(`“${name}” was not taken back — ${unsaved.replace(/\.$/, '')}.`, 'error');
+        host.notify(`“${name}” was not taken back: ${unsaved.replace(/\.$/, '')}.`, 'error');
         return;
       }
       return undoNoteFromClip(note.id, note.updatedAt).then((deleted) => {

@@ -42,7 +42,7 @@ export const CLIPY_NO_APP =
 export const NONE_FOUND = 'Maccy, Clipy and Flycut have kept no history on this Mac that Dibs can find.';
 export const QUIT_FLYCUT = 'Quit Flycut first: it saves its history when it quits.';
 export const OLD_CLIPY =
-  "This is Clipy's older database, which Dibs can't read. Update Clipy to 1.4 and open it once — it moves your history into a file Dibs can read — then import again.";
+  "This is Clipy's older database, which Dibs can't read. Update Clipy to 1.4 and open it once (it moves your history into a file Dibs can read), then import again.";
 export const BUSY = 'Dibs is already importing or exporting; wait for it to finish.';
 /**
  * Rust refuses an import while capture is paused (`import::commands::refuse_while_paused`): it
@@ -50,7 +50,7 @@ export const BUSY = 'Dibs is already importing or exporting; wait for it to fini
  * its own alert; either way, resuming is what lets an import run.
  */
 export const PAUSED =
-  'Capture is paused, and an import records what it brings as a copy would, so nothing was imported. Resume capturing — in the menu bar, or in Settings › Privacy — then import again.';
+  'Capture is paused, and an import records what it brings as a copy would, so nothing was imported. Resume capturing (in the menu bar, or in Settings › Privacy), then import again.';
 export const UNDO_STAYS = 'Undo this import stays here until Dibs quits.';
 /** Why it could not look is in the log (`import::commands::logged`); the row says only that. */
 export const LOOK_FAILED = "Dibs couldn't look for other clipboard managers on this Mac.";
@@ -61,7 +61,7 @@ export const LOOK_FAILED = "Dibs couldn't look for other clipboard managers on t
  */
 export const EXPORT_TITLE = 'Export your history as plain files';
 export const EXPORT_LEDE =
-  'Writes every clip, note and snippet to a folder of ordinary files — text as .txt, pictures as they were copied, notes as .md — with an index.json saying when and where each was copied. The files are not encrypted: anyone who can open the folder can read them. Hidden clips and hidden snippets are left out.';
+  'Writes every clip, note and snippet to a folder of ordinary files (text as .txt, pictures as they were copied, notes as .md), with an index.json saying when and where each was copied. The files are not encrypted: anyone who can open the folder can read them. Hidden clips and hidden snippets are left out.';
 
 export function importButton(found: FoundSource): string {
   return `Import from ${found.name}`;
@@ -122,8 +122,8 @@ export function importSummary(r: ImportReport): string {
   if (r.noRoom > 0) {
     parts.push(
       r.noRoom === 1
-        ? "Your history was full, so the oldest wasn't brought — raise Storage's limits and import again."
-        : `Your history was full, so the ${r.noRoom.toLocaleString()} oldest weren't brought — raise Storage's limits and import again.`,
+        ? "Your history was full, so the oldest wasn't brought. Raise Storage's limits and import again."
+        : `Your history was full, so the ${r.noRoom.toLocaleString()} oldest weren't brought. Raise Storage's limits and import again.`,
     );
   }
   if (r.tooOld > 0) parts.push(`${r.tooOld.toLocaleString()} ${were(r.tooOld)} older than your history keeps.`);
@@ -266,7 +266,7 @@ export function importFailure(kind: string, source: ImportSource): string {
       return OLD_CLIPY;
     case 'empty':
       return source === 'flycut'
-        ? 'Flycut has no saved history on this Mac. It saves when it quits — quit it and try again.'
+        ? 'Flycut has no saved history on this Mac. It saves when it quits, so quit it and try again.'
         : `${name} has no saved history on this Mac.`;
     case 'symlink':
       return `${name}'s history is a link to somewhere else, which Dibs doesn't follow. Nothing was imported.`;
@@ -297,7 +297,7 @@ function leftBehind(folder: string): string {
 export function exportFailure(kind: string, folder = ''): string {
   const reason: Record<string, string> = {
     noFolder: 'Dibs couldn’t make a folder there',
-    writeFailed: 'a file couldn’t be written — the disk may be full',
+    writeFailed: 'a file couldn’t be written; the disk may be full',
     store: 'the history couldn’t be read',
   };
   if (kind === 'busy') return BUSY;

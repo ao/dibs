@@ -87,7 +87,7 @@ function aiOn(): boolean {
  */
 function refuseUnlessStickiesOn(): void {
   if (fake.settings['stickies.enabled'] === false) {
-    throw new Error('Stickies are off — Settings › General › Keep notes on screen as stickies turns them on.');
+    throw new Error('Stickies are off. Settings › General › Keep notes on screen as stickies turns them on.');
   }
 }
 
@@ -922,7 +922,7 @@ function fakePasteRefusal(): string | null {
   if (fake.layoutWithoutV !== null) {
     return (
       `no key on the ${fake.layoutWithoutV} keyboard layout types "v", so Dibs cannot press ` +
-      "⌘V for you — the clip is on the clipboard; paste it from the app's Edit menu"
+      "⌘V for you, but the clip is on the clipboard: paste it from the app's Edit menu"
     );
   }
   return null;
@@ -1249,7 +1249,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     case 'paste_text': {
       const text = typeof args.text === 'string' ? args.text : '';
       if (typeof args.turnId !== 'string' || !fake.finishedTurns.has(args.turnId)) {
-        throw new Error('that answer is not one Ask has finished, so it is not pasted — ask again');
+        throw new Error('that answer is not one Ask has finished, so it is not pasted; ask again');
       }
       if (text.trim() === '') throw new Error('there is no text to paste');
       const refusal =
@@ -1745,7 +1745,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       const clip = fake.clips.find((candidate) => candidate.id === String(args.clipId));
       if (!clip) throw new Error('That clip is gone.');
       if ((clip.meta as Record<string, unknown>).secret === true) {
-        throw new Error('A hidden clip cannot become a note — show it first.');
+        throw new Error('A hidden clip cannot become a note. Show it first.');
       }
       const body = clip.previewText;
       const stamp = noteStamp();
@@ -1869,7 +1869,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       if (args.kind === 'file') {
         const path = String(args.id);
         if (fake.files.inCloud.includes(path) && args.download !== true) {
-          throw new Error('That file is in OneDrive and not on this Mac — reading it downloads it.');
+          throw new Error('That file is in OneDrive and not on this Mac: reading it downloads it.');
         }
         const text = fake.files.attachments[path];
         if (text === undefined) throw new Error('That holds keys or passwords, so Dibs does not read it out.');
@@ -1945,7 +1945,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // As `ipc::commands::refuse_unless_files_on` refuses: a fake that answered here would let a
       // test pass on a search production never runs (AGENTS.md §1.5's corollary).
       if (fake.settings['files.enabled'] === false) {
-        throw new Error('Files are off — Settings › General › Find files with / and ~ turns them on.');
+        throw new Error('Files are off. Settings › General › Find files with / and ~ turns them on.');
       }
       return (fake.files.byQuery[String(args.query ?? '')] ?? fake.files.hits) as T;
     case 'files_op': {

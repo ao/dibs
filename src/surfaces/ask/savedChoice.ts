@@ -19,7 +19,7 @@ export interface AskDoor {
   readonly addKey: string;
   /** "⌘J opens Ask to choose a model." */
   readonly chooseModel: string;
-  /** What joins the problem to the door: `. ` or ` — `. */
+  /** What joins the problem to the door: `. ` or `; `. */
   readonly joiner: string;
 }
 

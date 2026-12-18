@@ -28,7 +28,7 @@ export interface WayOut {
 }
 
 const WAYS_OUT: readonly WayOut[] = [
-  { id: 'key', title: 'Add an API key', where: 'Settings › Ask — Anthropic, OpenAI, Google or Amazon Bedrock.' },
+  { id: 'key', title: 'Add an API key', where: 'Settings › Ask, for Anthropic, OpenAI, Google or Amazon Bedrock.' },
   { id: 'local', title: 'Use a model on this Mac', where: 'Run Ollama, then choose OpenAI-compatible in Settings › Ask.' },
   { id: 'skip', title: 'Or skip it', where: 'Everything else in Dibs works without Ask.' },
 ];

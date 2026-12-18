@@ -121,7 +121,7 @@ export function useAgendaPreview(query: string, enabled: boolean): AgendaPreview
  */
 function alreadyAdded(title: string, undoUntil: number | null, at: number): string {
   const undoable = undoUntil !== null && at <= undoUntil;
-  return undoable ? `“${title}” is already in Reminders — ⌘Z takes it back.` : `“${title}” is already in Reminders — remove it there if it should not be.`;
+  return undoable ? `“${title}” is already in Reminders. ⌘Z takes it back.` : `“${title}” is already in Reminders. Remove it there if it should not be.`;
 }
 
 /** The card ↵ fills — and, with `agenda.readAsYouType` on, the read as the user types. */
@@ -200,7 +200,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
   const run = useCallback(
     (preview: AgendaPreview) => {
       if (flying.current === preview.query) {
-        opts.current.notify('Still asking your calendar — the answer lands here.');
+        opts.current.notify('Still asking your calendar. The answer lands here.');
         return;
       }
       const shown = cardRef.current;
@@ -209,7 +209,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
       // or the second row took the EventKit thread and the reminder was refused with nothing to
       // say so. (⎋ closes it, and then another row may ask.)
       if (flying.current !== null && shown !== null && shown.stage === 'asking' && shown.writes) {
-        opts.current.notify('Still adding your reminder — ↵ again once its card says it is in.');
+        opts.current.notify('Still adding your reminder. ↵ again once its card says it is in.');
         return;
       }
       if (shown !== null && !shown.peeked && shown.query === preview.query && shown.answer?.type === 'added' && !shown.undone) {
@@ -287,7 +287,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
         if (current.peeked) return false;
         // ↵ made this card, so ↵ is the card's — never the row's behind it.
         event.preventDefault();
-        if (current.stage === 'asking') opts.current.notify('Still asking your calendar — the answer lands here.');
+        if (current.stage === 'asking') opts.current.notify('Still asking your calendar. The answer lands here.');
         else if (answer?.type === 'added' && !current.undone) opts.current.notify(alreadyAdded(answer.title, current.undoUntil, now()));
         // Taken, so never silent (AGENTS.md §1.1): the list's ↵ is back once the card is.
         else opts.current.notify('esc goes back to the list.');
@@ -297,7 +297,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
       if (undoChord && current.stage === 'asking') {
         // Not the list's: its ⌘Z would put back a deleted clip while the card asks about a reminder.
         event.preventDefault();
-        opts.current.notify('Still asking your calendar — ⌘Z can take a reminder back once it is added.');
+        opts.current.notify('Still asking your calendar. ⌘Z can take a reminder back once it is added.');
         return true;
       }
       // ⌘Z on a card that says "Added to Reminders" is about that reminder, whenever it is pressed.
@@ -312,7 +312,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
         }
         if (current.undoUntil === null || now() > current.undoUntil) {
           // Rust's own sentence for it (`AgendaError::UndoExpired`).
-          opts.current.notify('It is too late to undo that here — remove it in Reminders.');
+          opts.current.notify('It is too late to undo that here. Remove it in Reminders.');
           return true;
         }
         agendaUndo(answer.undoToken)

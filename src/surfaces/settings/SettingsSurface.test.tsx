@@ -679,7 +679,7 @@ describe('hotkeys', () => {
       if (typeof keys === 'string') await user.keyboard(keys);
       else fireEvent.keyDown(window, keys);
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        `${shown} is the panel's own key for “${owner}”, so a shortcut set here cannot use it — record a different chord.`,
+        `${shown} is the panel's own key for “${owner}”, so a shortcut set here cannot use it. Record a different chord.`,
       );
       // ⎋ ends the recording the refusal kept open, so the next click starts a new one.
       await user.keyboard('{Escape}');
@@ -731,7 +731,7 @@ describe('hotkeys', () => {
     const pin = screen.getByRole('button', { name: 'Pin item' }).closest('.dibs-set-row');
     if (!(pin instanceof HTMLElement)) throw new Error('control is not inside a settings row');
     expect(within(pin).getByRole('alert')).toHaveTextContent(
-      "⌘↵ is the panel's own key for “Ask about the row”, so only one of them can work — record a different chord.",
+      "⌘↵ is the panel's own key for “Ask about the row”, so only one of them can work. Record a different chord.",
     );
   });
 
@@ -879,7 +879,7 @@ describe('loading', () => {
     const user = userEvent.setup();
     render(<SettingsSurface />);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Could not load settings — no backend');
+    expect(alert).toHaveTextContent('Could not load settings: no backend');
     await user.click(within(alert).getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('Turn on what you use')).toBeInTheDocument();

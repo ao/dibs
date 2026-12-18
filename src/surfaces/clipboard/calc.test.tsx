@@ -338,7 +338,7 @@ describe('a forecast', () => {
 
 describe('a live answer', () => {
   const OFFER_SUBTITLE =
-    'From Frankfurter: the whole rate table, once a day — nothing you type. ' +
+    'From Frankfurter: the whole rate table, once a day, and nothing you type. ' +
     'From Open-Meteo: the rounded coordinates of a city you ask about.';
 
   /** `100 usd to aed` offering live answers until they are on, then converting. */

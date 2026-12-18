@@ -55,8 +55,8 @@ export function InstanceNoticeBanner({ notice, onDismiss, onSwitch, onRevealLog 
               <strong>The update did not start.</strong> Dibs at{' '}
               <code className="dibs-hub-banner-path">{notice.other}</code> never began capturing, so
               the previous version, running from a temporary copy, started again and is
-              capturing. Reinstall Dibs {notice.previousVersion} — the install command in its
-              README, with <code>DIBS_VERSION={notice.previousVersion}</code> — to put a working
+              capturing. Reinstall Dibs {notice.previousVersion} (the install command in its
+              README, with <code>DIBS_VERSION={notice.previousVersion}</code>) to put a working
               copy in Applications, or wait for a release that fixes the update.{' '}
             </>
           ) : (

@@ -164,7 +164,7 @@ export function useShortcutRun({ notify }: UseShortcutRunOptions): UseShortcutRu
 
   const start = useCallback((row: ShortcutRow) => {
     if (live.current !== null) {
-      notifyRef.current(`“${live.current.name}” is still running — ${STOP_KEYS} stops it.`);
+      notifyRef.current(`“${live.current.name}” is still running; ${STOP_KEYS} stops it.`);
       return;
     }
     const mine = ++generation.current;

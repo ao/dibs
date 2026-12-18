@@ -62,7 +62,7 @@ export function AskOff({ question, onTurnOn }: AskOffProps) {
           one that signs in with an AWS profile rather than a key, so "your own API key" alone
           was not true of it either. */}
       <p className="ask-setup-text">
-        Ask anything, or about a clip you copied — answered on this Mac by Apple's on-device model,
+        Ask anything, or about a clip you copied, answered on this Mac by Apple's on-device model,
         by another model running on this Mac, or with your own API key for Anthropic, OpenAI or
         Google, or your AWS profile for Amazon Bedrock.
       </p>
