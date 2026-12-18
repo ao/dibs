@@ -1,7 +1,7 @@
 # Distributing Dibs
 
 How a tester gets Dibs once, and how every fix after that reaches them without a second
-install — with no paid Apple Developer ID. Everything here is what the code does; the files that
+install, with no paid Apple Developer ID. Everything here is what the code does; the files that
 do it are named so this page can be checked rather than believed.
 
 | Piece | File |
@@ -16,7 +16,7 @@ do it are named so this page can be checked rather than believed.
 ## Why this works without a Developer ID, and where it does not
 
 Dibs is signed with a self-signed certificate, **Dibs Signing**, and is not notarised; notarising
-needs a paid Developer ID. Gatekeeper refuses such an app — but only a copy that carries the
+needs a paid Developer ID. Gatekeeper refuses such an app, but only a copy that carries the
 `com.apple.quarantine` extended attribute. That attribute is added only by software that opts in:
 browsers, Mail, Messages, AirDrop, and Homebrew. `curl` does not add it, and neither does Dibs's
 own updater:
@@ -33,7 +33,7 @@ own updater:
 So an install by `install.sh` opens normally, and so does every update after it. A DMG downloaded
 in a browser does not: see the third route below.
 
-Accessibility — which paste-back needs — is granted **per code signature**: macOS stores the
+Accessibility, which paste-back needs, is granted **per code signature**: macOS stores the
 app's *designated requirement*, `identifier "com.ataiva.dibs" and certificate leaf = H"be2d…ce7f"`,
 and honours the grant for any build that satisfies it. Every build signed with the same
 certificate keeps the grant; an ad-hoc-signed build, or one signed with a different certificate
@@ -49,7 +49,7 @@ identity is minted.
 
 ## The three install routes
 
-### 1. One command — recommended
+### 1. One command (recommended)
 
 ```sh
 curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/install.sh | bash
@@ -58,21 +58,21 @@ curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/inst
 What it does, in order (the order is the point; `scripts/install.sh` header):
 
 1. Checks this Mac's macOS is at least the bundle's minimum (13.0).
-2. Picks the install directory (resolved — symlinks followed, no trailing slash) and **refuses if
+2. Picks the install directory (resolved: symlinks followed, no trailing slash) and **refuses if
    the `Dibs.app` already there is not this app** (bundle id `com.ataiva.dibs`). An unrelated app
    is never moved, renamed or trashed. A 0.5.0 `Dibs.app`, which has the bundle id of its time, is
-   replaced too — moved aside and then to the Trash — so one app is left; an app of that name that
+   replaced too (moved aside and then to the Trash), so one app is left; an app of that name that
    is someone else's is left alone. Only a copy of this app chooses the directory, so an unrelated
    app that shares the name on a case-insensitive volume never sends a standard account to an
    `/Applications` it cannot write, or to a refusal naming a file that was not there.
 3. Asks AppKit which copies of the app are running. A failure to ask is a refusal, never "none".
 4. Downloads `Dibs.zip`, which holds `Dibs.app`, and the release's `SHA256SUMS` into a
-   temporary directory — both from one release: `latest` is resolved to its tag once, so a release
+   temporary directory, both from one release: `latest` is resolved to its tag once, so a release
    published mid-install cannot pair one release's zip with another's checksums. The bundle and
    assets share the `Dibs` basename; every path stays quoted because the install directory may
    contain spaces.
-5. **Verifies the checksum, then the code signature against the full designated requirement —
-   `identifier "com.ataiva.dibs" and certificate leaf = H"be2d…ce7f"` — before touching
+5. **Verifies the checksum, then the code signature against the full designated requirement,
+   `identifier "com.ataiva.dibs" and certificate leaf = H"be2d…ce7f"`, before touching
    anything.** The certificate is pinned, not its name: a "Dibs Signing" recreated anywhere else is
    refused. `release.sh` renders the pin in from its `SIGNER_SHA1`.
 6. Replaces the old copy with renames that are each undone if the next fails: stage the new app
@@ -112,7 +112,7 @@ rename table.
 repository is not named `homebrew-…` needs its URL spelled out, as above. Homebrew 5.0
 deprecated `brew install --no-quarantine` (it is gone from 7.0.9's help) and requires third-party
 taps to be trusted with `brew trust --tap`. Homebrew quarantines every cask download, so the
-cask's `postflight_steps` removes the attribute from the installed app — **after** Homebrew has
+cask's `postflight_steps` removes the attribute from the installed app, **after** Homebrew has
 verified the download's SHA-256 against the value in the cask, never before.
 
 `auto_updates true`: Dibs updates itself, so `brew upgrade` leaves it alone unless given
@@ -120,7 +120,7 @@ verified the download's SHA-256 against the value in the cask, never before.
 0.5.0 crosses to a new certificate, so that one step needs the grant again. `brew uninstall --zap`
 removes everything the app keeps, listed in the cask: the history in `com.ataiva.dibs`, the log in
 `~/Library/Logs/Dibs`, and the login item
-`~/Library/LaunchAgents/com.ataiva.dibs.plist` — a fixed label, `com.ataiva.dibs`, that no other
+`~/Library/LaunchAgents/com.ataiva.dibs.plist`: a fixed label, `com.ataiva.dibs`, that no other
 vendor's agent has and a later rename cannot orphan. AI keys stay in the login keychain under
 `com.ataiva.dibs` (the sync key under `com.ataiva.dibs.sync`) until deleted in Keychain Access.
 
@@ -143,39 +143,39 @@ The fix is either System Settings → Privacy & Security → **Open Anyway**, on
 `xattr -dr com.apple.quarantine "/Applications/Dibs.app"` (quoted, because the name has a
 space). Kept for people who will not run a script, and the least recommended of the three.
 
-Dibs can only update a copy on the startup disk — `/Applications` or `~/Applications`, in
-practice. The update is swapped in by renames through the system's temporary folder — the new
-copy is unpacked and verified there, and the old one is moved aside there (`updates::swap_in`,
-below) — and a rename cannot cross disks. So a copy on the read-only disk image, on a writable
+Dibs can only update a copy on the startup disk: `/Applications` or `~/Applications`, in
+practice. The update is swapped in by renames through the system's temporary folder (the new
+copy is unpacked and verified there, and the old one is moved aside there: `updates::swap_in`,
+below), and a rename cannot cross disks. So a copy on the read-only disk image, on a writable
 external drive, or one macOS has translocated (run from a randomised read-only path because it was
-quarantined) is told why — "Move Dibs to Applications to update", or the disk-image sentence —
+quarantined) is told why ("Move Dibs to Applications to update", or the disk-image sentence)
 and is drawn no Restart button that would download 15 MB and then fail. So is a copy this account
-cannot rename — `/Applications` to a user who is not an administrator, or a copy another account
+cannot rename: `/Applications` to a user who is not an administrator, or a copy another account
 installed (`updates::can_replace`, `InstallBlocker::NotWritable`). Which disk a copy is on is
 read from the volumes themselves (`df -P` for the bundle's and the temporary folder's mount points,
 `mount` for read-only), not guessed from the path.
 
 ## Updates, from the app's side
 
-- **When.** 30 s after launch (`FIRST_CHECK_DELAY` — the network is often still coming up at
+- **When.** 30 s after launch (`FIRST_CHECK_DELAY`: the network is often still coming up at
   login), then every 24 h **by wall clock**, so a laptop that sleeps every night still checks
-  daily. After a check that could not reach the server, two hours — and a captive portal's
-  sign-in page where JSON should be, a 5xx or a 429 count as not reaching it; after any other
+  daily. After a check that could not reach the server, two hours (a captive portal's
+  sign-in page where JSON should be, a 5xx or a 429 count as not reaching it); after any other
   answer, a 404 included, a day. Settings → General → *Check for updates automatically*
   (`updates.checkAutomatically`, default on) turns the automatic checks off, and About's
   **Check for updates** works either way.
 - **What is sent.** One `GET` of `latest.json` from the endpoint in `tauri.conf.json`, with the
   plugin's `User-Agent` (`tauri-plugin-updater/2.12.0`) and `Accept: application/json`. The
-  endpoint has no `{{current_version}}`, `{{target}}` or `{{arch}}` in it — a test
-  (`the_update_endpoint_carries_nothing_about_this_mac`) keeps it that way — so the request says
+  endpoint has no `{{current_version}}`, `{{target}}` or `{{arch}}` in it (a test,
+  `the_update_endpoint_carries_nothing_about_this_mac`, keeps it that way), so the request says
   nothing about this Mac or this copy. GitHub sees an IP address, as it would for any download,
   and redirects to its asset host. Only when that answer is not a 2xx, the same URL is asked once
   more, with the same two headers, for its status code alone (`updates::endpoint_status`, through
-  the one HTTP adapter, never a `curl` that would read `~/.curlrc`) — the plugin drops the code,
+  the one HTTP adapter, never a `curl` that would read `~/.curlrc`): the plugin drops the code,
   and a 503 must not wait as long as a 404. Every network call Dibs makes, this one included,
   is listed in [`docs/privacy.md`](privacy.md).
 - **What is shown.** A failed check is one quiet line in About ("Last checked today at 09:05:
-  couldn't reach the update server") and nothing else — no banner, no toast, no retry loop. Until
+  couldn't reach the update server") and nothing else: no banner, no toast, no retry loop. Until
   the hosting repository exists every check ends in a 404, which About reports as *the update
   server answered, but had no release to offer*. An update on offer is a non-modal banner,
   **"Dibs X is available. Restart to update · Later"**.
@@ -185,7 +185,7 @@ read from the volumes themselves (`df -P` for the bundle's and the temporary fol
   `codesign --verify --deep --strict` **and** against the running copy's own designated
   requirement, refusing it if installing would cost the Accessibility grant; reads that copy's own
   `CFBundleShortVersionString` and refuses it unless it is exactly the version offered and newer
-  than the running one (`updates::check_unpacked_version` — the signature says who published the
+  than the running one (`updates::check_unpacked_version`: the signature says who published the
   tarball, not which release it is); then swaps it in
   (`updates::swap_in`): the new copy and the running one are exchanged in one atomic step
   (`renamex_np(RENAME_SWAP)`), so there is never a moment with no app at the app's path, and
@@ -194,14 +194,14 @@ read from the volumes themselves (`df -P` for the bundle's and the temporary fol
   `data_dir::current`) (or
   `$TMPDIR/dibs-previous-version.noindex/` when the history is on another volume); if that move
   fails the exchange is made again, back. Then it **hands over** through
-  `instance::hand_over` — the only way Dibs restarts itself — with `Purpose::Update`: capture
+  `instance::hand_over`, the only way Dibs restarts itself, with `Purpose::Update`: capture
   stops (a capture in progress finishes), the baseline is passed on so a copy made in the gap is
   still captured, and a waiter starts the new version through LaunchServices only once this
   process has exited, so two copies of Dibs never race for the hotkeys. If the new version never reports
   capturing, the waiter starts the moved-aside copy again and the hub says which build did not
-  start — for an update, that *the update* did not start, that this is the previous version
-  running from a temporary copy, and that the fix is to reinstall *that* version — named, with
-  install.sh's `DIBS_VERSION` setting — or to wait for a release that fixes the update, because
+  start. For an update, it says that *the update* did not start, that this is the previous version
+  running from a temporary copy, and that the fix is to reinstall *that* version (named, with
+  install.sh's `DIBS_VERSION` setting) or to wait for a release that fixes the update, because
   reinstalling the latest release would install the same update again. That copy is never offered an
   update itself (`InstallBlocker::PreviousVersionCopy`): one would install into the copy, not into
   Applications. A failure at any step is on the banner, with whether anything was changed.
@@ -209,17 +209,17 @@ read from the volumes themselves (`df -P` for the bundle's and the temporary fol
   fallback: an update has just replaced the bundle that would otherwise be brought back. Beside
   the history in Application Support when that is the bundle's volume (it is, for /Applications
   and ~/Applications on the startup disk), so the move is a rename and the copy is out of reach
-  of dirhelper, which prunes the temporary folder of anything untouched for three days — the
+  of dirhelper, which prunes the temporary folder of anything untouched for three days: the
   bundle keeps its build-date mtimes, so a fallback running for days from `$TMPDIR` could lose
   files. (Touching the tree instead would make the old executable look newer than the new one to
   `instance::decide`, which would then hand a user who opens it over to the *old* version.)
-  Otherwise under `$TMPDIR`, which every bundle Dibs will update shares a volume with — one that
+  Otherwise under `$TMPDIR`, which every bundle Dibs will update shares a volume with; one that
   does not is `OtherVolume` or `ReadOnlyVolume` and is never offered Restart. Either way it is out
-  of Applications, and in a `.noindex` directory, so Spotlight — which does list `.app` bundles
-  under Application Support — does not offer it. (The Dock shows it only while it runs, as it
+  of Applications, and in a `.noindex` directory, so Spotlight (which does list `.app` bundles
+  under Application Support) does not offer it. (The Dock shows it only while it runs, as it
   would any app.) Two minutes after a later launch
   (longer than the waiter could still need it: the predecessor's exit, the successor's report and
-  the grace after it), the copies earlier updates left are **deleted** — not trashed: each is a
+  the grace after it), the copies earlier updates left are **deleted**, not trashed: each is a
   copy Dibs made itself, and the Trash would otherwise collect an old,
   launchable copy per update. Never the copy the running process was started from, and never in
   a session that installed an update or is handing over.
@@ -237,7 +237,7 @@ read from the volumes themselves (`df -P` for the bundle's and the temporary fol
 - **While a check is running**, Restart to update is drawn disabled and the banner says it is
   checking for anything newer first: Rust refuses an install during a check.
 - **Later** hides the banner for that version until the next launch, including a failed-install
-  banner — it ends the failure, so About may offer the retry. The one exception is a relaunch
+  banner: it ends the failure, so About may offer the retry. The one exception is a relaunch
   failure: the new version is already on disk, so About says "Dibs X is installed. Quit
   Dibs and open it again to finish." and offers no second download.
 
@@ -245,15 +245,15 @@ read from the volumes themselves (`df -P` for the bundle's and the temporary fol
 
 A build made from source is a **development build**: compiled in the debug profile
 (`BuildProfile::CURRENT`, i.e. `#[cfg(debug_assertions)]`), or running from a Cargo
-`target/…/bundle/` directory. The copy this project's own developer runs every day is one —
+`target/…/bundle/` directory. The copy this project's own developer runs every day is one:
 `scripts/dev-bundle.sh` (`./run.sh signed`) is `tauri build --debug`, signed by Dibs Signing, so it
 carries exactly the designated requirement a release does and every other check would let it
 replace itself with a release.
 
 So a development build:
 
-- **never checks on its own** — the scheduler is not started, and `Updates::schedules_checks`
-  refuses an automatic check besides — so it makes no request and raises no banner by itself;
+- **never checks on its own** (the scheduler is not started, and `Updates::schedules_checks`
+  refuses an automatic check besides), so it makes no request and raises no banner by itself;
 - **answers a manual "Check for updates"**, so a developer can see what has been released, and
   then says "This is a development build, so it never replaces itself" with no Restart button;
 - tells About "Development builds don't check for updates on their own." instead of promising the
@@ -268,16 +268,16 @@ layout and is not affected.
 
 On the Mac that holds both keys (next section), with a clean tree:
 
-1. Bump `[package] version` in `src-tauri/Cargo.toml` — the version's one home: the bundle, About
-   and the updater all read it — and `"version"` in `package.json` to match (`release.sh` refuses
+1. Bump `[package] version` in `src-tauri/Cargo.toml` (the version's one home: the bundle, About
+   and the updater all read it) and `"version"` in `package.json` to match (`release.sh` refuses
    if they differ, or if `tauri.conf.json` grows a `version`, which would win). Commit.
-2. `scripts/release.sh` — or `DIBS_RELEASE_NOTES=notes.md scripts/release.sh`. It refuses to
+2. `scripts/release.sh`, or `DIBS_RELEASE_NOTES=notes.md scripts/release.sh`. It refuses to
    start while a copy of Dibs runs, because its smoke launch would make that copy hand over to the
    new build. It finds one by bundle id and by executable name, so a copy of 0.5.0, which has another
    bundle id, is seen too. It builds one
    universal (Apple silicon + Intel) app with `CARGO_BUILD_JOBS=2`, signs it with Dibs Signing, and
-   checks four copies — the built app, and the ones inside the updater tarball, the zip and the
-   disk image — for both architectures, the version, `com.ataiva.dibs`, a valid signature that is
+   checks four copies (the built app, and the ones inside the updater tarball, the zip and the
+   disk image) for both architectures, the version, `com.ataiva.dibs`, a valid signature that is
    not ad-hoc, and the certificate every installed copy trusts. It verifies the tarball's
    signature against the app's public key. It writes `release/v<version>/`: `Dibs.dmg`,
    `Dibs.zip`, `Dibs.app.tar.gz` + `.sig` (Tauri's `Dibs_<version>_universal.dmg`,
@@ -306,7 +306,7 @@ above.
 
 Release-only settings live in `src-tauri/tauri.release.conf.json`, merged over `tauri.conf.json`
 with `--config`, not in `tauri.conf.json` itself: with `createUpdaterArtifacts` on, every
-`tauri build` — including `scripts/dev-bundle.sh`'s, which is `./run.sh signed` — would fail at the
+`tauri build` (including `scripts/dev-bundle.sh`'s, which is `./run.sh signed`) would fail at the
 end for want of the updater's private key. The overlay also turns **hardened runtime off**, to
 match the build that has been tested (`codesign -dvv` reports `flags=0x0(none)` on it). Turning it
 on is worth doing and is a behaviour change: the System Events verbs run `osascript`, which under
@@ -317,8 +317,8 @@ change that can be tested in the signed app.
 
 The Dibs Signing certificate (SHA-1 `BE2DFD508EA2A77E14D90CFB75B23F9D42ABCE7F`, as `release.sh` pins it;
 SHA-256 `F2:2B:10:20:2D:91:53:B2:68:E8:0C:7A:0E:70:8F:A6:90:B8:2A:5E:75:64:E7:3D:A0:F0:5B:BF:E1:62:CE:18`;
-subject `CN=Dibs Signing`, self-signed) is valid from 2026-12-10 04:34:13 GMT to **2036-12-07 04:34:13 GMT**
-— ten years, minted by `scripts/mint-signing-identity.sh` for 0.5.1, which changed the bundle id and the
+subject `CN=Dibs Signing`, self-signed) is valid from 2026-12-10 04:34:13 GMT to **2036-12-07 04:34:13 GMT**:
+ten years, minted by `scripts/mint-signing-identity.sh` for 0.5.1, which changed the bundle id and the
 certificate together because a new bundle id already costs every user's grant (above). Every release from
 0.5.1 on is signed by it. Builds made from source for development are signed by an identity of the
 developer's own (CONTRIBUTING.md).
@@ -326,7 +326,7 @@ developer's own (CONTRIBUTING.md).
 What happens at expiry:
 
 - `codesign` will not sign with an expired certificate, so `release.sh` refuses to release.
-- A *replacement* certificate — even one also called "Dibs Signing" — has a new leaf hash, so a
+- A *replacement* certificate, even one also called "Dibs Signing", has a new leaf hash, so a
   release signed with it is a different designated requirement. **Every installed copy's updater
   refuses it** (`WrongSigner`: it pins the running copy's own requirement), and every user's
   Accessibility grant would not carry over to it anyway. Copies in the field would be locked out
@@ -336,11 +336,11 @@ What happens at expiry:
 refuses once it has passed (`release-manifest.mjs certificateExpiry`).
 
 The way out before then is **a decision for the project's owner, not something any script does**:
-**change signers with consent**, in a release the current certificate still signs — an updater
+**change signers with consent**, in a release the current certificate still signs: an updater
 that accepts exactly one named new requirement, after the user agrees, and says that paste-back
 will need granting again. That code does not exist yet, and it has to ship before 2036-12-07.
 
-## Where the keys live — back up both
+## Where the keys live: back up both
 
 **Losing either one is not recoverable by any code change.**
 
@@ -352,7 +352,7 @@ will need granting again. That code does not exist yet, and it has to ship befor
 
 Neither secret is in this repository; only the public key is.
 
-**Backing them up** — to somewhere offline and encrypted, never into a repository:
+**Backing them up**, to somewhere offline and encrypted, never into a repository:
 
 - *The identity*: `scripts/mint-signing-identity.sh` writes `~/dibs-signing-identity-backup.p12`
   (mode 600) with a passphrase you choose; if it did not, Keychain Access → My Certificates →
@@ -475,7 +475,7 @@ on refuses a 0.5.0 `Dibs.app` as it refuses any app under another bundle id. Wha
   (`requireSignedVersion`), but tauri-cli 2.11.4's signer writes only a timestamp and a file name
   into the trusted comment, so requiring it would reject every release. So the app asks the
   bundle instead: after unpacking, a tarball whose app is not the offered version, or is not newer
-  than the running copy, is refused (`InstallFailure::WrongVersion`) — an older, validly signed
+  than the running copy, is refused (`InstallFailure::WrongVersion`), so an older, validly signed
   tarball served under a newer version number can no longer be installed. What is left is that
   the feed itself is unauthenticated: someone who controls the release repository can still
   offer a version that will then be refused, or withhold one. The repository's access control is
@@ -484,5 +484,5 @@ on refuses a 0.5.0 `Dibs.app` as it refuses any app under another bundle id. Wha
   (`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is how the Tauri CLI takes it), so every build script that
   runs during a release can read it.
 - **Hardened runtime is off** (above).
-- **There is no path yet by which installed copies could accept a different signer** (above) —
+- **There is no path yet by which installed copies could accept a different signer** (above):
   not before the certificate expires on 2036-12-07, and not for a move to a Developer ID.

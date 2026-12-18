@@ -12,7 +12,7 @@ otherwise. A security problem is not an issue: [SECURITY.md](SECURITY.md) says h
 
 ## Building and running
 
-**`./run.sh`** lists the three ways to run this and picks the flags for you — it warns when
+**`./run.sh`** lists the three ways to run this and picks the flags for you: it warns when
 another app is holding our hotkey, says which mode cannot test paste-back, and runs the gates
 in the right order. The npm scripts below are what it calls; use them directly when you already
 know which one you want.
@@ -22,18 +22,18 @@ new version running"*:
 
 - **`dev` and `signed` stop the instance already running before they launch.** `open` on a
   replaced bundle used to start a *second* copy of Dibs rather than reactivating the first,
-  and the old one kept the global chord — so the chord gave you the build you were trying to
+  and the old one kept the global chord, so the chord gave you the build you were trying to
   replace. The app
   now refuses to run twice (`tauri-plugin-single-instance`): a second launch hands off to the
   running copy, which **relaunches into the launched bundle** when it is a different build, and
   just shows its window when it is the same one (`src-tauri/src/instance.rs`). A bare
-  `target/debug/dibs` cannot be handed to — `tauri dev` owns its lifetime — so under `dev` the
+  `target/debug/dibs` cannot be handed to (`tauri dev` owns its lifetime), so under `dev` the
   new build exits and the old one stays; that is why the script still stops it first. The stop
   is graceful: a quit request addressed to that process, then SIGTERM, each with a six-second
   deadline. It never sends SIGKILL; if the app survives both it says so, prints the `kill -9` for
   you to decide on, and **does not launch**, because launching on top of it recreates the exact
-  bug. `signed` **builds before it stops** — see below, and that order is load-bearing.
-- **`signed` prints what it launched** — whether the bundle carries a build identity, the commit,
+  bug. `signed` **builds before it stops** (see below), and that order is load-bearing.
+- **`signed` prints what it launched**: whether the bundle carries a build identity, the commit,
   the build time, the first 16 hex of the executable's SHA-256, the signing authority, and the new
   process's age. If `up` reads minutes rather than seconds, you are looking at an old build.
   `./run.sh bundle` prints the same facts without building anything.
@@ -41,22 +41,22 @@ new version running"*:
   **It does not print a build number, and that is deliberate.** The number lives in two
   unconnected places: `src-tauri/build.rs` bakes one value into each binary, and separately keeps a
   running value in `src-tauri/target/.dibs-build-number`. The file is not a count of builds and
-  nothing should call it one — *every* cargo invocation that compiles the crate moves it, including
+  nothing should call it one: *every* cargo invocation that compiles the crate moves it, including
   `cargo clippy`, which produces no binary at all, and `npm run check:contracts`, which runs cargo
   three times. So the file's value and the bundle's baked value agree only until the next cargo run
   of any kind. Printing the file next to the bundle's own facts is how the terminal ends up
   confidently describing a build nobody is running: measured here, the file said **8** at 14:22
   while the bundle you were actually running was built at **13:44** and contained no build-identity
-  strings at all — and over the next hour it kept climbing, **9**, then **14**, then **16**, without
+  strings at all, and over the next hour it kept climbing, **9**, then **14**, then **16**, without
   that bundle changing once.
-  What `./run.sh bundle` reports instead is read out of that bundle's binary —
+  What `./run.sh bundle` reports instead is read out of that bundle's binary:
   either *"this bundle carries no build identity"*, which is true and useful, or that it has one and
   the app is the thing to ask. The app's own About panel is the only honest source for the number.
-  There is a third answer, *"CANNOT TELL — the check itself is broken"*, because a probe that can
+  There is a third answer, *"CANNOT TELL: the check itself is broken"*, because a probe that can
   only ever say *absent* is one you cannot distinguish from a broken one: it looks for a string that
   must be in any Dibs binary in the same breath, and says so when that is missing too.
 
-**The log is `~/Library/Logs/Dibs/dibs.log`** — what the terminal would have shown, written
+**The log is `~/Library/Logs/Dibs/dibs.log`**: what the terminal would have shown, written
 by every launch however it was started, capped at 4 MiB and rolled to `dibs.1.log` and
 `dibs.2.log`. A panic writes its location, a backtrace and the build identity there, with any
 quoted value in the message redacted. The About panel (the footer's *About*) names the file and
@@ -66,14 +66,14 @@ reveals it in Finder. To watch that work, start a debug build (which the signed 
 ```bash
 ./run.sh              # the mode list
 ./run.sh web          # UI only, fixtures, hot reload
-./run.sh signed       # incremental signed app build — paste-back works here
+./run.sh signed       # incremental signed app build; paste-back works here
 ./run.sh signed-clean # explicit clean rebuild of Dibs's crate, then sign and launch
 ./run.sh bundle       # which build is on disk, and is it running?
 ./run.sh gates        # the five gates plus the browser tier
 
 npm install
 
-# UI work — no Rust, no permissions, 999 fixture clips, hot reload.
+# UI work: no Rust, no permissions, 999 fixture clips, hot reload.
 # This is how most frontend work should happen.
 npm run dev:web                      # ?mode=ask opens the hub in Ask;
                                      # ?surface=ask renders Ask standalone (a dev route).
@@ -118,7 +118,7 @@ npm run verify:gate
 ### Three things that will waste your afternoon if you do not know them
 
 **1. Paste-back cannot be tested under `tauri dev`.** macOS grants Accessibility
-per *code signature*, and every rebuild produces a new one — so the grant goes
+per *code signature*, and every rebuild produces a new one, so the grant goes
 stale and paste-back silently stops working. Use a stable signing identity:
 
 ```bash
@@ -127,12 +127,12 @@ npm run dev:signed        # tells you how to create the identity if missing
 
 **2. Quit Maccy first.** Hotkey registration is first-come-first-served and Maccy
 owns `⌘⇧C`, so Dibs's request for it is refused while Maccy runs. Launch
-continues and the conflict banner says so — but the chord will not be yours until
+continues and the conflict banner says so, but the chord will not be yours until
 you quit Maccy or rebind `hotkey.surface.clipboard`.
 
 **3. A rebuild does not replace the copy of Dibs that is already running.** `open` on a
 bundle that changed on disk launches a *second* process, and the first one keeps
-the global chord — so the chord opens the build you just replaced, with the bug
+the global chord, so the chord opens the build you just replaced, with the bug
 still in it. Measured on 2026-10-06: a 9h43m-old instance and a 1m-old one, same
 bundle path. `./run.sh dev` and `./run.sh signed` now stop the old one first; if
 you launch with the npm scripts directly, that is yours to do. `./run.sh bundle`
@@ -141,7 +141,7 @@ tells you what is running and how old it is.
 Other sharp edges:
 
 ```bash
-# Real-pasteboard tests need serial execution — there is one system pasteboard,
+# Real-pasteboard tests need serial execution: there is one system pasteboard,
 # so parallel runs silently drop tests.
 cd src-tauri && cargo test platform -- --ignored --test-threads=1
 
@@ -182,7 +182,7 @@ name first, and a build of yours should never look like a release.
 ## Licence of contributions
 
 Dibs is licensed GPL-3.0-or-later ([LICENSE](LICENSE)). A contribution is made under the same
-licence — what comes in goes out on the same terms. No CLA: there is no contributor licence
+licence: what comes in goes out on the same terms. No CLA: there is no contributor licence
 agreement to sign, and nobody can relicense your work without you.
 
 ## This repository

@@ -13,14 +13,14 @@ Not yet measured.
 ## What each number is
 
 - **Memory** is `footprint(1)`'s total over Dibs's process and every `com.apple.WebKit.*`
-  process that started with it and went with it — the web content, networking and GPU processes its
+  process that started with it and went with it: the web content, networking and GPU processes its
   two web views (the panel and Ask, both made at launch, both hidden) run in. Shared pages are
   counted once, as `footprint` deduplicates them; 1 MB is 1,048,576 bytes, as `footprint` and
   Activity Monitor count. It is sampled five times a launch: hidden and idle 10 s after launch; 2 s
   after the panel was shown; after a search; after scrolling 2,000 rows; and 5 s after the panel was
   hidden again. The JSON keeps each process's own figure from the last launch beside the total.
 - **Launch to capturing** is from the moment the harness runs `open` to the moment Dibs's
-  capture is running — a copy made then is recorded (the `ready` mark, written by
+  capture is running: a copy made then is recorded (the `ready` mark, written by
   `src-tauri/src/measure.rs`).
   *Warm* is a relaunch with the file cache as the last launch left it. *Cold* is after `sudo purge`,
   which empties it, and is measured only when the account can `sudo`. A launch at login after a
@@ -41,8 +41,8 @@ Not yet measured.
   table publishes end to end only; one launch's two figures side by side will say which.
 
 **Which build** is what the measured binary says it is: the line Dibs writes to
-`~/Library/Logs/Dibs/dibs.log` at every launch — version, build number, commit, and whether
-the tree it was built from had uncommitted changes — read for the launch's own pid.
+`~/Library/Logs/Dibs/dibs.log` at every launch (version, build number, commit, and whether
+the tree it was built from had uncommitted changes), read for the launch's own pid.
 
 A keystroke is paired with its own query's paint, never a neighbour's: the debounce coalesces keys
 typed close together, so a list can land for a query the field has already moved past, and that
@@ -62,7 +62,7 @@ every figure but launch to capturing, which is split.
   that same empty history. Text lengths have the shape of the 999 fixture clips; one clip in 100 is a
   640×480 PNG of noise (about 1.2 MB, incompressible: the pessimistic size); one in 166 is pinned;
   copy times are spread over two years; eight apps take turns as the source. It stays inside the
-  shipped defaults — under the 2 GiB `clipboard.maxTotalBytes`, with every clip kept — so nothing is
+  shipped defaults (under the 2 GiB `clipboard.maxTotalBytes`, with every clip kept), so nothing is
   evicted when Dibs opens it.
 
 **Settled.** After seeding, the first launch indexes the history for search by meaning and reads the
@@ -72,8 +72,8 @@ peak. The measured launches come after it.
 
 ## Taking them again
 
-On a **spare macOS account** — never your own, whose history this would measure and whose panel
-these keys would type into — signed in alone if possible, with a checkout of the release commit,
+On a **spare macOS account** (never your own, whose history this would measure and whose panel
+these keys would type into), signed in alone if possible, with a checkout of the release commit,
 the one the build was made from (the seeder must be that build too: the harness refuses a history
 seeded by another, whose schema the app might refuse):
 
@@ -97,7 +97,7 @@ seeded by another, whose schema the app might refuse):
    cd src-tauri && cargo run --release --example seed_history -j 2 -- \
        --into "$HOME/Library/Application Support/com.ataiva.dibs" --clips 100000 && cd ..
    ```
-   To start again from an empty history — after a seed the harness refused as another build's, say —
+   To start again from an empty history (after a seed the harness refused as another build's, say),
    quit Dibs and move `~/Library/Application Support/com.ataiva.dibs` to the Trash, then
    launch Dibs, finish the first run and quit it, as in step 1. On the spare account only.
 5. **Settle** (up to an hour):
@@ -117,13 +117,13 @@ seeded by another, whose schema the app might refuse):
        --render-from run-settle/ --render-from run-100k/ --render-from run-100k-cold/ \
        --publish docs/numbers/<date>.json
    ```
-   It names any number past the line where someone should look first — memory settled above 150 MB,
+   It names any number past the line where someone should look first (memory settled above 150 MB,
    a keystroke's p95 above 100 ms, capturing more than 2 s after a warm launch, a settle past 30
-   minutes — and publishes those only with `--accept-surprises`. A figure over fewer than ten
+   minutes) and publishes those only with `--accept-surprises`. A figure over fewer than ten
    launches (the cold row may instead be empty), a length with fewer than thirty paired keystrokes, or
    a missing history, it does not publish at all.
 
-The run folders hold marks (names and times), `ps` listings and `footprint` output — no clip text.
+The run folders hold marks (names and times), `ps` listings and `footprint` output, and no clip text.
 The marks are written only when Dibs is launched with `DIBS_MEASURE` naming a file, which
 the harness does with `open --env`; without it, Dibs writes nothing and the page listens to
 nothing.

@@ -12,14 +12,14 @@ and a test fails when this page and the code disagree. To rewrite them after cha
 ## What Dibs refuses
 
 Dibs reads the list of types on the clipboard before it reads a byte of what was copied, and
-refuses a copy that an app marks as concealed, transient or sensitive — what password managers and
-macOS mark copies that must not be retained with. It never reads one.
+refuses a copy that an app marks as concealed, transient or sensitive: the marks password managers
+and macOS put on copies that must not be retained. It never reads one.
 
 Some password managers mark nothing. Apple's Passwords app puts a password on the clipboard as plain
 text and nothing else, so since Dibs 0.5.0 it also refuses every copy from these apps, marked
 or not, while Settings › Privacy › *Never capture from password managers* is on (it is, as shipped).
 That also refuses the usernames and notes you copy from them on purpose. Turned off, their copies
-are recorded like any other — and still never sync.
+are recorded like any other, and still never sync.
 
 <!-- generated:password-managers -->
 - Passwords (`com.apple.Passwords`)
@@ -94,8 +94,8 @@ before any byte is read. A write with an explicit empty source set remains ordin
 Hiding cannot recall bytes a provider already received or text already pasted into another app.
 Existing Ask answer prose is not guaranteed to be rewritten; delete the conversation if you need to
 remove it. As an extra, Dibs removes direct copies of the clip from kept Ask conversations and
-replaces what each shell command it was given printed — piped in, as `{clipboard}`, or through a `|`
-from such a command — with a sentence saying a hidden clip was there. Showing the clip again does
+replaces what each shell command it was given printed (piped in, as `{clipboard}`, or through a `|`
+from such a command) with a sentence saying a hidden clip was there. Showing the clip again does
 not bring those direct copies or command outputs back. A command run before Dibs 0.5.0 did not
 record which clip it was given, so what it printed stays until its 30 days are up.
 

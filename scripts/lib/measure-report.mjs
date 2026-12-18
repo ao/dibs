@@ -337,11 +337,11 @@ export function historyFrom(launches, settle = null) {
 // ── rendering ───────────────────────────────────────────────────────────────
 
 // A hole is a dash, never the word `null` in a sentence.
-const mb = (bytes) => (bytes == null ? '—' : `${Math.round(bytes / MIB)} MB`);
-const ms = (value) => (value == null ? '—' : value < 10 ? `${value.toFixed(1)} ms` : `${Math.round(value)} ms`);
+const mb = (bytes) => (bytes == null ? '-' : `${Math.round(bytes / MIB)} MB`);
+const ms = (value) => (value == null ? '-' : value < 10 ? `${value.toFixed(1)} ms` : `${Math.round(value)} ms`);
 
 function cell(stat, unit) {
-  if (stat === null || stat === undefined || stat.n === 0) return '—';
+  if (stat === null || stat === undefined || stat.n === 0) return '-';
   return `${unit(stat.median)} (p95 ${unit(stat.p95)})`;
 }
 

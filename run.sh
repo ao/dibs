@@ -29,8 +29,8 @@ Usage: ./run.sh <mode>
             The fastest loop and where most frontend work belongs.
             Add ?mode=ask for the hub in Ask, ?surface=ask for Ask standalone.
 
-  dev       The real app, fast rebuilds. PASTE-BACK DOES NOT WORK HERE — use `signed`.
-            Stops a running instance first, so it is not capturing while this compiles —
+  dev       The real app, fast rebuilds. PASTE-BACK DOES NOT WORK HERE: use `signed`.
+            Stops a running instance first, so it is not capturing while this compiles:
             seconds, not minutes, and unavoidable here because `tauri dev` builds and
             launches as one thing. `signed` builds first instead. Cargo build is
             INCREMENTAL here on purpose: this is the fast loop.
@@ -55,11 +55,11 @@ Usage: ./run.sh <mode>
 
   gates     AGENTS.md §4's five gates plus the browser tier, in order, with the flags
             this machine requires. SIX things run; five of them are "the gates".
-  check     The three `npm run check` covers (tsc, vitest, cargo test) — faster.
+  check     The three `npm run check` covers (tsc, vitest, cargo test). Faster.
 
   bundle    Where the built .app is, what it is, and whether it is running. Every fact
             comes out of the bundle itself, including whether it carries a build identity
-            at all — it will say so plainly when it does not, rather than printing a
+            at all. It will say so plainly when it does not, rather than printing a
             number from somewhere else.
 
 Environment:
@@ -193,7 +193,7 @@ warn_if_chord_is_taken() {
   if pgrep -x Maccy >/dev/null; then holder="Maccy"; fi
 
   if [ "$chord" = "unknown" ]; then
-    echo "  ⚠  could not read $SETTINGS — the reason is above. Chord state unknown." >&2
+    echo "  ⚠  could not read $SETTINGS; the reason is above. Chord state unknown." >&2
     return 0
   fi
 
@@ -203,15 +203,15 @@ warn_if_chord_is_taken() {
       if [ -n "$holder" ]; then
         cat >&2 <<EOF
 
-  ⚠  $holder is running, and it owns ⌘⇧C — which is the chord this build will ask for
+  ⚠  $holder is running, and it owns ⌘⇧C, which is the chord this build will ask for
      ($CHORD_SETTING is $([ "$chord" = default ] && echo "unset, so the schema default ⌘⇧C" || echo "$chord")).
 
      Hotkey registration is first-come-first-served, so the request will be REFUSED. This does
-     not stop the launch and it is not hidden in a log — a banner names the chord, the platform's
+     not stop the launch and it is not hidden in a log: a banner names the chord, the platform's
      own message, and the setting to change.
 
      Three ways past it, in order of least effort:
-       • press ⌥Space instead — it opens the same hub, in Ask
+       • press ⌥Space instead: it opens the same hub, in Ask
        • rebind $CHORD_SETTING under Settings → Hotkeys
        • quit $holder
 
@@ -364,7 +364,7 @@ stop_running_instances() {
   fi
 
   if [ -z "$pids" ]; then
-    echo "  ·  nothing from this tree is running — nothing to stop." >&2
+    echo "  ·  nothing from this tree is running, so nothing to stop." >&2
     return 0
   fi
 
@@ -387,12 +387,12 @@ stop_running_instances() {
     # A label that can describe an untrue state is the defect this round is about, so it says what
     # it measured and no more.
     echo "       gone within 6s of the quit request. Whether the request is what did it is not" >&2
-    echo "       measured — a quit from the menu-bar icon lands in this same arm." >&2
+    echo "       measured: a quit from the menu-bar icon lands in this same arm." >&2
     echo >&2
     return 0
   fi
 
-  echo "       no answer to the quit request within 6s — sending SIGTERM." >&2
+  echo "       no answer to the quit request within 6s; sending SIGTERM." >&2
   kill $pids 2>/dev/null || true
   if wait_for_exit 6 $pids; then
     echo "       gone. NOTE: SIGTERM is unhandled, so this exit ran no destructors." >&2
@@ -406,12 +406,12 @@ stop_running_instances() {
 
      Not escalating to SIGKILL, and not launching on top of it. Either would be worse than
      stopping here:
-       • SIGKILL ends the process mid-write. The store survives it — that is what SQLite's
-         journal is for — but recovery is a banner the user has to read, and this script is
+       • SIGKILL ends the process mid-write. The store survives it (that is what SQLite's
+         journal is for), but recovery is a banner the user has to read, and this script is
          not entitled to spend that on your behalf.
        • launching anyway hands the launch to the process that would not quit (Dibs runs
-         once per login), so you get one copy and it is the old one — the exact bug this
-         stop exists to prevent: you test the build you replaced.
+         once per login), so you get one copy and it is the old one. That is the exact bug
+         this stop exists to prevent: you test the build you replaced.
 
      Your call, with the cost stated:
        kill -9 $(echo $pids | tr '\n' ' ')      # then re-run. May leave a recovery banner.
@@ -527,18 +527,18 @@ print_bundle_identity() {
   local cs="" wait_for_process="${1:-}" waited=0 pids="" pid
   case "$(bundle_stamp)" in
     present)
-      idline "build stamp" "present — this binary carries its own build number."
+      idline "build stamp" "present: this binary carries its own build number."
       idline "" "Only the app can be asked for it: Settings → About. The two"
       idline "" "lines below are what THIS terminal can pin the bundle with."
       ;;
     absent)
-      idline "build stamp" "NONE — this bundle carries no build identity."
+      idline "build stamp" "NONE: this bundle carries no build identity."
       idline "" "It was built before the stamp existed, so the app running from"
       idline "" "it reports no build number either. Nothing here can supply one;"
       idline "" "\`./run.sh signed\` is what gives this bundle a number."
       ;;
     "probe broken")
-      idline "build stamp" "CANNOT TELL — the check itself is broken, not the bundle."
+      idline "build stamp" "CANNOT TELL: the check itself is broken, not the bundle."
       idline "" "A string that must be in any build of the app is missing from this"
       idline "" "one, so a 'no stamp' answer here would be about the check. Read"
       idline "" "bundle_stamp in run.sh before believing anything on this line."
@@ -551,12 +551,12 @@ print_bundle_identity() {
   # to end. Only the app can report the commit ITS binary was built from; the `present` branch above
   # says so. Extracting the sha from the binary was considered and rejected: a grep for a 7-hex
   # needle in a constant pool is a probe that can match the wrong thing and would be believed.
-  idline "checkout" "$(git_identity) — the tree NOW, which an older bundle need not match"
+  idline "checkout" "$(git_identity): the tree NOW, which an older bundle need not match"
   if [ -n "$BUNDLE_EXE" ] && [ -f "$BUNDLE_EXE" ]; then
     idline "built" "$(stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' "$BUNDLE_EXE")"
     idline "exe sha256" "$(shasum -a 256 "$BUNDLE_EXE" | cut -c1-16)"
   else
-    idline "built" "(no bundle executable — nothing has been built in this tree)"
+    idline "built" "(no bundle executable: nothing has been built in this tree)"
   fi
   cs="$(codesign -dvv "$APP_BUNDLE_ABS" 2>&1 | grep -E 'Identifier|Authority' \
         | tr '\n' ' ' | sed 's/ *$//')" || cs=""
@@ -576,7 +576,7 @@ print_bundle_identity() {
 
   if [ -z "$pids" ]; then
     if [ "$wait_for_process" = "wait" ]; then
-      idline "process" "NOT RUNNING after 10s. The launch did not take — read the output above."
+      idline "process" "NOT RUNNING after 10s. The launch did not take; read the output above."
     else
       idline "process" "not running"
     fi
@@ -805,7 +805,7 @@ EOF
     # README.md all say five, and §4 lists exactly five commands. The browser tier is a sixth
     # thing `./run.sh gates` runs, not a sixth gate. This line said "six" and was wrong under
     # either reading, because `npm run check` runs three commands however you count the total.
-    echo "==> npm run check   (tsc + vitest + cargo test — three of AGENTS.md §4's five gates)"
+    echo "==> npm run check   (tsc + vitest + cargo test: three of AGENTS.md §4's five gates)"
     exec npm run check
     ;;
 
@@ -838,7 +838,7 @@ EOF
     npm run test:web >"$tier_log" 2>&1 || true
     grep -E '^[[:space:]]+[0-9]+[[:space:]]+(passed|FAILED|@fails-today|@pending-fixture|@pending-harness)' \
       "$tier_log" || {
-        echo "      could not find the bucket summary — read $tier_log in full"
+        echo "      could not find the bucket summary; read $tier_log in full"
         fail=1
       }
     echo
@@ -846,7 +846,7 @@ EOF
     echo "      full log: $tier_log"
     echo
     [ "$fail" -eq 0 ] && echo "all gates ok (browser tier buckets above are yours to read)" \
-                      || echo "at least one gate FAILED — see above"
+                      || echo "at least one gate FAILED; see above"
     exit "$fail"
     ;;
 

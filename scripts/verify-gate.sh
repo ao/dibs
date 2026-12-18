@@ -82,7 +82,7 @@ if ! kill -0 "$DIBS_PID" 2>/dev/null; then
   grep -E "panicked at|ERROR|WARN" "$LOG" | head -20 >&2
   # The app runs once per login (src-tauri/src/instance.rs): a launch while another copy is
   # running hands its arguments to that one and exits cleanly, which looks exactly like this.
-  echo "If another copy of $APP_NAME is running, this launch handed off to it and exited — quit it first." >&2
+  echo "If another copy of $APP_NAME is running, this launch handed off to it and exited. Quit it first." >&2
   exit 1
 fi
 
@@ -94,7 +94,7 @@ echo "    app reports:      ${PROBE:-<no probe line>}"
 echo
 if [ "$PROBE" != "GATE_PROBE panel_visible=true" ]; then
   cat >&2 <<EOF
-INCONCLUSIVE — the panel never reported itself visible.
+INCONCLUSIVE: the panel never reported itself visible.
 
 Focus may have been preserved simply because nothing appeared, which proves
 nothing about the style mask. Expected a 'GATE_PROBE panel_visible=true' line.
@@ -106,7 +106,7 @@ fi
 
 if [ "$AFTER" = "$APP_NAME" ]; then
   cat >&2 <<EOF
-FAIL — the panel stole focus.
+FAIL: the panel stole focus.
 
 Frontmost went from '$BEFORE' to '$APP_NAME' while the panel was visible, so the
 window is activating its application. Paste-back would land in $APP_NAME rather
@@ -123,7 +123,7 @@ EOF
 fi
 
 cat <<EOF
-PASS — the panel is visible and does not steal focus.
+PASS: the panel is visible and does not steal focus.
 
   '$BEFORE' stayed frontmost while $APP_NAME's panel was up.
 

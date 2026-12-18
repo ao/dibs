@@ -48,7 +48,7 @@ STATUS=$?
 
 if [ ! -f "$RESULTS" ]; then
   echo
-  echo "no $RESULTS — the run did not get as far as reporting." >&2
+  echo "no $RESULTS: the run did not get as far as reporting." >&2
   exit "${STATUS:-1}"
 fi
 
@@ -95,11 +95,11 @@ const line = (label, rows) => {
 };
 console.log("");
 console.log("── Tier 1 ─────────────────────────────────────────────────────────────────────");
-line("passed — runnable today, green", bucket.passed);
+line("passed: runnable today, green", bucket.passed);
 line("FAILED", bucket.failed);
-line("@fails-today — red on purpose; the capability is `partial` and this is the fix\x27s spec", bucket["fails-today"]);
-line("@pending-fixture — needs a fixture that does not exist", bucket["pending-fixture"]);
-line("@pending-harness — needs a named src/ipc/mock.ts change", bucket["pending-harness"]);
+line("@fails-today: red on purpose; the capability is `partial` and this is the fix\x27s spec", bucket["fails-today"]);
+line("@pending-fixture: needs a fixture that does not exist", bucket["pending-fixture"]);
+line("@pending-harness: needs a named src/ipc/mock.ts change", bucket["pending-harness"]);
 if (notProofOf.length > 0) {
   console.log("");
   console.log("  what the green captures do NOT establish (screenshot-policy.md §8):");

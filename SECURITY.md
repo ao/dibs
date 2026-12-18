@@ -23,17 +23,17 @@ Say what you found, the version (About shows it, with the build), and how to rep
 ## In scope
 
 - **The capture gate:** what Dibs reads from the pasteboard before deciding whether to record
-  it (the type list is checked before any bytes are read), and hidden and secret clips — anything
+  it (the type list is checked before any bytes are read), and hidden and secret clips: anything
   that lets one be recorded, shown, searched, synced, sent to an AI provider or logged.
 - **The IPC boundary** between the web view and the Rust core, and the web view's
   Content Security Policy: a page or a clip that gets the web view to run code, or to reach a
   command it should not.
 - **Keychain handling:** an AI provider's key leaving the Keychain, reaching the web view, a log or
   a file.
-- **Sync:** its encryption, and the folder it writes to — a file planted in that folder that
-  Dibs trusts, or a record readable without the key.
-- **The updater:** its signature check and its code-requirement check — an update Dibs
-  installs that was not signed by the release key and certificate below.
+- **Sync:** its encryption, and the folder it writes to (a file planted in that folder that
+  Dibs trusts, or a record readable without the key).
+- **The updater:** its signature check and its code-requirement check (an update Dibs
+  installs that was not signed by the release key and certificate below).
 - **`install.sh`:** anything that makes it install something other than a release signed as below.
 - **Shell commands' confirmation rules:** a command that runs without the confirmation the rules
   say it needs.

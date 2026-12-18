@@ -157,13 +157,13 @@ function probe(binary, file, ...argv) {
   writeFileSync(file, result.stdout, { flag: 'a' });
 }
 
-async function waitFor(what, ceilingMs, test) {
+async function waitFor(what, ceilingMs, test, after = '') {
   const until = Date.now() + ceilingMs;
   while (Date.now() < until) {
     if (test()) return;
     await sleep(50);
   }
-  fail(`${what} did not happen within ${ceilingMs / 1000} s`);
+  fail(`${what} did not happen within ${ceilingMs / 1000} s${after}`);
 }
 
 /** What the launched binary says it is, from the last few MB of its log; `null` if it did not say. */
@@ -255,10 +255,13 @@ async function launch(options, n, binary) {
   if (opened.status !== 0) fail(`open could not launch ${options.app}`);
   const hint =
     options.history === 'seeded'
-      ? ' — if Dibs shows an alert, it refused the seeded history: build the seeder from the candidate\'s own commit'
+      ? '. If Dibs shows an alert, it refused the seeded history: build the seeder from the candidate\'s own commit'
       : '';
-  await waitFor(`Dibs reporting it is capturing (\`ready\`)${hint}`, 60_000, () =>
-    readMarks(marks).some((mark) => mark.event === 'ready'),
+  await waitFor(
+    'Dibs reporting it is capturing (`ready`)',
+    60_000,
+    () => readMarks(marks).some((mark) => mark.event === 'ready'),
+    hint,
   );
   const pid = readMarks(marks).find((mark) => mark.event === 'main')?.pid;
   if (pid === undefined) fail(`${marks} has no main mark`);
@@ -367,7 +370,7 @@ async function settleOnce(options, binary) {
     samples: totals,
   };
   writeFileSync(join(options.out, 'settle.json'), `${JSON.stringify(result, null, 2)}\n`);
-  if (!result.settled) fail('memory did not settle within 60 minutes — a surprise: hand back the samples rather than publishing');
+  if (!result.settled) fail('memory did not settle within 60 minutes. That is a surprise: hand back the samples rather than publishing');
   console.log(`settled after ${Math.round(result.seconds)} s, peak ${Math.round(result.peakBytes / 2 ** 20)} MB`);
 }
 
@@ -433,7 +436,7 @@ function publish(options) {
   }
   const found = surprises(report);
   if (found.length > 0) {
-    console.error(`\nSurprises — look at the per-process figures before publishing:\n- ${found.join('\n- ')}`);
+    console.error(`\nSurprises (look at the per-process figures before publishing):\n- ${found.join('\n- ')}`);
     if (options.publish && !options.acceptSurprises) fail('not published: rerun with --accept-surprises once they are understood');
   }
   if (!options.publish) return;

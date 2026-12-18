@@ -3,8 +3,8 @@
 A [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) crate for the code that reads
 bytes or text Dibs did not write: AI streams, `~/.aws` files, the updater's `latest.json`,
 settings files, clipboard text and images, search queries, the Nest's segments. Every target
-asserts properties, not only "no panic" — round trips, idempotence, chunk-boundary independence,
-agreement with the parser the app's own traffic goes through — so a wrong answer is a finding too.
+asserts properties, not only "no panic" (round trips, idempotence, chunk-boundary independence,
+agreement with the parser the app's own traffic goes through), so a wrong answer is a finding too.
 
 It is its own workspace (`[workspace]` in `Cargo.toml`), so the app's stable build, `cargo test`
 and `cargo clippy` in `src-tauri/` never see it. It needs nightly and `cargo-fuzz`, which the EC2
@@ -38,9 +38,9 @@ reached through `src/fuzzing.rs`, compiled only under `cfg(fuzzing)` and `cfg(te
 | `structure` | `actions::structure::table_for` (text and an HTML flavour), then `convert` and `preview` in every format | no panic, prompt, deterministic; a preview stays within its byte bound and the table's shape |
 | `misc_parsers` | `df`/`mount` output, plist XML, `slug`, argv handoff | no panic; entity decoding inverts escaping; slugs are verb ids; a ready file is only ever ours |
 | `sync_record` | `sync::record` | replay never over-allocates; encode → replay is the identity; prefixes may arrive; damage never invents records |
-| `sync_segment` | `sync::keys::recognise`, `crypto::open_prefix`, `record::replay`, `SegmentHeader::check_placement` — the segment reader end to end | one spelling per key; a cut object opens to a plaintext prefix, replays to a record prefix and is never damage or complete; resume points only advance; a changed byte is never the whole object; another Nest's object is a wrong key and a forgery yields nothing; placement names the mismatch |
-| `sync_payload` | `sync::codec::decode` — record payloads | never panics; what it cannot read is carried with its exact kind, flags and bytes; what it reads re-encodes to itself |
-| `sync_lattice` | `sync::persist::decode_entry`, `crypto::RecoveryCode::parse` — a stored lattice row, a typed recovery code | never panics; a parsed row re-encodes to itself; a code round-trips through its own spelling |
+| `sync_segment` | `sync::keys::recognise`, `crypto::open_prefix`, `record::replay`, `SegmentHeader::check_placement`: the segment reader end to end | one spelling per key; a cut object opens to a plaintext prefix, replays to a record prefix and is never damage or complete; resume points only advance; a changed byte is never the whole object; another Nest's object is a wrong key and a forgery yields nothing; placement names the mismatch |
+| `sync_payload` | `sync::codec::decode`: record payloads | never panics; what it cannot read is carried with its exact kind, flags and bytes; what it reads re-encodes to itself |
+| `sync_lattice` | `sync::persist::decode_entry`, `crypto::RecoveryCode::parse`: a stored lattice row, a typed recovery code | never panics; a parsed row re-encodes to itself; a code round-trips through its own spelling |
 | `screenshot_tiff` | `capture::rebuild::meaning`, `png_profile` | no panic, prompt, bounded (runs outside any `catch_unwind`) |
 | `thumbnail` | `capture::thumbnail::data_url` | prompt and bounded; a thumbnail is a PNG data URL within budget |
 | `shortcuts_list` | `shortcuts::list::parse`, `shortcuts::matching::matches` | a function; every identifier kept is a canonical UUID, every name non-blank and control-free, within bounds; the matcher stays within its caps and gives an input only after a whole name |
@@ -61,7 +61,7 @@ From a worktree (`scripts/ec2/builder.sh` uploads the tree, uncommitted files in
 scripts/ec2/builder.sh run "src-tauri/fuzz/run.sh fuzz 900 2"
 # Some of them:
 scripts/ec2/builder.sh run "src-tauri/fuzz/run.sh fuzz 600 4 search url_safety"
-# The last status line of each — executions, coverage, what was found:
+# The last status line of each: executions, coverage, what was found.
 scripts/ec2/builder.sh run "src-tauri/fuzz/run.sh stats"
 ```
 
@@ -83,7 +83,7 @@ scripts/ec2/builder.sh run "src-tauri/fuzz/run.sh repro search ~/dibs-fuzz/artif
 scripts/ec2/builder.sh run "src-tauri/fuzz/run.sh tmin search ~/dibs-fuzz/artifacts/search/crash-…"
 ```
 
-Then decide whether it is a bug in the app or in the harness — a property the code never promised
+Then decide whether it is a bug in the app or in the harness: a property the code never promised
 is the harness's to fix. For a real bug, fix it at the root and add a unit test next to the code
 that reproduces the minimised input, named as the behaviour it pins and saying which target found
 it (`store::search`'s `a_query_with_a_nul_in_it_searches_rather_than_failing` is the pattern).
