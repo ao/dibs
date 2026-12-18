@@ -10,18 +10,18 @@ GeoNames is CC BY 4.0 (https://www.geonames.org/, https://creativecommons.org/li
 the credit is in the About panel and in `data/NOTICE`.
 
 A city is kept when its population is at least MIN_POPULATION, or it is a national capital
-(PPLC), or the seat of a first-order division (PPLA) — so Juneau and Canberra are in although they
+(PPLC), or the seat of a first-order division (PPLA), so Juneau and Canberra are in although they
 are small. Neighbourhoods (PPLX: "Paris 15 Vaugirard", "East New York") and places that no longer
 exist (PPLH, PPLQ, PPLW) are not: none of them is what "weather in <city>" means.
 
 Writes four tab-separated files. cities.tsv is sorted by population, largest first, so a lookup
-that keeps the first match keeps the most populous city of that name — "Paris" is Paris, France,
+that keeps the first match keeps the most populous city of that name: "Paris" is Paris, France,
 and "Portland" is Portland, Oregon.
 
   cities.tsv     name, ascii name (empty when equal), country, admin1 code, lat, lon, zone index
   zones.txt      the IANA zone names the zone index counts into, one per line
   countries.tsv  ISO 3166 alpha-2, name, capital
-  admin1.tsv     country.admin1 code, name — only the divisions an included city is in
+  admin1.tsv     country.admin1 code, name, only the divisions an included city is in
 
 Coordinates are rounded to two decimals, about a kilometre: enough for a forecast and a time zone,
 and the precision a weather request carries off the Mac.

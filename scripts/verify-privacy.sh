@@ -3,7 +3,7 @@
 # content marked concealed by a password manager must never be recorded.
 #
 # The unit tests cover this against `FakeClipboard`, which is necessary but not
-# sufficient — they prove the filter's logic, not that the real `NSPasteboard`
+# sufficient, they prove the filter's logic, not that the real `NSPasteboard`
 # path reaches it. This drives the actual system clipboard with a real
 # `org.nspasteboard.ConcealedType` marker, exactly as 1Password and Bitwarden do,
 # against a running copy of the app and its real database.
@@ -106,7 +106,7 @@ fi
 
 if [ "$CONTROL_ROWS" != "1" ]; then
   echo "FAIL: the control clip was NOT captured, so this run proves nothing" >&2
-  echo "      about the privacy gate — capture itself is broken." >&2
+  echo "      about the privacy gate: capture itself is broken." >&2
   FAILED=1
 fi
 
@@ -119,7 +119,7 @@ fi
 REASON="$(grep -oiE 'not captured: [^\"]*' "$LOG" | tail -1 || true)"
 
 cat <<EOF
-PASS — concealed content was refused, and capture is alive.
+PASS: concealed content was refused, and capture is alive.
 
   no database row, no file on disk, and an ordinary clip copied straight
   afterwards was captured normally.

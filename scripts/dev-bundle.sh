@@ -9,7 +9,7 @@
 #
 # Why this exists: macOS grants Accessibility per *code signature*. Every
 # `tauri dev` rebuild produces a new one, so the grant goes stale and paste-back
-# silently stops working — you would re-grant on every rebuild, and worse, you
+# silently stops working, you would re-grant on every rebuild, and worse, you
 # would waste an afternoon concluding your paste code is broken when it is not.
 #
 # A named self-signed identity gives every rebuild the same designated
@@ -38,12 +38,12 @@ APP="src-tauri/target/debug/bundle/macos/Dibs.app"
 
 # `-v` is "valid identities only", NOT verbosity: without it `find-identity` prints a
 # "Matching identities" block as well, and `grep -q` would then accept an identity that
-# is listed but not valid — an expired or untrusted cert would pass this check and fail
+# is listed but not valid, an expired or untrusted cert would pass this check and fail
 # at `codesign` below with a much worse error. Keep it.
 #
 # stderr is deliberately NOT sent to /dev/null. This is a probe whose answer is an
-# absence, and suppressing stderr turns every other failure — a locked keychain, most
-# obviously — into "the identity does not exist", which sends the reader into the
+# absence, and suppressing stderr turns every other failure, a locked keychain, most
+# obviously, into "the identity does not exist", which sends the reader into the
 # certificate-creation flow below to fix a problem they do not have.
 identities="$(security find-identity -v -p codesigning)" || {
   echo "ERROR: could not query the keychain for code-signing identities." >&2
@@ -57,7 +57,7 @@ if ! printf '%s\n' "$identities" | grep -q "$IDENTITY"; then
 ERROR: code-signing identity '$IDENTITY' not found.
 
 It is the identity every release is signed with, so on a Mac that already has it elsewhere,
-import that Mac's backup rather than minting a new one — a new certificate has a different
+import that Mac's backup rather than minting a new one, a new certificate has a different
 leaf, and every grant and installed copy is pinned to the leaf:
 
   security import ~/dibs-signing-identity-backup.p12 \\

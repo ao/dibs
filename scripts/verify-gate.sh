@@ -4,7 +4,7 @@
 #
 # This is the assertion the whole runtime choice rests on. A plain NSWindow
 # cannot take keyboard input without activating its app, and activating steals
-# focus from whatever the user was typing in — which would make paste-back land
+# focus from whatever the user was typing in, which would make paste-back land
 # in the wrong place. NSPanel + NSWindowStyleMaskNonactivatingPanel is the only
 # construction that gives key input without deactivating the frontmost app.
 #
@@ -16,7 +16,7 @@
 # preserve focus.
 #
 # Uses `lsappinfo`, not AppleScript. Querying System Events requires an
-# Automation grant, and without it the call does not fail — it HANGS for ~120s
+# Automation grant, and without it the call does not fail, it HANGS for ~120s
 # and then returns error -1712. `lsappinfo` needs no permission at all.
 #
 # Requires: a logged-in GUI session. Does NOT require Accessibility, which is

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/fuzz-gate.sh SECONDS TARGET... — the release gate's fuzz pass. On the EC2 builder only:
+# scripts/fuzz-gate.sh SECONDS TARGET... the release gate's fuzz pass. On the EC2 builder only:
 #
 #   scripts/ec2/builder.sh run --head "scripts/fuzz-gate.sh 300 calc structure"
 #
@@ -17,7 +17,7 @@
 #
 # The home is ~/dibs-fuzz-gate.<tree>, the same path on every run in a tree: removed and made
 # afresh at the start of a run, deleted by the trap at its end. So the home of a gate killed before
-# its trap — corpus copies, and libFuzzer's job directories under tmp/, 1.6 GB each — is cleared by
+# its trap, corpus copies, and libFuzzer's job directories under tmp/, 1.6 GB each, is cleared by
 # the next gate in that tree, where a new `mktemp -d` home every run left it beside the next one
 # until `scripts/target-budget.sh prune` (12 hours after its last write). Two gates in one tree take
 # turns (flock, where there is one: the builder; the Mac runs only the test).
@@ -25,7 +25,7 @@
 # It is not a build cache, and the path never made a gate rebuild: cargo keeps what it reads under
 # OUT_DIR relative to the target directory, so `<home>/target` at a new path led to the same fresh
 # build (two mktemp-homed gates in a row compiled nothing, 2026-10-29). What does recompile dibs
-# in a second fuzz build is a NEW OUT_DIR — a new tree, version or lock file — which
+# in a second fuzz build is a NEW OUT_DIR, a new tree, version or lock file, which
 # `../dibs-spec/app-docs/superpowers/build-speed-2026-10-28.md` ("The fuzz gate's second build") measures.
 #
 # The fuzz build cache is freed when the pass ends, found or not: the shared ~/dibs-fuzz/target is
@@ -98,7 +98,7 @@ for t in "$@"; do
   if [ -d "$shared/corpus/$t" ]; then cp -a "$shared/corpus/$t" "$home/corpus/$t"; else mkdir -p "$home/corpus/$t"; fi
 done
 
-# Every target at once, the cores shared between them — or, with DIBS_FUZZ_BATCH=N, N at a time,
+# Every target at once, the cores shared between them, or, with DIBS_FUZZ_BATCH=N, N at a time,
 # each still for SECONDS. The local container gate (scripts/container/local-builder.sh) shares this
 # Mac's memory, and 33 fuzzers at once on top of their build ran it out of memory on 2026-12-07; an
 # EC2 builder has the memory for all of them, so the default is unchanged.
@@ -129,7 +129,7 @@ if [ -n "$found" ]; then
   cp -a "$home/artifacts/." "$findings/"
   cp -a "$home/logs" "$findings/logs"
   echo
-  echo "fuzz-gate: FOUND $(printf '%s\n' "$found" | wc -l | tr -d ' ') input(s) — copied to $findings/:" >&2
+  echo "fuzz-gate: FOUND $(printf '%s\n' "$found" | wc -l | tr -d ' ') input(s), copied to $findings/:" >&2
   printf '%s\n' "$found" | sed "s|^$home/artifacts/|  |" >&2
   echo "Reproduce one with: src-tauri/fuzz/run.sh repro <target> <file>" >&2
   exit 1

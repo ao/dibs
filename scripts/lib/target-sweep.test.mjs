@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * `scripts/lib/target-sweep.mjs`: which units of a cargo target directory recent builds used, read
- * from cargo's own messages, and the rest deleted — never a unit a build named, never anything
+ * from cargo's own messages, and the rest deleted, never a unit a build named, never anything
  * younger than the minimum age, never before every required kind of build has been recorded.
  */
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';

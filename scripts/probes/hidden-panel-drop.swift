@@ -15,7 +15,7 @@ var reported = false
 func tick() {
   let dropped = !spaces().contains(CGSGetActiveSpace(cid))
   if dropped && !reported {
-    reported = true; log("DROPPED while hidden — repair A, as Dibs does it: Default→value while hidden, then show")
+    reported = true; log("DROPPED while hidden: repair A, as Dibs does it: Default→value while hidden, then show")
     p.collectionBehavior = []; p.collectionBehavior = want; p.orderFrontRegardless()
     after(0.5) {
       let a = p.isOnActiveSpace; log(a ? "repair A WORKED" : "repair A FAILED")

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * `scripts/lib/gate-plan.mjs`: the release gate's two decisions before step 1 — which steps an
+ * `scripts/lib/gate-plan.mjs`: the release gate's two decisions before step 1, which steps an
  * earlier run at this commit already passed (so this run resumes after them), and how much disk the
  * steps left to run need, checked once rather than at each step.
  *

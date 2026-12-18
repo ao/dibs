@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * `scripts/lib/mac-only-tests.mjs`: which library tests the Mac has to run itself. The EC2 builder
- * runs the whole suite on Linux; what Linux cannot compile — `platform::macos`, and every
- * `#[cfg(target_os = "macos")]` test elsewhere — is the difference between the two lists, worked
+ * runs the whole suite on Linux; what Linux cannot compile, `platform::macos`, and every
+ * `#[cfg(target_os = "macos")]` test elsewhere, is the difference between the two lists, worked
  * out rather than written down, so a new macOS-only test is in the Mac's run the day it exists.
  */
 import { describe, expect, it } from 'vitest';

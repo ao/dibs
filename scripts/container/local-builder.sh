@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/container/local-builder.sh NAME up|down|gates|run|pull ... — scripts/ec2/builder.sh's
+# scripts/container/local-builder.sh NAME up|down|gates|run|pull ... scripts/ec2/builder.sh's
 # commands, on a container of this Mac's instead of an EC2 host. builder.sh hands over to it for
 # `DIBS_BUILDER=docker:NAME`, so the release gate runs unchanged:
 #

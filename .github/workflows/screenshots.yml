@@ -11,7 +11,7 @@
 # queue, and the pictures are wanted for a release, not for every change.
 #
 # What the images are: the hub window's web content, driven by the web harness (the real UI,
-# the mock backend, the fixture history in `src/fixtures/`) in WebKit — the engine the app's
+# the mock backend, the fixture history in `src/fixtures/`) in WebKit, the engine the app's
 # window uses. What they are not: the native window frame, its translucency, or the menu bar,
 # which AppKit draws.
 

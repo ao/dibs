@@ -23,8 +23,8 @@
  *     neither plainly compatible nor accepted by a recorded decision.
  *
  * The verdict is deliberately narrow. `ok` means every term an AND needs, or some branch of an OR, is
- * on GPL3_COMPATIBLE; anything else — a licence not on the list, an empty field, an expression that
- * does not parse — is `review`, for a person. It is not a lawyer, and it never guesses `ok`.
+ * on GPL3_COMPATIBLE; anything else, a licence not on the list, an empty field, an expression that
+ * does not parse, is `review`, for a person. It is not a lawyer, and it never guesses `ok`.
  *
  * Targets: a release is one universal binary, the Apple silicon and the Intel builds joined
  * (release.sh), so a crate either one reaches ships in every copy. The inventory is the union of

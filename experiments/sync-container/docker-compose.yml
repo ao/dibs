@@ -10,7 +10,7 @@
 #
 # NOTE THE TWO THINGS THAT ARE NOT NEGOTIABLE HERE:
 #   * the repository is mounted READ-ONLY, at /repo
-#   * each device gets its own SQLite-equivalent nowhere near the shared volume — in this model
+#   * each device gets its own SQLite-equivalent nowhere near the shared volume, in this model
 #     there is no database at all, which is itself the design: design §16.1 never syncs the .db
 services:
   device-a:

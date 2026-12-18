@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/baseline-record.sh OUT [SUITE...] — run the suites and record every test's name and result.
+# scripts/baseline-record.sh OUT [SUITE...]: run the suites and record every test's name and result.
 #
 # Runs on the EC2 Linux builder, in a tree `scripts/ec2/builder.sh` has synced, never on the Mac:
 #
@@ -27,7 +27,7 @@
 #   vitest  `--maxWorkers=2`, as the gates and AGENTS.md require, plus the JSON reporter.
 #   tier1   `scripts/tier1.sh`, whose `tmp-tier1/results.json` is copied. playwright.config.ts has
 #           `reuseExistingServer: true` on port 1425, so on a host other trees share, a dev server
-#           already on that port would be another tree's — and tier 1 would test it. Refused instead.
+#           already on that port would be another tree's, and tier 1 would test it. Refused instead.
 #   chaos   `scripts/chaos.sh`, at its full strength.
 #   fuzz    the target list (`src-tauri/fuzz/run.sh list`) and each target's corpus size on this host.
 #   screenshots  the website spec (`npm run screenshots`) under `screenshots/linux-fonts.sh`, as a smoke

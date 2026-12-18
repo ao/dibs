@@ -1,7 +1,7 @@
 // Run: swiftc -O -o /tmp/spacewatch scripts/probes/spacewatch.swift && /tmp/spacewatch 8 /tmp/spacewatch.log
 import CoreGraphics
 import Foundation
-// spacewatch HOURS LOGFILE — every 3 s, record the active Space, all user Spaces, and the Spaces of
+// spacewatch HOURS LOGFILE: every 3 s, record the active Space, all user Spaces, and the Spaces of
 // Dibs's clipboard panel; write a line only when something changes. Read-only.
 @_silgen_name("CGSMainConnectionID") func CGSMainConnectionID() -> Int32
 @_silgen_name("CGSGetActiveSpace") func CGSGetActiveSpace(_ cid: Int32) -> UInt64

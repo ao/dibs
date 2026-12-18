@@ -6,8 +6,8 @@ sudo -u builder -H bash -s <<'BUILDER'
 set -euo pipefail
 . ~/.cargo/env
 # The standard library for the two macOS targets, for scripts/ec2/mac-check.sh. It is the Rust
-# project's own (MIT/Apache-2.0), from rustup; nothing of Apple's — no SDK, no headers, no
-# toolchain — is downloaded or used.
+# project's own (MIT/Apache-2.0), from rustup; nothing of Apple's, no SDK, no headers, no
+# toolchain, is downloaded or used.
 rustup target add --toolchain 1.99.0 aarch64-apple-darwin x86_64-apple-darwin >/dev/null
 BUILDER
 echo "pool extras provisioned"

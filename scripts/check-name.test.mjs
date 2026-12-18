@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * `scripts/check-name.mjs`: every former product name — Magpie, Magpad, Ataiva HQ and the prefixes
- * and magic derived from them — refused in the whole tree, in the built web assets and in the built
+ * `scripts/check-name.mjs`: every former product name, Magpie, Magpad, Ataiva HQ and the prefixes
+ * and magic derived from them, refused in the whole tree, in the built web assets and in the built
  * bundle, except in the few places the 0.5.1 design names. Each case is the smallest input that
  * shows one rule, as the check sees it.
  */
@@ -426,8 +426,8 @@ describe('the built bundle', () => {
   });
 
   // The clause after it. The eight bytes are followed by the next instruction, which uses the
-  // register the movabs loaded and so begins with a REX.W prefix; after that its own bytes — an
-  // opcode, a ModRM byte — may be printable and say nothing. A compare against the immediate is
+  // register the movabs loaded and so begins with a REX.W prefix; after that its own bytes, an
+  // opcode, a ModRM byte, may be printable and say nothing. A compare against the immediate is
   // `xor r64, [mem]`, 'H3': the shape 0.5.2's check of a vault note's old private line can take,
   // which a rule allowing only the prefix would refuse.
   it('allows the immediate alone, or followed by a REX.W prefix and any bytes that name nothing more', () => {
@@ -495,7 +495,7 @@ describe('the built bundle', () => {
 });
 
 describe('the tree and the web assets', () => {
-  it('walks a tree with no git — the archive the gates run in — skipping build output, and reading an image by its name only', () => {
+  it('walks a tree with no git, the archive the gates run in, skipping build output, and reading an image by its name only', () => {
     const root = tree({
       'src/a.ts': 'ok\nconst x = "magpie";\n',
       'node_modules/dep/magpie.js': 'Magpie\n',
@@ -533,7 +533,7 @@ describe('the tree and the web assets', () => {
   });
 
   // dist/ is build output, so the tree walk leaves it out; `--dir` is how release.sh reads it. A
-  // dist/ inside a checkout is ignored by git, and asking git for its files lists none — a check
+  // dist/ inside a checkout is ignored by git, and asking git for its files lists none, a check
   // that passed every time.
   it('reads a dist folder as it reads a tree', () => {
     const root = tree({

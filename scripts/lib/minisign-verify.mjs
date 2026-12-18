@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Verify a Tauri updater signature (`<file>.sig`) against a Tauri updater public key, the same
-// way the installed app will — so `scripts/release.sh` can refuse a release that every copy of
+// way the installed app will, so `scripts/release.sh` can refuse a release that every copy of
 // Dibs in the field would reject.
 //
 // ## Why this exists rather than trusting the build
 //
 // `tauri build` signs the updater tarball with whatever `TAURI_SIGNING_PRIVATE_KEY` it is handed,
 // and when that key does not match `plugins.updater.pubkey` it prints a WARNING and carries on
-// (tauri-cli 2.11.4, `src/bundle.rs` — "won't be accepted at runtime when performing update").
+// (tauri-cli 2.11.4, `src/bundle.rs`: "won't be accepted at runtime when performing update").
 // The release would publish, every installed copy would download it, fail the signature check
 // and stay on the old version, and nobody would find out until somebody asked why a fix never
 // arrived. A warning in a 2,000-line build log is not a gate; this is.
@@ -26,7 +26,7 @@
 //
 // "ED" is minisign's pre-hashed mode (what the Tauri CLI produces); "Ed" signs the raw bytes.
 // Both are accepted here because `minisign-verify` accepts both. The second, "global" signature
-// is what makes the trusted comment trustworthy, so it is checked too — a signature whose
+// is what makes the trusted comment trustworthy, so it is checked too, a signature whose
 // comment had been edited must fail here exactly as it would in the app.
 //
 // Usage: node scripts/lib/minisign-verify.mjs <pubkey: base64 string or path> <file> <file.sig>
@@ -48,7 +48,7 @@ function readBase64Box(arg) {
 function boxLines(box, what) {
   const lines = box.split('\n').map((line) => line.replace(/\r$/, ''));
   if (!lines[0]?.startsWith('untrusted comment:')) {
-    throw new Error(`${what} does not start with "untrusted comment:" — is it base64 of a minisign box?`);
+    throw new Error(`${what} does not start with "untrusted comment:", is it base64 of a minisign box?`);
   }
   return lines;
 }
@@ -94,7 +94,7 @@ export function verifyMinisign(publicKeyArg, data, signatureArg) {
 
   if (!pk.keyId.equals(sig.keyId)) {
     throw new Error(
-      `signed by key ${hex(sig.keyId)}, but the app trusts key ${hex(pk.keyId)} — ` +
+      `signed by key ${hex(sig.keyId)}, but the app trusts key ${hex(pk.keyId)}, ` +
         'every installed copy of Dibs would refuse this update',
     );
   }
@@ -106,11 +106,11 @@ export function verifyMinisign(publicKeyArg, data, signatureArg) {
   });
   const message = sig.algorithm === 'ED' ? createHash('blake2b512').update(data).digest() : data;
   if (!verify(null, message, key, sig.signature)) {
-    throw new Error('the signature does not match the file — it was altered, or this .sig belongs to another file');
+    throw new Error('the signature does not match the file, it was altered, or this .sig belongs to another file');
   }
   const global = Buffer.concat([sig.signature, Buffer.from(sig.trustedComment, 'utf8')]);
   if (!verify(null, global, key, sig.globalSignature)) {
-    throw new Error('the trusted comment does not match its signature — the .sig was edited');
+    throw new Error('the trusted comment does not match its signature, the .sig was edited');
   }
   return { keyId: hex(pk.keyId), trustedComment: sig.trustedComment };
 }
@@ -118,7 +118,7 @@ export function verifyMinisign(publicKeyArg, data, signatureArg) {
 /**
  * Whether this module is the program being run. Compared as resolved paths: the old
  * `import.meta.url === \`file://${process.argv[1]}\`` was false whenever the path held a space or
- * any character a URL escapes, and the script then did nothing and exited 0 — which release.sh
+ * any character a URL escapes, and the script then did nothing and exited 0, which release.sh
  * would have read as success (`entry-point.test.mjs`).
  */
 function isEntryPoint() {
@@ -138,7 +138,7 @@ if (isEntryPoint()) {
   }
   try {
     const { keyId, trustedComment } = verifyMinisign(publicKeyArg, readFileSync(file), signatureFile);
-    console.log(`signature ok — key ${keyId}, ${trustedComment.replace(/\t/g, ', ')}`);
+    console.log(`signature ok: key ${keyId}, ${trustedComment.replace(/\t/g, ', ')}`);
   } catch (error) {
     console.error(`signature REJECTED: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

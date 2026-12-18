@@ -6,8 +6,8 @@
  *
  * Each test is a release that must not go out, built for real: a C program compiled for one or
  * two architectures, wrapped in a bundle and signed (or not) with `codesign`. The one the brief
- * was written around is the ad-hoc signature — what `tauri build` produces when the signing
- * identity is missing — because it installs and runs and has silently lost paste-back, since
+ * was written around is the ad-hoc signature, what `tauri build` produces when the signing
+ * identity is missing, because it installs and runs and has silently lost paste-back, since
  * macOS grants Accessibility per signature.
  *
  * What these cannot cover is a *passing* bundle, which needs the release identity and so this
@@ -89,7 +89,7 @@ describe.skipIf(!onMac)('the release gate refuses', () => {
     expect(verdict.err).toMatch(/does not verify/);
   });
 
-  it('an ad-hoc signature — what tauri build makes without the identity — however valid it is', () => {
+  it('an ad-hoc signature, what tauri build makes without the identity, however valid it is', () => {
     // The case the brief was written around. `codesign --verify` *accepts* an ad-hoc signature,
     // so the verify step alone would wave this through.
     const app = makeApp({ archs: ['x86_64', 'arm64'] });
@@ -114,7 +114,7 @@ describe.skipIf(!onMac || !identity || !sha1)('the release gate, with the real i
   });
 
   it('refuses a bundle signed by a certificate with the right name and the wrong key', () => {
-    // A recreated "Dibs Signing" on a new Mac signs happily and costs every user their grant —
+    // A recreated "Dibs Signing" on a new Mac signs happily and costs every user their grant,
     // and the in-app updater refuses it (`check_signer`), so nobody could even install it.
     const app = makeApp({ archs: ['x86_64', 'arm64'], sign: identity });
     const verdict = checkApp(app, { identity, sha1: '0'.repeat(40) });

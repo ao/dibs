@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * `scripts/fuzz-gate.sh`: the release gate's fuzz pass fails on a finding, and on a target that
- * never fuzzed at all — `src-tauri/fuzz/run.sh` waits on its fuzzers with `wait || true`, so a
+ * never fuzzed at all: `src-tauri/fuzz/run.sh` waits on its fuzzers with `wait || true`, so a
  * fuzzer that died at its first input would otherwise pass the gate by finding nothing.
  *
  * `run.sh` is replaced (DIBS_FUZZ_RUN) by a stand-in that writes what libFuzzer would: a status
@@ -38,7 +38,7 @@ function gate(behaviour, { at = join(scratch, `case-${n++}`), tree: treeName = '
   writeFileSync(
     fake,
     `#!/usr/bin/env bash
-# fuzz SECONDS FORKS TARGET... — as run.sh's fuzz mode, writing into DIBS_FUZZ_HOME
+# fuzz SECONDS FORKS TARGET... as run.sh's fuzz mode, writing into DIBS_FUZZ_HOME
 shift 3
 # Where this run builds: cargo's CARGO_TARGET_DIR is $DIBS_FUZZ_HOME/target, as run.sh's is, and the
 # build leaves something there, as cargo would.
@@ -91,8 +91,8 @@ describe('fuzz-gate.sh', () => {
     expect(result.stderr).toMatch(/urls did not fuzz/);
   });
 
-  // One home per tree, at a fixed path. A gate killed before its trap leaves its home behind —
-  // corpus copies, and libFuzzer's fork-mode job directories under tmp/, 1.6 GB each — and with a
+  // One home per tree, at a fixed path. A gate killed before its trap leaves its home behind,
+  // corpus copies, and libFuzzer's fork-mode job directories under tmp/, 1.6 GB each, and with a
   // new `mktemp -d` home every run, that stayed beside the next run's until target-budget.sh
   // prune's 12 hours were up. Not a build cache: the home's path never made a gate rebuild (cargo
   // keeps what it reads under OUT_DIR relative to the target directory; measured 2026-10-29, two

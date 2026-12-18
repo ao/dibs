@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * weak-links.mjs — fail a binary that links a too-new framework strongly.
+ * weak-links.mjs, fail a binary that links a too-new framework strongly.
  *
  *   otool -arch all -l "Dibs.app/Contents/MacOS/Dibs" | node scripts/lib/weak-links.mjs - FoundationModels Translation
  *
@@ -12,7 +12,7 @@
  * otool starts each slice with the binary's path. A caller may keep the app below a folder whose
  * name has spaces, so headers are matched to the end of the line rather than on non-space text.
  *
- * The check is inactive — it says so and passes — until a framework is linked at all, which is the
+ * The check is inactive, it says so and passes, until a framework is linked at all, which is the
  * case before the 0.3.0 bridge lands. Exit 1 on a strong link, 2 on unreadable input.
  */
 import { readFileSync } from 'node:fs';
@@ -83,14 +83,14 @@ function main([file, ...frameworks]) {
     return 2;
   }
   if (!result.active) {
-    console.log(`ok: weak links — inactive: none of ${frameworks.join(', ')} is linked yet`);
+    console.log(`ok: weak links, inactive: none of ${frameworks.join(', ')} is linked yet`);
     return 0;
   }
   for (const slice of result.slices) {
     console.log(`  ${slice.arch}: ${frameworks.map((fw) => `${fw} ${slice.links[fw]}`).join(', ')}`);
   }
   for (const problem of result.problems) console.error(`FAIL: ${problem}`);
-  if (result.problems.length === 0) console.log(`ok: weak links — ${frameworks.join(', ')} weak wherever linked`);
+  if (result.problems.length === 0) console.log(`ok: weak links: ${frameworks.join(', ')} weak wherever linked`);
   return result.problems.length === 0 ? 0 : 1;
 }
 

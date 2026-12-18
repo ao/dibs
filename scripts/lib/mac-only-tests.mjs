@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mac-only-tests.mjs — the library tests only the Mac can run: those `cargo test --lib -- --list`
+ * mac-only-tests.mjs, the library tests only the Mac can run: those `cargo test --lib -- --list`
  * prints on the Mac and the EC2 Linux run (`rust.json`, from baseline-record.sh) does not have.
  *
  *   node scripts/lib/mac-only-tests.mjs MAC_LIST_FILE LINUX_RUST_JSON     one name per line

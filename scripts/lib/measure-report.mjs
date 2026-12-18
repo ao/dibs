@@ -1,5 +1,5 @@
 /**
- * The decisions behind Dibs's published numbers (`docs/numbers.md`), as pure functions —
+ * The decisions behind Dibs's published numbers (`docs/numbers.md`), as pure functions:
  * `scripts/measure-app.mjs` is the shell that launches, samples and quits, and every judgement it
  * makes is here, tested on recorded output (`measure-report.test.mjs`):
  *
@@ -7,7 +7,7 @@
  *   and went with it ([webkitPids]); one that outlives the quit is somebody else's and fails the
  *   run ([strayWebkitPids]);
  * - **when memory has settled** after seeding, while the index and OCR catch up ([settled]);
- * - **which paint a keystroke made** — the debounce coalesces, so a list can answer an older query
+ * - **which paint a keystroke made**: the debounce coalesces, so a list can answer an older query
  *   ([keystrokes]), and a clock that disagrees with itself fails the run rather than publishing;
  * - **how a list of numbers is summarised** ([summary]) and **how the table reads** ([render]), so the
  *   README, `docs/numbers.md` and the site paragraph are one render of one JSON file.
@@ -121,7 +121,7 @@ export function webkitPids(psBefore, psAfter, psAfterQuit, uid) {
 }
 
 /** The new WebKit processes that outlived the app's quit: somebody else's, sampled by mistake. A run
- * with any is void — its totals hold memory that is not the app's. */
+ * with any is void, its totals hold memory that is not the app's. */
 export function strayWebkitPids(psBefore, psAfter, psAfterQuit, uid) {
   const still = new Set(parsePs(psAfterQuit).map((row) => row.pid));
   return appeared(psBefore, psAfter, uid)
@@ -207,13 +207,13 @@ function typedLengths(probe) {
 
 /**
  * Each painted keystroke, paired with the key the probe posted for it: the latest letter, posted
- * before the paint, that left the field at the length the paint's list answered — and not already
+ * before the paint, that left the field at the length the paint's list answered, and not already
  * paired. → `[{ queryLength, inPageMs, endToEndMs }]`.
  *
  * `inPageMs` is on the page's clock, from the key event's `timeStamp` to the paint; `endToEndMs` is from
  * the probe's wall clock just before the post to the page's at the paint. In page is the same interval
- * or a part of it — which, depends on what `timeStamp` marks, assumed rather than measured
- * ({@link CLOCK_SLACK_MS}) — so end to end can only be shorter by rounding: past {@link CLOCK_SLACK_MS}
+ * or a part of it, which, depends on what `timeStamp` marks, assumed rather than measured
+ * ({@link CLOCK_SLACK_MS}), so end to end can only be shorter by rounding: past {@link CLOCK_SLACK_MS}
  * that is two clocks disagreeing, and the run fails rather than publish it. So does a paint no posted
  * key explains.
  */
@@ -347,7 +347,7 @@ function cell(stat, unit) {
 
 /**
  * The table's rows taken over launches, in its order: each one's label, unit and figure, and how many
- * launches that figure is over — its `n` for all but "again", which is up to three a launch (review N1).
+ * launches that figure is over, its `n` for all but "again", which is up to three a launch (review N1).
  * `optional` is the cold row, a dash when the account could not `sudo`: none is allowed, a few is not.
  */
 const LAUNCH_ROWS = [
@@ -409,7 +409,7 @@ function where(report) {
 /**
  * `{ readmeBlock, docsTable, siteParagraph }` from one report. The README's block is the table and
  * one line saying where, when and over how much; `docs/numbers.md` carries the same table and its
- * method; the paragraph is for the product page and states only numbers — no word of speed or weight
+ * method; the paragraph is for the product page and states only numbers, no word of speed or weight
  * without its figure beside it.
  */
 export function render(report) {
@@ -454,7 +454,7 @@ export function spliceReadme(readme, block) {
 /**
  * The numbers to look at before publishing (the S-NUM plan's Task 7, step 3): memory settled above
  * 150 MB, a keystroke's p95 above 100 ms, capturing more than 2 s after a warm launch, a settle past 30
- * minutes. Not budgets — no number fails a build — but a figure nobody has looked at is not published.
+ * minutes. Not budgets, no number fails a build, but a figure nobody has looked at is not published.
  */
 export function surprises(report) {
   const found = [];
@@ -497,8 +497,8 @@ export const MIN_KEYSTROKES = 30;
 const launchCount = (n) => `${n} launch${n === 1 ? '' : 'es'}`;
 
 /**
- * Why a report may not be published under the method's own sentence — each figure "over at least ten
- * launches, and at least thirty keystrokes of each length" — or `[]`. A history with no launches is
+ * Why a report may not be published under the method's own sentence, each figure "over at least ten
+ * launches, and at least thirty keystrokes of each length", or `[]`. A history with no launches is
  * one; so is one with fewer than ten, or a query length with fewer than thirty keystrokes paired
  * (review I3). So is any row of the table over fewer than ten launches of its own, though the history
  * has more: the cold row is over the cold launches, the first summon over the launches whose first

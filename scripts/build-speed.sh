@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/build-speed.sh WHAT... — measure Dibs's build times on the EC2 Linux builder.
+# scripts/build-speed.sh WHAT... measure Dibs's build times on the EC2 Linux builder.
 #
 #   scripts/ec2/builder.sh run --head "bash scripts/build-speed.sh profiles parallel noop sccache"
 #
@@ -12,7 +12,7 @@
 #              dibs crate every time; it now re-runs only when an input changed, and a release
 #              always changes one, dist/), and the stripped binary's size.
 #   parallel   two release builds of one profile, one after the other and then at once, each in its
-#              own target directory — the shape release.sh now gives the two architectures.
+#              own target directory, the shape release.sh now gives the two architectures.
 #   noop       `cargo test --no-run` twice with nothing changed: what a gate command costs when it has
 #              nothing to do (48 s each while build.rs moved the build number on every command).
 #   sccache    a cold `cargo test --no-run` in a fresh target directory, without sccache, then with
@@ -37,7 +37,7 @@ pin=(taskset -c "0-$((CPUS - 1))")
 MANIFEST=src-tauri/Cargo.toml
 
 note() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4:-}" | tee -a "$results"; }
-timed() { # timed WHAT CONFIG COMMAND... — note the seconds the command took
+timed() { # timed WHAT CONFIG COMMAND... note the seconds the command took
   local what="$1" config="$2" t0 t1
   shift 2
   t0=$(date +%s.%N)
@@ -47,7 +47,7 @@ timed() { # timed WHAT CONFIG COMMAND... — note the seconds the command took
   note "$what" "$config" "$LAST" "${BYTES:-}"
 }
 
-release_env() { # release_env CONFIG — the profile, as environment
+release_env() { # release_env CONFIG: the profile, as environment
   case "$1" in
     fat) echo "CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1" ;;
     thin) echo "CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" ;;

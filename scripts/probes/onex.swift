@@ -37,7 +37,7 @@ var keep: [AnyObject] = []
 class D: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_ n: Notification) {
     setMode(oneXMode)
-    print("switched to 1920x1200 at 1x for \(Int(seconds)) s — now open Dibs (tap ⌘ twice)"); fflush(stdout)
+    print("switched to 1920x1200 at 1x for \(Int(seconds)) s, now open Dibs (tap ⌘ twice)"); fflush(stdout)
     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
       let screen = NSScreen.main!.frame
       for (i, v) in variants.enumerated() {

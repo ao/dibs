@@ -3,16 +3,16 @@
 #
 # Why this exists: there are three ways to run this app and choosing the wrong one costs an
 # afternoon rather than a minute. `tauri dev` cannot test paste-back at all, for a reason that is
-# invisible from the symptom — so the failure mode is concluding your paste code is broken when it
+# invisible from the symptom, so the failure mode is concluding your paste code is broken when it
 # is not. And the browser tier's reporter prints `0 FAILED` while exiting 1 on a collection error,
 # so a wrapper that reports its exit code would lie. Both are handled below.
 #
 # This script adds six things over typing the npm scripts directly: the mode list in one place, a
 # probe for the app that holds our hotkey, the paste-back warning on the mode that cannot do it,
 # the gates in the right order with the flags this machine requires, a STOP of whatever instance is
-# already running — after the build, never before it, because a clipboard manager that is not
-# running is losing the user's copies — and an identity line for the build that just started. It
-# delegates everything else — in particular it does NOT reimplement `scripts/dev-bundle.sh`'s
+# already running, after the build, never before it, because a clipboard manager that is not
+# running is losing the user's copies, and an identity line for the build that just started. It
+# delegates everything else, in particular it does NOT reimplement `scripts/dev-bundle.sh`'s
 # signing-identity flow, which already explains itself better than a wrapper could.
 #
 # `/usr/bin/env bash` finds bash 3.2.57 on this machine, not a Homebrew 5.x. So: no associative
@@ -77,7 +77,7 @@ EOF
 # src-tauri/target is a SYMLINK into the main checkout when you are in a worktree, and macOS reports
 # the symlink-RESOLVED path in a process's `comm`. Measured: a copy launched from this worktree
 # shows as /Users/me/src/dibs/src-tauri/target/... while this script's own $PWD is the
-# worktree. So resolve before comparing paths, or every match below silently finds nothing — and
+# worktree. So resolve before comparing paths, or every match below silently finds nothing, and
 # "nothing is running" is indistinguishable from "the comparison is broken", which is the worst
 # possible failure for a function whose whole job is to stop a process.
 #
@@ -117,8 +117,8 @@ bundle_path() { echo "src-tauri/target/debug/bundle/macos/Dibs.app"; }
 # Why not `pgrep -f`: its pattern is an extended regex, so every `.` in the path is a wildcard and
 # the path has to be escaped by hand; and `pgrep -f target/debug/dibs` ALSO matches the bundle
 # path, because the bundle lives under target/debug too. An equality test on `ps -o comm=` needs no
-# escaping and cannot over-match. `comm` is the full executable path on macOS, not a truncated name
-# — checked against a live instance.
+# escaping and cannot over-match. `comm` is the full executable path on macOS, not a truncated name,
+# checked against a live instance.
 instance_pids() {
   resolve_paths
   [ -z "$TARGET_DIR" ] && return 0
@@ -131,7 +131,7 @@ instance_pids() {
   return 0
 }
 
-# A copy of the app that is NOT this tree's build — /Applications, another worktree, a copy on the
+# A copy of the app that is NOT this tree's build: /Applications, another worktree, a copy on the
 # Desktop. A copy under the bundle name before 0.5.0 is not looked for: that was an installed 0.4.x,
 # and the upgrade path from it is gone (the 0.5.1 design, decision 2).
 # Reported, never killed. It may be holding the chord, which the user needs to know; but a wrapper
@@ -159,7 +159,7 @@ foreign_pids() {
 # The first version of this warned whenever Maccy was running, because Maccy owns ⌘⇧C and ⌘⇧C is the
 # schema default. That is wrong on any machine where the user has rebound it, and this machine is one:
 # `hotkey.surface.clipboard` is `CmdOrCtrl+Shift+M` here, so the clash the warning described did not
-# exist and the advice it gave — press ⌥Space instead — pointed away from a chord that works.
+# exist and the advice it gave, press ⌥Space instead, pointed away from a chord that works.
 #
 # A warning that fires for the wrong reason is worse than no warning: it gets dismissed, and then the
 # real one is dismissed with it. So read the SETTING, not the default. Same source the spec suite's
@@ -231,7 +231,7 @@ EOF
 #
 # An instance already running is the trap a rebuild walks into, and it is silent.
 #
-# `open` on a bundle that has been REPLACED on disk does not reactivate the old process — macOS
+# `open` on a bundle that has been REPLACED on disk does not reactivate the old process, macOS
 # launches a second one. So after `./run.sh signed` you can have two copies of Dibs, and the OLD one still
 # holds the global chord, because hotkey registration is first-come-first-served and it asked first.
 # Press the chord and you get the build you were trying to replace, with the bug you just fixed still
@@ -255,25 +255,25 @@ EOF
 #
 # ── Graceful, and "graceful" is worth being precise about, because the three ways to stop this app
 #    are not equivalent:
-#      1. a quit REQUEST is the only one the APP sees — an Apple Event, which is what
+#      1. a quit REQUEST is the only one the APP sees, an Apple Event, which is what
 #         `NSRunningApplication.terminate()` sends on this machine's behalf (see ask_to_quit for why
 #         it is spelled that way and not `tell application id`). AppKit turns it into the app's own
 #         terminate path rather than going around it, so Rust destructors and Tauri's exit hooks run.
-#      2. SIGTERM is not handled anywhere in src-tauri/src — grep for signal/SIGTERM finds only
-#         unrelated words — so the default disposition applies and the process dies without running
+#      2. SIGTERM is not handled anywhere in src-tauri/src, grep for signal/SIGTERM finds only
+#         unrelated words, so the default disposition applies and the process dies without running
 #         a single destructor.
 #      3. SIGKILL is (2) and uncatchable.
-#    So (1), then (2), and NEVER (3) from a script. SQLite survives all three — that is what the
+#    So (1), then (2), and NEVER (3) from a script. SQLite survives all three, that is what the
 #    journal is for, and src-tauri/src/store/recovery.rs with its DatabaseRecoveryBanner exist for
-#    the case where it does not — but "recoverable" is not "free", and making the user read a
+#    the case where it does not, but "recoverable" is not "free", and making the user read a
 #    recovery banner is a worse outcome than waiting six seconds. There is a second reason (1) comes
 #    first: `clipboard.clearHistoryOnQuit` is in settings/schema.rs and is not yet read by any code;
 #    the day it is, (2) and (3) will silently skip it.
 #
-# ── `timeout` is not installed on this box and neither is `gtimeout` — `which timeout gtimeout`
-#    finds nothing — so every deadline here is a poll loop.
+# ── `timeout` is not installed on this box and neither is `gtimeout`, `which timeout gtimeout`
+#    finds nothing, so every deadline here is a poll loop.
 
-# wait_for_exit <seconds> <pid>...  — 0 if all gone, 1 if any still alive at the deadline.
+# wait_for_exit <seconds> <pid>... 0 if all gone, 1 if any still alive at the deadline.
 wait_for_exit() {
   local deadline="$1"; shift
   local ticks=$((deadline * 5)) waited=0 alive pid state
@@ -283,7 +283,7 @@ wait_for_exit() {
       # A zombie counts as DEAD: it holds no SQLite handle and no hotkey. This is `ps -o state=`
       # rather than `kill -0` because `kill -0` SUCCEEDS on a zombie, so a loop built on it would
       # wait out the whole deadline on a process that is already finished. Honest note: the control
-      # that tried to produce a zombie did not manage to — bash reaped the child before the loop
+      # that tried to produce a zombie did not manage to, bash reaped the child before the loop
       # looked, and `ps -o state=` came back empty, which this arm also treats as dead. So the `Z*`
       # arm is defensive and UNEXERCISED; the empty arm is the one that was watched.
       state="$(ps -o state= -p "$pid" 2>/dev/null | tr -d ' ')" || state=""
@@ -299,7 +299,7 @@ wait_for_exit() {
   return 1
 }
 
-# ask_to_quit <pid>... — ask exactly these processes to quit, gracefully, and wait.
+# ask_to_quit <pid>... ask exactly these processes to quit, gracefully, and wait.
 #
 # ── Addressed BY PID, and that is the whole point of this shape.
 #
@@ -310,10 +310,10 @@ wait_for_exit() {
 #    `lsregister -dump` has TWO `bundle id:` records for it and SIX registered bundle
 #    paths (this tree's, plus five stale /Volumes/dmg.* copies), so more than one candidate exists
 #    for that id. The id-addressed event could therefore quit a copy that foreign_pids() had just
-#    promised, in writing, not to touch — and then say nothing about it.
+#    promised, in writing, not to touch, and then say nothing about it.
 #
-#    `NSRunningApplication.terminate()` is the same graceful request — AppKit turns it into the
-#    app's own terminate path, so destructors and Tauri's exit hooks run — but addressed to ONE
+#    `NSRunningApplication.terminate()` is the same graceful request, AppKit turns it into the
+#    app's own terminate path, so destructors and Tauri's exit hooks run, but addressed to ONE
 #    process identifier. Verified read-only, without terminating anything:
 #      runningApplicationWithProcessIdentifier(45320)
 #        -> bundleIdentifier=$DIBS_IDENTIFIER  pid=45320  terminated=false
@@ -323,7 +323,7 @@ wait_for_exit() {
 #    user sees in `codesign` and `tccutil` output.
 #
 #    Expected side benefit, UNPROVEN: a `tauri dev` process runs the bare binary and so could never
-#    answer a bundle-addressed event — it always paid the full six seconds and then took a SIGTERM.
+#    answer a bundle-addressed event, it always paid the full six seconds and then took a SIGTERM.
 #    It is an NSApplication like any other, so it should now answer this. Not verified: that would
 #    mean launching `dev`, which this round does not do.
 #
@@ -331,7 +331,7 @@ wait_for_exit() {
 #    osascript to clean up and no way for a wedged app to hang this script. The deadline is still
 #    ours, and it is still a poll loop, because `timeout` is not installed on this box.
 #
-# ── stderr is suppressed here and ONLY here: this is not a probe whose answer is an absence — the
+# ── stderr is suppressed here and ONLY here: this is not a probe whose answer is an absence, the
 #    answer is whether the pids went away, which is measured directly below, so osascript's own
 #    complaint adds noise and not information.
 ask_to_quit() {
@@ -381,7 +381,7 @@ stop_running_instances() {
     # the window. If the user happened to quit it from the tray in the same six seconds the outcome
     # is identical and so is the right thing to print.
     #
-    # The printed line used to end "— the clean route, so its own shutdown ran", which is exactly
+    # The printed line used to end ", the clean route, so its own shutdown ran", which is exactly
     # the inference the paragraph above disclaims: nothing here can see whether the quit request is
     # what did it, and in a harness where the pid was never signalled at all this arm still fired.
     # A label that can describe an untrue state is the defect this round is about, so it says what
@@ -429,7 +429,7 @@ EOF
 # dirty, the bundle executable's mtime and content hash, the signing authority, and the pid with its
 # age. A one-minute age next to a fresh mtime is the proof; an hours-old age is the bug.
 #
-# Every fact in this block is read out of the THING BEING DESCRIBED — the bundle on disk — because
+# Every fact in this block is read out of the THING BEING DESCRIBED, the bundle on disk, because
 # that is the only way the answer cannot be about a different build. See bundle_stamp below for the
 # number this block deliberately does NOT print, and why.
 git_identity() {
@@ -450,14 +450,14 @@ idline() { printf '      %-12s %s\n' "$1" "$2"; }
 #    `src-tauri/build.rs` writes a counter to `target/.dibs-build-number` and bakes its value into
 #    the binary it is building. Those are two different things, and this script can only see the
 #    first one. The file is a MUTABLE GLOBAL: every run of build.rs bumps it, whether or not a
-#    bundle comes out the other end, and build.rs re-runs whenever an input of the binary changed —
+#    bundle comes out the other end, and build.rs re-runs whenever an input of the binary changed,
 #    under `cargo test` and `cargo clippy` as much as under `tauri build`, and `cargo clippy` bumps
 #    it while producing no binary at all. So the file's value and the bundle's baked value agree
 #    only until the next cargo command after an edit. It is an IDENTITY WITH GAPS, not a count of
 #    builds, and nothing here may call it one.
 #
 #    Measured in this tree, which is the case that settles it: the counter read 8, written 14:22,
-#    while the bundle the user is actually running was built at 13:44 — and
+#    while the bundle the user is actually running was built at 13:44, and
 #    `grep -a -F 'build unnumbered'` finds ZERO occurrences in that bundle executable against one in
 #    `target/debug/dibs`. The bundle predates the stamp entirely: the app running from it reports
 #    NO build number, while this script was confidently printing 8 for it.
@@ -465,10 +465,10 @@ idline() { printf '      %-12s %s\n' "$1" "$2"; }
 # ── What IS readable from the file is whether the stamp code is compiled into it at all. The two
 #    markers below are literals that exist only in `app_info`'s `build_label`, so finding either
 #    means the binary carries its own identity; finding neither means it does not. A rename on the
-#    sibling's side degrades this to "none", which understates rather than lies — the safe direction.
+#    sibling's side degrades this to "none", which understates rather than lies, the safe direction.
 #
 #    `grep -a` rather than `strings`: one process instead of two, and no minimum-length rule. The
-#    `-a` is LOAD-BEARING, and the reason is not the one you would guess — so it is measured here
+#    `-a` is LOAD-BEARING, and the reason is not the one you would guess, so it is measured here
 #    rather than asserted, because the first version of this comment asserted it and was wrong.
 #
 #    What `-a` does NOT buy, measured on this bundle: nothing. `/usr/bin/grep` is BSD grep 2.6.0 and
@@ -478,19 +478,19 @@ idline() { printf '      %-12s %s\n' "$1" "$2"; }
 #
 #    What it DOES buy, measured: anyone who runs this probe by hand gets a different grep. In the
 #    agent shells on this machine `grep` is a function that shims to ugrep, and ugrep WITHOUT `-a`
-#    returns rc=1 and prints nothing for `build unnumbered` against `target/debug/dibs` — a binary
+#    returns rc=1 and prints nothing for `build unnumbered` against `target/debug/dibs`, a binary
 #    that IS stamped. So the same command, pasted into the shell the next reader is standing in,
 #    reports a stamped binary as unstamped, silently, with the alarming answer. With `-a` it is
 #    correct in both. That is `TKT-079`'s family: a probe whose output when broken is byte-identical
 #    to a true negative, and whose rule is that an assertion about a built artefact uses `grep -a` or
-#    `rg` on an explicit file. BSD grep's own binary handling is file-dependent — TKT-079 measured a
-#    `.js` file where `-c` and `-q` DID return 1 for a string that was present — so `-a` is also
+#    `rg` on an explicit file. BSD grep's own binary handling is file-dependent, TKT-079 measured a
+#    `.js` file where `-c` and `-q` DID return 1 for a string that was present, so `-a` is also
 #    insurance against the next file, not only against the next shell.
 #
 # ── A probe that can only say "absent" is a probe you cannot tell from a broken one. So the absence
 #    is never reported on its own: a control string that MUST be in any build of the app is checked in
 #    the same function, and if that is missing too then the answer is "this probe is broken", not
-#    "no stamp". `dibs.db` is the control — the store's filename (`store::HISTORY_FILE`), present in
+#    "no stamp". `dibs.db` is the control, the store's filename (`store::HISTORY_FILE`), present in
 #    both the stamped and the unstamped binary, and it cannot leave the product without the store
 #    leaving with it.
 bundle_stamp() {
@@ -506,13 +506,13 @@ bundle_stamp() {
 }
 
 # Facts about the bundle, printed wherever one is useful: `bundle` mode and after a launch. Kept in
-# one function so the two cannot drift — a corrected number restated in a second place drifts again.
+# one function so the two cannot drift, a corrected number restated in a second place drifts again.
 #
 # The process line is INSIDE this function for exactly that reason. It used to be bolted on after
 # each of the two call sites, and the two had already drifted: one labelled it "process" and waited
 # up to 10s with a NOT RUNNING arm and the stale-build hint, the other labelled it "running" with no
 # wait and a bare "no". Two labels for one fact, in the one callout a reader consults to answer
-# "what am I looking at" — which is the drift this function's own comment promises to prevent.
+# "what am I looking at", which is the drift this function's own comment promises to prevent.
 #
 #   print_bundle_identity         # report what is running now, no waiting
 #   print_bundle_identity wait    # poll up to 10s first, and add the stale-build hint
@@ -546,7 +546,7 @@ print_bundle_identity() {
   esac
   # Labelled "checkout", not "commit", and the distinction is the whole point of this block.
   # git_identity reads the WORKING TREE's HEAD. A bundle built an hour ago need not match it, and
-  # under a heading that says "present: <bundle>" a bare "commit" line reads as the bundle's own —
+  # under a heading that says "present: <bundle>" a bare "commit" line reads as the bundle's own,
   # which is a label that is false about the thing it sits under, the exact harm this stamp exists
   # to end. Only the app can report the commit ITS binary was built from; the `present` branch above
   # says so. Extracting the sha from the binary was considered and rejected: a grep for a 7-hex
@@ -562,7 +562,7 @@ print_bundle_identity() {
         | tr '\n' ' ' | sed 's/ *$//')" || cs=""
   if [ -n "$cs" ]; then idline "signature" "$cs"; fi
 
-  # One label — "process" — whichever call site this is.
+  # One label, "process", whichever call site this is.
   if [ "$wait_for_process" = "wait" ]; then
     while [ "$waited" -lt 50 ]; do
       pids="$(instance_pids)"
@@ -653,24 +653,24 @@ EOF
 # ── What the old instance is holding while this runs, since it is still alive now.
 #
 #    The SQLite store: it has the database open the whole time, and the build does not want it. The
-#    store is ~/Library/Application Support/com.ataiva.dibs/dibs.db — outside the repo, outside
-#    target/ — and this mode runs no tests; the store code's own tests use temp dirs. No contention.
+#    store is ~/Library/Application Support/com.ataiva.dibs/dibs.db, outside the repo, outside
+#    target/, and this mode runs no tests; the store code's own tests use temp dirs. No contention.
 #
 #    The chord: the old instance holds the global hotkey for the whole compile, which is a GAIN over
 #    the previous order, where the chord was unbound for those 2m30s. It is released when it quits,
-#    before the new instance asks — and that order matters, because registration happens once at
+#    before the new instance asks, and that order matters, because registration happens once at
 #    startup (hotkeys::registry::bind_all_from_settings, called from lib.rs:252) and is NEVER
 #    retried. Launching the new one first and killing the old one after would mean a zero-second
 #    capture gap and a permanently dead chord. That is why the stop stays before the launch.
 #
 #    Its own executable: the build replaces the bundle this process is running FROM. Checked, because
-#    assuming it is fine is how this breaks. (a) The kernel permits it — opening the live bundle
+#    assuming it is fine is how this breaks. (a) The kernel permits it, opening the live bundle
 #    executable O_WRONLY and O_RDWR while pid 45320 executed it both succeeded, so there is no
 #    ETXTBSY here; nothing was written. (b) It is replaced by UNLINK, not by truncation, so the old
 #    process keeps its own inode and its mapped pages: the .app's birth time equals the build's
 #    time (13:44:15) while its parent directory's birth time is two hours older, i.e. tauri's bundler
 #    recreates the .app rather than overwriting files inside it. Residual risk if a future bundler
-#    writes in place instead: the old instance could die mid-build — which is exactly what the
+#    writes in place instead: the old instance could die mid-build, which is exactly what the
 #    previous order did deliberately, every time, so the worst case here is the old order's
 #    certainty.
 compile_bundle() {
@@ -687,7 +687,7 @@ compile_bundle() {
 #
 # The second test is the one that keeps this honest in both directions. The flag alone would make this
 # fire on the stubborn-process refusal, where the old instance is deliberately STILL RUNNING and still
-# capturing — telling that user nothing is running would be false, and the refusal block above has
+# capturing, telling that user nothing is running would be false, and the refusal block above has
 # already named the pid and the `kill -9`. So the condition is "we reached the stop AND there is
 # nothing up now", which also covers the partial case where one of two pids went and one did not.
 relaunch_hint() {
@@ -725,11 +725,11 @@ case "${1:-}" in
      fine. Use `./run.sh signed` for anything permission-gated.
 
 EOF
-    # No identity line after this one, and no full rebuild: `npm run tauri dev` does not return —
-    # it holds the app in the foreground — so there is nothing to print afterwards, and a 2m30s
+    # No identity line after this one, and no full rebuild: `npm run tauri dev` does not return,
+    # it holds the app in the foreground, so there is nothing to print afterwards, and a 2m30s
     # recompile would destroy the only reason this mode exists. `signed` is the trustworthy build.
     #
-    # This mode stops BEFORE building, unlike `signed`, and so it does have a capture gap — the
+    # This mode stops BEFORE building, unlike `signed`, and so it does have a capture gap, the
     # length of one incremental build. It is not split the way `signed` is because `tauri dev`
     # compiles and launches as one process that never returns, so there is no point between the two
     # for a stop to go. Order of seconds rather than minutes, and `dev` is the mode you reach for
@@ -753,7 +753,7 @@ EOF
     [ "$1" = signed-clean ] && clean_app_artifacts
     compile_bundle
     # Armed BEFORE the stop, not after, because `stop_running_instances` can stop one of two pids and
-    # still return 1 — in which case something was killed and the old code would have exited with no
+    # still return 1, in which case something was killed and the old code would have exited with no
     # word about it. relaunch_hint checks what is actually running, so arming it early costs nothing.
     trap relaunch_hint EXIT
     STOPPED_WITHOUT_RELAUNCH=1
@@ -775,7 +775,7 @@ EOF
     if [ -d "$app" ]; then
       echo "present: $app"
       # `codesign -dvv` writes to stderr, which is why print_bundle_identity redirects rather than
-      # suppresses it: the Authority line is the whole point — an ad-hoc signature here is why a
+      # suppresses it: the Authority line is the whole point, an ad-hoc signature here is why a
       # grant went stale. The `checkout` line is the tree's CURRENT commit, which is not necessarily
       # the one this bundle was built from; `built` and `exe sha256` are what pin the bundle itself.
       # No `wait` argument: this mode reports what is on disk and what is running right now, and
@@ -801,7 +801,7 @@ EOF
 
   check)
     require_deps
-    # "three of the five", not six. The gate count is five — AGENTS.md §4, STATUS.md and
+    # "three of the five", not six. The gate count is five: AGENTS.md §4, STATUS.md and
     # README.md all say five, and §4 lists exactly five commands. The browser tier is a sixth
     # thing `./run.sh gates` runs, not a sixth gate. This line said "six" and was wrong under
     # either reading, because `npm run check` runs three commands however you count the total.
@@ -832,7 +832,7 @@ EOF
     echo
     echo "───── browser tier (npm run test:web)"
     # Deliberately NOT reported by exit code. The reporter prints `0 FAILED` while exiting 1 on a
-    # collection-time error, and ONE undefined step zeroes all five buckets — so a zero in FAILED
+    # collection-time error, and ONE undefined step zeroes all five buckets, so a zero in FAILED
     # is only meaningful beside a NON-ZERO in passed. Both are printed; read them together.
     tier_log="$(mktemp -t dibs-tier)"
     npm run test:web >"$tier_log" 2>&1 || true

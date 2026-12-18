@@ -4,14 +4,14 @@
  *
  * `scripts/release.sh` runs `minisign-verify.mjs` over the updater tarball before it prints a
  * publish command, because `tauri build` only *warns* when the signing key does not match the
- * app's public key — and a release signed by the wrong key is one every installed copy
+ * app's public key, and a release signed by the wrong key is one every installed copy
  * downloads, refuses and stays behind on, with nothing on anyone's screen until somebody asks
  * why a fix never arrived. So the property that matters is that this refuses everything the
  * app's own `minisign-verify` crate refuses, and the tests are each such refusal.
  *
  * The fixtures (`fixtures/trusted.pub`, `untrusted.pub`, `payload.txt.sig`) are in the Tauri
- * CLI's format — the signature box says "signature from tauri secret key" and its trusted
- * comment is the CLI's `timestamp:…\tfile:…` — under two throwaway keys, `261EFE7170EA72EF` and
+ * CLI's format, the signature box says "signature from tauri secret key" and its trusted
+ * comment is the CLI's `timestamp:…\tfile:…`, under two throwaway keys, `261EFE7170EA72EF` and
  * `29F112AEA99301E4`. Neither is the real updater key (`F017E87B326B7C90`, public half in
  * `src-tauri/tauri.conf.json`), so nothing here is signed by it.
  */
@@ -64,7 +64,7 @@ describe('the updater signature check', () => {
   });
 
   it('reads the public key the app actually ships with', () => {
-    // Not a signature check — there is nothing signed by the real key in this repository — but
+    // Not a signature check, there is nothing signed by the real key in this repository, but
     // the shape release.sh will hand to this script on the day, so a key pasted with a stray
     // newline or the wrong base64 fails here rather than after a ten-minute build.
     const conf = JSON.parse(readFileSync(join(here, '..', '..', 'src-tauri', 'tauri.conf.json'), 'utf8'));

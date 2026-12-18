@@ -4,8 +4,8 @@
  * an earlier one, which files of it it keeps, and the disk it checks once before step 1. The dry run
  * runs nothing and deletes nothing, so it runs anywhere; these tests run it on the Linux builder.
  *
- * Each case is a scratch git repository holding the files the plan reads — the script, its two
- * modules, the version's three homes, and a baseline whose commit is the repository's first — so the
+ * Each case is a scratch git repository holding the files the plan reads, the script, its two
+ * modules, the version's three homes, and a baseline whose commit is the repository's first, so the
  * plan is the real script's, against a commit the test controls.
  *
  * What it cannot show is a resumed run itself, which is hours of EC2 and Mac builds: `step` and the
@@ -116,8 +116,8 @@ describe('release-gate.sh plans', () => {
     expect(r.out).toContain('keeps:   gate/progress gate/1-ec2-gates.log gate/2-record.log gate/run \n');
   });
 
-  // How "the same commit" is decided: the key's commit is HEAD's id, so a new commit — even one that
-  // changes nothing, like an amended message — starts over. The stamp names one commit.
+  // How "the same commit" is decided: the key's commit is HEAD's id, so a new commit, even one that
+  // changes nothing, like an amended message, starts over. The stamp names one commit.
   it('a fresh start at a different commit, naming both', () => {
     const t = tree();
     t.earlier(['ec2-gates', 'record']);

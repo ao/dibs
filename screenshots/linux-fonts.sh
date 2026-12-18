@@ -48,8 +48,8 @@ fi
 #
 # One rule, after the system configuration, that puts Inter first in any request that has come to
 # include `sans-serif`. By then the system's rules have appended `sans-serif` to every family they
-# do not know, so it catches `ui-sans-serif`, "SF Pro Text" and `system-ui` — the whole of
-# `--dibs-font` — as well as `sans-serif` itself.
+# do not know, so it catches `ui-sans-serif`, "SF Pro Text" and `system-ui`, the whole of
+# `--dibs-font`, as well as `sans-serif` itself.
 #
 # Except the three families of `--dibs-font-mono`, which fontconfig does not know either. WebKit uses
 # what fontconfig answers for an unknown family when that answer is first in the substituted list,
@@ -57,7 +57,7 @@ fi
 # in Inter (they did, on the first try). Left alone, the answer is DejaVu Sans behind the name that
 # was asked for; WebKit declines it and goes on down the stack to `monospace`.
 #
-# To check a family by hand, escape its hyphens — `fc-match 'ui\-monospace'` — or fontconfig reads
+# To check a family by hand, escape its hyphens, `fc-match 'ui\-monospace'`, or fontconfig reads
 # the part after one as a size.
 cat > "$cache/fonts.conf" <<EOF
 <?xml version="1.0"?>

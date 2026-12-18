@@ -384,7 +384,7 @@ describe('.gitleaks.toml', () => {
       expect(regexes.length, where).toBeGreaterThan(0);
       // Each value is the fake itself, spelled out: anchored, literal characters, an escaped
       // punctuation mark, or a group of literal alternatives. No `.`, `*`, `+`, `?`, class, range
-      // or bare `|` — `^glpat-.*$` under AND is the path-only allowance again (re-review N-2), and
+      // or bare `|`: `^glpat-.*$` under AND is the path-only allowance again (re-review N-2), and
       // `^a|b$` is "starts with a or ends with b".
       for (const r of regexes) expect(r, where).toMatch(LITERAL_VALUE);
     }

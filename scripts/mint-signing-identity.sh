@@ -3,7 +3,7 @@
 #
 # Why this exists: macOS grants Accessibility per code signature, and an installed
 # copy's updater refuses any update not signed by the same certificate leaf
-# (updates::macos::check_signer). So the signing certificate is not a build detail —
+# (updates::macos::check_signer). So the signing certificate is not a build detail,
 # it is the identity every installed copy is locked to. It is valid for ten years, so
 # the certificate's expiry cannot lock every installed copy out of updates.
 #
@@ -14,7 +14,7 @@
 #
 # It never deletes or replaces anything: it refuses if the identity already exists.
 #
-# Interactive on purpose — run it yourself in a terminal:
+# Interactive on purpose: run it yourself in a terminal:
 #   * macOS asks for your login password once, to trust the certificate for code
 #     signing (Keychain "Certificate Trust Settings");
 #   * you choose the passphrase for the backup file it writes.
@@ -96,5 +96,5 @@ echo "SHA-1 (the leaf every installed copy will be pinned to): $sha1"
 echo "SHA-256: $sha256"
 echo "Valid from $start until $expiry."
 echo "Backup written to $BACKUP (mode 600). Copy it somewhere offline and keep the passphrase"
-echo "in a password manager — losing this identity costs every user their Accessibility grant"
+echo "in a password manager: losing this identity costs every user their Accessibility grant"
 echo "and stops every installed copy from accepting updates."

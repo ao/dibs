@@ -1,4 +1,4 @@
-# Sourced by scripts/release.sh. Functions only — sourcing this runs nothing.
+# Sourced by scripts/release.sh. Functions only, sourcing this runs nothing.
 #
 # running_copy_pid <bundle id> [<executable name>…]
 #
@@ -45,7 +45,7 @@ running_copy_pid() {
 #
 # It refuses while a copy of the app is running. The single-instance socket is
 # /tmp/<identifier>_si.sock, whatever HOME says, so a running copy would be told about this launch
-# and, this copy being at least as new, would hand over to it — quitting the owner's copy for one
+# and, this copy being at least as new, would hand over to it, quitting the owner's copy for one
 # in a folder that is about to be deleted. Quit Dibs first.
 #
 # DIBS_SMOKE_TIMEOUT (seconds, default 60) bounds the wait. One "ok:" line on success; on
@@ -82,7 +82,7 @@ smoke_launch() {
   # RUST_LOG=warn in the caller's shell would hide the very line this waits for.
   env -u RUST_LOG HOME="$home" "$exe" >"$scratch/stdout.log" 2>&1 &
   pid=$!
-  # Stopped mid-launch — a Ctrl-C, a kill — the app goes too. A non-interactive bash starts a
+  # Stopped mid-launch, a Ctrl-C, a kill, the app goes too. A non-interactive bash starts a
   # background job with SIGINT ignored, so it would otherwise outlive the release in a folder the
   # release's cleanup is about to delete, holding the single-instance socket.
   _smoke_pid=$pid
@@ -133,5 +133,5 @@ smoke_launch() {
     _smoke_fail "it panicked: $line"
     return 1
   fi
-  echo "ok: smoke launch — \"clipboard capture started\" after $((waited / 10)).$((waited % 10)) s, then quit (HOME=$home)"
+  echo "ok: smoke launch: \"clipboard capture started\" after $((waited / 10)).$((waited % 10)) s, then quit (HOME=$home)"
 }

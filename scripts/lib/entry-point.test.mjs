@@ -6,7 +6,7 @@
  * Both used to decide "am I the program being run?" with
  * `import.meta.url === \`file://${process.argv[1]}\``. A URL percent-encodes a space (and any
  * non-ASCII character) and a path does not, so from `~/My Projects/dibs` the comparison was
- * false, the script did nothing at all and exited 0 — and release.sh would have read "exit 0" from
+ * false, the script did nothing at all and exited 0, and release.sh would have read "exit 0" from
  * the signature check as "the signature is good". The independent verifier found it with a
  * directory named `with space`. These tests run each script from a copy in such a directory.
  */

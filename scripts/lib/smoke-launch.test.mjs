@@ -3,7 +3,7 @@
  * `smoke_launch` (scripts/lib/smoke-launch.sh), run for real against stand-in apps.
  *
  * What it promises release.sh: the built app, unpacked from Dibs.zip into a scratch folder,
- * starts and reaches "clipboard capture started" in its log, and is then quit — with HOME pointed
+ * starts and reaches "clipboard capture started" in its log, and is then quit, with HOME pointed
  * at a scratch home, so the launch cannot migrate the owner's database, record their clipboard
  * into their history or touch their login item. And it refuses to launch at all while a copy of
  * the app is running: the running copy would take the launch as a request to hand over to this one.

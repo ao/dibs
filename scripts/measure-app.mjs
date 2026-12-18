@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * measure-app.mjs — launches Dibs on a spare macOS account, samples its memory with `footprint`,
+ * measure-app.mjs, launches Dibs on a spare macOS account, samples its memory with `footprint`,
  * drives the panel with real keys, quits it, and repeats; then renders the numbers in
  * `docs/numbers.md` and the README from what it recorded. Every judgement it makes is a pure function
  * in `scripts/lib/measure-report.mjs`, tested on recorded output; this file is the shell around them.
@@ -16,7 +16,7 @@
  *
  * **Never the owner's history.** It refuses unless the history is empty (`--history empty`) or
  * carries `seed_history`'s `.seeded.json` (`--history seeded`); it refuses while any copy of the app
- * runs under this account, and it never kills one — a copy that will not quit fails the run and is left
+ * runs under this account, and it never kills one, a copy that will not quit fails the run and is left
  * to the person at the keyboard. The keys it posts go to the panel, or to whatever has focus: run it
  * on the spare account, signed in alone if possible.
  *

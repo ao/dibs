@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // What `scripts/release.sh` writes, as pure functions with a thin CLI over them.
 //
-// `release.sh` is the effectful half — it builds, signs, verifies and copies — and every decision
+// `release.sh` is the effectful half, it builds, signs, verifies and copies, and every decision
 // about *what the published files say* is here, where `release-manifest.test.mjs` can check it
 // without a ten-minute build or a signing key. That test is the specification.
 //
@@ -9,7 +9,7 @@
 //
 // It is the updater endpoint in `src-tauri/tauri.conf.json`, because that is the one copy of it
 // that cannot be changed after a release: it is compiled into every installed app. Everything
-// else — where `latest.json` sends the download, the installer's default, the cask's `url` — is
+// else, where `latest.json` sends the download, the installer's default, the cask's `url`, is
 // derived from it here, at release time. Moving the hosting is therefore one edit in
 // tauri.conf.json (and a release, so the copies in the field learn the new address).
 //
@@ -77,7 +77,7 @@ export function baseFromEndpoint(endpoint) {
     throw new Error(`the updater endpoint must be https: ${endpoint}`);
   }
   // A template variable is the plugin substituting this Mac's version, OS or architecture into
-  // the request — the opposite of what the setting's tooltip promises. Refused here as well as
+  // the request, the opposite of what the setting's tooltip promises. Refused here as well as
   // in the Rust test, because this is where a release would publish it.
   if (/\{\{|%7B%7B|\?|#/i.test(endpoint)) {
     throw new Error(`the updater endpoint must be a plain URL, with no template or query: ${endpoint}`);
@@ -107,8 +107,8 @@ export function baseFromConfig(conf) {
 
 /**
  * The version being released: `[package] version` in src-tauri/Cargo.toml, the one place it is
- * written. The app reads it through `package_info().version` — which is Cargo.toml's because
- * tauri.conf.json has no `version` — so it is what the bundle, About and the updater all report.
+ * written. The app reads it through `package_info().version`, which is Cargo.toml's because
+ * tauri.conf.json has no `version`, so it is what the bundle, About and the updater all report.
  *
  * Two other files could spell it, and both are checked rather than trusted: package.json (which
  * nothing reads, but which a person bumping the version will find first) must agree, and
@@ -150,7 +150,7 @@ export function assetUrl(base, version, name) {
   return `${base}/releases/download/v${version}/${name}`;
 }
 
-/** RFC 3339, UTC, whole seconds — `RemoteRelease` refuses anything it cannot parse as RFC 3339. */
+/** RFC 3339, UTC, whole seconds: `RemoteRelease` refuses anything it cannot parse as RFC 3339. */
 function rfc3339(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) throw new Error(`not a date: ${date}`);
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -192,7 +192,7 @@ function replaceOneLine(text, pattern, replacement, what) {
  * install.sh with its default base set to `base` and its certificate pin set to `signerSha1`.
  *
  * The pin is the leaf of the designated requirement the installer checks the download against
- * (`identifier "com.ataiva.dibs" and certificate leaf = H"<sha1>"`) — release.sh's SIGNER_SHA1,
+ * (`identifier "com.ataiva.dibs" and certificate leaf = H"<sha1>"`), release.sh's SIGNER_SHA1,
  * the same certificate every installed copy's grant and updater are pinned to. The
  * `DIBS_BASE` override still wins; the pin has no override.
  */
@@ -315,7 +315,7 @@ function main(argv) {
 /**
  * Whether this module is the program being run. Compared as resolved paths: the old
  * `import.meta.url === \`file://${process.argv[1]}\`` was false whenever the path held a space or
- * any character a URL escapes, and the script then did nothing and exited 0 — which release.sh
+ * any character a URL escapes, and the script then did nothing and exited 0, which release.sh
  * would have read as success (`entry-point.test.mjs`).
  */
 function isEntryPoint() {

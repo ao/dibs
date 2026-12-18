@@ -289,7 +289,7 @@ jobs:
           # "0 FAILED" before now, and one undefined step can zero every bucket. A non-zero
           # `passed` is the proof that collection happened at all.
           sed -n '/── Tier 1/,/^───/p' tier1.log | tee -a "$GITHUB_STEP_SUMMARY"
-          passed="$(sed -n 's/^ *\([0-9][0-9]*\)  passed — .*/\1/p' tier1.log | head -1)"
+          passed="$(sed -n 's/^ *\([0-9][0-9]*\)  passed: .*/\1/p' tier1.log | head -1)"
           echo "passed: ${passed:-none}"
           if [ -z "${passed}" ] || [ "${passed}" -lt 15 ]; then
             echo "::error::tier 1 reported ${passed:-no} passing scenarios; expected 15 or more."

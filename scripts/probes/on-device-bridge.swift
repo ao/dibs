@@ -1,5 +1,5 @@
-// The Swift bridge's entry points, called the way Dibs calls them — from a thread that is not
-// the main thread, while the main queue runs — so what they answer on this Mac can be seen
+// The Swift bridge's entry points, called the way Dibs calls them, from a thread that is not
+// the main thread, while the main queue runs, so what they answer on this Mac can be seen
 // without building the app. `cargo test` cannot do this for Translation: it finishes on the main
 // queue, which a test binary never runs (`platform/macos/native/translate.rs`).
 //

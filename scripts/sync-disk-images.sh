@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# scripts/sync-disk-images.sh DIR — the sync folder's publish ladder and two Macs' sync on real
+# scripts/sync-disk-images.sh DIR: the sync folder's publish ladder and two Macs' sync on real
 # filesystems (providers.md §1d, R9–R13): one 64 MB disk image each of APFS, HFS+, FAT32 and exFAT,
 # made in DIR, mounted there without showing in Finder, used by
-# `tests/sync_disk_images.rs`, then detached and deleted — whether the run passes or fails.
+# `tests/sync_disk_images.rs`, then detached and deleted, whether the run passes or fails.
 #
 # macOS only (hdiutil). Builds through scripts/target-budget.sh, the one way a Mac build may run.
 # DIR must not be under /tmp (the permission layer will not let a later step delete it); a stream

@@ -1,6 +1,6 @@
 # The container every "device" in this harness runs in.
 #
-# Base: rust:1.90-slim-bookworm. 1.90 is deliberate — src-tauri/Cargo.toml declares
+# Base: rust:1.90-slim-bookworm. 1.90 is deliberate, src-tauri/Cargo.toml declares
 # `rust-version = "1.82"`, and this host's Homebrew toolchain is 1.96.0, so the container is CLOSER
 # to the declared MSRV than the host is. Under `-D warnings` a newer stable can turn a build red for
 # free, which is a reason to pin rather than to float.
@@ -8,7 +8,7 @@
 # NO apt PACKAGES. The model has zero dependencies and uses only std, so `cargo build --offline`
 # needs no crates.io and no system libraries. That is the point: the merge semantics, the record
 # framing and the filesystem behaviour this harness measures do not need webkit, GTK, or a Mac.
-# (Building the REAL src-tauri crate on Linux DOES need eleven apt packages — see
+# (Building the REAL src-tauri crate on Linux DOES need eleven apt packages, see
 # verify-real-crate-on-linux.sh, which does that and is a separate, slower job.)
 FROM rust:1.90-slim-bookworm
 

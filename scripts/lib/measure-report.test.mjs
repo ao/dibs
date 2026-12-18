@@ -4,7 +4,7 @@
  * recorded output (`fixtures/measure/`, whose README says how each file was made). The rule each
  * test defends:
  *
- * - memory is the app's and its own WebKit processes' — never a Safari tab that happened to start;
+ * - memory is the app's and its own WebKit processes', never a Safari tab that happened to start;
  * - a keystroke is paired with the paint of its own query, and a clock that disagrees fails the run;
  * - the README's block is the render of the numbers JSON, so the two cannot drift;
  * - the copy states numbers, not adjectives.
@@ -61,8 +61,8 @@ function sampleReport() {
 
 /**
  * One launch as the driver records it: the fixture's marks and probe, then the three summons the
- * driver makes after the first, each painted 80 ms later — unless `firstPainted`/`againPainted` say
- * the panel never did — and a sample for each of `phases`.
+ * driver makes after the first, each painted 80 ms later, unless `firstPainted`/`againPainted` say
+ * the panel never did, and a sample for each of `phases`.
  */
 function recordedLaunch({ cold = false, firstPainted = true, againPainted = true, phases = PHASES } = {}) {
   const sample = footprintTotal(JSON.parse(fixture('footprint.json')));
@@ -77,8 +77,8 @@ function recordedLaunch({ cold = false, firstPainted = true, againPainted = true
 
 const launchesOf = (count, options) => Array.from({ length: count }, () => recordedLaunch(options));
 
-/** A report over these launches. The fixture types one word, so the keystroke counts — the other
- * check's — are set to pass it. */
+/** A report over these launches. The fixture types one word, so the keystroke counts, the other
+ * check's, are set to pass it. */
 function reportOver(empty, seeded) {
   const history = (launches) => {
     const made = historyFrom(launches);
@@ -109,7 +109,7 @@ describe('the measurement harness', () => {
     expect(() => parseProbe('Terminal needs Accessibility')).toThrow(/probe line 1/);
   });
 
-  // Review focus 2: 777 started during the run and was still there after the app had gone — a Safari
+  // Review focus 2: 777 started during the run and was still there after the app had gone, a Safari
   // tab, not the app's. Counted, it would inflate the total; its presence voids the run.
   it('a WebKit process that outlives Dibs is not counted', () => {
     const args = [fixture('ps-before.txt'), fixture('ps-after.txt'), fixture('ps-quit.txt'), SPARE];
@@ -124,7 +124,7 @@ describe('the measurement harness', () => {
     expect(app).toEqual({ pid: 4242, uid: SPARE, comm: '/Applications/My Apps/Dibs.app/Contents/MacOS/Dibs' });
   });
 
-  // 888 is a WebKit process that came and went during the run — under another account.
+  // 888 is a WebKit process that came and went during the run, under another account.
   it('a WebKit process from another account is not counted', () => {
     const args = [fixture('ps-before.txt'), fixture('ps-after.txt'), fixture('ps-quit.txt'), SPARE];
     expect(webkitPids(...args)).not.toContain(888);
@@ -144,7 +144,7 @@ describe('the measurement harness', () => {
   });
 
   // Review I2: the app has two web views, so two processes are called com.apple.WebKit.WebContent. Keyed
-  // by name, one of them vanished from the breakdown — the one a surprise is triaged with.
+  // by name, one of them vanished from the breakdown, the one a surprise is triaged with.
   it('each of Dibs’s processes keeps its own figure, both web views included', () => {
     const report = sampleReport();
     const breakdown = report.histories.empty.memory.idle.perProcess;
@@ -175,7 +175,7 @@ describe('the measurement harness', () => {
     expect(() => launchTimes(T0 + 1000, parseMarks(fixture('marks.jsonl')))).toThrow(/clock fault/);
   });
 
-  // Review focus 3. The second "p" — after ⎋ emptied the field — is length 1 again, and its paint
+  // Review focus 3. The second "p", after ⎋ emptied the field, is length 1 again, and its paint
   // belongs to it, not to the first "p" an earlier paint already closed.
   it('keystrokes pair with the paint of their own query', () => {
     const pairs = keystrokes(parseProbe(fixture('probe.jsonl')), parseMarks(fixture('marks.jsonl')));
@@ -202,7 +202,7 @@ describe('the measurement harness', () => {
 
   // Review I1: if WebKit stamps a key event with the platform event's own time (assumed, not measured:
   // review N3), microseconds after the probe's clock read, the two figures measure one interval and differ
-  // by rounding alone — Date.now() floors, and two coarsened performance.now() reads each lose up to 1 ms.
+  // by rounding alone: Date.now() floors, and two coarsened performance.now() reads each lose up to 1 ms.
   // That is not a fault; 2 ms past it is.
   it('two clocks rounding the same interval are not a clock fault', () => {
     const probe = parseProbe('{"event":"posted","key":"p","mods":"","wallMs":1000}');
@@ -317,8 +317,8 @@ describe('the measurement harness', () => {
   });
 
   // Review N1: the method says each figure is over at least ten launches, and four of the table's rows
-  // are over fewer launches than the history holds — the cold launches, the warm ones, the launches whose
-  // first summon painted, and those whose later summons did — so the history's pooled count vouches for
+  // are over fewer launches than the history holds, the cold launches, the warm ones, the launches whose
+  // first summon painted, and those whose later summons did, so the history's pooled count vouches for
   // none of them. Nor for a memory row, should a launch lack its sample.
   it('each figure is over ten launches of its own, not the history’s pooled count', () => {
     const states = (row, over) => `“${row}” is over ${over} launches, not the 10 the method states`;

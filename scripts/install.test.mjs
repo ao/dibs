@@ -4,7 +4,7 @@
  *
  * The property under test is the one its header puts in capitals: **nothing is touched until
  * the download has been verified.** Each refusal below is a release that must not be installed,
- * and each test asserts two things — that the script said why, and that the install directory
+ * and each test asserts two things, that the script said why, and that the install directory
  * was never created. The second is the one that matters: a script piped into `bash` that
  * half-installs before noticing a bad checksum has already moved the user's working copy to
  * the Trash.
@@ -113,7 +113,7 @@ describe.skipIf(!onMac)('the installer verifies before it touches anything', () 
 
   it('refuses an app that is not signed by Dibs Signing, even with a matching checksum', () => {
     // A checksum proves the zip is the one the release published. It cannot prove the release
-    // was signed by the identity the user's Accessibility grant belongs to — an ad-hoc build
+    // was signed by the identity the user's Accessibility grant belongs to, an ad-hoc build
     // published by mistake has a perfectly good checksum.
     const app = makeApp(scratch, { sign: 'adhoc' });
     const base = makeRelease({ app, sums: (zip) => `${sha256(zip)}  ${ZIP}\n` });
@@ -155,7 +155,7 @@ describe.skipIf(!onMac)('the installer replaces only Dibs', () => {
   it('refuses to touch an app at the install path that is not Dibs, before downloading anything', () => {
     // The verifier's case: an unrelated app called Dibs.app must never go to the Trash. The
     // release here has no files at all, so reaching the download would fail with "could not
-    // download" — the refusal arriving first is what proves nothing was fetched or moved.
+    // download", the refusal arriving first is what proves nothing was fetched or moved.
     const base = makeRelease({ app: null });
     const dest = join(base, 'Applications');
     const stranger = strangerAt(dest);
@@ -169,7 +169,7 @@ describe.skipIf(!onMac)('the installer replaces only Dibs', () => {
 
   it('refuses a Dibs.app that is a symbolic link, and leaves the link alone', () => {
     // The identity check reads through a link to whatever it points at, and the moves would act
-    // on the link — so a link is refused outright rather than half-checked.
+    // on the link, so a link is refused outright rather than half-checked.
     const base = makeRelease({ app: null });
     const dest = join(base, 'Applications');
     const elsewhere = join(base, 'elsewhere');
@@ -202,7 +202,7 @@ describe.skipIf(!onMac)('the installer replaces only Dibs', () => {
 
   it('treats a failure to ask which copies are running as a refusal, not as "none"', () => {
     // `running_copies` used to end in `|| true`, so an osascript that failed meant "nothing is
-    // running" — and a running copy at the target would then be replaced without being quit.
+    // running", and a running copy at the target would then be replaced without being quit.
     const text = readFileSync(installer, 'utf8');
     const fn = text.match(/^running_copies\(\) \{[\s\S]*?^\}$/m)?.[0];
     expect(fn).toBeDefined();
@@ -263,7 +263,7 @@ describe('the installer downloads both files from one release', () => {
     expect(run.calls).toContain(`${BASE}/releases/latest/download/SHA256SUMS`);
     expect(run.calls).toContain('-o /dev/null');
     expect(run.calls).not.toMatch(/(^| )-L( |$)/);
-    // And `main` downloads both files from what it returns — the zip under the name that
+    // And `main` downloads both files from what it returns, the zip under the name that
     // release gave it (`release_zip`, below), which is why it is a variable and not a literal.
     const text = readFileSync(installer, 'utf8');
     expect(text).toMatch(/download="\$\(release_download\)"/);
@@ -405,9 +405,9 @@ describe('the installer lets only a copy of this app choose the folder', () => {
   });
 });
 
-// Not macOS-only: `main` itself, run whole, with stand-ins for the macOS tools it calls — an AppKit
+// Not macOS-only: `main` itself, run whole, with stand-ins for the macOS tools it calls, an AppKit
 // that runs `running_copies`' own script, a signature that is two files in the bundle, PlistBuddy's
-// one read, a Trash that is a folder — so what the installer replaces, quits and refuses is proved
+// one read, a Trash that is a folder, so what the installer replaces, quits and refuses is proved
 // on any machine, the gates' Linux included. No stand-in accepts what its tool refuses: `codesign`
 // passes a requirement only when it names the bundle's own id and the leaf it was "signed" with, and
 // the AppKit answers only the script install.sh runs through `osa -e`.
@@ -684,7 +684,7 @@ describe.skipIf(!onMac || !identity)('the installer, with a correctly signed rel
 
   it('leaves the old copy in place, still runnable, when macOS will not let it be moved', () => {
     // A locked bundle stands in for App Management refusing Terminal: the move aside fails,
-    // and the script must say nothing changed — with the old copy where it was and the staged
+    // and the script must say nothing changed, with the old copy where it was and the staged
     // new one gone.
     const app = makeApp(scratch, { sign: identity });
     const base = makeRelease({ app, sums: (zip) => `${sha256(zip)}  ${ZIP}\n` });

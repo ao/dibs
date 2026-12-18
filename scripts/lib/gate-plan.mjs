@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * gate-plan.mjs — scripts/release-gate.sh's decisions before step 1.
+ * gate-plan.mjs, scripts/release-gate.sh's decisions before step 1.
  *
  *   node scripts/lib/gate-plan.mjs resume PROGRESS KEY STEP...      carried=… / run=… / why=…
  *   node scripts/lib/gate-plan.mjs disk ec2|docker|fanout STEP...   check=WHERE GB WHY… / floor=GB
@@ -12,8 +12,8 @@
  * is its result; asking again is asking for a run), or DIBS_GATE_RESUME=0.
  *
  * The key is what a passed step proved: the commit, and every setting that changes what a step
- * checks. A dirty tree never reaches this — release-gate.sh refuses one before it plans, as it
- * always has, and leaves the earlier progress as it was — so a resumed run's tree is its commit's.
+ * checks. A dirty tree never reaches this, release-gate.sh refuses one before it plans, as it
+ * always has, and leaves the earlier progress as it was, so a resumed run's tree is its commit's.
  *
  * **Disk.** Checked once, before step 1, for the steps left to run: this Mac against its build
  * guard when a Mac step is left, and the Linux builder against its own when a Linux step is.

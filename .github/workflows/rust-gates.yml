@@ -236,7 +236,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # The other half of "what runs where". The Linux lane above compiles the AppKit platform layer
-  # out (`#[cfg(target_os = "macos")]` — 55 tests in src-tauri/src/platform/macos alone), so a
+  # out (`#[cfg(target_os = "macos")]`: 55 tests in src-tauri/src/platform/macos alone), so a
   # green Linux run says nothing about the code that touches the pasteboard, the panel, the
   # hotkeys or paste-back. This repository is public, so the minutes cost nothing, but a macOS
   # runner is a scarcer queue than a Linux one and this lane is long, so it runs on release tags

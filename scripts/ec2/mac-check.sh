@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/ec2/mac-check.sh [warm] [TARGET...] [-- LINT_ARGS...] — `cargo clippy --all-targets` for
+# scripts/ec2/mac-check.sh [warm] [TARGET...] [-- LINT_ARGS...]: `cargo clippy --all-targets` for
 # the macOS targets, on the Linux builder, check-only, without Apple's SDK.
 #
 #   scripts/ec2/builder.sh --pool my-stream run --head "bash scripts/ec2/mac-check.sh"
@@ -23,7 +23,7 @@
 # the real toolchain. The macOS targets' linker is `no-link`, which fails: nothing links. The sys
 # crates' Rust bindings are their own pre-generated ones, so no bindgen and no headers are needed.
 #
-# What it cannot catch: anything in native code or at link time — the Swift bridge itself, a missing
+# What it cannot catch: anything in native code or at link time, the Swift bridge itself, a missing
 # framework or symbol, a weak link. Those stay the Mac's: the release gate's Mac clippy and Mac-only
 # tests, and release.sh's signed build.
 #

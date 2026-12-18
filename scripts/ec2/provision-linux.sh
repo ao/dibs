@@ -40,7 +40,7 @@ if [ ! -f /var/lib/dibs-playwright-deps ]; then
   touch /var/lib/dibs-playwright-deps
 fi
 
-# A 16 MB filesystem anyone may write to, for the chaos tests' "disk full" cases — mounted at
+# A 16 MB filesystem anyone may write to, for the chaos tests' "disk full" cases, mounted at
 # every boot through fstab.
 mkdir -p /mnt/tiny
 grep -q '^tmpfs /mnt/tiny ' /etc/fstab || echo 'tmpfs /mnt/tiny tmpfs size=16m,mode=1777 0 0' >> /etc/fstab

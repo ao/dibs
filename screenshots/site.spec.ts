@@ -2,11 +2,11 @@
  * The website's screenshots of Dibs, one per thing worth showing, in light and dark.
  *
  * Each shot drives the web harness (`npm run dev:web`: the real UI, the mock backend and the
- * 999-clip fixture history) the way a person would — chords and clicks, never by reaching into
- * state — so a shot is also a check that the route to it still works. Files land in
+ * 999-clip fixture history) the way a person would, chords and clicks, never by reaching into
+ * state, so a shot is also a check that the route to it still works. Files land in
  * `tmp-screenshots/<light|dark>/<name>.png`; the workflow uploads that directory.
  *
- * To add one: a `shot()` call below. Keep the name stable — the website refers to it.
+ * To add one: a `shot()` call below. Keep the name stable, the website refers to it.
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const OUT = path.resolve('tmp-screenshots');
 /**
  * The harness's surfaces are translucent because the app's window frosts what is behind it
  * (`--dibs-vibrancy`, a backdrop-filter). Headless WebKit draws no backdrop-filter, so a
- * screenshot would show the list *through* the actions and Settings, sharp — which the app
+ * screenshot would show the list *through* the actions and Settings, sharp, which the app
  * never does. An opaque surface is the nearer picture of frosted glass.
  */
 const OPAQUE_SURFACES = `
@@ -30,7 +30,7 @@ const OPAQUE_SURFACES = `
 `;
 
 /**
- * The URL the app's own lazy `import('./mock')` fetched (`src/ipc/client.ts`), per page — importing
+ * The URL the app's own lazy `import('./mock')` fetched (`src/ipc/client.ts`), per page, importing
  * that same URL in the page reaches the module instance the app is using, as the BDD suite's
  * bridge does (`features/_support/world.ts`). Read off the request, because `setFixedTime`
  * replaces `performance` and its resource entries come back empty.
@@ -45,7 +45,7 @@ async function open(page: Page): Promise<void> {
   // debounce needs.
   await page.clock.setFixedTime(new Date(CLOCK));
   // A Mac, whatever this runs on. `accelerator.ts` reads `navigator.platform` once, at load, and
-  // draws `CmdOrCtrl` as ⌘ on a Mac and ⌃ anywhere else — so a shot taken on the Linux builder
+  // draws `CmdOrCtrl` as ⌘ on a Mac and ⌃ anywhere else, so a shot taken on the Linux builder
   // showed "⌃Y preview" and "⌃⇧V paste next", chords that do nothing in an app that only runs on
   // macOS. Before the page's own scripts, which is the only time it can be set.
   await page.addInitScript(() => {
@@ -55,7 +55,7 @@ async function open(page: Page): Promise<void> {
   // instead of the fixtures' test text. Rows, counts and behaviour are unchanged.
   await page.goto('/?demo=1', { waitUntil: 'load' });
   await page.addStyleTag({ content: OPAQUE_SURFACES });
-  // All: the field with no scope chip, and the hint line under it (design G8 — the tab strip is
+  // All: the field with no scope chip, and the hint line under it (design G8, the tab strip is
   // behind `ui.showTabs`, off as shipped).
   await expect(page.getByLabel('Search everything')).toBeVisible();
   await expect(page.locator('.dibs-hub-scopechip')).toHaveCount(0);
@@ -74,8 +74,8 @@ async function shot(page: Page, name: string): Promise<void> {
 
 /**
  * What macOS says, not anything a person does in the window: Apple's on-device model is ready on
- * this Mac. `__setOnDeviceState` does what Rust does then (`ai::on_device::decide`) — Ask on and
- * Apple chosen, once, because no one switched Ask off or chose a provider — and announces it, so
+ * this Mac. `__setOnDeviceState` does what Rust does then (`ai::on_device::decide`), Ask on and
+ * Apple chosen, once, because no one switched Ask off or chose a provider, and announces it, so
  * the surfaces redraw as they would. The harness's Mac otherwise has Apple Intelligence off.
  */
 async function appleModelReady(page: Page): Promise<void> {
@@ -93,7 +93,7 @@ async function appleModelReady(page: Page): Promise<void> {
  * `ask_on_device_status` added Apple's model's state above the switch, about 120 px of it. At gate
  * run 4 (0.5.1, light) that answer landed inside the click: Playwright's hit-target check passed on
  * the pointerdown, the panel was drawn, the mouseup landed on the panel, and the button never had a
- * click — Ask stayed off. Since after-0.5.1 item 8 the card is held until the state is known and
+ * click: Ask stayed off. Since after-0.5.1 item 8 the card is held until the state is known and
  * drawn whole (`AskOff`; `OnDeviceStatus.test.tsx` proves nothing is inserted above the switch), so
  * the switch cannot be found before the panel is there. The wait for the panel is kept anyway, as
  * this suite's own check of that: it costs nothing while the hold holds, and if the hold is ever
@@ -126,7 +126,7 @@ test('the five tabs', async ({ page }) => {
   await page.keyboard.press('Meta+3');
   await expect(chip(page)).toHaveText('Apps');
   // Every icon drawn: they arrive one by one, and the light shot at 0.4.0's first run came out
-  // with the last three rows bare. Thirteen images — Cap has none, and draws the fallback.
+  // with the last three rows bare. Thirteen images: Cap has none, and draws the fallback.
   await expect
     .poll(() =>
       page
@@ -143,12 +143,12 @@ test('the five tabs', async ({ page }) => {
   await expect(page.getByRole('option', { name: /Dibs roadmap/ })).toBeVisible();
   await shot(page, '4-notes');
 
-  // Ask AI ships off where Apple's model cannot answer — the harness's Mac has Apple Intelligence
-  // off — so this is what a new install shows on ⌘5 there: the way to turn it on, and the switch.
+  // Ask AI ships off where Apple's model cannot answer, the harness's Mac has Apple Intelligence
+  // off, so this is what a new install shows on ⌘5 there: the way to turn it on, and the switch.
   await page.keyboard.press('Meta+5');
   await expect(page.getByRole('region', { name: 'Ask AI is off' })).toBeVisible();
   // The switch, not the card, says the card is drawn: the card is there, empty and transparent,
-  // until Apple's model's state is known (`AskOff`) — and Playwright counts a transparent box as
+  // until Apple's model's state is known (`AskOff`), and Playwright counts a transparent box as
   // visible, so the region alone could photograph an empty pane.
   await expect(page.getByRole('button', { name: 'Turn on Ask AI' })).toBeVisible();
   // The keyboard is on the card, not its switch, so a stray ↵ cannot turn Ask AI on.
@@ -162,10 +162,10 @@ test('searching, and acting on a clip', async ({ page }) => {
   const selected = page.getByRole('option', { selected: true });
   const unfiltered = await selected.textContent();
   // 'https': a word the fixtures really contain, so the list is links from four sites. 'json' was
-  // in no clip, and the fuzzy matcher answered with SQL — a picture of search looking broken.
+  // in no clip, and the fuzzy matcher answered with SQL, a picture of search looking broken.
   await page.getByRole('combobox', { name: 'Search clipboard history' }).fill('https');
   // The search has answered when the selected row is no longer the unfiltered list's first.
-  // Not the footer: "200 items of 999" — the unfiltered page — matches /items of N/ too, and
+  // Not the footer: "200 items of 999", the unfiltered page, matches /items of N/ too, and
   // a probe on CI showed → landing in exactly that window.
   await expect(selected).not.toHaveText(unfiltered ?? '');
   await shot(page, '6-search');
@@ -182,7 +182,7 @@ test('Ask, turned on and in a conversation', async ({ page }) => {
 
   // The web harness's Ask backend (src/surfaces/ask/devBackend.ts) has a key stored for the
   // shipped provider, Anthropic, so Ask is ready at once and the "add your key" card does not
-  // appear here. On a real install with no key, it would — see `setupNeed` in
+  // appear here. On a real install with no key, it would, see `setupNeed` in
   // src/surfaces/ask/models.ts. Ready is when the model pill names a provider: drawn only once the
   // catalogue has answered and a model resolved, which is when `setupNeed` has decided. Counted
   // before that, as it was, the card was absent whatever Ask was about to draw.
@@ -190,7 +190,7 @@ test('Ask, turned on and in a conversation', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Set up Ask' })).toHaveCount(0);
   await shot(page, '8-ask');
 
-  // A past conversation (devBackend.ts's `seed`), resumed — from the Recent column by its heading:
+  // A past conversation (devBackend.ts's `seed`), resumed, from the Recent column by its heading:
   // the saved prompts under it are `.ask-empty-row`s too, and they come with the catalogue, which
   // is asked for before the recents are. With the recents a second late, the first such row was
   // "Translate to French", and the click put its keyword in the composer instead of opening a
@@ -210,7 +210,7 @@ test('Settings', async ({ page }) => {
   await page.keyboard.press('Meta+,');
   await expect(page.getByRole('heading').first()).toBeVisible();
   // Settings opens on the Tour, which is held, empty and transparent, until Apple's model's state
-  // is known (`OnDeviceHold`, after-0.5.1 item 8) — and Playwright counts a transparent box as
+  // is known (`OnDeviceHold`, after-0.5.1 item 8), and Playwright counts a transparent box as
   // visible. Its first-run card is drawn only once the state is in, so the card says the pane is.
   await expect(page.getByRole('region', { name: 'Turn on what you use' })).toBeVisible();
   await shot(page, '10-settings');
@@ -245,7 +245,7 @@ test('a shell command, run from the field', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('.dibs-hub-cwdchip')).toHaveText('~/src');
 
-  // The harness runs `echo` and nothing else (src/ipc/mockShell.ts) — a browser cannot run a
+  // The harness runs `echo` and nothing else (src/ipc/mockShell.ts), a browser cannot run a
   // command, and this picture does not pretend to. What `echo` prints here is what it prints on a Mac.
   await page.keyboard.type('echo "Hello from Dibs"');
   await page.keyboard.press('Enter');
@@ -285,7 +285,7 @@ test('the next meeting, from the field', async ({ page }) => {
   const row = page.getByRole('option', { name: /Next meeting/ });
   await expect(row).toBeVisible();
   await expect(row).toHaveAttribute('aria-selected', 'true');
-  // Nothing is read until ↵, and macOS asks the first time — yes, in this harness
+  // Nothing is read until ↵, and macOS asks the first time, yes, in this harness
   // (`src/ipc/mockAgenda.ts`, whose day is stopped at 10:00 on a Tuesday).
   await page.keyboard.press('Enter');
   // The card, not the list's own region, which the Calendar chip also names "Calendar".
@@ -315,7 +315,7 @@ async function withMockModule(page: Page, file: string, call: string, args: unkn
 /**
  * What a lone Mac's sync is before anyone sets it up, as Rust says it (`SyncService::start` with no
  * key: `NoticeKind::Ready`, nothing in the folder, no Mac listed). The harness's seed is two Macs
- * already syncing — the state of the everyday tests, not of a new install.
+ * already syncing, the state of the everyday tests, not of a new install.
  */
 async function syncReadyOnALoneMac(page: Page): Promise<void> {
   await withMockModule(page, 'mockSync.ts', 'setMockSyncStatus', [
@@ -377,7 +377,7 @@ test('a note, made sticky', async ({ page }) => {
   });
   // What ⌥⌘S on the note did, in the panel, before this window opened: the note is a sticky. The
   // harness keeps its state per page, so the sticky is made in this one, before the harness's
-  // backend answers the window's first question — as Rust has made it before the window asks.
+  // backend answers the window's first question, as Rust has made it before the window asks.
   let ready!: () => void;
   const made = new Promise<void>((done) => (ready = done));
   await page.route(/\/src\/ipc\/mock\.ts(\?|$)/, async (route) => {

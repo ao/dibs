@@ -2,8 +2,8 @@
 /**
  * What `scripts/release.sh` publishes, as a specification.
  *
- * `release.sh` itself is never run by a test — it builds for ten minutes and signs with keys
- * that live on one Mac — so every decision it makes about *what to write* is in
+ * `release.sh` itself is never run by a test, it builds for ten minutes and signs with keys
+ * that live on one Mac, so every decision it makes about *what to write* is in
  * `release-manifest.mjs`, and this file is the proof those decisions are right. The rule each
  * test defends, in one line:
  *
@@ -126,7 +126,7 @@ describe('latest.json', () => {
   it('points both Mac architectures at the one universal tarball of that exact version', () => {
     // The versioned URL, never `latest/download/`: this manifest carries the signature of one
     // particular tarball, and a `latest` URL would resolve at download time to whatever was
-    // published most recently — a mismatch the app would report as a bad signature.
+    // published most recently, a mismatch the app would report as a bad signature.
     const json = JSON.parse(manifest());
     const tarball = `${BASE}/releases/download/v0.2.0/${ASSETS.tarball}`;
     expect(Object.keys(json.platforms).sort()).toEqual(['darwin-aarch64', 'darwin-x86_64']);
@@ -163,7 +163,7 @@ describe('the installer and the cask', () => {
     const rendered = renderInstaller(installer, other, leaf);
     expect(rendered).toContain(`DIBS_BASE="\${DIBS_BASE:-${other}}"`);
     expect(rendered).toContain(`DIBS_SIGNER_LEAF="${leaf}"`);
-    // Two lines changed — the base and the certificate pin — so the environment override and
+    // Two lines changed, the base and the certificate pin, so the environment override and
     // everything else is untouched.
     const changed = rendered.split('\n').filter((line, i) => line !== installer.split('\n')[i]);
     expect(changed).toHaveLength(2);
@@ -190,8 +190,8 @@ describe('the installer and the cask', () => {
   });
 
   it("as committed, pin the certificate release.sh signs with", () => {
-    // install.sh checks the download against the full designated requirement — identifier and
-    // certificate leaf — not the certificate's name. The leaf is rendered in from release.sh's
+    // install.sh checks the download against the full designated requirement, identifier and
+    // certificate leaf, not the certificate's name. The leaf is rendered in from release.sh's
     // SIGNER_SHA1 at release time; the committed copy carries the same value, so a checkout's
     // installer and a published one refuse the same things.
     const sha1 = read('scripts/release.sh').match(/^SIGNER_SHA1="([0-9A-F]{40})"$/m)?.[1];
@@ -330,7 +330,7 @@ describe('the release overlay', () => {
   it('signs with the identity the installer and the dev build both expect', () => {
     // The Accessibility grant is per signature. The dev build (`scripts/dev-bundle.sh`), the
     // release and the installer's refusal must name one identity, or a tester who used a dev
-    // build loses the grant on install — or the installer refuses every real release.
+    // build loses the grant on install, or the installer refuses every real release.
     const identity = releaseConf.bundle.macOS.signingIdentity;
     expect(identity).toBe('Dibs Signing');
     expect(read('scripts/install.sh')).toContain(`DIBS_SIGNER="${identity}"`);
@@ -343,15 +343,15 @@ describe('the release overlay', () => {
     expect(Object.keys(releaseConf)).toEqual(['bundle']);
     expect(releaseConf.bundle.createUpdaterArtifacts).toBe(true);
     // Hardened runtime off, matching the build the user runs (`codesign -dvv` reports
-    // `flags=0x0(none)` on it). Turning it on is a real change — `osascript` children that drive
-    // System Events need `com.apple.security.automation.apple-events` under it — and belongs in
+    // `flags=0x0(none)` on it). Turning it on is a real change, `osascript` children that drive
+    // System Events need `com.apple.security.automation.apple-events` under it, and belongs in
     // a change that can be tested in the signed app, not in a packaging overlay.
     expect(releaseConf.bundle.macOS.hardenedRuntime).toBe(false);
   });
 
   it('is the only place updater artifacts are switched on', () => {
-    // In tauri.conf.json this would make every `tauri build` — including `dev-bundle.sh`'s
-    // `--debug` one, which is `./run.sh signed` — fail at the end for want of the updater's
+    // In tauri.conf.json this would make every `tauri build`, including `dev-bundle.sh`'s
+    // `--debug` one, which is `./run.sh signed`, fail at the end for want of the updater's
     // private key, which lives on one Mac and is not in the environment of a dev build.
     expect(tauriConf.bundle.createUpdaterArtifacts).toBeUndefined();
     expect(tauriConf.bundle.macOS.signingIdentity).toBeUndefined();

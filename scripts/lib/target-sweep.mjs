@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * target-sweep.mjs — keep what recent builds in a cargo target directory used, and delete the rest.
+ * target-sweep.mjs, keep what recent builds in a cargo target directory used, and delete the rest.
  *
  *   node scripts/lib/target-sweep.mjs record TARGET LABEL [FILE]
  *       Read cargo's `--message-format=json` output (FILE, or stdin) and write the unit hashes it
@@ -12,12 +12,12 @@
  *       examples/, and its directories in build/ and .fingerprint/, in each profile directory a live
  *       set names. Delete incremental/ too: the targets this is for build with CARGO_INCREMENTAL=0.
  *       Refuses (exit 3, nothing deleted) unless, for each label in --require, a live set of the last
- *       N days carries it — so a target whose clippy units nobody has recorded yet does not lose them
+ *       N days carries it, so a target whose clippy units nobody has recorded yet does not lose them
  *       to a sweep after a test run. Nothing modified in the last M minutes (default 60) is touched.
  *
  * Why the lists come from cargo: a stale artifact and a fresh one look the same on disk. Cargo
- * leaves every older build of a unit where it was — a version bump, a Cargo.lock change, a profile
- * or feature change each start a new set and never delete the last — so a target directory only
+ * leaves every older build of a unit where it was, a version bump, a Cargo.lock change, a profile
+ * or feature change each start a new set and never delete the last, so a target directory only
  * grows. Modification times cannot tell a unit nobody uses from a dependency built months ago and
  * used every day, and access times cannot either (on macOS a read updates atime only when it is
  * older than mtime, measured 2026-10-29). Cargo's `compiler-artifact` and `build-script-executed`

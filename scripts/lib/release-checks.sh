@@ -1,4 +1,4 @@
-# Sourced by scripts/release.sh. Functions only — sourcing this runs nothing.
+# Sourced by scripts/release.sh. Functions only, sourcing this runs nothing.
 #
 # `check_app` is the gate every artefact passes before release.sh prints a publish command: the
 # .app the build produced, the copy unpacked from the updater tarball, the copy unpacked from the
@@ -47,7 +47,7 @@ check_app() {
     case " $archs " in
       *" $arch "*) ;;
       *)
-        _check_fail "the executable is '${archs:-unreadable}' and has no $arch slice — an $( [ "$arch" = x86_64 ] && echo Intel || echo 'Apple silicon') Mac could not run this"
+        _check_fail "the executable is '${archs:-unreadable}' and has no $arch slice, an $( [ "$arch" = x86_64 ] && echo Intel || echo 'Apple silicon') Mac could not run this"
         return 1
         ;;
     esac
@@ -59,7 +59,7 @@ check_app() {
     { _check_fail "the code signature does not verify: $verify_out"; return 1; }
   echo "ok: codesign --verify --deep --strict"
 
-  # `--verify` accepts an ad-hoc signature — it is a valid signature, just not anyone's — so the
+  # `--verify` accepts an ad-hoc signature, it is a valid signature, just not anyone's, so the
   # authority is checked separately. Ad-hoc is what `tauri build` produces without an identity,
   # and it installs and runs with paste-back silently gone.
   local details authority
@@ -82,7 +82,7 @@ check_app() {
   case "$requirement" in
     *"certificate leaf = H\"$want\""*) ;;
     *)
-      _check_fail "its designated requirement is '${requirement:-none}', not the certificate $sha1 every installed copy was granted Accessibility under — they would all refuse it as an update"
+      _check_fail "its designated requirement is '${requirement:-none}', not the certificate $sha1 every installed copy was granted Accessibility under, they would all refuse it as an update"
       return 1
       ;;
   esac

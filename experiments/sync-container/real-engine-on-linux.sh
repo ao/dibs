@@ -7,14 +7,14 @@
 # WHAT THIS ANSWERS THAT run.sh DOES NOT
 #
 #   `run.sh` measures the DESIGN against `model/`, a zero-dependency executable model. This script
-#   compiles and runs `src-tauri/src/sync/**` — the product's own code — on Linux, with no webkit,
+#   compiles and runs `src-tauri/src/sync/**`, the product's own code, on Linux, with no webkit,
 #   no GTK, no AppKit and no Mac. The engine's portability is not asserted here; it is the thing the
 #   image build either demonstrates or fails on.
 #
 #   It also previews the one change this wave could not make. `src-tauri/src/lib.rs` is
 #   orchestrator-owned and does not yet declare `pub mod sync;`, so the engine is not currently
 #   compiled as part of a library at all. The generated crate root here DOES declare it, and the
-#   test binaries are rewritten to reach the module through the library rather than by `#[path]` —
+#   test binaries are rewritten to reach the module through the library rather than by `#[path]`,
 #   which is exactly the edit that lands when that one line does. So this lane runs the engine in
 #   its destination shape, not in the shape the lease forced.
 #
@@ -62,7 +62,7 @@ trap 'rm -rf "$CTX"' EXIT
 mkdir -p "$CTX/engine/src" "$CTX/engine/tests"
 
 # Copied out of the worktree rather than mounted into the build, because a build that can write to
-# the worktree is a build that can surprise you — which is the lesson
+# the worktree is a build that can surprise you, which is the lesson
 # `verify-real-crate-on-linux.sh` records paying for.
 cp -R "$TAURI/src/sync" "$CTX/engine/src/sync"
 ok "copied src/sync ($(find "$CTX/engine/src/sync" -name '*.rs' | wc -l | tr -d ' ') files)"
@@ -128,11 +128,11 @@ fi
 # (`src-tauri/tests/architecture.rs:96-103` records paying for exactly that).
 step "the engine must not import a platform crate"
 # Comment lines are stripped first. The module names several of these in prose, deliberately, and
-# a lint that punishes writing down the rule it enforces is worse than no lint —
+# a lint that punishes writing down the rule it enforces is worse than no lint:
 # `src-tauri/tests/architecture.rs:96-103` records paying for exactly that mistake.
 #
 # NOT `code_only | grep -q`. Under `set -o pipefail`, `grep -q` closes the pipe on its first match,
-# the upstream grep dies of SIGPIPE, and the PIPELINE reports failure — so a probe that found what
+# the upstream grep dies of SIGPIPE, and the PIPELINE reports failure, so a probe that found what
 # it was looking for reads as a probe that failed. That cost this script one run.
 CODE="$CTX/code-only.txt"
 find "$CTX/engine/src/sync" -name '*.rs' -exec cat {} + \
@@ -146,7 +146,7 @@ n="$(grep -cE "(pub )?use (age|sha2|serde)(::|;)" "$CODE" || true)"
 if [ "$n" -gt 0 ]; then
   ok "positive control: the probe finds the $n crates the engine does use"
 else
-  bad "positive control failed — the import probe above proves nothing"
+  bad "positive control failed: the import probe above proves nothing"
 fi
 step "and must name no platform conditional"
 n="$(grep -cE 'cfg\((target_os|target_vendor|windows|unix)' "$CODE" || true)"
@@ -160,21 +160,21 @@ fi
 # --------------------------------------------------------------------------------------------------
 # DIBS-M66 CRITERION 6'S PURITY LINT, RUN HERE BECAUSE IT HAS NOWHERE ELSE TO LIVE YET.
 #
-# The criterion wants this as a Rust test, and that test belongs in `src-tauri/tests/architecture.rs`
-# — which is orchestrator-owned, so this wave could not write it. Until it exists, the engine's
+# The criterion wants this as a Rust test, and that test belongs in `src-tauri/tests/architecture.rs`,
+# which is orchestrator-owned, so this wave could not write it. Until it exists, the engine's
 # purity is an unverified convention: one commit adding `SystemTime::now()` to `merge.rs` would pass
 # every gate the repository has. This probe is the stand-in, and it is deliberately STRICTER than the
 # criterion.
 #
-#   THE CRITERION'S OWN LIST IS NOT ENOUGH. It names five symbols — SystemTime, Instant::now,
-#   Utc::now, std::fs, tokio::fs — and catches none of this module's real impure edges: `OsRng` and
+#   THE CRITERION'S OWN LIST IS NOT ENOUGH. It names five symbols, SystemTime, Instant::now,
+#   Utc::now, std::fs, tokio::fs, and catches none of this module's real impure edges: `OsRng` and
 #   `rand::` (identity generation), `uuid::Uuid::now_v7` (already a feature in the manifest),
 #   `std::process::Command`, and `keyring`. A lint that passes over `Uuid::now_v7()` certifies an
 #   impure merge. The extended list is a proposed spec amendment, flagged and not taken.
 #
 #   AND ONE THING NO TEXTUAL LINT CAN DO, which is why the exclusion below is named rather than
 #   quietly widened: `crypto.rs`'s `SyncIdentity::generate()` draws from the OS RNG THROUGH `age`, so
-#   the only token to match is `generate` — a word no lint can ban. That function is the one impure
+#   the only token to match is `generate`, a word no lint can ban. That function is the one impure
 #   thing above the seam and it is documented in its own file.
 #
 # The walk covers the DIRECTORY and excludes exactly one subdirectory, `backend/`, which is the shape
@@ -200,7 +200,7 @@ find "$CTX/engine/src/sync/backend" -name '*.rs' -exec cat {} + \
 if [ "$(grep -cF 'std::fs' "$IMPURE" || true)" -gt 0 ]; then
   ok "positive control: std::fs IS found behind the seam, so the probe can see it"
 else
-  bad "positive control failed — the purity probe above proves nothing"
+  bad "positive control failed: the purity probe above proves nothing"
 fi
 
 cp "$HERE/Dockerfile.real-engine" "$CTX/Dockerfile"
@@ -216,14 +216,14 @@ cp "$CTX/build.log" /tmp/dibs-engine-build.log
 # THE EXIT STATUS, NOT THE EXISTENCE OF THE TAG, and the difference cost this lane a false ALL GREEN.
 #
 # The guard here used to be `if ! docker image inspect "$IMAGE"`. That asks "is there an image called
-# dibs-sync-engine?", and after any previous successful run the answer is yes FOREVER — a failed
+# dibs-sync-engine?", and after any previous successful run the answer is yes FOREVER, a failed
 # build leaves the old tag exactly where it was. So when `cargo clippy` failed inside the build with
 # exit 101, this script sailed straight past it, ran the scenarios against the PREVIOUS image, and
 # printed ALL GREEN over a build that had failed. It was caught only because the runtime re-run
-# below reported 169 tests while the build log of the same run reported 172 — a three-test
+# below reported 169 tests while the build log of the same run reported 172, a three-test
 # disagreement between two numbers that have to be the same number.
 if [ "$build_status" -ne 0 ]; then
-  bad "the image did not build (exit $build_status) — the engine does not compile, does not pass its tests, or does not pass clippy on Linux"
+  bad "the image did not build (exit $build_status), the engine does not compile, does not pass its tests, or does not pass clippy on Linux"
   grep -E "^#[0-9]+ [0-9.]+ (error|warning|test result)|^ERROR" "$CTX/build.log" | tail -30 | sed 's/^/        /'
   echo "    full log: /tmp/dibs-engine-build.log"
   exit 1
@@ -233,7 +233,7 @@ fi
 #
 # `docker build` prints `CACHED` instead of re-running a layer whose inputs are unchanged, and a
 # cached layer's original output is NOT in this build's log. The previous version grepped the log for
-# `test result:` and then printed its green sentence UNCONDITIONALLY — so on a cached build it
+# `test result:` and then printed its green sentence UNCONDITIONALLY, so on a cached build it
 # printed nothing and claimed everything. The check has to name the TEST LAYER and not merely find
 # the word CACHED anywhere: the base image, the `rustup component add` and the `useradd` layers are
 # cached on every run after the first, so "any layer cached" is true essentially always.
@@ -249,7 +249,7 @@ fi
 #
 # The image keeps the sources and the target directory, so the suite and clippy both re-run here in
 # seconds. The counts are then compared against a census of `#[test]` attributes in the context that
-# was just copied — which is what makes this self-evidencing rather than self-reporting. A stale
+# was just copied, which is what makes this self-evidencing rather than self-reporting. A stale
 # image, a cache key that is wrong, or a tag pointing at a previous build all show up as a count
 # mismatch instead of as a green sentence.
 step "the engine's tests and clippy, re-run from the built image and checked against the sources"
@@ -263,7 +263,7 @@ docker run --rm "$IMAGE" cargo test -j 2 --offline > "$CTX/run-tests.log" 2>&1
 test_status=$?
 RESULTS="$(grep -oE "test result: (ok|FAILED)\. [0-9]+ passed; [0-9]+ failed[^\"]*" "$CTX/run-tests.log")"
 if [ -z "$RESULTS" ]; then
-  bad "the suite produced no 'test result:' line at all — nothing was measured"
+  bad "the suite produced no 'test result:' line at all, nothing was measured"
   sed -n '1,40p' "$CTX/run-tests.log" | sed 's/^/        /'
 else
   printf '%s\n' "$RESULTS" | sed 's/^/        /'
@@ -276,7 +276,7 @@ else
     bad "THE IMAGE DOES NOT MATCH THE SOURCES: $passed tests ran, the copied sources declare $((expected_unit + expected_nest))"
     echo "        a stale tag, a wrong cache key, or a build that failed without being noticed" | sed 's/^/ /'
   else
-    ok "$passed tests passed, 0 failed, and the count matches the sources — on Linux, with no webkit, no GTK and no Mac"
+    ok "$passed tests passed, 0 failed, and the count matches the sources, on Linux, with no webkit, no GTK and no Mac"
   fi
 fi
 
@@ -358,7 +358,7 @@ step "a cloned Mac cannot destroy the original's sealed segment"
 #
 # It simply re-ran `studio` against a volume that already held studio's segment, and expected the
 # publish to collide. It did not: `publish::next_segment` reads the NEST rather than local state, so
-# the second run correctly allocated `log-000001` and published it. That is the feature working —
+# the second run correctly allocated `log-000001` and published it. That is the feature working,
 # and it meant the step asserted nothing about the EEXIST path while appearing to.
 #
 # The collision has to be constructed. `clone_collision` takes the hardware id of a device that has
@@ -369,7 +369,7 @@ sha_of_segments() {
     sh -c 'find /nest/dibs/devices -name "log-*.age" | sort | xargs sha256sum' 2>/dev/null
 }
 before_sha="$(sha_of_segments)"
-if [ -z "$before_sha" ]; then bad "no sealed segments to protect — the scenario did not run"; fi
+if [ -z "$before_sha" ]; then bad "no sealed segments to protect, the scenario did not run"; fi
 if run_phase clone clone_collision "HW-STUDIO-0001" 0 > "$CTX/clone.log" 2>&1; then
   ok "the clone's publish was refused and the segment survived"
   grep -E "^colliding |^outcome: |^verified: " "$CTX/clone.log" | sed 's/^/        /'
@@ -438,6 +438,6 @@ fi
 
 docker volume rm "$VOLUME" > /dev/null 2>&1
 printf '\n'
-if [ "$fail" -eq 0 ]; then printf '\033[32mALL GREEN\033[0m — the real engine, not the model.\n'
+if [ "$fail" -eq 0 ]; then printf '\033[32mALL GREEN\033[0m: the real engine, not the model.\n'
 else printf '\033[31mFAILURES ABOVE\033[0m\n'; fi
 exit $fail

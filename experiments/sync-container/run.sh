@@ -4,7 +4,7 @@
 #   ./experiments/sync-container/run.sh            # everything, about 90 seconds after the build
 #   ./experiments/sync-container/run.sh converge   # one experiment by name
 #
-# WHAT THIS PROVES AND WHAT IT DOES NOT — the short version; the long version is in README.md and a
+# WHAT THIS PROVES AND WHAT IT DOES NOT, the short version; the long version is in README.md and a
 # condensed version is printed at the end of every run, on purpose, so a green log cannot be quoted
 # without it:
 #   * There is NO sync code in Dibs. 21 specs, all `missing`, zero lines. Everything below runs
@@ -41,7 +41,7 @@ record() { # record <name> <exit code>
   fi
 }
 
-dkr() { # dkr <volume> <args...>   — one short-lived container, repo read-only, non-root
+dkr() { # dkr <volume> <args...>: one short-lived container, repo read-only, non-root
   local vol="$1"; shift
   docker run --rm --user "$AS_USER" -v "$vol:/nest" -v "$REPO:/repo:ro" "$IMAGE" "$@"
 }
@@ -71,7 +71,7 @@ build() {
   docker build -q -t "$IMAGE" "$HERE" >/dev/null
   local code=$?
   if [ $code -ne 0 ]; then
-    echo "    the image did not build — nothing below can run"
+    echo "    the image did not build, nothing below can run"
     record "build" $code
     return $code
   fi
@@ -93,7 +93,7 @@ provenance() {
 
 # EXPERIMENT 2 in the brief's numbering: diverge, then converge.
 converge() {
-  note "EXPERIMENT 1  DIVERGE AND CONVERGE — two devices write concurrently, a third process asserts"
+  note "EXPERIMENT 1  DIVERGE AND CONVERGE, two devices write concurrently, a third process asserts"
   local vol=dibs-nest-converge
   fresh_volume "$vol"
 
@@ -120,7 +120,7 @@ converge() {
 
 # EXPERIMENT 3a: is rename atomic on the shared volume, as another process sees it?
 rename_atomic() {
-  note "EXPERIMENT 2  IS rename(2) ATOMIC ON THE SHARED VOLUME — DIBS-M58 criterion 3"
+  note "EXPERIMENT 2  IS rename(2) ATOMIC ON THE SHARED VOLUME: DIBS-M58 criterion 3"
   local vol=dibs-nest-rename
   fresh_volume "$vol"
   dkr_bg mag-watch "$vol" fs rename-watcher --nest /nest --device "$DEV_A" --seconds 10 --expect-bytes 4194304
@@ -133,7 +133,7 @@ rename_atomic() {
 
 # EXPERIMENT 3b: what does a reader see in the middle of an append?
 midwrite() {
-  note "EXPERIMENT 3  WHAT A READER SEES MID-APPEND — DIBS-496 criterion 9, through a real filesystem"
+  note "EXPERIMENT 3  WHAT A READER SEES MID-APPEND: DIBS-496 criterion 9, through a real filesystem"
   local vol=dibs-nest-midwrite
   fresh_volume "$vol"
   dkr_bg mag-read "$vol" fs midwrite-reader --nest /nest --device "$DEV_A" --seconds 6
@@ -146,7 +146,7 @@ midwrite() {
 
 # EXPERIMENT 3c: SIGKILL in the middle of a publish.
 killmidwrite() {
-  note "EXPERIMENT 4  SIGKILL MID-PUBLISH — DIBS-M58 criteria 4 and 5"
+  note "EXPERIMENT 4  SIGKILL MID-PUBLISH: DIBS-M58 criteria 4 and 5"
   local vol=dibs-nest-kill
   fresh_volume "$vol"
   echo "  a device writes a log first, so 'the reader returns what it returned before' means something"
@@ -165,7 +165,7 @@ killmidwrite() {
 
 # EXPERIMENT 3d: case sensitivity, in the container AND on this host.
 case_probe() {
-  note "EXPERIMENT 5  CASE SENSITIVITY — the one filesystem property a container gets WRONG"
+  note "EXPERIMENT 5  CASE SENSITIVITY: the one filesystem property a container gets WRONG"
   local vol=dibs-nest-case
   fresh_volume "$vol"
   dkr "$vol" fs case --nest /nest | sed 's/^/    /'
@@ -185,14 +185,14 @@ case_probe() {
     echo "    HOST IS CASE-INSENSITIVE: one object, two names, and the first write's bytes are gone."
     echo "    A container CANNOT reproduce this, so lowercase-only naming must be a LINT, not a test."
   else
-    echo "    host is case-sensitive (an unusual macOS volume) — note it, because the default is not."
+    echo "    host is case-sensitive (an unusual macOS volume), note it, because the default is not."
   fi
   rm -rf "$hostdir"
 }
 
 # EXPERIMENT 7: the one object two devices write.
 registry() {
-  note "EXPERIMENT 7  THE ONE OBJECT TWO DEVICES WRITE — meta/devices.json.age"
+  note "EXPERIMENT 7  THE ONE OBJECT TWO DEVICES WRITE, meta/devices.json.age"
   echo "  DIBS-M56 criterion 5 marks meta/ as the one writable prefix on which a second writer is"
   echo "  possible; DIBS-M69:50-51 calls it 'the one shared-write path in the whole design'. Three"
   echo "  shapes, 8 registrations per device, two devices, one volume each."
@@ -210,9 +210,9 @@ registry() {
     else
       # A lost write here is the FINDING, not a harness failure. It is recorded as a measurement.
       if [ "$code" -ne 0 ]; then
-        RESULTS+=("MEASURED  registry.$mode lost registrations — expected, and it is the finding")
+        RESULTS+=("MEASURED  registry.$mode lost registrations: expected, and it is the finding")
       else
-        RESULTS+=("MEASURED  registry.$mode lost none in this run — the race window did not open")
+        RESULTS+=("MEASURED  registry.$mode lost none in this run, the race window did not open")
       fi
       ran=$((ran + 1))
     fi
@@ -222,7 +222,7 @@ registry() {
 
 # EXPERIMENT 8: reordered visibility between FILES, which a container reproduces exactly.
 reorder() {
-  note "EXPERIMENT 6  REORDERED VISIBILITY — the one daemon behaviour a container CAN model"
+  note "EXPERIMENT 6  REORDERED VISIBILITY: the one daemon behaviour a container CAN model"
   local vol=dibs-nest-reorder
   fresh_volume "$vol"
   dkr "$vol" fs reorder --nest /nest --device "$DEV_A" --order 3,1,2 | sed 's/^/    /'
@@ -262,14 +262,14 @@ WHAT A GREEN RUN ABOVE DOES NOT PROVE. Read this before quoting any of it.
    does not exist.)
 3. IT SAYS NOTHING ABOUT THE CRYPTO. Nothing above is encrypted. `age` is not yet
    a dependency of src-tauri. chunk.rs models ONE property of the encryption
-   layer — the 64 KiB chunk boundary — because that property decides whether an
+   layer, the 64 KiB chunk boundary, because that property decides whether an
    acceptance criterion is satisfiable. It models no cipher and no key exchange.
 4. IT SAYS NOTHING ABOUT THE KEYCHAIN, a real global hotkey, a phone, code
    signing, TCC, or the recovery-phrase screen a human has to read.
 5. CASE SENSITIVITY IS BACKWARDS IN HERE. The container filesystem is
    case-sensitive; a default APFS volume is not. Experiment 5 measures both.
 6. THE MODEL'S MERGE IS NOT THE PRODUCT'S MERGE. Where the specs leave a rule
-   undefined the model picks one and SAYS SO in its output — a pin above a
+   undefined the model picks one and SAYS SO in its output, a pin above a
    tombstone, a flavour conflict, the alias namespace. Those lines are gaps in
    the specification, not results.
 ================================================================================

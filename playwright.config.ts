@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * Tier 1 — Gherkin over `npm run dev:web`, in a real browser.
+ * Tier 1: Gherkin over `npm run dev:web`, in a real browser.
  *
  * `40-validation/strategy.md` §7 is the contract this file implements; every
  * number below cites the item it satisfies. Run it with `npm run test:web`
@@ -25,7 +25,7 @@ export default defineConfig({
 
   // Results, traces and the failure screenshots of §2 of the screenshot policy.
   // `/tmp-*` is already gitignored at `.gitignore:40`, so nothing here can be
-  // swept into somebody else's commit — which is the hazard `AGENTS.md` §1.9
+  // swept into somebody else's commit, which is the hazard `AGENTS.md` §1.9
   // exists for. The policy's preferred home is `features/__traces__/`; that
   // needs a `.gitignore` line this stream does not own (see FINDINGS).
   outputDir: './tmp-tier1/results',
@@ -84,7 +84,7 @@ export default defineConfig({
     // the one it takes. `reduce` is the floor at `src/ui/tokens.css:493-501`.
     //
     // Inside `contextOptions`: a top-level `reducedMotion` in `use` is not a Playwright test
-    // option (1.61's types reject it) and was dropped without a word — so until 2026-10-19
+    // option (1.61's types reject it) and was dropped without a word, so until 2026-10-19
     // this suite ran with motion *on*, whatever this comment said.
     contextOptions: { reducedMotion: 'reduce' },
     // The trace artefact of screenshot-policy §2: written on failure, read by a
@@ -98,7 +98,7 @@ export default defineConfig({
    * Port 1425, not 1420.
    *
    * `vite.config.ts` pins 1420 with `strictPort`, and another stream commonly
-   * has a dev server there already — `lsof -iTCP:1420 -sTCP:LISTEN` found one
+   * has a dev server there already: `lsof -iTCP:1420 -sTCP:LISTEN` found one
    * while this file was being written. Taking a port of our own means the suite
    * neither fights that server nor silently tests whatever checkout it was
    * started from.

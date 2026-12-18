@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/chaos.sh [--known] — the chaos suites (src-tauri/tests/chaos_*.rs) at full strength.
+# scripts/chaos.sh [--known]: the chaos suites (src-tauri/tests/chaos_*.rs) at full strength.
 #
 # Meant for the EC2 Linux builder, never this Mac (heavy, and it fills a filesystem):
 #
@@ -8,8 +8,8 @@
 #   scripts/ec2/builder.sh run "DIBS_CHAOS_SEED=123 scripts/chaos.sh"   # replay a failure
 #
 # The ordinary `cargo test` already runs every fast chaos test at a small scale. This turns the
-# knobs up — hundreds of SIGKILLs instead of eight, hundreds of damage shapes, a ten-second
-# clipboard storm — and runs the `#[ignore]`d tests, which need the builder's 16 MB tmpfs at
+# knobs up, hundreds of SIGKILLs instead of eight, hundreds of damage shapes, a ten-second
+# clipboard storm, and runs the `#[ignore]`d tests, which need the builder's 16 MB tmpfs at
 # /mnt/tiny (the disk-full tests) or measure the process itself (resident memory). Every random
 # choice is seeded and the seed printed as `[chaos] …: DIBS_CHAOS_SEED=<n>`; set it to replay.
 #

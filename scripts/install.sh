@@ -3,8 +3,8 @@
 #
 #   curl -fsSL https://github.com/ao/dibs-homebrew-tap/releases/latest/download/install.sh | bash
 #
-# Every update after this one arrives through Dibs itself — About → Check for updates, or the
-# banner it shows when a new version exists — so this runs once per Mac.
+# Every update after this one arrives through Dibs itself, About → Check for updates, or the
+# banner it shows when a new version exists, so this runs once per Mac.
 #
 # This installs 0.5.1 and later: the bundle and release asset share one basename, "Dibs.app"
 # inside "Dibs.zip". An older DIBS_VERSION is refused by the signature check below, which names
@@ -13,7 +13,7 @@
 #
 # ── Why a script and not "download the DMG" ──────────────────────────────────────────────────
 # Dibs is signed with a self-signed identity ("Dibs Signing") and is not notarised, because that
-# needs a paid Apple Developer ID. Gatekeeper rejects such an app — but only a copy carrying the
+# needs a paid Apple Developer ID. Gatekeeper rejects such an app, but only a copy carrying the
 # `com.apple.quarantine` flag, and only apps that opt in set that flag: browsers, Mail, AirDrop,
 # Homebrew. `curl` does not. So a copy fetched here opens normally, where the same file
 # downloaded in Safari would be refused. docs/distribution.md has the whole argument and the
@@ -22,19 +22,19 @@
 # ── What it does, in this order, and why the order is the point ──────────────────────────────
 #   1. checks this Mac runs a macOS the app supports                     (nothing touched yet)
 #   2. works out which release it is installing                       (nothing touched yet)
-#   3. picks the install directory — where a copy of this app (bundle id com.ataiva.dibs) already
-#      is, and never where only something else of that name is — and refuses if the "Dibs.app"
+#   3. picks the install directory, where a copy of this app (bundle id com.ataiva.dibs) already
+#      is, and never where only something else of that name is, and refuses if the "Dibs.app"
 #      already there is not this app: an unrelated app is never moved   (nothing touched yet)
 #   4. asks AppKit which copies of the app are running; a failure to ask is a refusal, never
 #      "none are running"                                             (nothing touched yet)
-#   5. downloads the app and the release's SHA256SUMS — from one release, its tag resolved once —
+#   5. downloads the app and the release's SHA256SUMS, from one release, its tag resolved once,
 #      into a temp dir                                                  (nothing touched yet)
-#   6. VERIFIES THE CHECKSUM, then the signature against the full designated requirement —
-#      identifier AND certificate — not the certificate's name         (nothing touched yet)
-#   7. stages the new app beside the old one, moves the old one aside, renames the new one in —
-#      each step reversed if the next one fails — and only then moves the old one to the Trash.
+#   6. VERIFIES THE CHECKSUM, then the signature against the full designated requirement,
+#      identifier AND certificate, not the certificate's name         (nothing touched yet)
+#   7. stages the new app beside the old one, moves the old one aside, renames the new one in,
+#      each step reversed if the next one fails, and only then moves the old one to the Trash.
 #      The running copy keeps running.
-#   8. only once the new copy is in place, quits the old one gracefully — never kill -9 — and
+#   8. only once the new copy is in place, quits the old one gracefully, never kill -9, and
 #      opens the new one, then prints the one step no script can do: granting Accessibility.
 # So a failure at any step leaves a working copy running, and says where every copy is.
 # Never sudo: /Applications if this account can write there, else ~/Applications.
@@ -42,7 +42,7 @@
 # ── Settings (environment) ───────────────────────────────────────────────────────────────────
 #   DIBS_VERSION=0.5.1    install that release instead of the latest
 #   DIBS_INSTALL_DIR=…    install there instead of choosing /Applications or ~/Applications
-#   DIBS_NO_LAUNCH=1      install, but neither quit a running copy nor open the new one —
+#   DIBS_NO_LAUNCH=1      install, but neither quit a running copy nor open the new one,
 #                              the running copy stays the previous version until it is reopened
 #   DIBS_BASE=…           where releases live. The default below is rewritten by
 #                              scripts/release.sh from tauri.conf.json, so a published copy
@@ -63,7 +63,7 @@ DIBS_MIN_MACOS="13.0"
 # signature, so a copy signed by anything else would install fine and silently lose paste-back.
 DIBS_SIGNER="Dibs Signing"
 DIBS_BUNDLE_ID="com.ataiva.dibs"
-# The certificate itself — its SHA-1, lowercase, as a designated requirement spells it. The name
+# The certificate itself: its SHA-1, lowercase, as a designated requirement spells it. The name
 # alone is not enough: a "Dibs Signing" recreated on another Mac has the same name and a different
 # key. Rendered in by scripts/release.sh from its SIGNER_SHA1; the in-app updater and release.sh's
 # own gate pin the same requirement.
@@ -112,7 +112,7 @@ osa() { /usr/bin/osascript "$@"; }
 # same one. DIBS_VERSION names it. Otherwise GitHub's `latest` is resolved once, here, to the tag
 # it redirects to: fetching each file through `latest` was two redirects, and a release published
 # between them paired one release's zip with the next one's SHA256SUMS. A base with no
-# redirect to read — a release on disk (`file://`), or a request that failed — keeps `latest`, and
+# redirect to read, a release on disk (`file://`), or a request that failed, keeps `latest`, and
 # the download right after it says what is wrong. The tag is only ever put back under DIBS_BASE,
 # and only if it looks like one, so the redirect cannot send the download anywhere else.
 release_download() {
@@ -144,7 +144,7 @@ release_download() {
 # never on spaces: a user-selected parent folder may contain them.
 #
 # Its failure is the caller's to handle, and the caller refuses: this used to end in `|| true`,
-# which turned "could not ask" into "nothing is running" — and a copy running from the very path
+# which turned "could not ask" into "nothing is running", and a copy running from the very path
 # being replaced would then never be quit.
 running_copies() {
   osa -l JavaScript -e "
@@ -195,7 +195,7 @@ install_dir() {
   fi
 }
 
-# Ask one process to quit the way the menu bar's Quit does — AppKit's terminate, addressed by
+# Ask one process to quit the way the menu bar's Quit does: AppKit's terminate, addressed by
 # pid, so the app's own shutdown runs. Then wait. Never a signal: SIGTERM runs no destructors in
 # this app, and SIGKILL could land mid-write.
 quit_and_wait() {
@@ -217,7 +217,7 @@ quit_and_wait() {
 #
 # Both out-parameters are null. Measured on macOS 26.7.1: passing a JXA `Ref()` for either the
 # resulting URL or the error makes osascript segfault (exit 139) as soon as NSFileManager writes
-# to it — on failure *and* on success — so the reason for a refusal cannot be read back, and
+# to it, on failure *and* on success, so the reason for a refusal cannot be read back, and
 # this script never relies on knowing where in the Trash a copy went.
 trash() {
   osa -l JavaScript - "$1" <<'JXA' >/dev/null
@@ -247,8 +247,8 @@ main() {
   zip="$NEW_ZIP"
   product="${app%.app}"
 
-  # Where it goes. An existing copy of this app decides — replacing it in place keeps the Dock,
-  # Login Items and anything else that points at that path — and otherwise /Applications if this
+  # Where it goes. An existing copy of this app decides, replacing it in place keeps the Dock,
+  # Login Items and anything else that points at that path, and otherwise /Applications if this
   # account can write there, else ~/Applications (`install_dir`). Never sudo: a script piped into
   # bash asking for an administrator password is exactly what a user should refuse.
   local dest_choice dest
@@ -263,7 +263,7 @@ main() {
   local target="${dest%/}/$app"
 
   # Only this app is ever replaced. Something else that happens to be called "Dibs.app" is
-  # the user's, and this script does not move it, rename it or trash it — nor a symlink of that
+  # the user's, and this script does not move it, rename it or trash it, nor a symlink of that
   # name, whose target the identity check below would read and the moves would not touch.
   [ ! -L "$target" ] ||
     die "$target is a symbolic link, not an app. This script only ever replaces a real $app, so it has not touched the link or what it points to. Nothing was changed."
@@ -341,12 +341,12 @@ EOF
     die "$dest is not writable by this account, and this script never uses sudo. Move $target to the Trash yourself (or ask an administrator to), then run this again. Nothing was changed."
   fi
 
-  # The replacement, as renames that can each be undone — and the running copy, if any, keeps
+  # The replacement, as renames that can each be undone, and the running copy, if any, keeps
   # running until the new one is in place.
   #   a. stage the new app beside the target, so the final step is a rename on one volume;
   #   b. move the old one aside;
   #   c. rename the new one in (on failure, the old one goes back);
-  #   d. move the old one to the Trash — the only step that cannot be undone from here, which
+  #   d. move the old one to the Trash, the only step that cannot be undone from here, which
   #      is why it comes after the new copy is safely in place.
   local work="$dest/.dibs-install-$$"
   step "Installing to $target"
@@ -380,7 +380,7 @@ EOF
     fi
   fi
   rmdir "$work" 2>/dev/null || true
-  # Only now is the old copy asked to quit — it has been running from its moved bundle while
+  # Only now is the old copy asked to quit, it has been running from its moved bundle while
   # the new one went in. If it will not quit, the new one is installed and the user is told
   # exactly that, rather than left with neither. With DIBS_NO_LAUNCH nothing would reopen it,
   # so it is not quit at all: quitting and not opening is how a user ends up with no copy running.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mac-js-tests.mjs — the release gate's check of the script tests only macOS can run.
+ * mac-js-tests.mjs, the release gate's check of the script tests only macOS can run.
  *
  *   node scripts/lib/mac-js-tests.mjs files                               the test files, one per line
  *   node scripts/lib/mac-js-tests.mjs check MAC_VITEST_JSON LINUX_VITEST_JSON MIN

@@ -2,8 +2,8 @@
 /**
  * `scripts/oss/licences.mjs`: every dependency's licence is either plainly compatible with the
  * GPL-3.0 Dibs is published under, or decided by the owner, before any of it ships. What
- * it must never do is call an incompatible licence compatible — one bad term inside an AND, a
- * licence it has never heard of, an empty field — or wave a dependency through on a decision made
+ * it must never do is call an incompatible licence compatible, one bad term inside an AND, a
+ * licence it has never heard of, an empty field, or wave a dependency through on a decision made
  * for a different licence, or on an inventory taken from different lock files, or from one half of
  * a universal binary (review I-2: a crate only the Intel half reaches ships in every release too).
  */

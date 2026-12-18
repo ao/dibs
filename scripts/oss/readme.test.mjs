@@ -2,8 +2,8 @@
 /**
  * The README is the first thing a stranger reads, so a stale claim there is the most expensive kind
  * (AGENTS.md, "Documents"). Each fact the Transparency section states is pinned here to the code that
- * enforces it — the signing certificate to release.sh and install.sh, the update key to
- * tauri.conf.json, the data folder to data_dir.rs and tauri.conf.json's bundle id — so changing one
+ * enforces it, the signing certificate to release.sh and install.sh, the update key to
+ * tauri.conf.json, the data folder to data_dir.rs and tauri.conf.json's bundle id, so changing one
  * without the other fails. And the network list has one home, docs/privacy.md, generated from
  * src-tauri/src/privacy/: the README links it and names no host, so the two cannot disagree.
  */

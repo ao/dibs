@@ -2,12 +2,12 @@
 # Dibs's Linux builds and gates, in the developer's own running devops container.
 #
 #   scripts/devops-container.sh provision        # idempotent: make the container able to build Dibs
-#   scripts/devops-container.sh gates            # clippy, cargo test, tsc, vitest, contracts — on the working tree
+#   scripts/devops-container.sh gates            # clippy, cargo test, tsc, vitest, contracts, on the working tree
 #   scripts/devops-container.sh gates --head     # the same, on `git archive HEAD`
 #   scripts/devops-container.sh run <cmd...>     # any command, in this checkout's copy (npx vitest run …)
 #
 # Why a container at all: on a Mac whose endpoint security software scans every file a host build
-# writes, a cargo target, which is gigabytes of small files, is slow to build and slower to delete. The build happens in the container's own filesystem —
+# writes, a cargo target, which is gigabytes of small files, is slow to build and slower to delete. The build happens in the container's own filesystem,
 # never in its /src bind mount, which is the host's disk.
 #
 # Why *this* container: it is the one the developer runs (`docker run --rm -it -v ~/src:/src

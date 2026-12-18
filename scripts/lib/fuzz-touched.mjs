@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * fuzz-touched.mjs — the fuzz targets a change has to be fuzzed for.
+ * fuzz-touched.mjs, the fuzz targets a change has to be fuzzed for.
  *
  *   node scripts/lib/fuzz-touched.mjs BASE_COMMIT [HEAD]     targets, space-separated, sorted
  *
  * A target is touched when a module it exercises changed (FUZZ_MAP, below, from the table in
  * src-tauri/fuzz/README.md and each target's `use` lines), when its own source or seeds changed,
- * or — all of them — when the fuzz crate itself or one of the app's dependencies changed.
+ * or, all of them, when the fuzz crate itself or one of the app's dependencies changed.
  * `fuzz-touched.test.mjs` keeps FUZZ_MAP and src-tauri/fuzz/Cargo.toml in step.
  *
  * Paths are modules under src-tauri/src: `ai/provider` is `ai/provider.rs` or `ai/provider/`.

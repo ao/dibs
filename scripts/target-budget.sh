@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/target-budget.sh — Dibs's Rust build directories: how big they are, and the rules that
+# scripts/target-budget.sh: Dibs's Rust build directories: how big they are, and the rules that
 # keep them from filling the disk (../dibs-spec/app-docs/superpowers/AGENTS.md, "Build directories and disk").
 #
 #   scripts/target-budget.sh report              every target directory on this machine: size, last
@@ -24,8 +24,8 @@
 #      DIBS_OWNER_WAITING=1;
 #   4. builds with CARGO_TARGET_DIR=$DIBS_MAC_TARGET_DIR ($DIBS_SCRATCH/mac-build/target)
 #      and CARGO_INCREMENTAL=0;
-#   5. records what the build used — cargo's own artifact list, from its JSON messages, which it
-#      turns on (diagnostics still render as usual) — and sweeps the units no recorded build of the
+#   5. records what the build used, cargo's own artifact list, from its JSON messages, which it
+#      turns on (diagnostics still render as usual), and sweeps the units no recorded build of the
 #      last 7 days used (scripts/lib/target-sweep.mjs).
 #   Run it from the worktree whose code you mean to build, exactly as you would run cargo there.
 #   DIBS_SWEEP=dry reports what the sweep would delete; DIBS_SWEEP=0 skips it.
@@ -259,7 +259,7 @@ run_cargo() {
   local run=()
   [ -x "$SLOT" ] && run=("$SLOT")
   if [ "$OS" = Darwin ] && [ "${DIBS_OWNER_WAITING:-0}" != 1 ]; then run=(${run[@]+"${run[@]}"} taskpolicy -b); fi
-  echo "target-budget: cargo $* — in $TARGET, waiting for its lock and a build slot" >&2
+  echo "target-budget: cargo $*, in $TARGET, waiting for its lock and a build slot" >&2
   DIBS_TB_TARGET="$TARGET" locked "$TARGET.lock" ${run[@]+"${run[@]}"} bash "$ROOT/scripts/target-budget.sh" __inner "$@"
 }
 

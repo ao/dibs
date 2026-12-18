@@ -19,7 +19,7 @@
 #     writes only when every suite passed with nothing lost against the baseline, naming the commit.
 #   - a running copy of Dibs: the smoke launch would make it hand over to the new build (below).
 #   - the signing identity missing, ambiguous, or not the certificate every installed copy was
-#     granted Accessibility under (SIGNER_SHA1 below) — or that certificate expired. It prints
+#     granted Accessibility under (SIGNER_SHA1 below), or that certificate expired. It prints
 #     the expiry on every run and warns loudly for its last 90 days.
 #   - the updater key missing, its password missing from the keychain, or its public half not the
 #     one compiled into the app. `tauri build` only WARNS about that last one and carries on, and
@@ -54,7 +54,7 @@
 # DIBS_OWNER_WAITING=1; DIBS_RELEASE_SERIAL=1 and DIBS_RELEASE_JOBS for a short-memory day.
 #
 # ── The base URL is one variable ─────────────────────────────────────────────────────────────
-# plugins.updater.endpoints[0] in src-tauri/tauri.conf.json — the one copy compiled into every
+# plugins.updater.endpoints[0] in src-tauri/tauri.conf.json, the one copy compiled into every
 # installed app. Everything else is rendered from it (scripts/lib/release-manifest.mjs).
 #
 # ── What it never does ───────────────────────────────────────────────────────────────────────
@@ -72,8 +72,8 @@ IDENTITY="Dibs Signing"
 # The certificate's SHA-1, as `security find-identity -v -p codesigning` prints it. macOS grants
 # Accessibility to the designated requirement `identifier "com.ataiva.dibs" and certificate leaf =
 # H"<this>"`, and the in-app updater refuses any download that does not satisfy the running copy's
-# requirement. So a release signed by any other certificate — including a "Dibs Signing" recreated
-# on a new Mac — would cost every user paste-back AND could not be installed as an update. If the
+# requirement. So a release signed by any other certificate, including a "Dibs Signing" recreated
+# on a new Mac, would cost every user paste-back AND could not be installed as an update. If the
 # certificate is ever lost, changing this line is a decision with that consequence, not a fix.
 # 0.5.1 took that decision once, with the bundle id, which costs every grant anyway: this is the
 # certificate minted for it on 2026-12-10, valid until 2036-12-07 (docs/distribution.md).
@@ -142,7 +142,7 @@ OUT="$ROOT/release/$TAG"
 
 # The release gate's stamp, for this commit. scripts/release-gate.sh writes it only when every
 # suite passed with nothing lost against the baseline, and names the commit that earned it; any
-# other commit — one more fix after the gate, a rebase — has not passed it.
+# other commit, one more fix after the gate, a rebase, has not passed it.
 STAMP="$OUT/GATE-PASSED"
 [ -f "$STAMP" ] || die "no release gate stamp at $STAMP. Run 'bash scripts/release-gate.sh' at this commit first; it writes the stamp when everything passes."
 stamped="$(sed -n 's/^commit=//p' "$STAMP")"
@@ -191,7 +191,7 @@ $matches
 Every installed copy was granted Accessibility under $SIGNER_SHA1 and refuses updates signed by anything else. Restore the original identity rather than releasing with this one."
 say "Code signing: $IDENTITY ($SIGNER_SHA1)."
 
-# The certificate's expiry, every time — the one date that can strand every installed copy.
+# The certificate's expiry, every time, the one date that can strand every installed copy.
 # After it, codesign will not sign with this certificate; a replacement has a new leaf, which
 # every installed copy refuses as an update (it pins this one) and whose new signature costs
 # every user their Accessibility grant. docs/distribution.md, "The certificate expires", has the
@@ -243,7 +243,7 @@ TIMINGS="$OUT/TIMINGS.txt"
 : >"$TIMINGS"
 timed() { printf '  %-40s %6ss\n' "$1" "$2" | tee -a "$TIMINGS"; }
 
-# The two architectures are built at once, then joined with lipo and bundled — what
+# The two architectures are built at once, then joined with lipo and bundled, what
 # `tauri build --target universal-apple-darwin` does, except that it builds them one after the
 # other (tauri-cli's interface/rust/desktop.rs), so the two single-threaded LTO links at the end of
 # each build never overlapped. Each architecture has a target directory of its own, because two
@@ -251,7 +251,7 @@ timed() { printf '  %-40s %6ss\n' "$1" "$2" | tee -a "$TIMINGS"; }
 # Intel in src-tauri/target/x86_64-build, inside the ignored directory so the tree stays clean.
 #
 # Each per-architecture `tauri build --no-bundle` does exactly what each half of the universal
-# build did — the merged config, MACOSX_DEPLOYMENT_TARGET, the custom-protocol feature — except the
+# build did, the merged config, MACOSX_DEPLOYMENT_TARGET, the custom-protocol feature, except the
 # frontend, which is built once beforehand (`beforeBuildCommand` set to "", which tauri-cli skips),
 # so two vite builds never write dist/ at once. The build number (build.rs) lives in
 # src-tauri/target whichever CARGO_TARGET_DIR a build uses, behind its own lock, so the two slices
@@ -405,7 +405,7 @@ step "Making and verifying $ZIP_ASSET (what install.sh and the Homebrew cask ins
 #
 # --norsrc --noextattr: without them ditto stores each file's extended attributes as `._name`
 # AppleDouble entries. ditto, Finder and Homebrew fold those back in, but plain `unzip` writes
-# them out as real files — `Contents/MacOS/._Dibs` — and a file the signature does not list
+# them out as real files, `Contents/MacOS/._Dibs`, and a file the signature does not list
 # breaks the seal ("a sealed resource is missing or invalid"). Nothing in a signed bundle needs
 # an extended attribute: the signature covers every file through `_CodeSignature`.
 #
@@ -429,7 +429,7 @@ verify "$SCRATCH/unzip/$APP_NAME" "the app inside $ZIP_ASSET, unpacked with plai
 
 step "Checking that frameworks newer than macOS 13 are weak-linked"
 # FoundationModels and Translation (the Swift bridge, 0.3.0) exist only on newer macOS. Linked
-# strongly, dyld refuses to start the app on every Mac without them — before any of its code runs,
+# strongly, dyld refuses to start the app on every Mac without them, before any of its code runs,
 # so there is no log and no crash report. Inactive until either is linked (weak-links.mjs).
 WEAK_FRAMEWORKS="FoundationModels Translation"
 # shellcheck disable=SC2086 # a fixed list of names without spaces, split on purpose

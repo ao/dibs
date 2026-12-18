@@ -1,11 +1,11 @@
 // @vitest-environment node
 /**
  * `scripts/lib/weak-links.mjs`: a framework newer than Dibs's minimum macOS (13) has to be
- * weak-linked, or dyld refuses to start the app on every Mac without it — before a line of
+ * weak-linked, or dyld refuses to start the app on every Mac without it, before a line of
  * it runs, so no log, no crash report, just an icon that bounces once. FoundationModels and
  * Translation (the 0.3.0 Swift bridge) are the two. The check reads `otool -arch all -l`.
  *
- * Synthetic output first, then — on macOS — real Mach-Os linked each way, so the parser is
+ * Synthetic output first, then, on macOS, real Mach-Os linked each way, so the parser is
  * checked against what otool actually prints.
  */
 import { spawnSync } from 'node:child_process';

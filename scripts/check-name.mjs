@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-name.mjs — no former product name anywhere: not in the tree, not in the web assets a release
+ * check-name.mjs, no former product name anywhere: not in the tree, not in the web assets a release
  * embeds, and not in the bundle it ships.
  *
  *   node scripts/check-name.mjs [ROOT]       every file of the tree (git's list, or a walk where there
@@ -476,7 +476,7 @@ const IN_PLACE_MAX = 64;
 
 /**
  * The eight bytes of each literal that x86_64 code can carry as one immediate, where they name a
- * former product: a literal of `IN_PLACE_MAX` bytes or fewer, at the offsets its stores start at —
+ * former product: a literal of `IN_PLACE_MAX` bytes or fewer, at the offsets its stores start at:
  * 0, 8, 16 … from its start, and len − 8 for the store that overlaps an odd tail (the built meaning
  * domain's third is at 14 of its 22 bytes). `literals` are whole, a frozen constant's NUL included,
  * because the offsets are counted in the bytes the code copies.
@@ -510,8 +510,8 @@ function matches(re, text) {
  *   - after them comes nothing printable, or the next instruction's REX.W prefix, which every
  *     instruction that uses the 64-bit register just loaded begins with;
  *   - and the whole run names no former product more times than its window does. After the
- *     prefix, the next instruction's own bytes may be printable — `xor r64, [mem]` comparing against
- *     the immediate is 'H3', a movsxd 'Hc' — and say nothing; counted name by name, a tail that
+ *     prefix, the next instruction's own bytes may be printable, `xor r64, [mem]` comparing against
+ *     the immediate is 'H3', a movsxd 'Hc', and say nothing; counted name by name, a tail that
  *     names anything, a second `magpie` included, is reported.
  */
 function carriedAsImmediate(bytes, at, text, windows) {

@@ -1,4 +1,4 @@
-// measure-keys.swift — the keys for Dibs's published numbers (`docs/numbers.md`): it posts the
+// measure-keys.swift: the keys for Dibs's published numbers (`docs/numbers.md`): it posts the
 // panel's chord, a word typed a key at a time, or a named key, and prints when it posted each one.
 //
 //   swift scripts/probes/measure-keys.swift summon              ⌘⌃V, the shipped panel chord
@@ -12,8 +12,8 @@
 // - **At the HID tap** (`.cghidEventTap`): the point where a key from the keyboard enters the
 //   system, so it reaches the Carbon hot key that summons the panel and then the panel's key
 //   window by the route a real press takes. A key posted to a process would skip both.
-// - **The time is taken before the post**, with `Date()` — the wall clock `Date.now()` and Rust's
-//   marks read — so "end to end" includes everything after the key left this process, and never
+// - **The time is taken before the post**, with `Date()`, the wall clock `Date.now()` and Rust's
+//   marks read, so "end to end" includes everything after the key left this process, and never
 //   less: the harness fails the run if an end-to-end time comes out shorter than the in-page one.
 // - **ANSI key codes for a–z**, so the run requires the U.S. input source (the harness checks it):
 //   on another layout the same code is another character.

@@ -1,16 +1,16 @@
 /**
- * Website screenshots — `npm run screenshots`, and `.github/workflows/screenshots.yml`.
+ * Website screenshots: `npm run screenshots`, and `.github/workflows/screenshots.yml`.
  *
  * Not a test suite. `playwright.config.ts` is the BDD suite (`features/`), whose captures are
  * *evidence* and obey `40-validation/screenshot-policy.md`; these are pictures of the app for
  * people deciding whether to install it, so nothing here asserts a pixel. They exist to be
  * reproducible: the same fixture history (`src/fixtures/`), the same clock, the shipped window
- * size, and WebKit — the engine the macOS app's window is drawn with.
+ * size, and WebKit, the engine the macOS app's window is drawn with.
  *
  * Best taken on a Mac, where the text is San Francisco. They can be taken on the Linux builder
  * (`scripts/ec2/builder.sh run 'screenshots/linux-fonts.sh npm run screenshots'`), and since
  * 2026-10-26 they are, because nothing heavy runs on the Mac: there the text is Inter, the nearest
- * free face — `screenshots/linux-fonts.sh` says why it is not DejaVu Sans — and the spec reports a
+ * free face, `screenshots/linux-fonts.sh` says why it is not DejaVu Sans, and the spec reports a
  * Mac platform so every chord is drawn as the app draws it.
  *
  * What they are not: the native window. The macOS frame, its translucency and the menu bar

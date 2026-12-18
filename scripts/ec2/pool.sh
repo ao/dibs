@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/ec2/pool.sh — Dibs's EC2 builder pool: a Linux builder of a stream's own, on demand.
+# scripts/ec2/pool.sh: Dibs's EC2 builder pool: a Linux builder of a stream's own, on demand.
 #
 #   scripts/ec2/pool.sh up NAME          pool builder NAME, launched if there is none; waits for SSM
 #   scripts/ec2/pool.sh ensure NAME      the same, printing only its instance id (builder.sh uses it)
@@ -36,7 +36,7 @@
 #   DIBS_POOL_WAIT_MINUTES (30).
 # - It terminates itself after DIBS_POOL_IDLE_MINUTES (30) with no SSM command running
 #   (scripts/ec2/pool-userdata.sh): it is launched with InstanceInitiatedShutdownBehavior=terminate,
-#   so nothing is left behind — no stopped instance, no volume. `reap` and `down-all` are the same
+#   so nothing is left behind, no stopped instance, no volume. `reap` and `down-all` are the same
 #   from outside.
 #
 # Exposure: none, as for the shared builder. The same security group (no inbound rule), no SSH key,
@@ -138,7 +138,7 @@ pool_ami() {
 }
 base_ami() { aws ssm get-parameter --name "$BASE_AMI_PARAM" --query Parameter.Value --output text; }
 
-# What a launch needs that no lock guards — the network, the image, each type's zones — looked up
+# What a launch needs that no lock guards, the network, the image, each type's zones, looked up
 # before the lock is taken, so that launches queue for the count and run-instances alone (a gate's
 # fan-out launches six at once). Printed as shell assignments for launch() to read back.
 prepare() {
