@@ -106,7 +106,7 @@ const GENERATORS = {
   file: () =>
     pick(['/Users/you/Downloads/invoice-2026-Q3.pdf', '/Users/you/src/dibs/src-tauri/Cargo.toml']),
   image: () => 'Screenshot 2026-09-14 at 11.04.22.png',
-  rtf: () => 'Quarterly summary (bold, 14pt) \u2014 revenue up 12% QoQ',
+  rtf: () => 'Quarterly summary (bold, 14pt): revenue up 12% QoQ',
   html: () => '<p>Shipping to <strong>Berlin</strong> on Tuesday</p>',
   text: () =>
     pick([
