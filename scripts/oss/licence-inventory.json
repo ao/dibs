@@ -5,8 +5,8 @@
   "x86_64-apple-darwin"
  ],
  "lockfiles": {
-  "src-tauri/Cargo.lock": "51de479b352c27ceb291c13d1f6a602ee7d7a5e37f8e3ebc5afc000415923be6",
-  "package-lock.json": "3ba4baafbd6045ad259f9c7959f8084b4da090646569ce00555bc95b4e6d03f7"
+  "src-tauri/Cargo.lock": "0845092a5fd310b63f1710d6cfc662035b6b289f50e7186e702f329814a9e661",
+  "package-lock.json": "b9902699466906f7db3464e6c5539ac0c3cf56592ed16a19fa65d7b6d3ae942b"
  },
  "rows": [
   {
