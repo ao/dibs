@@ -151,7 +151,7 @@ pub fn classify_piped(command: &str, provenance: ShellProvenance, stdin_supplied
     if blanks >= BLANK_RUN {
         findings.push(Finding {
             risk: ShellRisk::Opaque,
-            why: format!("has {blanks} blanks in a row — anything after them may be out of sight"),
+            why: format!("has {blanks} blanks in a row; anything after them may be out of sight"),
         });
     }
 
@@ -161,7 +161,7 @@ pub fn classify_piped(command: &str, provenance: ShellProvenance, stdin_supplied
         findings.push(Finding {
             risk: ShellRisk::Lure,
             why: format!(
-                "contains {hidden_chars} invisible character{} — shown as marks in the field",
+                "contains {hidden_chars} invisible character{}, shown as marks in the field",
                 if hidden_chars == 1 { "" } else { "s" }
             ),
         });
@@ -1072,7 +1072,7 @@ fn examine_pipeline(pipeline: &Pipeline, cx: &mut Ctx, depth: usize) {
             lure(inv, &mut cx.findings);
             let runs_piped_text = fed && is_shell_or_interpreter(&inv.program) && reads_script_from_stdin(inv);
             if let Some(program) = needs_terminal(inv).filter(|_| !runs_piped_text) {
-                cx.flag(ShellRisk::Interactive, format!("{program} needs a terminal — ⌘T opens it there"));
+                cx.flag(ShellRisk::Interactive, format!("{program} needs a terminal; ⌘T opens it there"));
                 cx.interactive.get_or_insert(program);
             }
         }
@@ -1083,11 +1083,11 @@ fn examine_pipeline(pipeline: &Pipeline, cx: &mut Ctx, depth: usize) {
                 match script_supplies_code(sub) {
                     Some(Supplier::Clipboard) => {
                         cx.clipboard = true;
-                        cx.flag(ShellRisk::Lure, "runs whatever is on the clipboard — the code is not what is in the field")
+                        cx.flag(ShellRisk::Lure, "runs whatever is on the clipboard, so the code is not what is in the field")
                     }
                     Some(_) => cx.flag(
                         ShellRisk::Lure,
-                        "runs a script it downloads or decodes on the spot — the shape of a ClickFix attack",
+                        "runs a script it downloads or decodes on the spot: the shape of a ClickFix attack",
                     ),
                     None => {}
                 }
@@ -1121,14 +1121,14 @@ fn examine_pipeline(pipeline: &Pipeline, cx: &mut Ctx, depth: usize) {
             && per_segment[i + 1..].iter().flatten().any(|inv| inv.via.iter().any(|v| v == "xargs"))
         {
             cx.clipboard = true;
-            cx.flag(ShellRisk::Opaque, "runs a command on arguments read off the clipboard — they are not in the field");
+            cx.flag(ShellRisk::Opaque, "runs a command on arguments read off the clipboard, which are not in the field");
         }
         if let Some(shell) = into_shell {
             cx.clipboard |= supplier == Supplier::Clipboard;
             let why = match supplier {
-                Supplier::Download => format!("downloads a script and runs it with {} — the shape of a ClickFix attack", shell.program),
-                Supplier::Decode => format!("decodes hidden text and runs it with {} — the shape of a ClickFix attack", shell.program),
-                Supplier::Clipboard => format!("runs what is on the clipboard with {} — the code is not what is in the field", shell.program),
+                Supplier::Download => format!("downloads a script and runs it with {}: the shape of a ClickFix attack", shell.program),
+                Supplier::Decode => format!("decodes hidden text and runs it with {}: the shape of a ClickFix attack", shell.program),
+                Supplier::Clipboard => format!("runs what is on the clipboard with {}, so the code is not what is in the field", shell.program),
             };
             cx.flag(ShellRisk::Lure, why);
         }
@@ -1168,11 +1168,11 @@ fn unreadable(segment: &Segment, found: &[Invocation], cx: &mut Ctx) {
         if info.expands || info.substituted {
             cx.flag(
                 ShellRisk::Opaque,
-                format!("the program is computed when it runs ({}) — what runs is not in the field", inv.path),
+                format!("the program is computed when it runs ({}), so what runs is not in the field", inv.path),
             );
         } else if info.glob && !matches!(inv.path.as_str(), "[" | "[[") {
             // `[` and `[[` are the test builtins, not a bracket pattern.
-            cx.flag(ShellRisk::Opaque, format!("the program name is a pattern ({}) — whatever it matches runs", inv.path));
+            cx.flag(ShellRisk::Opaque, format!("the program name is a pattern ({}), and whatever it matches runs", inv.path));
         } else if info.quoted || info.escaped {
             cx.flag(ShellRisk::Opaque, format!("the program name is quoted or escaped ({})", inv.path));
         }
@@ -1285,7 +1285,7 @@ fn downloaded_then_run(segment: &Segment, found: &[Invocation], cx: &mut Ctx) {
         }
     }
     if let Some(file) = hit {
-        cx.flag(ShellRisk::Lure, format!("downloads {file} and runs it — the shape of a ClickFix attack"));
+        cx.flag(ShellRisk::Lure, format!("downloads {file} and runs it: the shape of a ClickFix attack"));
     }
     let targets = download_targets(segment, found);
     cx.downloads.extend(targets);
@@ -1427,7 +1427,7 @@ fn destructive(inv: &Invocation, findings: &mut Vec<Finding>) {
             }
         }
         "sudo" | "doas" | "su" => flag(format!("{} runs it as the administrator", inv.program)),
-        "dd" => flag("dd writes raw bytes — a wrong of= erases a disk".into()),
+        "dd" => flag("dd writes raw bytes, and a wrong of= erases a disk".into()),
         p if p.starts_with("mkfs") || p.starts_with("newfs") || p == "fdisk" || p == "wipefs" || p == "gpt" => {
             flag(format!("{p} erases a disk or a partition"))
         }
@@ -1534,7 +1534,7 @@ fn lure(inv: &Invocation, findings: &mut Vec<Finding>) {
     }
     match inv.program.as_str() {
         "osascript" => flag(
-            "osascript can show a fake password dialog — the step most Mac ClickFix attacks use".into(),
+            "osascript can show a fake password dialog, the step most Mac ClickFix attacks use".into(),
         ),
         "xattr" => {
             let strips = args.iter().any(|a| a == "-c" || a == "-cr" || a == "-rc")
@@ -1552,7 +1552,7 @@ fn lure(inv: &Invocation, findings: &mut Vec<Finding>) {
                     || (a.len() == 4 && a.chars().all(|c| c.is_ascii_digit()))
             });
             if executable && args.iter().any(|a| is_temporary(a)) {
-                flag("makes a file in a temporary folder runnable — a downloaded payload's next step".into());
+                flag("makes a file in a temporary folder runnable, a downloaded payload's next step".into());
             }
         }
         "nc" | "ncat" | "netcat" if args.iter().any(|a| a == "-e" || a == "-c") => {
@@ -1789,7 +1789,7 @@ fn fork_bombs(script: &Script, findings: &mut Vec<Finding>) {
         if calls_itself_twice {
             findings.push(Finding {
                 risk: ShellRisk::Destructive,
-                why: "a fork bomb — it starts copies of itself until the Mac stops responding".into(),
+                why: "a fork bomb: it starts copies of itself until the Mac stops responding".into(),
             });
         }
     }

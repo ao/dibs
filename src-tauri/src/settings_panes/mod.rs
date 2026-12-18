@@ -349,7 +349,7 @@ impl SettingsPanes {
     pub fn link(&self, id: &str) -> Result<String, String> {
         match self.target(id).map_err(str::to_owned)? {
             OpenTarget::Url(url) => Ok(url),
-            OpenTarget::PrefPane(_) => Err("That pane has no link — ↵ opens it.".to_owned()),
+            OpenTarget::PrefPane(_) => Err("That pane has no link; ↵ opens it.".to_owned()),
         }
     }
 

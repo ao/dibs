@@ -131,7 +131,7 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Tap ⌘ twice to open Dibs",
             tooltip: Some(
                 "Either ⌘ key, pressed and let go twice, quickly, with nothing else in \
-                 between — so ⌘C then ⌘V never counts. Needs Accessibility (Settings › \
+                 between, so ⌘C then ⌘V never counts. Needs Accessibility (Settings › \
                  Permissions). While an app protects the keyboard, as a password field \
                  does, the taps cannot be seen; the shortcut above still works there.",
             ),
@@ -214,8 +214,8 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Hide the selected item's contents",
             tooltip: Some(
                 "Marks a clip secret: the list and the preview show its name instead of \
-                 its contents, it stops matching searches by content, and no action — \
-                 including Ask AI — will read it. Press again to unhide. The clip still \
+                 its contents, it stops matching searches by content, and no action, \
+                 Ask AI included, will read it. Press again to unhide. The clip still \
                  pastes normally, and marking it also keeps it from being evicted. This \
                  hides it on screen; it is not encryption on disk.",
             ),
@@ -264,7 +264,7 @@ pub fn schema() -> Vec<SettingDef> {
             tooltip: Some(
                 "Gives a clip a name, so a saved token reads \"Prod deploy token\" \
                  rather than its contents. Naming also keeps it from being evicted. \
-                 Avoid ⌥E, ⌥I, ⌥U, ⌥N and ⌥` — macOS treats those as dead keys and an \
+                 Avoid ⌥E, ⌥I, ⌥U, ⌥N and ⌥`: macOS treats those as dead keys, and an \
                  app never sees them.",
             ),
             requires: None,
@@ -282,7 +282,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Hotkeys",
             label: "Open the action panel",
             tooltip: Some(
-                "Works inside a Dibs panel, not system-wide — ⌘K is already \
+                "Works inside a Dibs panel, not system-wide: ⌘K is already \
                  taken by most applications.",
             ),
             requires: None,
@@ -389,14 +389,14 @@ pub fn schema() -> Vec<SettingDef> {
             // needs no room and is bumped, never refused (`capture/pipeline.rs` step 7b).
             tooltip: Some(
                 "About everything the clipboard history occupies on disk: its image files \
-                 exactly, and an estimate of each clip's share of the database — its text, \
-                 search index, preview and thumbnail. A history of mostly text can occupy up \
+                 exactly, and an estimate of each clip's share of the database (its text, \
+                 search index, preview and thumbnail). A history of mostly text can occupy up \
                  to about half as much again while its search index catches up, and more if \
                  it is mostly random tokens. Notes and conversations are not \
                  counted, nor is sync's encrypted copy of what your Macs share, though what \
                  this removes goes from that copy too. Deleted items you can still put back are not counted either, and \
                  are erased when their days run out. Once this is exceeded, the oldest items \
-                 are removed — never a pinned item or one on a board. 0 means unlimited. Each \
+                 are removed, but never a pinned item or one on a board. 0 means unlimited. Each \
                  item removed frees what it was counted at, so lowering this removes about the \
                  difference. A new copy that would not fit beside your pinned items and the \
                  items on your boards, its search index included, even with every other item \
@@ -476,7 +476,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Privacy",
             label: "Hide the window from screenshots, not from a shared screen",
             tooltip: Some(
-                "Blocks screencapture and legacy CoreGraphics — the path an \
+                "Blocks screencapture and legacy CoreGraphics, the path an \
                  ordinary screenshot takes. It does not block Zoom, Meet, \
                  Teams, QuickTime or ScreenCaptureKit, so a shared screen or a \
                  modern screen recording can still show this window. On a \
@@ -596,7 +596,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Appearance",
             label: "Show window at",
             tooltip: Some(
-                "Wherever it opens, Dibs keeps the whole window on screen — clear of \
+                "Wherever it opens, Dibs keeps the whole window on screen, clear of \
                  the menu bar, the notch and the Dock.",
             ),
             requires: None,
@@ -835,8 +835,8 @@ pub fn schema() -> Vec<SettingDef> {
                  each question goes to the provider you \
                  choose, with your own API key from the Keychain, together with the earlier \
                  messages of the conversation, today's date, your time zone and your locale, \
-                 your About me if you wrote one, anything you attach, and — only if you turn on \
-                 look-ups in Settings › Ask — what Ask finds in your clips and notes. With Apple's on-device \
+                 your About me if you wrote one, anything you attach and, only if you turn on \
+                 look-ups in Settings › Ask, what Ask finds in your clips and notes. With Apple's on-device \
                  model as the provider, all of that stays on this Mac; where that model can \
                  answer, Dibs turns this on by itself once, unless you have switched it off.",
             ),
@@ -852,8 +852,8 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Ask",
             label: "Default provider",
             tooltip: Some(
-                "`compatible` targets any OpenAI-compatible endpoint — Ollama, \
-                 LM Studio, Groq, OpenRouter. `bedrock` is Amazon Bedrock, signed in with \
+                "`compatible` targets any OpenAI-compatible endpoint, such as Ollama, \
+                 LM Studio, Groq or OpenRouter. `bedrock` is Amazon Bedrock, signed in with \
                  an AWS profile or a Bedrock API key. `apple` is Apple's on-device model: no \
                  key, and nothing you ask leaves this Mac.",
             ),
@@ -953,8 +953,8 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Privacy",
             label: "Treat the list as an allowlist instead",
             tooltip: Some(
-                "When on, ONLY the listed applications are captured — Maccy's \
-                 'ignore all apps except listed' behaviour.",
+                "When on, ONLY the listed applications are captured (Maccy's \
+                 'ignore all apps except listed' behaviour).",
             ),
             requires: None,
         },
@@ -1019,7 +1019,7 @@ pub fn schema() -> Vec<SettingDef> {
             tooltip: Some(
                 "Nothing new is recorded while this is on, and everything already in \
                  the history is kept. This is the same pause as Pause capturing in the \
-                 menu bar — both move this one setting. Anything copied while paused is \
+                 menu bar: both move this one setting. Anything copied while paused is \
                  still not recorded when capture resumes.",
             ),
             requires: None,
@@ -1084,7 +1084,7 @@ pub fn schema() -> Vec<SettingDef> {
             tooltip: Some(
                 "Shortly after Dibs starts, and then once a day while it runs, it \
                  downloads one small file (latest.json) from Dibs's releases page on \
-                 GitHub to see whether a newer version exists — asking once more, the same \
+                 GitHub to see whether a newer version exists. It asks once more, the same \
                  way, if the answer was not that file, and two hours later instead if it \
                  could not get one. Nothing about you, this Mac or your clipboard is \
                  sent, not even which version you have; GitHub sees an IP address, as \
@@ -1144,7 +1144,7 @@ pub fn schema() -> Vec<SettingDef> {
                  uses: access keys, credential_process, aws sso login and role_arn all work. \
                  Dibs reads \
                  ~/.aws/config and ~/.aws/credentials only while Amazon Bedrock is the provider \
-                 you use or this page is open — here, to show whether the profile exists — and \
+                 you use or this page is open (here, to show whether the profile exists), and \
                  signs in with it only once Amazon Bedrock is the provider you use. A Bedrock API \
                  key, if you add one, is used instead.",
             ),
@@ -1200,7 +1200,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Ask",
             label: "About me",
             tooltip: Some(
-                "Anything Ask should know about you — your work, where you are, how you like \
+                "Anything Ask should know about you: your work, where you are, how you like \
                  answers. Sent word for word with every question, up to 2,000 characters. \
                  Today's date, your time zone and your locale go with every question whether \
                  or not you write anything here; leave this empty to send nothing more.",
@@ -1220,10 +1220,10 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Let Ask look things up in your clips and notes",
             tooltip: Some(
                 "Off by default. On, Ask may search your clipboard history and your Dibs notes to \
-                 answer — by words, and by meaning while that is on — and what it finds is sent to \
+                 answer (by words, and by meaning while that is on), and what it finds is sent to \
                  your provider with your question; each look-up is shown in the answer with the \
                  exact text that was sent. Hidden clips are never searched. Anything that changes \
-                 something — a note, your vault, the clipboard, an app — waits for your OK every \
+                 something (a note, your vault, the clipboard, an app) waits for your OK every \
                  time. Whether this is on or off, Ask can work out sums, conversions, times and \
                  dates on this Mac (exchange rates only with live answers on); those send nothing \
                  but your question.",
@@ -1258,8 +1258,8 @@ pub fn schema() -> Vec<SettingDef> {
             tooltip: Some(
                 "When Chrome, Edge, Brave, Arc or Safari say which web page a copy came from, \
                  Dibs keeps its address with the clip, so ⌘O can reopen the page at the copied \
-                 text. Never for a copy marked concealed — a password manager's, or a private \
-                 window's that marks them — nor an ignored app's, and never sent anywhere; \
+                 text. Never for a copy marked concealed (a password manager's, or a private \
+                 window's that marks them) nor an ignored app's, and never sent anywhere; \
                  sign-in details and anything after # are removed. Chrome's Incognito windows and \
                  Safari's Private Browsing do not mark their copies, so Dibs cannot tell them \
                  apart and keeps their pages too: ignore the browser, or turn this off. Firefox \
@@ -1324,8 +1324,8 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Hotkeys",
             label: "Paste a table as…",
             tooltip: Some(
-                "On a clip that holds a table — from a spreadsheet, a CSV, a Markdown answer, a \
-                 terminal — shows it converted to Markdown, CSV, TSV, JSON or aligned columns, \
+                "On a clip that holds a table (from a spreadsheet, a CSV, a Markdown answer, a \
+                 terminal), shows it converted to Markdown, CSV, TSV, JSON or aligned columns, \
                  and ↵ pastes the one you pick.",
             ),
             requires: None,
@@ -1392,7 +1392,7 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Run shell commands from the field with !",
             tooltip: Some(
                 "Type ! then a command and press ↵. Commands run as you, in your login \
-                 shell's environment, with Dibs's privacy permissions — anything you have \
+                 shell's environment, with Dibs's privacy permissions: anything you have \
                  allowed Dibs (Accessibility, Full Disk Access, files and folders), a \
                  command can use too. Dibs never types a password: commands that need one, \
                  or a terminal, open in your terminal app instead. Their history is kept in \
@@ -1478,7 +1478,7 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Answer \"next meeting\", \"agenda\" and \"remind me…\" from the field",
             tooltip: Some(
                 "Calendar and Reminders are read, and reminders added, only when you press ↵ on \
-                 one of these rows — and macOS asks for your permission the first time. A new \
+                 one of these rows, and macOS asks for your permission the first time. A new \
                  reminder can be taken back with ⌘Z for 30 seconds.",
             ),
             requires: None,
@@ -1538,8 +1538,8 @@ pub fn schema() -> Vec<SettingDef> {
             // Mac's code" is not the only way out of ready (stream ff2-copy).
             tooltip: Some(
                 "Ready on every Mac with macOS 14 or later: nothing from your history leaves this \
-                 Mac until it syncs with another of your Macs — one Mac's recovery code typed under \
-                 Join on the other, in Settings › Sync — or you keep an encrypted copy in the sync \
+                 Mac until it syncs with another of your Macs (one Mac's recovery code typed under \
+                 Join on the other, in Settings › Sync) or you keep an encrypted copy in the sync \
                  folder (below). Then your history, pins, names, notes, boards, snippets and chosen \
                  settings sync, encrypted on this Mac before they are written. A clip or snippet \
                  hidden before it syncs never leaves this Mac; one hidden after it synced shows only \
@@ -1555,8 +1555,8 @@ pub fn schema() -> Vec<SettingDef> {
             label: "Sync folder",
             // Not "any folder works": `providers::refusal` refuses some, and says why (FX-P).
             tooltip: Some(
-                "Empty for iCloud Drive's “Dibs Sync” folder. A folder your Macs share works too — \
-                 in Dropbox, Google Drive, OneDrive, Syncthing or on a network drive — and Dibs \
+                "Empty for iCloud Drive's “Dibs Sync” folder. A folder your Macs share works too, \
+                 in Dropbox, Google Drive, OneDrive, Syncthing or on a network drive, and Dibs \
                  says why if it cannot use one.",
             ),
             requires: Some("sync.enabled"),
@@ -1572,7 +1572,7 @@ pub fn schema() -> Vec<SettingDef> {
             // Every type of a clip, not images alone: `local::content_of` holds back any flavour
             // over it (ui-sync-polish).
             tooltip: Some(
-                "Any type of a clip bigger than this — an image, a long text, a file's contents — \
+                "Any type of a clip bigger than this (an image, a long text, a file's contents) \
                  stays on the Mac it was copied on; the other Macs show the clip without it.",
             ),
             requires: Some("sync.enabled"),
@@ -1616,7 +1616,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Hotkeys",
             label: "Add to board…",
             tooltip: Some(
-                "On a clip: choose a board to put it on. Unset by default — → or ⌘K and “board” \
+                "On a clip: choose a board to put it on. Unset by default: → or ⌘K and “board” \
                  reach it from any clip.",
             ),
             requires: None,
@@ -1694,7 +1694,7 @@ pub fn schema() -> Vec<SettingDef> {
             section: "Hotkeys",
             label: "Show or hide stickies",
             tooltip: Some(
-                "From any app. With no stickies yet, it makes a new one — the same as the \
+                "From any app. With no stickies yet, it makes a new one, the same as the \
                  stickies item in the menu bar.",
             ),
             // Drawn, and registered, only while Stickies are on (`stickies::commands::configured_chord`).

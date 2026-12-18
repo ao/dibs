@@ -122,7 +122,7 @@ pub fn convert(table: &Table, format: Format) -> String {
 pub fn table_for(text: &str, html: Option<&str>) -> Result<Detection, ActionError> {
     if text.len() > MAX_INPUT_BYTES {
         return Err(ActionError::Input(format!(
-            "This clip is too large to convert — over {} MB.",
+            "This clip is too large to convert: it is over {} MB.",
             MAX_INPUT_BYTES / (1024 * 1024)
         )));
     }

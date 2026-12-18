@@ -179,7 +179,7 @@ fn too_many(field: bool) -> String {
             "{MAX_LIVE} shortcuts are already running. ⌘. stops the one on the card; the ones running on clips end on their own within {deadline} seconds."
         )
     } else {
-        format!("{MAX_LIVE} shortcuts are already running on clips. Each ends on its own within {deadline} seconds — or ⌘. stops them.")
+        format!("{MAX_LIVE} shortcuts are already running on clips. Each ends on its own within {deadline} seconds, or ⌘. stops them.")
     }
 }
 

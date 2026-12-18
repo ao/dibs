@@ -84,7 +84,7 @@ impl Ledger {
     pub fn check(&self, turn_id: &str, pasted: &str) -> Result<(), String> {
         let state = self.0.lock().unwrap_or_else(|p| p.into_inner());
         let Some((_, answer)) = state.kept.iter().find(|(id, _)| id == turn_id) else {
-            return Err("that answer is not one Ask has finished, so it is not pasted — ask again".into());
+            return Err("that answer is not one Ask has finished, so it is not pasted; ask again".into());
         };
         if derived_from(answer, pasted) {
             Ok(())

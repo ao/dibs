@@ -172,20 +172,20 @@ impl KeptHere {
     pub fn refusal(&self) -> String {
         match self {
             Self::App(app) => format!(
-                "This clip came from {app}, which you keep out of sync, and notes go to your other Macs when sync is on \
-                 — so it cannot become a note."
+                "This clip came from {app}, which you keep out of sync, and notes go to your other Macs when sync is on, \
+                 so it cannot become a note."
             ),
             Self::Source => "This clip was made from something sync keeps on this Mac, and notes go to your other Macs \
-                             when sync is on — so it cannot become a note."
+                             when sync is on, so it cannot become a note."
                 .to_owned(),
             Self::Uncertain(crate::capture::secrecy::Uncertain::PasswordManager { bundle_id }) => format!(
-                "This clip came from {}, a password manager, and notes go to your other Macs when sync is on — so it \
+                "This clip came from {}, a password manager, and notes go to your other Macs when sync is on, so it \
                  cannot become a note.",
                 manager_name(bundle_id)
             ),
             Self::Uncertain(crate::capture::secrecy::Uncertain::MarkedConcealed) => {
                 "This clip was marked private by the app it came from, and notes go to your other Macs when sync is \
-                 on — so it cannot become a note."
+                 on, so it cannot become a note."
                     .to_owned()
             }
         }
@@ -197,19 +197,19 @@ impl KeptHere {
         match self {
             Self::App(app) => format!(
                 "This clip came from {app}, which you keep out of sync, and snippets go to your other Macs when sync \
-                 is on — so it cannot become a snippet"
+                 is on, so it cannot become a snippet"
             ),
             Self::Source => "This clip was made from something sync keeps on this Mac, and snippets go to your other \
-                             Macs when sync is on — so it cannot become a snippet"
+                             Macs when sync is on, so it cannot become a snippet"
                 .to_owned(),
             Self::Uncertain(crate::capture::secrecy::Uncertain::PasswordManager { bundle_id }) => format!(
-                "This clip came from {}, a password manager, and snippets go to your other Macs when sync is on — so \
+                "This clip came from {}, a password manager, and snippets go to your other Macs when sync is on, so \
                  it cannot become a snippet",
                 manager_name(bundle_id)
             ),
             Self::Uncertain(crate::capture::secrecy::Uncertain::MarkedConcealed) => {
                 "This clip was marked private by the app it came from, and snippets go to your other Macs when sync \
-                 is on — so it cannot become a snippet"
+                 is on, so it cannot become a snippet"
                     .to_owned()
             }
         }
@@ -219,20 +219,20 @@ impl KeptHere {
     pub fn image_refusal(&self) -> String {
         match self {
             Self::App(app) => format!(
-                "This image came from {app}, which you keep out of sync, and notes go to your other Macs when sync is on \
-                 — so its text cannot become a note."
+                "This image came from {app}, which you keep out of sync, and notes go to your other Macs when sync is on, \
+                 so its text cannot become a note."
             ),
             Self::Source => "This image was made from something sync keeps on this Mac, and notes go to your other Macs \
-                             when sync is on — so its text cannot become a note."
+                             when sync is on, so its text cannot become a note."
                 .to_owned(),
             Self::Uncertain(crate::capture::secrecy::Uncertain::PasswordManager { bundle_id }) => format!(
-                "This image came from {}, a password manager, and notes go to your other Macs when sync is on — so \
+                "This image came from {}, a password manager, and notes go to your other Macs when sync is on, so \
                  its text cannot become a note.",
                 manager_name(bundle_id)
             ),
             Self::Uncertain(crate::capture::secrecy::Uncertain::MarkedConcealed) => {
                 "This image was marked private by the app it came from, and notes go to your other Macs when sync is \
-                 on — so its text cannot become a note."
+                 on, so its text cannot become a note."
                     .to_owned()
             }
         }
@@ -380,7 +380,7 @@ pub fn title_for(kind: ClipKind, body: &str, page_title: Option<&str>, paths: &[
 /// same moment is never read after the check that let it by.
 pub fn make_note(store: &Store, settings: &crate::settings::Settings, clip_id: &str) -> Result<notes::Note, String> {
     let said = |e: crate::store::StoreError| e.to_string();
-    const HIDDEN: &str = "A hidden clip cannot become a note — show it first.";
+    const HIDDEN: &str = "A hidden clip cannot become a note. Show it first.";
     let clip = clips::get(store, clip_id).map_err(said)?.ok_or("That clip is gone.")?;
     if clips::is_secret(&clip) {
         return Err(HIDDEN.into());
@@ -930,7 +930,7 @@ mod tests {
         let refused = make_note(&store, &settings, &kept.id).unwrap_err();
         assert_eq!(
             refused,
-            "This clip came from Passwords, a password manager, and notes go to your other Macs when sync is on — so it \
+            "This clip came from Passwords, a password manager, and notes go to your other Macs when sync is on, so it \
              cannot become a note."
         );
         assert_eq!(notes::count(&store).unwrap(), 0, "nothing was made");
@@ -965,7 +965,7 @@ mod tests {
         }
         assert_eq!(
             KeptHere::Uncertain(crate::capture::secrecy::Uncertain::MarkedConcealed).refusal(),
-            "This clip was marked private by the app it came from, and notes go to your other Macs when sync is on — so \
+            "This clip was marked private by the app it came from, and notes go to your other Macs when sync is on, so \
              it cannot become a note."
         );
         let mut unmarked = marked.clone();

@@ -136,7 +136,7 @@ impl Action for ObsidianVerb {
         let scope = self
             .vault
             .root_grant()
-            .ok_or_else(|| ActionError::Failed("no Obsidian vault was found — choose one in Settings › Obsidian".to_owned()))?;
+            .ok_or_else(|| ActionError::Failed("no Obsidian vault was found; choose one in Settings › Obsidian".to_owned()))?;
         if !ctx.grants().allows(&scope) {
             return Err(ActionError::PermissionDenied { id: self.id.to_owned(), needed: super::permission_name(&scope) });
         }

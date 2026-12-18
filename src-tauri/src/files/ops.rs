@@ -586,13 +586,13 @@ pub fn summary(folder: &Path, own: &[PathBuf], fence: &super::fence::Fence) -> S
     let w = walk(folder, own, fence);
     let name = folder.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| folder.to_string_lossy().into_owned());
     let mut lines = vec![format!(
-        "{name} — {} {} in {} {}, {}{}",
+        "{name}: {} {} in {} {}, {}{}",
         w.files,
         if w.files == 1 { "file" } else { "files" },
         w.folders,
         if w.folders == 1 { "folder" } else { "folders" },
         human_size(w.bytes),
-        if w.partial { " (at least — it is large, and the count stopped)" } else { "" },
+        if w.partial { " (at least: it is large, and the count stopped)" } else { "" },
     )];
     if !w.kinds.is_empty() {
         let top: Vec<String> = w.kinds.iter().take(5).map(|(k, n)| format!("{k} {n}")).collect();
@@ -610,7 +610,7 @@ pub fn summary(folder: &Path, own: &[PathBuf], fence: &super::fence::Fence) -> S
     if w.skipped > 0 {
         let line = skipped(w.skipped);
         lines.push(format!(
-            "{}{} — Desktop, Documents, Downloads, disks, clouds and apps' data are not counted from above.",
+            "{}{}: Desktop, Documents, Downloads, disks, clouds and apps' data are not counted from above.",
             line[..1].to_uppercase(),
             &line[1..]
         ));
@@ -657,7 +657,7 @@ pub fn info(path: &Path, own: &[PathBuf], fence: &super::fence::Fence) -> io::Re
     }
     if let Some(cloud) = super::cloud::cloud_of_entry(path, home) {
         parts.push(if crate::vault::scan::is_dataless(&meta) {
-            format!("in {} — not on this Mac", cloud.friendly())
+            format!("in {}, not on this Mac", cloud.friendly())
         } else {
             format!("in {}", cloud.friendly())
         });
@@ -830,7 +830,7 @@ mod tests {
         assert_eq!(w.bytes, 9);
         assert_eq!(w.kinds, [("pdf".to_owned(), 2)]);
         let text = summary(&home.join("Library"), &[own], &fence(home));
-        assert!(text.starts_with("Library — 2 files"), "{text}");
+        assert!(text.starts_with("Library: 2 files"), "{text}");
         assert!(!text.contains("dibs.db"), "{text}");
     }
 

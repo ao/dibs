@@ -436,7 +436,7 @@ impl Action for AskAi {
         let text = ctx.text();
         if text.len() > ai::MAX_PROMPT_BYTES {
             return Err(ActionError::Input(format!(
-                "This clip is too long to send to the model — over {} KB. Copy just the part \
+                "This clip is too long to send to the model: it is over {} KB. Copy just the part \
                  that is a table.",
                 ai::MAX_PROMPT_BYTES / 1024
             )));

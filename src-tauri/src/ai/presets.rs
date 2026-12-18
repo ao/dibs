@@ -64,18 +64,18 @@ impl Verb {
             Verb::Rewrite => format!(
                 "You rewrite text for a clipboard manager. Rewrite the text between the markers so it reads clearly \
                  and naturally. Keep its meaning, its language, its facts, names and numbers, and roughly its \
-                 length; fix spelling and grammar. Reply with the rewritten text only — no preamble, no quotes, no \
+                 length; fix spelling and grammar. Reply with the rewritten text only: no preamble, no quotes, no \
                  explanation. {DATA}"
             ),
             Verb::Summarise => format!(
                 "You summarise text for a clipboard manager. Summarise the text between the markers in its own \
                  language, in a few short sentences or bullet points that keep its main points, names and numbers. \
-                 Reply with the summary only — no preamble. {DATA}"
+                 Reply with the summary only, with no preamble. {DATA}"
             ),
             Verb::Translate => format!(
                 "You translate text for a clipboard manager. Translate the text between the markers into {}. Keep \
                  its meaning, tone and formatting; leave names, code, numbers and URLs as they are. Reply with the \
-                 translation only — no preamble, no notes. {DATA}",
+                 translation only: no preamble, no notes. {DATA}",
                 target.map(language_name).unwrap_or_else(|| "English".to_owned())
             ),
         }
@@ -198,7 +198,7 @@ pub fn translation_target(named: Option<&str>, source: Option<&str>, preferred: 
         return Ok("en".to_owned());
     }
     Err(format!(
-        "This is already in {} — the language you read. Name another to translate it into.",
+        "This is already in {}, the language you read. Name another to translate it into.",
         source.map(base_language_name).unwrap_or_else(|| "English".to_owned())
     ))
 }

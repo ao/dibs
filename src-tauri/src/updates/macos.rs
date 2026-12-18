@@ -141,7 +141,7 @@ impl UpdateSource for PluginSource {
         let Some(mut update) = pending.filter(|u| u.version == version) else {
             return Err((
                 InstallFailure::Install,
-                format!("no download is pending for {version} — check for updates again"),
+                format!("no download is pending for {version}; check for updates again"),
             ));
         };
         update.timeout = Some(DOWNLOAD_TIMEOUT);

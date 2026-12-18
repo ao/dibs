@@ -455,7 +455,7 @@ fn refuse_unless_files_on(settings: &Settings) -> Result<(), String> {
     if crate::files::files_enabled(settings) {
         Ok(())
     } else {
-        Err("Files are off — Settings › General › Find files with / and ~ turns them on.".into())
+        Err("Files are off. Settings › General › Find files with / and ~ turns them on.".into())
     }
 }
 
@@ -494,8 +494,8 @@ pub async fn paste_answer(
     let env = crate::answers::Env::current(locale.as_deref(), hour12);
     let text = answers.paste_value(&query, &env)?;
     refuse_if_target_is_ourselves(state.focused_app.as_ref(), &app.config().identifier).map_err(|_| {
-        "Dibs is the frontmost application, so ⌘V would type the answer into Dibs itself — \
-         switch to the window you meant to paste into and press ↵ again"
+        "Dibs is the frontmost application, so ⌘V would type the answer into Dibs itself. \
+         Switch to the window you meant to paste into and press ↵ again"
             .to_owned()
     })?;
     let expected_target = paste_target(state.focused_app.as_ref(), &state.settings)?;
@@ -670,7 +670,7 @@ pub fn refuse_if_target_is_ourselves(
     // message quoting the constant would say the same thing whatever happened.
     Err(format!(
         "Dibs is the frontmost application ({seen}), so a synthetic ⌘V would type the clip \
-         into Dibs's own field instead of your document — switch to the window you meant to \
+         into Dibs's own field instead of your document. Switch to the window you meant to \
          paste into and press ↵ again. The clip is still in your history"
     ))
 }
@@ -686,7 +686,7 @@ pub fn refuse_answer_into_ourselves(
     };
     Err(format!(
         "Dibs is the frontmost application ({seen}), so a synthetic ⌘V would type the answer \
-         into Dibs's own field instead of your document — switch to the window you meant to \
+         into Dibs's own field instead of your document. Switch to the window you meant to \
          paste into and press ↵ again. The answer is still on the card"
     ))
 }
@@ -1191,7 +1191,7 @@ const COPIED_NOT_PRESSED: &str = "the clip is on the clipboard; press ⌘V";
 
 /// A copy-only refusal because another process became frontmost before the keystroke.
 const COPIED_TARGET_CHANGED: &str =
-    "Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.";
+    "Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.";
 
 /// Whether a paste's error came **after** its write: what was pasted is on the clipboard and only
 /// the ⌘V was not pressed — no Accessibility grant, a layout with no `v` (`PasteKeyUnavailable`,
@@ -1304,7 +1304,7 @@ fn press_when_released(
             );
             Err(format!(
                 "Dibs still had the keyboard when it came to press ⌘V, so it pressed nothing \
-                 rather than paste into itself — {COPIED_NOT_PRESSED}"
+                 rather than paste into itself: {COPIED_NOT_PRESSED}"
             ))
         }
         PressStep::Press => paster.paste().map_err(|e| e.to_string()),
@@ -2173,7 +2173,7 @@ pub fn quit_by_user(app: &AppHandle) -> Result<(), String> {
                 resume();
                 crate::instance::resume_answering_after_refused_quit();
                 return Err("Dibs did not quit, because “Clear history when Dibs quits” is on \
-                            and a clip was still being recorded — erasing now would leave it \
+                            and a clip was still being recorded: erasing now would leave it \
                             behind. Nothing was erased. Quit again in a moment."
                     .into());
             }
@@ -2439,7 +2439,7 @@ impl CopyOutcome {
         Self {
             copied: false,
             kept: true,
-            message: format!("Kept in your history, but not copied — {error}"),
+            message: format!("Kept in your history, but not copied: {error}"),
         }
     }
 
@@ -2447,7 +2447,7 @@ impl CopyOutcome {
         Self {
             copied: false,
             kept: false,
-            message: format!("Neither copied nor kept — {reason}"),
+            message: format!("Neither copied nor kept: {reason}"),
         }
     }
 }
@@ -3363,8 +3363,8 @@ const UNCERTAIN_TO_AI: &str = "This clip came from a password manager or was mar
 
 /// Why a note tool refuses a turn made from something sync keeps here: a note syncs, and so may a
 /// vault, and what it was made from must not.
-const UNCERTAIN_TO_NOTE: &str = "This answer was made from something sync keeps on this Mac, and a note — in Dibs or in \
-     your vault — can reach your other Macs, so none is made from it.";
+const UNCERTAIN_TO_NOTE: &str = "This answer was made from something sync keeps on this Mac, and a note (in Dibs or in \
+     your vault) can reach your other Macs, so none is made from it.";
 
 /// Why a note tool refuses a turn whose sources cannot be told (`sync::derived`'s unknown provenance,
 /// which sync keeps here). Not "reopened": the registry also lets go of a thread after
@@ -4429,7 +4429,7 @@ fn ask_verb_model_consent(
     };
     Some(AskVerbBlocked {
         started: false,
-        message: format!("{why} ↵ translates it with {via} instead — {goes}."),
+        message: format!("{why} ↵ translates it with {via} instead: {goes}."),
         settings_pane: None,
         offer: Some(via.to_owned()),
     })
@@ -4492,7 +4492,7 @@ fn ask_verb_text(store: &Store, source: &AskVerbSource) -> Result<AskVerbText, S
         AskVerbSource::Selection => {
             let selection = crate::ai::selection::shared()
                 .cached()
-                .ok_or("There is no selection to work on — select some text, then open Dibs.")?;
+                .ok_or("There is no selection to work on. Select some text, then open Dibs.")?;
             let label = match &selection.app_name {
                 Some(app) => format!("Selection in {app}"),
                 None => "Selection".to_owned(),
@@ -5994,7 +5994,7 @@ fn never_sent_to_ai(clip: &Clip) -> bool {
 fn pasteboard_text(clipboard: &dyn crate::platform::Clipboard) -> Result<String, String> {
     let types = clipboard.types();
     if types.iter().any(|t| crate::platform::CONCEALED_UTIS.iter().any(|c| c.eq_ignore_ascii_case(t))) {
-        return Err("The clipboard holds something marked private, and this command would run it — so it does not run.".into());
+        return Err("The clipboard holds something marked private, and this command would run it, so it does not run.".into());
     }
     match clipboard.read_at_most(crate::capture::classify::UTI_TEXT, crate::shell::MAX_UNSEEN as u64) {
         crate::platform::FlavorRead::Bytes(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
@@ -6002,10 +6002,10 @@ fn pasteboard_text(clipboard: &dyn crate::platform::Clipboard) -> Result<String,
         // `pbpaste` would turn into text this check never saw.
         crate::platform::FlavorRead::Absent if types.is_empty() => Ok(String::new()),
         crate::platform::FlavorRead::Absent => Err(
-            "The clipboard holds no plain text to show in full, and this command would run what pbpaste makes of it — so it does not run.".into(),
+            "The clipboard holds no plain text to show in full, and this command would run what pbpaste makes of it, so it does not run.".into(),
         ),
         crate::platform::FlavorRead::TooLarge { bytes } => Err(format!(
-            "The clipboard holds {}, too much to show in full — and this command would run it, so it does not run.",
+            "The clipboard holds {}, which is too much to show in full. This command would run it, so it does not run.",
             crate::shell::output::human_bytes(bytes)
         )),
     }
@@ -10068,7 +10068,7 @@ mod copied_but_not_pressed_tests {
         for refused in [
             PlatformError::AccessibilityDenied.to_string(),
             PlatformError::PasteKeyUnavailable("Turkmen".into()).to_string(),
-            format!("Dibs still had the keyboard when it came to press ⌘V, so it pressed nothing — {COPIED_NOT_PRESSED}"),
+            format!("Dibs still had the keyboard when it came to press ⌘V, so it pressed nothing rather than paste into itself: {COPIED_NOT_PRESSED}"),
             COPIED_TARGET_CHANGED.to_owned(),
         ] {
             assert!(copied_but_not_pressed(&refused), "{refused}");

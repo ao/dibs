@@ -18,11 +18,11 @@ pub enum NameProblem {
     #[error("A name is at most {MAX_NAME_CHARS} characters")]
     TooLong,
     /// The space is what separates a name from the text that fills its first input (`;greet Sam`).
-    #[error("A name has no spaces — the text after a space fills the snippet's first input")]
+    #[error("A name has no spaces: the text after a space fills the snippet's first input")]
     Space,
     #[error("A name starts with a letter or a digit")]
     BadStart,
-    #[error("A name holds letters, digits, '-', '_' and '.' only — not '{0}'")]
+    #[error("A name holds letters, digits, '-', '_' and '.' only, not '{0}'")]
     BadChar(char),
 }
 

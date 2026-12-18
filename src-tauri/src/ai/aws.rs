@@ -259,7 +259,7 @@ impl AwsFiles {
 
         match tokio::time::timeout(RESOLVE_TIMEOUT, provider.provide_credentials()).await {
             Err(_) => Err(format!(
-                "no credentials after {} seconds — a credential_process or an SSO sign-in \
+                "no credentials after {} seconds: a credential_process or an SSO sign-in \
                  that is waiting for something",
                 RESOLVE_TIMEOUT.as_secs()
             )),

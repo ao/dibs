@@ -194,7 +194,7 @@ fn focused_window() -> Result<(CFReleaseGuard, Option<String>)> {
 
         let window = copy_attribute(element, "AXFocusedWindow").map_err(|err| match err {
             PlatformError::Failed(_) => PlatformError::Failed(format!(
-                "{} has no focused window — some applications, and the desktop itself, \
+                "{} has no focused window; some applications, and the desktop itself, \
                  do not expose one",
                 name.clone()
                     .unwrap_or_else(|| "the frontmost application".into())

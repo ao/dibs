@@ -114,7 +114,7 @@ impl Verb {
                             *held = Some((assertion, since));
                             return Err(ActionError::Failed(format!("macOS would not let this Mac sleep again: {err}")));
                         }
-                        toast(format!("This Mac can sleep again — it was kept awake for {}.", held_for(since.elapsed().as_secs())))
+                        toast(format!("This Mac can sleep again. It was kept awake for {}.", held_for(since.elapsed().as_secs())))
                     }
                     None => {
                         let assertion = self.extras.hold_awake().map_err(|err| ActionError::Failed(format!("macOS would not keep this Mac awake: {err}")))?;

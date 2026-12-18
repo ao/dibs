@@ -70,7 +70,7 @@ pub struct Searches {
 
 pub const SEARCH_CLIPS: Searches = Searches {
     name: "search_clips",
-    description: "Search the user's clipboard history — text they copied — by words, optionally \
+    description: "Search the user's clipboard history (text they copied) by words, optionally \
         within local dates and from one app. Returns each matching clip's id, when it was copied, \
         the app and its text. Use for questions about something the user copied. Hidden clips \
         are never included.",
@@ -714,7 +714,7 @@ impl LocalTool for AppendToObsidian {
     fn spec(&self) -> ToolSpec {
         ToolSpec {
             name: "append_to_obsidian".into(),
-            description: "Append text to the end of a note in the user's Obsidian vault — today's daily note \
+            description: "Append text to the end of a note in the user's Obsidian vault, or to today's daily note \
                 when no note is named. Only when the user asked; the user approves it first."
                 .into(),
             input_schema: json!({

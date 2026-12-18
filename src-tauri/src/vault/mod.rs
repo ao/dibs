@@ -209,7 +209,7 @@ const NETWORK_APPEND_WARNING: &str = "This vault is on a volume macOS does not m
 pub enum VaultError {
     #[error("Obsidian is turned off in Settings › Obsidian")]
     Off,
-    #[error("no Obsidian vault was found — choose one in Settings › Obsidian")]
+    #[error("no Obsidian vault was found; choose one in Settings › Obsidian")]
     NoVault,
     #[error("the vault index was erased; it is rebuilt when Dibs next starts, or from Settings › Obsidian")]
     Erased,
@@ -219,19 +219,19 @@ pub enum VaultError {
     Daily(#[from] daily::DailyError),
     #[error(transparent)]
     Index(#[from] IndexError),
-    #[error("“{0}” is a Templater template, which only Obsidian can run — choose another, or none")]
+    #[error("“{0}” is a Templater template, which only Obsidian can run; choose another, or none")]
     TemplaterTemplate(String),
     #[error("Obsidian could not be opened: {0}")]
     Open(String),
-    #[error("Dibs is still adding to “{0}” — wait for that to finish")]
+    #[error("Dibs is still adding to “{0}”; wait for that to finish")]
     Busy(String),
-    #[error("that note is not in the vault this was started in — nothing was written")]
+    #[error("that note is not in the vault this was started in, so nothing was written")]
     NotGranted,
-    #[error("the vault this was started in is no longer there — nothing was written")]
+    #[error("the vault this was started in is no longer there, so nothing was written")]
     VaultGone,
     #[error("no note in the vault is called “{0}”")]
     NoSuchNote(String),
-    #[error("{1} notes in the vault are called “{0}” — name it by its folder too, as Folder/{0}")]
+    #[error("{1} notes in the vault are called “{0}”; name it by its folder too, as Folder/{0}")]
     AmbiguousNote(String, usize),
     #[error("that note is marked private (dibs: private, or #private), so it is never sent to an AI provider")]
     Private,
@@ -598,7 +598,7 @@ impl Vault {
                     None,
                     None,
                     Some(format!(
-                        "the vault Dibs was using, {}, is not there — reconnect it, or choose another in Settings › Obsidian",
+                        "the vault Dibs was using, {}, is not there; reconnect it, or choose another in Settings › Obsidian",
                         kept.display()
                     )),
                 ),
@@ -1329,7 +1329,7 @@ pub fn vault_folder(chosen: &Path, home: Option<&Path>) -> Result<PathBuf, Strin
         return Err("choose the vault's own folder, not your home folder or the disk".to_owned());
     }
     if !folder.join(".obsidian").is_dir() {
-        return Err("that folder is not an Obsidian vault — a vault has a .obsidian folder inside it".to_owned());
+        return Err("that folder is not an Obsidian vault: a vault has a .obsidian folder inside it".to_owned());
     }
     Ok(folder)
 }

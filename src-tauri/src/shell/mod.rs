@@ -109,7 +109,7 @@ pub const MAINTAIN_EVERY: Duration = Duration::from_secs(60 * 60);
 /// What the native dialog says before shell commands are on (safety rule 6).
 pub const ENABLE_TITLE: &str = "Turn on shell commands?";
 pub const ENABLE_MESSAGE: &str = "Commands you run from Dibs run as you, with Dibs's privacy permissions: \
-anything you have allowed Dibs — Accessibility, Full Disk Access, your files and folders — a command can use too.\n\n\
+anything you have allowed Dibs (Accessibility, Full Disk Access, your files and folders) a command can use too.\n\n\
 They get your login shell's environment and none of Dibs's own (no AI keys, no AWS credentials). Dibs never types \
 a password. Their history, and 30 days of their output, are kept in commands.db as plain text only your account can \
 read, with secrets taken out; hiding a clip takes out the output of every command it was given to. It is never synced, and \
@@ -268,7 +268,7 @@ pub fn withholds_verb(settings: &Settings, id: &str) -> bool {
 /// [`Shell::enable`]'s native dialog, so nothing the webview can send turns commands on.
 pub fn refuses_setting(key: &str, value: &serde_json::Value, settings: &Settings) -> Option<String> {
     (key == KEY_ENABLED && value.as_bool() == Some(true) && !enabled(settings)).then(|| {
-        "Shell commands are turned on in a dialog of macOS's own — use the switch in Settings › Shell, or ! in the panel."
+        "Shell commands are turned on in a dialog of macOS's own: use the switch in Settings › Shell, or ! in the panel."
             .to_owned()
     })
 }
@@ -547,15 +547,15 @@ pub enum ShellError {
     Disabled,
     #[error("There is no command to run.")]
     Empty,
-    #[error("{0} needs a terminal — ⌘T opens it there.")]
+    #[error("{0} needs a terminal; ⌘T opens it there.")]
     Interactive(String),
-    #[error("This command needs a second ↵ — read it first.")]
+    #[error("This command needs a second ↵. Read it first.")]
     NeedsConfirmation,
     #[error("Read it first, then press ↵ again.")]
     TooSoon,
-    #[error("What this command would run has changed since you read it — read it again, then press ↵.")]
+    #[error("What this command would run has changed since you read it. Read it again, then press ↵.")]
     Changed,
-    #[error("The filled values are no longer available — press ↵ again to fill and review them.")]
+    #[error("The filled values are no longer available. Press ↵ again to fill and review them.")]
     ExpansionExpired,
     #[error("{0}")]
     Unseen(String),
@@ -924,7 +924,7 @@ impl Shell {
             args.push(match name.as_str() {
                 "query" => {
                     if query.trim().is_empty() {
-                        return Err(ShellError::Stdin("This command takes text after it — type it after the name.".into()));
+                        return Err(ShellError::Stdin("This command takes text after it: type it after the name.".into()));
                     }
                     query.trim().to_owned()
                 }
@@ -1051,7 +1051,7 @@ impl Shell {
                 };
                 unseen.push(unseen_text(source, "stdin", bytes)?);
                 verdict.risk = verdict.risk.max(classify::ShellRisk::Opaque);
-                verdict.reasons.insert(0, "runs the text piped into it as code — shown in full above".into());
+                verdict.reasons.insert(0, "runs the text piped into it as code, shown in full above".into());
                 verdict.needs_confirmation = true;
             }
         }
@@ -1586,7 +1586,7 @@ impl Shell {
                 let text = self.deps.clips.text(clip_id).map_err(ShellError::Stdin)?;
                 if text.len() > MAX_STDIN {
                     return Err(ShellError::Stdin(format!(
-                        "That clip is {} — more than the {} a command is handed.",
+                        "That clip is {}, more than the {} a command is handed.",
                         output::human_bytes(text.len() as u64),
                         output::human_bytes(MAX_STDIN as u64)
                     )));
@@ -1601,7 +1601,7 @@ impl Shell {
                     if let Some(done) = lock(&live.finished).as_ref() {
                         if !done.result.stdout.is_whole() {
                             return Err(ShellError::Stdin(
-                                "That output was too long to keep whole, so it cannot be piped on — run it again with the next command after a |.".into(),
+                                "That output was too long to keep whole, so it cannot be piped on. Run it again with the next command after a |.".into(),
                             ));
                         }
                         return Ok(run::Stdin::Bytes(done.result.stdout_bytes()));
@@ -1618,12 +1618,12 @@ impl Shell {
                 }
                 if detail.summary.output_cut || detail.summary.output_purged {
                     return Err(ShellError::Stdin(
-                        "Only part of that output was kept, so it cannot be piped on — run it again first.".into(),
+                        "Only part of that output was kept, so it cannot be piped on. Run it again first.".into(),
                     ));
                 }
                 if detail.stdout.contains(secrets::MARK) {
                     return Err(ShellError::Stdin(
-                        "A secret was taken out of that output when it was saved, so it cannot be piped on — run it again first.".into(),
+                        "A secret was taken out of that output when it was saved, so it cannot be piped on. Run it again first.".into(),
                     ));
                 }
                 Ok(run::Stdin::Bytes(detail.stdout.into_bytes()))
@@ -2119,7 +2119,7 @@ fn unseen_text(source: ShellUnseenSource, label: impl Into<String>, bytes: &[u8]
     let label = label.into();
     if bytes.len() > MAX_UNSEEN {
         return Err(ShellError::Unseen(format!(
-            "This command would run {} of text from {label} that is not in the field — too much to show in full, so it does not run.",
+            "This command would run {} of text from {label} that is not in the field. That is too much to show in full, so it does not run.",
             output::human_bytes(bytes.len() as u64)
         )));
     }

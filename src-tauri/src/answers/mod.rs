@@ -62,7 +62,7 @@ use ts_rs::TS;
 /// What turning live answers on fetches, both halves, in the words every offer row uses — the one
 /// switch turns on both, so each offer says what both send (the re-check, 2026-10-27). The
 /// panel's confirmation shows it as the offer sends it, so there is one copy of the sentence.
-pub const WHAT_LIVE_ANSWERS_FETCH: &str = "From Frankfurter: the whole rate table, once a day — nothing you type. \
+pub const WHAT_LIVE_ANSWERS_FETCH: &str = "From Frankfurter: the whole rate table, once a day, and nothing you type. \
      From Open-Meteo: the rounded coordinates of a city you ask about.";
 
 /// Queries longer than this are not questions — calc's own bound, for calc's reason: it is what

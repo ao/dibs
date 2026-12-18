@@ -467,7 +467,7 @@ impl fmt::Display for RecoveryCodeError {
                 write!(f, "character {} is not one a recovery code uses", at + 1)
             }
             RecoveryCodeError::Checksum => {
-                f.write_str("that code has a mistake in it — check each group of four")
+                f.write_str("that code has a mistake in it; check each group of four")
             }
         }
     }

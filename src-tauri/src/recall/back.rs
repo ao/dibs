@@ -180,7 +180,7 @@ mod tests {
         );
         assert_eq!(
             quote_for(&store, &id).unwrap(),
-            "> jackdaws are corvids\n\n— [en.wikipedia.org](https://en.wikipedia.org/wiki/Corvidae#:~:text=jackdaws%20are%20corvids)"
+            "> jackdaws are corvids\n\nSource: [en.wikipedia.org](https://en.wikipedia.org/wiki/Corvidae#:~:text=jackdaws%20are%20corvids)"
         );
     }
 

@@ -47,7 +47,7 @@ pub enum AttachError {
     Refused(#[from] super::guard::Refusal),
     #[error("{0}")]
     Read(#[from] ReadError),
-    #[error("That file has no text Dibs can read — try Image text for a picture, or open it.")]
+    #[error("That file has no text Dibs can read. Try Image text for a picture, or open it.")]
     NoText,
 }
 
@@ -227,7 +227,7 @@ mod tests {
         let scan = FakeShell::default();
         assert_eq!(go(&d, "Clients/Q3.pdf", &scan), Err(AttachError::NoText));
         let folder = go(&d, "Clients", &scan).unwrap();
-        assert!(folder.text.starts_with("Clients — 2 files"), "{}", folder.text);
+        assert!(folder.text.starts_with("Clients: 2 files"), "{}", folder.text);
     }
 
     /// The re-check of the hunt's 8: a package is a document everywhere else, and ⌘↵ attached a

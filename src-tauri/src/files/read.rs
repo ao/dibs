@@ -39,8 +39,8 @@ pub enum ReadError {
 
 fn not_here(cloud: &Option<String>) -> String {
     match cloud {
-        Some(cloud) => format!("That file is in {cloud} and not on this Mac — reading it downloads it."),
-        None => "That file is not on this Mac — reading it downloads it.".to_owned(),
+        Some(cloud) => format!("That file is in {cloud} and not on this Mac: reading it downloads it."),
+        None => "That file is not on this Mac: reading it downloads it.".to_owned(),
     }
 }
 
@@ -498,7 +498,7 @@ mod tests {
     #[test]
     fn the_placeholder_message_names_the_cloud_and_never_the_path() {
         let e = ReadError::NotHere { cloud: Some("OneDrive (contoso.com)".into()) };
-        assert_eq!(e.to_string(), "That file is in OneDrive (contoso.com) and not on this Mac — reading it downloads it.");
+        assert_eq!(e.to_string(), "That file is in OneDrive (contoso.com) and not on this Mac: reading it downloads it.");
         assert!(!e.to_string().contains('/'));
     }
 }

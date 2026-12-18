@@ -1139,7 +1139,7 @@ impl Engine {
             problems.push(Problem::Damaged {
                 key: dir.clone(),
                 why: format!(
-                    "Dibs's folders are named in lower case, and this one was renamed, so nothing in it is read — rename it back to “{}”",
+                    "Dibs's folders are named in lower case, and this one was renamed, so nothing in it is read. Rename it back to “{}”",
                     dir.to_ascii_lowercase()
                 ),
             });

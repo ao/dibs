@@ -155,7 +155,7 @@ fn destination(into: &str, row: Option<&str>, home: &Path) -> Result<PathBuf, St
     }
     match row {
         Some(row) => Ok(PathBuf::from(row)),
-        None if named.is_some() => Err(format!("No folder is at {} — go into the one you mean with →, then press ↵.", into.trim_end())),
+        None if named.is_some() => Err(format!("No folder is at {}. Go into the one you mean with →, then press ↵.", into.trim_end())),
         None => Err(super::guard::Refusal::NotAFolder.to_string()),
     }
 }
@@ -172,7 +172,7 @@ fn transfer_message(copy: bool, from: &Path, placed: &super::ops::Placed, dest: 
     let verb = if copy { "Copied" } else { "Moved" };
     let mut message = format!("{verb} {} to {dest}", name_of(from));
     if placed.renamed {
-        message.push_str(&format!(" as {} — a file there had its name", name_of(&placed.to)));
+        message.push_str(&format!(" as {}, because a file there had its name", name_of(&placed.to)));
     }
     if placed.trashed_original {
         message.push_str("; the original, on the other disk, is in the Trash");
@@ -275,7 +275,7 @@ pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
                     (Some(cloud), false) if !cross_disk => format!("moving it out of {}", cloud.friendly()),
                     _ => "moving it to another disk".to_owned(),
                 };
-                return Err(format!("{} is not all on this Mac — {how} would download it. Download it in Finder first.", name_of(&n.path)));
+                return Err(format!("{} is not all on this Mac, and {how} would download it. Download it in Finder first.", name_of(&n.path)));
             }
             let placed = if *copy {
                 super::ops::copy_into(&n.path, &dest.path)
@@ -330,7 +330,7 @@ pub fn run(op: &FileOp, deps: &FileDeps) -> Result<FileOpResult, String> {
 
 fn downloaded_new_clip_failure(message: &str) -> ActionResult {
     ActionResult::Toast {
-        message: format!("Neither copied nor kept — {message}"),
+        message: format!("Neither copied nor kept: {message}"),
         variant: crate::contracts::ToastVariant::Error,
     }
 }
@@ -349,16 +349,16 @@ fn downloaded_new_clip_copy_outcome(
             crate::contracts::ToastVariant::Info,
         ),
         (None, Err(error)) if crate::self_write::erase_started(&error) => (
-            format!("Neither copied nor kept — {error}"),
+            format!("Neither copied nor kept: {error}"),
             crate::contracts::ToastVariant::Error,
         ),
         (None, Err(error)) => (
-            format!("Kept in your history, but not copied — {error}"),
+            format!("Kept in your history, but not copied: {error}"),
             crate::contracts::ToastVariant::Error,
         ),
         (Some(reason), Err(error)) => (
             format!(
-                "Neither copied nor kept — {}; the clipboard write failed: {error}",
+                "Neither copied nor kept: {}, and the clipboard write failed: {error}",
                 reason.reason()
             ),
             crate::contracts::ToastVariant::Error,
@@ -377,12 +377,12 @@ fn copy_downloaded_without_history(
     let copied = crate::self_write::write(store, clipboard, flavors, provenance);
     let (message, variant) = match copied {
         Ok(()) => (
-            format!("Copied, but not kept in your history — {history_error}"),
+            format!("Copied, but not kept in your history: {history_error}"),
             crate::contracts::ToastVariant::Info,
         ),
         Err(copy_error) => (
             format!(
-                "Neither copied nor kept — {history_error}; the clipboard write failed: {copy_error}"
+                "Neither copied nor kept: {history_error}, and the clipboard write failed: {copy_error}"
             ),
             crate::contracts::ToastVariant::Error,
         ),
@@ -542,7 +542,7 @@ mod tests {
         ) else {
             panic!("copy did not return a toast")
         };
-        assert_eq!(message, "Kept in your history, but not copied — the clipboard is busy");
+        assert_eq!(message, "Kept in your history, but not copied: the clipboard is busy");
         assert_eq!(variant, crate::contracts::ToastVariant::Error);
 
         let ActionResult::Toast { message, variant } = downloaded_new_clip_copy_outcome(
@@ -553,7 +553,7 @@ mod tests {
         };
         assert_eq!(
             message,
-            "Neither copied nor kept — capture is paused; the clipboard write failed: the clipboard is busy"
+            "Neither copied nor kept: capture is paused, and the clipboard write failed: the clipboard is busy"
         );
         assert_eq!(variant, crate::contracts::ToastVariant::Error);
     }
@@ -579,7 +579,7 @@ mod tests {
         };
         assert_eq!(
             message,
-            "Copied, but not kept in your history — Dibs could not find its own folder, so the result was not kept: no Application Support folder"
+            "Copied, but not kept in your history: Dibs could not find its own folder, so the result was not kept: no Application Support folder"
         );
         assert_eq!(variant, crate::contracts::ToastVariant::Info);
         assert_eq!(

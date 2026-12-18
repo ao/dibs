@@ -236,7 +236,7 @@ pub fn awaits_enter(request: &Request) -> Answer {
             format!("Weather in {}", request.city.name),
             "↵ for the forecast",
             "",
-            format!("{} — or the start of a longer name. ↵ asks Open-Meteo", geo::label(request.city)),
+            format!("{}, or the start of a longer name. ↵ asks Open-Meteo", geo::label(request.city)),
         )
     }
 }

@@ -37,14 +37,14 @@ fn copied_and_kept() -> ActionResult {
 
 fn kept_not_copied(message: &str) -> ActionResult {
     ActionResult::Toast {
-        message: format!("Kept in your history, but not copied — {message}"),
+        message: format!("Kept in your history, but not copied: {message}"),
         variant: ToastVariant::Error,
     }
 }
 
 fn neither_copied_nor_kept(message: &str) -> ActionResult {
     ActionResult::Toast {
-        message: format!("Neither copied nor kept — {message}"),
+        message: format!("Neither copied nor kept: {message}"),
         variant: ToastVariant::Error,
     }
 }

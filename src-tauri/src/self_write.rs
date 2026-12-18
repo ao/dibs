@@ -576,9 +576,9 @@ impl HistoryRefusal {
     /// The copy-capable surfaces' one truthful sentence for the independent history outcome.
     pub fn copied_message(self) -> &'static str {
         match self {
-            Self::Paused => "Copied, but not kept in your history — capture is paused.",
-            Self::Rule => "Copied, but not kept in your history — your history's rules refused it.",
-            Self::Gone => "Copied, but not kept in your history — the row was erased before the clipboard write finished.",
+            Self::Paused => "Copied, but not kept in your history: capture is paused.",
+            Self::Rule => "Copied, but not kept in your history: your history's rules refused it.",
+            Self::Gone => "Copied, but not kept in your history: the row was erased before the clipboard write finished.",
         }
     }
 }

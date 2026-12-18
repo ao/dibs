@@ -673,7 +673,7 @@ const NEEDS_MACOS_14: &str =
     "Sync needs macOS 14 or later, so it stays off on this Mac. Everything else in Dibs works, and your history stays on this Mac.";
 /// Where a code, or this Mac's key, may be when it opens nothing here: anywhere macOS's folder
 /// window can point (P2, P7).
-const FIND_IT: &str = "If your other Mac syncs through another folder — Dropbox, OneDrive, a shared folder — choose Find it… and \
+const FIND_IT: &str = "If your other Mac syncs through another folder (Dropbox, OneDrive, a shared folder), choose Find it… and \
      choose that folder.";
 
 /// Where a join looks for the code's synced copy.
@@ -1668,8 +1668,8 @@ impl SyncService {
             let method = super::backend::local_folder::probe_publish(&staging, seam.as_ref(), provider.kind.hard_links_allowed())
                 .map_err(|e| format!("Dibs could not write beside its own data on this Mac ({e})."))?;
             sentences.push(match method {
-                PublishMethod::ExclusiveRename => "Each file is written beside Dibs's own data on this disk, then moved into the folder whole with an exclusive rename — this disk has one, checked just now — so your other Macs never see half of one.".to_owned(),
-                PublishMethod::LinkThenUnlink => "Each file is written beside Dibs's own data on this disk, then put in the folder whole with a hard link — this disk has no exclusive rename, checked just now — so your other Macs never see half of one.".to_owned(),
+                PublishMethod::ExclusiveRename => "Each file is written beside Dibs's own data on this disk, then moved into the folder whole with an exclusive rename (this disk has one, checked just now), so your other Macs never see half of one.".to_owned(),
+                PublishMethod::LinkThenUnlink => "Each file is written beside Dibs's own data on this disk, then put in the folder whole with a hard link (this disk has no exclusive rename, checked just now), so your other Macs never see half of one.".to_owned(),
                 PublishMethod::CreateExclusive | PublishMethod::CheckThenRename => "Each file is written beside Dibs's own data on this disk, which has no exclusive rename and no hard links (checked just now): Dibs checks each name and then moves the file in, so your other Macs may see one while it is still arriving, and wait for it.".to_owned(),
             });
         } else {
@@ -1713,7 +1713,7 @@ impl SyncService {
         let start = start.map(|s| self.typed_folder(s)).transpose()?;
         let chosen = dialog
             .ask_from(
-                "Choose a folder to sync Dibs through — iCloud Drive, Dropbox, or any folder your Macs share",
+                "Choose a folder to sync Dibs through: iCloud Drive, Dropbox, or any folder your Macs share",
                 "Use This Folder",
                 start.as_deref(),
             )
@@ -2042,7 +2042,7 @@ impl SyncService {
                 let who = if provider.kind.has_placeholders() { provider.name } else { "The app that syncs this folder".to_owned() };
                 format!(
                     "{who} hasn't brought the Dibs Sync folder to this Mac yet. If your other Mac shows its recovery code, \
-                     try again in a minute — or choose the folder your other Mac syncs through."
+                     try again in a minute, or choose the folder your other Mac syncs through."
                 )
             } else {
                 format!("The sync folder can't be reached ({}). Reconnect it, or choose the folder your other Mac syncs through.", folder.display())
@@ -2095,7 +2095,7 @@ impl SyncService {
         };
         Err(format!(
             "That code opens nothing in {}, so this Mac was left as it was. Type the code shown in Settings › Sync on a \
-             Mac that syncs through this folder — and only a code one of your own Macs shows you.{arriving}",
+             Mac that syncs through this folder, and only a code one of your own Macs shows you.{arriving}",
             if is_icloud { "iCloud Drive › Dibs Sync".to_owned() } else { folder.display().to_string() }
         ))
     }

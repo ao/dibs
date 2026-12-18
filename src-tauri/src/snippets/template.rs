@@ -234,7 +234,7 @@ fn shape_at(body: &str, start: usize) -> (Option<Shape<'_>>, Option<String>) {
     if i < bytes.len() && bytes[i] == b'}' {
         (Some(Shape { name, offset, arg, end: i + 1 }), None)
     } else {
-        (None, Some(format!("{{{name}}} is a placeholder only written like {{{name}}} or {{{name}:…}} — this is pasted as written")))
+        (None, Some(format!("{{{name}}} is a placeholder only written like {{{name}}} or {{{name}:…}}, so this is pasted as written")))
     }
 }
 

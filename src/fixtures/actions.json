@@ -854,7 +854,7 @@
   },
   {
     "id": "system.emptytrash",
-    "title": "Empty Trash — cannot be undone",
+    "title": "Empty Trash (cannot be undone)",
     "keywords": [
       "trash",
       "empty",
@@ -870,7 +870,7 @@
     "source": "registry",
     "tier": "matched",
     "score": 1.0,
-    "reason": "Empty Trash — cannot be undone",
+    "reason": "Empty Trash (cannot be undone)",
     "appliesToKinds": []
   },
   {

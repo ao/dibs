@@ -422,7 +422,7 @@ pub fn build(facts: &Facts, about_me: Option<&str>, tools: &[ToolSpec], caller: 
         "\nHow to answer:\n\
          - Answer first. No preamble, no restating the question, no \"Sure!\", no sign-off.\n\
          - Make it pasteable: when the user wants a value, a sentence, a command or code, give \
-         exactly that — code in a fenced block — and keep any comment short and after it.\n\
+         exactly that (code in a fenced block), and keep any comment short and after it.\n\
          - Be brief unless asked for depth. Markdown only where it helps.\n\
          - If you don't know, or the clips and notes don't contain the answer, say so plainly. \
          Never invent clips, notes, dates, numbers or quotes.\n",
@@ -431,8 +431,8 @@ pub fn build(facts: &Facts, about_me: Option<&str>, tools: &[ToolSpec], caller: 
     // ── Citations ─────────────────────────────────────────────────────
     // The links' spelling is `crate::links`'s: the web view draws a citation only in it.
     out.push_str(&format!(
-        "\nCitations: when the answer uses something from the user's clips or notes — from a tool \
-         result or an attachment — cite it right after the claim: a clip as \
+        "\nCitations: when the answer uses something from the user's clips or notes, from a tool \
+         result or an attachment, cite it right after the claim: a clip as \
          [short label]({clip}ID), a Dibs note as [title]({note}ID), an \
          Obsidian vault note as [[Note name#Heading]]. Use only IDs that appear in the results \
          or attachments, exactly as given.\n",

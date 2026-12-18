@@ -254,7 +254,7 @@ static VERBS: &[Spec] = &[
     },
     Spec {
         id: "system.emptytrash",
-        title: "Empty Trash — cannot be undone",
+        title: "Empty Trash (cannot be undone)",
         keywords: &["trash", "empty", "bin", "delete", "clean", "purge"],
         icon: Some("🗑"),
         // Unrecoverable, which is the whole test for this flag: the Trash is where
@@ -268,8 +268,8 @@ static VERBS: &[Spec] = &[
                 // that failed quietly, and this is the one verb where the user most wants
                 // to know whether anything happened.
                 0 => "The Trash was already empty.".to_owned(),
-                1 => "The Trash is empty — 1 item removed.".to_owned(),
-                n => format!("The Trash is empty — {n} items removed."),
+                1 => "The Trash is empty: 1 item removed.".to_owned(),
+                n => format!("The Trash is empty: {n} items removed."),
             })
         },
     },
@@ -331,9 +331,9 @@ static VERBS: &[Spec] = &[
             // The restart is mentioned because the user is about to see the desktop flash
             // and every Finder window blink, and an unexplained flash reads as a crash.
             toast(if visible {
-                "Desktop icons hidden — Finder is restarting."
+                "Desktop icons hidden. Finder is restarting."
             } else {
-                "Desktop icons shown — Finder is restarting."
+                "Desktop icons shown. Finder is restarting."
             })
         },
     },
@@ -386,7 +386,7 @@ static VERBS: &[Spec] = &[
         run: |m| {
             let ejected = m.controls.eject_all_disks().map_err(platform_error)?;
             if ejected.is_empty() {
-                return toast("Nothing to eject — no removable volumes are mounted.");
+                return toast("Nothing to eject: no removable volumes are mounted.");
             }
             // Named, not counted: "3 volumes ejected" leaves the user wondering which
             // three, and this is a verb they may have pressed by mistake.
@@ -613,7 +613,7 @@ fn platform_error(err: PlatformError) -> ActionError {
 fn adjust_volume(controls: &dyn SystemControls, delta: f64) -> Result<ActionResult> {
     let current = controls.output_volume().ok_or_else(|| {
         ActionError::Failed(
-            "macOS reported no output volume, so there is nothing to change — is anything \
+            "macOS reported no output volume, so there is nothing to change. Is anything \
              connected?"
                 .into(),
         )
@@ -1871,7 +1871,7 @@ mod tests {
         let ActionResult::Toast { message, .. } = result.unwrap() else {
             panic!("a destructive verb must report what it did");
         };
-        assert_eq!(message, "The Trash is empty — 42 items removed.");
+        assert_eq!(message, "The Trash is empty: 42 items removed.");
         assert_eq!(controls.calls(), vec![Call::EmptyTrash]);
     }
 

@@ -286,7 +286,7 @@ impl FailureCause {
                  SQLite can tell, so check the disk rather than the database"
             }
             Self::Other => {
-                "unexpected — the database has been left untouched; please report the \
+                "unexpected: the database has been left untouched; please report the \
                  error above"
             }
             Self::NewerSchema => {

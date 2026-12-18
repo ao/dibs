@@ -120,7 +120,7 @@ fn database_alert(err: &StoreError, log: Option<&Path>, upgrade_copy: Option<u64
                     )
                 }
                 None => format!(
-                    "{head} Install the newer version again — the latest release reads the history as \
+                    "{head} Install the newer version again: the latest release reads the history as \
                      it is. If that one does not start either, the log says why."
                 ),
             }
@@ -173,9 +173,9 @@ pub fn for_settings(problem: &Unreadable) -> Alert {
         Some(aside) => (
             format!("Your file is kept, unchanged, at {}.", aside.display()),
             "Changing any setting instead starts a new settings file holding what you change and, \
-             until you change them, the values that keep the next launch from removing anything — \
-             no history limit, deleted items kept as long as the setting allows, the login item as it \
-             is — with capture paused until you resume it from the menu bar, and sync off until you turn \
+             until you change them, the values that keep the next launch from removing anything \
+             (no history limit, deleted items kept as long as the setting allows, the login item as it \
+             is), with capture paused until you resume it from the menu bar, and sync off until you turn \
              it on in Settings › Sync; every other setting is at its default from the next launch.",
         ),
         None => (
@@ -191,7 +191,7 @@ pub fn for_settings(problem: &Unreadable) -> Alert {
             "{} could not be read ({}). {kept}\n\nUntil it can be read, Dibs runs safely:\n\
              • capture is paused, because the apps you excluded are not known;\n\
              • sync is off, so nothing is read from or written to the sync folder;\n\
-             • nothing is removed — no history limit applies, and deleted items are kept past \
+             • nothing is removed: no history limit applies, and deleted items are kept past \
              their days;\n\
              • “Clear history when Dibs quits” is off, and the login item is left as it is;\n\
              • an erase or a Clear that was cut short is finished once your settings are back;\n\

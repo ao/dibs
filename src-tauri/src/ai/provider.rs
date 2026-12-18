@@ -612,7 +612,7 @@ pub const CUT_SHORT: &str =
 
 /// [`cut_short`]'s sentence when none did — a model that thinks before it answers can spend all of it thinking.
 pub const CUT_BEFORE_ANY_ANSWER: &str =
-    "The model reached the most it may write before it wrote any answer — a model that thinks first can spend all \
+    "The model reached the most it may write before it wrote any answer: a model that thinks first can spend all \
      of it thinking. Try again, or choose another model in Settings › Ask.";
 
 /// The most often [`StreamEvent::Alive`] goes out: a second, far inside the panel's three
@@ -1868,7 +1868,7 @@ async fn read(
                 answer_bytes += text.len();
                 if answer_bytes > MAX_ANSWER_BYTES {
                     let message = format!(
-                        "{provider} kept answering past {} MiB — far more than Dibs asked for — \
+                        "{provider} kept answering past {} MiB, far more than Dibs asked for, \
                          so Dibs stopped reading; the answer so far is kept",
                         MAX_ANSWER_BYTES / (1024 * 1024)
                     );

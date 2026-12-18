@@ -42,7 +42,7 @@ impl Bundles for MacBundles {
         // "Reveal in Finder did nothing" is exactly what this verb was reported for.
         if std::fs::symlink_metadata(path).is_err() {
             return Err(PlatformError::Failed(format!(
-                "{} is not there any more — the launcher's list is out of date",
+                "{} is not there any more; the launcher's list is out of date",
                 path.display()
             )));
         }

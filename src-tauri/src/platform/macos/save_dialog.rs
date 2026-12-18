@@ -131,7 +131,7 @@ impl SaveDialog for MacSaveDialog {
         }
         if OPEN.swap(true, Ordering::SeqCst) {
             return Err(PlatformError::Failed(
-                "a save dialog is open or still closing — finish it, or try again in a moment"
+                "a save dialog is open or still closing; finish it, or try again in a moment"
                     .into(),
             ));
         }
@@ -161,7 +161,7 @@ impl FolderDialog for MacFolderDialog {
         }
         if OPEN.swap(true, Ordering::SeqCst) {
             return Err(PlatformError::Failed(
-                "a dialog is open or still closing — finish it, or try again in a moment".into(),
+                "a dialog is open or still closing; finish it, or try again in a moment".into(),
             ));
         }
         let release = Release;

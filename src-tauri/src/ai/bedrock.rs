@@ -97,8 +97,8 @@ pub fn region_setting(settings: &Settings) -> String {
 pub fn profile_name_objection(name: &str) -> Option<String> {
     (!aws::is_profile_name(name)).then(|| {
         format!(
-            "{PROFILE_KEY} has a character an AWS profile name cannot have. A profile name is \
-             letters, digits and _ - / . % @ : + — the AWS CLI's own rule."
+            "{PROFILE_KEY} has a character an AWS profile name cannot have. By the AWS CLI's own rule, \
+             a profile name is letters, digits and _ - / . % @ : +."
         )
     })
 }
@@ -991,8 +991,8 @@ fn explain(err: AiError, signed: &SignedIn, profile: &str) -> AiError {
                     "The Bedrock API key has expired. Replace it in Settings › Ask.".to_owned()
                 } else {
                     format!(
-                        "The credentials of AWS profile {profile} have expired. Refresh them — \
-                         `aws sso login --profile {profile}` for an SSO profile — and ask again."
+                        "The credentials of AWS profile {profile} have expired. Refresh them \
+                         (`aws sso login --profile {profile}` for an SSO profile) and ask again."
                     )
                 }),
                 401 | 403 if by_key && about_the_key => Some(
@@ -1003,8 +1003,8 @@ fn explain(err: AiError, signed: &SignedIn, profile: &str) -> AiError {
                 }
                 // IAM's refusal names the action; Bedrock's own names the model.
                 403 if lower.contains("not authorized to perform") => Some(format!(
-                    "{} is not allowed to do this. Attach a policy that allows Amazon Bedrock — \
-                     AmazonBedrockLimitedAccess is AWS's own — or ask whoever runs the account.",
+                    "{} is not allowed to do this. Attach a policy that allows Amazon Bedrock \
+                     (AmazonBedrockLimitedAccess is AWS's own), or ask whoever runs the account.",
                     if by_key { "The IAM user behind the Bedrock API key".to_owned() } else { format!("AWS profile {profile}") }
                 )),
                 // "You don't have access to the model with the specified model ID."
@@ -1015,7 +1015,7 @@ fn explain(err: AiError, signed: &SignedIn, profile: &str) -> AiError {
                 )),
                 400 if lower.contains("on-demand") || lower.contains("inference profile") => Some(
                     "This model is invoked through an inference profile. Choose the entry named \
-                     for a geography — US, EU, APAC or Global — in ⌘M."
+                     for a geography (US, EU, APAC or Global) in ⌘M."
                         .to_owned(),
                 ),
                 400 | 404 if lower.contains("model identifier") || lower.contains("not found") || status == 404 => {
@@ -1030,7 +1030,7 @@ fn explain(err: AiError, signed: &SignedIn, profile: &str) -> AiError {
                 provider,
                 status,
                 message: match remedy {
-                    Some(remedy) => format!("{message} — {remedy}"),
+                    Some(remedy) => format!("{}. {remedy}", message.trim_end_matches('.')),
                     None => message,
                 },
             }
@@ -1044,9 +1044,10 @@ fn explain(err: AiError, signed: &SignedIn, profile: &str) -> AiError {
                 provider,
                 message: if unresolvable {
                     format!(
-                        "{message} — Amazon Bedrock's endpoint in {region} could not be found. \
+                        "{}. Amazon Bedrock's endpoint in {region} could not be found. \
                          If {region} is not a Region Amazon Bedrock runs in, change the Region \
-                         in Settings › Ask."
+                         in Settings › Ask.",
+                        message.trim_end_matches('.')
                     )
                 } else {
                     message

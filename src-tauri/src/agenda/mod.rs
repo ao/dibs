@@ -189,7 +189,7 @@ pub enum AgendaError {
     NotAllowed,
     #[error("{0}")]
     Store(String),
-    #[error("It is too late to undo that here — remove it in Reminders.")]
+    #[error("It is too late to undo that here. Remove it in Reminders.")]
     UndoExpired,
     #[error("There is nothing to undo.")]
     NothingToUndo,
@@ -649,7 +649,7 @@ fn needs_access(query: String, entity: AgendaEntity, why: Access) -> AgendaAnswe
         AgendaEntity::Reminders => "Reminders",
     };
     let message = match why {
-        Access::Restricted => format!("{what} access is restricted on this Mac — a profile or Screen Time decides it, not Dibs."),
+        Access::Restricted => format!("{what} access is restricted on this Mac: a profile or Screen Time decides it, not Dibs."),
         Access::WriteOnly => format!(
             "Dibs may add to {what} but not read them. Choose Full Access for Dibs in System Settings › Privacy & Security › {what}."
         ),

@@ -60,7 +60,7 @@ const HOTKEY_ID: &str = "stickies";
 pub const ENABLED_KEY: &str = "stickies.enabled";
 /// What a door says while the switch is off: the error toast of the door that asked, or the
 /// menu bar's alert. It names the switch, so the way back is in the sentence.
-pub const OFF: &str = "Stickies are off — Settings › General › Keep notes on screen as stickies turns them on.";
+pub const OFF: &str = "Stickies are off. Settings › General › Keep notes on screen as stickies turns them on.";
 
 /// Sent to one sticky's page: write what is pending, then close (`sticky_close`).
 pub const CLOSE_REQUESTED: &str = "sticky:close-requested";
@@ -315,8 +315,8 @@ pub fn restore_at_launch(app: &AppHandle) {
                 crate::startup::warn(crate::startup::Alert {
                     title: "Typing in a sticky was not kept".into(),
                     message: format!(
-                        "When Dibs last quit, {which} held typing it could not save — the note had been \
-                         changed somewhere else, or the save failed — and that typing was not kept. The notes \
+                        "When Dibs last quit, {which} held typing it could not save (the note had been \
+                         changed somewhere else, or the save failed), and that typing was not kept. The notes \
                          themselves are in Notes."
                     ),
                     reveal: None,

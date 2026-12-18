@@ -36,10 +36,10 @@ pub enum WriteError {
     Missing,
     #[error("a note with that name already exists")]
     Exists,
-    #[error("the note kept changing while Dibs was writing to it — nothing was written; try again")]
+    #[error("the note kept changing while Dibs was writing to it, so nothing was written; try again")]
     KeptChanging,
     #[error(
-        "the vault interrupted Dibs's note check {attempts} times — nothing was written; reconnect the drive or share, then try again"
+        "the vault interrupted Dibs's note check {attempts} times, so nothing was written; reconnect the drive or share, then try again"
     )]
     ValidationInterrupted { attempts: usize },
     #[error("the note is larger than Dibs reads in one piece (1 MiB)")]
@@ -946,7 +946,7 @@ mod tests {
         assert_eq!(reader.reads, MAX_VALIDATION_INTERRUPTS);
         assert_eq!(
             error.to_string(),
-            "the vault interrupted Dibs's note check 8 times — nothing was written; reconnect the drive or share, then try again"
+            "the vault interrupted Dibs's note check 8 times, so nothing was written; reconnect the drive or share, then try again"
         );
     }
 

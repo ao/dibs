@@ -614,7 +614,7 @@ pub fn alerts(
         Purpose::Update => {
             let running = env!("CARGO_PKG_VERSION");
             format!(
-                "Installing the latest release again would install the same update. Reinstall Dibs {running} — the install command in Dibs's README, with DIBS_VERSION={running} — or wait for a release that fixes the update."
+                "Installing the latest release again would install the same update. Reinstall Dibs {running} (the install command in Dibs's README, with DIBS_VERSION={running}), or wait for a release that fixes the update."
             )
         }
         Purpose::Relaunch | Purpose::Switch => {

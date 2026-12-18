@@ -281,7 +281,7 @@ static VERBS: &[Spec] = &[
                 Ok(history) => history,
                 Err(message) => {
                     return Ok(ActionResult::Toast {
-                        message: format!("Neither copied nor kept — {message}"),
+                        message: format!("Neither copied nor kept: {message}"),
                         variant: crate::contracts::ToastVariant::Error,
                     });
                 }
@@ -310,16 +310,16 @@ static VERBS: &[Spec] = &[
                     crate::contracts::ToastVariant::Info,
                 ),
                 (None, Err(error)) if crate::self_write::erase_started(&error) => (
-                    format!("Neither copied nor kept — {error}"),
+                    format!("Neither copied nor kept: {error}"),
                     crate::contracts::ToastVariant::Error,
                 ),
                 (None, Err(error)) => (
-                    format!("Kept in your history, but not copied — {error}"),
+                    format!("Kept in your history, but not copied: {error}"),
                     crate::contracts::ToastVariant::Error,
                 ),
                 (Some(reason), Err(error)) => (
                     format!(
-                        "Neither copied nor kept — {}; the clipboard write failed: {error}",
+                        "Neither copied nor kept: {}, and the clipboard write failed: {error}",
                         reason.reason()
                     ),
                     crate::contracts::ToastVariant::Error,
@@ -555,7 +555,7 @@ static VERBS: &[Spec] = &[
             }
             match deps.shell.pdf_text(&file.path, MAX_CLIP_BYTES) {
                 Some(text) if !text.trim().is_empty() => Ok(ActionResult::NewClip { text }),
-                _ => toast("No text in that PDF — it may be a scan; Quick Look it, or try Image text on a page."),
+                _ => toast("No text in that PDF. It may be a scan: Quick Look it, or try Image text on a page."),
             }
         },
     },
@@ -981,7 +981,7 @@ mod tests {
         };
         assert_eq!(
             message,
-            "Copied, but not kept in your history — the row was erased before the clipboard write finished."
+            "Copied, but not kept in your history: the row was erased before the clipboard write finished."
         );
         assert_eq!(variant, crate::contracts::ToastVariant::Info);
         assert_eq!(crate::store::clips::count(&w.store).unwrap(), 0);
@@ -1001,7 +1001,7 @@ mod tests {
             panic!("copy failure did not return a visible outcome")
         };
 
-        assert!(message.starts_with("Kept in your history, but not copied —"), "{message}");
+        assert!(message.starts_with("Kept in your history, but not copied:"), "{message}");
         assert_eq!(variant, crate::contracts::ToastVariant::Error);
         assert_eq!(crate::store::clips::count(&w.store).unwrap(), 1);
     }

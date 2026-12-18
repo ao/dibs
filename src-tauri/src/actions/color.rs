@@ -77,7 +77,7 @@ pub fn parse(input: &str) -> Result<Color> {
 /// "expected #rrggbb, rgb() or hsl()" is the only actionable thing left to say.
 fn unrecognised() -> ActionError {
     ActionError::Input(
-        "not a colour this understands — expected #rgb, #rrggbb, #rrggbbaa, \
+        "not a colour this understands: expected #rgb, #rrggbb, #rrggbbaa, \
          rgb(), rgba(), hsl() or hsla(). Named colours are not supported."
             .to_owned(),
     )

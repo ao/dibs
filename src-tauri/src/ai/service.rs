@@ -829,7 +829,7 @@ impl AiService {
             .or_else(|| super::default_model(&self.settings))
             .ok_or_else(|| {
                 AiError::Config(format!(
-                    "no model chosen and {DEFAULT_MODEL_KEY} is empty — pick one with ⌘M \
+                    "no model chosen and {DEFAULT_MODEL_KEY} is empty; pick one with ⌘M \
                      or set a default in settings"
                 ))
             })?;
@@ -1120,7 +1120,7 @@ impl AiService {
         }
         if turn.model.trim().is_empty() {
             return Err(AiError::Config(format!(
-                "no model chosen for {} — pick one with ⌘M or set {DEFAULT_MODEL_KEY}",
+                "no model chosen for {}; pick one with ⌘M or set {DEFAULT_MODEL_KEY}",
                 turn.provider.display_name()
             )));
         }

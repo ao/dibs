@@ -189,7 +189,7 @@ fn expanded_at_for_write(
     // is never sent there (census row S3), so its problem is said without it; ⌥S shows the body
     // in the editor, which marks the problem where it is.
     if secret && template.blocked() {
-        return Err("Fix the snippet first — it is hidden, so show it (⌥S) to see what is wrong".into());
+        return Err("Fix the snippet first: it is hidden, so show it (⌥S) to see what is wrong".into());
     }
     let mut answers = Answers::from_labels(answers.into_iter().map(|a| (a.label, a.value)));
     if secret {
@@ -328,13 +328,13 @@ pub fn snippet_from_clip(webview: tauri::Webview, state: State<'_, AppState>, cl
 pub fn from_clip(store: &Store, settings: &crate::settings::Settings, clip_id: &str) -> Result<Snippet, String> {
     let clip = clips::get(store, clip_id).map_err(said)?.ok_or("That clip is gone")?;
     if clips::is_secret(&clip) {
-        return Err("A hidden clip cannot become a snippet — show it first (⌥S)".into());
+        return Err("A hidden clip cannot become a snippet. Show it first (⌥S)".into());
     }
     // A clip whose metadata cannot be read may be a hidden one: `clips::get` reads it as `{}`, so
     // the flag above says "shown". "I cannot tell" is read as hidden here, as `{clipboard}`'s
     // read (`store::snippets`, census row C2) and the search index read it.
     if !snippets::metadata_says_shown(store, clip_id).map_err(said)? {
-        return Err("A hidden clip cannot become a snippet — show it first (⌥S)".into());
+        return Err("A hidden clip cannot become a snippet. Show it first (⌥S)".into());
     }
     if let Some(why) = crate::stickies::from_clip::kept_here(&clip, &crate::stickies::from_clip::excluded_apps(settings)) {
         return Err(why.snippet_refusal());
@@ -688,7 +688,7 @@ mod tests {
         let no_v = crate::platform::PlatformError::PasteKeyUnavailable("Turkmen".into()).to_string();
         assert!(after_paste(&store, &sig.id, Err(no_v)).is_err());
         assert_eq!(uses(&store), 2);
-        let changed_target = "Copied, not pasted — the application in front changed. Return to the application you meant to paste into, then press ⌘V.".to_owned();
+        let changed_target = "Copied, not pasted: the application in front changed. Return to the application you meant to paste into, then press ⌘V.".to_owned();
         assert_eq!(
             after_paste(&store, &sig.id, Err(changed_target.clone())),
             Err(changed_target),
@@ -783,7 +783,7 @@ mod tests {
         let refused = from_clip(&store, &settings, &from_work.id).unwrap_err();
         assert_eq!(
             refused,
-            "This clip came from Vault, which you keep out of sync, and snippets go to your other Macs when sync is on — so it cannot become a snippet"
+            "This clip came from Vault, which you keep out of sync, and snippets go to your other Macs when sync is on, so it cannot become a snippet"
         );
         let made_from_work = text_clip(&store, "Sort code 20-00-00");
         store.conn().execute("UPDATE clips SET meta_json = '{\"derivedFromApps\":[\"com.work.vault\"]}' WHERE id = ?1", [&made_from_work.id]).unwrap();

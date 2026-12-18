@@ -204,7 +204,7 @@ pub async fn vault_choose_folder(vault: State<'_, Arc<Vault>>) -> Result<Option<
         .name("dibs-choose-vault".into())
         .spawn(move || {
             let _guard = guard;
-            let _ = tx.send(dialog.ask("Choose your Obsidian vault — the folder that has .obsidian in it"));
+            let _ = tx.send(dialog.ask("Choose your Obsidian vault: the folder that has .obsidian in it"));
         })
         .map_err(|e| format!("could not show the folder chooser: {e}"))?;
     let answer = rx.await.map_err(|_| "the folder chooser closed without an answer".to_owned())?;

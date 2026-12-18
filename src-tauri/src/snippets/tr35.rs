@@ -39,11 +39,11 @@
 /// Why a pattern cannot be drawn. The message names the problem, never the moment.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum PatternError {
-    #[error("'{0}' is not a date or time letter here — put words in single quotes, as in 'at'")]
+    #[error("'{0}' is not a date or time letter here; put words in single quotes, as in 'at'")]
     UnknownLetter(char),
-    #[error("{count} '{letter}' in a row means nothing — at most {max}")]
+    #[error("{count} '{letter}' in a row means nothing; the most is {max}")]
     TooMany { letter: char, count: usize, max: usize },
-    #[error("a quote is not closed — write '' for a single quote")]
+    #[error("a quote is not closed; write '' for a single quote")]
     OpenQuote,
     #[error("the pattern is empty")]
     Empty,

@@ -224,7 +224,7 @@ impl Failure {
             FailureKind::ContextWindow => "That was too long for Apple's on-device model, which reads about 4,000 \
                 tokens at once. Ask about less text, or choose another provider in Settings › Ask."
                 .to_owned(),
-            FailureKind::AssetsUnavailable => "Apple's on-device model stopped being available while it answered — \
+            FailureKind::AssetsUnavailable => "Apple's on-device model stopped being available while it answered. \
                 Apple Intelligence may have been turned off, or its model is updating. Try again shortly."
                 .to_owned(),
             FailureKind::Guardrail => "Apple's on-device model would not answer this: Apple's safety rules stopped \
@@ -236,7 +236,7 @@ impl Failure {
             FailureKind::UnsupportedLanguage => "Apple's on-device model doesn't support this language yet. \
                 Choose another provider in Settings › Ask for it."
                 .to_owned(),
-            FailureKind::RateLimited => "Apple's on-device model is busy — macOS limits how often it answers. \
+            FailureKind::RateLimited => "Apple's on-device model is busy: macOS limits how often it answers. \
                 Try again in a moment."
                 .to_owned(),
             FailureKind::ConcurrentRequests => "Apple's on-device model is already answering. Try again when it \
@@ -609,7 +609,7 @@ impl Apple {
                 Piece::Pending => {
                     if progress.elapsed() >= self.limits.stall {
                         let message = format!(
-                            "Apple's on-device model stopped answering — nothing new in {} seconds. Try again.",
+                            "Apple's on-device model stopped answering: nothing new in {} seconds. Try again.",
                             self.limits.stall.as_secs()
                         );
                         return Err(stop(message, "the model went silent past the stall limit", tx, ask).await);
@@ -630,7 +630,7 @@ impl Apple {
                     };
                     if differ.shown().len() > MAX_ANSWER_BYTES {
                         let message = format!(
-                            "Apple's on-device model kept answering past {} MiB — far more than Dibs asked for — so \
+                            "Apple's on-device model kept answering past {} MiB, far more than Dibs asked for, so \
                              Dibs stopped it; the answer so far is kept",
                             MAX_ANSWER_BYTES / (1024 * 1024)
                         );

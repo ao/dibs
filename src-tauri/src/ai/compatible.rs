@@ -197,7 +197,7 @@ pub fn base_url_objection(url: &str) -> Option<String> {
 
     if url.is_empty() {
         return Some(
-            "ai.compatibleBaseUrl is empty — set it to your endpoint, e.g. \
+            "ai.compatibleBaseUrl is empty; set it to your endpoint, e.g. \
              http://localhost:11434/v1"
                 .to_owned(),
         );
@@ -213,7 +213,7 @@ pub fn base_url_objection(url: &str) -> Option<String> {
         false
     } else {
         return Some(
-            "ai.compatibleBaseUrl must start with http:// or https:// — that is \
+            "ai.compatibleBaseUrl must start with http:// or https://, which is \
              what the HTTP client needs in order to send anything at all"
                 .to_owned(),
         );
@@ -223,8 +223,8 @@ pub fn base_url_objection(url: &str) -> Option<String> {
         return Some(format!(
             "ai.compatibleBaseUrl points at {} over plaintext http://, which \
              would send your API key and the whole prompt unencrypted across \
-             every hop in between. Use https:// — or a loopback or \
-             private-network address, if the server really is on your own \
+             every hop in between. Use https://, or a loopback or \
+             private-network address if the server really is on your own \
              network.",
             host_of(url).map_or_else(|| "a host Dibs cannot read".to_owned(), |host| host.to_string())
         ));
@@ -254,7 +254,7 @@ impl AiProvider for Compatible {
             return Err(AiError::Decode {
                 provider: ID.to_owned(),
                 message: format!(
-                    "{} returned no models — if this is Ollama, pull one first \
+                    "{} returned no models. If this is Ollama, pull one first \
                      (`ollama pull llama3.2`)",
                     self.base_url
                 ),

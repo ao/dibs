@@ -68,7 +68,7 @@ pub const NOTICE: &str = "Ask is on now, answered on this Mac by Apple's on-devi
                           Mac. Settings › Ask turns it off.";
 
 /// The sentence for Ask that the user had turned on, when Dibs chose Apple as its provider.
-pub const NOTICE_CHOSE_APPLE: &str = "Ask answers on this Mac now, with Apple's on-device model — nothing you ask \
+pub const NOTICE_CHOSE_APPLE: &str = "Ask answers on this Mac now, with Apple's on-device model: nothing you ask \
                                       leaves this Mac. Choose another provider in Settings › Ask.";
 
 /// How often the model's availability is looked at while it can change.
@@ -190,7 +190,7 @@ pub fn status(availability: &Availability, facts: Facts, notice: Option<String>)
         None if facts.apple_chosen => (
             State::Available,
             "Ask is off",
-            "Apple's on-device model is ready on this Mac. Turn Ask on in Settings › Ask — nothing you ask would \
+            "Apple's on-device model is ready on this Mac. Turn Ask on in Settings › Ask; nothing you ask would \
              leave this Mac."
                 .into(),
         ),
@@ -501,18 +501,18 @@ fn configured_elsewhere(settings: &Settings) -> bool {
 
 /// The words for an unavailable model that will not become available here.
 fn unsupported(reason: &Reason) -> (&'static str, &'static str) {
-    const ELSEWHERE: &str = "Ask can use your own API key, or a local model with Ollama — or skip it.";
+    const ELSEWHERE: &str = "Ask can use your own API key or a local model with Ollama, or you can skip it.";
     match reason {
         Reason::DeviceNotEligible => (
             "Apple's on-device model can't run on this Mac",
-            "It needs Apple silicon and Apple Intelligence. Ask can use your own API key, or a local model with \
-             Ollama — or skip it.",
+            "It needs Apple silicon and Apple Intelligence. Ask can use your own API key or a local model with \
+             Ollama, or you can skip it.",
         ),
         Reason::OsTooOld => ("Apple's on-device model needs macOS 26", ELSEWHERE),
         Reason::NotBuilt => (
             "This build of Dibs has no on-device model",
-            "It was built without Apple's FoundationModels. Ask can use your own API key, or a local model with \
-             Ollama — or skip it.",
+            "It was built without Apple's FoundationModels. Ask can use your own API key or a local model with \
+             Ollama, or you can skip it.",
         ),
         _ => ("Apple's on-device model isn't available", ELSEWHERE),
     }
@@ -629,12 +629,12 @@ mod tests {
         assert_eq!((intel.state, intel.title.as_str()), (State::Unsupported, "Apple's on-device model can't run on this Mac"));
         assert_eq!(
             intel.detail,
-            "It needs Apple silicon and Apple Intelligence. Ask can use your own API key, or a local model with \
-             Ollama — or skip it."
+            "It needs Apple silicon and Apple Intelligence. Ask can use your own API key or a local model with \
+             Ollama, or you can skip it."
         );
         let old = status(&Availability::Unavailable(Reason::OsTooOld), facts(false, false, true), None);
         assert_eq!(old.title, "Apple's on-device model needs macOS 26");
-        assert_eq!(old.detail, "Ask can use your own API key, or a local model with Ollama — or skip it.");
+        assert_eq!(old.detail, "Ask can use your own API key or a local model with Ollama, or you can skip it.");
         for reason in [Reason::NotBuilt, Reason::Other("new".into())] {
             let s = status(&Availability::Unavailable(reason.clone()), facts(false, false, true), None);
             assert_eq!(s.state, State::Unsupported, "{reason:?}");

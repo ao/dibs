@@ -59,15 +59,15 @@ pub enum DailyError {
     Format(#[from] MomentError),
     #[error(transparent)]
     Write(#[from] WriteError),
-    #[error("today's note would be called “{name}”, but none of the daily notes already in “{folder}” is named that way, so Dibs's reading of the format may not match Obsidian's — nothing was written. Create today's note in Obsidian once, and Dibs will append to it")]
+    #[error("today's note would be called “{name}”, but none of the daily notes already in “{folder}” is named that way, so Dibs's reading of the format may not match Obsidian's. Nothing was written. Create today's note in Obsidian once, and Dibs will append to it")]
     NamingDisagrees { name: String, folder: String },
-    #[error("today's note uses a Templater template, and the Daily notes core plugin is off, so Obsidian cannot be asked to create it — nothing was written. Create today's note in Obsidian, then try again")]
+    #[error("today's note uses a Templater template, and the Daily notes core plugin is off, so Obsidian cannot be asked to create it. Nothing was written. Create today's note in Obsidian, then try again")]
     CannotHandOff,
-    #[error("today's note comes from Periodic Notes with a Templater template, which only Obsidian can run and Dibs cannot ask it to — nothing was written. Create today's note in Obsidian, then try again")]
+    #[error("today's note comes from Periodic Notes with a Templater template, which only Obsidian can run and Dibs cannot ask it to. Nothing was written. Create today's note in Obsidian, then try again")]
     PeriodicTemplater,
-    #[error("Templater runs new notes as code, and this one would hold “<%” — nothing was written. Turn off “Trigger Templater on new file creation”, or take the <% out")]
+    #[error("Templater runs new notes as code, and this one would hold “<%”, so nothing was written. Turn off “Trigger Templater on new file creation”, or take the <% out")]
     TemplaterWouldRun,
-    #[error("Obsidian did not finish creating today's note in time — nothing was written. Try again once it is open")]
+    #[error("Obsidian did not finish creating today's note in time, so nothing was written. Try again once it is open")]
     HandOffTimedOut,
     #[error("the template “{name}” is in the cloud and is not downloaded on this Mac; download it in Finder, then try again")]
     TemplateNotDownloaded { name: String },

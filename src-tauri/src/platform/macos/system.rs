@@ -86,7 +86,7 @@ impl MacSystemControls {
             });
             answered.recv_timeout(LAYOUT_ANSWER_TIMEOUT).map_err(|_| {
                 PlatformError::Failed(
-                    "macOS did not say in time which key types q, so Dibs pressed nothing — \
+                    "macOS did not say in time which key types q, so Dibs pressed nothing; \
                      use Lock Screen in the Apple menu"
                         .into(),
                 )
@@ -97,7 +97,7 @@ impl MacSystemControls {
             // The cache names its refusal for paste's `v`; this one is about `q`, and says so.
             Err(PlatformError::PasteKeyUnavailable(layout)) => Err(PlatformError::Failed(format!(
                 "no key on the {layout} keyboard layout types \"q\", so Dibs cannot press ⌃⌘Q, \
-                 the Lock Screen shortcut — use Lock Screen in the Apple menu"
+                 the Lock Screen shortcut. Use Lock Screen in the Apple menu"
             ))),
             Err(other) => Err(other),
         }
@@ -151,7 +151,7 @@ impl SystemControls for MacSystemControls {
                 // fallback a user can run by hand, so the message names it.
                 return Err(PlatformError::Failed(
                     "this Mac has no IODisplayWrangler service, so the displays cannot be \
-                     put to sleep directly — `pmset displaysleepnow` in Terminal does it"
+                     put to sleep directly; `pmset displaysleepnow` in Terminal does it"
                         .into(),
                 ));
             }
@@ -307,7 +307,7 @@ impl SystemControls for MacSystemControls {
             // A partial empty reported as success is the worst outcome available: the user
             // believes the Trash is gone and it is not.
             return Err(PlatformError::Failed(format!(
-                "removed {removed} item(s); {refused} could not be removed — something is \
+                "removed {removed} item(s); {refused} could not be removed, because something is \
                  still using them"
             )));
         }
@@ -386,9 +386,10 @@ impl SystemControls for MacSystemControls {
 /// message ("No shortcut named …") does not say why Dibs wanted one.
 fn do_not_disturb_hint(cause: &PlatformError) -> PlatformError {
     PlatformError::Failed(format!(
-        "{cause} — macOS 12 replaced Do Not Disturb with Focus and exposes no API for it, so \
+        "{}. macOS 12 replaced Do Not Disturb with Focus and exposes no API for it, so \
          this verb runs a Shortcut. Create one named “{DND_SHORTCUT}” in Shortcuts.app (Set \
-         Focus → Do Not Disturb → Toggle) and it will work from then on."
+         Focus → Do Not Disturb → Toggle) and it will work from then on.",
+        cause.to_string().trim_end_matches('.')
     ))
 }
 

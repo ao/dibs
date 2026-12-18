@@ -47,8 +47,8 @@ pub enum PlatformError {
     /// holds, which is a chord the user never pressed arriving in their document — worse than
     /// refusing, because it goes *somewhere*.
     #[error(
-        "no key on the {0} keyboard layout types \"v\", so Dibs cannot press ⌘V for you — \
-         the clip is on the clipboard; paste it from the app's Edit menu"
+        "no key on the {0} keyboard layout types \"v\", so Dibs cannot press ⌘V for you, \
+         but the clip is on the clipboard: paste it from the app's Edit menu"
     )]
     PasteKeyUnavailable(String),
 

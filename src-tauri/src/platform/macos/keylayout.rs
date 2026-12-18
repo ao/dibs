@@ -281,7 +281,7 @@ fn with_current_source<T>(f: impl FnOnce(&InputSource) -> Result<T>) -> Result<T
     if objc2_foundation::MainThreadMarker::new().is_none() {
         return Err(PlatformError::Failed(
             "Dibs asked macOS for the keyboard layout off the main thread, which macOS can stop \
-             the app for, so it pressed nothing — the clip is on the clipboard; press ⌘V"
+             the app for, so it pressed nothing, but the clip is on the clipboard; press ⌘V"
                 .to_owned(),
         ));
     }

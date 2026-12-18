@@ -257,7 +257,7 @@ pub enum BoardError {
     EmptyName,
     #[error("There is already a board called {0}")]
     Taken(String),
-    #[error("Dibs keeps at most {MAX_BOARDS} boards — delete one to make another")]
+    #[error("Dibs keeps at most {MAX_BOARDS} boards; delete one to make another")]
     TooMany,
     #[error("{0} holds at most {MAX_CLIPS_PER_BOARD} clips")]
     Full(String),

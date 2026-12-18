@@ -51,7 +51,7 @@
     "default": true,
     "section": "Hotkeys",
     "label": "Tap ⌘ twice to open Dibs",
-    "tooltip": "Either ⌘ key, pressed and let go twice, quickly, with nothing else in between — so ⌘C then ⌘V never counts. Needs Accessibility (Settings › Permissions). While an app protects the keyboard, as a password field does, the taps cannot be seen; the shortcut above still works there.",
+    "tooltip": "Either ⌘ key, pressed and let go twice, quickly, with nothing else in between, so ⌘C then ⌘V never counts. Needs Accessibility (Settings › Permissions). While an app protects the keyboard, as a password field does, the taps cannot be seen; the shortcut above still works there.",
     "requires": null
   },
   {
@@ -117,7 +117,7 @@
     "default": "Alt+S",
     "section": "Hotkeys",
     "label": "Hide the selected item's contents",
-    "tooltip": "Marks a clip secret: the list and the preview show its name instead of its contents, it stops matching searches by content, and no action — including Ask AI — will read it. Press again to unhide. The clip still pastes normally, and marking it also keeps it from being evicted. This hides it on screen; it is not encryption on disk.",
+    "tooltip": "Marks a clip secret: the list and the preview show its name instead of its contents, it stops matching searches by content, and no action, Ask AI included, will read it. Press again to unhide. The clip still pastes normally, and marking it also keeps it from being evicted. This hides it on screen; it is not encryption on disk.",
     "requires": null
   },
   {
@@ -139,7 +139,7 @@
     "default": "Alt+R",
     "section": "Hotkeys",
     "label": "Name the selected item",
-    "tooltip": "Gives a clip a name, so a saved token reads \"Prod deploy token\" rather than its contents. Naming also keeps it from being evicted. Avoid ⌥E, ⌥I, ⌥U, ⌥N and ⌥` — macOS treats those as dead keys and an app never sees them.",
+    "tooltip": "Gives a clip a name, so a saved token reads \"Prod deploy token\" rather than its contents. Naming also keeps it from being evicted. Avoid ⌥E, ⌥I, ⌥U, ⌥N and ⌥`: macOS treats those as dead keys, and an app never sees them.",
     "requires": null
   },
   {
@@ -150,7 +150,7 @@
     "default": "CmdOrCtrl+K",
     "section": "Hotkeys",
     "label": "Open the action panel",
-    "tooltip": "Works inside a Dibs panel, not system-wide — ⌘K is already taken by most applications.",
+    "tooltip": "Works inside a Dibs panel, not system-wide: ⌘K is already taken by most applications.",
     "requires": null
   },
   {
@@ -209,7 +209,7 @@
     "default": 2147483648,
     "section": "Storage",
     "label": "Maximum total size",
-    "tooltip": "About everything the clipboard history occupies on disk: its image files exactly, and an estimate of each clip's share of the database — its text, search index, preview and thumbnail. A history of mostly text can occupy up to about half as much again while its search index catches up, and more if it is mostly random tokens. Notes and conversations are not counted, nor is sync's encrypted copy of what your Macs share, though what this removes goes from that copy too. Deleted items you can still put back are not counted either, and are erased when their days run out. Once this is exceeded, the oldest items are removed — never a pinned item or one on a board. 0 means unlimited. Each item removed frees what it was counted at, so lowering this removes about the difference. A new copy that would not fit beside your pinned items and the items on your boards, its search index included, even with every other item removed gives up its largest clipboard types until it fits, never its plain text, and is not recorded if it still cannot. Dibs says so either way. Items removed to stay under this are removed on this Mac only; your other Macs keep theirs.",
+    "tooltip": "About everything the clipboard history occupies on disk: its image files exactly, and an estimate of each clip's share of the database (its text, search index, preview and thumbnail). A history of mostly text can occupy up to about half as much again while its search index catches up, and more if it is mostly random tokens. Notes and conversations are not counted, nor is sync's encrypted copy of what your Macs share, though what this removes goes from that copy too. Deleted items you can still put back are not counted either, and are erased when their days run out. Once this is exceeded, the oldest items are removed, but never a pinned item or one on a board. 0 means unlimited. Each item removed frees what it was counted at, so lowering this removes about the difference. A new copy that would not fit beside your pinned items and the items on your boards, its search index included, even with every other item removed gives up its largest clipboard types until it fits, never its plain text, and is not recorded if it still cannot. Dibs says so either way. Items removed to stay under this are removed on this Mac only; your other Macs keep theirs.",
     "requires": null
   },
   {
@@ -244,7 +244,7 @@
     "default": true,
     "section": "Privacy",
     "label": "Hide the window from screenshots, not from a shared screen",
-    "tooltip": "Blocks screencapture and legacy CoreGraphics — the path an ordinary screenshot takes. It does not block Zoom, Meet, Teams, QuickTime or ScreenCaptureKit, so a shared screen or a modern screen recording can still show this window. On a display mirrored over AirPlay, Sidecar or DisplayLink, the exclusion can hide the window from you as well.",
+    "tooltip": "Blocks screencapture and legacy CoreGraphics, the path an ordinary screenshot takes. It does not block Zoom, Meet, Teams, QuickTime or ScreenCaptureKit, so a shared screen or a modern screen recording can still show this window. On a display mirrored over AirPlay, Sidecar or DisplayLink, the exclusion can hide the window from you as well.",
     "requires": null
   },
   {
@@ -360,7 +360,7 @@
     "default": "cursor",
     "section": "Appearance",
     "label": "Show window at",
-    "tooltip": "Wherever it opens, Dibs keeps the whole window on screen — clear of the menu bar, the notch and the Dock.",
+    "tooltip": "Wherever it opens, Dibs keeps the whole window on screen, clear of the menu bar, the notch and the Dock.",
     "requires": null
   },
   {
@@ -565,7 +565,7 @@
     "default": false,
     "section": "Ask",
     "label": "Turn on Ask AI",
-    "tooltip": "While this is off, no AI provider is contacted and no API key is read. On, each question goes to the provider you choose, with your own API key from the Keychain, together with the earlier messages of the conversation, today's date, your time zone and your locale, your About me if you wrote one, anything you attach, and — only if you turn on look-ups in Settings › Ask — what Ask finds in your clips and notes. With Apple's on-device model as the provider, all of that stays on this Mac; where that model can answer, Dibs turns this on by itself once, unless you have switched it off.",
+    "tooltip": "While this is off, no AI provider is contacted and no API key is read. On, each question goes to the provider you choose, with your own API key from the Keychain, together with the earlier messages of the conversation, today's date, your time zone and your locale, your About me if you wrote one, anything you attach and, only if you turn on look-ups in Settings › Ask, what Ask finds in your clips and notes. With Apple's on-device model as the provider, all of that stays on this Mac; where that model can answer, Dibs turns this on by itself once, unless you have switched it off.",
     "requires": null
   },
   {
@@ -584,7 +584,7 @@
     "default": "anthropic",
     "section": "Ask",
     "label": "Default provider",
-    "tooltip": "`compatible` targets any OpenAI-compatible endpoint — Ollama, LM Studio, Groq, OpenRouter. `bedrock` is Amazon Bedrock, signed in with an AWS profile or a Bedrock API key. `apple` is Apple's on-device model: no key, and nothing you ask leaves this Mac.",
+    "tooltip": "`compatible` targets any OpenAI-compatible endpoint, such as Ollama, LM Studio, Groq or OpenRouter. `bedrock` is Amazon Bedrock, signed in with an AWS profile or a Bedrock API key. `apple` is Apple's on-device model: no key, and nothing you ask leaves this Mac.",
     "requires": "ai.enabled"
   },
   {
@@ -661,7 +661,7 @@
     "default": false,
     "section": "Privacy",
     "label": "Treat the list as an allowlist instead",
-    "tooltip": "When on, ONLY the listed applications are captured — Maccy's 'ignore all apps except listed' behaviour.",
+    "tooltip": "When on, ONLY the listed applications are captured (Maccy's 'ignore all apps except listed' behaviour).",
     "requires": null
   },
   {
@@ -694,7 +694,7 @@
     "default": false,
     "section": "Privacy",
     "label": "Pause capturing, and stay paused after a restart",
-    "tooltip": "Nothing new is recorded while this is on, and everything already in the history is kept. This is the same pause as Pause capturing in the menu bar — both move this one setting. Anything copied while paused is still not recorded when capture resumes.",
+    "tooltip": "Nothing new is recorded while this is on, and everything already in the history is kept. This is the same pause as Pause capturing in the menu bar: both move this one setting. Anything copied while paused is still not recorded when capture resumes.",
     "requires": null
   },
   {
@@ -718,7 +718,7 @@
     "default": true,
     "section": "General",
     "label": "Check for updates automatically",
-    "tooltip": "Shortly after Dibs starts, and then once a day while it runs, it downloads one small file (latest.json) from Dibs's releases page on GitHub to see whether a newer version exists — asking once more, the same way, if the answer was not that file, and two hours later instead if it could not get one. Nothing about you, this Mac or your clipboard is sent, not even which version you have; GitHub sees an IP address, as with any download. Nothing is installed until you choose Restart to update. A development build (one built from source) never checks on its own, whatever this switch says.",
+    "tooltip": "Shortly after Dibs starts, and then once a day while it runs, it downloads one small file (latest.json) from Dibs's releases page on GitHub to see whether a newer version exists. It asks once more, the same way, if the answer was not that file, and two hours later instead if it could not get one. Nothing about you, this Mac or your clipboard is sent, not even which version you have; GitHub sees an IP address, as with any download. Nothing is installed until you choose Restart to update. A development build (one built from source) never checks on its own, whatever this switch says.",
     "requires": null
   },
   {
@@ -742,7 +742,7 @@
     "default": "default",
     "section": "Ask",
     "label": "AWS profile",
-    "tooltip": "The profile Amazon Bedrock signs in with, by the name the AWS CLI's --profile uses: access keys, credential_process, aws sso login and role_arn all work. Dibs reads ~/.aws/config and ~/.aws/credentials only while Amazon Bedrock is the provider you use or this page is open — here, to show whether the profile exists — and signs in with it only once Amazon Bedrock is the provider you use. A Bedrock API key, if you add one, is used instead.",
+    "tooltip": "The profile Amazon Bedrock signs in with, by the name the AWS CLI's --profile uses: access keys, credential_process, aws sso login and role_arn all work. Dibs reads ~/.aws/config and ~/.aws/credentials only while Amazon Bedrock is the provider you use or this page is open (here, to show whether the profile exists), and signs in with it only once Amazon Bedrock is the provider you use. A Bedrock API key, if you add one, is used instead.",
     "requires": "ai.enabled"
   },
   {
@@ -776,7 +776,7 @@
     "default": "",
     "section": "Ask",
     "label": "About me",
-    "tooltip": "Anything Ask should know about you — your work, where you are, how you like answers. Sent word for word with every question, up to 2,000 characters. Today's date, your time zone and your locale go with every question whether or not you write anything here; leave this empty to send nothing more.",
+    "tooltip": "Anything Ask should know about you: your work, where you are, how you like answers. Sent word for word with every question, up to 2,000 characters. Today's date, your time zone and your locale go with every question whether or not you write anything here; leave this empty to send nothing more.",
     "requires": "ai.enabled"
   },
   {
@@ -787,7 +787,7 @@
     "default": false,
     "section": "Ask",
     "label": "Let Ask look things up in your clips and notes",
-    "tooltip": "Off by default. On, Ask may search your clipboard history and your Dibs notes to answer — by words, and by meaning while that is on — and what it finds is sent to your provider with your question; each look-up is shown in the answer with the exact text that was sent. Hidden clips are never searched. Anything that changes something — a note, your vault, the clipboard, an app — waits for your OK every time. Whether this is on or off, Ask can work out sums, conversions, times and dates on this Mac (exchange rates only with live answers on); those send nothing but your question.",
+    "tooltip": "Off by default. On, Ask may search your clipboard history and your Dibs notes to answer (by words, and by meaning while that is on), and what it finds is sent to your provider with your question; each look-up is shown in the answer with the exact text that was sent. Hidden clips are never searched. Anything that changes something (a note, your vault, the clipboard, an app) waits for your OK every time. Whether this is on or off, Ask can work out sums, conversions, times and dates on this Mac (exchange rates only with live answers on); those send nothing but your question.",
     "requires": "ai.enabled"
   },
   {
@@ -809,7 +809,7 @@
     "default": true,
     "section": "Privacy",
     "label": "Remember the page each copy came from",
-    "tooltip": "When Chrome, Edge, Brave, Arc or Safari say which web page a copy came from, Dibs keeps its address with the clip, so ⌘O can reopen the page at the copied text. Never for a copy marked concealed — a password manager's, or a private window's that marks them — nor an ignored app's, and never sent anywhere; sign-in details and anything after # are removed. Chrome's Incognito windows and Safari's Private Browsing do not mark their copies, so Dibs cannot tell them apart and keeps their pages too: ignore the browser, or turn this off. Firefox does not say which page a copy came from. Turning this off deletes the pages already kept.",
+    "tooltip": "When Chrome, Edge, Brave, Arc or Safari say which web page a copy came from, Dibs keeps its address with the clip, so ⌘O can reopen the page at the copied text. Never for a copy marked concealed (a password manager's, or a private window's that marks them) nor an ignored app's, and never sent anywhere; sign-in details and anything after # are removed. Chrome's Incognito windows and Safari's Private Browsing do not mark their copies, so Dibs cannot tell them apart and keeps their pages too: ignore the browser, or turn this off. Firefox does not say which page a copy came from. Turning this off deletes the pages already kept.",
     "requires": null
   },
   {
@@ -853,7 +853,7 @@
     "default": "Alt+Enter",
     "section": "Hotkeys",
     "label": "Paste a table as…",
-    "tooltip": "On a clip that holds a table — from a spreadsheet, a CSV, a Markdown answer, a terminal — shows it converted to Markdown, CSV, TSV, JSON or aligned columns, and ↵ pastes the one you pick.",
+    "tooltip": "On a clip that holds a table (from a spreadsheet, a CSV, a Markdown answer, a terminal), shows it converted to Markdown, CSV, TSV, JSON or aligned columns, and ↵ pastes the one you pick.",
     "requires": null
   },
   {
@@ -897,7 +897,7 @@
     "default": false,
     "section": "Shell",
     "label": "Run shell commands from the field with !",
-    "tooltip": "Type ! then a command and press ↵. Commands run as you, in your login shell's environment, with Dibs's privacy permissions — anything you have allowed Dibs (Accessibility, Full Disk Access, files and folders), a command can use too. Dibs never types a password: commands that need one, or a terminal, open in your terminal app instead. Their history is kept in commands.db beside your clips, as plain text readable only by you, with secrets taken out; it is never synced, and Erase everything erases it.",
+    "tooltip": "Type ! then a command and press ↵. Commands run as you, in your login shell's environment, with Dibs's privacy permissions: anything you have allowed Dibs (Accessibility, Full Disk Access, files and folders), a command can use too. Dibs never types a password: commands that need one, or a terminal, open in your terminal app instead. Their history is kept in commands.db beside your clips, as plain text readable only by you, with secrets taken out; it is never synced, and Erase everything erases it.",
     "requires": null
   },
   {
@@ -954,7 +954,7 @@
     "default": true,
     "section": "Calendar & Reminders",
     "label": "Answer \"next meeting\", \"agenda\" and \"remind me…\" from the field",
-    "tooltip": "Calendar and Reminders are read, and reminders added, only when you press ↵ on one of these rows — and macOS asks for your permission the first time. A new reminder can be taken back with ⌘Z for 30 seconds.",
+    "tooltip": "Calendar and Reminders are read, and reminders added, only when you press ↵ on one of these rows, and macOS asks for your permission the first time. A new reminder can be taken back with ⌘Z for 30 seconds.",
     "requires": null
   },
   {
@@ -987,7 +987,7 @@
     "default": true,
     "section": "Sync",
     "label": "Sync across your Macs",
-    "tooltip": "Ready on every Mac with macOS 14 or later: nothing from your history leaves this Mac until it syncs with another of your Macs — one Mac's recovery code typed under Join on the other, in Settings › Sync — or you keep an encrypted copy in the sync folder (below). Then your history, pins, names, notes, boards, snippets and chosen settings sync, encrypted on this Mac before they are written. A clip or snippet hidden before it syncs never leaves this Mac; one hidden after it synced shows only its name on your other Macs from then on.",
+    "tooltip": "Ready on every Mac with macOS 14 or later: nothing from your history leaves this Mac until it syncs with another of your Macs (one Mac's recovery code typed under Join on the other, in Settings › Sync) or you keep an encrypted copy in the sync folder (below). Then your history, pins, names, notes, boards, snippets and chosen settings sync, encrypted on this Mac before they are written. A clip or snippet hidden before it syncs never leaves this Mac; one hidden after it synced shows only its name on your other Macs from then on.",
     "requires": null
   },
   {
@@ -998,7 +998,7 @@
     "default": "",
     "section": "Sync",
     "label": "Sync folder",
-    "tooltip": "Empty for iCloud Drive's “Dibs Sync” folder. A folder your Macs share works too — in Dropbox, Google Drive, OneDrive, Syncthing or on a network drive — and Dibs says why if it cannot use one.",
+    "tooltip": "Empty for iCloud Drive's “Dibs Sync” folder. A folder your Macs share works too, in Dropbox, Google Drive, OneDrive, Syncthing or on a network drive, and Dibs says why if it cannot use one.",
     "requires": "sync.enabled"
   },
   {
@@ -1011,7 +1011,7 @@
     "default": 10485760,
     "section": "Sync",
     "label": "Largest clip content to sync (bytes)",
-    "tooltip": "Any type of a clip bigger than this — an image, a long text, a file's contents — stays on the Mac it was copied on; the other Macs show the clip without it.",
+    "tooltip": "Any type of a clip bigger than this (an image, a long text, a file's contents) stays on the Mac it was copied on; the other Macs show the clip without it.",
     "requires": "sync.enabled"
   },
   {
@@ -1062,7 +1062,7 @@
     "default": "",
     "section": "Hotkeys",
     "label": "Add to board…",
-    "tooltip": "On a clip: choose a board to put it on. Unset by default — → or ⌘K and “board” reach it from any clip.",
+    "tooltip": "On a clip: choose a board to put it on. Unset by default: → or ⌘K and “board” reach it from any clip.",
     "requires": null
   },
   {
@@ -1117,7 +1117,7 @@
     "default": "",
     "section": "Hotkeys",
     "label": "Show or hide stickies",
-    "tooltip": "From any app. With no stickies yet, it makes a new one — the same as the stickies item in the menu bar.",
+    "tooltip": "From any app. With no stickies yet, it makes a new one, the same as the stickies item in the menu bar.",
     "requires": "stickies.enabled"
   },
   {

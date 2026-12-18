@@ -429,7 +429,7 @@ fn validate(raw: &str) -> Result<&str> {
     }
     if key.chars().any(char::is_control) {
         return Err(SecretsError::Rejected(
-            "the API key contains a control character — usually a stray newline \
+            "the API key contains a control character, usually a stray newline \
              or tab picked up while copying. Paste just the key."
                 .to_owned(),
         ));

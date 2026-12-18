@@ -136,7 +136,7 @@ pub fn link(url: &str, copied: &str) -> String {
 /// > first line
 /// > second line
 ///
-/// — [example.com](https://example.com/post#:~:text=first%20line,second%20line)
+/// Source: [example.com](https://example.com/post#:~:text=first%20line,second%20line)
 /// ```
 ///
 /// Every line is quoted, blank ones as a bare `>`, so the quote stays one block. The link's text
@@ -159,7 +159,7 @@ pub fn quote_markdown(copied: &str, url: &str) -> String {
     let label = label.replace('\\', "\\\\").replace('[', "\\[").replace(']', "\\]");
     let target = link(url, copied).replace('(', "%28").replace(')', "%29").replace(' ', "%20");
     out.push('\n');
-    out.push_str(&format!("— [{label}]({target})"));
+    out.push_str(&format!("Source: [{label}]({target})"));
     out
 }
 
@@ -231,7 +231,7 @@ mod tests {
         let q = quote_markdown("Line one\n\nLine (two)", "https://www.example.com/post");
         assert_eq!(
             q,
-            "> Line one\n>\n> Line (two)\n\n— [example.com](https://www.example.com/post#:~:text=Line%20one,Line%20%28two%29)"
+            "> Line one\n>\n> Line (two)\n\nSource: [example.com](https://www.example.com/post#:~:text=Line%20one,Line%20%28two%29)"
         );
     }
 

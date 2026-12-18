@@ -133,7 +133,7 @@ impl Action for SaveImage {
         // The second read, after the dialog: see "The hidden-clip gate, twice".
         let (_, bytes) = self.read_blocking(&clip.id).await?.ok_or_else(|| {
             ActionError::Failed(
-                "that image can no longer be saved — it was hidden or removed while the \
+                "that image can no longer be saved: it was hidden or removed while the \
                  dialog was open"
                     .to_owned(),
             )
