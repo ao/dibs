@@ -106,7 +106,7 @@ command -v cargo >/dev/null 2>&1 || PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 for tool in node npm cargo rustup git codesign lipo ditto unzip hdiutil shasum security otool pgrep; do
   command -v "$tool" >/dev/null 2>&1 || die "'$tool' is not on PATH."
 done
-[ -d node_modules ] || die "node_modules is missing. Run 'npm ci' first — this script installs nothing."
+[ -d node_modules ] || die "node_modules is missing. Run 'npm ci' first; this script installs nothing."
 
 # ── 1. The tree, the version, the base ─────────────────────────────────────────────────────────
 step "Checking the source"
@@ -206,7 +206,7 @@ rm -f "$cert_pem"
 case "$cert_verdict" in
   ok) say "Certificate valid until $cert_not_after ($cert_days days)." ;;
   soon)
-    printf '\n!!! The %s certificate expires on %s — in %s days. !!!\n' "$IDENTITY" "$cert_not_after" "$cert_days" >&2
+    printf '\n!!! The %s certificate expires on %s, in %s days. !!!\n' "$IDENTITY" "$cert_not_after" "$cert_days" >&2
     printf '!!! After that no release can be signed, and a new certificate cannot reach installed copies. Read docs/distribution.md, "The certificate expires", now. !!!\n\n' >&2
     ;;
   expired)
@@ -313,7 +313,7 @@ timed "frontend (npm run build)" "$((SECONDS - t0))"
 node scripts/check-name.mjs --dir dist ||
   die "dist/, the web assets the app embeds: an earlier name is in the build (above). Nothing was published."
 
-step "Building $PRODUCT $VERSION for Apple silicon and Intel$([ "${DIBS_RELEASE_SERIAL:-0}" = 1 ] && echo ', one after the other' || echo ' at once') — several minutes; logs build-aarch64.log, build-x86_64.log"
+step "Building $PRODUCT $VERSION for Apple silicon and Intel$([ "${DIBS_RELEASE_SERIAL:-0}" = 1 ] && echo ', one after the other' || echo ' at once'): several minutes; logs build-aarch64.log, build-x86_64.log"
 t0=$SECONDS
 if [ "${DIBS_RELEASE_SERIAL:-0}" = 1 ]; then
   arm_status=0 x86_status=0
@@ -368,7 +368,7 @@ APP="$BUNDLE/macos/$APP_NAME"
 TARBALL="$BUNDLE/macos/$APP_NAME.tar.gz"
 [ -d "$APP" ] || die "the build reported success but $APP is not there."
 [ -f "$TARBALL" ] && [ -f "$TARBALL.sig" ] ||
-  die "no updater tarball and signature beside $APP — is createUpdaterArtifacts still true in $OVERLAY?"
+  die "no updater tarball and signature beside $APP. Is createUpdaterArtifacts still true in $OVERLAY?"
 # By its exact name (tauri-bundler's `<product>_<version>_universal.dmg`), not by globbing: the
 # bundler never empties bundle/dmg, so after the first release the previous version's image is
 # still there beside this one.

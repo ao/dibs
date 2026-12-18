@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Homebrew cask for Dibs — one of the three install routes (docs/distribution.md).
+# Homebrew cask for Dibs, one of the three install routes (docs/distribution.md).
 #
 #   brew tap ataiva/dibs https://github.com/ao/dibs-homebrew-tap
 #   brew trust --tap ataiva/dibs && brew install --cask dibs
@@ -14,14 +14,14 @@
 # `Dibs.app`. The `app` stanza and quarantine step below use that bundle name exactly.
 #
 # ── Quarantine, and why this cask removes it ─────────────────────────────────────────────────
-# Homebrew marks every cask download with com.apple.quarantine — unconditionally: in the
+# Homebrew marks every cask download with com.apple.quarantine, unconditionally: in the
 # Homebrew this was written against (7.0.9), `Cask::Download#fetch` quarantines the download
-# before it verifies it, and nothing opts out — and Gatekeeper refuses a quarantined app that is
+# before it verifies it, and nothing opts out. Gatekeeper refuses a quarantined app that is
 # not notarised, which Dibs cannot be without a paid Apple Developer ID. Homebrew 5.0
 # deprecated `brew install --no-quarantine` (7.0.9's `brew install --help` no longer lists it),
 # and third-party taps must be trusted explicitly with `brew trust --tap`. So the postflight
 # step below strips the flag from the installed app, *after* Homebrew has verified the
-# download's SHA-256 against the value release.sh wrote here — verification first, then the
+# download's SHA-256 against the value release.sh wrote here: verification first, then the
 # flag, never the other way round (the nearest competitor's updater clears it before verifying;
 # parity checklist row 388).
 #
@@ -77,8 +77,8 @@ cask "dibs" do
   uninstall launchctl: "com.ataiva.dibs",
             quit:      "com.ataiva.dibs"
 
-  # Everything Dibs keeps outside the app, every entry named by the bundle id, com.ataiva.dibs —
-  # also the login item's label — or by "Dibs", none of which another app uses. The first line is
+  # Everything Dibs keeps outside the app, every entry named by the bundle id, com.ataiva.dibs
+  # (also the login item's label), or by "Dibs", none of which another app uses. The first line is
   # the clipboard history itself (dibs.db, its blobs, settings.json, window state:
   # src-tauri/src/data_dir.rs); "~/Library/Logs/Dibs" is its log (src-tauri/src/diagnostics.rs);
   # the rest is what macOS and the web view keep on its behalf, and the LaunchAgent "Launch at
@@ -92,7 +92,7 @@ cask "dibs" do
   # is another volume, and Dibs deletes it itself (docs/distribution.md). `zap` is the "remove
   # everything" verb, and a plain `brew uninstall` leaves all of it in place. AI keys are in the
   # login keychain under the service "com.ataiva.dibs" (the sync key under
-  # "com.ataiva.dibs.sync") and are not removed by any cask — delete them in Keychain Access if
+  # "com.ataiva.dibs.sync") and are not removed by any cask: delete them in Keychain Access if
   # you want them gone.
   zap trash: [
     "~/Library/Application Support/com.ataiva.dibs",

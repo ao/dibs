@@ -239,7 +239,7 @@ main() {
   macos="$(sw_vers -productVersion)"
   version_at_least "$macos" "$DIBS_MIN_MACOS" ||
     die "Dibs needs macOS $DIBS_MIN_MACOS or later; this Mac runs $macos."
-  say "macOS $macos — supported (needs $DIBS_MIN_MACOS or later)."
+  say "macOS $macos is supported (needs $DIBS_MIN_MACOS or later)."
 
   local download app zip product
   download="$(release_download)"
@@ -309,7 +309,7 @@ EOF
   step "Verifying the download"
   local expected actual
   expected="$(awk -v z="$zip" '$2 == z || $2 == "*" z { print $1 }' "$tmp/SHA256SUMS")"
-  [ -n "$expected" ] || die "SHA256SUMS has no line for $zip — this is not a release of $product."
+  [ -n "$expected" ] || die "SHA256SUMS has no line for $zip, so this is not a release of $product."
   actual="$(shasum -a 256 "$tmp/$zip" | awk '{ print $1 }')"
   [ "$actual" = "$expected" ] ||
     die "checksum mismatch for $zip (expected $expected, got $actual). Nothing was changed."
@@ -374,7 +374,7 @@ EOF
   local previous="$work/previous.app"
   if [ -e "$previous" ]; then
     if trash "$previous"; then
-      say "The previous copy is in the Trash — Finder's Put Back restores it."
+      say "The previous copy is in the Trash; Finder's Put Back restores it."
     else
       say "macOS would not move the previous copy to the Trash; it is at $previous. Drag it to the Trash when you like."
     fi
@@ -401,7 +401,7 @@ EOF
   elif [ -n "${DIBS_NO_LAUNCH:-}" ]; then
     say "Not opening it (DIBS_NO_LAUNCH is set)."
   else
-    open "$target" || say "Could not open it automatically — open $target yourself."
+    open "$target" || say "Could not open it automatically. Open $target yourself."
   fi
 
   cat <<EOF

@@ -167,7 +167,7 @@ export function formatLatestJson({ version, notes, pubDate, base, signature }) {
   if (!/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`not a version: ${version}`);
   const sig = String(signature).trim();
   if (sig === '' || !/^[A-Za-z0-9+/]+={0,2}$/.test(sig)) {
-    throw new Error('the signature is not base64 text — is that the .sig file tauri build wrote?');
+    throw new Error('the signature is not base64 text. Is that the .sig file tauri build wrote?');
   }
   const url = assetUrl(base, version, ASSETS.tarball);
   const manifest = { version };
@@ -182,7 +182,7 @@ function replaceOneLine(text, pattern, replacement, what) {
   const lines = text.split('\n');
   const hits = lines.flatMap((line, i) => (pattern.test(line) ? [i] : []));
   if (hits.length !== 1) {
-    throw new Error(`expected exactly one ${what} line, found ${hits.length} — was the template edited?`);
+    throw new Error(`expected exactly one ${what} line, found ${hits.length}. Was the template edited?`);
   }
   lines[hits[0]] = replacement;
   return lines.join('\n');
@@ -308,7 +308,7 @@ function main(argv) {
       return `${ASSETS[key]}\n`;
     }
     default:
-      throw new Error(`unknown command ${command ?? '(none)'} — see the header of this file`);
+      throw new Error(`unknown command ${command ?? '(none)'}; see the header of this file`);
   }
 }
 
