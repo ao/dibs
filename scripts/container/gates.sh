@@ -1,5 +1,5 @@
 #!/bin/bash
-# dibs-gates.sh <name> [gates|cmd...] — Dibs's Linux gates inside this container, as `builder`.
+# dibs-gates.sh <name> [gates|cmd...]: Dibs's Linux gates inside this container, as `builder`.
 # The source arrives on stdin as a tar (host: `git archive HEAD | docker exec -i -u builder
 # compassionate_blackwell ~/dibs-gates.sh <name> gates`). target/ and node_modules stay in this
 # container's own filesystem, never in the /src bind mount, so the Mac's disk scanners never see them.
@@ -100,6 +100,9 @@ gate "contracts up to date" contracts
 # No former product name (scripts/check-name.mjs), over the archive's files: this tree has no git,
 # so the check walks it, every file, in every spelling the check refuses.
 gate "name check" node scripts/check-name.mjs
+# No em dash, and no en dash used as one, in any text file (scripts/check-dashes.mjs), walked the same
+# way: ruling R4 of 2026-12-18, the shipped migrations' SQL its one exception.
+gate "dash check" node scripts/check-dashes.mjs
 # The licence inventory matches the lock files, and every shipped dependency's licence can ship.
 # 0.5.0's source snapshot refused a stale inventory that no gate had checked (pre-flight F5).
 gate "licences" node scripts/oss/licences.mjs --check .

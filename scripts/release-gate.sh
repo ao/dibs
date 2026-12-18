@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/release-gate.sh — everything a release has to pass, earned by one commit.
+# scripts/release-gate.sh: everything a release has to pass, earned by one commit.
 #
 #   bash scripts/release-gate.sh                              # from a clean tree, on the Mac
 #   DIBS_OWNER_WAITING=1 bash scripts/release-gate.sh       # the Mac's builds at normal priority
@@ -21,8 +21,8 @@
 #
 # Before step 1, the plan (scripts/lib/gate-plan.mjs, which says why; DIBS_GATE_DRY_RUN=1 prints it
 # and stops, deleting nothing):
-#   - resume. gate/progress holds the run's key — the commit, the version, the baseline and its
-#     commit, DIBS_GATE_FUZZ_SECONDS, DIBS_GATE_FUZZ_ALL, DIBS_GATE_MAC_MIN and DIBS_BUILDER — and a
+#   - resume. gate/progress holds the run's key, the commit, the version, the baseline and its
+#     commit, DIBS_GATE_FUZZ_SECONDS, DIBS_GATE_FUZZ_ALL, DIBS_GATE_MAC_MIN and DIBS_BUILDER, and a
 #     line for each step as it passes. A run whose key is an earlier run's in every field carries
 #     the steps that run passed, up to the first it did not, with their logs and what later steps
 #     read of them (gate/run/), and starts at that step. Any other run starts at step 1: another
@@ -41,12 +41,13 @@
 #   1. the EC2 gates (`scripts/ec2/builder.sh gates --head`): clippy -D warnings, cargo test, tsc,
 #      vitest, the contracts gate (the bindings and src/fixtures/*.json, compared with what Rust
 #      writes, from a copy taken before anything regenerated them), the name check
-#      (scripts/check-name.mjs, over the whole tree), and the licence check
+#      (scripts/check-name.mjs, over the whole tree), the dash check (scripts/check-dashes.mjs,
+#      the same), and the licence check
 #      (`scripts/oss/licences.mjs --check`: the inventory matches the lock files, and every
 #      shipped dependency's licence can ship);
 #   2. the record (`scripts/baseline-record.sh` on EC2, at HEAD): every Rust and vitest test by
 #      name, tier 1 per scenario, the chaos suites at full strength, the fuzz target list, and the
-#      website screenshot spec — and then
+#      website screenshot spec, and then
 #   3. `scripts/baseline-compare.mjs compare` against baselines/<baseline>/, with
 #      baselines/allowlist.json: a test or scenario that passed there must pass here; and every
 #      suite the record ran must have exited 0;
@@ -56,15 +57,15 @@
 #      build cache (about 11 GB) when the pass ends;
 #   4b. sync's deep convergence runs on EC2 (`tests/sync_convergence.rs`' three `…_deep` tests):
 #      400,000 resume-point partitions, 100,000 worlds of 3-5 Macs, and 100,000 more with every Mac
-#      pruning what it erased — bounded by those fixed counts and fixed seeds, never a clock — and
+#      pruning what it erased, bounded by those fixed counts and fixed seeds, never a clock, and
 #      all three must run and pass;
 #   5. on this Mac, through the machine-wide build slot: `cargo clippy --all-targets -D warnings`,
-#      then the library tests only macOS has — the Mac's `--list` less the Linux record's
+#      then the library tests only macOS has, the Mac's `--list` less the Linux record's
 #      (`scripts/lib/mac-only-tests.mjs`), at least DIBS_GATE_MAC_MIN (40) of them, one thread;
 #   6. on this Mac, the script tests only macOS can run (`mac-js`): every file
 #      `scripts/lib/mac-js-tests.mjs` lists, under this checkout's vitest (so `npm ci` first), each
-#      test the Linux record skipped in them passed here — bar the blocks that need the release
-#      identity, which run when their variables are set — and at least DIBS_GATE_MAC_JS_MIN (25) of
+#      test the Linux record skipped in them passed here, bar the blocks that need the release
+#      identity, which run when their variables are set, and at least DIBS_GATE_MAC_JS_MIN (25) of
 #      them. The 0.5.1 final review's F6: install.sh shipped without its own suite having run.
 #
 # The fan-out, DIBS_GATE_FANOUT=1. The serial order above is the default; this is opt-in. The
@@ -275,7 +276,7 @@ export DIBS_MIN_FREE_GB="$FLOOR"
 
 n=0
 passed_steps=""
-# step NAME COMMAND... — run it, its output to gate/<n>-<name>.log; stop the gate if it fails. A
+# step NAME COMMAND... run it, its output to gate/<n>-<name>.log; stop the gate if it fails. A
 # step an earlier run at this commit passed is carried: its log is that run's.
 step() {
   local name="$1"
@@ -466,7 +467,7 @@ FAN_PIDS=""
 FAN_MEMBERS=""
 DEEP_SPLIT="${DIBS_GATE_DEEP_SPLIT:-3}"
 
-# fan_job STEP MEMBER COMMAND... — COMMAND in the background, on pool builder MEMBER ("" for this
+# fan_job STEP MEMBER COMMAND... COMMAND in the background, on pool builder MEMBER ("" for this
 # Mac); its output in fan/STEP.log, its seconds in fan/STEP.s, and its exit status in fan/STEP.rc,
 # written last, so that the file says the step has ended. A builder is terminated as soon as its own
 # step has ended (DIBS_GATE_KEEP_POOL=1 leaves it to its idle watchdog), and what it cost is noted
@@ -492,7 +493,7 @@ fan_job() {
   FAN_PIDS="$FAN_PIDS $!"
 }
 fan_wait() { while [ ! -f "$FAN/$1.rc" ]; do sleep 3; done; }
-# fan_after STEP COMMAND... — COMMAND once STEP has ended, and only if it passed.
+# fan_after STEP COMMAND... COMMAND once STEP has ended, and only if it passed.
 fan_after() {
   local s="$1"
   shift

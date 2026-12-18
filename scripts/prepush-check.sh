@@ -26,10 +26,12 @@
 #   7. no file over 10 MB, the largest the identity scan reads (scan.mjs's MAX_BYTES);
 #   8. the commits: each one in the range is authored and committed as the public identity,
 #      PUBLIC_IDENTITY below, so no personal or work address is published in the history; and each
-#      message passes the identity scan, but for private-path (a message may name an ignored folder).
+#      message passes the identity scan, but for private-path (a message may name an ignored folder);
+#   9. check-dashes: no em dash, and no en dash used as one, in any text file
+#      (scripts/check-dashes.mjs; ruling R4, its one exception the shipped migrations' SQL).
 #
 # Every check runs, whatever an earlier one found, so one run lists everything. Exit 0 when all
-# eight pass, 1 on any finding, 2 when there is none but a check could not run (gitleaks missing,
+# nine pass, 1 on any finding, 2 when there is none but a check could not run (gitleaks missing,
 # the identity rules absent, REV not a commit). The scanners' reports are kept, and named at the end.
 #
 # Bash 3.2 (the Mac's).
@@ -120,6 +122,9 @@ node scripts/oss/scan.mjs --except private-path "$work/commits" "$reports/commit
 # A finding either way is a finding; otherwise the scan's own status, which is 2 when it could not run.
 if [ "$arc" = 1 ] || [ "$mrc" = 1 ]; then rc=1; else rc="$mrc"; fi
 step 8 "every commit is the public identity's, and its message passes the identity scan" "$rc"
+
+rc=0; node scripts/check-dashes.mjs "$tree" || rc=$?
+step 9 "check-dashes" "$rc"
 
 echo "prepush-check: reports in $reports"
 if [ "$findings" = 1 ]; then echo "prepush-check: NOT clean; do not push." >&2; exit 1; fi

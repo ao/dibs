@@ -257,7 +257,7 @@ code before asserting a defect in it.
 | `src/surfaces/settings/` | Settings, rendered from the schema. Plus Tour and Permissions. |
 | `packages/api/src/generated/` | **Generated.** Never hand-edit; run `npm run check:contracts`. |
 | `scripts/ec2/`, `baselines/`, `scripts/release-gate.sh` | The maintainer's EC2 builders, the recorded gate runs and the release gate. Their private values (the AWS profile and account, the Macs' folders) are not in this repository: `scripts/maintainer-paths.sh` reads them from the maintainer env file, and a script that needs one refuses without it. |
-| `scripts/prepush-check.sh`, `scripts/oss/` | What a push here must pass: gitleaks, the identity scan (its rules are private, beside the maintainer env file), the licence inventory. |
+| `scripts/prepush-check.sh`, `scripts/oss/` | What a push here must pass: gitleaks, the identity scan (its rules are private, beside the maintainer env file), the licence inventory, the name and dash checks. |
 
 ### Serialised paths
 
@@ -288,7 +288,7 @@ is a list nobody opens.
 | give a kind of row in All a key of its own | `src/surfaces/clipboard/keymap/rowChords.ts`: one table; its test refuses a key twice on one row kind, and the `?` Help sheet lists it |
 | style anything | `src/ui/tokens.css`, `textMetrics.ts` |
 | claim a change is done | §4, all five gates |
-| push to this repository | `scripts/prepush-check.sh`, which must pass: secrets, the identity scan, former names, licences, no agents' folder, no symlink, no file over 10 MB, and every commit by the public identity. Everything pushed here is public |
+| push to this repository | `scripts/prepush-check.sh`, which must pass: secrets, the identity scan, former names, licences, no agents' folder, no symlink, no file over 10 MB, every commit by the public identity, and no em dash. Everything pushed here is public |
 | decide what to build next | the maintainer's `../dibs-spec/app-docs/superpowers/plans/2026-09-17-dibs-parity-checklist.md` |
 
 ### Documents, and what each is for
@@ -340,6 +340,22 @@ and go slower, not faster.
 
 `cargo test` is also what regenerates `packages/api/src/generated/**` via `ts-rs`, which is
 why `check:contracts` runs last: it diffs the generated files against git.
+
+Two checks run beside the five, in every EC2 gate run (`scripts/container/gates.sh`) and in
+`scripts/prepush-check.sh`, and are quick enough to run by hand:
+
+```sh
+node scripts/check-name.mjs
+node scripts/check-dashes.mjs
+```
+
+The first refuses a former product name. The second refuses an em dash, or an en dash with a space
+on each side, in any tracked text file (ruling R4 of 2026-12-18): say it with a colon, a comma,
+parentheses or a full stop, and where a program has to compare or produce the character, write its
+escape (`\u{2014}` in Rust, `\u2014` in JavaScript and JSON, `\2014` in CSS) so the bytes stay
+and the glyph does not. An en dash in a range with no spaces (⌘1–⌘4, S–M) is not a dash. The one
+place a dash may stand is the shipped migrations' SQL (§1.6), listed in `check-dashes.mjs` with
+its reason.
 
 And one that no command checks:
 

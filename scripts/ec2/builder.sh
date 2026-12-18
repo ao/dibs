@@ -3,7 +3,7 @@
 #
 #   scripts/ec2/builder.sh up                 start the host and wait until SSM can reach it
 #   scripts/ec2/builder.sh provision          install the toolchain on it (idempotent)
-#   scripts/ec2/builder.sh gates [--head]     clippy, cargo test, tsc, vitest, contracts, name check, licences
+#   scripts/ec2/builder.sh gates [--head]     clippy, cargo test, tsc, vitest, contracts, name check, dash check, licences
 #   scripts/ec2/builder.sh run [--head] CMD   CMD in the synced tree, as `builder`
 #   scripts/ec2/builder.sh pull PATH...       copy generated files back from that tree
 #   scripts/ec2/builder.sh down               stop the host (the disk, and so the cache, is kept)
@@ -133,7 +133,7 @@ remote_gates() {
   # A pool builder from the pool's AMI holds a warm target and node_modules in ~/work/.seed
   # (scripts/ec2/pool.sh bake). The first tree to arrive takes them, by a rename, and what changed
   # since the bake is rebuilt as usual. A link is left where the target was: build scripts keep
-  # absolute paths into their own OUT_DIR, and cargo rewrites only those it emits itself — tauri's
+  # absolute paths into their own OUT_DIR, and cargo rewrites only those it emits itself, tauri's
   # list of its permission files, under the seed's path, failed the first build that moved it
   # (2026-10-30). Through the link the old paths still resolve, and the tree's own target is a real
   # directory, which prune, sweep and `cargo clean` treat as before. The shared builder has no seed.

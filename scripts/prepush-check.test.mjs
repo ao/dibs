@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * `scripts/prepush-check.sh`: nothing reaches this public repository that the eight checks refuse.
+ * `scripts/prepush-check.sh`: nothing reaches this public repository that the nine checks refuse.
  * Each case is a throwaway repository holding the check and the scanners it runs, with a stand-in
  * for gitleaks (no test runs the real one; scan.test.mjs holds .gitleaks.toml to its grammar) and
  * made-up identity rules, so nothing here reads the maintainer's private rules or this checkout.
@@ -32,6 +32,7 @@ const FILES = [
   'scripts/oss/allow.json',
   'scripts/oss/licences.mjs',
   'scripts/check-name.mjs',
+  'scripts/check-dashes.mjs',
   '.gitleaks.toml',
 ];
 
@@ -111,14 +112,14 @@ function inventory(root) {
   writeFileSync(join(root, 'scripts', 'oss', 'licence-inventory.json'), `${JSON.stringify(inv)}\n`);
 }
 
-const ALL_OK = { 1: 'ok', 2: 'ok', 3: 'ok', 4: 'ok', 5: 'ok', 6: 'ok', 7: 'ok', 8: 'ok' };
+const ALL_OK = { 1: 'ok', 2: 'ok', 3: 'ok', 4: 'ok', 5: 'ok', 6: 'ok', 7: 'ok', 8: 'ok', 9: 'ok' };
 
 describe('prepush-check.sh', () => {
-  it('passes a clean commit, running all eight checks in order', () => {
+  it('passes a clean commit, running all nine checks in order', () => {
     const t = tree();
     const r = t.check();
     expect(r.verdicts).toEqual(ALL_OK);
-    expect(Object.keys(r.verdicts)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    expect(Object.keys(r.verdicts)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
     expect(r.status).toBe(0);
     expect(r.out).toMatch(/prepush-check: clean\./);
   });
@@ -161,6 +162,16 @@ describe('prepush-check.sh', () => {
     // The sync pack's old magic, spelled in two halves so this file does not hold it.
     t.commit('src/pack.txt', `${'MGP'}${'NEST'}\n`);
     expect(t.check().verdicts).toEqual({ ...ALL_OK, 3: 'FINDINGS' });
+  });
+
+  // Ruling R4 (2026-12-18): the public text has no em dash. Built from its code point, so this file has none.
+  it('finds an em dash, or an en dash used as one, in any text file', () => {
+    const t = tree();
+    t.commit('docs/notes.md', `said plainly ${String.fromCharCode(0x2014)} or not\n`);
+    expect(t.check().verdicts).toEqual({ ...ALL_OK, 9: 'FINDINGS' });
+    const ranges = tree();
+    ranges.commit('docs/keys.md', `\u23181${String.fromCharCode(0x2013)}\u23184 and S${String.fromCharCode(0x2013)}M are ranges\n`);
+    expect(ranges.check().verdicts).toEqual(ALL_OK);
   });
 
   it('finds a licence inventory the lock files have moved past', () => {
