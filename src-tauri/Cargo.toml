@@ -1,6 +1,6 @@
 [package]
 name = "dibs"
-version = "0.5.3"
+version = "0.5.4"
 description = "Clipboard history, notes and launcher for the keyboard"
 authors = ["Dibs contributors"]
 license = "GPL-3.0-or-later"

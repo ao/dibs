@@ -1,7 +1,7 @@
 {
   "name": "dibs",
   "private": true,
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "description": "Clipboard history, notes and launcher for the keyboard",
   "license": "GPL-3.0-or-later",
