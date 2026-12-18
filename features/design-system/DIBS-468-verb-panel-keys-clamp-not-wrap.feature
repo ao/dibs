@@ -3,15 +3,15 @@
 # Spec: ../../../dibs-spec/30-capabilities/design-system/DIBS-468-verb-panel-keys-clamp-not-wrap.md
 #
 # Criterion 10 says that with the verb panel open and a composition in progress, a keystroke
-# carrying `isComposing: true` dispatches no intent — `stack_mark`, `run_action` and `onClose`
-# each called 0 times — and records it as "Holds today (`src/surfaces/actions/ActionsPanel.tsx:267`)".
+# carrying `isComposing: true` dispatches no intent, `stack_mark`, `run_action` and `onClose`
+# each called 0 times, and records it as "Holds today (`src/surfaces/actions/ActionsPanel.tsx:267`)".
 # That was false for ↓ and ↵, and criterion 11 of the same spec states why: `List` listens on
 # `document` (`src/ui/List.tsx`), so the panel's own guard never saw the keys `List` acted on.
 # `TKT-063` is the ticket. Roadmap step 14 is the plan.
 #
 # WHAT THIS FILE CAN AND CANNOT SHOW. The composition is driven through CDP
 # `Input.imeSetComposition` (features/_support/steps.ts, `I compose … through an input method`),
-# which is Chromium's own IME path, so the keys below really do arrive with `isComposing: true` —
+# which is Chromium's own IME path, so the keys below really do arrive with `isComposing: true`:
 # `that key reached the document with isComposing "true"` checks it every time. What Chromium
 # cannot show is WebKit's ordering: on macOS WebKit runs the input method *before* the DOM
 # keydown, so the ↵ that accepts a candidate arrives after `compositionend` with `isComposing`
@@ -33,7 +33,7 @@ Feature: The verb panel's keys while an input method is composing
       # 0, unlimited, is the default since s-forever (the history was measured holding a
       # million clips); this background still said 999, written on a branch that predates
       # that, and the step reads the generated schema, so it went red at the merge. Nothing
-      # below depends on the cap — the verb list is the subject — so the premise is the
+      # below depends on the cap, the verb list is the subject, so the premise is the
       # default, as the other features' backgrounds state it.
       And "clipboard.historySize" is 0
       And "appearance.showFooter" is true

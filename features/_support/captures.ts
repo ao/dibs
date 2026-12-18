@@ -1,12 +1,12 @@
 /**
  * Captures: the part of this harness that can refuse a screenshot.
  *
- * `40-validation/screenshot-policy.md` is a document about **failure** — every
+ * `40-validation/screenshot-policy.md` is a document about **failure**, every
  * one of its axes is there because a capture taken without it has two correct
  * values, so its baseline is a coin flip (§3). The two fields that matter most
  * are the two a runner is most likely to ignore:
  *
- *   * `must-not-pin` (§4) — the values this capture may not fix, because they
+ *   * `must-not-pin` (§4), the values this capture may not fix, because they
  *     are the output under test. Pinning `--dibs-row-height` on a criterion about
  *     the row height being *derived* makes it pass by construction, which is
  *     `AGENTS.md`'s "a test that cannot fail" in image form. This module refuses
@@ -14,7 +14,7 @@
  *     variable it asserts the value is still coming from the route's own
  *     computation (`ClipboardSurface.tsx:2386`'s inline `textSizeStyle`), so
  *     deleting the derivation fails the capture rather than moving it.
- *   * `not-proof-of` (§8) — one thing the image cannot establish. Required, never
+ *   * `not-proof-of` (§8), one thing the image cannot establish. Required, never
  *     empty, and echoed into the run report beside the pass, because the
  *     expensive failure here is a capture believed to cover a claim it does not
  *     touch. A pixel diff cannot see `role="status"` versus `role="alert"` and
@@ -35,7 +35,7 @@ import { CAPTURE_SETTLE_MS, HARNESS_CLOCK, REPO_ROOT, World } from './world';
  * sixteenth and this harness adds it, because a clipboard row's timestamp is
  * rendered relative for its first seven days
  * (`src/surfaces/clipboard/format.ts:147-150`) and no axis in the policy covers
- * wall-clock drift. See FINDINGS — the policy should grow it.
+ * wall-clock drift. See FINDINGS, the policy should grow it.
  */
 const REQUIRED = [
   'route',
@@ -56,7 +56,9 @@ const REQUIRED = [
   'not-proof-of',
 ] as const;
 
-const NONE = new Set(['none', '(none)', '—', '-']);
+// No feature file can say "none" with an em dash any more (scripts/check-dashes.mjs refuses one), so
+// the hyphen is the dash that means none.
+const NONE = new Set(['none', '(none)', '-']);
 
 function list(value: string): string[] {
   if (NONE.has(value.trim().toLowerCase())) return [];
@@ -96,7 +98,7 @@ export async function takeCapture(
     if (value === undefined || value.trim() === '') {
       throw new Error(
         `capture "${decl.name}" (${world.testInfo.file}:${decl.line}) has no "${name}:" field. ` +
-          `All of ${REQUIRED.join(', ')} are required — screenshot-policy.md §3 and §8.`,
+          `All of ${REQUIRED.join(', ')} are required, screenshot-policy.md §3 and §8.`,
       );
     }
     return value.trim();
@@ -112,7 +114,7 @@ export async function takeCapture(
     if (!allowed.includes(decl.name)) {
       throw new Error(
         `refusing to write the baseline for "${decl.name}": --update-snapshots requires ` +
-          `DIBS_BASELINE to name each capture being regenerated (screenshot-policy.md §10.2 — ` +
+          `DIBS_BASELINE to name each capture being regenerated (screenshot-policy.md §10.2, ` +
           `the runner has no --update-all). Currently allowed: ${allowed.length === 0 ? '(none)' : allowed.join(', ')}`,
       );
     }
@@ -190,7 +192,7 @@ export async function takeCapture(
   }
 
   // §3.7: a feature-gated rule has two correct baselines. The declaration says
-  // which engine answer it was taken under, and that is checked — so the day
+  // which engine answer it was taken under, and that is checked, so the day
   // Chromium starts supporting `corner-shape`, the capture fails and asks to be
   // re-read rather than silently changing what it proves.
   pairs(field('supports')).forEach(([property, rest], index) => {
@@ -219,13 +221,13 @@ export async function takeCapture(
       'time that changes with the wall clock (src/surfaces/clipboard/format.ts:149)',
   ).toBeGreaterThan(7);
 
-  // §3.8 — all four sub-axes stated, and the pointer actually parked. A parked
+  // §3.8: all four sub-axes stated, and the pointer actually parked. A parked
   // pointer is not passive: `src/ui/List.tsx` moves the selection on mousemove.
   const state = field('state');
   for (const axis of ['scroll', 'pointer', 'focus', 'elapsed']) {
     if (!state.includes(axis)) {
       throw new Error(
-        `capture "${decl.name}" state field does not state "${axis}" (screenshot-policy.md §3.8 — ` +
+        `capture "${decl.name}" state field does not state "${axis}" (screenshot-policy.md §3.8, ` +
           `all four of scroll, pointer, focus, elapsed).`,
       );
     }
@@ -261,7 +263,7 @@ export async function takeCapture(
   });
   // The other half of §4: a must-not-pin variable has to still be arriving from
   // the route's own inline style. If `textSizeStyle` stops being applied the
-  // value falls back to `src/ui/tokens.css` (44px for the row) and this fails —
+  // value falls back to `src/ui/tokens.css` (44px for the row) and this fails,
   // which is the whole point of not pinning it.
   mustNotPin.forEach((property, offset) => {
     const index = computed.length + offset;
@@ -323,7 +325,7 @@ export async function takeCapture(
     );
   } else {
     throw new Error(
-      `capture "${decl.name}" caret: "${caret}" — the three allowed answers are suppressed, cropped out, ` +
+      `capture "${decl.name}" caret: "${caret}", the three allowed answers are suppressed, cropped out, ` +
         'under test (screenshot-policy.md §9).',
     );
   }
@@ -334,7 +336,7 @@ export async function takeCapture(
   const contains = decl.fields.get('contains');
   if (contains !== undefined && contains !== '' && rect !== null) {
     const box = await world.page.locator(contains).first().boundingBox();
-    expect(box, `capture "${decl.name}" contains: ${contains} — not on the page`).not.toBeNull();
+    expect(box, `capture "${decl.name}" contains: ${contains}, not on the page`).not.toBeNull();
     const inside =
       box!.x >= rect.x - 1 &&
       box!.y >= rect.y - 1 &&
@@ -343,7 +345,7 @@ export async function takeCapture(
     expect(
       inside,
       `capture "${decl.name}" declares crop ${crop}, but ${contains} is at ` +
-        `${Math.round(box!.x)},${Math.round(box!.y)} ${Math.round(box!.width)}×${Math.round(box!.height)} — ` +
+        `${Math.round(box!.x)},${Math.round(box!.y)} ${Math.round(box!.width)}×${Math.round(box!.height)}, ` +
         'partly or wholly outside it (screenshot-policy.md §6: a crop is an assertion about position too).',
     ).toBe(true);
   }

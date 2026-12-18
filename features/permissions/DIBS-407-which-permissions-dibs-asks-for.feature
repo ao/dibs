@@ -1,4 +1,4 @@
-# DIBS-407 — the Permissions pane, read in the four states `npm run dev:web` can reach and the one
+# DIBS-407: the Permissions pane, read in the four states `npm run dev:web` can reach and the one
 # it cannot.
 #
 # Spec: ../../../dibs-spec/30-capabilities/permissions/DIBS-407-which-permissions-dibs-asks-for.md
@@ -10,7 +10,7 @@
 # ╚══════════════════════════════════════════════════════════════════════════════════════════════╝
 #
 # **Criterion 1** is `[web] [fails-today]` on the premise that the pane renders **3** rows and that
-# the fourth — `Paste-back` — "does not exist yet". It exists. `PermissionsPane.tsx:198-203` renders
+# the fourth, `Paste-back`, "does not exist yet". It exists. `PermissionsPane.tsx:198-203` renders
 # it **unconditionally**, between Accessibility and the pasteboard gate, with
 # `state={PASTE_ROW_STATE[paste.kind]}` and a note from `pasteRowNote`. So the pane renders four rows
 # on this machine's OS and three on an OS below 15.4, which is what criteria 1 and 3 ask for.
@@ -19,7 +19,7 @@
 # reason paste-back cannot work" is false because `PermissionsReport` has three fields and none is
 # the layout. The premise is still true of `PermissionsReport` and the conclusion no longer follows:
 # the pane does not widen that struct, it makes a **second round trip** to `paste_readiness`
-# (`PermissionsPane.tsx:99-101`) and derives the verdict with `pasteStateFrom` — the same function
+# (`PermissionsPane.tsx:99-101`) and derives the verdict with `pasteStateFrom`, the same function
 # the clipboard banner reads. The file states that as the decision rather than as a convenience
 # (`:30-37`). So the layout *is* accounted for, by a mechanism criterion 9 did not consider.
 #
@@ -35,7 +35,7 @@
 # Both spent tags are reported rather than edited: `30-capabilities/permissions/` is outside this
 # stream's lease. Both have a ticket. What matters for this file is that a scenario asserting what the
 # product already does must not be tagged `@fails-today`, because §7.8 makes such a scenario fail the
-# run — so tagging from the spec's word rather than from a measurement would have handed back a red
+# run, so tagging from the spec's word rather than from a measurement would have handed back a red
 # tier and called it a drift detector working. The converse is equally a defect and is the easier one
 # to commit by accident: a scenario asserting what the product does WRONG must not be left untagged,
 # because §7.8 has no mirror and nothing would ever complain.
@@ -47,7 +47,7 @@
 # conditional is `:205` (cited `:128`), `STATE_LABELS` is `:297-306` (cited `:220-229`), the state
 # span is `:289` (cited `:190`), `openPane` is `:110-114` (cited `:69-73`) and the Login items note
 # is `:234-237` (cited `:157-160`). Every one of those still resolves to a real line of a real file,
-# which is why no gate sees it — `00-meta/check-specs.py` checks that a citation's path exists and
+# which is why no gate sees it: `00-meta/check-specs.py` checks that a citation's path exists and
 # its line is in range, and all of these are. This is lesson 19 in `CONTINUE.md` exactly: *"a line
 # that still resolves to a real, on-topic, unchanged-looking sentence about something else."* So
 # **every selector in this file was derived from the source by name**, never from a line in the spec.
@@ -55,15 +55,15 @@
 # ## THE SAME PANE IS OWNED BY TWO CAPABILITIES, AND THE CLAUSE THESE SCENARIOS CLOSE IS NAMED BY
 # ## THE OTHER ONE AS A GAP
 #
-# `DIBS-M39` — *"The permissions pane has five state words, and the one for a grant macOS will not
-# report is not a tick"* — has seven `[web]` criteria over this same pane, and its criterion 2 is
+# `DIBS-M39`: *"The permissions pane has five state words, and the one for a grant macOS will not
+# report is not a tick"*, has seven `[web]` criteria over this same pane, and its criterion 2 is
 # `DIBS-407` criterion 2 in different words. Its `## Scenarios` row for that criterion is explicit
 # about what is missing: the existing vitest test *"holds the text half; the `data-state` and
 # not-by-colour-alone clauses are `[needs-a-test]`"*, with a `PROPOSED` vitest named
 # `states every row's grant in words as well as in colour`.
 #
 # **That is exactly the clause the scenarios below assert, and they assert it as a PAIR in a real
-# browser rather than in jsdom** — the attribute the stylesheet colours and the text a screen reader
+# browser rather than in jsdom**, the attribute the stylesheet colours and the text a screen reader
 # reads, on the same row, in four of the five states. So the gap `DIBS-M39` names is closed at a
 # higher tier than the one it proposed. Two consequences, both reported rather than resolved:
 #
@@ -71,7 +71,7 @@
 #     proposed proofs. §7.2 is one feature file per capability, so a second file for this pane under
 #     `features/dibs-only/` would be the wrong answer; these scenarios cite the permissions-domain
 #     owner, whose subject the pane is, and name `DIBS-M39` here instead.
-#   * **`DIBS-M39` #1 — `Checking…` before the first answer — is already HELD**, by
+#   * **`DIBS-M39` #1, `Checking…` before the first answer, is already HELD**, by
 #     `it('shows Checking… before the first answer rather than Not granted')`
 #     (`src/surfaces/settings/PermissionsPane.test.tsx:153`; `DIBS-M39` cites `:108`, which at
 #     `fc0acf3` is a comment inside a different test). The `@pending-fixture` scenario at the bottom
@@ -86,7 +86,7 @@
 # other side, in test names written for exactly these two facts:
 #
 #   * `it('is a fourth row that names the layout the grant cannot fix')`
-#     (`src/surfaces/settings/PermissionsPane.test.tsx:213`) — the **fourth row** criterion 1 says
+#     (`src/surfaces/settings/PermissionsPane.test.tsx:213`), the **fourth row** criterion 1 says
 #     *"does not exist yet"*, and the **layout** criterion 9 says the screen does not account for.
 #   * `it('stops the accessibility row promising what the layout vetoes')` (`:226`) and
 #     `it('reports both reasons at once, and still offers one route to the pane')` (`:254`).
@@ -108,7 +108,7 @@
 # (`src/surfaces/clipboard/ClipboardSurface.tsx:2371`), not this surface's, so a standalone
 # `?surface=settings` page has no chord to press, and the hub's overlay route mounts the clipboard
 # panel underneath where every bare `.dibs-root` selector resolves twice. The sidebar reaches the same
-# pane — `Permissions` is one of two `EXTRA_PANES` (`src/surfaces/settings/panes.ts:22`) — and the
+# pane, `Permissions` is one of two `EXTRA_PANES` (`src/surfaces/settings/panes.ts:22`), and the
 # chord half is asserted in `features/shortcuts/DIBS-430-chords-match-physical-keys-not-glyphs.feature`,
 # where it is the subject rather than the vehicle. Recorded rather than quietly substituted.
 #
@@ -117,26 +117,26 @@
 # Every row is addressed as `.dibs-settings-card .dibs-perm-row:nth-child(N)` with its own title
 # asserted at the same N. Two reasons, and the second is the one that makes it an assertion rather
 # than a convenience. First: it is the only form available, because nothing in the row's markup
-# carries the permission's identity — `PermissionRow` renders `data-state` and three class names and
+# carries the permission's identity: `PermissionRow` renders `data-state` and three class names and
 # no id, and `data-state` is not unique (two rows read `granted` in the default state), so a row can
 # only be named by what it says, which is §7.5. Second: the order is a claim the pane makes about
-# itself — *"Directly below Accessibility, because it is the consequence of the row above"*
-# (`src/surfaces/settings/PermissionsPane.tsx:180-183`) — and a Paste-back row that drifted away from
+# itself, *"Directly below Accessibility, because it is the consequence of the row above"*
+# (`src/surfaces/settings/PermissionsPane.tsx:180-183`), and a Paste-back row that drifted away from
 # the Accessibility row it explains would be a real regression no criterion currently names. The
 # title-at-N assertion is what turns position into identity; a state read at N without it would be a
 # claim about whichever row happened to be there.
 #
 # ## What to break to make each scenario go red
 #
-#   1 — delete the `Paste-back` `PermissionRow` (back to three rows), or hard-code
+#   1: delete the `Paste-back` `PermissionRow` (back to three rows), or hard-code
 #       `pasteboardGated` false, or give the unobservable pasteboard row a `granted`/`missing` state
 #       instead of `unknowable`.
-#   2 — drop the `<span className="dibs-perm-state">{STATE_LABELS[state]}</span>`
+#   2, drop the `<span className="dibs-perm-state">{STATE_LABELS[state]}</span>`
 #       (`:289`) and leave `data-state` to carry the verdict as colour alone. That is the exact
 #       failure criterion 2 exists to prevent and it is one deleted span away.
-#   3 — make `request_accessibility`'s absence stop reaching the row: return `granted: true`
+#   3, make `request_accessibility`'s absence stop reaching the row: return `granted: true`
 #       regardless, or drop the `report?.accessibility !== true` guard on the button block (`:157`).
-#   4 — collapse `paste_readiness` into `permissions_state`, or make `pasteRowNote`'s
+#   4, collapse `paste_readiness` into `permissions_state`, or make `pasteRowNote`'s
 #       `layoutHasNoV` arm stop naming `paste.layout`. Either makes the screen silent about the one
 #       reason no permission fixes.
 #
@@ -150,12 +150,12 @@
 # **Every scenario here races a 2-second poller against a 120 ms quiet-window detector, and that is
 # worth writing down even though the arithmetic says it is safe.** It is not disclosed anywhere else
 # and `playwright.config.ts:46` is `retries: 0` with the comment *"A flake is a missing axis
-# (screenshot-policy §10.3), not a retry"* — so an undisclosed axis here would be charged to this file
+# (screenshot-policy §10.3), not a retry"*, so an undisclosed axis here would be charged to this file
 # the first time it bites.
 #
 # The mechanism, measured: `I open the "Permissions" section of Settings` ends in `World.settle()`
 # (`features/_support/steps.ts`), and `settle()` reads the recorded-call count, waits `QUIET_MS` = 120,
-# reads it again, and calls the wire quiet when the two agree — retrying under `expect.poll` with a
+# reads it again, and calls the wire quiet when the two agree, retrying under `expect.poll` with a
 # **10 000 ms** budget (`features/_support/world.ts:58`, `:213-234`). Meanwhile `PermissionsPane` calls
 # `permissions_state` **and** `paste_readiness` on mount and then every `POLL_MS` = 2000
 # (`src/surfaces/settings/PermissionsPane.tsx:62`, `:104-108`). So a single 120 ms sample straddles a
@@ -165,7 +165,7 @@
 # roughly 1.9 s of quiet wire between consecutive ticks and `settle()` needs 120 ms of it. It cannot run
 # out of windows; it can only be delayed. **What would make it unsafe, stated so the next person
 # recognises it:** a poller faster than ~240 ms would leave no quiet window at all and `settle()` would
-# fail with *"the wire never went quiet"* rather than flake — which is the better failure, and is why
+# fail with *"the wire never went quiet"* rather than flake, which is the better failure, and is why
 # this is disclosed as an axis rather than worked around. **Not** fixed by widening `QUIET_MS` or the
 # budget: both would hide the real failure (a wire that is genuinely never quiet) behind a longer wait.
 # `world.ts` is shared harness and a change there reaches all eight feature files.
@@ -175,7 +175,7 @@
 # Criterion 2 says *"for all five values of `RowState`"*. Four are reachable here: `granted` and
 # `optional` and `unknowable` in the shipped double, `missing` through
 # `__setAccessibilityGranted(false)`. The fifth is `unknown`, whose label is `Checking…`
-# (`:302`) and whose cause is *"before the first answer arrives"* — so reaching it means holding
+# (`:302`) and whose cause is *"before the first answer arrives"*, so reaching it means holding
 # `permissions_state` unanswered, which no arm of `src/ipc/mock.ts` can do. That scenario is
 # `@pending-fixture` with a `NEEDS:` naming what it waits on, rather than absent: criterion 2's
 # coverage is four fifths and the suite should say which fifth is missing.
@@ -185,13 +185,13 @@ Feature: One screen lists every permission Dibs can need
 
   The Permissions pane is a live report about the operating system rather than a list of values. It
   has to say which permissions exist, which of them it cannot observe, which of its rows is not a
-  permission at all, and it has to say each of those as text rather than as a colour — because this
+  permission at all, and it has to say each of those as text rather than as a colour, because this
   is the one screen where misreading the state sends somebody to change a setting that was already
   right.
 
   @DIBS-407
-  # 0.3.0 (stream M) appended Calendars and Reminders after Login items — asked on first use, so
-  # after the four rows about pasting — and every positional claim below still holds: they are
+  # 0.3.0 (stream M) appended Calendars and Reminders after Login items, asked on first use, so
+  # after the four rows about pasting, and every positional claim below still holds: they are
   # rows 5 and 6. Never asked, both read `Optional`, as Login items does, so the claims about the
   # Login items row name it by position (`:nth-child(4)`) rather than by its state. The count is
   # six; the capability's own text (`dibs-spec`, DIBS-407) still says four and needs the same
@@ -209,8 +209,8 @@ Feature: One screen lists every permission Dibs can need
     #
     # `Ask macOS` and nothing else: criterion 1 excludes `Granted`, `Not granted` and `Unknown` by
     # name, and `reads exactly` covers all three exclusions at once. One of those exclusions is
-    # vacuous and the spec says so — `Unknown` is not a string this pane can render, because
-    # `STATE_LABELS` maps the `unknown` state to `Checking…` — and it is kept there deliberately, so
+    # vacuous and the spec says so, `Unknown` is not a string this pane can render, because
+    # `STATE_LABELS` maps the `unknown` state to `Checking…`, and it is kept there deliberately, so
     # it is not re-stated as a step here.
     Scenario: four rows, and the one macOS gives no way to check says so [DIBS-407 #1]
       When I open the "Permissions" section of Settings
@@ -222,7 +222,7 @@ Feature: One screen lists every permission Dibs can need
       And ".dibs-settings-card .dibs-perm-row:nth-child(3) .dibs-perm-state" reads exactly "Ask macOS"
       # The row that asks rather than reports has no state to be granted, so it draws no state
       # attribute value shared with a permission that has one. Asserted as a count rather than on
-      # the row, because the claim is that exactly one row in the pane is unobservable — a second
+      # the row, because the claim is that exactly one row in the pane is unobservable, a second
       # would mean some permission had been quietly reclassified as unknowable.
       And ".dibs-perm-row[data-state='unknowable']" matches exactly 1 element
 
@@ -245,7 +245,7 @@ Feature: One screen lists every permission Dibs can need
       And ".dibs-perm-row[data-state='unknowable'] .dibs-perm-state" reads exactly "Ask macOS"
       And ".dibs-settings-card .dibs-perm-row:nth-child(4) .dibs-perm-state" reads exactly "Optional"
       # And the row that is not a permission says it is not one, in the note rather than in the
-      # state word — `Optional` alone would read as an optional permission.
+      # state word: `Optional` alone would read as an optional permission.
       And ".dibs-settings-card .dibs-perm-row:nth-child(4) .dibs-perm-note" contains the text "Not a permission"
 
     # The fourth `RowState`, and the prompt that only exists while the grant is missing. UNTAGGED:
@@ -274,15 +274,15 @@ Feature: One screen lists every permission Dibs can need
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-title" reads exactly "Paste-back"
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-state" reads exactly "Not granted"
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-note" contains the text "Blocked by Accessibility above"
-      # And it does not tell a user whose grant is missing that no permission will fix it — the two
+      # And it does not tell a user whose grant is missing that no permission will fix it, the two
       # reasons have two sentences and this is the control that they are not one sentence.
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-note" contains no substring "granting one will not change it"
 
     # Criterion 9's subject, UNTAGGED, and the header says why its `[fails-today]` is spent.
     #
     # This scenario asserts the part of criterion 9 that is SETTLED and shipped: the screen accounts
-    # for the layout, names it, and says no permission will fix it. The part that is NOT settled — the
-    # word on the pill — is split out below under `@fails-today` and is asserted nowhere in this
+    # for the layout, names it, and says no permission will fix it. The part that is NOT settled, the
+    # word on the pill, is split out below under `@fails-today` and is asserted nowhere in this
     # scenario, because an untagged step reading `Not granted` would make the suite require a label
     # `CONTINUE.md` lists as an open defect.
     #
@@ -294,8 +294,8 @@ Feature: One screen lists every permission Dibs can need
       Given the keyboard layout in force is "Turkmen", which has no key that types v
       When I open the "Permissions" section of Settings
       Then ".dibs-perm-row" matches exactly 6 elements
-      # The grant is still honestly reported — this row is about a permission and the permission is
-      # granted — and it has lost the promise it cannot keep.
+      # The grant is still honestly reported, this row is about a permission and the permission is
+      # granted, and it has lost the promise it cannot keep.
       And ".dibs-settings-card .dibs-perm-row:nth-child(1) .dibs-perm-title" reads exactly "Accessibility"
       And ".dibs-settings-card .dibs-perm-row:nth-child(1) .dibs-perm-state" reads exactly "Granted"
       And ".dibs-settings-card .dibs-perm-row:nth-child(1) .dibs-perm-note" contains the text "has no ⌘V to press"
@@ -306,7 +306,7 @@ Feature: One screen lists every permission Dibs can need
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-note" contains the text "Turkmen"
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-note" contains the text "granting one will not change it"
       # The pill itself is NOT asserted here. It is the defect, it has its own `@fails-today`
-      # scenario below, and an untagged step reading it would pin it green — see the block above.
+      # scenario below, and an untagged step reading it would pin it green, see the block above.
       # No second button appears for the layout: two buttons for two reasons of which only one is a
       # permission is the confusion this row exists to remove (`:180-197`), and the grant is granted
       # here so the Accessibility row draws none either.
@@ -319,8 +319,8 @@ Feature: One screen lists every permission Dibs can need
     # `PASTE_ROW_STATE` maps `layoutHasNoV` to `missing` and `STATE_LABELS` maps `missing` to
     # `Not granted`, so the pill reads a refused-permission word for a condition in which **no
     # permission exists to grant and none would help**. That is not a question the product has left
-    # open: `CONTINUE.md`'s *"Specified and unowned, app"* queue lists it — *"`PermissionsPane` shows a
-    # red `Not granted` pill for a layout problem no grant can fix"* — and `TKT-074` now files it with
+    # open: `CONTINUE.md`'s *"Specified and unowned, app"* queue lists it, *"`PermissionsPane` shows a
+    # red `Not granted` pill for a layout problem no grant can fix"*, and `TKT-074` now files it with
     # seven Done-when clauses.
     #
     # **An earlier draft of this file asserted `reads exactly "Not granted"` as an UNTAGGED step inside
@@ -331,14 +331,14 @@ Feature: One screen lists every permission Dibs can need
     # (a *passing* `@fails-today` fails the run); nothing in `runner.ts` `validate()` can see an untagged
     # scenario pinning a defect green. So the direction is reversed here, deliberately:
     #
-    #   * `@fails-today` — red today, which is the honest report, and green the day `TKT-074` lands.
+    #   * `@fails-today`: red today, which is the honest report, and green the day `TKT-074` lands.
     #   * At that moment §7.8 makes the *run* red until the tag is dropped, so whoever fixes the pill is
     #     brought to this scenario by a failing suite rather than by remembering it exists. That is the
     #     whole reason the tag is preferred over recording the defect in prose.
     #
     # **What is asserted is what `TKT-074` can honestly promise, and not one word more.** Its *Notes*
-    # section refuses to pick the replacement string — three documents and `DIBS-254` open question 4
-    # have a claim on that choice, and Done-when 1 is the decision — so this scenario asserts the
+    # section refuses to pick the replacement string, three documents and `DIBS-254` open question 4
+    # have a claim on that choice, and Done-when 1 is the decision, so this scenario asserts the
     # NEGATIVE that every candidate word satisfies, which is Done-when 2 verbatim: *"the `Paste-back`
     # row's `.dibs-perm-state` text is neither `Granted` nor `Not granted`, and it is a non-empty
     # string"*. `Off`, `Unavailable` and a word naming the layout all pass this unchanged; a sixth
@@ -348,12 +348,12 @@ Feature: One screen lists every permission Dibs can need
     # `is at most 40 characters long` is the non-emptiness half, and it is reused rather than added for
     # that property exactly: its own definition asserts `text.length > 0` first, with the comment *"a
     # cap is satisfied by an empty element, so … would pass"*. Without it, three `contains no
-    # substring` steps would all pass against a pill that had stopped rendering anything — which is the
+    # substring` steps would all pass against a pill that had stopped rendering anything, which is the
     # worse failure, because an empty pill is `DIBS-407` criterion 2's state-as-colour-alone. 40 is a
     # true cap on a pill: the longest of the five shipped labels is `Not granted` at 11.
     #
     # Two `contains no substring` steps and not one, because `Granted` is not a substring of
-    # `Not granted` — the capital `G` makes them independent, and Done-when 2 excludes both. Dropping
+    # `Not granted`: the capital `G` makes them independent, and Done-when 2 excludes both. Dropping
     # the second would leave `Granted` passing, which is the opposite error and the worse one: it would
     # claim paste-back works.
     @fails-today
@@ -374,7 +374,7 @@ Feature: One screen lists every permission Dibs can need
       And ".dibs-settings-card .dibs-perm-row:nth-child(2) .dibs-perm-note" contains the text "granting one will not change it"
 
     # Criterion 2's fifth `RowState`. `@pending-fixture` because reaching `unknown` means holding a
-    # command unanswered, and no arm of `src/ipc/mock.ts` can be made to stall — it is the same gap
+    # command unanswered, and no arm of `src/ipc/mock.ts` can be made to stall, it is the same gap
     # as the one that makes criterion 4 unreachable, one state along.
     @pending-fixture
     Scenario: the Accessibility row says it is still checking before the first answer [DIBS-407 #2]
@@ -386,13 +386,13 @@ Feature: One screen lists every permission Dibs can need
       When I open the "Permissions" section of Settings
       Then ".dibs-settings-card .dibs-perm-row:nth-child(1) .dibs-perm-title" reads exactly "Accessibility"
       # Not "Not granted", which would flash a red refusal over a permission the user has in fact
-      # allowed — which the pane names as the one thing it must not do.
+      # allowed, which the pane names as the one thing it must not do.
       And ".dibs-settings-card .dibs-perm-row:nth-child(1) .dibs-perm-state" reads exactly "Checking…"
 
     # Criterion 4. `@pending-fixture` for the reason §3's own table gives: no arm of the mock can be
     # made to fail, which is why every error banner in the product is unreachable in `dev:web`. This
     # is the criterion `40-validation/README.md` means by *"a fourth thing looks like a limit and is
-    # a gap"* — write it `[web]` and tag the scenario, do not route it to `native`.
+    # a gap"*, write it `[web]` and tag the scenario, do not route it to `native`.
     @pending-fixture
     Scenario: a permission state that could not be read says so in the backend's own words [DIBS-407 #4]
       # NEEDS: 40-validation/fixture-contract.md §6.11's __failCommand, so permissions_state can be

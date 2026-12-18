@@ -1,5 +1,5 @@
 /**
- * Feature files in, Playwright tests out — plus the four refusals that make the
+ * Feature files in, Playwright tests out, plus the four refusals that make the
  * suite readable.
  *
  * `40-validation/strategy.md` §7.7 is explicit that the three pending tags must
@@ -8,7 +8,7 @@
  *
  *   * an **undefined step** fails the file at collection time (§7.13). Nothing
  *     runs until every phrasing in every scenario resolves, including in
- *     scenarios that are going to be skipped — a file whose steps do not exist
+ *     scenarios that are going to be skipped, a file whose steps do not exist
  *     is a file that cannot run, and discovering that per-scenario at 3am is how
  *     a vocabulary quietly forks;
  *   * a **blocked step** (a phrasing the harness knows and cannot run) is legal
@@ -16,7 +16,7 @@
  *     and the tag must be accompanied by a `NEEDS:` comment naming the change;
  *   * **`@fails-today` is asserted to fail** (§7.8). A scenario tagged that way
  *     which passes fails the run, because it means the fix landed and the spec
- *     still says `partial` — the drift the manifest exists to catch;
+ *     still says `partial`, the drift the manifest exists to catch;
  *   * a scenario with **no criterion reference** is refused (§7.3): the manifest
  *     carries one row per scenario, so an unnamed scenario is a row that cannot
  *     be generated.
@@ -28,8 +28,8 @@ import { parseFeature, type Feature, type Scenario } from './gherkin';
 import { findStep, runStep } from './steps';
 import { World } from './world';
 
-// `DIBS-###` or `DIBS-M##`. The `M` series is the dibs-only one — capabilities no measured
-// rival has — and until 2026-09-30 both of these read `\d{3}`, so **no dibs-only
+// `DIBS-###` or `DIBS-M##`. The `M` series is the dibs-only one, capabilities no measured
+// rival has, and until 2026-09-30 both of these read `\d{3}`, so **no dibs-only
 // capability could own a feature file or name a scenario.** That is not a style rule it was
 // failing; it made a whole id series unable to reach Tier 1 at all, and it blocked `T-05.4`
 // and `T-05.2`, whose subject is `DIBS-M54`. Found by the stream that wanted a scenario for
@@ -80,7 +80,7 @@ function validate(feature: Feature): void {
       const found = findStep(step.text);
       if (found === null) {
         throw new Error(
-          `${feature.path}:${step.line}: undefined step — ${step.written} ${step.text}\n` +
+          `${feature.path}:${step.line}: undefined step: ${step.written} ${step.text}\n` +
             '  The step vocabulary is finite and shared (strategy.md §7.13). Add it to ' +
             'features/_support/steps.ts, which is a harness change, or reword the scenario.',
         );
@@ -101,7 +101,7 @@ function validate(feature: Feature): void {
     }
   }
 
-  // A capture nobody takes is decoration with a baseline attached — and a
+  // A capture nobody takes is decoration with a baseline attached, and a
   // baseline nothing asserts against is exactly what screenshot-policy §1 calls
   // the thing that proves nothing after two bulk refreshes.
   for (const [name] of feature.captures) {
@@ -127,7 +127,7 @@ export function registerFeatures(root: string): void {
     const domain = path.basename(path.dirname(file));
     const relative = path.relative(path.resolve(root, '..'), file);
 
-    test.describe(`${domain} — ${feature.name}`, () => {
+    test.describe(`${domain}: ${feature.name}`, () => {
       for (const scenario of feature.scenarios) {
         const pending = pendingTag(scenario);
         const failsToday = scenario.tags.includes('@fails-today');
@@ -172,11 +172,11 @@ export function registerFeatures(root: string): void {
           expect(
             failure,
             `this scenario is tagged @fails-today and every step passed. If the fix has landed, drop the ` +
-              `tag and move the capability off 'partial' in the same change — that drift is what the ` +
+              `tag and move the capability off 'partial' in the same change, that drift is what the ` +
               'manifest exists to catch (strategy.md §7.8).',
           ).not.toBeNull();
           const first = String(failure instanceof Error ? failure.message : failure).split('\n')[0];
-          testInfo.annotations.push({ type: 'fails-today', description: `${title} — ${first}` });
+          testInfo.annotations.push({ type: 'fails-today', description: `${title} \u2014 ${first}` });
         });
       }
     });

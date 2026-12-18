@@ -1,6 +1,6 @@
 /**
  * The step vocabulary. It is finite, it is shared, and adding to it is a harness
- * change — `40-validation/strategy.md` §7.13. A feature file that invents a
+ * change: `40-validation/strategy.md` §7.13. A feature file that invents a
  * phrasing does not run: `runner.ts` fails the file at collection time with the
  * line number, rather than printing a snippet and passing, which is Cucumber's
  * default and the reason this runner is not Cucumber.
@@ -14,10 +14,10 @@
  *      name, a height or `dir="auto"`, because those are true of every row and
  *      two tests in this repo held while the row under test was the wrong one.
  *   2. A step that reads the wire waits for a quiet wire and *names* the
- *      debounce — and `60 ms of debounce has elapsed` re-reads `DEBOUNCE_MS`
+ *      debounce, and `60 ms of debounce has elapsed` re-reads `DEBOUNCE_MS`
  *      from `src/surfaces/clipboard/useClips.ts` and fails if the number in the
  *      scenario is no longer the number in the source (§7.4).
- *   3. Where a constant would be unfalsifiable, assert a relationship (§7.6) —
+ *   3. Where a constant would be unfalsifiable, assert a relationship (§7.6),
  *      which is why the mode-cycling steps compare the wire against the chip's
  *      own label instead of against the string "fuzzy".
  */
@@ -40,7 +40,7 @@ type Handler = (ctx: StepContext, ...args: string[]) => Promise<void>;
  * A handler that also reads the step's `|` table.
  *
  * Added because `the dev:web harness is serving these note fixtures` carries the four
- * declared rows *as a table* and the runner was dropping it — `runStep` passed only
+ * declared rows *as a table* and the runner was dropping it: `runStep` passed only
  * the captured `{string}`s, so the table read as documentation and nothing checked it
  * against `src/fixtures/notes.json`. A Background that lists four rows and asserts
  * none of them is exactly the "looks covered" failure `40-validation/strategy.md`
@@ -120,15 +120,15 @@ export async function runStep(ctx: StepContext, step: Step): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Given — the fixture set, the settings, the window, the mode
+// Given, the fixture set, the settings, the window, the mode
 // ─────────────────────────────────────────────────────────────────────────────
 
 step('the dev:web harness is serving the {int} clips from {string}', async (_ctx, count, file) => {
   // Reads the file rather than trusting the number. Every count in these
   // scenarios is coupled to the generator's seed, its hostile list and its
   // position arithmetic (`40-validation/fixture-contract.md` §5.4), so a
-  // regenerated fixture set with a different length has to fail here — at the
-  // Background, naming the file — and not eight assertions later as "20 items"
+  // regenerated fixture set with a different length has to fail here, at the
+  // Background, naming the file, and not eight assertions later as "20 items"
   // versus "21 items".
   expect(World.fixtureRows(file!), `${file} no longer holds ${count} rows`).toBe(Number(count));
 });
@@ -163,7 +163,7 @@ step('the window is {int} by {int} pixels in the {rest} theme', async (ctx, widt
 step('the panel is in {string} mode', async (ctx, mode) => {
   // `?mode=` is the only route dev:web has, and it is validated by the hub
   // rather than by `main.tsx` (`src/main.tsx:65`), so an unknown value falls
-  // back exactly as an unknown value from Rust does — which is why the step
+  // back exactly as an unknown value from Rust does, which is why the step
   // asserts the mode it asked for actually took.
   await ctx.world.open(`?surface=clipboard&mode=${mode}`);
   await ctx.world.bridge();
@@ -180,7 +180,7 @@ step('{string} is {int} so {string} is {string}', async (ctx, key, value, proper
   // The derivation, not the value: `textMetrics.ts:69` is
   // `Math.max(36, Math.round(text * 2.4))` and `ClipboardSurface.tsx:2386` is the
   // only place it is applied. If that inline style goes away the property still
-  // resolves — to the 44px token-file fallback (`src/ui/tokens.css:77`) — so the
+  // resolves, to the 44px token-file fallback (`src/ui/tokens.css:77`), so the
   // assertion above alone would not notice. This one does.
   const inline = await ctx.world.page.evaluate(
     (name) => (document.querySelector('.dibs-root') as HTMLElement).style.getPropertyValue(name).trim(),
@@ -236,7 +236,7 @@ step('I type {string} into the field labelled {string}', async (ctx, text, label
  * Three measurements, all taken on this machine against `dev:web` at 999 clips,
  * and the third is the one that settles it:
  *
- *   1. `pressSequentially(delay: 5)` — real key events over CDP — produced
+ *   1. `pressSequentially(delay: 5)`: real key events over CDP, produced
  *      inter-keystroke gaps of **15, 16, 12, 50, 49, 68, 44, 31 ms** unloaded.
  *      At `workers: 2` a gap exceeded 60 ms and the panel correctly sent the
  *      prefix `"e30"`, so the scenario failed while the app was right.
@@ -253,12 +253,12 @@ step('I type {string} into the field labelled {string}', async (ctx, text, label
  *
  * The control experiment is the reason this is a harness limit and not a claim
  * that the app has no debounce: at 100 ms gaps the same in-page driver produced
- * **all eight** prefixes — `"e", "e3", "e30", "e308", "e3085", "e3085f",
- * "e3085f6", "e3085f63"` — so every intermediate value does reach the hook and
+ * **all eight** prefixes, `"e", "e3", "e30", "e308", "e3085", "e3085f",
+ * "e3085f6", "e3085f63"`, so every intermediate value does reach the hook and
  * React is not batching them away. The debounce is there; Tier 1 cannot time it.
  *
  * What unblocks it: `page.clock.install()` rather than `setFixedTime`, so the
- * 60 ms timer is *driven* — dispatch a character, `clock.runFor(5)`, repeat,
+ * 60 ms timer is *driven*, dispatch a character, `clock.runFor(5)`, repeat,
  * then `clock.runFor(60)` once at the end. That is hermetic and wall-clock
  * independent, which is what strategy.md §7.1 asks for in the first place. It
  * needs a Given that installs the clock before navigation and a `settle()` that
@@ -267,7 +267,7 @@ step('I type {string} into the field labelled {string}', async (ctx, text, label
  */
 blocked(
   'I type the {int} characters {string} with no pause longer than {int} ms between them',
-  'needs page.clock.install() and a clock-driven settle() — measured: no input driver here can keep ' +
+  'needs page.clock.install() and a clock-driven settle(), measured: no input driver here can keep ' +
     'two value changes 20 ms apart (CDP keystrokes 15-88 ms; in-page dispatch 16-51 ms, filled by the ' +
     "panel's own 999-row re-render). Control at 100 ms gaps emits all eight prefixes, so the debounce " +
     'exists and Tier 1 cannot time it. See features/_support/steps.ts for the three measurements.',
@@ -277,7 +277,7 @@ step('{int} ms of debounce has elapsed and the fetch has settled', async (ctx, m
   // The hook the scenario's own domain debounces through, not always `useClips`.
   // `[DIBS-130 #1]` types into the notes field, so the 60 ms it names is `useNotes`'
   // constant; checking the clip hook's for it would satisfy §7.4 in the letter while
-  // leaving the notes debounce unnamed by anything — and the two are separate
+  // leaving the notes debounce unnamed by anything, and the two are separate
   // declarations that happen to agree today.
   const hook =
     ctx.domain === 'notes' ? 'src/surfaces/clipboard/useNotes.ts' : 'src/surfaces/clipboard/useClips.ts';
@@ -321,7 +321,7 @@ step(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Then — the DOM
+// Then, the DOM
 // ─────────────────────────────────────────────────────────────────────────────
 
 step('the listbox labelled {string} contains exactly {int} option{s}', async (ctx, label, n) => {
@@ -334,7 +334,7 @@ step('the listbox labelled {string} contains exactly {int} option{s}', async (ct
  * A floor, for the scenarios whose premise is "there are enough rows below the
  * selected one to move onto".
  *
- * The exact-count sibling above is the right step when the number *is* the claim —
+ * The exact-count sibling above is the right step when the number *is* the claim:
  * `[DIBS-066 #1]`'s one hit, and `fixture-contract.md` §5.4 is what makes that
  * number committed. It is the wrong step when the number is only scaffolding: a
  * scenario that needs three ArrowDowns to land on three different rows needs four
@@ -343,7 +343,7 @@ step('the listbox labelled {string} contains exactly {int} option{s}', async (ct
  * `aria-activedescendant`. So: a floor, which is the form a premise takes when a
  * sibling can legitimately change the total.
  *
- * It is still a real assertion — `toHaveCount` on a virtualised list would be
+ * It is still a real assertion: `toHaveCount` on a virtualised list would be
  * satisfied by the mounted window rather than the total, and this is deliberately a
  * claim about what is *mounted*, because an id can only be named by
  * `aria-activedescendant` if the option carrying it is in the document.
@@ -359,7 +359,7 @@ step('the listbox labelled {string} contains at least {int} option{s}', async (c
   await expect
     .poll(() => options.count(), {
       message:
-        `options mounted in the "${label}" listbox — the scenario needs at least ${n} of them ` +
+        `options mounted in the "${label}" listbox, the scenario needs at least ${n} of them ` +
         'below and including the selected row, and this is a floor rather than a total because ' +
         'the fixture may legitimately grow (fixture-contract.md §5.4)',
     })
@@ -454,7 +454,7 @@ step('that "mark" element\'s text is exactly {string}', async (ctx, text) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Then — the wire
+// Then, the wire
 // ─────────────────────────────────────────────────────────────────────────────
 
 step('exactly {int} {string} call carries query {string}', async (ctx, n, cmd, query) => {
@@ -499,7 +499,7 @@ step('the set of modes observed across the {int} observations has exactly {int} 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Then — a capture
+// Then, a capture
 // ─────────────────────────────────────────────────────────────────────────────
 
 step('the capture {string} matches its baseline', async (ctx, name) => {
@@ -514,7 +514,7 @@ step('the capture {string} matches its baseline', async (ctx, name) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Notes — the declared fixture set, and the rows it renders
+// Notes, the declared fixture set, and the rows it renders
 //
 // Every phrasing DIBS-130's Rule uses. All twelve were `blocked` until
 // `src/fixtures/notes.json` and `__seedNotes` existed
@@ -524,15 +524,15 @@ step('the capture {string} matches its baseline', async (ctx, name) => {
 //
 // Every step below reads the fixture **file** rather than a literal, and that is
 // the point rather than a convenience. The mock deliberately does not sort
-// (`src/ipc/mock.ts:609-647`), so the rendered order is the file's declared order
-// — which means a fixture re-ordered into the order a scenario asserts would turn
+// (`src/ipc/mock.ts:609-647`), so the rendered order is the file's declared order,
+// which means a fixture re-ordered into the order a scenario asserts would turn
 // `[DIBS-130 #1]` and `#2` green *by construction*, the §4 failure the contract
 // exists to prevent. The Background step therefore re-derives the file's order
 // from production's own `ORDER BY` and fails if the file has been re-sorted, and
 // `#1` and `#2` carry `@fails-today` so that going green there is red here.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** One row of `src/fixtures/notes.json` — the `Note` wire type, field for field. */
+/** One row of `src/fixtures/notes.json`: the `Note` wire type, field for field. */
 interface DeclaredNote {
   readonly id: string;
   readonly title: string;
@@ -547,7 +547,7 @@ interface NotesFixture {
   readonly declaredIn: string;
   /** The `ORDER BY` the row order reproduces. Asserted, not decoration. */
   readonly orderedBy: string;
-  /** The ids served on load — §6.1-6.4's four. The rest are reached by `__seedNotes`. */
+  /** The ids served on load: §6.1-6.4's four. The rest are reached by `__seedNotes`. */
   readonly seeded: readonly string[];
   readonly notes: readonly DeclaredNote[];
 }
@@ -565,7 +565,7 @@ function declaredNote(fixture: NotesFixture, id: string): DeclaredNote {
   const found = fixture.notes.find((note) => note.id === id);
   if (found === undefined) {
     throw new Error(
-      `${NOTES_FIXTURE_FILE} declares no note "${id}" — it declares ` +
+      `${NOTES_FIXTURE_FILE} declares no note "${id}", it declares ` +
         `${fixture.notes.map((note) => note.id).join(', ')}`,
     );
   }
@@ -613,7 +613,7 @@ function descending(a: string, b: string): number {
 /**
  * Serve exactly these declared notes.
  *
- * The order is the **file's**, never this array's — see `__seedNotes`
+ * The order is the **file's**, never this array's, see `__seedNotes`
  * (`src/ipc/mock.ts:561`). A step that could choose the order could hand a scenario
  * the answer it is about to assert.
  */
@@ -651,7 +651,7 @@ tableStep('the dev:web harness is serving these note fixtures', async (_ctx, tab
   for (const [id, title, occurrence, updatedAt, pinned] of rows) {
     const note = declaredNote(fixture, id!);
     expect(note.title, `${id}'s title in ${NOTES_FIXTURE_FILE}`).toBe(title);
-    // `3 times` / `1 time` / `0 times` — the count, not the presence, because
+    // `3 times` / `1 time` / `0 times`, the count, not the presence, because
     // `[DIBS-130 #1]`'s whole subject is three occurrences outranking one.
     const wanted = Number(/^(\d+) times?$/.exec(occurrence!)?.[1] ?? NaN);
     expect(wanted, `"${occurrence}" is not "<n> time(s)"`).not.toBeNaN();
@@ -789,14 +789,14 @@ step('I read the notes list with the search field empty', async (ctx) => {
  * The one listbox on screen.
  *
  * The `the Nth option …` phrasings do not name a listbox, so this asserts the page
- * has exactly one rather than quietly taking the first — an ambiguous locator is how
+ * has exactly one rather than quietly taking the first, an ambiguous locator is how
  * a test comes to pass about the wrong list, which is §7.5.
  *
  * `:visible` is load-bearing and was found by this failing rather than by reading:
  * the clip list and the pinned strip stay **mounted** in Notes mode under an
  * `aria-hidden` ancestor, so a bare `[role="listbox"]` resolves to three elements
- * here — "Notes" with 4 options, "Kept" with 6 and "Clipboard history" with
- * 30 — and only the first is on screen. An option inside an aria-hidden container is
+ * here, "Notes" with 4 options, "Kept" with 6 and "Clipboard history" with
+ * 30, and only the first is on screen. An option inside an aria-hidden container is
  * not an option anybody can reach, and counting it would make every assertion below
  * about the wrong list.
  */
@@ -833,8 +833,8 @@ step('the {string} values in order are {rest}', async (ctx, selector, rest) => {
   expect(wanted.length, 'the step names no values').toBeGreaterThan(0);
   const listbox = soleListbox(ctx);
   await expect(listbox).toHaveCount(1);
-  // Read through the options, so a matching element rendered outside a row — an empty
-  // state, a header — cannot join the list and shift it by one.
+  // Read through the options, so a matching element rendered outside a row, an empty
+  // state, a header, cannot join the list and shift it by one.
   const seen = await listbox.locator(`[role="option"] ${selector}`).allTextContents();
   expect(
     seen.map((value) => value.trim()),
@@ -855,7 +855,7 @@ step("the {int}st option's id is {string}", async (ctx, n, id) => {
   // (`src/surfaces/clipboard/VirtualList.tsx:129`), a key is not an attribute, and that
   // file is outside this stream's paths. A `data-key` there would make this direct.
   //
-  // So the row is named by its preview — after asserting the preview identifies it
+  // So the row is named by its preview, after asserting the preview identifies it
   // across the whole declared file. `[DIBS-130 #4]`'s two rows share a title on purpose
   // (§6.5-6.6), so the title cannot be the discriminator and an un-asserted
   // discriminator would be one this step passed on by accident.
@@ -863,7 +863,7 @@ step("the {int}st option's id is {string}", async (ctx, n, id) => {
   const preview = previewOf(declaredNote(fixture, id!).body);
   expect(
     fixture.notes.filter((note) => previewOf(note.body) === preview).map((note) => note.id),
-    `"${id}" is not identified by what it renders — these declared notes draw the same second line`,
+    `"${id}" is not identified by what it renders, these declared notes draw the same second line`,
   ).toEqual([id]);
   const option = await nthOption(ctx, Number(n));
   expect(
@@ -911,7 +911,7 @@ step('repeating this search {int} times yields that same order every time', asyn
 //
 // `I type {string} into the field labelled {string}` is `field.fill(text)`
 // (`features/_support/steps.ts:226`). `fill` sets `.value` and dispatches `input`
-// and `change` — **no key event and no composition event**. A scenario written
+// and `change`: **no key event and no composition event**. A scenario written
 // with it therefore passes against a build whose IME handling has been deleted:
 // there is no composition for `isImeKeystroke`
 // (`src/ui/ime.ts:80-90`) to own, so every keymap's first
@@ -929,7 +929,7 @@ step('repeating this search {int} times yields that same order every time', asyn
 // ## The positive control is inside the step, not beside it
 //
 // If the field is not focused, or if this build of Chromium ignores the command,
-// `Input.imeSetComposition` is a no-op — and a no-op looks exactly like "the app
+// `Input.imeSetComposition` is a no-op, and a no-op looks exactly like "the app
 // suppressed the query": zero calls, an unchanged list, an unchanged selection,
 // every assertion green. So the step asserts that the composing text actually
 // reached the field before it returns. A composition nothing can observe is not
@@ -947,7 +947,7 @@ interface Composing {
    *
    * Every read the press steps make is of *this* input, and a name cannot say which one
    * in either direction. `input[aria-label^="Search "]`, which they used to read, is the
-   * command field only until a second search box is on screen — and the ⌘K verb panel is
+   * command field only until a second search box is on screen, and the ⌘K verb panel is
    * one, with its own `Search actions` over the clipboard window's, so a composition
    * opened there was measured off the field behind it. The label it was opened under is
    * no better: every scope renames the command field (⌘1 `Search everything`, ⌘3
@@ -988,7 +988,7 @@ interface Composing {
    * Two levels of `null` and they mean different things, which is why this is
    * wrapped rather than a bare `string | null`: the **outer** `null` is "no key has
    * been pressed yet, so nothing was recorded", and the **inner** one is "the
-   * attribute was absent", which is a legitimate and frequent state — the field
+   * attribute was absent", which is a legitimate and frequent state, the field
    * drops it rather than dangle it whenever there is no live option (see
    * `ClipboardSurface.tsx`'s `combobox` memo). Flattened to one `null` the step
    * below would read "the attribute did not change" off a scenario that never
@@ -1010,7 +1010,7 @@ function composition(ctx: StepContext): Composing {
   const found = compositions.get(ctx.world);
   if (found === undefined) {
     throw new Error(
-      'no composition has been opened in this scenario — use "I compose {string} through an input ' +
+      'no composition has been opened in this scenario, use "I compose {string} through an input ' +
         'method into the field labelled {string}" first',
     );
   }
@@ -1020,7 +1020,7 @@ function composition(ctx: StepContext): Composing {
 /**
  * A CDP session on this page.
  *
- * Chromium only, which is the only browser `playwright.config.ts` configures —
+ * Chromium only, which is the only browser `playwright.config.ts` configures,
  * there is no `projects` list, so the default `chromium` is the whole matrix. A
  * WebKit or Firefox project would have to reach an input method some other way,
  * and this step would have to say so rather than silently do nothing.
@@ -1040,11 +1040,11 @@ async function selectedOptions(ctx: StepContext): Promise<{ posinset: string; te
 }
 
 /**
- * The command field's `aria-activedescendant`, or `null` when it carries none — or, given
+ * The command field's `aria-activedescendant`, or `null` when it carries none, or, given
  * a composition, that of the input the composition was opened in.
  *
  * With no composition, `input[aria-label^="Search "]` rather than a per-scope label, for
- * the reason the other site using that selector has — `features/_support/steps.ts:869`.
+ * the reason the other site using that selector has: `features/_support/steps.ts:869`.
  * (Spelled out rather than written as a bare `:N` run, because a bare line reference is
  * invisible to every tool in this project.) The press steps' `valueBeforeKey` reads used
  * to be the other two sites; they follow `Composing.element` now, for the reason given
@@ -1054,7 +1054,7 @@ async function selectedOptions(ctx: StepContext): Promise<{ posinset: string; te
  * `toHaveCount(1)` below is what turns that from a silent `null` into a failure.
  */
 async function liveOptionId(ctx: StepContext, open?: Composing): Promise<string | null> {
-  // With a composition, the input it was opened in — see `Composing.element`, which is
+  // With a composition, the input it was opened in, see `Composing.element`, which is
   // what follows the command field through the renames above without the prefix.
   if (open !== undefined) return (await compositionInput(open)).getAttribute('aria-activedescendant');
   const field = ctx.world.page.locator('input[aria-label^="Search "]');
@@ -1086,7 +1086,7 @@ interface KeyRecorder {
 /**
  * Arm a capture-phase `keydown` recorder on the document and clear it.
  *
- * Capture phase, so it sees the key whatever the app does with it — the clip
+ * Capture phase, so it sees the key whatever the app does with it, the clip
  * panel's own listener is on the document too (`src/ui/List.tsx:61-64`). Installed
  * once per page and only ever pushed to, so it cannot change what the app
  * receives.
@@ -1125,7 +1125,7 @@ step(
      *
      * A composition inserts at the caret; it does not replace the field's contents.
      * The control below used to compare the field against the composed text alone,
-     * which silently required the field to be empty — and that made `T-05.4`
+     * which silently required the field to be empty, and that made `T-05.4`
      * criterion 5's own premise, *"a field holding `deploy` and a composition opened
      * after it"*, unwritable in this harness. Comparing against prefix plus
      * composition is the same control with the same force (it still fails if
@@ -1133,7 +1133,7 @@ step(
      * a user who has typed, then switched to an input method.
      *
      * `End` first, because the caret's position after `focus()` is not something to
-     * assume — the insertion has to happen at the end for `before + text` to be the
+     * assume, the insertion has to happen at the end for `before + text` to be the
      * expected value.
      */
     const before = await field.inputValue();
@@ -1161,7 +1161,7 @@ step(
     await expect(
       field,
       'Input.imeSetComposition did not reach the field, so nothing below is evidence about a ' +
-        `composition — check that the field has DOM focus and that this is Chromium. The field ` +
+        `composition, check that the field has DOM focus and that this is Chromium. The field ` +
         `held ${JSON.stringify(before)} before the composition opened, so the expected value is ` +
         'that plus the composed text.',
     ).toHaveValue(before + text!);
@@ -1194,7 +1194,7 @@ step(
  * Not a re-implementation of `I type … into the field labelled …` on
  * `pressSequentially`: that step is shared with eight live `[DIBS-066 #n]`
  * scenarios, and `[DIBS-066 #6]`'s own recorded measurements (above) are that CDP
- * keystrokes land 15–88 ms apart — so switching it would make every existing
+ * keystrokes land 15–88 ms apart, so switching it would make every existing
  * typing scenario issue intermediate debounced fetches. Changing a shared step's
  * mechanism is a separate change with its own gate run.
  */
@@ -1219,7 +1219,7 @@ step('I open the verb panel on the selected row with {string}', async (ctx, key)
   await ctx.world.page.keyboard.press(key!);
   await expect(
     ctx.world.page.getByRole('listbox', { name: 'Actions' }),
-    `${key} did not open the verb panel — check that a row is selected and that the panel is in a ` +
+    `${key} did not open the verb panel, check that a row is selected and that the panel is in a ` +
       'mode whose keymap opens it',
   ).toBeVisible();
   await expect(ctx.world.field('Search actions')).toBeFocused();
@@ -1251,7 +1251,7 @@ step('I press {string} while the composition is open', async (ctx, key) => {
   open.lastKey = key!;
   await recordKeys(ctx);
   await ctx.world.page.keyboard.press(key!);
-  // A quiet wire, never a sleep — the harness's own rule. An arrow key issues no
+  // A quiet wire, never a sleep, the harness's own rule. An arrow key issues no
   // IPC call, so this is one 120 ms quiet check, which is what gives React's
   // scheduler room to flush the selection before the next step reads it.
   await ctx.world.settle();
@@ -1279,7 +1279,7 @@ step('that key reached the document with isComposing {string}', async (ctx, flag
     open.keysSeen,
     `the document saw ${JSON.stringify(open.keysSeen)}. This is the step that tells "the app ` +
       'declined the key" apart from "the key never arrived" and from "the browser swallowed it ' +
-      "because a composition was active\" — without it, the selection assertion beside it has " +
+      "because a composition was active\", without it, the selection assertion beside it has " +
       'three possible causes and names none of them.',
   ).toEqual([{ key: open.lastKey, isComposing: wanted }]);
 });
@@ -1331,8 +1331,8 @@ step('the value of the field labelled {string} is unchanged by that key', async 
  * different `aria-activedescendant` would pass both of the others and re-announce a
  * row the user did not move to.
  *
- * `null` is a legitimate value on both sides — the field drops the attribute rather
- * than dangling it when there is no live option — so "unchanged" here includes
+ * `null` is a legitimate value on both sides, the field drops the attribute rather
+ * than dangling it when there is no live option, so "unchanged" here includes
  * "absent before and absent after". The step that makes that non-vacuous is the
  * premise its scenarios carry: `… contains at least {int} options` with the
  * selection inside the history list, which is what puts a real id on both sides.
@@ -1382,12 +1382,12 @@ step('the live option the field names changed because of that key', async (ctx) 
 const liveOptionIds = new WeakMap<World, string[]>();
 
 /**
- * Record the id the field is naming right now — and assert, as it records, that the
+ * Record the id the field is naming right now, and assert, as it records, that the
  * id resolves to the option carrying `aria-selected="true"`.
  *
  * The assertion is in the recorder on purpose. "Three distinct ids" is satisfied by
  * a build that emits three *arbitrary* distinct ids, or three ids that resolve to
- * nothing, or three that resolve to rows the selection never visited — and all three
+ * nothing, or three that resolve to rows the selection never visited, and all three
  * of those are worse than emitting no attribute at all, because the field would be
  * telling a screen reader to announce a row the user is not on. So each recording
  * carries its own proof that the id named the live row at the moment it was read;
@@ -1398,13 +1398,13 @@ step('the live option the field names is recorded', async (ctx) => {
   const id = await liveOptionId(ctx);
   expect(
     id,
-    'the field carries no aria-activedescendant, so there is no live option id to record — ' +
+    'the field carries no aria-activedescendant, so there is no live option id to record, ' +
       'check the premise: the selection has to be inside the history list, not the pinned section',
   ).not.toBeNull();
   await expect(
     ctx.world.page.locator(`#${id}[role="option"][aria-selected="true"]`),
     `aria-activedescendant names "${id}", and that id is not an option carrying ` +
-      'aria-selected="true" — an IDREF that resolves to the wrong row, or to nothing, is worse ' +
+      'aria-selected="true", an IDREF that resolves to the wrong row, or to nothing, is worse ' +
       'than an absent attribute',
   ).toHaveCount(1);
   const seen = liveOptionIds.get(ctx.world) ?? [];
@@ -1421,7 +1421,7 @@ step(
     );
     expect(new Set(seen).size, `the recorded ids are ${JSON.stringify(seen)}`).toBe(seen.length);
     // Draw order read off the DOM rather than parsed out of the id. The ids happen
-    // to end in the flat navigable index, so `sort()` on the suffix would agree —
+    // to end in the flat navigable index, so `sort()` on the suffix would agree,
     // and would be an assertion about the naming scheme instead of about what a
     // screen reader walks. `querySelectorAll` returns document order, so the index
     // of each recorded id in that list IS the order the options are drawn in.
@@ -1433,7 +1433,7 @@ step(
       positions.every((at) => at >= 0),
       `one of the recorded ids is no longer mounted: ${JSON.stringify(seen)} -> ` +
         `${JSON.stringify(positions)}. This step compares DOM positions, so every recorded ` +
-        'option has to still be in the document — keep the presses inside the first window.',
+        'option has to still be in the document, keep the presses inside the first window.',
     ).toBe(true);
     const ascending = positions.every((at, index) => index === 0 || at > positions[index - 1]!);
     expect(
@@ -1481,7 +1481,7 @@ step(
     // composed would be the panel searching for a string that was never on screen.
     expect(
       queries.length,
-      'no call was recorded, so "every call carried a prefix" is vacuous — and a zero here is ' +
+      'no call was recorded, so "every call carried a prefix" is vacuous, and a zero here is ' +
         'the thing T-05.4 c.5 wants and this build does not do, so it must not pass quietly',
     ).toBeGreaterThan(0);
     const prefixes = new Set([...open.text].map((_, index) => [...open.text].slice(0, index + 1).join('')));
@@ -1501,7 +1501,7 @@ step(
 // Appended 2026-10-05. Everything above stays where it is, for the reason the
 // composition block above states: `findStep` returns the **first** definition
 // whose pattern matches, so re-ordering this file re-points existing scenarios.
-// Checked rather than assumed — none of the ten phrasings below is matched by any
+// Checked rather than assumed, none of the ten phrasings below is matched by any
 // pattern declared earlier in this file, and no scenario in the five existing
 // `.feature` files uses any of them.
 //
@@ -1512,8 +1512,8 @@ step(
 // (`src/surfaces/clipboard/ClipboardSurface.tsx:3241-3244`). The standalone route
 // is the one these steps drive, because it mounts one React tree: in the overlay
 // the clipboard panel stays mounted underneath and every bare `.dibs-root` selector
-// resolves to two elements, which is §7.5's failure — an assertion about the wrong
-// element — waiting to be written. The one step below that *does* want the overlay
+// resolves to two elements, which is §7.5's failure, an assertion about the wrong
+// element, waiting to be written. The one step below that *does* want the overlay
 // says so by asserting on `.dibs-hub-settingspane`, which only the hub draws.
 //
 // ## Why the pane is reached by clicking the sidebar rather than by a chord
@@ -1528,8 +1528,8 @@ step(
 /**
  * Call one of `src/ipc/mock.ts`'s dev-only setters by name.
  *
- * Reached through `window.__tier1Mock` — the module instance `World.bridge()`
- * already proved is the one the app is writing to — exactly as `seedNotes` above
+ * Reached through `window.__tier1Mock`, the module instance `World.bridge()`
+ * already proved is the one the app is writing to, exactly as `seedNotes` above
  * reaches `__seedNotes`. §7.14 is satisfied because nothing here asks for a change
  * to the mock: `__setAccessibilityGranted` (`src/ipc/mock.ts:188-190`) and
  * `__setLayoutWithoutV` (`:204-206`) are existing exports, and
@@ -1538,7 +1538,7 @@ step(
  *
  * The export is checked by name rather than called optimistically, because a
  * renamed setter would otherwise leave every assertion downstream describing the
- * mock's **default** state while the scenario's own `Given` claims it changed it —
+ * mock's **default** state while the scenario's own `Given` claims it changed it,
  * and the default state is `granted` and an ordinary keyboard, which is the answer
  * three of the scenarios below are written to contradict.
  */
@@ -1599,7 +1599,7 @@ step('I open the {string} section of Settings', async (ctx, section) => {
  * `PermissionsPane` reads `permissions_state` once on mount and then every
  * `POLL_MS` = 2000 (`src/surfaces/settings/PermissionsPane.tsx:62`, applied
  * `:104-108`). Flipping the flag after the pane is already up would leave the
- * scenario waiting on a poll, which is a sleep by another name — the one thing
+ * scenario waiting on a poll, which is a sleep by another name, the one thing
  * `World.settle()` exists to avoid. So this step is written to be used between
  * `the settings surface is open` and `I open the "Permissions" section of
  * Settings`: the pane is not mounted until the sidebar click, so its first read
@@ -1612,8 +1612,8 @@ step('the Accessibility grant is absent in the harness', async (ctx) => {
 step(
   'the keyboard layout in force is {string}, which has no key that types v',
   async (ctx, layout) => {
-    // The layout name reaches the screen verbatim — `pasteRowNote`'s `layoutHasNoV`
-    // arm interpolates it (`src/surfaces/settings/PermissionsPane.tsx:341`) — so the
+    // The layout name reaches the screen verbatim, `pasteRowNote`'s `layoutHasNoV`
+    // arm interpolates it (`src/surfaces/settings/PermissionsPane.tsx:341`), so the
     // scenarios below assert on the string this step passed in rather than on a
     // literal of their own. `Turkmen` is the real layout that ships with macOS and
     // whose alphabet has no `v`; the mock's own comment says so (`src/ipc/mock.ts:196-197`).
@@ -1625,8 +1625,8 @@ step(
  * A count over an arbitrary selector, which the three `is in the document` /
  * `is absent from the document` steps above cannot express.
  *
- * It exists because `DIBS-407` criteria 1 and 3 are counts — *"exactly 4 permission
- * rows … and not 3"* — and because `toHaveCount` **auto-retries** where
+ * It exists because `DIBS-407` criteria 1 and 3 are counts, *"exactly 4 permission
+ * rows … and not 3"*, and because `toHaveCount` **auto-retries** where
  * `reads exactly` does not. That second property is why every Permissions scenario
  * below opens with this step rather than going straight to a row: the pane renders
  * three rows before `permissions_state` answers and four after
@@ -1649,7 +1649,7 @@ step('{string} is at most {int} characters long', async (ctx, selector, max) => 
   const text = ((await node.textContent()) ?? '').trim();
   // Both halves, and the second is the one that makes this an assertion. A cap is
   // satisfied by an empty element, so a tooltip that rendered nothing at all would
-  // pass "at most 240 characters" — which is precisely the state `DIBS-M54`
+  // pass "at most 240 characters", which is precisely the state `DIBS-M54`
   // criterion 3 is about (`tooltip: None`), and precisely the reading that would
   // make its scenario green for the wrong reason.
   expect(
@@ -1666,14 +1666,14 @@ step('{string} is at most {int} characters long', async (ctx, selector, max) => 
  * `static` slice of tuples. Read by name for §11.16's reason and because the line
  * is already wrong in two documents: `static MODES` is declared at
  * `src-tauri/src/store/search.rs:188` with its four names at `:189-192` at app
- * `fc0acf3`, while `DIBS-M54` and `DIBS-M29` both cite `:187-192` and `:188-191` — a
+ * `fc0acf3`, while `DIBS-M54` and `DIBS-M29` both cite `:187-192` and `:188-191`, a
  * one-line shift that still resolves to real, on-topic lines. A step that cited a
  * line would inherit that.
  *
  * The count is **derived, never written**: the step's phrasing names no number, so
  * a fifth mode landing in `MODES` makes every scenario using it require the fifth
- * name in the tooltip too. That is `DIBS-M29` criterion 2's own argument — *"adding
- * a fifth mode cannot leave the advice two-thirds true"* — applied to the sentence
+ * name in the tooltip too. That is `DIBS-M29` criterion 2's own argument, *"adding
+ * a fifth mode cannot leave the advice two-thirds true"*, applied to the sentence
  * a user reads instead of to the error message.
  */
 function declaredModes(): readonly string[] {
@@ -1725,8 +1725,8 @@ step(
 // the same shape as the `fill()` reason recorded above the composition block:
 // Playwright derives `key` and `code` together from one keyboard layout table, so a
 // press always arrives with the pair a US layout would produce. The whole subject of
-// `DIBS-430` criterion 9 is a machine where that pair comes apart — the physical
-// `Comma` position typing something other than `,` — so a step that cannot separate
+// `DIBS-430` criterion 9 is a machine where that pair comes apart, the physical
+// `Comma` position typing something other than `,`, so a step that cannot separate
 // them is a step that cannot express the premise.
 //
 // CDP `Input.dispatchKeyEvent` takes `key` and `code` as independent parameters and
@@ -1813,7 +1813,7 @@ async function physicalKeysRecorded(ctx: StepContext): Promise<PhysicalKeyRecord
 // No comma before `with`, deliberately: the second `{string}` is frequently `","` itself, and a
 // phrasing that put a literal comma immediately after it would read as two commas in every scenario
 // that presses the comma key and would be mis-transcribed on sight. `compile()` would in fact handle
-// it — `[^"]*` cannot cross a quote — but a pattern that is hard to copy correctly is a pattern that
+// it, `[^"]*` cannot cross a quote, but a pattern that is hard to copy correctly is a pattern that
 // produces undefined-step collection failures, which is the one failure mode `features/README.md`
 // says makes the whole tier lie.
 step(
@@ -1842,7 +1842,7 @@ step(
       windowsVirtualKeyCode: VIRTUAL_KEY_CODES[code!] ?? 0,
     };
     // `rawKeyDown` rather than `keyDown`, which is what Playwright's own keyboard
-    // sends whenever a press produces no text — and a chord with a modifier held
+    // sends whenever a press produces no text, and a chord with a modifier held
     // produces none. `keyDown` with an empty `text` would ask Blink to insert
     // nothing, which is a different event from pressing a key.
     await session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...event });
@@ -1882,14 +1882,14 @@ step(
 // Ask, 0.3.0: Apple's on-device model and ⌘↵ ask-or-attach (DIBS-140, DIBS-157)
 //
 // The states are reached through `src/ipc/mock.ts`'s own setters, as the Permissions steps reach
-// theirs (`callMockSetter`): `__setOnDeviceState` does what Rust does when the model's state moves
-// — and, for `available`, turns Ask on with Apple chosen unless the user switched it off — and
+// theirs (`callMockSetter`): `__setOnDeviceState` does what Rust does when the model's state moves,
+// and, for `available`, turns Ask on with Apple chosen unless the user switched it off, and
 // announces it, so a screen already up redraws. The wire steps read the app's own recorder, which
 // the Ask dev backend writes to as well (`__recordDevCall`): without that a "no `ask_send`" claim
 // in `dev:web` was true by construction, because the dev backend answered `ask_send` unseen.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The states `__setOnDeviceState` takes — `MockOnDeviceState` in `src/ipc/mock.ts`. */
+/** The states `__setOnDeviceState` takes: `MockOnDeviceState` in `src/ipc/mock.ts`. */
 const ON_DEVICE_STATES = ['available', 'appleIntelligenceOff', 'downloading', 'deviceNotEligible', 'osTooOld'];
 
 step('the on-device model is {string} in the harness', async (ctx, state) => {
@@ -1900,7 +1900,7 @@ step('the on-device model is {string} in the harness', async (ctx, state) => {
 
 step('Ask AI is switched on in the harness', async (ctx) => {
   // Through the app's own `set_setting`, so `settings:changed` reaches the page as Rust's does
-  // and the settings store and the hub both follow it — not a write behind their backs.
+  // and the settings store and the hub both follow it, not a write behind their backs.
   await ctx.world.bridge();
   await ctx.world.page.evaluate(async () => {
     const mod = (
@@ -1919,7 +1919,7 @@ step('I press {string} in the panel', async (ctx, chord) => {
 });
 
 step('I click the button that reads {string}', async (ctx, text) => {
-  // By its words, for a button that has no `aria-label` of its own — which most do not.
+  // By its words, for a button that has no `aria-label` of its own, which most do not.
   const button = ctx.world.page.getByRole('button', { name: text!, exact: true });
   await expect(button, `no single button reads "${text}"`).toHaveCount(1);
   await button.click();
@@ -1927,7 +1927,7 @@ step('I click the button that reads {string}', async (ctx, text) => {
 });
 
 step('no {string} call was recorded since the recorder was cleared', async (ctx, cmd) => {
-  // Vacuous on its own — a recorder that saw nothing would pass it — so every scenario using it
+  // Vacuous on its own, a recorder that saw nothing would pass it, so every scenario using it
   // also asserts a positive count of the same command later (DIBS-157's ↵ step).
   await ctx.world.settle();
   const seen = await ctx.world.callsSinceMark(cmd!);
@@ -1961,7 +1961,7 @@ step('the last {string} call carries {string} = {string}', async (ctx, cmd, key,
 // is a declared proposal and not code: `rg -o '__failCommand' src/ipc/mock.ts`
 // returns nothing and exits 1, against a positive control of
 // `rg -c '__setAccessibilityGranted'` over the same file returning 2. §3's own table
-// calls this *"the largest gap"* — no arm of the mock can be made to fail or to
+// calls this *"the largest gap"*, no arm of the mock can be made to fail or to
 // stall on demand. Both measured at app `fc0acf3`.
 //
 // Registered rather than left undefined so that the scenarios needing them are
@@ -1975,7 +1975,7 @@ step('the last {string} call carries {string} = {string}', async (ctx, cmd, key,
 blocked(
   'the harness fails every {string} call with {string}',
   'needs 40-validation/fixture-contract.md §6.11\'s __failCommand, which is a declared proposal ' +
-    "and not code — no arm of src/ipc/mock.ts can be made to fail on demand (§3's table calls " +
+    "and not code, no arm of src/ipc/mock.ts can be made to fail on demand (§3's table calls " +
     'this the largest gap in it). Measured at app fc0acf3: `rg -o \'__failCommand\' ' +
     'src/ipc/mock.ts` returns nothing and exits 1, against 2 for ' +
     '`rg -c \'__setAccessibilityGranted\'` over the same file.',
@@ -1985,14 +1985,14 @@ blocked(
   'the harness leaves every {string} call unanswered',
   'needs a never-resolving mode on 40-validation/fixture-contract.md §6.11\'s __failCommand. ' +
     '§6.11 declares FAILURE and not DELAY, so this phrasing waits on a second mode that nothing ' +
-    'in the fixture contract declares yet — reported to the orchestrator rather than invented ' +
+    'in the fixture contract declares yet, reported to the orchestrator rather than invented ' +
     'here, because fixture-contract.md is a shared file. Without it the one RowState a browser ' +
     'cannot reach is `unknown`, whose label is `Checking…` ' +
     '(src/surfaces/settings/PermissionsPane.tsx:302).',
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Files from the field — `~`, `/`, places and file verbs (`src-tauri/src/files/`, the harness's
+// Files from the field: `~`, `/`, places and file verbs (`src-tauri/src/files/`, the harness's
 // file system in `src/ipc/mockFiles.ts`). [DIBS-M91]
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -2002,7 +2002,7 @@ async function fileRowTitles(ctx: StepContext): Promise<string[]> {
   return (await rows.allTextContents()).map((t) => t.trim());
 }
 
-/** `"a", "b" and "c"` → `['a', 'b', 'c']` — the quoted names of a `{rest}`. */
+/** `"a", "b" and "c"` → `['a', 'b', 'c']`: the quoted names of a `{rest}`. */
 function quotedList(rest: string): string[] {
   return [...rest.matchAll(/"([^"]*)"/gu)].map((m) => m[1]!);
 }

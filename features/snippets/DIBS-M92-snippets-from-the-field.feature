@@ -1,4 +1,4 @@
-# DIBS-M92 — snippets from the one field: `;` typed first makes the Snippets chip, a name pastes its
+# DIBS-M92: snippets from the one field: `;` typed first makes the Snippets chip, a name pastes its
 # snippet filled in by Rust, `;name text` answers its question, and `;sig` pasted is a search.
 #
 # Over the browser harness's snippets (`src/ipc/mockSnippets.ts`: `;sig`, `;greet {input:Name}`,

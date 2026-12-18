@@ -1,4 +1,4 @@
-# DIBS-066 — every byte of a clip up to 128 KiB is searchable, in the mode the request names
+# DIBS-066: every byte of a clip up to 128 KiB is searchable, in the mode the request names
 #
 # Spec:  ../../../dibs-spec/30-capabilities/clipboard-search/DIBS-066-search-the-whole-clip.md
 # Draft: ../../../dibs-spec/40-validation/proof/clipboard-search.feature  (this file's source)
@@ -16,13 +16,13 @@
 #      for "an IPC call recorder in dev:web … src/ipc/mock.ts records nothing". It records now:
 #      `mockCalls()` at src/ipc/mock.ts:91-93, written before the artificial 8 ms delay (:1320).
 #      It is a module export rather than a global, which is why it looked unreachable from a
-#      browser tab — features/_support/world.ts `bridge()` reaches it without touching the mock,
+#      browser tab, features/_support/world.ts `bridge()` reaches it without touching the mock,
 #      and asserts it is holding the app's instance rather than a second copy.
 #   3. **The textSize step moved below the mode step**, because it reads a computed custom
 #      property and there is no document to read it from until the panel is open.
 #
 # The counts come from src/fixtures/clips.json (999 clips, mulberry32(42),
-# scripts/generate-fixtures.mjs:43) and are invalidated by any change to it — see
+# scripts/generate-fixtures.mjs:43) and are invalidated by any change to it, see
 # 40-validation/fixture-contract.md §5.4 for the blast radius:
 #
 #   "e3085f63"        exact substring of exactly   1 preview, 0 of them pinned
@@ -54,7 +54,7 @@ Feature: Searching the whole clip, in the mode the request names
       And the first unfiltered page has settled
 
     # The search mode is set by clicking the chip until its accessible name matches, because that
-    # is the only route dev:web has — src/ipc/mock.ts has no pre-load settings hook and the
+    # is the only route dev:web has, src/ipc/mock.ts has no pre-load settings hook and the
     # chip's write is optimistic, so the panel's own state flips on the click.
 
     # The crop's y was 102 until the tab strip went behind `ui.showTabs` (design G8, 2026-10-28).
@@ -68,7 +68,7 @@ Feature: Searching the whole clip, in the mode the request names
     # the difference was the stale image, not a font (screenshot-policy §10.2 step 1: a fix).
 
     # ### capture: DIBS-066--one-hit-row
-    #   route:        ?surface=clipboard&mode=clips — the route the user reaches (⌘2 in the
+    #   route:        ?surface=clipboard&mode=clips, the route the user reaches (⌘2 in the
     #                 panel). screenshot-policy §3.1
     #   viewport:     860x800
     #   theme:        light
@@ -85,11 +85,11 @@ Feature: Searching the whole clip, in the mode the request names
     #   pinned:       none
     #   computed:     --dibs-text: 15px
     #   must-not-pin: --dibs-row-height
-    #   proves:       DIBS-066 #1 — the one matching row is drawn, and the matched substring is
+    #   proves:       DIBS-066 #1, the one matching row is drawn, and the matched substring is
     #                 marked inside it rather than the whole preview being highlighted
     #   human sees:   one 36px row whose text is a git SHA, with the first eight characters on a
     #                 tinted background and the rest unmarked, a date at the right
-    #   not-proof-of: that the store searched the whole clip rather than only the 4 KiB preview —
+    #   not-proof-of: that the store searched the whole clip rather than only the 4 KiB preview,
     #                 in this fixture the preview IS the whole text (fixture-contract §4.6), so
     #                 the distinction DIBS-066 is about is invisible here and stays [unit] until
     #                 fixture-contract §6.7 lands; nor that the highlight is a <mark> element
@@ -111,14 +111,14 @@ Feature: Searching the whole clip, in the mode the request names
     #   pinned:       none
     #   computed:     --dibs-text: 15px
     #   must-not-pin: --dibs-row-height
-    #   proves:       DIBS-066 #1 — the footer states the ratio, so a narrowed list says what it
+    #   proves:       DIBS-066 #1, the footer states the ratio, so a narrowed list says what it
     #                 was narrowed from
     #   human sees:   the words "1 item of 999" in the footer's small type
     #   not-proof-of: that the 999 is the store's own count (`app_info`'s clipCount, which the
     #                 footer reads once the history outgrows a page) rather than the page's
-    #                 length — the harness's store is the fixture, so the two are the same 999
+    #                 length, the harness's store is the fixture, so the two are the same 999
     #                 here; nor the element's aria-live behaviour, which a pixel cannot see
-    #                 (screenshot-policy §8) — a screen reader announcing nothing here would pass
+    #                 (screenshot-policy §8), a screen reader announcing nothing here would pass
     #                 this capture
 
     Scenario: a git SHA reaches exactly one clip and the footer says so [DIBS-066 #1]
@@ -194,7 +194,7 @@ Feature: Searching the whole clip, in the mode the request names
       # NEEDS: page.clock.install() and a clock-driven settle(), so the 60 ms debounce is DRIVEN
       # rather than raced. The draft tagged this @pending-harness for a missing call recorder; the
       # recorder exists and this scenario ran green unloaded, then failed at workers=2 with
-      # `list_clips` carrying "e30" — because no input driver available here can put two value
+      # `list_clips` carrying "e30", because no input driver available here can put two value
       # changes 20 ms apart. Measured: CDP keystrokes 15-88 ms apart; in-page dispatch 16-51 ms,
       # the gap being the panel's own re-render of 999 rows. The control at 100 ms gaps emits all
       # eight prefixes, so the debounce is real and Tier 1 cannot time it. The three measurements
@@ -208,8 +208,8 @@ Feature: Searching the whole clip, in the mode the request names
         "e3085f6"
 
     # This is the vacuous debounce test rewritten. The old one read the recorded calls before the
-    # timer fired and therefore asserted that no query was sent — the opposite of the shipped
-    # design — while passing. The prefix list is what makes the claim falsifiable: a panel with no
+    # timer fired and therefore asserted that no query was sent, the opposite of the shipped
+    # design, while passing. The prefix list is what makes the claim falsifiable: a panel with no
     # debounce sends all 8 and fails on the second Then, not the first.
 
     Scenario: a half-typed regular expression names the fault instead of emptying the list [DIBS-066 #7]

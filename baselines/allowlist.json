@@ -602,8 +602,8 @@
     },
     {
       "suite": "vitest",
-      "id": "scripts/check-name.test.mjs | the scan > walks a tree with no git — the archive the gates run in — skipping build output and binaries",
-      "reason": "reworded in 0.5.1's one-name pass; now `scripts/check-name.test.mjs | the tree and the web assets > walks a tree with no git — the archive the gates run in — skipping build output, and reading a binary by its name only`"
+      "id": "scripts/check-name.test.mjs | the scan > walks a tree with no git, the archive the gates run in, skipping build output and binaries",
+      "reason": "reworded in 0.5.1's one-name pass; now `scripts/check-name.test.mjs | the tree and the web assets > walks a tree with no git, the archive the gates run in, skipping build output, and reading a binary by its name only`"
     },
     {
       "suite": "vitest",
@@ -722,7 +722,7 @@
     },
     {
       "suite": "vitest",
-      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > shows the folder's place and size, and shows it in Finder when asked — and offers nothing that removes it",
+      "id": "src/surfaces/clipboard/oldFolder.test.tsx | Settings › Storage > shows the folder's place and size, and shows it in Finder when asked, and offers nothing that removes it",
       "reason": "deleted with the upgrade path from 0.4.1 (0.5.1 design, decision 2)"
     },
     {
@@ -782,22 +782,22 @@
     },
     {
       "suite": "vitest",
-      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > draws nothing when the binary has no such command, rather than a guess",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel: the state as it stands now > draws nothing when the binary has no such command, rather than a guess",
       "reason": "item 8 (34202b88): an unreadable state is said on screen rather than drawn as nothing, so the claim reversed; now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > says it could not read the state when the read fails, rather than drawing nothing for good`"
     },
     {
       "suite": "vitest",
-      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > is on Ask’s off card, which still reaches no provider",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel: the state as it stands now > is on Ask’s off card, which still reaches no provider",
       "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > is on Ask’s off card, which still reaches no provider`"
     },
     {
       "suite": "vitest",
-      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > reads it again when the panel is shown — Apple Intelligence is switched on out of Dibs’s sight",
-      "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > reads it again when the panel is shown — Apple Intelligence is switched on out of Dibs’s sight`"
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel: the state as it stands now > reads it again when the panel is shown: Apple Intelligence is switched on out of Dibs’s sight",
+      "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > reads it again when the panel is shown: Apple Intelligence is switched on out of Dibs’s sight`"
     },
     {
       "suite": "vitest",
-      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel — the state as it stands now > reads it without taking the notice, and follows ai:on-device-changed without asking again",
+      "id": "src/surfaces/ask/OnDeviceStatus.test.tsx | OnDeviceStatusPanel: the state as it stands now > reads it without taking the notice, and follows ai:on-device-changed without asking again",
       "reason": "item 8's rest (c34e723e) deleted `OnDeviceStatusPanel`, which had no callers left; the same claim, about a test-local panel: now `src/surfaces/ask/OnDeviceStatus.test.tsx | the state as it stands now, read and drawn > reads it without taking the notice, and follows ai:on-device-changed without asking again`"
     },
     {
@@ -849,6 +849,11 @@
       "suite": "vitest",
       "id": "scripts/oss/scan.test.mjs | findings > leaves alone the public hosts, documented placeholders and place names the tree holds",
       "reason": "the real identity rules are private since 2026-12-18 (app-ops/identity-patterns.txt in the spec repository), so the tests that read them moved under `the real rules`, which skip on a builder without them; scripts/prepush-check.sh refuses to run without them; its list is the private file's clean rows now; now `scripts/oss/scan.test.mjs | the real rules > leaves alone the public hosts, documented placeholders and place names the tree holds`"
+    },
+    {
+      "suite": "vitest",
+      "id": "src/surfaces/clipboard/AboutPanel.test.tsx | the legal notices > Source code opens the public repository, ao/dibs-app",
+      "reason": "renamed with the link it asserts (66e3f63f, 2026-12-18): the public repository is github.com/ao/dibs now; now `src/surfaces/clipboard/AboutPanel.test.tsx | the legal notices > Source code opens the public repository, ao/dibs`"
     }
   ]
 }

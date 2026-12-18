@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tier 1 — the Gherkin suite over `npm run dev:web`, in a browser.
+# Tier 1: the Gherkin suite over `npm run dev:web`, in a browser.
 #
 #   npm run test:web                       the whole suite
 #   npm run test:web -- --grep 'DIBS-066'   one capability
@@ -15,7 +15,7 @@
 # Why this wrapper exists rather than a bare `npx playwright test`: the summary
 # below. strategy.md §7.7 requires the three pending tags to be reported
 # separately from a pass, because "a suite that reports 240 passing while 90 are
-# skipped is a suite nobody reads twice" — and Playwright's list reporter prints
+# skipped is a suite nobody reads twice", and Playwright's list reporter prints
 # one "skipped" count with no reason attached. It also echoes every capture's
 # `not-proof-of`, so a green screenshot is never read as more than it is
 # (screenshot-policy §8).
@@ -32,7 +32,7 @@ RESULTS=tmp-tier1/results.json
 # one thing not to do here. So: run this bare.
 #
 #   npm run test:web                     correct
-#   npm run test:web --maxWorkers=2      harmless — npm eats the flag itself
+#   npm run test:web --maxWorkers=2      harmless, npm eats the flag itself
 #   npm run test:web -- --maxWorkers=2   Playwright exits `unknown option` and runs NOTHING
 #
 # The summary below is read by people and by agents, so the last of those must not
@@ -40,7 +40,7 @@ RESULTS=tmp-tier1/results.json
 # is written by the run, so if it is absent afterwards the run did not report, and
 # the check below says so instead of parsing the previous run's numbers. Before
 # this line existed, that invocation printed a complete, plausible, entirely stale
-# summary — exit 1, and a stream nearly reported a fabricated baseline from it.
+# summary, exit 1, and a stream nearly reported a fabricated baseline from it.
 rm -f "$RESULTS"
 
 npx playwright test --config playwright.config.ts "$@"
@@ -80,7 +80,7 @@ for (const { title, test } of tests) {
   if (result.status !== "passed") { bucket.failed.push([title, result.error?.message?.split("\n")[0] ?? ""]); continue; }
   if (tags.includes("@fails-today")) {
     const why = annotations.find((a) => a.type === "fails-today");
-    bucket["fails-today"].push([title, (why?.description ?? "").split(" — ").slice(1).join(" — ")]);
+    bucket["fails-today"].push([title, (why?.description ?? "").split(" \u2014 ").slice(1).join(" \u2014 ")]);
     continue;
   }
   bucket.passed.push([title, ""]);

@@ -2,8 +2,8 @@
  * A Gherkin reader for exactly the subset this repo writes, and it refuses
  * everything else.
  *
- * Why not `@cucumber/cucumber`: that is a second *test runner* — its own CLI,
- * its own reporter, its own worker model — and the three things
+ * Why not `@cucumber/cucumber`: that is a second *test runner*, its own CLI,
+ * its own reporter, its own worker model, and the three things
  * `40-validation/strategy.md` §7 asks for are the three things its defaults get
  * wrong. §7.7 wants `@pending-harness`, `@pending-fixture` and `@fails-today`
  * reported separately from a pass; §7.8 wants `@fails-today` *asserted to fail*;
@@ -45,8 +45,8 @@ export interface Scenario {
 /**
  * A declared capture, read from a `### capture:` comment block.
  *
- * Sixteen fields, listed in `captures.ts`. This comment used to say seventeen —
- * "the template's fifteen plus two" — which was wrong by one, because the
+ * Sixteen fields, listed in `captures.ts`. This comment used to say seventeen,
+ * "the template's fifteen plus two", which was wrong by one, because the
  * template's fifteen included a `textSize` the harness has never accepted and
  * that silently closes a block. `caret` is policy §9; `clock` is policy §3.11,
  * added there after this parser had been enforcing it for a while.
@@ -238,7 +238,7 @@ export function parseFeature(path: string): Feature {
       // capability is for. Nothing reads it; dropping it is correct.
       if (sink === null) return;
       // A wrapped step. Only legal directly under one, and only when the line
-      // was indented in the source — an unindented stray line is a typo, and
+      // was indented in the source, an unindented stray line is a typo, and
       // appending it silently is how a step grows an argument nobody wrote.
       if (lastStep === null || !/^\s/.test(raw)) {
         fail(n, `expected a step keyword, a section or a tag: ${line}`);

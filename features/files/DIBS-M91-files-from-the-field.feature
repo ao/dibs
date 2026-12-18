@@ -1,4 +1,4 @@
-# DIBS-M91 — files from the field: `~` lists places, `~onedrive` finds one, `~/s/di/rea` reads as
+# DIBS-M91: files from the field: `~` lists places, `~onedrive` finds one, `~/s/di/rea` reads as
 # fuzzy segments, → goes into a folder and ⌘↑ ⌘[ ⌘] move about, ⌘K offers the file's own verbs, a
 # cloud placeholder is asked about before it is read, and Move to… is browsed in the field.
 #

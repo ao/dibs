@@ -6,8 +6,8 @@
  * here, and only the first is the obvious one:
  *
  *   1. **One page per scenario.** `__resetMock()` exists
- *      (`src/ipc/mock.ts:152`) but it is a module export, not a global —
- *      `rg -n 'window\.__|globalThis\.__' src/` → no matches — so the honest
+ *      (`src/ipc/mock.ts:152`) but it is a module export, not a global,
+ *      `rg -n 'window\.__|globalThis\.__' src/` → no matches, so the honest
  *      reset is a fresh document, which re-imports the module and therefore
  *      restores fixture-fresh clips, settings and an empty call log for free.
  *      It also clears React state and every pending timer, which is the
@@ -18,7 +18,7 @@
  *      (`src/surfaces/clipboard/format.ts:147-150`). The fixtures are generated
  *      at a fixed `NOW = 2026-09-14T12:00:00Z`
  *      (`scripts/generate-fixtures.mjs:28`), so with the real clock every row
- *      rendered `Nd ago` — and a different string each day — for the first week
+ *      rendered `Nd ago`, and a different string each day, for the first week
  *      after generation. Any baseline taken in that week rots silently. This
  *      harness therefore pins the page's clock, and `captures.ts` asserts the
  *      gap is wide enough that no row can render a relative time.
@@ -51,7 +51,7 @@ export const FIXTURE_CLOCK_SOURCE = 'scripts/generate-fixtures.mjs';
  * Not a debounce and not a substitute for one: the debounce is 60 ms
  * (`src/surfaces/clipboard/useClips.ts:62`) and this is the window *after* the
  * last recorded call in which no further call appears. A step that slept 60 ms
- * instead would be asserting on whatever the timer happened to have done —
+ * instead would be asserting on whatever the timer happened to have done,
  * which is exactly how one test in this repo came to assert the opposite of the
  * shipped design while passing (strategy.md §7.4).
  */
@@ -62,14 +62,14 @@ const QUIET_MS = 120;
  *
  * The quiet window alone has a hole, and macOS CI found it (DIBS-M42 #3, 1 run in ~3): it
  * counts calls already made, so if the 60 ms debounce timer has not fired yet when the window
- * opens — a loaded runner delays timers — the window sees no calls, reports "settled", and the
+ * opens, a loaded runner delays timers, the window sees no calls, reports "settled", and the
  * next step's keys land before the fetch. The answer then arrives, resets the selection to the
  * top, and the scenario reads the wrong row. Starting the window four debounces after the last
  * input gives the timer that long to fire; once it has, its call is what the window watches.
  */
 const AFTER_INPUT_DEBOUNCES = 4;
 
-/** Emitted after a settled fetch before a capture — strategy.md §7.12. */
+/** Emitted after a settled fetch before a capture, strategy.md §7.12. */
 export const CAPTURE_SETTLE_MS = 150;
 
 export interface MockCall {
@@ -78,7 +78,7 @@ export interface MockCall {
 }
 
 export class World {
-  /** Calls before this index are invisible to the wire steps — see `watermark()`. */
+  /** Calls before this index are invisible to the wire steps, see `watermark()`. */
   private mark = 0;
 
   /** The row, option or button a `that …` step refers back to. */
@@ -107,7 +107,7 @@ export class World {
     // Watched from this side of the wire rather than from inside the page, and
     // that is not a preference. `page.clock.setFixedTime` replaces the page's
     // `performance` object, and the replacement answers
-    // `getEntriesByType('resource')` with an empty array — measured: a page with
+    // `getEntriesByType('resource')` with an empty array, measured: a page with
     // the clock installed reports 0 resource entries while the network log shows
     // the module being fetched. Reading the URL off the request means the bridge
     // and the fixed clock can both exist.
@@ -141,30 +141,30 @@ export class World {
    * tagged every wire scenario `@pending-harness` and asked for a ring buffer
    * to be added to `src/ipc/mock.ts`. That change is unnecessary: in dev Vite
    * serves each module at a URL, ES module identity is that URL, and
-   * `performance.getEntriesByType('resource')` reports the exact URL — query
-   * string and all — that the app's own `import()` used
+   * `performance.getEntriesByType('resource')` reports the exact URL, query
+   * string and all, that the app's own `import()` used
    * (`src/ipc/client.ts:32`). Importing that URL returns *the same module
    * instance*, so `mockCalls()` here is the recorder the app is writing to.
    *
    * Importing the bare path instead would return a **second** instance whenever
    * Vite has appended an HMR `?t=` stamp, and a second instance records
-   * nothing — a recorder that answers "no calls" to every question. Hence the
+   * nothing, a recorder that answers "no calls" to every question. Hence the
    * identity assertion below: the app makes ten calls before the first paint,
    * so an empty log means we are holding the wrong copy. §7.14 is satisfied
    * because the bridge asked for nothing in `src/ipc/mock.ts`: the mock has
    * since grown a notes fixture and `__seedNotes` (`:561`), and that change is
    * declared in `40-validation/fixture-contract.md` §6.1-6.6, which is the
-   * route §7.14 names — not a mock extended to make a scenario pass.
+   * route §7.14 names, not a mock extended to make a scenario pass.
    */
   async bridge(): Promise<void> {
     if (this.bridged) return;
-    // Polled, because `src/ipc/client.ts:32` imports the mock **lazily** — the
+    // Polled, because `src/ipc/client.ts:32` imports the mock **lazily**, the
     // module appears only once the first command is invoked, which is after the
     // load event. Reaching for it too early reported "the app has not loaded
     // src/ipc/mock.ts", which reads like a broken bridge and was a race.
     await expect
       .poll(async () => (await this.mockState()).url !== null, {
-        message: 'the app never imported src/ipc/mock.ts — is this dev:web rather than Tauri?',
+        message: 'the app never imported src/ipc/mock.ts, is this dev:web rather than Tauri?',
         timeout: 30_000,
       })
       .toBe(true);
@@ -211,7 +211,7 @@ export class World {
    * Implemented as a watermark rather than as a call to `__resetMock()`, and the
    * difference matters: `__resetMock` also restores clips, settings, notes and
    * the latch table (`src/ipc/mock.ts:152-174`), which the React tree above it
-   * would not know about — the panel would go on rendering state the backend no
+   * would not know about, the panel would go on rendering state the backend no
    * longer has. A watermark makes the assertion "no call *after this point*
    * carries …", which is what every scenario using the step actually means.
    */
@@ -279,7 +279,7 @@ export class World {
    * default from it (`src/ipc/mock.ts:118-120`). So a `Given "<key>" is <value>`
    * step that reads this file is asserting against the same source of truth the
    * panel is using, and it fails when someone changes the default without
-   * revisiting the scenarios that counted on it — which is what `AGENTS.md` §1.7
+   * revisiting the scenarios that counted on it, which is what `AGENTS.md` §1.7
    * is about.
    */
   static schemaDefault(key: string): unknown {
@@ -317,7 +317,7 @@ export class World {
   /** The fixture generator's frozen clock, for the capture-clock assertion. */
   static fixtureClock(): number {
     const text = readFileSync(path.join(REPO_ROOT, FIXTURE_CLOCK_SOURCE), 'utf8');
-    // `const NOW = Date.parse('2026-09-14T12:00:00Z')` — the one clock in that
+    // `const NOW = Date.parse('2026-09-14T12:00:00Z')`: the one clock in that
     // file, and the reason every timestamp in clips.json is reproducible.
     const found = /NOW\s*=\s*(?:Date\.parse\(|new Date\()?\s*['"]([0-9T:.+\-Z]+)['"]/.exec(text);
     if (found === null) throw new Error(`no NOW = "<iso>" in ${FIXTURE_CLOCK_SOURCE}`);

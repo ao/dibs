@@ -1,4 +1,4 @@
-# DIBS-M93 — boards: `@boards` and ⇥ make the Boards chip, a board is made from its name and opened,
+# DIBS-M93: boards: `@boards` and ⇥ make the Boards chip, a board is made from its name and opened,
 # and a board's name is found in All.
 #
 # Over the browser harness's boards (`src/ipc/mockBoards.ts`), which keeps what Rust keeps: clips by

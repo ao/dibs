@@ -1,4 +1,4 @@
-# DIBS-419 #1 and #3 — the focus half of each, and only that half.
+# DIBS-419 #1 and #3: the focus half of each, and only that half.
 #
 # Spec: ../../../dibs-spec/30-capabilities/shortcuts/DIBS-419-tab-is-spent-on-the-stack.md
 #
@@ -16,7 +16,7 @@
 # #4 is `[fails-today]`: with `hotkey.stack.mark` rebound off its `Tab` default, plain ⇥ in Clips
 # reached the `case 'Tab':` gate `if (!plainModifiers || !event.shiftKey) return;`, returned
 # without `preventDefault`, and the browser's traversal moved focus off the field. That gate is now
-# `if (!plainModifiers) return;` — what Apps, All and Notes have always done. Nothing below
+# `if (!plainModifiers) return;`: what Apps, All and Notes have always done. Nothing below
 # falsifies it, because at the shipped default the mark chord claims plain ⇥ before the `Tab` case
 # is reached, so the change is invisible at defaults. Asserting #4 needs a step that rebinds a
 # **string** setting; the harness has `{string} is {int}`, `{string} is true` and `{string} is
@@ -26,8 +26,8 @@
 Feature: One focus owner for the panel's lifetime
 
   Nine keys that move focus in a browser by default, pressed in turn, with the command field
-  expected to still hold it after every one. Which field that is depends on the scope — the ⌘
-  digits change the scope and therefore the field's accessible name — and that is the point:
+  expected to still hold it after every one. Which field that is depends on the scope, the ⌘
+  digits change the scope and therefore the field's accessible name, and that is the point:
   there is one command field per scope and it never hands focus to a list, a footer button or
   the document body.
 
@@ -43,7 +43,7 @@ Feature: One focus owner for the panel's lifetime
       And the first unfiltered page has settled
 
     # The composition is scaffolding, not the subject. Every step in this harness that presses a
-    # key presses it through a composition — `I press {string} while the composition is open` and
+    # key presses it through a composition: `I press {string} while the composition is open` and
     # `I press {string} now that the composition has committed` are the only two, and the second
     # requires the first to have happened. So the scenario opens a composition, commits it, and
     # then presses the nine keys with no composition active. `rgb` is used rather than kana
@@ -55,7 +55,7 @@ Feature: One focus owner for the panel's lifetime
     # history`, `Search applications`, `Search notes`). T-05.4 criterion 1 asks for the field
     # labelled `Search clipboard history` after all nine presses, which no implementation can
     # satisfy: pressing ⌘3 is what *changes* that label. The honest invariant is the one asserted
-    # here — after every press, focus is on the command field of whatever scope is now showing —
+    # here, after every press, focus is on the command field of whatever scope is now showing,
     # and the criterion is reported.
     #
     # ⇥ is pressed three times, once in each of three scopes, because DIBS-419 #5 records that the
@@ -78,26 +78,26 @@ Feature: One focus owner for the panel's lifetime
       Then document.activeElement is the input labelled "Search clipboard history"
       # Plain ⇥ in Clips at the shipped default: claimed by `hotkey.stack.mark`, which marks the
       # selected clip into the stack and cancels the key. The mark itself is #1's other clause and
-      # is not assertable here — see the header.
+      # is not assertable here, see the header.
       When I press "Tab" now that the composition has committed
       Then document.activeElement is the input labelled "Search clipboard history"
 
-      # ⌘1 — All. The field is shared across scopes and renamed per scope, so the assertion
+      # ⌘1: All. The field is shared across scopes and renamed per scope, so the assertion
       # follows the name rather than pinning it.
       When I press "Meta+Digit1" now that the composition has committed
       Then document.activeElement is the input labelled "Search everything"
-      # ⌘3 — Apps, and ⇥ again. DIBS-419 #3: marking nothing is right here, keeping focus is the
+      # ⌘3: Apps, and ⇥ again. DIBS-419 #3: marking nothing is right here, keeping focus is the
       # half that is easy to lose.
       When I press "Meta+Digit3" now that the composition has committed
       Then document.activeElement is the input labelled "Search applications"
       When I press "Tab" now that the composition has committed
       Then document.activeElement is the input labelled "Search applications"
-      # ⌘4 — Notes, and ⇥ a third time.
+      # ⌘4: Notes, and ⇥ a third time.
       When I press "Meta+Digit4" now that the composition has committed
       Then document.activeElement is the input labelled "Search notes"
       When I press "Tab" now that the composition has committed
       Then document.activeElement is the input labelled "Search notes"
-      # ⌘2 — back to Clips, which is also the control for the three presses above: if the digits
+      # ⌘2: back to Clips, which is also the control for the three presses above: if the digits
       # had not reached the scope keymap at all, every label assertion since ⌘1 would have been
       # about the same unchanged field.
       When I press "Meta+Digit2" now that the composition has committed

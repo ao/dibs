@@ -5,7 +5,7 @@
  *
  * `features/_support/` holds the whole runtime: the parser, the finite step
  * vocabulary, the capture rules and the tag semantics. Read
- * `features/README.md` first — it is two pages and it says how to run this.
+ * `features/README.md` first, it is two pages and it says how to run this.
  */
 import path from 'node:path';
 import { registerFeatures } from './_support/runner';

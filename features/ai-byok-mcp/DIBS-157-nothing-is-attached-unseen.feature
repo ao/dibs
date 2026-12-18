@@ -1,16 +1,16 @@
-# DIBS-157 — nothing reaches a model without being shown to the user first.
+# DIBS-157: nothing reaches a model without being shown to the user first.
 #
 # Spec: ../../../dibs-spec/30-capabilities/ai-byok-mcp/DIBS-157-nothing-is-attached-unseen.md
 #
 # The 0.3.0 half of it, the owner's rule for the one field: "nothing is sent until ↵". ⌘↵ on a row
-# whose own search is in the field — nothing typed on a clip, `saf` on Safari — attaches the row as
+# whose own search is in the field, nothing typed on a clip, `saf` on Safari, attaches the row as
 # a chip on a card and sends NOTHING; the question, typed after, goes on ↵ with the chip, and the
 # chip's text is in that one message. The judgement between "attach" and "send" is
 # `src/surfaces/clipboard/askOrAttach.ts`, held by its own corpus in vitest; these scenarios hold
 # the window in a browser, on the wire the app itself writes.
 #
 # Why the wire is trustworthy here, which it was not: in `dev:web` Ask's commands are answered by
-# `src/surfaces/ask/devBackend.ts`, not `src/ipc/mock.ts`, and only the latter wrote the recorder —
+# `src/surfaces/ask/devBackend.ts`, not `src/ipc/mock.ts`, and only the latter wrote the recorder,
 # so "no `ask_send` was recorded" was true whatever the panel did. The dev backend now records into
 # the same recorder (`__recordDevCall`), and each scenario proves it with a positive count of the
 # same command after its negative one.
@@ -25,7 +25,7 @@
 @domain:ai-byok-mcp
 Feature: Nothing reaches a model without being shown first
 
-  A row taken along with a question is on the card, named and counted, before anything leaves —
+  A row taken along with a question is on the card, named and counted, before anything leaves,
   and ⌘↵ on a row the user has only just found takes it along without sending anything at all,
   so a search box's contents are never a question by accident.
 
@@ -39,7 +39,7 @@ Feature: Nothing reaches a model without being shown first
       And Ask AI is switched on in the harness
       And "[role='listbox'][aria-label='Everything Dibs has kept'] [role='option'][aria-selected='true']" contains the text "Flat 4, 1 Fictional Lane, Nowhere ZZ1 1ZZ"
 
-    Scenario: nothing typed, on a clip — a chip, and nothing sent until the question [DIBS-157 #1]
+    Scenario: nothing typed, on a clip, a chip, and nothing sent until the question [DIBS-157 #1]
       Given the recorded IPC calls have been cleared
       When I press "Cmd+Enter" in the panel
       Then ".dibs-hub-fieldcard[data-stage='composing']" is in the document
@@ -54,7 +54,7 @@ Feature: Nothing reaches a model without being shown first
       And the last "ask_send" call's last message contains "who sends these?"
       And the last "ask_send" call's last message contains "Flat 4, 1 Fictional Lane, Nowhere ZZ1 1ZZ"
 
-    Scenario: `saf` on Safari — the application attached, and nothing sent until the question [DIBS-157 #1]
+    Scenario: `saf` on Safari: the application attached, and nothing sent until the question [DIBS-157 #1]
       When I type "saf" into the field labelled "Search everything"
       And 60 ms of debounce has elapsed and the fetch has settled
       Then "[role='listbox'][aria-label='Everything Dibs has kept'] [role='option'][aria-selected='true']" contains the text "Safari"

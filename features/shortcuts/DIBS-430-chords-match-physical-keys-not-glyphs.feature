@@ -1,4 +1,4 @@
-# DIBS-430 criterion 9 — the one chord in `src/` matched on the glyph a key produces rather than on
+# DIBS-430 criterion 9: the one chord in `src/` matched on the glyph a key produces rather than on
 # the key's position, and the browser-tier proof of it.
 #
 # Spec: ../../../dibs-spec/30-capabilities/shortcuts/DIBS-430-chords-match-physical-keys-not-glyphs.md
@@ -12,8 +12,8 @@
 # switch was going to be used to observe here is narrower than the switch, and it is reachable:
 # whether a chord is matched on the key's **position** or on the **glyph** that key happens to
 # produce. CDP's `Input.dispatchKeyEvent` takes `key` and `code` as independent parameters, so a
-# keystroke whose position is `Comma` and whose character is `w` — which is what Dvorak puts at that
-# position — can be put in front of the document without changing anything about the machine.
+# keystroke whose position is `Comma` and whose character is `w`, which is what Dvorak puts at that
+# position, can be put in front of the document without changing anything about the machine.
 #
 # What that does NOT reach, stated so the reference is not read as more than it is: nothing here
 # changes the active input source, so no criterion about `TISCopyCurrentKeyboardInputSource`, about
@@ -28,19 +28,19 @@
 #
 #     if (event.key === ',' && event.metaKey && !event.altKey && !event.ctrlKey) {
 #
-# — the one character chord in `src/` matched on `event.key`. Four lines below it, ⌘Q is matched on
+# the one character chord in `src/` matched on `event.key`. Four lines below it, ⌘Q is matched on
 # `event.code === 'KeyQ'` with the file's own rule written out beside it: *"`code`, per this file's ⌥
 # rule: on macOS ⌥-chords compose, and `key` would not be `'q'`"* (`:2377-2378`). And
 # `src/surfaces/clipboard/accelerator.ts:74` already maps the accelerator token `comma` to `'Comma'`,
 # so the positional spelling exists and this one site does not use it. The cited `:2206` still
-# resolves to a real, on-topic line — it is inside the comment block about which chords the overlay
-# suspends — which is why no gate sees the drift. Reported; `30-capabilities/shortcuts/` is outside
+# resolves to a real, on-topic line, it is inside the comment block about which chords the overlay
+# suspends, which is why no gate sees the drift. Reported; `30-capabilities/shortcuts/` is outside
 # this stream's lease.
 #
 # ## Why `page.keyboard.press` cannot carry any of this
 #
 # Playwright derives `key` and `code` together from one layout table, so a press always arrives as
-# the pair a US keyboard would produce — which is exactly the pair that makes the defect invisible.
+# the pair a US keyboard would produce, which is exactly the pair that makes the defect invisible.
 # The app's own vitest coverage has the same problem and the spec says so: *"`opens Settings from ⌘,
 # through that same implementation` passes today by supplying `key: ','` **and** `code: 'Comma'`
 # together, so it cannot distinguish the two readings."* A test that cannot distinguish the two
@@ -52,9 +52,9 @@
 # `features/search-normalisation/DIBS-430-a-composition-owns-the-bare-keys.feature` already names this
 # id. Three facts, reported rather than resolved:
 #
-#   1. **DIBS-430's own `## Scenarios` section proposes this second file by path** —
+#   1. **DIBS-430's own `## Scenarios` section proposes this second file by path**:
 #      `features/shortcuts/DIBS-430-chords-match-physical-keys-not-glyphs.feature`, *"for criterion
-#      9"* — so the spec and §7.2 disagree with each other and have since before this change.
+#      9"*, so the spec and §7.2 disagree with each other and have since before this change.
 #   2. **The collision is transitional and the other file says so.** That file's header asks for all
 #      three of its scenarios to be re-pointed at `DIBS-M54` once that spec is **committed**, which was
 #      its stated condition. `DIBS-M54` is committed (spec `66a82ea`,
@@ -67,14 +67,14 @@
 #
 # ## What to break to make each scenario go red
 #
-#   Control — change the chord's modifier, unbind it, or break
+#   Control: change the chord's modifier, unbind it, or break
 #     `Input.dispatchKeyEvent`'s reach. The last of those is caught by the step rather than by the
 #     scenario: the step asserts the document saw the key, with the code and the key and the
 #     modifiers it was asked for, before it returns.
-#   Scenario 2 (red today) — it goes green when `:2371` becomes `event.code === 'Comma'`; it goes red
+#   Scenario 2 (red today), it goes green when `:2371` becomes `event.code === 'Comma'`; it goes red
 #     again if that is reverted, and it cannot be satisfied by a looser match, because scenario 3
 #     requires the *other* position to stop working in the same change.
-#   Scenario 3 (red today) — it goes green with the same one-line change. If someone "fixes" the
+#   Scenario 3 (red today), it goes green with the same one-line change. If someone "fixes" the
 #     chord by matching `event.key === ',' || event.code === 'Comma'`, scenario 2 passes and this one
 #     stays red, which is the point of having both.
 #
@@ -89,7 +89,7 @@
 Feature: A chord is the key under the finger, not the character it prints
 
   ⌘, is the fallback route to the Settings window and the only character chord in the front end. On
-  a layout where the physical comma position prints something else, it stops working — and the key
+  a layout where the physical comma position prints something else, it stops working, and the key
   that *does* print a comma starts working in its place, which is a chord firing on a key nobody
   bound. Both halves are one line of one file.
 
@@ -105,14 +105,14 @@ Feature: A chord is the key under the finger, not the character it prints
       And the first unfiltered page has settled
       # `.dibs-hub-settingspane` is the hub's own wrapper around `SettingsSurface`
       # (`src/surfaces/clipboard/ClipboardSurface.tsx:3241-3244`), unmounted rather than hidden when
-      # closed — the comment there says why, and it is what makes an absence assertion meaningful
+      # closed, the comment there says why, and it is what makes an absence assertion meaningful
       # here rather than a claim about CSS.
       And ".dibs-hub-settingspane" is absent from the document
 
     # THE CONTROL, and it is a scenario of its own rather than a step inside the one below, for a
     # mechanical reason: ⌘, is suspended while Settings is up (`modalOpen` includes
     # `settingsPane !== null`), so a control that opened the pane would have to close it again before
-    # the scenario under test could press anything — and a `@fails-today` scenario stops at its first
+    # the scenario under test could press anything, and a `@fails-today` scenario stops at its first
     # failing step, so a control placed after the failure would never run at all. One page per
     # scenario makes the pair the honest shape.
     #
@@ -125,7 +125,7 @@ Feature: A chord is the key under the finger, not the character it prints
       Then ".dibs-hub-settingspane" is in the document
       And ".dibs-hub-settingspane .dibs-set-title" reads exactly "Settings"
 
-    # Criterion 9 as written. `w` is what Dvorak puts at the position QWERTY calls `Comma` — a
+    # Criterion 9 as written. `w` is what Dvorak puts at the position QWERTY calls `Comma`, a
     # published layout fact rather than a measurement of this machine, and the scenario does not
     # depend on which character it is: any character that is not `,` falsifies a `key`-based match
     # and satisfies a `code`-based one, so the string is an example and not a constant the assertion
@@ -140,7 +140,7 @@ Feature: A chord is the key under the finger, not the character it prints
     #
     # The criterion says the chord stops working. It does not say what starts working instead: on
     # Dvorak the key that prints `,` is the position QWERTY calls `KeyW`, so today ⌘ plus that
-    # position opens Settings — a chord firing on a key the user never bound, in a window whose
+    # position opens Settings, a chord firing on a key the user never bound, in a window whose
     # keymap also claims ⌘W-adjacent positions. "A feature stopped working" is a complaint; "a chord
     # I did not press ran" is the one that loses work.
     #
