@@ -1,7 +1,7 @@
 /**
  * Notes mode's data: the list, and the four writes that change it.
  *
- * Shaped like `useLauncher` — debounced, sequence-guarded — because every
+ * Shaped like `useLauncher`, debounced, sequence-guarded, because every
  * keystroke in the shared search field is an IPC round trip here too. It has to
  * be: matching a note means matching its body, and the rows deliberately do not
  * carry bodies (see `notesIpc`).
@@ -9,7 +9,7 @@
  * Unlike `useLauncher`, an **empty query still fetches**. Apps mode shows nothing
  * until you type because a list of every installed bundle is noise; a list of every
  * note you have written is the point of the mode. It is also the one place in
- * Dibs that opens full rather than empty on purpose — showing what the user kept
+ * Dibs that opens full rather than empty on purpose, showing what the user kept
  * is the strategy, not a default.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -43,7 +43,7 @@ export interface UseNotes {
   readonly save: (id: string, title: string, body: string, base?: string) => Promise<Note | null>;
   readonly remove: (id: string) => Promise<boolean>;
   /**
-   * Pin or unpin. Takes the **value**, not a toggle, matching `set_note_pinned` —
+   * Pin or unpin. Takes the **value**, not a toggle, matching `set_note_pinned`,
    * a toggle would have to read the current state, and two callers reading it from
    * two places is how a double-click ends up a no-op.
    */
@@ -70,7 +70,7 @@ export function useNotes(query: string, enabled: boolean): UseNotes {
   useEffect(() => onNotesAnsweredLate(reload), [reload]);
 
   useEffect(() => {
-    // Nothing is asked of Rust until the mode is on screen — the same rule Apps
+    // Nothing is asked of Rust until the mode is on screen, the same rule Apps
     // mode follows, for the same reason: mounting the hub must not cost a query
     // nobody is looking at.
     if (!enabled) return;
@@ -111,7 +111,7 @@ export function useNotes(query: string, enabled: boolean): UseNotes {
    *
    * Both, deliberately: the local splice keeps the row's text in step with the
    * editor on every autosave without waiting for a round trip, and the reload is
-   * what re-sorts the list — a save moves a note to the front, and only Rust
+   * what re-sorts the list, a save moves a note to the front, and only Rust
    * knows the new order.
    */
   const save = useCallback(

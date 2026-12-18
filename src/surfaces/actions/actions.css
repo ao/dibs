@@ -1,6 +1,6 @@
 /* The ⌘K panel.
  *
- * Every colour, radius and spacing value comes from tokens.css — nothing here
+ * Every colour, radius and spacing value comes from tokens.css, nothing here
  * hardcodes a colour, so light and dark both work without a second stylesheet.
  * The row, list, footer, empty-state and kbd styles are the shared ones; this
  * file adds only what is specific to acting on a clip. */
@@ -15,7 +15,7 @@
   /* The one place a shadow is allowed inside a panel: the overlay has to read as
    * floating above the list it covers, not as part of it. `--dibs-elevation` rides
    * along rather than being replaced, so the overlay keeps the graded top edge every
-   * panel-sized surface has — a drop shadow says "above", the edge says "a surface". */
+   * panel-sized surface has, a drop shadow says "above", the edge says "a surface". */
   box-shadow:
     var(--dibs-shadow-overlay),
     var(--dibs-elevation);
@@ -60,7 +60,7 @@
 }
 
 /* ── The stack bar ────────────────────────────────────────────────────────
- * Present only while a stack exists — its absence is how you know ⌘⇧V will do
+ * Present only while a stack exists, its absence is how you know ⌘⇧V will do
  * nothing. */
 .dibs-actions-stack {
   flex: 0 0 auto;
@@ -103,7 +103,7 @@
  * left edge and on the verb, and the two keys that answer it on the right.
  *
  * Deliberately in the same place as the stack bar and shaped like it, because
- * both are "the panel is in a state you should know about" — one visual idiom
+ * both are "the panel is in a state you should know about", one visual idiom
  * for one idea is what stops the panel accreting a look per feature. */
 .dibs-actions-confirm {
   flex: 0 0 auto;
@@ -204,7 +204,7 @@
 }
 
 /* The only control in the ⌘K panel's error state, so it is also the only thing the
- * keyboard can land on there — and it had no hover or focus rule at all. */
+ * keyboard can land on there, and it had no hover or focus rule at all. */
 .dibs-actions-retry {
   padding: var(--dibs-pad-xs) var(--dibs-pad-sm);
   border: var(--dibs-hairline) solid var(--dibs-border);

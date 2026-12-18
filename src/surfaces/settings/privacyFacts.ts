@@ -37,7 +37,7 @@ export function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** The entries of a list setting that are not blank — the ones capture actually applies. */
+/** The entries of a list setting that are not blank, the ones capture actually applies. */
 function entries(value: unknown): number {
   return Array.isArray(value) ? value.filter((v) => typeof v === 'string' && v.trim() !== '').length : 0;
 }

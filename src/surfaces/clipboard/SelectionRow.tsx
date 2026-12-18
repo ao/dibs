@@ -1,7 +1,7 @@
 /**
  * The Selection row's body: what was selected in the frontmost app, as one line, and how much of
  * it would be sent. The section above it names the app ("Selected in Safari", `selection.ts`), so
- * the row itself is only the text — and the count, because the count is what tells a user that a
+ * the row itself is only the text, and the count, because the count is what tells a user that a
  * paragraph is not the 30-page document they also had open.
  *
  * Nothing on it is sent by drawing it: ↵ attaches it to a question as a chip, and ⌘↵ asks or

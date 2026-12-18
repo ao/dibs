@@ -1,5 +1,5 @@
 /**
- * What the size limits did to a copy, in words — `src-tauri/src/capture/limits.rs`.
+ * What the size limits did to a copy, in words: `src-tauri/src/capture/limits.rs`.
  *
  * Two facts reach the screen, and both used to be silent:
  *
@@ -7,7 +7,7 @@
  *   and said by the preview pane, beside the clip it is about. The clip was recorded and
  *   pastes; it is only missing an encoding, so a banner would be noise.
  * - **A whole copy refused.** A `CaptureRefusal`, drawn as a banner because there is no row
- *   to attach it to — and a copy that is simply absent is indistinguishable from a capture
+ *   to attach it to, and a copy that is simply absent is indistinguishable from a capture
  *   that never happened (TKT-057).
  *
  * Pure, so the sentences are tested without a surface. The setting labels are pinned to the
@@ -94,7 +94,7 @@ export interface RefusalText {
  *
  * The remedy carries the **digits** to type as well as a readable size. The Settings field
  * takes a byte count (DIBS-079 open question 4), and a rounded "3.1 GB" converted back by hand
- * can come out below the number that was needed — a remedy that does not work.
+ * can come out below the number that was needed, a remedy that does not work.
  */
 export function refusalText(refusal: CaptureRefusal): RefusalText {
   const from = refusal.appName ? ` from ${refusal.appName}` : '';
@@ -109,7 +109,7 @@ export function refusalText(refusal: CaptureRefusal): RefusalText {
   if (refusal.totalLimit !== null) {
     // Three cases, because the budget counts what the history occupies and a stored copy is a
     // row and index entries as well as its bytes (`CopyLimits::overhead`): a copy a little
-    // smaller than the budget, with nothing pinned, can still not fit — and "larger than"
+    // smaller than the budget, with nothing pinned, can still not fit, and "larger than"
     // would then sit beside a number that says otherwise.
     const limit = `${LIMIT_SETTINGS.totalBytes.label} (${formatBytes(refusal.totalLimit)})`;
     reasons.push(

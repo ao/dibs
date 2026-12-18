@@ -4,7 +4,7 @@
  *
  * A failed read is `null`, not an error: the footer and the banner mount inside the main window,
  * whose tests run against a fake that knows nothing of sync, and a status that cannot be read is a
- * status that is not shown — the Settings page is where a read error is reported.
+ * status that is not shown, the Settings page is where a read error is reported.
  */
 import { useEffect, useState } from 'react';
 import { onDibsEvent } from '../../ipc/events';

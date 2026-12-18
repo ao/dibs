@@ -3,7 +3,7 @@
  * row, and putting it back.
  *
  * Asserted at the hook because the double the surface tests run against does not emit
- * `clip:removed` for a delete, and the production app does — so the surface tests cannot see
+ * `clip:removed` for a delete, and the production app does, so the surface tests cannot see
  * the second report of one delete, which is the case the first test is about.
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -36,7 +36,7 @@ const ids = (clips: readonly { id: string }[]) => clips.map((c) => c.id);
 describe('useClips around a delete', () => {
   it('counts one delete once, though the panel and Rust both report it', async () => {
     // ⌥⌫ drops the row when `delete_clip` answers, and Rust emits `clip:removed` for the same
-    // id. Both reach `removeLocal`, and the count used to fall by two — the footer's "of M"
+    // id. Both reach `removeLocal`, and the count used to fall by two, the footer's "of M"
     // one low per delete, and one high again after every ⌘Z.
     const view = await mounted();
     expect(view.result.current.historyCount).toBe(3);
@@ -98,7 +98,7 @@ describe('useClips around a delete', () => {
 describe('useClips when a copy lands', () => {
   it('keeps the last row the panel holds at the cap, where no next page will be asked for', async () => {
     // The reload a copy causes asked for the same limit, so the copy on top pushed the bottom
-    // row out of it — and a cursor on that row was clamped onto the one above, so ↵ pasted that.
+    // row out of it, and a cursor on that row was clamped onto the one above, so ↵ pasted that.
     // Short of the cap the list asks for the next page as it nears its end; at the cap it never
     // does, so there the row was always lost.
     fake.clips = Array.from({ length: MAX_FETCH + 5 }, (_, i) => makeClip({ id: `h${i}` }));

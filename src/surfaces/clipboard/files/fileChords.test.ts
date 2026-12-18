@@ -1,7 +1,7 @@
 /**
  * A file row's keys, each doing what the table says and nothing on another row. The table-wide
- * claims — no key twice on one row kind, none on a key every row means, the Help sheet's keys
- * answered — are `keymap/rowChords.test.ts`'s, and hold for these too.
+ * claims, no key twice on one row kind, none on a key every row means, the Help sheet's keys
+ * answered, are `keymap/rowChords.test.ts`'s, and hold for these too.
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { FileHit } from '@dibs/api';
@@ -35,7 +35,7 @@ const app: FileHit = { ...folder, path: '/Applications/Evil.app', name: 'Evil.ap
 const rowOf = (hit: FileHit): Row => ({ type: 'file', id: hit.path, file: hit });
 
 function press(accel: string): KeyboardEvent {
-  // As WebKit would deliver it — `CmdOrCtrl` read as this platform reads it, like the chords.
+  // As WebKit would deliver it: `CmdOrCtrl` read as this platform reads it, like the chords.
   const chord = parseAccelerator(accel);
   if (chord === null) throw new Error(accel);
   const key = chord.code.startsWith('Key') ? chord.code.slice(3).toLowerCase() : chord.code;
@@ -81,7 +81,7 @@ function world(leftGoesUp = false, caretAtEnd = true) {
 }
 
 describe('a file row’s keys', () => {
-  it('→ goes into a folder, and on a file — or an app it only reveals — opens its actions', () => {
+  it('→ goes into a folder, and on a file, or an app it only reveals, opens its actions', () => {
     for (const [hit, want] of [
       [folder, 'into:src'],
       [file, 'actions:a.txt'],

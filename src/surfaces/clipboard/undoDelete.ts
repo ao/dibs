@@ -11,22 +11,22 @@
  * `AGENTS.md` §1.2 asks a destructive verb to say how to undo it, and ⌘Z is the undo every Mac
  * user already knows. It collides with exactly one thing: the search field, which owns the
  * keyboard for the panel's whole lifetime and has its own text undo. So ⌘Z belongs to whichever
- * of the two the user acted on *last* — the rule every editor with one undo stack follows:
+ * of the two the user acted on *last*, the rule every editor with one undo stack follows:
  *
  * | Last thing the user did | Field | ⌘Z |
  * |---|---|---|
  * | deleted, cleared, or pressed ⌘Z to put something back | any | puts the next batch back |
- * | typed | has text | the field's own undo — typing is never stolen |
+ * | typed | has text | the field's own undo: typing is never stolen |
  * | typed, then emptied the field | empty | puts the clip back |
  *
- * "Typed" is **any** `input` on the field, composing or not — not a change of the search query,
+ * "Typed" is **any** `input` on the field, composing or not, not a change of the search query,
  * which is held still while an input method composes and would otherwise leave a delete looking
  * newer than the Japanese the user has typed since. A ⌘Z that put something back is a delete-
  * family action, so a second ⌘Z keeps walking back through the window until the user types,
  * and from then typing wins again. While a composition is open ⌘Z is never claimed at all: the
  * input method owns the keyboard (`isUndoChord`).
  *
- * The third row is the brief's line — "a non-empty search field still undoes typing" — rather
+ * The third row is the brief's line, "a non-empty search field still undoes typing", rather
  * than a perfect one: an emptied field's undo would restore what was typed, and that is the one
  * case where ⌘Z reaches the history instead. It says so in a toast either way.
  *
@@ -45,7 +45,7 @@ import { formatRelative, pluralize } from './format';
  *
  * Longer than an ordinary confirmation's 2.5 s because it carries a control, and a button that
  * leaves while the user is reaching for it is a control that silently does nothing (§1.1). ⌘Z
- * keeps working after it has gone — the toast is the announcement, not the window.
+ * keeps working after it has gone, the toast is the announcement, not the window.
  */
 export const UNDO_TOAST_MS = 6000;
 
@@ -71,14 +71,14 @@ export function undoRoute(input: {
  * right for ⌥ chords (`AGENTS.md` §2) does not apply: ⌘ produces no dead key.
  *
  * **By the position only when the layout has no Latin letters.** On Russian, Ukrainian, Greek,
- * Hebrew or Arabic, WebKit reports the layout's own letter — `я`, `ζ`, `ז` — so a character
+ * Hebrew or Arabic, WebKit reports the layout's own letter, `я`, `ζ`, `ז`, so a character
  * match alone never fires. DIBS-430 #9 answers the same problem for ⌘, by position alone; ⌘Z
  * keeps the position for exactly those layouts, and takes the character first everywhere a
  * Latin Z exists, for AZERTY's sake. The fallback is limited to *letters* that are not Latin
  * rather than to "anything but z": on Dvorak the Z position types `;`, and ⌘; is not undo.
  *
  * Never during a composition (`isComposing`, or WebKit's `keyCode` 229 for a key the input
- * method took — `imeHoldsTheKeyboard`, the signals' one home in `src/ui/ime.ts`): the
+ * method took: `imeHoldsTheKeyboard`, the signals' one home in `src/ui/ime.ts`): the
  * candidate window owns the keyboard, and a ⌘Z it passes on is about the text being composed,
  * not about the history. Not `isImeKeystroke`, which lets every ⌘ chord through on purpose.
  */
@@ -133,7 +133,7 @@ export function offersUndo(outcome: DeleteOutcome): boolean {
  * batch the history's limits would not take.
  *
  * The clips that did not fit stay deleted (`store::trash::fitting`) because putting them back
- * would have had the next copy's eviction erase them — or a clip the user never touched — for
+ * would have had the next copy's eviction erase them, or a clip the user never touched, for
  * good. The sentence names where the limits are and what to do, so it is a choice the user can
  * act on rather than a loss they learn about later.
  */
@@ -146,7 +146,7 @@ export function restoredMessage(outcome: UndoOutcome): string {
   if (back === 0) {
     return `Nothing put back: ${pluralize(left, 'clip')} would go past the history's limits (Settings › Storage). They stay deleted for up to ${days}; raise a limit and press ⌘Z again.`;
   }
-  // A full history makes room the way it would have without the delete: the oldest goes —
+  // A full history makes room the way it would have without the delete: the oldest goes,
   // exactly the clips the restore pushed past a limit (`trash::Ranked::displaced`), erased
   // before this is read. Said, because a row leaving the list as a ⌘Z lands is otherwise a
   // mystery.
@@ -196,11 +196,11 @@ export function erasedMessage(erased: number): string {
 }
 
 /**
- * The footer's quiet reminder while the window holds anything — `DIBS-M55` criterion 11's
+ * The footer's quiet reminder while the window holds anything: `DIBS-M55` criterion 11's
  * control after the toast has gone, so the undo is never invisible. Empty when there is
  * nothing to put back: a hint for a chord that would answer "nothing" is not drawn.
  *
- * **No number.** A count of the window read as a promise — "⌘Z put back 900" — when one
+ * **No number.** A count of the window read as a promise, "⌘Z put back 900", when one
  * press puts back one delete, and the history's limits may keep some of it held. What one
  * press does is the honest sentence.
  */
@@ -209,7 +209,7 @@ export function deletedHint(count: number): string {
 }
 
 /**
- * The sheet's sentence about the window, for `ClearConfirm` — `DIBS-099` criterion 12.
+ * The sheet's sentence about the window, for `ClearConfirm`: `DIBS-099` criterion 12.
  *
  * The number comes from the setting rather than from the copy, because a hard-coded "7 days"
  * would pass a test written today and then lie to every user who changed it.
@@ -222,7 +222,7 @@ export function clearHorizon(keepDays: number): string {
  * Where a removed clip sat in the list, so ⌘Z can put it back in the same place.
  *
  * Anchored on its neighbours' ids rather than on its index alone, because the list moves
- * between a delete and its undo — a new copy arrives at the top, and an index would then put
+ * between a delete and its undo, a new copy arrives at the top, and an index would then put
  * the clip back one row low. `view` is the query and mode it was removed from: the list's
  * membership is the backend's decision, so a placement recorded under one search is not
  * evidence about another, and the caller refetches instead.
@@ -231,7 +231,7 @@ export interface Placement {
   readonly view: string;
   /**
    * When it was recorded, as a counter. Several clips go back newest-removal first, because
-   * each placement was taken against the list as it stood *after* every earlier removal — so
+   * each placement was taken against the list as it stood *after* every earlier removal, so
    * undoing in reverse is what makes each one's neighbours present again when its turn comes.
    */
   readonly seq: number;
@@ -260,7 +260,7 @@ export function placementOf(
 }
 
 /**
- * `list` with `restored` put back where each was removed from — or `null`, meaning "refetch",
+ * `list` with `restored` put back where each was removed from, or `null`, meaning "refetch",
  * when any of them has no placement under the current `view`.
  *
  * Restored newest-removal first (see `Placement.seq`), so two clips deleted next to each other

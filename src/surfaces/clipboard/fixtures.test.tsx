@@ -1,5 +1,5 @@
 /**
- * The surface against the *real* 999-clip fixture set — including the hostile
+ * The surface against the *real* 999-clip fixture set, including the hostile
  * ones the generator plants on purpose: an 8192-character clip, RTL Arabic,
  * mixed CJK, a ZWJ emoji sequence, a 341-character unbroken token, and three
  * clips whose visible text is identical while their bytes are not.
@@ -37,7 +37,7 @@ function fixtures(): Clip[] {
  *
  * Derived rather than written as `44`, because the row height now follows
  * `appearance.textSize` (see `textMetrics`). What these tests are about is that hostile
- * content — 8192 characters, RTL, CJK, an unbroken 300-character token — cannot make a row
+ * content, 8192 characters, RTL, CJK, an unbroken 300-character token, cannot make a row
  * *taller than one row*. A literal would turn a change to the default font size into a
  * failure about text direction.
  */
@@ -69,7 +69,7 @@ async function renderWithFixtures() {
 }
 
 /**
- * The main list's mounted rows, excluding the pinned section — which is not
+ * The main list's mounted rows, excluding the pinned section, which is not
  * windowed, so its rows are always present.
  */
 function historyRows(): HTMLElement[] {
@@ -97,7 +97,7 @@ function field(): HTMLElement {
  *    previous, un-narrowed 999 rows, so the assertions after it were reading a stale list.
  * 2. **Read the history list, not the whole document.** The pinned section is a second,
  *    un-windowed listbox drawn *above* the history, so `getAllByRole('option')[0]` is a
- *    pinned clip whenever any clip is pinned — and six of these fixtures are. Combined with
+ *    pinned clip whenever any clip is pinned, and six of these fixtures are. Combined with
  *    (1) that is what two of these tests were actually asserting against: the pinned email
  *    clip, on which "is one row tall" and "has dir=auto" are both trivially true.
  *
@@ -249,7 +249,7 @@ describe('hostile content cannot break the row layout', () => {
 });
 
 describe('ranking cost', () => {
-  // Not a benchmark — a guard against an accidental quadratic. The 8 KB clip is
+  // Not a benchmark: a guard against an accidental quadratic. The 8 KB clip is
   // in here 20 times over, which is the pathological input.
   it('ranks 20,000 clips against a fuzzy query well inside a frame budget', () => {
     const source = fixtures();

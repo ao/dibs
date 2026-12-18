@@ -3,7 +3,7 @@
  *
  * Two observables, and both exist because the alternative was silence: a clipboard type
  * that was shed from a stored clip, and a whole copy that was refused. TKT-057 is the
- * reason the second one carries a number — a refusal whose only remedy is "set the budget
+ * reason the second one carries a number, a refusal whose only remedy is "set the budget
  * to 0" is the protection being turned off, not the user being helped.
  */
 import { describe, expect, it } from 'vitest';
@@ -83,7 +83,7 @@ describe('a refused copy', () => {
 
   it('carries the exact number to type, never "0"', () => {
     // The Settings field takes bytes (DIBS-079 open question 4), so the remedy carries the
-    // digits the user has to type — a rounded "3.1 GB" typed back in could still be too small.
+    // digits the user has to type, a rounded "3.1 GB" typed back in could still be too small.
     const { remedy } = refusalText(REFUSAL);
 
     expect(remedy).toContain(LIMIT_SETTINGS.totalBytes.label);
@@ -106,7 +106,7 @@ describe('a refused copy', () => {
 
   it('does not call a copy larger than the budget when it is only too large to fit beside the history', () => {
     // The byte budget counts the pages the history occupies (s-forever), and a copy stored is a
-    // row and index entries as well as its bytes — so with nothing pinned a copy a little
+    // row and index entries as well as its bytes, so with nothing pinned a copy a little
     // smaller than the budget can still be refused (`capture/limits.rs`, `CopyLimits::overhead`).
     // "It is larger than Maximum total size" would then be false, beside a number that says so.
     const { reasons } = refusalText({

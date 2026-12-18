@@ -223,7 +223,7 @@ describe('clipLabel', () => {
 
   /**
    * `pinAlias` is contractually a *single character* invoked with ⌥<alias>
-   * (`contracts.rs`), and `pinAliasLetter` matches exactly one letter — so a
+   * (`contracts.rs`), and `pinAliasLetter` matches exactly one letter, so a
    * single character there is a chord, never a name. Anything longer can only
    * have been meant as a name, and rendering it beats dropping the user's words.
    */

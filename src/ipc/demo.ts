@@ -1,5 +1,5 @@
 /**
- * The web harness's demo mode — `?demo=1` — for the website's screenshots and nothing else.
+ * The web harness's demo mode, `?demo=1`, for the website's screenshots and nothing else.
  *
  * The fixtures are test data first: their rows exist to make claims checkable, and some of the
  * text says so ("An archived answer to …"). That is right for a test and wrong in a picture of
@@ -48,7 +48,7 @@ export function demoAppIcon(id: string, title: string): string {
 export const DEMO_VERSION: string = version;
 
 /**
- * What the footer and About show for the build, in demo mode — the version being shipped, read
+ * What the footer and About show for the build, in demo mode, the version being shipped, read
  * from `package.json` so a screenshot never shows an old one (they all said 0.1.2 until 0.1.7).
  *
  * A screenshot taken before a version bump still says the old one, which is how the website came

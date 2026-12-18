@@ -26,7 +26,7 @@ import { NOT_CHECKED_AFTER, POLL_MS, PermissionsPane, unansweredView } from './P
 /** What `permissions_state` reports. Mutable, so a test can grant mid-flight. */
 let report: Record<string, unknown>;
 /**
- * What `paste_readiness` reports — the second question this pane asks, and the one no
+ * What `paste_readiness` reports, the second question this pane asks, and the one no
  * permission answers.
  *
  * Kept **coherent with `report.accessibility`** by every test that moves either. The two
@@ -68,7 +68,7 @@ function callsTo(cmd: string): Record<string, unknown>[] {
  * document, and the reason is new: four rows now draw their state from the same five
  * `STATE_LABELS` words, so `getByText('Not granted')` names a row only by accident. An
  * ambiguous query that happens to match one element today stops meaning what it says the
- * moment a row is added — which is exactly what adding the Paste-back row did to the
+ * moment a row is added, which is exactly what adding the Paste-back row did to the
  * three assertions below. The idiom is the one this file already used to scope the
  * buttons, for the same reason stated there.
  */
@@ -128,14 +128,14 @@ describe('the accessibility row', () => {
 
   it('notices a grant made in System Settings, without being told', async () => {
     // Nothing notifies the app, so the pane polls. Without this it would sit saying
-    // "Not granted" while the user stared at the tick they had just clicked — the app
+    // "Not granted" while the user stared at the tick they had just clicked, the app
     // looking broken twice over.
     vi.useFakeTimers();
     try {
       render(<PermissionsPane />);
       await vi.waitFor(() => expect(stateOf('Accessibility')).toBe('Not granted'));
 
-      // Both, because one machine granted the permission — see `readiness`'s comment.
+      // Both, because one machine granted the permission, see `readiness`'s comment.
       // It also makes the poll's reach the subject: the Paste-back row is read on the
       // same tick, and a pane that polled only `permissions_state` would leave this row
       // saying paste-back was blocked by a grant the user had just made.
@@ -189,7 +189,7 @@ describe('the pasteboard row', () => {
 
     // `DIBS-407` criterion 3's shape, asserted here because this is the only test that
     // reaches it: three rows about pasting below 15.4, and the deleted one is *Paste from
-    // Other Apps* and only that one — Paste-back is not conditional on the gate, so it is
+    // Other Apps* and only that one: Paste-back is not conditional on the gate, so it is
     // present in both shapes of the pane. Then Calendars and Reminders, which are not
     // conditional on the OS either (`agenda/`, 0.3.0): five in all.
     expect(container.querySelectorAll('.dibs-perm-row')).toHaveLength(5);
@@ -200,7 +200,7 @@ describe('the pasteboard row', () => {
 /**
  * `T-03.8` criteria 1–5, and `DIBS-407` criterion 9.
  *
- * The defect these hold is not a missing permission — it is a *sentence about* a
+ * The defect these hold is not a missing permission, it is a *sentence about* a
  * permission. On `com.apple.keylayout.Turkmen` this pane said `Granted` and promised
  * "Dibs can paste straight into the app you were using." while the clipboard panel two
  * windows away said paste-back was off. One of the two screens was wrong and it was this
@@ -227,8 +227,8 @@ describe('the paste-back row', () => {
 
   it('stops the accessibility row promising what the layout vetoes', async () => {
     // [T-03.8 #2]. The assertion that makes the two screens agree. `DIBS-087` criterion 13
-    // forbids the mirror-image error in the banner — its text does *not* contain
-    // "Privacy" — because sending this user to Privacy & Security is instructions that
+    // forbids the mirror-image error in the banner, its text does *not* contain
+    // "Privacy", because sending this user to Privacy & Security is instructions that
     // cannot work for a grant they already have. This is the same error pointed the other
     // way: a true statement about the permission and a false one about the machine.
     report = { accessibility: true, pasteboardGated: true, osVersion: '26.6' };
@@ -243,7 +243,7 @@ describe('the paste-back row', () => {
     // [T-03.8 #3]. The positive case, and it is not decoration: criteria 1 and 2 are both
     // satisfied by a row that is permanently pessimistic and by an Accessibility note
     // that never makes the promise at all. `DIBS-087` criterion 11 is this lesson in the
-    // banner — "a layout name reported on an ordinary keyboard shows every user a banner
+    // banner: "a layout name reported on an ordinary keyboard shows every user a banner
     // saying paste cannot work while it does".
     report = { accessibility: true, pasteboardGated: true, osVersion: '26.6' };
     readiness = { accessibility: true, layoutWithoutV: null };
@@ -254,8 +254,8 @@ describe('the paste-back row', () => {
   });
 
   it('reports both reasons at once, and still offers one route to the pane', async () => {
-    // [T-03.8 #4]. Neither reason shadows the other — `PasteReadiness` carries both
-    // fields every time, for exactly this case — and there is still exactly **one**
+    // [T-03.8 #4]. Neither reason shadows the other, `PasteReadiness` carries both
+    // fields every time, for exactly this case, and there is still exactly **one**
     // control that opens the Accessibility pane, because two buttons for two reasons of
     // which only one is a permission is the confusion this row exists to remove.
     const user = userEvent.setup();
@@ -281,7 +281,7 @@ describe('the paste-back row', () => {
   });
 
   it('says Checking… rather than accusing anyone when it could not ask', async () => {
-    // [T-03.8 #5]. "We could not ask" is not a denial — the four-state rule in
+    // [T-03.8 #5]. "We could not ask" is not a denial, the four-state rule in
     // `usePasteReadiness.ts`, which this pane reads rather than reimplements. And it is
     // not an alert: `role="alert"` is reserved for a failed `permissions_state`, whose
     // message is the backend's own; a layout we merely failed to ask about is the false
@@ -302,13 +302,13 @@ describe('the paste-back row', () => {
      * `T-03.8` criterion 5 asks for `0` elements with `role="alert"` that **mention
      * paste-back**, and a filter on the word "paste-back" is green against the exact
      * defect the criterion is about: routing the rejection into `setError` raises
-     * "Could not read the permission state — no backend", which mentions the permission
+     * "Could not read the permission state, no backend", which mentions the permission
      * state and not paste-back. Found by breaking the pane on purpose and watching this
      * test stay green.
      *
      * So the claim is made the way it can fail. `permissions_state` resolved in this
      * scenario, so the *only* thing that could have raised an alert here is the paste
-     * read — and the rejection's own message is named, which catches the same mistake
+     * read, and the rejection's own message is named, which catches the same mistake
      * made under any role or none.
      */
     expect(screen.queryAllByRole('alert')).toHaveLength(0);
@@ -383,7 +383,7 @@ describe('when the check itself fails', () => {
  *
  * `Checking…` and "Still asking" are the words for a request in flight. Before this, a
  * `paste_readiness` that rejected on every poll said them for ever, and the rejection's
- * message reached nothing — the user waited on a row that would never answer, and whoever
+ * message reached nothing, the user waited on a row that would never answer, and whoever
  * they reported it to had no trace. The test above (`T-03.8` #5) holds the first read and
  * stays unedited; these hold the tenth. Polls are counted, never timed: each
  * `poll()` is one `POLL_MS` of fake time, so one more check.
@@ -432,8 +432,8 @@ describe('a check that keeps failing', () => {
   });
 
   it('after three failed checks paste-back says Not checked, not Checking…', async () => {
-    // TKT-075 clause 4. Two failures are still the first read's word — a check can fail once
-    // and answer on the next poll — and the third is not: by then "Still asking" is false.
+    // TKT-075 clause 4. Two failures are still the first read's word, a check can fail once
+    // and answer on the next poll, and the third is not: by then "Still asking" is false.
     failing('paste_readiness');
     await mount();
     await poll();
@@ -457,8 +457,8 @@ describe('a check that keeps failing', () => {
   });
 
   it('the reason is kept, not shown', async () => {
-    // Clause 6. The rejection's message reaches the log — once per streak, in the shape the
-    // clipboard panel's reader of the same command uses — and never the document.
+    // Clause 6. The rejection's message reaches the log, once per streak, in the shape the
+    // clipboard panel's reader of the same command uses, and never the document.
     failing('paste_readiness');
     await mount();
     await poll(NOT_CHECKED_AFTER - 1);
@@ -468,7 +468,7 @@ describe('a check that keeps failing', () => {
     );
     expect(pasteWarnings).toHaveLength(1);
     expect(pasteWarnings[0]?.[0]).toBe(
-      '[settings] paste_readiness unavailable — paste-back status unknown.',
+      '[settings] paste_readiness unavailable: paste-back status unknown.',
     );
     expect(pasteWarnings[0]?.[1]).toEqual(new Error('no backend'));
     expect(screen.queryByText(/no backend/)).not.toBeInTheDocument();
@@ -500,8 +500,8 @@ describe('a check that keeps failing', () => {
 
   it('the Accessibility row takes the same bound', async () => {
     // Clause 8, dispositioned: the row read `Checking…` for ever while the alert above it said
-    // why. It keeps its two buttons — they open System Settings, which is where a broken check
-    // is most often fixed — and stops claiming to be asking.
+    // why. It keeps its two buttons, they open System Settings, which is where a broken check
+    // is most often fixed, and stops claiming to be asking.
     failing('permissions_state');
     await mount();
     await poll();
@@ -538,7 +538,7 @@ describe('a check that keeps failing', () => {
   });
 
   it('a check still in flight keeps saying Checking…', async () => {
-    // Review focus 1: slow is not failing. Only a rejection counts — a `paste_readiness` that has
+    // Review focus 1: slow is not failing. Only a rejection counts, a `paste_readiness` that has
     // not settled after ten polls is still a request in flight, and `Checking…` is still true.
     invokeMock.mockImplementation((cmd: string) =>
       cmd === 'paste_readiness' ? new Promise(() => {}) : Promise.resolve(cmd === 'permissions_state' ? report : undefined),

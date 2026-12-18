@@ -1,11 +1,11 @@
 /**
  * The sheets boards open over the panel (design §3.5).
  *
- * - **`BoardPicker`** — "Add to board…" (`boards:add`) and "Remove from board…" (`boards:remove`),
+ * - **`BoardPicker`**: "Add to board…" (`boards:add`) and "Remove from board…" (`boards:remove`),
  *   which `boards/verbs.rs` names. The field narrows the boards; a board the clip is already on is
  *   marked ✓; typing a name no board has offers "New board 'x'", which makes it and adds to it. With
  *   clips marked (⇥) the sheet adds all of them, in one write.
- * - **`BoardNameSheet`** — a new board's name, or a board's new one.
+ * - **`BoardNameSheet`**: a new board's name, or a board's new one.
  *
  * Every write goes by id, and every refusal is Rust's sentence (`boards/commands.rs`).
  */
@@ -25,8 +25,8 @@ import { foldBoardName } from './sections';
 import './boards.css';
 
 /**
- * A keystroke the input method took — the ↵ that accepts a conversion, the ⎋ that closes the
- * candidate window — and so not the sheet's (`isImeKeystroke`, `src/ui/ime.ts`). Stopped here, at
+ * A keystroke the input method took, the ↵ that accepts a conversion, the ⎋ that closes the
+ * candidate window, and so not the sheet's (`isImeKeystroke`, `src/ui/ime.ts`). Stopped here, at
  * the field, so it reaches neither the sheet's ↵ nor `PanelSheet`'s ⎋, which would add to a board
  * named by half a word or close the sheet on the candidate window (bug hunt 040 #4).
  */
@@ -36,12 +36,12 @@ export function imeOwns(event: KeyboardEvent<HTMLElement>): boolean {
   return true;
 }
 
-/** The most characters a board's name keeps — `store::boards::NAME_MAX_CHARS`. */
+/** The most characters a board's name keeps: `store::boards::NAME_MAX_CHARS`. */
 export const BOARD_NAME_MAX_CHARS = 64;
 
 /**
  * `name` cut as Rust cuts it (`store::boards::clean_name`): at most 64 characters, between
- * graphemes. Not `maxLength`, which counts UTF-16 units — 32 emoji — and cuts through a family
+ * graphemes. Not `maxLength`, which counts UTF-16 units, 32 emoji, and cuts through a family
  * emoji's joiners.
  */
 export function capBoardName(name: string): string {

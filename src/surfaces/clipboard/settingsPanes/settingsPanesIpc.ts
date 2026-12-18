@@ -5,7 +5,7 @@
  *
  * **Every call sends an opaque id and nothing else.** No URL, bundle id or path ever crosses from
  * here: Rust looks the id up in the catalogue it read itself and writes the
- * `x-apple.systempreferences:` link — for ↵ and for ⌘C alike (design §8).
+ * `x-apple.systempreferences:` link, for ↵ and for ⌘C alike (design §8).
  */
 import type { SettingsPaneRow } from '@dibs/api/generated/SettingsPaneRow';
 import type { SettingsPanesReply } from '@dibs/api/generated/SettingsPanesReply';
@@ -17,7 +17,7 @@ export { cachedPaneIcon } from './paneIconCache';
 
 export type { SettingsPaneRow, SettingsPanesReply, SettingsPanesStatus };
 
-/** Where things stand — and a catalogue build, off the keystroke path, when one is due. */
+/** Where things stand, and a catalogue build, off the keystroke path, when one is due. */
 export function settingsPanesStatus(): Promise<SettingsPanesStatus> {
   return invoke<SettingsPanesStatus>('settings_panes_status');
 }
@@ -29,7 +29,7 @@ export function searchSettingsPanes(query: string, scoped: boolean, pane: string
   );
 }
 
-/** ↵: System Settings at the row — or, with `wholePane`, at the page's pane. */
+/** ↵: System Settings at the row, or, with `wholePane`, at the page's pane. */
 export function openSettingsPane(id: string, wholePane = false): Promise<void> {
   return invoke<void>('settings_panes_open', { id, wholePane });
 }
@@ -40,7 +40,7 @@ export function copySettingsPaneLink(id: string): Promise<void> {
 }
 
 /**
- * The pane's own icon as a `data:image/` URL, or `null` for the row's glyph — asked once per pane
+ * The pane's own icon as a `data:image/` URL, or `null` for the row's glyph, asked once per pane
  * for the life of the panel, as `launcherIpc.appIcon` asks once per application. Anything that is
  * not a `data:image/` URL is refused: it reaches an `<img src>`.
  */

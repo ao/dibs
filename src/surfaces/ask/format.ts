@@ -5,7 +5,7 @@ export function formatCount(n: number): string {
 
 /**
  * `text` as it goes between a pair of `"""` fences, unable to close them: three quotes become
- * two and a space — again, until none are left, because one pass made `"""""` into `"" """`, a
+ * two and a space, again, until none are left, because one pass made `"""""` into `"" """`, a
  * fence still. What follows a fence a clip closed would read as the user's own words.
  */
 export function unfence(text: string): string {

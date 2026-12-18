@@ -3,7 +3,7 @@
  *
  * Every colour here is a `tokens.css` custom property, or a `color-mix()`
  * derived from one. Nothing is a literal. That is not tidiness for its own
- * sake — it is the only way the light and dark palettes both stay correct
+ * sake, it is the only way the light and dark palettes both stay correct
  * without a second stylesheet, and it means a change to `--dibs-accent` moves the
  * syntax highlighting, the badges and the caret with it.
  *
@@ -20,12 +20,12 @@
  * The browser's default `body { margin: 8px }` plus `.dibs-root { height: 100vh }`
  * makes the panel 16px taller than the window that contains it, pushing the
  * footer past the bottom edge. In the shipped 640×480 Ask window
- * (`tauri.conf.json`) that clips the model name and the key hints clean off —
+ * (`tauri.conf.json`) that clips the model name and the key hints clean off,
  * the default case, not an edge case.
  *
  * Scoped to `[data-surface='ask']`, which `main.tsx` sets on `<html>`. A reset
  * this global really belongs in `tokens.css`, but that file is
- * orchestrator-owned, and the clipboard surface has the same latent bug — see
+ * orchestrator-owned, and the clipboard surface has the same latent bug, see
  * the stream report. The descendant selector is also what keeps the height
  * override winning over `.dibs-root`'s `100vh` no matter which stylesheet the
  * bundler emits first.
@@ -172,7 +172,7 @@ html[data-surface='ask'] #root { height: 100%; }
 .ask-chip-source { font-weight: 600; }
 .ask-chip-count { color: var(--dibs-fg-muted); font-variant-numeric: tabular-nums; }
 
-/* Not a warning colour by accident — a truncated attachment is the case where
+/* Not a warning colour by accident, a truncated attachment is the case where
  * what the chip says and what the user assumes diverge. */
 .ask-chip-warn { color: var(--dibs-danger); }
 
@@ -189,7 +189,7 @@ html[data-surface='ask'] #root { height: 100%; }
 }
 
 /* Detaching the context is the destructive half of the chip, so it colours on
- * approach — by pointer *or* by keyboard, which is the half that was missing. */
+ * approach, by pointer *or* by keyboard, which is the half that was missing. */
 .ask-chip-detach:hover,
 .ask-chip-detach:focus-visible { color: var(--dibs-danger); }
 
@@ -381,7 +381,7 @@ html[data-surface='ask'] #root { height: 100%; }
   cursor: default;
 }
 
-/* A row of the empty state is a real `<button>` and the whole point of the screen —
+/* A row of the empty state is a real `<button>` and the whole point of the screen,
  * it is what a first-time user presses. Hover said so; focus did not. */
 .ask-empty-row:hover,
 .ask-empty-row:focus-visible { background: var(--dibs-selected); }
@@ -399,7 +399,7 @@ html[data-surface='ask'] #root { height: 100%; }
  * The scroll region, and a real tab stop.
  *
  * `Thread` gives this `tabIndex={0}` so ⇥ reaches it and ↑/↓/⇞/⇟ scroll a long
- * answer without the composer having to give up focus — and it carried
+ * answer without the composer having to give up focus, and it carried
  * `outline: none`, so the one element in the surface a user can *deliberately* tab
  * to was the one with no focus state. Inset rather than outset, because the region
  * is flush with the panel's edges and an outset ring would be half-clipped.
@@ -652,7 +652,7 @@ a.ask-md-image { cursor: pointer; }
 .ask-history-meta { display: block; color: var(--dibs-fg-muted); font-size: var(--dibs-text-sm); }
 
 /*
- * ⌘M's provider headers — one per provider, each saying how it stands (`providerStatus`)
+ * ⌘M's provider headers, one per provider, each saying how it stands (`providerStatus`)
  * and offering the key verb it needs. Drawn in `List`'s header row (`.dibs-row-header`), so
  * they are labels of the models under them and never a selection.
  */
@@ -674,7 +674,7 @@ a.ask-md-image { cursor: pointer; }
   overflow-wrap: break-word;
 }
 
-/* The state as a word first and a colour second — "No key" reads without the red. */
+/* The state as a word first and a colour second: "No key" reads without the red. */
 .ask-provider-head[data-tone='missing'] .ask-provider-status,
 .ask-provider-head[data-tone='failed'] .ask-provider-status { color: var(--dibs-danger); }
 
@@ -738,7 +738,7 @@ a.ask-md-image { cursor: pointer; }
 }
 
 /* The only way to the model picker with a pointer, and the footer is where a
- * keyboard user ends up after the thread — so it rings. */
+ * keyboard user ends up after the thread, so it rings. */
 .ask-footer-model:hover,
 .ask-footer-model:focus-visible { color: var(--dibs-fg); }
 .ask-footer-model-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

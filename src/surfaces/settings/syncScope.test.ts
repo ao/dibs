@@ -1,8 +1,8 @@
 /**
  * Settings › Sync's checklist offers what Rust lets sync, and only that.
  *
- * `syncScope.ts` copies two facts from `src-tauri/src/sync/local.rs` — `NEVER_SYNCED` and the
- * ignored-apps pair — and these tests read that file, so a key Rust stops syncing cannot stay a
+ * `syncScope.ts` copies two facts from `src-tauri/src/sync/local.rs`, `NEVER_SYNCED` and the
+ * ignored-apps pair, and these tests read that file, so a key Rust stops syncing cannot stay a
  * choice here, and a choice here cannot name a setting Rust refuses.
  */
 import { describe, expect, it } from 'vitest';

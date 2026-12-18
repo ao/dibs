@@ -44,7 +44,7 @@ describe('stackBadge', () => {
   });
 
   it('renumbers from the cursor once draining has started', () => {
-    // `b` is next, so it is 1 — the number the user cares about is "how many
+    // `b` is next, so it is 1, the number the user cares about is "how many
     // more ⌘⇧V until this one", not the position it was marked in.
     expect(stackBadge(draining, 'b')).toBe(1);
     expect(stackBadge(draining, 'c')).toBe(2);

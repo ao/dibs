@@ -76,7 +76,7 @@ describe('what an import says it did', () => {
   it('each clause appears only when its count is not zero', () => {
     for (const [field, phrase] of CLAUSES) {
       expect(importSummary(report({ added: 1, [field]: 2 }))).toContain(phrase);
-      // With every other count set, and this one zero, the phrase is gone — unless another count
+      // With every other count set, and this one zero, the phrase is gone, unless another count
       // shares its clause (passwords and ignored apps are one sentence).
       const others = Object.fromEntries(CLAUSES.filter(([f, p]) => f !== field && p !== phrase).map(([f]) => [f, 2]));
       expect(importSummary(report({ added: 1, ...others, [field]: 0 }))).not.toContain(phrase);
@@ -189,8 +189,8 @@ describe('undoing an import', () => {
 
   it('names the panel’s ⌘Z only when clips went, and ;’s only when snippets did', () => {
     // Finding F3-7: a Clipy import whose clips were all already here brought only snippets, and both
-    // sentences said "⌘Z in the panel puts the clips back" — which restores some earlier delete or
-    // Clear — and the summary began "Removed 0 clips".
+    // sentences said "⌘Z in the panel puts the clips back", which restores some earlier delete or
+    // Clear, and the summary began "Removed 0 clips".
     const asked = undoQuestion(report({ snippetsAdded: 30 }), 7);
     expect(asked).toBe(
       "Remove the 30 snippets this import added? Snippets that were here before stay, and so do any you've hidden since. They wait in Deleted items, above, for 7 days, and ⌘Z in ; puts the snippets back, one at a time.",

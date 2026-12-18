@@ -3,13 +3,13 @@
  *
  * Maccy has ~60 preferences and this app has to reach parity with all of them
  * (spec §7.3). Sixty hand-written controls is where parity quietly dies, so
- * this surface is a loop over `SettingDef` — spec §5.3 — and adding a
+ * this surface is a loop over `SettingDef`, spec §5.3, and adding a
  * preference costs one appended entry in `src-tauri/src/settings/schema.rs`
  * and nothing here at all.
  *
  * Everything in this module is therefore *derivation*, never per-key data:
  * grouping, ordering, label prettying, search matching, and the `requires`
- * predicate. The two deliberate exceptions are `WARNING_KEYS` and `BLOCKS` — see
+ * predicate. The two deliberate exceptions are `WARNING_KEYS` and `BLOCKS`, see
  * their comments.
  *
  * The types mirror `SettingDefDto` / `setting_kind_to_json` in
@@ -48,7 +48,7 @@ export interface SettingDef {
  *
  * Not alphabetical, and not schema order: it runs from "what the app is" to
  * "what the app does", which is how System Settings reads. A section the
- * schema grows later still renders — it lands after these, in schema order —
+ * schema grows later still renders, it lands after these, in schema order,
  * so a new section is never invisible just because this list is stale.
  *
  * The one field's sources sit together after the keys that reach them: Search (answers, live
@@ -83,7 +83,7 @@ export const SECTION_ORDER: readonly string[] = [
  * inline and emphasised instead of hidden behind a disclosure.
  *
  * This is presentation metadata, not a default value, so it does not violate
- * "never hardcode a preference in a component" (AGENTS rule 7) — but it does
+ * "never hardcode a preference in a component" (AGENTS rule 7), but it does
  * belong in `SettingDef` as a `severity` field, and the stream report asks for
  * exactly that. Until then, one line per genuinely dangerous setting is the
  * honest version: each of these can silently stop the privacy gate from
@@ -101,12 +101,12 @@ const WARNING_KEYS: ReadonlySet<string> = new Set([
   'clipboard.clearHistoryOnQuit',
   // The one entry here whose risk is what it does *not* do. The panel's AppKit
   // sharing type keeps the window out of `screencapture` and legacy CoreGraphics
-  // and nothing else — WebRTC bypasses it (`00-meta/decisions.md`) — so the tooltip
+  // and nothing else, WebRTC bypasses it (`00-meta/decisions.md`), so the tooltip
   // is where a user learns the call they are on can still see the panel. Behind an
   // ⓘ that is a sentence nobody reads, and this control shipped with no tooltip at
   // all, which is exactly how its label came to be believed.
   'privacy.excludeFromScreenCapture',
-  // Commands run with Dibs's privacy grants — whatever the user allowed Dibs, a command
+  // Commands run with Dibs's privacy grants, whatever the user allowed Dibs, a command
   // can use too. That has to be read before the switch is on, not behind an ⓘ.
   'shell.enabled',
 ]);
@@ -124,7 +124,7 @@ export type SettingBlock = 'aiProviders' | 'syncFolder';
  *
  * `ai.defaultProvider` and `ai.defaultModel` mean nothing apart from the provider list they
  * choose from: four segments and a free-text field could not say which provider had a key,
- * offer the models a provider actually lists, or reach a key at all — the user could not
+ * offer the models a provider actually lists, or reach a key at all, the user could not
  * "see that i have an api key setup or not" (`AiProviders.tsx`). The settings stay schema
  * entries, validated and persisted like any other; only their drawing moves.
  *
@@ -198,7 +198,7 @@ function parseKind(raw: unknown): SettingKind | null {
  * Narrow the wire payload to `SettingDef[]`, dropping anything malformed.
  *
  * A kind this build does not understand is a *new renderer we owe the user*,
- * not a reason to blank the whole window — so unknown entries are skipped and
+ * not a reason to blank the whole window, so unknown entries are skipped and
  * named on the console, and the other 37 settings still work.
  */
 export function parseSchema(raw: unknown): SettingDef[] {
@@ -259,14 +259,14 @@ export function groupBySection(defs: readonly SettingDef[]): SettingSection[] {
  * Filter predicate for the search box: label, key, section and tooltip, all
  * tokens required.
  *
- * The key is in the haystack on purpose — "historySize" is how this setting is
+ * The key is in the haystack on purpose: "historySize" is how this setting is
  * discussed in the issue tracker and in the schema, so a user who knows the
  * key should not have to guess the prose label.
  *
  * The tooltip is in the haystack because leaving it out made a correct copy fix
  * unfindable. `privacy.excludeFromScreenCapture` was labelled "Hide window from
  * screen recording and sharing" and narrowed to "Hide the window from
- * screenshots, not from a shared screen", which is honest — the flag cannot keep
+ * screenshots, not from a shared screen", which is honest, the flag cannot keep
  * the recording half. "Recording" moved into the tooltip, and with the tooltip
  * out of the haystack a user searching Settings for the word they remember got
  * "no such setting". **A word a control's own copy uses must reach that
@@ -291,8 +291,8 @@ export function matchesQuery(def: SettingDef, query: string): boolean {
  *
  * Deliberately not bare `Boolean`, so a value of the wrong shape cannot reveal a
  * dependent control that does not apply. Rust's `get_settings` no longer sends a
- * hand-edited `"false"` for a bool — `Settings::effective` reports a bool override
- * that is not a bool as its default, which is what Rust honours — so the string
+ * hand-edited `"false"` for a bool, `Settings::effective` reports a bool override
+ * that is not a bool as its default, which is what Rust honours, so the string
  * branch matters only to a double that passes values through.
  */
 export function isTruthy(value: unknown): boolean {
@@ -338,7 +338,7 @@ export function asStringList(value: unknown): string[] {
 // ---------------------------------------------------------------------------
 
 /**
- * Word fixes for `humanize`. Acronyms only — anything longer belongs in the
+ * Word fixes for `humanize`. Acronyms only, anything longer belongs in the
  * schema's `label`, where translators can reach it.
  */
 const GLOSSARY: Record<string, string> = {
@@ -389,7 +389,7 @@ export function zeroMeansUnlimited(kind: SettingKind, key?: string): boolean {
 /**
  * The one `min: 0` int whose zero is a size, not "no limit": `sync.maxBlobBytes`. Sync keeps back
  * every clipboard type larger than it (`sync::local::content_of`, `f.size > max_blob_bytes`), so 0
- * sends no content at all — and a "No limit" box that stored 0 said the opposite of what it did.
+ * sends no content at all, and a "No limit" box that stored 0 said the opposite of what it did.
  */
 const ZERO_IS_A_SIZE: ReadonlySet<string> = new Set(['sync.maxBlobBytes']);
 

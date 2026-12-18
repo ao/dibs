@@ -1,12 +1,12 @@
 /**
- * `longText` — several lines of the user's own words (`ai.aboutMe`), with a live count against
+ * `longText`: several lines of the user's own words (`ai.aboutMe`), with a live count against
  * the limit Rust holds them to.
  *
  * - **↵ is a new line**, as in any text area; nothing here or above claims it, nor ⌘↵
  *   (`hub.test.tsx` holds that with Settings open over the panel).
- * - **Saved like a one-line text setting**: on blur, never per keystroke — `set_setting` is a
+ * - **Saved like a one-line text setting**: on blur, never per keystroke: `set_setting` is a
  *   synchronous, flushed write (`settings::store`). And when the field goes away still holding
- *   an edit — ⎋ closes Settings without a blur — so two thousand characters are not lost to it.
+ *   an edit, ⎋ closes Settings without a blur, so two thousand characters are not lost to it.
  * - **Counted as Rust counts**: code points, so an emoji is one, as `str::chars` makes it. Over the
  *   limit the count says so; the write is refused by Rust with its reason, beside the field.
  */

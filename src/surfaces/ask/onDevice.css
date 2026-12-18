@@ -64,7 +64,7 @@
   font-weight: 500;
 }
 
-/* A screen held until the state is known (`OnDeviceHold`): its section, empty, and not drawn — an
+/* A screen held until the state is known (`OnDeviceHold`): its section, empty, and not drawn, an
  * empty tinted frame would grow into the card. Transparent rather than `visibility: hidden` or
  * `hidden`, either of which would refuse the keyboard the hub hands Ask's off card on the way in
  * (`focusAsk`). */

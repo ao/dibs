@@ -12,7 +12,7 @@ const tooltip = (key: string): string => {
 };
 
 describe('the Storage budgets', () => {
-  it('say a clip on a board is spared as a pinned one is — every eviction budget skips both', () => {
+  it('say a clip on a board is spared as a pinned one is, every eviction budget skips both', () => {
     // `store::clips`: the count, age and byte walks all select `pinned = 0 AND NOT on_a_board`.
     for (const key of ['clipboard.historySize', 'clipboard.maxTotalBytes', 'clipboard.purgeAfterDays']) {
       expect(tooltip(key), key).toMatch(/on a board/u);
@@ -21,7 +21,7 @@ describe('the Storage budgets', () => {
 });
 
 describe('Ask AI’s switch', () => {
-  it('promises only what being off guarantees: no provider contacted, no key read — not that nothing you copy goes anywhere, which sync can', () => {
+  it('promises only what being off guarantees: no provider contacted, no key read, not that nothing you copy goes anywhere, which sync can', () => {
     const said = tooltip('ai.enabled');
     expect(said.startsWith('While this is off, no AI provider is contacted and no API key is read.')).toBe(true);
     expect(said).not.toContain('nothing you copy is sent anywhere');

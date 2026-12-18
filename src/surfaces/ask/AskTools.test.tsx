@@ -149,7 +149,7 @@ describe('@-chips', () => {
 
   it('reads every attached clip again at send, and leaves out one hidden since (#2)', async () => {
     // The bug hunt's #2, in the Ask tab: a chip's text was read once, when it was attached, and sent
-    // as read — so a clip hidden in between still went to the provider.
+    // as read, so a clip hidden in between still went to the provider.
     const composer = await ready();
     type(composer, 'what is the tracking number in @recent');
     fireEvent.keyDown(composer, { key: 'Enter' });

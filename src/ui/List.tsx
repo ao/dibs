@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 // The composition rule's one home, beside this primitive rather than in a surface: a
-// second copy of a keyboard rule is the thing that drifts — `ActionsPanel` had already
+// second copy of a keyboard rule is the thing that drifts: `ActionsPanel` had already
 // grown its own, and it was wrong (`TKT-063`).
 import { destructiveActivation, type DestructiveActivation } from './DestructiveConfirmation';
 import { isImeKeystroke } from './ime';
@@ -23,7 +23,7 @@ export interface ListProps<T> {
   getKey: (item: T, index: number) => string;
   ariaLabel?: string;
   /**
-   * Rows that label the options after them rather than being options — ⌘M's provider
+   * Rows that label the options after them rather than being options: ⌘M's provider
    * headers. ↑ ↓ step over them, ↵ and a click never activate one, and "option 3 of 12"
    * counts only options. A header may hold buttons of its own, and those keep their ↵.
    */
@@ -35,7 +35,7 @@ export interface ListProps<T> {
  * clipboard history, wrapping from the newest item to the oldest is
  * disorienting, and it makes "hold ArrowDown" unusable.
  *
- * Rows are compact (see `--dibs-row-height` in tokens.css), not large tiles —
+ * Rows are compact (see `--dibs-row-height` in tokens.css), not large tiles,
  * showing many items at once is a deliberate density choice, not an
  * oversight (spec §15.4).
  */
@@ -65,7 +65,7 @@ export function List<T>({
         const item = items[i];
         return item !== undefined && isHeader !== undefined && isHeader(item);
       };
-      // The nearest option in `step`'s direction, or — at either end — where selection is,
+      // The nearest option in `step`'s direction, or, at either end, where selection is,
       // clamped: selection stops at the last option rather than wrapping or landing on a
       // header.
       const next = (step: 1 | -1): number => {
@@ -108,7 +108,7 @@ export function List<T>({
   // In a layout effect, not a passive one: the handler closes over this render's rows, and React
   // runs a commit's passive effects in a later task than the commit (it yields to paint first).
   // Bound in `useEffect`, a key in between found no listener on a list that had just appeared,
-  // the previous rows' on rows that had just changed, and — on a list that had just gone — a
+  // the previous rows' on rows that had just changed, and, on a list that had just gone, a
   // listener still running its `onActivate`. A layout effect binds and unbinds inside the commit,
   // before anything can see the rows it is for.
   useLayoutEffect(() => {
@@ -151,7 +151,7 @@ export function List<T>({
             aria-selected={selected}
             // "option 3 of 12", not "option". This component was the fourth of
             // four list components and the only one announcing no position, so a
-            // VoiceOver user in the ⌘K verb panel heard no count at all — and it
+            // VoiceOver user in the ⌘K verb panel heard no count at all, and it
             // was the one component no test read, which is how it survived.
             // Counted here rather than taken as a prop: this list is never half of a
             // larger navigable sequence, which is the one thing `VirtualList`'s

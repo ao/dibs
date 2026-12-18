@@ -1,10 +1,10 @@
 /**
- * "That copy was too large to record" — the banner, and the silence when there is none.
+ * "That copy was too large to record", the banner, and the silence when there is none.
  *
  * TKT-057: a copy larger than the history's byte budget used to be stored and then deleted by
  * the eviction pass its own capture triggered, after that pass had deleted every other unpinned
  * clip. The row appeared and vanished and nothing was said. It is now refused up front
- * (`src-tauri/src/capture/limits.rs`) — which is only better if the user is told, because a copy
+ * (`src-tauri/src/capture/limits.rs`), which is only better if the user is told, because a copy
  * that is absent from the history looks exactly like a capture that never happened.
  *
  * The same shape as the hotkey banner (`AGENTS.md` §1.1): a Rust struct, a command, a banner
@@ -48,7 +48,7 @@ async function renderHub() {
 
 describe('a copy too large to record', () => {
   it('says so when the panel opens, naming the copy and the number that would keep it', async () => {
-    // The refusal happens while the panel is hidden — the user copied in another app — so
+    // The refusal happens while the panel is hidden, the user copied in another app, so
     // the panel has to ask on mount rather than rely on having heard the event.
     fake.captureRefusal = REFUSED;
     await renderHub();
@@ -84,7 +84,7 @@ describe('a copy too large to record', () => {
 
   it('can be dismissed, and dismisses the refusal it drew rather than whichever is newest', async () => {
     // The banner sends back the `id` it rendered, so a copy refused between the render and the
-    // click is not cleared unseen — not `at`, which two refusals in one second share. Rust's
+    // click is not cleared unseen, not `at`, which two refusals in one second share. Rust's
     // `LastRefusal::dismiss` keys on the same field.
     fake.captureRefusal = REFUSED;
     const user = await renderHub();

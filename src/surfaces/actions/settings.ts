@@ -3,7 +3,7 @@
  *
  * AGENTS.md rule 7: a preference is an entry in
  * `src-tauri/src/settings/schema.rs`, never a constant in a component. None of
- * the stack keys exist there yet — P3 is the first stream to need them — so they
+ * the stack keys exist there yet, P3 is the first stream to need them, so they
  * are named here in one place, read defensively, and listed in the stream report
  * for the orchestrator to append. When they land, this file needs no edit: the
  * fallback simply stops being used.
@@ -14,7 +14,7 @@
  * - `⇥` marks. One key, on the home row of the panel, because marking happens
  *   many times per stack.
  * - `⌥⌘V` joins with a separator.
- * - `⌘⇧V` pastes the next item — **not `⌘V`**. Grabbing the system paste key
+ * - `⌘⇧V` pastes the next item: **not `⌘V`**. Grabbing the system paste key
  *   app-wide is invasive and fails in ways users blame on the OS; one extra
  *   modifier buys never being the reason someone's `⌘V` feels broken.
  * - `⌘K` opens (and closes) this panel. In-panel rather than a global hotkey,
@@ -28,13 +28,13 @@
 export const ACTION_SETTINGS = {
   /** Hotkey. Opens the panel from a surface, and closes it from inside. */
   toggle: 'hotkey.actions',
-  /** Hotkey. `⇥` — mark the selected clip. */
+  /** Hotkey. `⇥`, mark the selected clip. */
   mark: 'hotkey.stack.mark',
-  /** Hotkey. `⌥⌘V` — join the stack with the separator. */
+  /** Hotkey. `⌥⌘V`, join the stack with the separator. */
   join: 'hotkey.stack.join',
-  /** Hotkey. `⌘⇧V` — paste the next item in the stack. */
+  /** Hotkey. `⌘⇧V`, paste the next item in the stack. */
   pasteNext: 'hotkey.stack.pasteNext',
-  /** Text. Escapes are interpreted — see `stacks.rs::unescape_separator`. */
+  /** Text. Escapes are interpreted, see `stacks.rs::unescape_separator`. */
   joinSeparator: 'stacks.joinSeparator',
   /** Bool. Shared with the clipboard panel. */
   showFooter: 'appearance.showFooter',
@@ -98,7 +98,7 @@ export function defaultActionSettings(): Record<string, unknown> {
 /**
  * The join separator, with escapes interpreted.
  *
- * Mirrors `unescape_separator` in `src-tauri/src/stacks.rs` — the same reason
+ * Mirrors `unescape_separator` in `src-tauri/src/stacks.rs`: the same reason
  * that function exists: a `SettingKind::Text` field is single-line, so "one
  * item per line" can only be typed as `\n`. An unrecognised escape keeps its
  * backslash rather than silently vanishing.

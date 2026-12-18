@@ -1,5 +1,5 @@
 /**
- * The footer's sync word — Sync ready, Synced, Syncing…, Sync paused, Sync waiting, Sync problem —
+ * The footer's sync word, Sync ready, Synced, Syncing…, Sync paused, Sync waiting, Sync problem,
  * with the detail on hover. "Sync ready" is the owner's ruling 1: on, and nothing from the history
  * leaves this Mac until another Mac joins; its hover says how to add one.
  *

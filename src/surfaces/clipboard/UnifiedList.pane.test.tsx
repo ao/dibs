@@ -95,7 +95,7 @@ describe('a bounded section', () => {
     expect(onTogglePane).toHaveBeenCalledWith(section);
   });
 
-  // Regression (final review M5): a double-click is two clicks, and each toggled — Kept folded and
+  // Regression (final review M5): a double-click is two clicks, and each toggled: Kept folded and
   // opened again, and the setting was written twice. Rows answer only the first click of a run
   // (`detail` 1); the header now does too, while the keyboard's press (`detail` 0) still counts.
   it('a_double_click_on_the_header_folds_it_once', () => {
@@ -149,7 +149,7 @@ describe('a bounded section', () => {
     expect(container.querySelectorAll('.dibs-hub-pane [role="option"]')).toHaveLength(20);
   });
 
-  // Regression: the same arithmetic, pure — a pane's hidden rows are no part of the scroll height.
+  // Regression: the same arithmetic, pure, a pane's hidden rows are no part of the scroll height.
   it('hidden_pane_rows_are_subtracted_from_the_slots_of_every_section_after_them', () => {
     const sections = [keptSection(20), { id: 'clips', title: 'Recent', rows: [] } as Section];
     expect(slotsHidden(sections)).toEqual([0, 18]);

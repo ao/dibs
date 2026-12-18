@@ -1,6 +1,6 @@
 /**
  * The Selection row, in the window: what was selected in the frontmost app when the panel opened,
- * at the top of All while Ask is on — and never the row a fresh panel's ↵ acts on.
+ * at the top of All while Ask is on, and never the row a fresh panel's ↵ acts on.
  *
  * `selection.test.ts` holds the placement and the cursor rule without a DOM; this holds the
  * assembled surface: when `ask_selection` is read (once per opening, fresh), that ↵ still pastes
@@ -48,7 +48,7 @@ const types = () => rows().map((row) => row.getAttribute('data-type'));
 const selected = () => rows().find((row) => row.getAttribute('aria-selected') === 'true');
 const card = () => screen.queryByRole('region', { name: 'Answer from Ask AI' });
 
-/** The panel shown, as Rust shows it — and the selection it read for this opening, landed. */
+/** The panel shown, as Rust shows it, and the selection it read for this opening, landed. */
 async function open(): Promise<void> {
   act(() => emitMock('surface:shown', { surface: 'clipboard' }));
   await waitFor(() => expect(types()[0]).toBe('selection'));
@@ -111,7 +111,7 @@ describe('the Selection row', () => {
     expect(selected()).not.toHaveAttribute('data-type', 'selection');
   });
 
-  it('goes when the panel hides, and is read afresh — once — on the next opening', async () => {
+  it('goes when the panel hides, and is read afresh, once, on the next opening', async () => {
     await renderHub();
     await open();
 
@@ -129,7 +129,7 @@ describe('the Selection row', () => {
   it('is read afresh on a show that had no hide before it, and replaces what was there', async () => {
     // The user clicked into another app and the hotkey brought the panel back: Rust shows it
     // again, sends `surface:shown` and no `surface:hidden`. Skipping that show as "the same
-    // opening" kept the first app's selection on the row — offered, one ↵ from being attached,
+    // opening" kept the first app's selection on the row, offered, one ↵ from being attached,
     // to a question about the second.
     await renderHub();
     await open();
@@ -175,7 +175,7 @@ describe('the Selection row', () => {
     expect(messages.at(-1)!.content).toContain('The quarterly numbers are up 12%.');
   });
 
-  /** ↑ until the Selection row has the cursor — a bounded count, not a clock. */
+  /** ↑ until the Selection row has the cursor, a bounded count, not a clock. */
   async function toSelection(user: UserEvent): Promise<void> {
     for (let i = 0; i < 6 && selected()?.getAttribute('data-type') !== 'selection'; i += 1) {
       await user.keyboard('{ArrowUp}');
@@ -184,7 +184,7 @@ describe('the Selection row', () => {
   }
 
   it('keeps a request typed before ↵ on it as the question of the card it opens (I5)', async () => {
-    // The integration hunt's I5: ↵ on the Selection row attached it and emptied the field — the
+    // The integration hunt's I5: ↵ on the Selection row attached it and emptied the field, the
     // request typed first, gone.
     const user = await renderHub();
     await open();
@@ -209,8 +209,8 @@ describe('the Selection row', () => {
   });
 
   it('takes the last opening’s selection off a composing card when the panel opens again (#10)', async () => {
-    // The bug hunt's #10: a show with no hide before it — the panel brought back from behind
-    // another app — gave the row the new app's selection, and left the old one on the card.
+    // The bug hunt's #10: a show with no hide before it, the panel brought back from behind
+    // another app, gave the row the new app's selection, and left the old one on the card.
     const user = await renderHub();
     await open();
     await user.keyboard('{Meta>}{Enter}{/Meta}'); // the newest clip, under the cursor
@@ -268,7 +268,7 @@ describe('the Selection row', () => {
     expect(document.querySelector('.dibs-hub-count')?.textContent).toBe('Nothing yet');
   });
 
-  it('is not read with its own switch off, or while capture is paused — Ask on all the same', async () => {
+  it('is not read with its own switch off, or while capture is paused: Ask on all the same', async () => {
     for (const [key, value] of [
       ['ai.readSelection', false],
       ['clipboard.capturePaused', true],

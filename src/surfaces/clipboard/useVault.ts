@@ -1,7 +1,7 @@
 /**
  * The vault in the field: its status, and the notes matching what is typed.
  *
- * Shaped like `useNotes` — debounced, sequence-guarded — with one difference that keeps it
+ * Shaped like `useNotes`, debounced, sequence-guarded, with one difference that keeps it
  * cheap for everyone without a vault: **nothing is searched until the status says there is a
  * vault to search.** A Mac with no Obsidian costs one `vault_status` per mount and nothing per
  * keystroke.
@@ -30,7 +30,7 @@ export interface UseVault {
   readonly hits: readonly VaultHit[];
   /** Open in Obsidian. */
   readonly open: (hit: VaultHit) => Promise<void>;
-  /** The note's link, copied — resolves to the link that was copied. */
+  /** The note's link, copied, resolves to the link that was copied. */
   readonly link: (hit: VaultHit) => Promise<string>;
 }
 
@@ -58,8 +58,8 @@ export function useVault(query: string, enabled: boolean, limit = 8): UseVault {
   }, []);
 
   const searchable = enabled && vaultSearchable(status);
-  // Re-run when the index changes under the same query — a note saved in Obsidian, or the
-  // first pass finishing — so the rows are never a pass behind.
+  // Re-run when the index changes under the same query, a note saved in Obsidian, or the
+  // first pass finishing, so the rows are never a pass behind.
   const notes = status?.notes ?? 0;
 
   useEffect(() => {

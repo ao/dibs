@@ -40,7 +40,7 @@ describe('the rules both doubles answer by', () => {
     expect(() => mockImageText([picture({ kind: 'text' })], 'shot', [], false)).toThrow('That clip is not a picture.');
   });
 
-  it('refuses a note of a picture from an app kept out of sync — and copies it', () => {
+  it('refuses a note of a picture from an app kept out of sync, and copies it', () => {
     const fromVault = [picture({ source: VAULT })];
     expect(() => mockImageText(fromVault, 'shot', ['com.work.vault'], true)).toThrow(
       'This image came from Vault, which you keep out of sync, and notes go to your other Macs when sync is on, so its text cannot become a note.',

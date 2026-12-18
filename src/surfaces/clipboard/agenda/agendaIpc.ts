@@ -1,7 +1,7 @@
 /**
  * Calendar and Reminders' calls into the core (`src-tauri/src/agenda/commands.rs`).
  *
- * **Every call sends the field's text, never a reminder's fields** — the title and the moment are
+ * **Every call sends the field's text, never a reminder's fields**: the title and the moment are
  * read out of the text in Rust when ↵ is pressed (`agenda`'s module docs), at the instant the row
  * was drawn: ↵ hands back the row's `stamp`, which Rust made and checks. The locale and the
  * clock style go with it, as they do for the answers row (`useAnswer.clockAndLocale`): they decide
@@ -24,7 +24,7 @@ export function agendaPreview(text: string): Promise<AgendaPreview | null> {
 }
 
 /**
- * ↵ on a row: Rust reads the row's text as the row read it — at the instant in its `stamp` — asks
+ * ↵ on a row: Rust reads the row's text as the row read it, at the instant in its `stamp`, asks
  * macOS the first time, and reads or writes. So ↵ acts on the moment the row said, even when the
  * clock has passed midnight or the hour since (`agenda::Agenda::run_previewed`).
  */
@@ -32,7 +32,7 @@ export function agendaRun(row: AgendaPreview): Promise<AgendaAnswer> {
   return invoke<AgendaAnswer>('agenda_run', { text: row.query, stamp: row.stamp, ...clockAndLocale() });
 }
 
-/** A read as you type — `null` unless `agenda.readAsYouType` is on and access was granted. */
+/** A read as you type: `null` unless `agenda.readAsYouType` is on and access was granted. */
 export function agendaPeek(text: string): Promise<AgendaAnswer | null> {
   return invoke<AgendaAnswer | null>('agenda_peek', { text, ...clockAndLocale() }).then((answer) => answer ?? null);
 }
@@ -47,7 +47,7 @@ export function agendaAccess(): Promise<AgendaAccessReport> {
   return invoke<AgendaAccessReport>('agenda_access');
 }
 
-/** System Settings › Privacy & Security, at Calendars or Reminders — `open_privacy_pane`'s enum. */
+/** System Settings › Privacy & Security, at Calendars or Reminders: `open_privacy_pane`'s enum. */
 export function openAgendaPrivacy(entity: AgendaEntity): Promise<void> {
   return invoke<void>('open_privacy_pane', { pane: entity === 'events' ? 'calendars' : 'reminders' });
 }

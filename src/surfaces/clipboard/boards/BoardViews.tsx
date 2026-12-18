@@ -1,6 +1,6 @@
 /**
- * How a board row looks: a command row's shape (`UnifiedList`'s `CommandRowBody`) — a glyph, the
- * name — with its count and its first clip's line trailing. Its first line is a clip's
+ * How a board row looks: a command row's shape (`UnifiedList`'s `CommandRowBody`), a glyph, the
+ * name, with its count and its first clip's line trailing. Its first line is a clip's
  * `previewText`, which for a hidden clip is its name (`store::boards`, census row C3).
  */
 import type { BoardRowData } from './sections';

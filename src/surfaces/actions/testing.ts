@@ -2,7 +2,7 @@
  * Test doubles for the ⌘K panel.
  *
  * Not a `*.test.ts` file, so vitest does not collect it. It builds the fixtures
- * the pure tests rank and the component tests render — deliberately tiny sets, so
+ * the pure tests rank and the component tests render, deliberately tiny sets, so
  * what a test is asserting stays visible instead of being buried in a registry of
  * twenty-odd real actions.
  *
@@ -38,7 +38,7 @@ export function makeAction(partial: Partial<ActionDescriptor> = {}): ActionDescr
  *
  * Duplicated from `clipboard/testing.ts` on purpose: importing another stream's
  * test helper would make this surface's tests fail when theirs changed shape,
- * and only two fields matter here — `kind` (which drives applicability) and
+ * and only two fields matter here: `kind` (which drives applicability) and
  * `previewText` (which the noun chip shows).
  */
 export function makeClip(partial: Partial<Clip> = {}): Clip {

@@ -1,8 +1,8 @@
 /**
  * The windowed `UnifiedList` (bug hunt 040 #7), from outside: what the re-check tried to break.
  *
- * jsdom lays nothing out, so the listbox's height and scroll offset are given here — the viewport
- * the list measures — and `ResizeObserver`, which jsdom lacks, is a fake that is told when the
+ * jsdom lays nothing out, so the listbox's height and scroll offset are given here, the viewport
+ * the list measures, and `ResizeObserver`, which jsdom lacks, is a fake that is told when the
  * listbox changes size, as WebKit tells the real one.
  */
 import { act, fireEvent, render } from '@testing-library/react';
@@ -70,7 +70,7 @@ function resizeTo(height: number) {
   });
 }
 
-/** The listbox scrolled to `top`, as WebKit would report it — jsdom keeps no scroll offset. */
+/** The listbox scrolled to `top`, as WebKit would report it, jsdom keeps no scroll offset. */
 function scrollTo(listbox: HTMLElement, top: number) {
   Object.defineProperty(listbox, 'scrollTop', { configurable: true, writable: true, value: top });
 }
@@ -93,7 +93,7 @@ afterEach(() => {
 });
 
 describe('Scenario: a long list follows the viewport it is in', () => {
-  it('When the panel is made taller, Then the rows the taller list shows are drawn — not blank stand-ins', () => {
+  it('When the panel is made taller, Then the rows the taller list shows are drawn, not blank stand-ins', () => {
     viewportHeight = 300;
     const { container } = draw([clipSection('clips', '', clips(1000))]);
     // Ten rows on screen, the overscan below them, and the cursor's neighbours.
@@ -136,7 +136,7 @@ describe('Scenario: a long list follows the viewport it is in', () => {
       expect(Number(at)).toBe(prefix === 'p' ? Number(n) + 1 : 80 + Number(n) + 1);
       expect(size).toBe(String(WINDOW_FROM));
     }
-    // The cursor's row — the very last — is drawn under its own header.
+    // The cursor's row, the very last, is drawn under its own header.
     expect(container.querySelector('[aria-selected="true"]')?.closest('[role="group"]')?.getAttribute('aria-label')).toBe('Clips');
     const stoodIn = [...listbox.querySelectorAll<HTMLElement>('.dibs-hub-standin')].reduce((h, el) => h + parseFloat(el.style.height), 0);
     expect(stoodIn + positions.length * ROW).toBe(WINDOW_FROM * ROW);

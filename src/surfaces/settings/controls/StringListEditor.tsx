@@ -1,5 +1,5 @@
 /**
- * `stringList` — add / remove editor.
+ * `stringList`: add / remove editor.
  *
  * Entries are chips rather than editable fields: every string list in the schema
  * holds an *identifier* (bundle IDs, pasteboard UTIs, regexps), and a half-typed
@@ -16,7 +16,7 @@ export interface StringListEditorProps {
   id: string;
   labelledBy: string;
   describedBy?: string | undefined;
-  /** Used for the add field's accessible name — the setting's own label. */
+  /** Used for the add field's accessible name, the setting's own label. */
   itemLabel: string;
   values: readonly string[];
   invalid?: boolean;

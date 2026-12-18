@@ -1,5 +1,5 @@
 /**
- * `int` — a number field that honours `min`/`max`, and that never shows a bare
+ * `int`: a number field that honours `min`/`max`, and that never shows a bare
  * `0` where zero means "no limit".
  *
  * `clipboard.historySize` has `min: 0` and `0` means unlimited (spec §15.5.1:
@@ -14,7 +14,7 @@
  * **Unticking "No limit" writes nothing.** It used to write the schema's default, and
  * where that default is `0` the fallback, `Math.max(min, 1)`, wrote **1**: one day on
  * "Remove items older than (days)", so the next capture purged every unpinned clip
- * older than yesterday — and one item on "Number of items to keep" once that defaulted
+ * older than yesterday, and one item on "Number of items to keep" once that defaulted
  * to unlimited. Where the default is a real limit (`maxTotalBytes`, 2 GiB) the write
  * was no safer: against a budget that counts the disk, it could remove clips on the
  * next copy with no question asked. A checkbox that reads as "let me set a number"
@@ -37,7 +37,7 @@ export interface NumberFieldProps {
   /** True when `0` means unlimited, from the schema's `min`. */
   zeroMeansUnlimited?: boolean;
   /**
-   * The schema default, offered as the placeholder when "No limit" is unticked —
+   * The schema default, offered as the placeholder when "No limit" is unticked,
    * never written for the user. `0` means the schema ships no limit to offer.
    */
   limitedDefault: number;
@@ -71,7 +71,7 @@ export function NumberField({
   const box = useRef<HTMLInputElement>(null);
 
   // Follow the stored value when it changes underneath us (another window, or a
-  // reload) — but not while the field is mid-edit, which is why this keys off
+  // reload), but not while the field is mid-edit, which is why this keys off
   // the value rather than every render. A new stored value also ends `choosing`:
   // the number the user committed has landed. In the render that brings it, not in
   // useEffect a task after its commit, where it put back the stored value over an
@@ -88,8 +88,8 @@ export function NumberField({
     if (choosing) input.current?.focus();
   }, [choosing]);
 
-  // A number typed and not yet committed when the field goes away — ⎋ closes Settings without a
-  // blur, and so does a press on the pane's title row (`TextField` says more) — is committed, by
+  // A number typed and not yet committed when the field goes away, ⎋ closes Settings without a
+  // blur, and so does a press on the pane's title row (`TextField` says more), is committed, by
   // the same rule as a blur: a whole number that differs from the stored one, else nothing.
   const latest = useRef({ draft, value, onCommit });
   latest.current = { draft, value, onCommit };
@@ -170,7 +170,7 @@ export function NumberField({
       {zeroMeansUnlimited && (
         // `mousedown` is cancelled so the field keeps focus: otherwise the click
         // blurs it first, the blur commits the empty field and re-ticks the box, and
-        // the click then un-ticks it again — a checkbox that could not be ticked.
+        // the click then un-ticks it again, a checkbox that could not be ticked.
         // Not `relatedTarget` on the blur: WebKit on macOS does not focus a checkbox
         // on click, so there the blur would name nothing.
         <label className="dibs-set-checkbox" onMouseDown={(e) => e.preventDefault()}>

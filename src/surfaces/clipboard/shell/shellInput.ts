@@ -1,10 +1,10 @@
 /**
- * What the text after the `!` chip asks for — pure, so each reading is a test.
+ * What the text after the `!` chip asks for, pure, so each reading is a test.
  *
  * | After the chip | Means                                                              |
  * |----------------|--------------------------------------------------------------------|
  * | (nothing)      | The commands run before: pinned first, then recent                 |
- * | `cd path`      | Move the folder chip — no process starts                           |
+ * | `cd path`      | Move the folder chip: no process starts                           |
  * | `| cmd`        | `cmd` with a clip as stdin: the one under the cursor, or the newest |
  * | anything else  | A command to run on ↵                                              |
  *
@@ -39,7 +39,7 @@ export function parseShellInput(text: string): ShellInput {
   const space = trimmed.search(/\s/);
   const head = space < 0 ? trimmed : trimmed.slice(0, space);
   const rest = space < 0 ? '' : trimmed.slice(space).trim();
-  // The command keeps its own text — inner newlines included — less the blanks around it.
+  // The command keeps its own text, inner newlines included, less the blanks around it.
   return { kind: 'command', command: text.trim(), head, rest };
 }
 
@@ -52,7 +52,7 @@ export function hasPlaceholder(command: string): boolean {
 
 /**
  * The command an alias stands for, with what was typed after the alias: into `{query}` when the
- * saved command has one (Rust fills and quotes it — `shell_expand`), else appended as arguments,
+ * saved command has one (Rust fills and quotes it: `shell_expand`), else appended as arguments,
  * so `gs -s` with `gs` = `git status` runs `git status -s`.
  */
 export function aliasCommand(saved: string, rest: string): { command: string; query: string } {

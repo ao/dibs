@@ -4,7 +4,7 @@
  * Two jobs (`DIBS-M55`). It makes the window **visible**: a deleted clip still occupies the disk
  * until its window ends, `clipboard.maxTotalBytes` deliberately does not count it, and nothing
  * else on screen says how much that is. And it makes the window **escapable**: a user who
- * deleted something so that it would be gone — a credential, a laptop about to change hands —
+ * deleted something so that it would be gone, a credential, a laptop about to change hands,
  * can erase every held clip now instead of waiting out the days.
  *
  * Not a schema entry, because it is not a preference: there is nothing to store, only a count
@@ -34,7 +34,7 @@ function heldTotal(held: DeletedItems): number {
 }
 
 /**
- * "3 deleted items (4 KiB)" — the count and the disk, which is what the button erases — and the
+ * "3 deleted items (4 KiB)", the count and the disk, which is what the button erases, and the
  * deleted boards and snippets beside them, which it erases too: "3 deleted items (4 KiB) and 1
  * deleted board". The bytes are the clips': a board or a snippet is a row.
  */
@@ -50,7 +50,7 @@ export function heldSummary(held: DeletedItems): string {
 
 /**
  * What ⌘Z reaches of it: the panel's ⌘Z the clips, and ⌘Z under the chip a deleted board or snippet
- * waits behind — named only where one is waiting.
+ * waits behind, named only where one is waiting.
  */
 function undoSentence(held: DeletedItems): string {
   const chips: string[] = [];

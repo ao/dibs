@@ -1,6 +1,6 @@
 /**
- * The Snippets chip's rows (design §4.2): the snippets `route.ts` found, then the offer to make one
- * — or, when nothing is found and no name can be made, the way out: search everything for what was
+ * The Snippets chip's rows (design §4.2): the snippets `route.ts` found, then the offer to make one,
+ * or, when nothing is found and no name can be made, the way out: search everything for what was
  * typed, `;` and all.
  */
 import type { Section } from '../rows';
@@ -13,10 +13,10 @@ export type SnippetRowData =
   /**
    * "New snippet…" (`name` empty) or "New snippet ;na". `firstOne` when there are no snippets at
    * all: someone who has never made one, an upgrader from 0.3.0 most likely, for whom a `;` typed
-   * first used to be searched for — the row says what is new (final hunt 040, upgrade #18).
+   * first used to be searched for, the row says what is new (final hunt 040, upgrade #18).
    */
   | { readonly kind: 'new'; readonly name: string; readonly firstOne?: boolean }
-  /** "Nothing in Snippets for 'x' — search everything (⌘1)", which searches for `;x`. */
+  /** "Nothing in Snippets for 'x', search everything (⌘1)", which searches for `;x`. */
   | { readonly kind: 'none'; readonly text: string };
 
 export interface SnippetRowItem {

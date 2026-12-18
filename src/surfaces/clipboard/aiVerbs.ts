@@ -1,12 +1,12 @@
 /**
  * The one-key verbs: **⌘⇧R** rewrite, **⌘⇧S** summarise, **⌘⇧T** translate, on the row under the
- * cursor in All — the decisions, without a DOM. `useFieldAsk.runVerb` streams the answer into the
+ * cursor in All, the decisions, without a DOM. `useFieldAsk.runVerb` streams the answer into the
  * field's card through `ask_verb`; this module says which keystroke is which verb and what it works
  * on.
  *
  * ## The chord
  *
- * ⌘⇧ and the **physical** key — `event.code` `KeyR`, `KeyS`, `KeyT` — and nothing else held. By
+ * ⌘⇧ and the **physical** key, `event.code` `KeyR`, `KeyS`, `KeyT`, and nothing else held. By
  * position, as every chord in Dibs is (AGENTS.md §2): the letter a key types depends on the
  * layout, and a chord that followed the letter would move on a Russian or a Dvorak keyboard. ⌘R
  * (a file row's reveal), ⌘T (the shell's Terminal), ⌥ and ⌃ chords are someone else's, so the
@@ -16,7 +16,7 @@
  *
  * The row under the cursor when it has text of its own: a clip (Rust reads its whole text, not
  * the 4 KiB preview this side holds), a Dibs note, a vault note (at the heading the search
- * matched), the Selection row. **A row with no text of its own refuses**, saying so — an image, a
+ * matched), the Selection row. **A row with no text of its own refuses**, saying so, an image, a
  * copied file, an application, an answer: what is in the field then is the search that found the
  * row (`saf` for Safari), and sending it would put a search word in front of a model as if the
  * user had written it. What is typed is the text only with no row under the cursor, or on the Ask
@@ -30,8 +30,8 @@
  * ## With Ask off
  *
  * A rewrite and a summary need a model, and with Ask off nothing reaches one: the key says so and
- * where Ask is turned on, and nothing is called. Translation is different — on macOS 26 Apple
- * translates on this Mac with no model at all — so it still goes to `ask_verb`, and Rust decides.
+ * where Ask is turned on, and nothing is called. Translation is different, on macOS 26 Apple
+ * translates on this Mac with no model at all, so it still goes to `ask_verb`, and Rust decides.
  */
 import type { AskVerb, AskVerbSource } from '../ask/types';
 import type { KeyEventLike } from './accelerator';
@@ -58,7 +58,7 @@ export function verbChord(event: KeyEventLike): AskVerb | null {
   return VERB_KEYS.find((entry) => entry.code === event.code)?.verb ?? null;
 }
 
-/** What a verb works on, and how the card names it — or why it cannot run. */
+/** What a verb works on, and how the card names it, or why it cannot run. */
 export type VerbTarget = { readonly source: AskVerbSource; readonly label: string } | { readonly refused: string };
 
 /** The verb's own word, for "Nothing to rewrite here." */
@@ -119,18 +119,18 @@ export function verbTarget(verb: AskVerb, row: Row | undefined, fieldText: strin
     default:
       return { refused: `There is no text on this row to ${word}.` };
   }
-  // On the Ask row, its question — the field without a forcing `? ` (`fieldIntent.askIntent`).
+  // On the Ask row, its question, the field without a forcing `? ` (`fieldIntent.askIntent`).
   const typed = row?.type === 'ask' ? row.ask.question.trim() : fieldText.trim();
   if (typed !== '') return { source: { kind: 'text', text: typed }, label: 'what you typed' };
   return { refused: `Nothing to ${word} here.` };
 }
 
-/** The verb's past participle — "summarised" — for the card's "only the first … were summarised". */
+/** The verb's past participle, "summarised", for the card's "only the first … were summarised". */
 export function verbDone(verb: AskVerb): string {
   return VERB_DONE[verb];
 }
 
-/** With Ask off: the sentence a rewrite or a summary says instead, or `null` — translate goes on. */
+/** With Ask off: the sentence a rewrite or a summary says instead, or `null`, translate goes on. */
 export function verbWhileAskIsOff(verb: AskVerb): string | null {
   if (verb === 'translate') return null;
   return `Ask AI is off, so nothing is ${VERB_DONE[verb]}. Settings › Ask turns it on.`;

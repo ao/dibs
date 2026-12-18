@@ -1,7 +1,7 @@
 /**
  * What's new, said where an upgrader meets it (final hunt 040, upgrade #18): in 0.3.0 a `;` typed
  * first was searched for; in 0.4.0 it opens Snippets. Someone with no snippets yet has never chosen
- * that, so the chip's "New snippet" row says so, and how to search for `;` as typed — a leading
+ * that, so the chip's "New snippet" row says so, and how to search for `;` as typed, a leading
  * space, the `?` sheet's "Search as typed".
  */
 import { render } from '@testing-library/react';
@@ -19,7 +19,7 @@ function newRow(snippets: readonly SnippetSummary[], text: string): SnippetRowIt
 }
 
 describe('the `;` chip for someone with no snippets yet', () => {
-  it('says `;` opens Snippets now, and that a leading space searches for it as typed — on `;` alone and on `;foo`', () => {
+  it('says `;` opens Snippets now, and that a leading space searches for it as typed, on `;` alone and on `;foo`', () => {
     for (const text of ['', 'foo']) {
       const { container, unmount } = render(<SnippetRowBody snippet={newRow([], text).snippet} />);
       expect(container.textContent).toContain('New in 0.4.0');

@@ -1,6 +1,6 @@
 /**
- * Settings › Storage › Screenshots stored twice: the user's decision of 2026-10-15 — offered here,
- * never automatic, asking first — over `store::reclaim`.
+ * Settings › Storage › Screenshots stored twice: the user's decision of 2026-10-15, offered here,
+ * never automatic, asking first, over `store::reclaim`.
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

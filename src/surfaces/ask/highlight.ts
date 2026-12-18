@@ -5,7 +5,7 @@
  * highlight.js) is 200KB–2MB of payload plus a WASM load, in a panel whose
  * entire promise is "under 300ms from keypress to blinking cursor" (spec §8.1).
  * What a chat answer needs is comments, strings, numbers and keywords told
- * apart — five token classes, not a parser. Anything more precise belongs in an
+ * apart, five token classes, not a parser. Anything more precise belongs in an
  * editor, not an overlay.
  *
  * Two properties matter more than coverage:
@@ -178,7 +178,7 @@ export function canHighlight(lang: string | undefined): boolean {
 
 /**
  * Tokenise `code` for display. Always returns spans whose `text` concatenates
- * back to exactly `code` — the block is a faithful copy of what the model said,
+ * back to exactly `code`, the block is a faithful copy of what the model said,
  * never a reformatting of it.
  */
 export function highlight(code: string, lang?: string): Span[] {

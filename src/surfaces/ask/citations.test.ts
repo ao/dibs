@@ -4,7 +4,7 @@ import { NOTE_LINK } from './links';
 
 describe('parseCitationHref', () => {
   // 0.5.1 moved Dibs's links to one scheme, and migration 13 rewrote the stored ones to it. Catches
-  // a parser left on another — every citation in a new answer would draw as a blocked link — and
+  // a parser left on another, every citation in a new answer would draw as a blocked link, and
   // one that reads a clip id under any scheme: 0.5.0's is one such, and an old link inside a clip's
   // copied text must stay text rather than become a chip (Review Focus 4).
   it('a dibs link opens its clip, and a link of any other scheme stays text', () => {

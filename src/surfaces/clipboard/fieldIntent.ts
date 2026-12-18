@@ -4,20 +4,20 @@
  *
  * ## Where the Ask row goes
  *
- * **Always last** — and first only when the user says so, with a leading `?`, a space and a word
+ * **Always last**, and first only when the user says so, with a leading `?`, a space and a word
  * (`? what is a monad`). Nothing else moves it: not the shape of the query, not what has or has
  * not matched yet.
  *
  * The first version promoted a question-shaped query with no strong match to the top, and a
  * review found why that cannot be done safely. The sources the decision read land at different
- * times — clips, then notes, latches and the calculator a debounce later — so after every
+ * times, clips, then notes, latches and the calculator a debounce later, so after every
  * keystroke there was a window with Ask at index 0 under a cursor nobody had moved, and ↵ there
  * *sent the query to a provider*. Pasting "what is 100 divided by 12" sent it instead of
  * pasting the answer the calculator was about to show. A row whose ↵ leaves the Mac has to be
  * where the user put the cursor, not where a guess put it.
  *
- * The force needs the space and the word so that text which merely *starts* with `?` — a pasted
- * query string, `?utm_source=…` — is a search like any other. The `?` and the space are not sent.
+ * The force needs the space and the word so that text which merely *starts* with `?`, a pasted
+ * query string, `?utm_source=…`, is a search like any other. The `?` and the space are not sent.
  *
  * With Ask AI off the row offers Ask instead of asking (`AskRow`), and is placed the same way.
  *
@@ -31,12 +31,12 @@
  * - **The phrase is there.** A query of three words or more, folded, occurs verbatim in a row's
  *   name or text. A one- or two-word hit is an ordinary search result, which is exactly what must
  *   not be sent along unasked.
- * - **A name the query covers.** Every content word of a name the user gave — a clip's label, a
- *   note's title — is in the query, and those words are at least half of the query's own. "my
+ * - **A name the query covers.** Every content word of a name the user gave, a clip's label, a
+ *   note's title, is in the query, and those words are at least half of the query's own. "my
  *   aws account id" against a clip named "AWS account ID"; not "the address of the eiffel tower"
  *   against a clip named "Address".
  * - **The query is latched** to a row on screen (`useQueryLatches`): the user chose that row for
- *   this exact query before. Only a latch whose row is shown counts — the hook keeps the last
+ *   this exact query before. Only a latch whose row is shown counts, the hook keeps the last
  *   query's answer until the next lands.
  *
  * Hidden clips can be strong (their text is their name by then) but are never attached.
@@ -46,7 +46,7 @@
  * `arrangeField` sorts the built sections: answers, then Ask if forced, then the results in
  * `rows.ts`'s own order (clips, notes, the vault, "by meaning", then applications and commands),
  * then Ask. A new kind of answer joins `ANSWER_SECTIONS`; a new kind of result needs nothing here
- * unless its rows should count as strong, which is one case in `rowName`/`rowText` — as the
+ * unless its rows should count as strong, which is one case in `rowName`/`rowText`, as the
  * vault's are.
  */
 import type { LatchedTarget } from '@dibs/api';
@@ -75,7 +75,7 @@ function stem(word: string): string {
 }
 
 /**
- * `?` — or `？`, or the Arabic `؟` — whitespace, then a word: the only thing that puts Ask first.
+ * `?`, or `？`, or the Arabic `؟`, whitespace, then a word: the only thing that puts Ask first.
  * The second group is what is asked.
  */
 const FORCED = /^[?？؟]\s+([\p{L}\p{N}][\s\S]*)$/u;
@@ -119,11 +119,11 @@ function sameWord(a: string, b: string): boolean {
 }
 
 /**
- * The name a user gave a row, if any — the string they are most likely to ask for it by.
+ * The name a user gave a row, if any, the string they are most likely to ask for it by.
  *
  * The one place to extend when a new row type should count as strong. A vault note's title is
  * its file name, which the user chose, so it is a name like a note's. A "by meaning" row is a
- * clip row (`rows.ts`), so it is strong by a clip's rules — though, being a match the words
+ * clip row (`rows.ts`), so it is strong by a clip's rules, though, being a match the words
  * missed, it rarely holds the phrase or the name.
  */
 function rowName(row: Row): string | null {
@@ -141,7 +141,7 @@ function rowName(row: Row): string | null {
 
 /**
  * A row's own text, as far as the webview holds it. For a vault note that is the one line the
- * search matched (`VaultHit.snippet`) — enough for "the phrase is there", which is the claim.
+ * search matched (`VaultHit.snippet`), enough for "the phrase is there", which is the claim.
  */
 function rowText(row: Row): string | null {
   switch (row.type) {
@@ -168,7 +168,7 @@ function nameCovered(name: string, questionWords: readonly string[]): boolean {
   return covered.length * 2 >= questionWords.length;
 }
 
-/** Whether this row is plainly what the query asks for — see the module comment. */
+/** Whether this row is plainly what the query asks for, see the module comment. */
 export function isStrongRow(row: Row, question: string): boolean {
   const name = rowName(row);
   const text = rowText(row);

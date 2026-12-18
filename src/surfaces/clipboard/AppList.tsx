@@ -1,15 +1,15 @@
 /**
- * Apps mode's list — "i want to be able to use it as a launcher as well".
+ * Apps mode's list: "i want to be able to use it as a launcher as well".
  *
  * The rows are the hub's own rows (`VirtualList`, `dibs-row`, 44px), not a second
  * list widget, because the point of collapsing the surfaces was that this stop
  * looking like a different app. It also keeps the keyboard honest: `VirtualList`
- * has no keymap of its own — the design system's `List` listens on the document
- * — so the hub's single keymap still owns ↑, ↓ and ↵ in this mode.
+ * has no keymap of its own, the design system's `List` listens on the document,
+ * so the hub's single keymap still owns ↑, ↓ and ↵ in this mode.
  *
  * Frecency order is Rust's (`actions/apps.rs`, `actions/ranking.rs`) and nothing
- * here reorders what arrives. What *is* local is the narrowing — `launcherIpc`'s
- * `filterApps` — because the whole list is in memory now and a keystroke over an
+ * here reorders what arrives. What *is* local is the narrowing, `launcherIpc`'s
+ * `filterApps`, because the whole list is in memory now and a keystroke over an
  * array in memory should not be an IPC round trip. The order inside each match tier
  * is still exactly the order Rust gave.
  */
@@ -31,14 +31,14 @@ export interface AppListProps {
    * Optional and `false` by default, because it is a claim: a caller that does not
    * know whether it has everything must not be able to assert that it does by
    * omitting a prop. The row it draws is the whole reason a bound is allowed to
-   * exist — the user asked for *all* the applications (`launcherIpc::BROWSE_LIMIT`).
+   * exist, the user asked for *all* the applications (`launcherIpc::BROWSE_LIMIT`).
    */
   readonly truncated?: boolean;
   readonly onSelect: (index: number) => void;
   readonly onActivate: (index: number) => void;
   /**
    * In the hub: drop the Apps chip and search everything for the query. With it, an empty match
-   * says "Nothing in Apps for 'x' — search everything (⌘1)" (`prefix.ts`, G8).
+   * says "Nothing in Apps for 'x', search everything (⌘1)" (`prefix.ts`, G8).
    */
   readonly onWiden?: () => void;
 }
@@ -85,10 +85,10 @@ export function AppList({
  * Outside the `VirtualList` rather than as its last row, and that is the point:
  * inside, it would be a `role="option"` the arrows could land on and ↵ could try to
  * launch. A list is a promise about what pressing ↵ does, and a row that is really a
- * footnote breaks it. `aria-live` is wrong too — nothing is updating — so this is an
+ * footnote breaks it. `aria-live` is wrong too, nothing is updating, so this is an
  * ordinary note that happens to sit under a listbox.
  *
- * Unreachable on any Mac measured so far (139 bundles against a bound of 2,000 — see
+ * Unreachable on any Mac measured so far (139 bundles against a bound of 2,000, see
  * `launcherIpc`'s header for how that count is taken, and why the "140" this once said
  * was five bundles too generous) and
  * written anyway, because the alternative to writing it is the silent cap the user
@@ -96,7 +96,7 @@ export function AppList({
  *
  * It said "Type to reach the rest" first, and that was worse than saying nothing:
  * `browseApps` runs once per mode entry and `filterApps` narrows the array it returned,
- * so typing cannot reach past the bound — measured, nine characters produce zero further
+ * so typing cannot reach past the bound, measured, nine characters produce zero further
  * `list_apps` calls. A silent cap is a defect the user has to discover; an instruction
  * that does nothing is one they *act on*. So the second sentence now says what the
  * narrowing actually is, which is also the honest answer to "why is my app missing".
@@ -115,7 +115,7 @@ function TruncationNotice() {
  *
  * Exported because `UnifiedList` draws the same row inside the mixed ⌘1 list. Sharing the
  * body rather than reimplementing it is what makes an application look identical whichever
- * list it appears in — two implementations would drift the first time one of them gained a
+ * list it appears in, two implementations would drift the first time one of them gained a
  * badge.
  */
 export function AppRowBody({ app }: { app: AppEntry }) {
@@ -127,7 +127,7 @@ function AppRow({ app }: { app: AppEntry }) {
     <div className="dibs-hub-approw">
       {/* `dibs-row-kind` is the one leading slot (`--dibs-icon`), so this mark occupies
           exactly the width a clip's kind glyph, a note's page and the calculator's
-          `=` occupy — the title column cannot jog as the kinds of row change. The
+          `=` occupy, the title column cannot jog as the kinds of row change. The
           drawn size is the slot's business too, which is why nothing here carries a
           `width`: see `.dibs-row-kind > .dibs-hub-appicon` in `clipboard.css`, which is also
           what keeps the glyph and the real icon in one box. */}
@@ -164,8 +164,8 @@ function AppRow({ app }: { app: AppEntry }) {
  *    first version of this comment was not: rows are keyed by the application id
  *    (`getKey={(i) => apps[i]?.id}` at the `VirtualList` below, `` `${row.type}:${row.id}` ``
  *    in `UnifiedList`), so a re-rank that puts a different application at index 2 is a
- *    different React element — it **unmounts** this instance and mounts a fresh one. That
- *    keying is what makes cross-row contamination — Safari's icon on Slack's row —
+ *    different React element, it **unmounts** this instance and mounts a fresh one. That
+ *    keying is what makes cross-row contamination, Safari's icon on Slack's row,
  *    structurally impossible, so `live` is *not* what prevents it and must not be
  *    advertised as if it were. What `live` does is drop a reply that resolves after the
  *    row is gone, which is an ordinary unmounted-`setState` and the reason the effect
@@ -181,7 +181,7 @@ function AppRow({ app }: { app: AppEntry }) {
  * class states `--dibs-icon` on **both** axes for the glyph and the picture alike
  * (`clipboard.css`), so the arriving icon occupies exactly the space the glyph was holding,
  * at every setting of the text dial. Sizing the picture and not the glyph is the obvious
- * version of this bug — and stating only one of the two axes is the version that actually
+ * version of this bug, and stating only one of the two axes is the version that actually
  * shipped, because the unstated one keeps `tokens.css`'s smaller glyph height and only the
  * `<img>` moves. The class on both elements is necessary and not sufficient; what pins it
  * is `appIcons.test.tsx` comparing the two computed boxes through the real cascade.
@@ -198,8 +198,8 @@ function AppIcon({ app }: { app: AppEntry }) {
   useEffect(() => {
     let live = true;
     const held = cachedAppIcon(app.id);
-    // Not `setSrc(null)`. `app.id` can change without a remount — `AppRowBody` is
-    // exported and `appIconStale.test.tsx` does exactly that — so this still has to
+    // Not `setSrc(null)`. `app.id` can change without a remount, `AppRowBody` is
+    // exported and `appIconStale.test.tsx` does exactly that, so this still has to
     // reset, but resetting to the held answer rather than to nothing is what stops a
     // known icon blinking off and on.
     setSrc(held ?? null);
@@ -248,7 +248,7 @@ interface AppsEmptyProps {
 }
 
 /**
- * Every reason the list can be empty, told apart — the same discipline the clip
+ * Every reason the list can be empty, told apart, the same discipline the clip
  * list uses, and for the same reason: "nothing matches" and "the launcher is not
  * in this build" look identical otherwise, and only one of them is the user's to
  * fix.
@@ -275,12 +275,12 @@ interface AppsEmptyProps {
  *
  * ## What the two query-shaped states mean now the fallback exists
  *
- * Both got *stronger* rather than weaker, and neither needed new copy — which is the
+ * Both got *stronger* rather than weaker, and neither needed new copy, which is the
  * only reason there are still four branches here and not five.
  *
  * `loading` now also covers "the local tiers missed and Rust's ranked answer for this
  * query is still in flight" (`useLauncher`'s `fallbackPending`). That is the same claim
- * `loading` always made — the list does not know yet — so "Finding your applications…"
+ * `loading` always made, the list does not know yet, so "Finding your applications…"
  * is literally what is happening, and the `loading`-before-`query` order is what stops
  * a false absence flashing up for ~60 ms and then being replaced by Photoshop. The
  * branch order is therefore load-bearing for a second, independent reason now.
@@ -313,7 +313,7 @@ function AppsEmpty({ error, loading, query, onWiden }: AppsEmptyProps) {
   if (query.trim() === '') {
     // Settled, and genuinely none. Two causes, and the copy names both rather than
     // guessing: the search paths found nothing, or launching is switched off. This
-    // component cannot read `launcher.enabled` and should not learn how — the one
+    // component cannot read `launcher.enabled` and should not learn how, the one
     // place that answers both questions is the pane that owns them.
     return (
       <div className="dibs-empty">

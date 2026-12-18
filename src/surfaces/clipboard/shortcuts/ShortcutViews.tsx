@@ -1,12 +1,12 @@
 /**
  * How a shortcut looks in the list, and the card its output lands in.
  *
- * The row is a command row's shape (`UnifiedList`'s `CommandRowBody`) — a glyph, the name — because
+ * The row is a command row's shape (`UnifiedList`'s `CommandRowBody`), a glyph, the name, because
  * a shortcut is the same kind of thing to a user: a named thing you run. When the field holds the
  * whole name and more, the row says what ↵ will hand over, so the input is seen before it is sent.
  *
  * The card is the field's answer card's frame (`FieldAnswerCard`, `fieldAsk.css`), so a shortcut's
- * output and an AI answer read as the same kind of thing — something to paste — and every hint it
+ * output and an AI answer read as the same kind of thing, something to paste, and every hint it
  * draws is a key that does that on this card now.
  */
 import type { ShortcutRow } from './shortcutsIpc';
@@ -34,7 +34,7 @@ export function ShortcutRowBody({ shortcut }: { readonly shortcut: ShortcutRow }
 }
 
 /**
- * What each key does on the card now — never a key that would not. While it runs, only ⌘.: ↵ and
+ * What each key does on the card now, never a key that would not. While it runs, only ⌘.: ↵ and
  * ⎋ are the panel's. Detached and not chosen, ↑ from the top row chooses it; chosen, or never
  * detached, ↵ pastes and ⌘C copies.
  */
@@ -107,7 +107,7 @@ export function ShortcutCard({ card }: { readonly card: Card }) {
   );
 }
 
-/** The panel footer's hints while the card holds ↵ — the card's own, nothing else ([`holdsKeys`]). */
+/** The panel footer's hints while the card holds ↵, the card's own, nothing else ([`holdsKeys`]). */
 export function ShortcutCardHints({ card }: { readonly card: Card }) {
   return (
     <span className="dibs-hub-hints">

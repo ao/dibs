@@ -1,8 +1,8 @@
 /**
  * A delete you can take back (`DIBS-M55`), as the assembled panel shows it.
  *
- * The window itself — that a deleted clip keeps its row and its files, that the purge erases
- * both, that a hidden clip is never held — is asserted in `src-tauri/src/store/trash.rs`. This
+ * The window itself, that a deleted clip keeps its row and its files, that the purge erases
+ * both, that a hidden clip is never held, is asserted in `src-tauri/src/store/trash.rs`. This
  * file asserts the half only the surface can show: that the user is told how to undo, that the
  * row comes back where it was without the list being refetched, and that ⌘Z shares the search
  * field without stealing its typing.
@@ -216,7 +216,7 @@ describe('⌘Z and the search field', () => {
     expect(await screen.findByText('Nothing deleted to put back.')).toBeInTheDocument();
   });
 
-  it('leaves ⌘⇧Z alone — redo is the field’s', async () => {
+  it('leaves ⌘⇧Z alone: redo is the field’s', async () => {
     const user = await renderSurface([ONE, TWO]);
     await deleteSelected(user);
     const event = new KeyboardEvent('keydown', {
@@ -246,7 +246,7 @@ describe('the window outlives the panel', () => {
     expect(screen.getAllByRole('option')).toHaveLength(1);
     expect(pressUndo()).toBe(true);
 
-    // No remembered place in a fresh panel, so this one is a refetch — and still correct.
+    // No remembered place in a fresh panel, so this one is a refetch, and still correct.
     await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2));
   });
 
@@ -284,7 +284,7 @@ describe('after a clear', () => {
   });
 
   it('reloads the list when a ⌘Z puts back more than a page, which the reply answers with a count', async () => {
-    // A ⌘Z of a Clear of 100,000 clips answered with every one of them — 54.6 MB of JSON — and
+    // A ⌘Z of a Clear of 100,000 clips answered with every one of them, 54.6 MB of JSON, and
     // merged them into the list one by one (the verifier). More than a page back is now the
     // count alone (`store::trash::UNDO_PAGE`), and the list's first page is fetched again.
     const many = Array.from({ length: 250 }, (_, i) =>
@@ -521,7 +521,7 @@ describe('the tray’s Clear history…', () => {
 
   it('closes Settings first, so the question is not asked underneath it', async () => {
     // Settings is drawn at z-index 40 and a sheet at 25. Raised under an open pane, the
-    // confirmation was out of sight while its "Clear unpinned" held the keyboard — so the next
+    // confirmation was out of sight while its "Clear unpinned" held the keyboard, so the next
     // ↵ or Space cleared the history without the user ever seeing the question.
     const user = await renderSurface([ONE]);
     await user.keyboard('{Meta>},{/Meta}');
@@ -563,7 +563,7 @@ describe('an erase on quit that was cut short', () => {
   it('is said once, when the panel first opens after the launch that finished it', async () => {
     // At logout macOS can end Dibs part-way through "Clear history when Dibs quits"; the
     // next launch finishes the erase before capture starts (`trash::finish_pending_forget`).
-    // Without a word on screen the user would see an empty history and not know why — or,
+    // Without a word on screen the user would see an empty history and not know why, or,
     // before that fix, a full one.
     fake.forgetNotice = 3;
     await renderSurface([]);

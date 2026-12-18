@@ -1,5 +1,5 @@
 /**
- * Whether a question is about the user's own things — what they copied, saved or wrote — which
+ * Whether a question is about the user's own things, what they copied, saved or wrote, which
  * is when Ask, with look-ups off, offers once to turn them on (`LookupOffer`).
  *
  * Deterministic and narrow, like every parser on this side of the model: past-tense "I copied",

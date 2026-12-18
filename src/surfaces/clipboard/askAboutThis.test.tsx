@@ -1,12 +1,12 @@
 /**
- * "Ask AI about this" hands Ask the clip it ran on — from every row that offers it.
+ * "Ask AI about this" hands Ask the clip it ran on, from every row that offers it.
  *
  * Reported in 0.2.1: "I select a clip, go to actions, select 'Ask AI about this'. It doesn't
  * populate the AI tab with the clip, it only takes me there."
  *
  * The verb names a view (`ActionResult::Reveal { view: "ask" }`) and the host turns the clip id
- * into Ask's `seededContext`. It did that by looking the id up in `clips` — `useClips`' page,
- * the word search — and All draws clip rows from a second source as well: the "by meaning"
+ * into Ask's `seededContext`. It did that by looking the id up in `clips`, `useClips`' page,
+ * the word search, and All draws clip rows from a second source as well: the "by meaning"
  * group (`useMeaning`, on by default as `recall.semantic`). A row from there is not in `clips`,
  * so the lookup missed, nothing was handed over, and Ask opened empty. The same lookup sat
  * under the other views a verb reveals, so a row found by meaning could not be piped into a
@@ -38,7 +38,7 @@ import {
 } from './shell/surfaceFake';
 import { titleFromText } from './vaultIpc';
 
-/** `CmdOrCtrl` as the parser resolves it here — Control under jsdom, Command on the Mac. */
+/** `CmdOrCtrl` as the parser resolves it here: Control under jsdom, Command on the Mac. */
 const PRIMARY: 'Meta' | 'Control' = parseAccelerator('CmdOrCtrl+A')?.meta ? 'Meta' : 'Control';
 /** `hotkey.actions`, as shipped: `CmdOrCtrl+K`. */
 const ACTIONS_CHORD = `{${PRIMARY}>}[KeyK]{/${PRIMARY}}`;
@@ -85,7 +85,7 @@ function overlay(): HTMLElement | null {
   return document.querySelector('.dibs-actions-root[data-variant="overlay"]');
 }
 
-/** The rows of the panel's own list — not the overlay's. */
+/** The rows of the panel's own list, not the overlay's. */
 function rows(): HTMLElement[] {
   return screen.getAllByRole('option').filter((option) => !overlay()?.contains(option));
 }
@@ -134,11 +134,11 @@ async function runVerb(user: UserEvent, title: string, open: string = '{ArrowRig
 
 /**
  * What Ask will send as the question's subject: the chip under the composer, opened.
- * `null` when no chip is drawn — Ask holding nothing, which is the reported bug.
+ * `null` when no chip is drawn: Ask holding nothing, which is the reported bug.
  */
 async function askSubject(user: UserEvent): Promise<string | null> {
   await waitFor(() => expect(currentMode()).toBe('ask'));
-  // Past every effect the switch sets off — the arrival, the providers, the recents.
+  // Past every effect the switch sets off, the arrival, the providers, the recents.
   await new Promise((resolve) => setTimeout(resolve, 50));
   const chip = screen.queryByTitle('Show exactly what will be sent');
   if (chip === null) return null;
@@ -170,7 +170,7 @@ describe('"Ask AI about this" attaches the clip it ran on', () => {
 
   it('in All, from a row found by meaning', async () => {
     // The reported bug. Something typed; the clip the user wants is one the words missed and
-    // meaning found, under "By meaning" — a row `clips` never holds.
+    // meaning found, under "By meaning", a row `clips` never holds.
     fake.meaning = { matches: [{ clip: MEANT, score: 0.02, why: ['meaning'] }], filters: [] };
     const user = await renderPanel();
     await typeSettled(user, 'restart api');
@@ -182,7 +182,7 @@ describe('"Ask AI about this" attaches the clip it ran on', () => {
   });
 
   it('never sends the clip once it is hidden after it was handed over, in the same opening', async () => {
-    // The re-check: the clip went to Ask as text alone, so nothing could read it again at ↵ — hidden
+    // The re-check: the clip went to Ask as text alone, so nothing could read it again at ↵, hidden
     // in the list behind the Ask tab (⌥S), it went with the next question. The host now hands its
     // id over, and Ask reads it again.
     const user = await renderPanel();
@@ -257,7 +257,7 @@ describe('the other views a verb reveals, on a row found by meaning', () => {
     expect(within(dialog).getByLabelText('Title')).toHaveValue(titleFromText(MEANT.previewText));
   });
 
-  it('"Paste as quote with link" pastes that clip — it goes by id, and always did', async () => {
+  it('"Paste as quote with link" pastes that clip, it goes by id, and always did', async () => {
     fake.actions = [...fake.actions, { id: 'recall.pasteQuote', title: 'Paste as quote with link', kind: 'clip' }];
     fake.actionResult = { type: 'reveal', view: 'pasteQuote' };
     const user = await onMeantRow();
@@ -294,7 +294,7 @@ describe('the other views a verb reveals, on a row found by meaning', () => {
     });
 
     it('and goes when that clip is deleted, though it is not in the word search', async () => {
-      // The viewer's own promise — "a clip deleted underneath it takes the viewer with it" —
+      // The viewer's own promise, "a clip deleted underneath it takes the viewer with it",
       // kept for a clip `useMeaning` holds, which does not hear of a delete itself.
       fake.actionResult = { type: 'reveal', view: 'image' };
       const user = await renderPanel();
@@ -371,7 +371,7 @@ describe('naming a row found by meaning (⌥R)', () => {
   });
 
   it('saves nothing when the name is left as it was', async () => {
-    // `commitRename` skips the round trip for an unchanged name — by finding the clip, which it
+    // `commitRename` skips the round trip for an unchanged name, by finding the clip, which it
     // also did in `clips` alone, so a meaning row's unchanged name went to Rust and toasted.
     const user = await onMeantRow();
     await user.keyboard('{Alt>}[KeyR]{/Alt}');

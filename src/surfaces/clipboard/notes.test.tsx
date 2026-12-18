@@ -1,5 +1,5 @@
 /**
- * Notes mode — the list, the editor, and the autosave that makes leaving safe.
+ * Notes mode, the list, the editor, and the autosave that makes leaving safe.
  *
  * Its own file rather than more of `hub.test.tsx`, because the interesting claims
  * here are not about which mode is showing. They are about **not losing what the
@@ -152,7 +152,7 @@ describe('writing a note', () => {
     expect(saves).toBeLessThan('deploy at four'.length);
   });
 
-  it('⌥N names it — and is not swallowed by the tilde dead key', async () => {
+  it('⌥N names it, and is not swallowed by the tilde dead key', async () => {
     // The reported bug, one level up from `isImeKeystroke`: ⌥N on a US Mac layout is
     // the tilde dead key, so a keymap that bails on `isComposing` sends the chord to
     // the field and the user gets a `˜` instead of a rename.
@@ -210,7 +210,7 @@ describe('writing a note', () => {
   });
 
   it('⌘Q a moment after typing still saves the last words', async () => {
-    // The autosave waits 400 ms after the last keystroke, and quitting ends the process — so a
+    // The autosave waits 400 ms after the last keystroke, and quitting ends the process, so a
     // ⌘Q inside that window took the tail of the note with it. The save has to be on its way
     // before the quit is asked for.
     const user = await renderNotes();
@@ -309,12 +309,12 @@ describe('writing a note', () => {
 
     act(() => emitMock('surface:hidden', { surface: 'clipboard' }));
     // Sent in turn (`notesIpc`, final hunt 040 #1): once the note commands asked before it have
-    // answered — none are waiting here — which is a few microtask turns, never a timer.
+    // answered, none are waiting here, which is a few microtask turns, never a timer.
     await act(async () => {
       for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
     });
 
-    // At once is within the hide itself, before the autosave's 400 ms could come round — said
+    // At once is within the hide itself, before the autosave's 400 ms could come round, said
     // without a clock. It was a 200 ms waitFor: a wall-clock bound, which a loaded machine can
     // miss and no test here may rely on.
     expect(lastSave()).toMatchObject({ body: 'hidden away' });
@@ -355,7 +355,7 @@ describe('writing a note', () => {
     await waitFor(() => expect(document.activeElement).toBe(body()));
 
     // Another surface deleted it. `update_note` answers `null`, which is a race
-    // rather than a failure — but silence would look like a successful save of a note
+    // rather than a failure, but silence would look like a successful save of a note
     // that no longer exists.
     fake.notes = [];
     await user.type(body(), 'into the void');

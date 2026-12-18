@@ -2,7 +2,7 @@
  * Pin, name and hide go to Rust one at a time, in the order the keys asked (final hunt 040 #3).
  *
  * The three run off the main thread since 0.4.0. Two in flight can finish in either order, and a
- * pin and a name are not independent — naming pins (`store::clips::set_label`) — so ⌥P then a name
+ * pin and a name are not independent, naming pins (`store::clips::set_label`), so ⌥P then a name
  * could land as name-then-unpin: a named clip the next 999 copies evict. And ⌥P twice was two
  * toggles that each read the clip unpinned: pinned twice, never unpinned. So each waits for the
  * one before it to answer, answered or refused.
@@ -47,7 +47,7 @@ describe('Scenario: clip edits are sent in turn', () => {
     expect(callsTo('set_clip_secret')).toHaveLength(0);
     release();
     await unpin;
-    // Unpinned first, then named — and naming pins, so the name is safe from eviction.
+    // Unpinned first, then named, and naming pins, so the name is safe from eviction.
     expect((await named).pinned).toBe(true);
     await hidden;
     expect(fake.calls.map((c) => c.cmd).filter((cmd) => cmd !== 'list_clips')).toEqual([

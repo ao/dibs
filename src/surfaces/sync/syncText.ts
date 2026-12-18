@@ -6,15 +6,15 @@
  * Pure so the words are tested once, here, and the components only place them. The rules, from
  * AGENTS.md §1.1 and `DIBS-M71` criterion 4:
  *
- * - a problem names what is wrong AND what to do, and the remedy is never "turn sync off" — that is
+ * - a problem names what is wrong AND what to do, and the remedy is never "turn sync off", that is
  *   abandoning the feature under another name;
  * - nothing says "synced" while anything is still on its way, and nothing says "problem" for a
  *   download in flight, or for a change that only waits for room on a board;
  * - READY IS SAID AS READY (the owner's ruling 1 of 2026-10-29): until another of the user's Macs
- *   joins, nothing from the history leaves this Mac, and every surface says so in those words —
+ *   joins, nothing from the history leaves this Mac, and every surface says so in those words,
  *   never "Synced", which would read as "already in iCloud";
- * - why sync is not running although it is on (`status.notice`) reaches the screen — Settings'
- *   headline, and the footer's word and hover — never only the log (upgrade-sync-ux #5).
+ * - why sync is not running although it is on (`status.notice`) reaches the screen, Settings'
+ *   headline, and the footer's word and hover, never only the log (upgrade-sync-ux #5).
  */
 import type { SyncNote, SyncProblem, SyncProvider, SyncState, SyncStatusView } from './types';
 import { ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS } from '../clipboard/boards/eraseCopy';
@@ -42,8 +42,8 @@ export function publishingOf(status: SyncStatusView): Publishing {
 }
 
 /**
- * A change from another Mac that waits here — for room on a board at its cap, or for a name another
- * board here still holds — and is applied when that changes (s4-recheck b). Not a failure: shown as
+ * A change from another Mac that waits here, for room on a board at its cap, or for a name another
+ * board here still holds, and is applied when that changes (s4-recheck b). Not a failure: shown as
  * what it is, never as "Sync problem". Proposed to Rust as `Problem::Waiting { count, why }`.
  */
 export interface WaitingProblem {
@@ -99,7 +99,7 @@ export function isReady(status: SyncStatusView): boolean {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * The footer's word. `null` when sync is off, and when it is on with iCloud Drive off — an
+ * The footer's word. `null` when sync is off, and when it is on with iCloud Drive off, an
  * indicator for a feature that cannot run here is noise; Settings says why.
  */
 export function footerWord(status: SyncStatusView): string | null {
@@ -155,8 +155,8 @@ function plural(n: number, one: string, many: string): string {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`;
 }
 
-/** What Ready means, in one place: every surface says the same. Either way round — another Mac
- * joining this one, or this one typing another's code under Join (`ADD_A_MAC`) — and alone with
+/** What Ready means, in one place: every surface says the same. Either way round, another Mac
+ * joining this one, or this one typing another's code under Join (`ADD_A_MAC`), and alone with
  * the copy kept in the folder (`sync.backup`): "until another of your Macs joins it" contradicted
  * the Join advice beside it (the re-check's #21). */
 export const READY_SENTENCE = 'Nothing from your history leaves this Mac until it syncs with another of your Macs, or you keep a copy in the sync folder.';
@@ -272,7 +272,7 @@ function reachAgain(provider: SyncProvider | null): string {
   }
 }
 
-/** Two copies writing as one Mac: one of them stops — never "Erase synced data", which ends sync on
+/** Two copies writing as one Mac: one of them stops, never "Erase synced data", which ends sync on
  * every Mac (the final hunt's item 6; the providers re-check's #6). */
 const TWO_WRITERS_REMEDY = "Sync Dibs from one of them only: quit the other copy, or turn sync off in it. Don't choose Erase synced data: it stops sync on every Mac.";
 
@@ -291,7 +291,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
           'If one of your Macs syncs here with another code, type the recovery code its Settings › Sync shows under Join. Files left from an erased synced copy go when the Mac that wrote them next syncs.',
       };
     case 'diskFull':
-      // ENOSPC, and EDQUOT — a share's or a provider volume's quota (the final round's L9).
+      // ENOSPC, and EDQUOT, a share's or a provider volume's quota (the final round's L9).
       return {
         sentence: 'The disk holding the sync folder is full, or over its quota. Nothing was half-written; your changes are waiting.',
         remedy: 'Free some space there; Dibs sends them as soon as there is room.',
@@ -345,7 +345,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
         sentence:
           'Synced data was erased on another Mac, or that Mac started a new synced copy after a Mac was lost, so this Mac stopped syncing. Your history here is untouched.',
         // This Mac forgot the retired key and turned sync off (`SyncService::round`): on again it is
-        // Ready, and the new copy starts when its code is shown — none starts at the switch.
+        // Ready, and the new copy starts when its code is shown, none starts at the switch.
         remedy:
           'If your other Mac shows a new recovery code, type it under Join to sync again. Otherwise turn sync on again, choose Show recovery code, and type that code under Join on your other Macs.',
       };
@@ -374,7 +374,7 @@ export function problemText(problem: ShownProblem, provider: SyncProvider | null
       };
     case 'conflictCopies':
       // providers.md R25. Never deleted by the app in 0.4.0; and a Resilio `.Conflict` file must not
-      // be deleted at all — that deletes the real file on the other Mac.
+      // be deleted at all, that deletes the real file on the other Mac.
       return problem.segments > 0
         ? {
             sentence: `The app that syncs this folder made ${plural(problem.count, 'conflict copy', 'conflict copies')} of Dibs's files, and ${problem.segments === 1 ? 'one is a copy of another Mac’s sync file' : `${problem.segments} are copies of other Macs’ sync files`}, and say something else than the original: two copies of Dibs wrote as one Mac (a second copy of the app running in one user account, or a virtual machine copied from a Mac). Dibs reads none of them.`,
@@ -459,7 +459,7 @@ export function forgetMacButton(problem: Extract<SyncProblem, { kind: 'vanished'
 
 /**
  * The "Forget that Mac" confirmation: what it does here and on the other Macs, when not to, and how
- * it is undone — the Mac syncing again (AGENTS.md's rule for a verb that cannot simply be taken back).
+ * it is undone, the Mac syncing again (AGENTS.md's rule for a verb that cannot simply be taken back).
  */
 export function forgetMacText(problem: Extract<SyncProblem, { kind: 'vanished' }>): string {
   const name = vanishedName(problem);
@@ -478,8 +478,8 @@ export function noteText(note: SyncNote): string {
       return `⌥${note.letter.toUpperCase()} now opens “${note.toTitle}”; it was set on another Mac. “${note.fromTitle}” no longer has it.`;
     case 'historyErased': {
       // What another Mac's Erase everything takes here: every clip it knew of, and its boards and
-      // snippets (the owner's ruling 3; `local::erase_scope`). What it never knew of — a clip that
-      // never left this Mac — is not named by its erase and stays (`apply::plan`).
+      // snippets (the owner's ruling 3; `local::erase_scope`). What it never knew of, a clip that
+      // never left this Mac, is not named by its erase and stays (`apply::plan`).
       const when = humanTime(note.erasedAt);
       const erased = ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS
         ? 'Your clipboard history was erased'
@@ -487,12 +487,12 @@ export function noteText(note: SyncNote): string {
       const kept = ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS ? 'Notes, boards, snippets' : 'Notes';
       return `${erased} on ${note.deviceName || 'another Mac'}${when ? ` (${when})` : ''}, so ${ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS ? 'it was' : 'they were'} erased here too. ${kept} and clips that never left this Mac were kept.`;
     }
-    // The suffix rule (design §5.2): two of your Macs each had one of that name — "a notice says so once".
+    // The suffix rule (design §5.2): two of your Macs each had one of that name: "a notice says so once".
     case 'nameTaken':
       return note.item === 'snippet'
         ? `Another snippet is also named ;${note.name}, so this one is ;${note.shownAs} on all your Macs.`
         : `Another board is also named “${note.name}”, so this one is “${note.shownAs}” on all your Macs.`;
-    // A change sync could not send (D14): which item, and why — never silently dropped.
+    // A change sync could not send (D14): which item, and why, never silently dropped.
     case 'notSent': {
       const t = note.title;
       const what =
@@ -508,8 +508,8 @@ export function noteText(note: SyncNote): string {
 }
 
 /**
- * The other Macs in sync now that were not before, as one sentence for the banner — on both Macs
- * when a second joins ("When the second Mac joins, both Macs say so") — or `null`.
+ * The other Macs in sync now that were not before, as one sentence for the banner, on both Macs
+ * when a second joins ("When the second Mac joins, both Macs say so"), or `null`.
  */
 export function joinedText(status: SyncStatusView, seen: ReadonlySet<string>): string | null {
   const fresh = status.devices.filter((d) => !d.thisMac && !seen.has(d.deviceId)).map((d) => d.name || 'another Mac');
@@ -635,7 +635,7 @@ function afterDelete(status: SyncStatusView): string {
 }
 
 /** What THIS folder's provider keeps after Dibs deletes its files, in Rust's words per provider
- * (providers.md R37) — or, not known, what any may. Never a promise that they are gone. */
+ * (providers.md R37), or, not known, what any may. Never a promise that they are gone. */
 function afterErase(status: SyncStatusView): string {
   const said = status.provider?.afterErase ?? '';
   if (said !== '') return said;
@@ -650,10 +650,10 @@ export function eraseSyncedDataText(status: SyncStatusView): string {
     others.length === 0
       ? ''
       : ` ${listNames(others)} ${others.length === 1 ? 'stops and removes its own files' : 'stop and remove their own files'} the next time ${others.length === 1 ? 'it syncs' : 'they sync'}; files of a Mac that never syncs again stay until you delete the folder in Finder.`;
-  // providers.md R37: the erase deletes the key too — the copies a provider keeps are encrypted,
-  // and the key is what would open them — and says what THIS provider keeps, never that it is gone.
+  // providers.md R37: the erase deletes the key too, the copies a provider keeps are encrypted,
+  // and the key is what would open them, and says what THIS provider keeps, never that it is gone.
   // The tail (the final hunt's copy): what every Mac keeps, then what this provider keeps, that
-  // nothing brings the copy back, and how to start again — the switch first: with sync off and no
+  // nothing brings the copy back, and how to start again, the switch first: with sync off and no
   // key, Settings › Sync offers no Show recovery code (`SyncService::recovery_code` refuses).
   return (
     `Stop syncing on all your Macs and retire the synced copy in the sync folder? This Mac removes its own files there now, and deletes the key that unlocks them.${elsewhere}` +
@@ -670,7 +670,7 @@ function cutOffLostMac(status: SyncStatusView): string {
   }
   // A drive: the lost Mac has no way into it from afar.
   if (kind === 'drive') return 'Change any password you copied on it.';
-  // A folder Dibs knows nothing copies — but an app it does not recognise may (the re-check's #21).
+  // A folder Dibs knows nothing copies, but an app it does not recognise may (the re-check's #21).
   if (kind === 'thisMac') {
     return 'If an app copies the sync folder to your Macs, remove the lost Mac’s access in that app, and change any password you copied on it.';
   }
@@ -679,7 +679,7 @@ function cutOffLostMac(status: SyncStatusView): string {
 }
 
 /** The "A Mac was lost…" confirmation (the owner's ruling 2; sync-security #15). The new code is
- * typed on the Macs that remain, never on the lost one — which the list of this Nest's Macs still
+ * typed on the Macs that remain, never on the lost one, which the list of this Nest's Macs still
  * names (the final hunt's item 7). */
 export function lostMacText(status: SyncStatusView): string {
   return (
@@ -701,8 +701,8 @@ export const NEW_CODE_SENTENCE =
 
 /**
  * Sync is running on this Mac: a round has run (or is paused, which queues), so what the user does
- * now is queued for the other Macs. A problem with no devices listed is sync that could not start
- * — a folder on a drive that is not connected — and not a running one.
+ * now is queued for the other Macs. A problem with no devices listed is sync that could not start,
+ * a folder on a drive that is not connected, and not a running one.
  */
 function syncingHere(status: SyncStatusView | null): status is SyncStatusView {
   if (status === null || !status.enabled) return false;
@@ -726,7 +726,7 @@ export function eraseSyncText(status: SyncStatusView | null): string[] {
     ];
   }
   // An earlier erase the other Macs were not told of: no round runs until it is, so neither is
-  // this one — said, rather than promising that they erase (`SyncService::record`).
+  // this one, said, rather than promising that they erase (`SyncService::record`).
   const unsent = status.problems.find((p) => p.kind === 'eraseNotSent');
   if (unsent !== undefined) {
     return [
@@ -756,7 +756,7 @@ export function eraseSyncText(status: SyncStatusView | null): string[] {
   }
   const others = syncingHere(status) ? otherMacs(status) : [];
   // What the other Macs erase: every clip this Mac knows of, and the boards and snippets (the
-  // owner's ruling 3; `local::erase_scope`) — not a clip that never left them, which this Mac's
+  // owner's ruling 3; `local::erase_scope`), not a clip that never left them, which this Mac's
   // erase cannot name (`apply::plan`), nor one copied there after it.
   const one = others.length === 1;
   const erased = ERASE_EVERYTHING_KEEPS_BOARDS_AND_SNIPPETS ? 'clipboard history' : 'clipboard history, boards and snippets';
@@ -806,7 +806,7 @@ export function removeCopyText(status: SyncStatusView): string {
 export const COPY_KEPT_HINT =
   'The copy stays. What you delete, hide or erase on this Mac is still removed from it; to remove the copy itself later, choose Erase synced data.';
 
-/** The Mac a round waits for — its files have all gone from the folder — or `null`. */
+/** The Mac a round waits for, its files have all gone from the folder, or `null`. */
 export function waitingFor(status: SyncStatusView): string | null {
   const names = status.waitingFor ?? [];
   if (names.length === 0) return null;
@@ -860,7 +860,7 @@ function sizeOf(bytes: number): string {
 /**
  * What a join sends, before it is typed or the code that adds a Mac is shown (the final round's
  * L9). One sentence for both: either way this Mac's history goes to the folder, and the other's
- * too. Settings › Sync said the size twice — once over "Show recovery code", once under Join.
+ * too. Settings › Sync said the size twice, once over "Show recovery code", once under Join.
  */
 export function joinSizeText(bytes: number): string {
   return `Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted (${sizeOf(bytes)}), and your other Mac sends its own there too: check that the folder’s storage has room for both.`;
@@ -893,12 +893,12 @@ export const SAFE_MODE_VERBS =
 export const TOUR_READY = `Sync is ready too. ${READY_SENTENCE} If another of your Macs already syncs, type its recovery code under Join in Settings › Sync here; if not, choose Show recovery code here and type it on the other Mac.`;
 
 /**
- * The tour's sync line, as sync is on this Mac — or `null`, nothing, until the status is read: a
+ * The tour's sync line, as sync is on this Mac, or `null`, nothing, until the status is read: a
  * line guessed before it flashed "ready" on macOS 13 and in safe mode (the re-check's #8).
  *
  * "Ready" only when it is (`isReady`). Otherwise why it is not running, in Rust's words
  * (`status.notice`): iCloud Drive off, the Keychain refusing the key, a folder still downloading,
- * another Mac's copy in the folder — and safe mode, whose sync is off however the switch is set,
+ * another Mac's copy in the folder, and safe mode, whose sync is off however the switch is set,
  * so "Settings › Sync turns it on" would fail closed (#22). Then off, or already sending. The tour
  * can be opened again at any time, so each is said as it is now.
  */
@@ -918,7 +918,7 @@ export function tourSyncLine(status: SyncStatusView | null): string | null {
 
 /**
  * Under the Join field: whose code, and the prompt macOS may show as Dibs first reads the folder
- * (the final hunt's copy, which named iCloud Drive: the folder may be any provider's — FX-P).
+ * (the final hunt's copy, which named iCloud Drive: the folder may be any provider's: FX-P).
  */
 export const JOIN_HINT =
   'Type only a code shown in Settings › Sync on one of your own Macs. macOS may ask to let Dibs use the sync folder: allow it.';
@@ -955,7 +955,7 @@ const CLOUD_KINDS: ReadonlyArray<SyncProvider['kind']> = ['iCloudDrive', 'dropbo
 export function whereOtherMacsFindIt(provider: SyncProvider | null, folder: string | null = null): string {
   const name = provider?.name ?? 'iCloud Drive';
   // iCloud Drive's is always looked in; another service's only where that Mac chose it in macOS's
-  // folder window before (P7) — so the way to point at it is said (P2).
+  // folder window before (P7), so the way to point at it is said (P2).
   if (provider === null || provider.kind === 'iCloudDrive') {
     return `This Mac syncs through ${name}: your other Mac needs ${name} too, signed in to the same account, and finds this synced copy there when you type the code on it.`;
   }
@@ -964,7 +964,7 @@ export function whereOtherMacsFindIt(provider: SyncProvider | null, folder: stri
     : `This Mac syncs through ${name}: on your other Mac, choose the same folder with Choose folder… before you type the code there.`;
 }
 
-/** The folder a notice offers to sync through — "…choose Sync through Dropbox." — for its button. */
+/** The folder a notice offers to sync through, "…choose Sync through Dropbox.", for its button. */
 export function syncThroughName(notice: string): string | null {
   return /choose Sync through (.+)\.$/.exec(notice.trim())?.[1] ?? null;
 }
@@ -974,7 +974,7 @@ export function saysFindIt(text: string): boolean {
   return text.includes('choose Find it…');
 }
 
-/** The cloud folder a join's refusal named — "…choose Join through Dropbox." — for its button. */
+/** The cloud folder a join's refusal named, "…choose Join through Dropbox.", for its button. */
 export function joinThroughName(error: string): string | null {
   return /choose Join through (.+)\.$/.exec(error.trim())?.[1] ?? null;
 }

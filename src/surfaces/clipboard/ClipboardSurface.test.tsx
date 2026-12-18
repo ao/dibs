@@ -29,7 +29,7 @@ import { textMetrics } from './textMetrics';
 import { HOVER_SETTLE_MS } from './useHoverPreview';
 import { invalidateProviderCatalogue } from '../ask/providerCatalogue';
 
-/** A 1×1 transparent GIF — the smallest thing `thumbnailSrc` will accept. */
+/** A 1×1 transparent GIF: the smallest thing `thumbnailSrc` will accept. */
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 
 beforeEach(() => {
@@ -48,7 +48,7 @@ async function renderSurface(clips: Clip[]): Promise<UserEvent> {
 }
 
 /**
- * ⎋ in the Clips scope's empty field: the chip goes first, and the panel is All (design G8 —
+ * ⎋ in the Clips scope's empty field: the chip goes first, and the panel is All (design G8,
  * the text, then the chip, then the window). These tests render Clips, so a ⎋ that reaches
  * the panel keymap proves itself this way before the next one hides the window.
  */
@@ -180,7 +180,7 @@ describe('keyboard navigation', () => {
 
   it('says so on screen when a paste went out without part of the clip', async () => {
     // §1.1: a screenshot whose TIFF macOS no longer rebuilds exactly is pasted as its PNG, and
-    // an app that reads only TIFF gets nothing — which the user must not have to find in a log.
+    // an app that reads only TIFF gets nothing, which the user must not have to find in a log.
     fake.pasteWarning = 'Pasted the screenshot as a PNG only: macOS no longer rebuilds its TIFF.';
     const user = await renderSurface(clips);
     await user.keyboard('{Enter}');
@@ -194,7 +194,7 @@ describe('keyboard navigation', () => {
     expect(callsTo('paste_clip')[0]!.args).toMatchObject({ id: 'one', plain: true });
   });
 
-  it('closes the panel on Escape — once the Clips chip has gone', async () => {
+  it('closes the panel on Escape, once the Clips chip has gone', async () => {
     const user = await renderSurface(clips);
     await escapeDropsTheChip(user);
     await user.keyboard('{Escape}');
@@ -217,7 +217,7 @@ describe('keyboard navigation', () => {
  *
  * `clip:added` reloads the list with the new clip on top, which moves every row down one. The
  * Clips cursor was a row *number*, so it stayed where it was and ↵ pasted the clip above the
- * one the user had chosen — into whatever they were typing in.
+ * one the user had chosen, into whatever they were typing in.
  */
 describe('a copy landing under the cursor', () => {
   const three = () => [
@@ -294,7 +294,7 @@ describe('a copy landing under the cursor', () => {
  * reasoning is in `modes.ts`: a chord that switches tab in one place and pastes in another is
  * the ambiguity this codebase refuses elsewhere, and a double-tapped ⌘1 falling through to a
  * paste would type into the frontmost app. The low digits were the cheapest of the nine to
- * lose — row 1 is the selected row on open, so ↵ already pastes it, and rows 2 to 5 are one
+ * lose, row 1 is the selected row on open, so ↵ already pastes it, and rows 2 to 5 are one
  * to four ↓ away.
  *
  * The row hints move with the chords: a row shows ⌘<n> only if that chord really pastes it,
@@ -346,7 +346,7 @@ describe('⌘6–⌘9', () => {
   });
 
   // Maccy #1392: these chords collide with the frontmost app's own, so they
-  // have to be switchable off — and then they must not be swallowed either.
+  // have to be switchable off, and then they must not be swallowed either.
   it('is disabled by behavior.numericShortcutsEnabled', async () => {
     fake.settings['behavior.numericShortcutsEnabled'] = false;
     const user = await renderSurface(clips);
@@ -360,7 +360,7 @@ describe('⌘6–⌘9', () => {
     fake.settings['behavior.numericShortcutsEnabled'] = false;
     await renderSurface(clips);
     expect(intercepts({ key: '6', code: 'Digit6', metaKey: true })).toBe(false);
-    // The mode chords are *not* switched off with them — they are how the user
+    // The mode chords are *not* switched off with them, they are how the user
     // gets back to the list at all. Asserted in `hub.test.tsx`, where pressing one
     // and seeing the mode change is the honest form of that claim.
   });
@@ -371,8 +371,8 @@ describe('⌘6–⌘9', () => {
  * A held key.
  *
  * macOS auto-repeat is a stream of `keydown`s with `repeat: true`, about one every 35 ms once it
- * starts, and nothing here read the flag. Holding ⌥⌫ a moment too long deleted a run of clips —
- * the hidden ones among them with no undo — and holding ↵ or ⌘6 with the panel kept open pasted
+ * starts, and nothing here read the flag. Holding ⌥⌫ a moment too long deleted a run of clips,
+ * the hidden ones among them with no undo, and holding ↵ or ⌘6 with the panel kept open pasted
  * again and again. A held arrow may still walk the list; that is what holding it is for.
  */
 describe('a held key', () => {
@@ -429,7 +429,7 @@ describe('a held key', () => {
   });
 
   it('types nothing into the name however long ⌥R is held', async () => {
-    // The press opens the rename, which unsubscribes the mode keymap — and that keymap was where
+    // The press opens the rename, which unsubscribes the mode keymap, and that keymap was where
     // repeats were filtered, so the repeats of a held ⌥R went to the field the press had just
     // focused and typed "®®®" into the name.
     await renderSurface(four());
@@ -522,7 +522,7 @@ describe('search modes', () => {
   });
 
   // Exact mode has identical semantics to the backend's own filter, so the
-  // query is delegated over IPC — the path that scales to a 1,000,000-row cap.
+  // query is delegated over IPC, the path that scales to a 1,000,000-row cap.
   it('delegates exact-mode filtering to the backend', async () => {
     fake.settings['clipboard.searchMode'] = 'exact';
     const user = await renderSurface([RETRY, UNRELATED]);
@@ -539,7 +539,7 @@ describe('search modes', () => {
    * substring `LIKE` over `preview_text`, so `retbko` would have matched nothing and the
    * surface had to ask for an unfiltered page and narrow it itself.
    *
-   * `store::search` implements fuzzy — and regex, and mixed — so withholding the query is now
+   * `store::search` implements fuzzy, and regex, and mixed, so withholding the query is now
    * the defect rather than the protection: it would mean fetching 5,000 rows on every
    * keystroke and matching them over a 4 KB preview that stops short of most of a document.
    *
@@ -571,7 +571,7 @@ describe('search modes', () => {
    * A request says which mode it is a search in.
    *
    * `list_clips` used to take only `query` and `limit` and read `clipboard.searchMode` off the
-   * settings store on the Rust side, so nothing in a call recorded which mode it belonged to —
+   * settings store on the Rust side, so nothing in a call recorded which mode it belonged to,
    * and the two sides could therefore disagree about one. This is asserted as a *relationship*
    * (the mode on the wire is the mode the chip is displaying, for each of the four in turn)
    * rather than against `'fuzzy'`, which the fixture settings ship and which would make it a
@@ -599,7 +599,7 @@ describe('search modes', () => {
    * The chip writes `clipboard.searchMode` through `useSettings.setSetting`, which is
    * optimistic and fire-and-forget: local state flips at once and the refetch is 60 ms later.
    * While the mode was read on the Rust side, a write that had not committed by then meant the
-   * backend answered the new query in the **old** mode — and the `settings:changed` that
+   * backend answered the new query in the **old** mode, and the `settings:changed` that
    * followed carried a value the renderer already held, so no state changed and nothing
    * refetched again. The user was stranded on results from the mode they had just left.
    *
@@ -630,7 +630,7 @@ describe('search modes', () => {
    * The double refuses what Rust refuses.
    *
    * A fake that is more permissive than production lets a caller pass here and fail against
-   * the binary — AGENTS.md §1.5's corollary, and the `toggle_pin` trap that shipped "i can't
+   * the binary: AGENTS.md §1.5's corollary, and the `toggle_pin` trap that shipped "i can't
    * favourite items". `mode` is required on both sides, and an unrecognised value is named in
    * the rejection along with the ones that work, because "invalid mode" tells the next person
    * nothing about which spelling was wrong.
@@ -648,7 +648,7 @@ describe('search modes', () => {
 // ───────────────────────────────────────────────────────────────────────────
 describe('the search field is a real text field', () => {
   // Maccy closed ⌘A in the search field as wontfix (#311, #428) because NSMenu
-  // could not host a text field. A webview gets it for free (§15.3, §15.5.8) —
+  // could not host a text field. A webview gets it for free (§15.3, §15.5.8),
   // the only way to squander that is to intercept the chords.
   it('is an <input type="text"> with focus', async () => {
     await renderSurface([RETRY]);
@@ -661,7 +661,7 @@ describe('the search field is a real text field', () => {
   it('leaves ⌘A, ⌥←/→ and ⌘←/→ to the field', async () => {
     await renderSurface([makeClip({ previewText: 'first' }), makeClip({ previewText: 'second' })]);
 
-    // Select all, and both flavours of word/line motion — the three chords
+    // Select all, and both flavours of word/line motion, the three chords
     // #311 and #428 asked for.
     expect(intercepts({ key: 'a', code: 'KeyA', metaKey: true })).toBe(false);
     expect(intercepts({ key: 'ArrowLeft', code: 'ArrowLeft', altKey: true })).toBe(false);
@@ -669,7 +669,7 @@ describe('the search field is a real text field', () => {
     expect(intercepts({ key: 'ArrowLeft', code: 'ArrowLeft', metaKey: true })).toBe(false);
     expect(intercepts({ key: 'ArrowRight', code: 'ArrowRight', metaKey: true })).toBe(false);
 
-    // Nor the ordinary editing keys — ⌫ with something in the field to delete. In the Clips
+    // Nor the ordinary editing keys: ⌫ with something in the field to delete. In the Clips
     // scope's *empty* field ⌫ is the chip's (design G8), which `prefixes.test.tsx` holds.
     fireEvent.change(searchField(), { target: { value: 'x' } });
     expect(intercepts({ key: 'Backspace', code: 'Backspace' })).toBe(false);
@@ -688,7 +688,7 @@ describe('the search field is a real text field', () => {
     expect(intercepts({ key: 'ArrowUp', code: 'ArrowUp' })).toBe(true);
     expect(intercepts({ key: 'Enter', code: 'Enter' })).toBe(true);
     expect(intercepts({ key: 'Escape', code: 'Escape' })).toBe(true);
-    // ⌘1 and ⌘5 as tab chords, ⌘6 as a paste chord — all claimed, by different
+    // ⌘1 and ⌘5 as tab chords, ⌘6 as a paste chord, all claimed, by different
     // keymaps. See the ⌘6–⌘9 block.
     expect(intercepts({ key: '1', code: 'Digit1', metaKey: true })).toBe(true);
     expect(intercepts({ key: '5', code: 'Digit5', metaKey: true })).toBe(true);
@@ -699,10 +699,10 @@ describe('the search field is a real text field', () => {
     expect(intercepts({ key: 'Backspace', code: 'Backspace', altKey: true })).toBe(true);
     // ⌘Y is `hotkey.togglePreview`. It is *not* ⌃Space any more: macOS claims that for
     // switching input sources, so the panel never saw the key and the feature looked
-    // absent. Asserting the new chord — and that the old one is left alone.
+    // absent. Asserting the new chord, and that the old one is left alone.
     expect(intercepts({ key: 'y', code: 'KeyY', metaKey: true })).toBe(true);
     expect(intercepts({ key: ' ', code: 'Space', ctrlKey: true })).toBe(false);
-    // ⇥ marks for the stack and → opens the ⌘K panel, so both are claimed —
+    // ⇥ marks for the stack and → opens the ⌘K panel, so both are claimed,
     // last, because → mounts the overlay and the overlay owns the keyboard from
     // then on.
     expect(intercepts({ key: 'Tab', code: 'Tab' })).toBe(true);
@@ -854,7 +854,7 @@ describe('the degraded banner', () => {
   /**
    * Shipped reading `press ⌘Vyourself to paste it`, and a user reported it from the running
    * app. JSX does not collapse a newline between an ELEMENT and the text after it into a
-   * space — it strips it — so `<kbd>⌘V</kbd>` at the end of one line and `yourself` at the
+   * space, it strips it, so `<kbd>⌘V</kbd>` at the end of one line and `yourself` at the
    * start of the next render with nothing between them. A newline between two TEXT segments
    * does collapse, which is why the sibling layout branch is unaffected and why reading the
    * source does not reveal this.
@@ -878,7 +878,7 @@ describe('the degraded banner', () => {
     expect(screen.queryByText(/Paste-back is off/)).not.toBeInTheDocument();
   });
 
-  // "We could not ask" is not the same as "the answer is no" — accusing the
+  // "We could not ask" is not the same as "the answer is no", accusing the
   // user of a missing permission because an IPC call failed is its own bug.
   it('stays silent when the permission cannot be determined', async () => {
     fake.unimplemented.add('paste_readiness');
@@ -946,7 +946,7 @@ describe('the degraded banner', () => {
 
   it('re-reads as the panel comes back, because a layout switch has no event', async () => {
     // ⌘Space changes the answer and macOS announces it to nothing the webview can hear.
-    // Without this the banner would be right once and then stale — the same defect
+    // Without this the banner would be right once and then stale, the same defect
     // pointed the other way, since a banner claiming paste cannot work while it can is
     // still a claim the user acts on.
     await renderSurface([RETRY]);
@@ -1056,7 +1056,7 @@ describe('pins', () => {
 
     const list = document.querySelector('.dibs-hub-pins-list') as HTMLElement;
     // Two rows of whatever a row currently is. Derived rather than written as `88px`,
-    // because the row height now follows `appearance.textSize` — a literal here would
+    // because the row height now follows `appearance.textSize`, a literal here would
     // make this test fail on a change to the *default font size*, which is not what it is
     // about.
     const rowHeight = textMetrics(defaultFakeSettings()['appearance.textSize'] as number)
@@ -1072,7 +1072,7 @@ describe('pins', () => {
      * Both spellings of the clip's id.
      *
      * Tauri camelCases command arguments, so `commands.rs`'s `clip_id` is
-     * `clipId` on the wire — while `src/ipc/mock.ts` (the `dev:web` harness,
+     * `clipId` on the wire, while `src/ipc/mock.ts` (the `dev:web` harness,
      * orchestrator-owned) still reads `args.id`. Sending both satisfies either
      * backend, and serde drops the key a command does not declare. See
      * `clipboardIpc.clipRef`, and the stream report for the `mock.ts` change that
@@ -1119,7 +1119,7 @@ describe('pins', () => {
    *
    * `toggle_pin` was not in `lib.rs`'s `generate_handler!` for most of this
    * surface's life, so on the native app every pin rejected with Tauri's
-   * "Command toggle_pin not found" — and it *was* in `src/ipc/mock.ts`, so
+   * "Command toggle_pin not found", and it *was* in `src/ipc/mock.ts`, so
    * `npm run dev:web` pinned happily and nobody noticed. Spec §10: the panel says
    * so, with the backend's own words.
    */
@@ -1146,7 +1146,7 @@ describe('pins', () => {
    * Built fresh, not from the shared consts above.
    *
    * `toggle_pin` mutates the clip objects the fake serves, so a `pinned` flag from
-   * an earlier test leaks into a later one — and these tests read the control's
+   * an earlier test leaks into a later one, and these tests read the control's
    * *label*, which flips between "Pin" and "Unpin" with that flag. Same reason
    * the ⌘K describe block builds its clips per test.
    */
@@ -1161,7 +1161,7 @@ describe('pins', () => {
     expect(callsTo('paste_clip')).toHaveLength(0);
   });
 
-  it('pins once on a double-click, and says what the pin is now — never pins twice (final hunt 040 #3)', async () => {
+  it('pins once on a double-click, and says what the pin is now, never pins twice (final hunt 040 #3)', async () => {
     // A double-click is two clicks: two toggles, each read as the row stood before either landed,
     // pinned the clip twice and said "Pinned." twice. The second click of a double-click is not a
     // second press of the ★.
@@ -1175,7 +1175,7 @@ describe('pins', () => {
     release();
     expect(await screen.findByText('Pinned.')).toBeInTheDocument();
     // A second toggle would be sent once the first had answered (`clipEdits`): let the queue run
-    // dry — microtask turns, not a clock — before counting.
+    // dry, microtask turns, not a clock, before counting.
     await act(async () => {
       for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
     });
@@ -1215,7 +1215,7 @@ describe('pins', () => {
 // ───────────────────────────────────────────────────────────────────────────
 /**
  * Kept in All, the view the hotkey opens. The owner, 2026-12-16: "if we have a lot of kept items,
- * then it takes a while to get to the latest screenshots or clipboard items" — every pin was drawn
+ * then it takes a while to get to the latest screenshots or clipboard items", every pin was drawn
  * above Recent and the cursor started on the first of them, so ↵ on open pasted a pin. Eight pins
  * here, two more than Kept's default six rows, over three recent clips.
  *
@@ -1239,7 +1239,7 @@ describe('Kept in All', () => {
     return user;
   }
 
-  /** Kept's header — a button, which carries its count and folds Kept away. */
+  /** Kept's header: a button, which carries its count and folds Kept away. */
   const keptHeader = () => screen.getByRole('button', { name: /^Kept/ });
   const allField = () => screen.getByLabelText('Search everything') as HTMLInputElement;
   const keptRows = () => screen.queryAllByRole('option').filter((row) => row.textContent?.includes('kept '));
@@ -1390,7 +1390,7 @@ describe('Kept in All', () => {
   it('folding_kept_with_the_cursor_in_it_puts_the_cursor_on_the_newest_clip', async () => {
     // Catches the fold clamping the cursor by number (final review M2): moved onto the last kept
     // row, it lost that row to the fold, so `cursorAfterRebuild` clamped its index, the eighth,
-    // onto the oldest Recent clip — a row nobody chose, which ↵ would then paste.
+    // onto the oldest Recent clip, a row nobody chose, which ↵ would then paste.
     const user = await renderAll();
     await user.keyboard('{ArrowUp}');
     expect(selectedRow()).toHaveTextContent('kept 8');
@@ -1522,7 +1522,7 @@ describe('Kept in All', () => {
 
   it('a_folded_kept_is_still_counted_in_the_footer', async () => {
     // Catches the footer counting only rows: folded, Kept has none, so the footer said "3 clips"
-    // over eight kept ones — and "Nothing yet" with nothing recent — under a header counting them.
+    // over eight kept ones, and "Nothing yet" with nothing recent, under a header counting them.
     fake.settings['appearance.keptCollapsed'] = true;
     await renderAll();
     await waitFor(() => expect(document.querySelector('.dibs-hub-count')).toHaveTextContent(/^3 clips · 8 kept$/));
@@ -1676,7 +1676,7 @@ describe('chrome', () => {
  * The ⌘K overlay, mounted inside this surface.
  *
  * `ActionsPanel` itself is Stream G's and is tested there; these are the host's
- * side of the contract — that `→` reaches it, that `hotkey.actions` is an
+ * side of the contract, that `→` reaches it, that `hotkey.actions` is an
  * in-panel accelerator rather than a global grab, and above all that **the host
  * keymap is suspended while the overlay is up**. Two document-level keymaps over
  * one keystroke is the failure mode Stream G called out by name, and it is
@@ -1688,7 +1688,7 @@ describe('the ⌘K action panel', () => {
    * Built per test, not shared.
    *
    * `toggle_pin` mutates the clip objects the fake serves, and these tests press
-   * the host's pin and delete chords on purpose — to prove they are *not*
+   * the host's pin and delete chords on purpose, to prove they are *not*
    * reaching the host. A shared array would let a regression in the suspension
    * scribble on the next test's fixtures, and the failure would surface three
    * tests later as a wrong badge position.
@@ -1702,7 +1702,7 @@ describe('the ⌘K action panel', () => {
   }
 
   /**
-   * Which modifier `CmdOrCtrl` resolves to here — Command on the desktop,
+   * Which modifier `CmdOrCtrl` resolves to here: Command on the desktop,
    * Control under jsdom, which reports no platform. Asked of the parser so the
    * assertion stays about the binding rather than about the test runner.
    */
@@ -1748,7 +1748,7 @@ describe('the ⌘K action panel', () => {
    * The verbs on offer are the ones Rust's `applies_to` accepts for this clip.
    *
    * The panel used to narrow a context-free catalogue by the kinds each verb *prefers*, which
-   * is all a descriptor can carry — so it offered "Sort lines" on a one-line clip and "Base64
+   * is all a descriptor can carry, so it offered "Sort lines" on a one-line clip and "Base64
    * encode" on an image, and Rust refused each when it was chosen.
    */
   it('offers only the verbs that apply to the clip, as Rust decides', async () => {
@@ -1947,7 +1947,7 @@ describe('the ⌘K action panel', () => {
     const user = await renderSurface(threeClips());
     await user.keyboard('{ArrowRight}');
 
-    // The panel says so, with the backend's real message (§10) — it does not
+    // The panel says so, with the backend's real message (§10), it does not
     // throw, and it does not take the clipboard list down with it.
     expect(await screen.findByText(/Could not load the actions/)).toBeInTheDocument();
     expect(screen.getByText(/unhandled command 'list_actions'/)).toBeInTheDocument();
@@ -1991,10 +1991,10 @@ describe('the ⌘K action panel', () => {
     expect(within(overlay()!).getByText('third clip')).toBeInTheDocument();
   });
 
-  it('stays open when a search filters its clip out of the list — the clip still exists', async () => {
+  it('stays open when a search filters its clip out of the list, the clip still exists', async () => {
     // Seen on CI, timed: → pressed while a search was still landing opened the overlay on the
-    // row then selected (the row the user could see), and the answer — which did not include
-    // that row — closed it ten milliseconds later. Filtered out is not deleted.
+    // row then selected (the row the user could see), and the answer, which did not include
+    // that row, closed it ten milliseconds later. Filtered out is not deleted.
     const user = await renderSurface(threeClips());
     await openPanel(user);
     expect(within(overlay()!).getByText('first clip')).toBeInTheDocument();
@@ -2056,13 +2056,13 @@ describe('live backend events', () => {
 
 // ───────────────────────────────────────────────────────────────────────────
 /**
- * Hover preview — "when i hover over an item, i should see a preview of it to
+ * Hover preview: "when i hover over an item, i should see a preview of it to
  * the side, same as maccy."
  *
  * The composition rule under test is **the pointer proposes, the keyboard
  * decides**: hover chooses what the pane describes and nothing else, and any
  * keyboard navigation takes the pane straight back. The two things a naive
- * `onMouseMove → setPreviewed` gets wrong are both here — swapping on rows the
+ * `onMouseMove → setPreviewed` gets wrong are both here, swapping on rows the
  * pointer merely crossed, and being dragged back to a stationary mouse while the
  * user is arrowing.
  *
@@ -2120,8 +2120,8 @@ describe('the hover preview', () => {
   /**
    * The reason hover is a second cursor instead of moving the selection.
    *
-   * Rows used to call `onSelect` from `onMouseMove`, which meant the row ↵ pasted
-   * — and the row `hotkey.delete` deleted — was wherever the mouse happened to be
+   * Rows used to call `onSelect` from `onMouseMove`, which meant the row ↵ pasted,
+   * and the row `hotkey.delete` deleted, was wherever the mouse happened to be
    * resting, not the row the user had chosen. A preview cursor cannot do that.
    */
   it('never moves the selection, so ↵ still pastes the row the user chose', async () => {
@@ -2162,7 +2162,7 @@ describe('the hover preview', () => {
   /**
    * The keyboard wins, twice over.
    *
-   * `↓` hands the pane back immediately — no waiting out a settle timer — and the
+   * `↓` hands the pane back immediately, no waiting out a settle timer, and the
    * `mousemove` the browser re-dispatches at unchanged coordinates when the list
    * scrolls beneath a stationary pointer is not travel and does not count.
    * Without the second half, holding `↓` would drag the preview back to the mouse
@@ -2197,7 +2197,7 @@ describe('the hover preview', () => {
    * Hover is remembered as a clip id, not a row number.
    *
    * A remembered index would name a different clip the moment the list changed,
-   * so the pane's content would change with the pointer completely still — which
+   * so the pane's content would change with the pointer completely still, which
    * is worse than losing the hover.
    */
   it('falls back to the selection when the hovered clip leaves the list', async () => {
@@ -2212,7 +2212,7 @@ describe('the hover preview', () => {
   /**
    * The hover lets go when the list moves under a still pointer.
    *
-   * ⌥P, ⌥R and ⌥S act on the hovered row — the one the preview describes. Nothing cleared the
+   * ⌥P, ⌥R and ⌥S act on the hovered row, the one the preview describes. Nothing cleared the
    * hover when the rows moved and the pointer did not: a scroll, a copy landing above, a trip to
    * another tab, a hide and a reopen. The browser's re-dispatched `mousemove` is ignored on
    * purpose (it is not travel), so the hover went on naming a clip that was no longer under the
@@ -2246,7 +2246,7 @@ describe('the hover preview', () => {
       act(() => emitMock('clip:added', fake.clips[0]!));
       await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(5));
 
-      // Back to the selection — still the top of the list, which is now the new copy
+      // Back to the selection: still the top of the list, which is now the new copy
       // (`cursor.ts`: the top stays the top).
       expect(previewText()).toContain('just copied');
       expect(await pinChordPins()).toBe('new');
@@ -2285,8 +2285,8 @@ describe('the hover preview', () => {
     await withPreview([makeClip({ id: 'p', previewText: 'pinned clip', pinned: true }), ...clips]);
     expect(previewText()).toContain('pinned clip');
 
-    // `getAllByRole('option')` spans both scroll areas — the pinned section is
-    // first in document order — so the history rows are queried within their own
+    // `getAllByRole('option')` spans both scroll areas, the pinned section is
+    // first in document order, so the history rows are queried within their own
     // listbox rather than by a flat index.
     const history = screen.getByRole('listbox', { name: 'Clipboard history' });
     fireEvent.mouseMove(within(history).getAllByRole('option')[0]!, { clientX: 40, clientY: 100 });
@@ -2300,7 +2300,7 @@ describe('the hover preview', () => {
 
 // ───────────────────────────────────────────────────────────────────────────
 /**
- * Images — "for images, i don't see a thumbnail of them, also no preview when
+ * Images: "for images, i don't see a thumbnail of them, also no preview when
  * selected, or hovered over."
  *
  * The row and the pane both draw `meta.thumbnail` when it is there. The
@@ -2336,8 +2336,8 @@ describe('image clips', () => {
    * Not via `hotkey.togglePreview` any more: on an image that chord now goes straight to
    * the full-size viewer, because "the current small previews are too small in most
    * cases" and a 400pt sidebar cannot show a screenshot of a screen. The pane is still
-   * where an image appears when it opens by itself — on hover, or with
-   * `appearance.previewAutoOpen` — so that is the route these tests take.
+   * where an image appears when it opens by itself, on hover, or with
+   * `appearance.previewAutoOpen`, so that is the route these tests take.
    */
   async function openPreview(_user: UserEvent): Promise<HTMLElement> {
     return screen.findByLabelText('Preview');
@@ -2372,7 +2372,7 @@ describe('image clips', () => {
     expect(pane.querySelector('img.dibs-hub-preview-image-thumb')).toBeNull();
   });
 
-  // A build with no `get_clip_image` — every build before this week — still gets a
+  // A build with no `get_clip_image`, every build before this week, still gets a
   // preview, just a small sharp one rather than a blurry upscale.
   it('falls back to the thumbnail, at thumbnail size, when there is no full image', async () => {
     fake.unimplemented.add('get_clip_image');
@@ -2434,7 +2434,7 @@ describe('image clips', () => {
 
 // ───────────────────────────────────────────────────────────────────────────
 /**
- * Naming a clip — "give them names, so if i have a token/apikey for example, i
+ * Naming a clip: "give them names, so if i have a token/apikey for example, i
  * want to be able to give it a name, not just favourite the item and then it is
  * there as some random text."
  *
@@ -2446,7 +2446,7 @@ describe('naming a clip', () => {
   /**
    * Factories, not shared consts: `set_clip_label` writes `meta.label` on the
    * very object the fake serves, so a name set by one test would arrive in the
-   * next one already applied — and half of these assert on its *absence*.
+   * next one already applied, and half of these assert on its *absence*.
    */
   const token = () => makeClip({ id: 'tok', previewText: 'sk-live-8f2b91c04ad7e6' });
   const named = () =>
@@ -2465,7 +2465,7 @@ describe('naming a clip', () => {
     const user = await renderSurface([token()]);
     await user.keyboard('{Alt>}[KeyR]{/Alt}');
     expect(nameField()).toBeInTheDocument();
-    // On the row, not in a dialog — you name the clip while looking at it.
+    // On the row, not in a dialog, you name the clip while looking at it.
     expect(nameField().closest('[role="option"]')).not.toBeNull();
   });
 
@@ -2541,7 +2541,7 @@ describe('naming a clip', () => {
 
   /**
    * The host keymap has to stand down, exactly as it does for the ⌘K overlay. It
-   * claims ↵, ⎋, `hotkey.pin`, `hotkey.delete` and every bare ⌥<letter> — which
+   * claims ↵, ⎋, `hotkey.pin`, `hotkey.delete` and every bare ⌥<letter>, which
    * is most of what typing a name needs.
    */
   it('keeps the panel chords out of the field while it is open', async () => {
@@ -2614,7 +2614,7 @@ describe('naming a clip', () => {
 
   /**
    * `pinAlias` is a single character invoked with ⌥<alias>, so it cannot hold a
-   * name — but a backend that put one there anyway should still render it, rather
+   * name, but a backend that put one there anyway should still render it, rather
    * than dropping the user's name on the floor.
    */
   it('renders a name a backend stored in pinAlias, without breaking ⌥-jumps', async () => {
@@ -2625,7 +2625,7 @@ describe('naming a clip', () => {
     expect(screen.getAllByRole('option')[0]!.querySelector('.dibs-hub-name')).toHaveTextContent(
       'Staging key',
     );
-    // A word is not a chord, so it gets no ⌥ badge — and the real single-letter
+    // A word is not a chord, so it gets no ⌥ badge, and the real single-letter
     // alias still fires.
     expect(screen.queryByText('⌥STAGING KEY')).toBeNull();
     await user.keyboard('{Alt>}[KeyB]{/Alt}');
@@ -2637,8 +2637,8 @@ describe('naming a clip', () => {
    * A hide is not a decision about the name.
    *
    * The field commits on blur, which is right for a click elsewhere in the panel (Finder does
-   * the same). But the window going away blurs it too — the panel resigns key before Rust
-   * sends `surface:hidden` — and that saved whatever was half typed. Naming pins, so a
+   * the same). But the window going away blurs it too, the panel resigns key before Rust
+   * sends `surface:hidden`, and that saved whatever was half typed. Naming pins, so a
    * dismissed rename pinned the clip under a fragment of a name. Now a blur with the window
    * itself unfocused saves nothing, and the hide closes the field: cancelled.
    */
@@ -2708,12 +2708,12 @@ describe('naming a clip', () => {
  * The footer, at the width the panel actually ships at.
  *
  * The geometry half of "the bottom is cut off" is a stylesheet fix and is
- * documented where it lives (`clipboard.css`, "The window box") — jsdom applies
+ * documented where it lives (`clipboard.css`, "The window box"), jsdom applies
  * no CSS, so there is no layout here to measure and a regex over the stylesheet
  * text would break on whitespace rather than on behaviour.
  *
  * What *is* checkable here is the other half. Every hint used to be hidden below
- * 520px, i.e. at the shipped 450px width — so in the app as it runs, nothing on
+ * 520px, i.e. at the shipped 450px width, so in the app as it runs, nothing on
  * screen ever said that pinning or naming a clip was possible, which is a large
  * part of why the user reported being unable to favourite anything. Only the two
  * longest hints are dropped now, and this pins down which.
@@ -2748,13 +2748,13 @@ describe('the footer at panel width', () => {
 
 // ───────────────────────────────────────────────────────────────────────────
 /**
- * The footer action bar — "there should be some menu items at the bottom of the
+ * The footer action bar: "there should be some menu items at the bottom of the
  * main pane... Preferences, About, Clear, Quit".
  *
  * Every one of those four used to be reachable only through the menu bar item,
  * which can be invisible for three reasons the app cannot detect. So the bar is a
  * second route to all four, and it is deliberately *not* gated on
- * `appearance.showFooter` — that preference turns off counts and hints, and must
+ * `appearance.showFooter`, that preference turns off counts and hints, and must
  * not double as the switch that removes the only way to reach Preferences.
  *
  * Two things here are load-bearing rather than cosmetic:
@@ -2811,7 +2811,7 @@ describe('the footer action bar', () => {
 
   // ── Preferences and Quit: one implementation each, two routes ────────────
 
-  // Settings is a pane of this window now, not a window of its own — so these assert a
+  // Settings is a pane of this window now, not a window of its own, so these assert a
   // rendered pane rather than an IPC call. That is the whole point of the change: the
   // two ways raising a window could fail invisibly were the two bugs the user reported,
   // and there is no longer a call that can fail at all.
@@ -2880,7 +2880,7 @@ describe('the footer action bar', () => {
    * The count is `app_info`'s, not the panel's.
    *
    * In exact mode the query goes to the backend, so the panel's own list is the
-   * *matches* — two clips in the store, one on screen. A count taken from there
+   * *matches*, two clips in the store, one on screen. A count taken from there
    * would quietly mean "clips matching your current search".
    */
   it('counts what the store holds, not what the search is showing', async () => {
@@ -2926,7 +2926,7 @@ describe('the footer action bar', () => {
   /**
    * The assertion that matters most in this file.
    *
-   * The focused button — the one ↵ presses — sends `keepPinned: true`, so the
+   * The focused button, the one ↵ presses, sends `keepPinned: true`, so the
    * default outcome of a Clear leaves every named credential where it was.
    */
   it('defaults to keeping pinned and named clips', async () => {
@@ -3050,7 +3050,7 @@ describe('the footer action bar', () => {
 
   /**
    * Space is what presses a focused
-   * button — the browser does not care that a modifier is held. So a user who
+   * button, the browser does not care that a modifier is held. So a user who
    * reached for their preview chord with the Clear confirmation open would have
    * pressed whichever button had focus, which is "Clear unpinned". This is the
    * test that keeps that from being how a history gets destroyed.
@@ -3094,7 +3094,7 @@ describe('the footer action bar', () => {
   /**
    * ⇥ is `hotkey.stack.mark` out here. A sheet that let it walk focus out would
    * leave a modal on screen with focus behind it, in a panel whose keymap is
-   * unsubscribed — a window that has stopped answering the keyboard for no
+   * unsubscribed, a window that has stopped answering the keyboard for no
    * visible reason.
    */
   it('keeps ⇥ inside the sheet', async () => {
@@ -3182,13 +3182,13 @@ describe('the footer action bar', () => {
  *
  * `DIBS-430` #2 is the half that is deliberate: while a composition is open the field
  * must issue no request, and committing it must issue exactly one. That gate is held
- * by two signals — the DOM's `isComposing` on each `input`, and a ref set by
- * `compositionstart` — and **both of them reduce to the ref being set, so neither
+ * by two signals, the DOM's `isComposing` on each `input`, and a ref set by
+ * `compositionstart`, and **both of them reduce to the ref being set, so neither
  * covers a lost `compositionend`.**
  *
  * The path is not hypothetical. A ⌘ or ⌥ chord reaches the app while a composition is
- * open *by design* — `isImeKeystroke`'s *"a composition owns the bare keys, and a chord
- * with ⌘ or ⌥ held is still ours"* (`src/ui/ime.ts`), `DIBS-430` #2's own clause — and
+ * open *by design*, `isImeKeystroke`'s *"a composition owns the bare keys, and a chord
+ * with ⌘ or ⌥ held is still ours"* (`src/ui/ime.ts`), `DIBS-430` #2's own clause, and
  * `close()` hides the webview rather than unmounting it. So the flag survived the hide
  * set, and after that **every keystroke updated the field and none ever updated the
  * query: the user typed and the list never changed again.**
@@ -3196,7 +3196,7 @@ describe('the footer action bar', () => {
  * **The first fix for that was wrong and these tests are what pins the second one.** It
  * put the recovery in the field's `onChange`: one non-composing `input` kept the gate, a
  * second cleared it. An auditor measured that against this component and found a DOM
- * under-reporting `isComposing` — the exact failure the second signal exists to cover —
+ * under-reporting `isComposing`, the exact failure the second signal exists to cover,
  * made it issue a request on every keystroke after the second. **The fix for a latch
  * cannot live on the event whose unreliability caused the latch.** The recovery is on
  * reopen and on blur instead; the first test here is the regression that caught it.
@@ -3218,7 +3218,7 @@ describe('a composition whose end is lost', () => {
    *
    * This spacing is the whole test. Fired back to back, four inputs coalesce into one
    * debounced query and the assertion below passes against an implementation that
-   * searches on every keystroke — which is how the first version of this test passed
+   * searches on every keystroke, which is how the first version of this test passed
    * against the very code it was written to refute. The auditor who found that
    * regression spaced its keystrokes 150 ms apart and saw four requests; a synchronous
    * loop sees none, whatever the gate does.
@@ -3232,7 +3232,7 @@ describe('a composition whose end is lost', () => {
 
     // `isComposing` is absent on a synthetic `change`, so every one of these is an
     // input that fails to report the composition it is part of. That is the DOM the
-    // second signal exists to cover, and the NUMBER of them must not matter — the
+    // second signal exists to cover, and the NUMBER of them must not matter, the
     // three-state version this replaced started searching at the third.
     fireEvent.compositionStart(field);
     for (const value of ['a', 'al', 'alp', 'alph']) {
@@ -3261,7 +3261,7 @@ describe('a composition whose end is lost', () => {
     await renderSurface(clips);
     const field = searchField();
 
-    // Open a composition and never end it — the chord that hides the panel is what
+    // Open a composition and never end it, the chord that hides the panel is what
     // eats the `compositionend`.
     fireEvent.compositionStart(field);
     fireEvent.change(field, { target: { value: 'alp' } });
@@ -3293,8 +3293,8 @@ describe('a composition whose end is lost', () => {
 /**
  * The red line the user could not get rid of.
  *
- * *"this text in red is showing at the bottom of the modal the whole time —
- * 'Paste failed: accessibility permission not granted' — and i can't get rid of
+ * *"this text in red is showing at the bottom of the modal the whole time,
+ * 'Paste failed: accessibility permission not granted', and i can't get rid of
  * it."*
  *
  * **Five** defects stacked in one line, and the harness hid every one of them: a
@@ -3308,7 +3308,7 @@ describe('a composition whose end is lost', () => {
  * Note what every test below has in common: `fake.failures.set('paste_clip', …)`. The double
  * used to **resolve** `paste_clip` whatever `fake.accessibilityGranted` said, while
  * `ipc::commands::paste_clip` writes the board and then propagates
- * `state.paster.paste()`'s error with `?` — so with the default
+ * `state.paster.paste()`'s error with `?`, so with the default
  * `behavior.pasteAutomatically: true` the real command **rejects** where the
  * double succeeded. That is why `tells the user the paste turned into a copy`
  * passed above and the user still read "Paste failed": the test exercised the
@@ -3318,7 +3318,7 @@ describe('a composition whose end is lost', () => {
  * **The double now refuses where Rust does** (`testing.ts`'s `fakePasteRefusal`, and the
  * same in `src/ipc/mock.ts`, held to each other by `src/ipc/mock.test.ts`'s *"both refuse
  * the keystroke where Rust does"*). So the banner tests above take `.catch` too, and the
- * `.then` branch — the one production reaches only with paste-back switched off — has the
+ * `.then` branch, the one production reaches only with paste-back switched off, has the
  * test at the end of this block to itself instead of getting it by accident.
  */
 describe('a refused paste-back is not a failed paste', () => {
@@ -3332,7 +3332,7 @@ describe('a refused paste-back is not a failed paste', () => {
   /**
    * Design §10, first row of the table: *"Accessibility not granted → Visible
    * banner + degraded copy-only mode. Never a silent no-op."* A banner **and** a
-   * degraded copy — not a third thing that calls the copy a failure. The board
+   * degraded copy, not a third thing that calls the copy a failure. The board
    * write happens before the keystroke is attempted (`commands.rs`:
    * `clipboard.write` … then `paster.paste()`), so the clip really is on the
    * clipboard when this rejection arrives: "Paste failed" is not merely unhelpful,
@@ -3371,7 +3371,7 @@ describe('a refused paste-back is not a failed paste', () => {
     expect(toast()).not.toHaveAttribute('data-variant', 'error');
   });
 
-  /** The layout reason, which no permission fixes — the message names the layout (§1.1). */
+  /** The layout reason, which no permission fixes, the message names the layout (§1.1). */
   it('names the layout when that is the reason, rather than reporting a failure', async () => {
     fake.layoutWithoutV = 'Turkmen';
     fake.failures.set(
@@ -3390,8 +3390,8 @@ describe('a refused paste-back is not a failed paste', () => {
 
   /**
    * Secure keyboard entry used to be a third post-write refusal, with its own toast. It was
-   * retired on 2026-10-26 — secure keyboard entry does not stop a synthetic ⌘V, so the paster
-   * posts it as usual — and Rust no longer sends that sentence. Should anything like it
+   * retired on 2026-10-26, secure keyboard entry does not stop a synthetic ⌘V, so the paster
+   * posts it as usual, and Rust no longer sends that sentence. Should anything like it
    * arrive, it gets no special wording: it is an ordinary failure, reported as one, never
    * swallowed (§10).
    */
@@ -3409,7 +3409,7 @@ describe('a refused paste-back is not a failed paste', () => {
 
   /**
    * Both refusals keep `info`: each has a `DegradedBanner` on screen saying the same thing
-   * and staying there, so their toast is a confirmation rather than the whole account —
+   * and staying there, so their toast is a confirmation rather than the whole account,
    * and red next to a banner promising that ↵ copies the clip is the contradiction the
    * user reported.
    */
@@ -3447,7 +3447,7 @@ describe('a refused paste-back is not a failed paste', () => {
    * The `.then` branch, which a lenient double used to reach on every denied-grant ↵ and
    * which production reaches only one way: `behavior.pasteAutomatically` off, so
    * `paste_clip` copies, tries no ⌘V, and resolves. Readiness still knows paste-back cannot
-   * work, so ↵ was a copy and the toast must say which kind — the same two sentences the
+   * work, so ↵ was a copy and the toast must say which kind, the same two sentences the
    * `.catch` branch produces, because the user cannot see which branch ran.
    */
   it('says the same thing when paste-back is switched off and nothing was refused', async () => {
@@ -3471,8 +3471,8 @@ describe('a refused paste-back is not a failed paste', () => {
 /**
  * *"and i can't get rid of it."*
  *
- * The class, not the instance. An error toast sets no timeout — deliberately, so
- * the only explanation the user gets does not vanish while they are reading it —
+ * The class, not the instance. An error toast sets no timeout, deliberately, so
+ * the only explanation the user gets does not vanish while they are reading it,
  * and before this it had no dismissal of any kind: `Toast` rendered a bare `<div>`
  * with no close button, no `onClick` and no key handler, so `onDismiss` was
  * unreachable for `variant="error"` while the prop's doc comment read *"Errors
@@ -3480,7 +3480,7 @@ describe('a refused paste-back is not a failed paste', () => {
  *
  * Why the keyboard route is here and not in `Toast`: the toast's close button is a
  * `<button>`, but `DIBS-M75` measures the panel's reach under plain ⇥ as **a closed
- * set of two islands** — all four `case 'Tab':` arms return early — so nothing
+ * set of two islands**, all four `case 'Tab':` arms return early, so nothing
  * inside the toast is tab-reachable. The route has to be a `panel` route, which
  * means the document-level capture keymap, which is `onHubKeyDown`.
  */
@@ -3511,8 +3511,8 @@ describe('getting rid of an error toast', () => {
    * (`AskSurface`'s keymap: overlay, then key prompt, then a streaming turn, then
    * the composer, then hide). Layering it costs one extra press only while an error
    * toast is actually up, and it is the only route of the five `DIBS-M75` kinds
-   * that reaches this control from the keyboard. Taken in `onHubKeyDown` — the
-   * capture-phase document listener — because that one site covers all four mode
+   * that reaches this control from the keyboard. Taken in `onHubKeyDown`, the
+   * capture-phase document listener, because that one site covers all four mode
    * keymaps, each of which maps ⎋ to `close()`; the `settingsPane` gate directly
    * above it is the established precedent for exactly this.
    */
@@ -3546,14 +3546,14 @@ describe('getting rid of an error toast', () => {
    * and `onHubKeyDown` is **capture**, so the stop flag ended the dispatch before the
    * overlay's own listener ran: with an error toast up, ⎋ stopped closing the ⌘K/→
    * Actions overlay. And the overlay is `z-index: 20` (`actions.css`) while
-   * `.dibs-toast` has no z-index (`tokens.css`), so the toast was *behind* it — the key
+   * `.dibs-toast` has no z-index (`tokens.css`), so the toast was *behind* it, the key
    * press produced **no visible change at all**. A fix for a state the user could not
    * get out of had shipped a key that silently did nothing, which is worse than one
    * that never works, because the user cannot learn it.
    *
    * The condition is `modeKeymapLive`: this layer may only displace the one meaning of
    * ⎋ it was ever aimed at, `close()`. These three tests are the three configurations
-   * where something else owns the key — a modal, Ask, and the note editor — and in all
+   * where something else owns the key, a modal, Ask, and the note editor, and in all
    * three the toast keeps its pointer route and waits its turn.
    */
   describe('and the ⎋ that is not the toast’s', () => {
@@ -3595,14 +3595,14 @@ describe('getting rid of an error toast', () => {
     });
 
     /**
-     * Ask claims ⎋ unconditionally and layers it on state this listener cannot see —
+     * Ask claims ⎋ unconditionally and layers it on state this listener cannot see,
      * an overlay, a key prompt, a **streaming turn**, then the composer, then hide
      * (`AskSurface`). `ClipboardSurface.tsx` calls taking it from Ask "a data-losing
      * surprise" seven lines below the gate, and the first version of the gate did
      * exactly that whenever an error toast happened to be up.
      *
      * The chord resolves `CmdOrCtrl` to Control here, because jsdom reports a
-     * non-Apple platform — the same derivation `askFromWindow.test.tsx` uses.
+     * non-Apple platform, the same derivation `askFromWindow.test.tsx` uses.
      */
     it('leaves ⎋ to Ask, whose layers this capture listener cannot see', async () => {
       // Premise: a user who has turned Ask AI on (`ai.enabled` ships off), with a provider.
@@ -3625,7 +3625,7 @@ describe('getting rid of an error toast', () => {
 
     /**
      * **The case `!modalOpen` would have missed**, which is why the condition is
-     * `modeKeymapLive` and not `!modalOpen` — the other proposed fix. An open note is
+     * `modeKeymapLive` and not `!modalOpen`, the other proposed fix. An open note is
      * **not** in `modalOpen`, and `NoteEditor`'s ⎋ is a React handler on its own
      * subtree, which a document-capture `stopPropagation()` reaches first and cancels.
      * ⎋ there means "back to the list, keeping what you typed"; ⎋ meaning "clear a
@@ -3635,7 +3635,7 @@ describe('getting rid of an error toast', () => {
     it('leaves ⎋ to the note editor, which is not in modalOpen', async () => {
       const user = await withErrorToast();
 
-      // ⌘4 is Notes, ⌘N opens a new note — the same route `notes.test.tsx` uses.
+      // ⌘4 is Notes, ⌘N opens a new note, the same route `notes.test.tsx` uses.
       await user.keyboard('{Meta>}4{/Meta}');
       await waitFor(() => expect(callsTo('list_notes').length).toBeGreaterThan(0));
       await user.keyboard('{Meta>}n{/Meta}');
@@ -3653,7 +3653,7 @@ describe('getting rid of an error toast', () => {
   });
 
   /**
-   * An *info* toast must not eat ⎋ — it is already leaving on its own, and a
+   * An *info* toast must not eat ⎋, it is already leaving on its own, and a
    * confirmation the user did not need to read must never cost them a keypress.
    */
   it('does not let an info toast take ⎋ from the panel', async () => {
@@ -3673,11 +3673,11 @@ describe('getting rid of an error toast', () => {
    * **A second report with the same words is a second report.**
    *
    * `Toast`'s timer resets when its `message` changes, because `message` is the only
-   * identity its props carry — so two consecutive `notify('Pinned.')` calls (pin one
+   * identity its props carry, so two consecutive `notify('Pinned.')` calls (pin one
    * clip, then another) looked to the primitive exactly like a re-render of the first.
    * The effect did not re-run, and the second confirmation lived out whatever was left
    * of the first's 2.5 seconds; at 2.4s in it flashed. The earlier comment on that
-   * effect asserted the opposite — *"a replaced toast earns a full duration"* — which
+   * effect asserted the opposite, *"a replaced toast earns a full duration"*, which
    * is true only when the text differs.
    *
    * A fresh `key` per report is the fix, and **what it is asserted by is the DOM node**:
@@ -3704,7 +3704,7 @@ describe('getting rid of an error toast', () => {
       within(screen.getAllByRole('option').at(-1)!).getByRole('button', { name: /^Pin this clip/ }),
     );
 
-    // Same sentence, different report — so a different element, with its own timer.
+    // Same sentence, different report, so a different element, with its own timer.
     await waitFor(() => expect(callsTo('toggle_pin')).toHaveLength(2));
     const second = await waitFor(() => {
       const live = toast();
@@ -3717,7 +3717,7 @@ describe('getting rid of an error toast', () => {
 
   /**
    * THE mechanism behind *"the whole time"*. `close()` calls `hide_surface` and
-   * nothing else — the panel is hidden, never unmounted, so React state survives a
+   * nothing else, the panel is hidden, never unmounted, so React state survives a
    * hide. The `surface:shown` handler resets four cursors and the composition flag
    * and left the toast alone, so a stale red line came back on every single
    * reopen. A report about an action is stale the moment the panel is reopened.
@@ -3820,7 +3820,7 @@ describe('a history paged in as it is scrolled', () => {
   });
 
   // A page that came back all pins drew nothing in the history list, and only the
-  // history list asks for the next page — so with a page's worth of pins the unpinned
+  // history list asks for the next page, so with a page's worth of pins the unpinned
   // history never loaded at all, under a footer counting it (the verifier, round 3).
   const PINS = Array.from({ length: PAGE + 20 }, (_, i) =>
     makeClip({ id: `p${String(i).padStart(4, '0')}`, previewText: `pinned ${i}`, pinned: true }),

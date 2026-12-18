@@ -1,9 +1,9 @@
 /**
- * "Another app already owns that chord" — the banner, and the silence when there is none.
+ * "Another app already owns that chord", the banner, and the silence when there is none.
  *
  * This is the first-run failure mode for a *switcher*, which is every new user: Raycast,
  * Alfred, Spotlight or Maccy is still installed and still holding the accelerator. Rust
- * has always known — `bind_all_from_settings` returns its failures — and until now the
+ * has always known, `bind_all_from_settings` returns its failures, and until now the
  * only consumer was `tracing::error!`, which the person pressing the dead key cannot
  * read. So the app launched, looked finished, and did nothing.
  */
@@ -93,7 +93,7 @@ describe('a hotkey another app took', () => {
 
   it('re-checks after a settings change, because a rebind is what resolves one', async () => {
     // The chord is handed to the OS by `set_setting`, and the answer arrives too late for
-    // that write's own reply — so the banner listens to the event the write already emits
+    // that write's own reply, so the banner listens to the event the write already emits
     // rather than polling.
     await renderHub();
     await waitFor(() => expect(callsTo('hotkey_conflicts').length).toBe(1));

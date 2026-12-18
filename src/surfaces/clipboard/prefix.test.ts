@@ -1,5 +1,5 @@
 /**
- * The prefix router's corpora — the strings it must never claim, and the ones it must.
+ * The prefix router's corpora, the strings it must never claim, and the ones it must.
  *
  * The NEVER list is the one this file exists for. A prefix that took `#fff`, `@media` or a quoted
  * mail's `> On Mon … wrote:` would cost the user the clip they were looking for, and that failure
@@ -148,7 +148,7 @@ describe('the never-a-prefix corpus', () => {
     let prev = '';
     for (let i = 1; i <= text.length; i += 1) {
       const next = text.slice(0, i);
-      // `>` and `!` alone *are* chips when typed — the corpus rows are the text a paste brings,
+      // `>` and `!` alone *are* chips when typed, the corpus rows are the text a paste brings,
       // and pasted below. Typed, only the first keystroke of `>…` or `!…` could chip.
       if (!(prev === '' && (next === '>' || next === '!'))) expect(chipFromTyping({ prev, next, pasted: false })).toBeNull();
       prev = next;
@@ -160,7 +160,7 @@ describe('the never-a-prefix corpus', () => {
     expect(routeField({ text, pasted: true }).kind).not.toBe('scopes');
   });
 
-  it('keeps # and : reserved — named, and routed to a plain search', () => {
+  it('keeps # and : reserved, named, and routed to a plain search', () => {
     expect(RESERVED_SIGILS).toEqual(['#', ':']);
     for (const sigil of RESERVED_SIGILS) expect(routeField({ text: `${sigil}x`, pasted: false })).toEqual({ kind: 'all' });
   });
@@ -171,7 +171,7 @@ describe('the prefixes', () => {
     expect(routeField({ text, pasted: false })).toEqual(route);
   });
 
-  it('routes `/`, `~`, `=` and `?` the same when pasted — only `>` and `@` need typing', () => {
+  it('routes `/`, `~`, `=` and `?` the same when pasted, only `>` and `@` need typing', () => {
     for (const [text, route] of ALWAYS) expect(routeField({ text, pasted: true })).toEqual(route);
   });
 
@@ -233,7 +233,7 @@ describe('`@` and the scope words', () => {
     expect(chipFromTyping({ prev: '@dibs', next: '@dibs ', pasted: false })).toEqual({ scope: 'dibs', origin: '@dibs' });
   });
 
-  it('reads a whole word, singular or plural, as one scope — the nouns Ask attaches', () => {
+  it('reads a whole word, singular or plural, as one scope, the nouns Ask attaches', () => {
     expect(scopeForWord('notes')).toBe('notes');
     expect(scopeForWord('note')).toBe('notes');
     expect(scopeForWord('Clip')).toBe('clips');
@@ -252,9 +252,9 @@ describe('the scope registry', () => {
   /** A build in which the vault's feature has not landed: its word is known, its scope is not registered. */
   const noVault: ReadonlySet<FieldChipScope> = new Set<FieldChipScope>(['clips', 'apps', 'notes', 'dibs', 'shell']);
 
-  it('offers a scope word only once its scope is registered — as a row, as a chip, and on the sheet', () => {
-    // A word with no feature behind it would make a chip that shows nothing — the dead control
-    // AGENTS.md §1.1 forbids — so until the feature registers, the word is only a search.
+  it('offers a scope word only once its scope is registered, as a row, as a chip, and on the sheet', () => {
+    // A word with no feature behind it would make a chip that shows nothing, the dead control
+    // AGENTS.md §1.1 forbids, so until the feature registers, the word is only a search.
     expect(scopeMatches('v', noVault)).toEqual([]);
     expect(scopeForWord('vault', noVault)).toBeNull();
     expect(routeField({ text: '@v', pasted: false, scopes: noVault })).toEqual({ kind: 'all' });
@@ -273,7 +273,7 @@ describe('the scope registry', () => {
   });
 
   it('registers every scope this build has a feature for, so nothing offered before is lost', () => {
-    // The registry's default is today's whole list: the change is a seam, not a removal — and
+    // The registry's default is today's whole list: the change is a seam, not a removal, and
     // `@shortcuts` and `@calendar` joined it with their features (0.3.0, stream M), and `@boards`
     // with its (0.4.0, stream BS), and `@settings` with System Settings (0.4.0, stream FX-SS).
     expect(offeredScopeWords().map((entry) => entry.word)).toEqual(['clips', 'apps', 'notes', 'vault', 'cmd', 'shortcuts', 'calendar', 'boards', 'settings']);
@@ -286,14 +286,14 @@ describe('the scope registry', () => {
 });
 
 describe('the chips typing makes', () => {
-  it('makes the Dibs chip from `>` typed into an empty field — and nothing from a paste', () => {
+  it('makes the Dibs chip from `>` typed into an empty field, and nothing from a paste', () => {
     expect(chipFromTyping({ prev: '', next: '>', pasted: false })).toEqual({ scope: 'dibs', origin: '>' });
     expect(chipFromTyping({ prev: '', next: '＞', pasted: false })).toEqual({ scope: 'dibs', origin: '＞' });
     expect(chipFromTyping({ prev: '', next: '>', pasted: true })).toBeNull();
     expect(chipFromTyping({ prev: 'a', next: 'a>', pasted: false })).toBeNull();
   });
 
-  it('makes the Shell chip from `!` typed into an empty field — never from a paste or after a space', () => {
+  it('makes the Shell chip from `!` typed into an empty field, never from a paste or after a space', () => {
     expect(chipFromTyping({ prev: '', next: '!', pasted: false })).toEqual({ scope: 'shell', origin: '!' });
     expect(chipFromTyping({ prev: '', next: '！', pasted: false })).toEqual({ scope: 'shell', origin: '！' });
     expect(chipFromTyping({ prev: '', next: '!', pasted: true })).toBeNull();
@@ -334,16 +334,16 @@ describe('the chips typing makes', () => {
 });
 
 describe('the sheet, the hint line and the empty scope', () => {
-  it('lists one row per prefix, with Ask first only while Ask AI is on — and 0.3.0’s rows where they were', () => {
+  it('lists one row per prefix, with Ask first only while Ask AI is on, and 0.3.0’s rows where they were', () => {
     // `;` is 0.4.0's, so it goes last (final hunt 040 nit): put after `@`, it pushed `␣` down a
     // row, and a user who had learned the sheet's places found "Search as typed" moved.
     expect(prefixHelp({ ai: false }).map((s) => s.prefix)).toEqual(['>', '!', '=', '/', '~', '@', '␣', ';']);
     expect(prefixHelp({ ai: true }).map((s) => s.prefix)).toEqual(['? ', '>', '!', '=', '/', '~', '@', '␣', ';']);
-    // What ↵ types for each — through the rules above, so `>`, `!` and `;` still make their chips.
+    // What ↵ types for each, through the rules above, so `>`, `!` and `;` still make their chips.
     expect(prefixHelp({ ai: true }).map((s) => s.insert)).toEqual(['? ', '>', '!', '=', '/', '~', '@', ' ', ';']);
   });
 
-  it('says that `;` typed first opens Snippets, which 0.3.0 searched for — and the row above it how to search for it', () => {
+  it('says that `;` typed first opens Snippets, which 0.3.0 searched for, and the row above it how to search for it', () => {
     // Upgrade #18: an upgrader typing `;` to find a `;` gets the Snippets chip now, by design.
     const rows = prefixHelp({ ai: false });
     expect(rows.find((row) => row.prefix === ';')?.detail).toBe('Typed first, opens Snippets: ;sig, or ;greet Sam');

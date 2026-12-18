@@ -1,5 +1,5 @@
 /**
- * Sync's wire types — GENERATED from Rust by ts-rs (`src-tauri/src/sync/service.rs` and
+ * Sync's wire types: GENERATED from Rust by ts-rs (`src-tauri/src/sync/service.rs` and
  * `engine.rs`, `#[ts(export)]`), re-exported here so the surface keeps one import path. Never
  * hand-write one: the hand-written copy this file used to be had already lost `notice`, which
  * Rust sends with every status. `npm run check:contracts` fails if these go stale.

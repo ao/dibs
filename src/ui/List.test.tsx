@@ -110,11 +110,11 @@ describe('List', () => {
 /**
  * A composition owns the bare keys (`TKT-063`, half one).
  *
- * `List` listens on `document`, because the filter field above it keeps DOM focus — so it
+ * `List` listens on `document`, because the filter field above it keeps DOM focus, so it
  * hears every ↑ ↓ ↵ the user presses *into the candidate window* of a Japanese, Chinese or
  * Korean input method, and it used to act on all of them. In the ⌘K verb panel that was:
- * ↓ to reach the second candidate moved the verb selection, and ↵ to accept it ran the verb
- * — `app.trash` included, whose confirmation is also armed and answered by ↵.
+ * ↓ to reach the second candidate moved the verb selection, and ↵ to accept it ran the verb:
+ * `app.trash` included, whose confirmation is also armed and answered by ↵.
  */
 describe('List, while an input method is composing', () => {
   function Spied() {
@@ -137,7 +137,7 @@ describe('List, while an input method is composing', () => {
   const onActivate = vi.fn();
 
   function press(key: string, init: KeyboardEventInit = {}): boolean {
-    // `fireEvent` returns false when the handler called `preventDefault` — which is the
+    // `fireEvent` returns false when the handler called `preventDefault`, which is the
     // other half of "the list took the key": a cancelled ↵ is one the input method may
     // never get.
     return fireEvent.keyDown(document, { key, ...init });
@@ -196,7 +196,7 @@ describe('List, while an input method is composing', () => {
 });
 
 /**
- * Header rows — ⌘M's provider headers, which label the models under them and are not models.
+ * Header rows: ⌘M's provider headers, which label the models under them and are not models.
  *
  * A header has to be in the list, between the groups it separates, but it must not be a
  * *choice*: the fast path in ⌘M is "type three letters, ↵", and a ↵ that landed on a header
@@ -309,7 +309,7 @@ describe('List, on a key pressed the moment its rows change', () => {
     return { promise, resolve };
   }
 
-  /** The rows a promise answers with, and `onActivate` told the row — through this render's rows. */
+  /** The rows a promise answers with, and `onActivate` told the row, through this render's rows. */
   function Late({ rows, onActivate }: { rows: Promise<string[]>; onActivate: (row: string | undefined) => void }) {
     const [items, setItems] = useState<string[]>([]);
     const [selected, setSelected] = useState(0);

@@ -17,7 +17,7 @@ export interface MentionPickerProps {
   sort: ClipSort;
   /** The chosen thing, read by Rust (`ask_attachment`) or the vault, as a chip. */
   onAttach: (attachment: Attachment) => void;
-  /** Why it could not be attached — a hidden clip, a note that is gone. */
+  /** Why it could not be attached, a hidden clip, a note that is gone. */
   onRefused: (message: string) => void;
 }
 
@@ -45,7 +45,7 @@ function vaultCite(hit: VaultHit): string {
 
 /**
  * The picker `@clip`, `@note` and `@vault` open: search, ↑↓, ↵ to attach. Hidden clips are not
- * offered — and Rust refuses one by id whatever this offered (`ask_attachment`).
+ * offered, and Rust refuses one by id whatever this offered (`ask_attachment`).
  */
 export function MentionPicker({ kind, sort, onAttach, onRefused }: MentionPickerProps) {
   const [query, setQuery] = useState('');
@@ -94,7 +94,7 @@ export function MentionPicker({ kind, sort, onAttach, onRefused }: MentionPicker
 
   const attach = (row: Row) => {
     // Read by Rust, every kind: a hidden clip is refused by id, and a vault note is read from
-    // its file with the vault's privacy rules — never the snippet the picker drew.
+    // its file with the vault's privacy rules, never the snippet the picker drew.
     const pending =
       row.kind === 'vault'
         ? askAttachment('vault', {

@@ -3,7 +3,7 @@
  * says why, and is stopped at Rust.
  *
  * Rust ends a provider that goes quiet for 60 s itself (`READ_TIMEOUT`, `ai/transport.rs`), so
- * this only ever catches a lost end — and without it such a turn said "Thinking…" for good and
+ * this only ever catches a lost end, and without it such a turn said "Thinking…" for good and
  * refused every follow-up.
  */
 import { act, renderHook } from '@testing-library/react';
@@ -187,7 +187,7 @@ describe('a one-key verb (⌘⇧R / ⌘⇧S / ⌘⇧T)', () => {
   });
 
   it('leaves the thread with nothing in it when Rust refuses with a door, and says so to the caller', async () => {
-    // `started: false` streams nothing — no `ai:done` will come — so a turn left open would say
+    // `started: false` streams nothing, no `ai:done` will come, so a turn left open would say
     // "Thinking…" until the watchdog gave up on it three minutes later.
     vi.mocked(askVerb).mockResolvedValueOnce({
       started: false,
@@ -238,7 +238,7 @@ describe('a one-key verb (⌘⇧R / ⌘⇧S / ⌘⇧T)', () => {
 
   it('stops a verb at Rust when its card was dismissed before ask_verb replied (#7)', async () => {
     // The bug hunt's #7: `ask_cancel` reached Rust before the verb's turn began, found nothing,
-    // and the late `started: true` was dropped — so a paid answer streamed to nobody, or Apple's
+    // and the late `started: true` was dropped, so a paid answer streamed to nobody, or Apple's
     // model stayed busy for up to 90 seconds.
     const held = heldVerb();
     const hook = renderHook(() => useAsk());
@@ -298,7 +298,7 @@ describe('a one-key verb (⌘⇧R / ⌘⇧S / ⌘⇧T)', () => {
 
 describe('a resumed thread', () => {
   it('a resumed turn shows its question and replays what was sent', async () => {
-    // Ask now keeps each question as it was sent — attachment folded in — so a resumed thread
+    // Ask now keeps each question as it was sent, attachment folded in, so a resumed thread
     // drew the whole composed text as the question. It shows the words and the chip, and a
     // follow-up still sends the provider exactly what the earlier answer was based on.
     const { composeUserContent } = await import('./context');
@@ -398,7 +398,7 @@ describe('a clip hidden while its thread is open (the 0.5.0 bug hunt)', () => {
 describe('Erase everything (the owner’s decision, 2026-11-05)', () => {
   // Rust erases every kept conversation and stops every turn (`erase_history`), and says so with
   // `conversations:erased`. The thread in memory went on being drawn and was resent whole with the
-  // next follow-up, under an id whose row the erase had taken — kept again as half a thread.
+  // next follow-up, under an id whose row the erase had taken, kept again as half a thread.
   it('drops the thread on the erase’s signal, and not on a Clear’s', async () => {
     const { hook, conversationId, turnId } = await streaming();
     act(() => emitMock('ai:delta', { conversationId, turnId, delta: 'the bank PIN is 4242' }));

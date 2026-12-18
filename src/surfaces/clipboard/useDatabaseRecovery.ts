@@ -1,15 +1,15 @@
 /**
- * Whether this launch started with an empty history because the old one was damaged — and
+ * Whether this launch started with an empty history because the old one was damaged, and
  * whether damage has been found since, which the next launch will repair the same way.
  *
  * `store::recovery::open_or_recover` moves an unreadable database aside and starts clean, so
- * the app opens instead of refusing to — which is the right trade, and also a silent one. "My
+ * the app opens instead of refusing to, which is the right trade, and also a silent one. "My
  * clipboard history is gone" is a far more alarming thing to discover than a dead hotkey, and
  * the only reason the user can act on it is that the damaged file still exists.
  *
  * The recovery is fetched once, and deliberately **not** subscribed to: a database is opened once
- * per process, so that value cannot change while the window is up. The damage can — the daily
- * integrity check, or a query, finds it while Dibs runs (`store::integrity`) — so it is fetched
+ * per process, so that value cannot change while the window is up. The damage can, the daily
+ * integrity check, or a query, finds it while Dibs runs (`store::integrity`), so it is fetched
  * on mount and taken from every `database:damaged`, the way `useCaptureRefusal` takes a refusal.
  */
 import { useEffect, useState } from 'react';
@@ -17,9 +17,9 @@ import type { DatabaseDamage, DatabaseRecovery } from '@dibs/api';
 import { invoke, onEvent } from '../../ipc/client';
 
 export interface UseDatabaseRecovery {
-  /** The quarantined database, or `null` — which is every ordinary launch. */
+  /** The quarantined database, or `null`, which is every ordinary launch. */
   readonly recovery: DatabaseRecovery | null;
-  /** Damage found while this session ran, or `null` — every ordinary session. */
+  /** Damage found while this session ran, or `null`, every ordinary session. */
   readonly damage: DatabaseDamage | null;
 }
 

@@ -21,7 +21,7 @@ function press(code: string, mods: Partial<Omit<KeyEventLike, 'code'>> = {}): Ke
 
 describe('formatAccelerator', () => {
   it('shows the schema defaults the way macOS prints them', () => {
-    // Glyphs, never `CmdOrCtrl+Shift+C` — and in Apple's canonical modifier
+    // Glyphs, never `CmdOrCtrl+Shift+C`, and in Apple's canonical modifier
     // order, ⌃⌥⇧⌘, which is why this reads ⇧⌘C and not ⌘⇧C. Same order as
     // `src/surfaces/clipboard/accelerator.ts`, so one binding cannot render two
     // different ways in two surfaces.
@@ -90,7 +90,7 @@ describe('captureChord', () => {
     expect(captureChord(press('Escape'))).toEqual({ status: 'cancelled' });
     expect(captureChord(press('Backspace'))).toEqual({ status: 'cleared' });
     expect(captureChord(press('Delete'))).toEqual({ status: 'cleared' });
-    // With a modifier, ⌫ is a binding — `hotkey.delete` ships as ⌥⌫.
+    // With a modifier, ⌫ is a binding: `hotkey.delete` ships as ⌥⌫.
     expect(captureChord(press('Backspace', { altKey: true }))).toEqual({
       status: 'captured',
       accelerator: 'Alt+Backspace',

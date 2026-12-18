@@ -1,4 +1,4 @@
-/** `bool` — a macOS-style switch. */
+/** `bool`: a macOS-style switch. */
 export interface SwitchProps {
   id: string;
   labelledBy: string;

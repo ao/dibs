@@ -3,14 +3,14 @@
  *
  * Named here rather than spelled inline so the list of schema entries stream D
  * (or the orchestrator) has to append to `src-tauri/src/settings/schema.rs` is
- * one grep away. A preference is never hardcoded in a component — AGENTS.md
- * rule 7 — so "remember the last model" is a setting, not component state.
+ * one grep away. A preference is never hardcoded in a component, AGENTS.md
+ * rule 7, so "remember the last model" is a setting, not component state.
  */
 export const ASK_SETTINGS = {
   /** Enum over provider ids. Chosen in ⌘M or with Settings › Ask's "Use this". */
   provider: 'ai.defaultProvider',
   /**
-   * Text. Chosen in ⌘M or Settings › Ask. Empty — the shipped default — means "Dibs picks":
+   * Text. Chosen in ⌘M or Settings › Ask. Empty, the shipped default, means "Dibs picks":
    * `recommendedModel` chooses from what the provider lists.
    */
   model: 'ai.defaultModel',
@@ -34,7 +34,7 @@ export const ASK_SETTINGS = {
   /**
    * Bool. Whether the frontmost app's selection is offered *pre-attached*.
    *
-   * The setting shipped and nothing read it — found by `tests/settings_coverage.rs`, which
+   * The setting shipped and nothing read it, found by `tests/settings_coverage.rs`, which
    * exists for exactly this. Its label promises "offer the current selection as context", so a
    * user who turned it off still had their selection attached on every open: the control was
    * drawn, tooltipped, and inert.
@@ -59,8 +59,8 @@ export const ASK_SETTINGS = {
 
 /**
  * The settings a provider's catalogue entry is read from besides its key. When one changes, the
- * cached catalogue describes a configuration that is no longer the one set — the models an
- * endpoint or a Region offers, whether a profile exists — so both listeners in the window
+ * cached catalogue describes a configuration that is no longer the one set, the models an
+ * endpoint or a Region offers, whether a profile exists, so both listeners in the window
  * reload it (`reloadForSetting`).
  */
 export const CATALOGUE_SETTINGS: readonly string[] = [
@@ -97,7 +97,7 @@ export function intSetting(settings: Record<string, unknown>, key: string, fallb
  *
  * `fallback` rather than `false`, because these keys mostly default to `true` in the schema and
  * a reader that treated "absent" as "off" would silently disable a feature during the window
- * before settings load — which looks exactly like the feature being broken.
+ * before settings load, which looks exactly like the feature being broken.
  */
 export function boolSetting(
   settings: Record<string, unknown>,

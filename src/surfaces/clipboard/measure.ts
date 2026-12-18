@@ -1,6 +1,6 @@
 /**
  * Measurement mode, the page's half (`src-tauri/src/measure.rs` is the other): when the list first
- * reached the screen, when the panel did after a summon, and when each keystroke's list did — for
+ * reached the screen, when the panel did after a summon, and when each keystroke's list did, for
  * `docs/numbers.md`, through `scripts/measure-app.mjs`.
  *
  * **Off unless the launch was asked to measure.** The first list commit asks Rust once
@@ -13,7 +13,7 @@
  * lists (`PAGE_MARKS`, `PAGE_FIELDS`), so a mistake here cannot write a query either.
  *
  * **It only listens.** The listeners are passive, in the capture phase, never `preventDefault` or
- * `stopPropagation`, so no key — an input method's included — behaves differently while measured.
+ * `stopPropagation`, so no key, an input method's included, behaves differently while measured.
  * They are installed once, at module level when Rust says yes, never in an effect (bug class 2).
  *
  * **Clocks.** In-page times are `performance.now()`, and a keystroke's start is its event's
@@ -35,7 +35,7 @@ interface Typed {
 
 let asked: Promise<boolean> | null = null;
 let on = false;
-/** The first commit's paint, held until Rust has answered — the commit usually comes first. */
+/** The first commit's paint, held until Rust has answered, the commit usually comes first. */
 let firstPaint: { rows: number; pageMs: number; wallMs: number } | null = null;
 let firstSeen = false;
 let listMarked = false;
@@ -59,7 +59,7 @@ function send(name: Name, wallMs: number, fields: Partial<Record<Field, number>>
 
 /**
  * Call `fn` once the frame that follows has been put on screen: the next animation frame, then
- * one task later — a `MessageChannel` turn, which runs after the frame's rendering. `pageMs` is
+ * one task later, a `MessageChannel` turn, which runs after the frame's rendering. `pageMs` is
  * `performance.now()` then.
  */
 export function afterNextPaint(fn: (pageMs: number) => void): void {
@@ -147,7 +147,7 @@ export function enabled(): Promise<boolean> {
  * many it holds. Called from a layout effect, so the paint that follows is this commit's.
  *
  * The first one is the list reaching the screen at launch. After that, a commit closes the latest
- * keystroke typed to its query's length — and only while the field is that long: the debounce
+ * keystroke typed to its query's length, and only while the field is that long: the debounce
  * coalesces keystrokes, so a commit can answer a query the field has already moved past, and
  * pairing it with the keystroke after it would publish a paint that never showed that keystroke's
  * result. The keystrokes before the one it closes were coalesced away and are dropped.

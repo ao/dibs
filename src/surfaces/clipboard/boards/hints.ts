@@ -1,5 +1,5 @@
 /**
- * What the footer says ↵, → and ⌥⌫ do on a board row — the keys `boards/boardChords.ts` gives it,
+ * What the footer says ↵, → and ⌥⌫ do on a board row, the keys `boards/boardChords.ts` gives it,
  * and ↵'s `useBoards.activate`, so a hint never names a key the row does not answer to.
  */
 import type { BoardRowItem } from './sections';

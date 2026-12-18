@@ -1,5 +1,5 @@
 /**
- * The one-key verbs in the window — ⌘⇧R rewrite, ⌘⇧S summarise, ⌘⇧T translate — on the row under
+ * The one-key verbs in the window, ⌘⇧R rewrite, ⌘⇧S summarise, ⌘⇧T translate, on the row under
  * the cursor in All, streamed into the field's card through `ask_verb`.
  *
  * `aiVerbs.test.ts` holds which key is which verb and what each works on; this holds the
@@ -52,7 +52,7 @@ function lastVerb() {
 }
 
 describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
-  it('summarises the clip through ask_verb — never ask_send — with the provider saved for Ask', async () => {
+  it('summarises the clip through ask_verb, never ask_send, with the provider saved for Ask', async () => {
     await renderAll();
     chord('KeyS');
 
@@ -162,7 +162,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
 
   it('says on the card when only the start of the text was worked on', async () => {
     // Rust caps what Apple's 4,096-token window can take; ↵ then replaces the user's whole
-    // selection with the summary of part of it — which must not be a surprise.
+    // selection with the summary of part of it, which must not be a surprise.
     fake.verbResults.summarise = {
       started: true,
       title: 'Summary',
@@ -223,7 +223,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     expect(callsTo('list_ai_providers')).toHaveLength(0);
   });
 
-  it('shows a refusal with a door, and its button — or ↵ — opens System Settings there', async () => {
+  it('shows a refusal with a door, and its button, or ↵, opens System Settings there', async () => {
     fake.verbResults.translate = {
       started: false,
       message: 'French is not downloaded for translation on this Mac.',
@@ -272,7 +272,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
 
   it('sends a translation the user said yes to only to the model the card named, even if Ask’s choice moved since', async () => {
     // The re-check of #4: ↵ on "Translate with Claude Opus 5 · Anthropic" asked again with whatever
-    // Ask had saved by then — another provider chosen in Settings while the card was up got the
+    // Ask had saved by then, another provider chosen in Settings while the card was up got the
     // text, which the user had agreed to send to Anthropic.
     fake.aiProviders = [
       ...fake.aiProviders,
@@ -300,7 +300,7 @@ describe('⌘⇧S, ⌘⇧R, ⌘⇧T on the row under the cursor', () => {
     const offered = callsTo('ask_verb')[0]!.args;
     expect(offered).toMatchObject({ provider: 'anthropic' });
 
-    // Ask's provider moves to OpenAI while the card is up — Settings › Ask, in the app.
+    // Ask's provider moves to OpenAI while the card is up: Settings › Ask, in the app.
     fake.settings['ai.defaultProvider'] = 'openai';
     fake.settings['ai.defaultModel'] = 'gpt-5';
     act(() => emitMock('settings:changed', { key: 'ai.defaultProvider', value: 'openai' }));

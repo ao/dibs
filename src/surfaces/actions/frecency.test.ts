@@ -13,7 +13,7 @@ import type { ClipKind } from './types';
 describe('frecencyWeight', () => {
   it('is exactly 1 for an action that has never been run', () => {
     // The multiplicative identity, so a first launch ranks purely on fuzzy match
-    // and type affinity — there is nothing to unlearn.
+    // and type affinity, there is nothing to unlearn.
     expect(frecencyWeight(undefined, NOW)).toBe(1);
     expect(frecencyWeight(makeUsage('a', null, 0, 0, NOW), NOW)).toBe(1);
   });
@@ -33,7 +33,7 @@ describe('frecencyWeight', () => {
   });
 
   it('halves the decayed count over one half-life', () => {
-    // 8 uses a fortnight ago should score as 4 uses now — that is what makes an
+    // 8 uses a fortnight ago should score as 4 uses now, that is what makes an
     // old favourite fall behind something used twice this morning.
     const fresh = frecencyWeight(makeUsage('a', null, 4, 0, NOW), NOW);
     const aged = frecencyWeight(makeUsage('a', null, 8, FRECENCY_HALF_LIFE_DAYS, NOW), NOW);
@@ -74,7 +74,7 @@ describe('usageKey', () => {
 
   it('gives every (action, kind) pair its own bucket', () => {
     // Ids are dotted and `git-sha` is hyphenated, so neither character can be
-    // the separator — a collision would silently merge two actions' histories.
+    // the separator, a collision would silently merge two actions' histories.
     const pairs: [string, ClipKind | null][] = [
       ['a.b', 'git-sha'],
       ['a.b', 'json'],

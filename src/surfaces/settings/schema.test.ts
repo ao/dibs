@@ -217,7 +217,7 @@ describe('presentation', () => {
 
   it('gives the delete window a floor of one day, so no value of it means forever', () => {
     // DIBS-M55 criterion 5. Zero means forever on the neighbouring `clipboard.*` ints, and on
-    // this one forever would mean a deleted clip's bytes are never released — so the floor
+    // this one forever would mean a deleted clip's bytes are never released, so the floor
     // is the assertion, and lowering `min` to 0 "for consistency" fails here first.
     const window = def('clipboard.keepDeletedForDays');
     expect(window.kind).toEqual({ type: 'int', min: 1, max: 3650 });
@@ -240,14 +240,14 @@ describe('presentation', () => {
   });
 
   it("the password-manager switch's tooltip is a warning shown inline", () => {
-    // Off, Passwords' copies are recorded. The sentence that says so — and that they still never
-    // sync — has to be read before the switch is turned off, not behind an ⓘ.
+    // Off, Passwords' copies are recorded. The sentence that says so, and that they still never
+    // sync, has to be read before the switch is turned off, not behind an ⓘ.
     expect(isWarning(def('clipboard.ignorePasswordManagers'))).toBe(true);
   });
 
   it('flags the capture exclusion, whose risk is the case it does not cover', () => {
     // The panel's AppKit sharing type does not stop a WebRTC screen share, and this control
-    // shipped with `tooltip: None` — so the sentence that says so has to be on
+    // shipped with `tooltip: None`, so the sentence that says so has to be on
     // screen rather than behind an ⓘ. Spelled out as its own test because the
     // reason differs from the other three: those are dangerous when switched on,
     // this one is misleading when left alone.
@@ -257,7 +257,7 @@ describe('presentation', () => {
   it('keeps the word a user searches for reachable without promising it', () => {
     // The label dropped "sharing" because the flag cannot keep that promise. It
     // keeps "shared screen", so a user looking for the screen-sharing control
-    // still finds it — and finds it next to the sentence saying what it does not
+    // still finds it, and finds it next to the sentence saying what it does not
     // do. Dropping the word outright would have answered "no such setting",
     // which is the other wrong answer.
     const capture = def('privacy.excludeFromScreenCapture');
@@ -271,7 +271,7 @@ describe('presentation', () => {
     // screen recording and sharing"; it now reads "Hide the window from
     // screenshots, not from a shared screen", and "recording" survives only in
     // the tooltip. While the haystack was label + key + section, a user
-    // searching for the word they remembered got "no such setting" — a copy fix
+    // searching for the word they remembered got "no such setting", a copy fix
     // that was right about the promise and quietly wrong about discoverability.
     //
     // The two assertions are deliberately different shapes: a single token, and

@@ -1,6 +1,6 @@
 /**
- * Settings › Sync's verbs that must not run twice — Join, and Try again on an erase the other Macs
- * were not told of — kept OUTSIDE the pane (the re-check's #22).
+ * Settings › Sync's verbs that must not run twice, Join, and Try again on an erase the other Macs
+ * were not told of, kept OUTSIDE the pane (the re-check's #22).
  *
  * The pane's own state goes when ⎋ closes it, while Rust is still joining: reopened, a second Join
  * ran beside the first, and the first one's refusal was never shown. A module outlives the pane in
@@ -22,7 +22,7 @@ export interface Flight {
   readonly subscribe: (listener: () => void) => () => void;
   readonly snapshot: () => FlightState;
   /**
-   * `send()`, unless one is in flight — this pane's or a closed one's — when nothing is sent and
+   * `send()`, unless one is in flight, this pane's or a closed one's, when nothing is sent and
    * the answer is `null`. Resolves to the answer, or to `null` when refused (the refusal is the
    * state's `error`).
    */

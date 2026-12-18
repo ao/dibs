@@ -1,5 +1,5 @@
 /**
- * The update banner in the hub, and About's update line — mounted, against the fake backend.
+ * The update banner in the hub, and About's update line, mounted, against the fake backend.
  *
  * `updateCopy.test.ts` specifies the sentences; this file is about the wiring a pure test
  * cannot see: that the hub draws the banner at all, that its buttons reach the right
@@ -180,7 +180,7 @@ describe('updates in About', () => {
     const { user, dialog } = await openAbout();
     await user.click(within(dialog).getByRole('button', { name: 'Restart to update' }));
     expect(callsTo('install_update')).toHaveLength(1);
-    // Close stays the default — the update is offered, never the thing ↵ does.
+    // Close stays the default: the update is offered, never the thing ↵ does.
     expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveAttribute('data-default');
   });
 

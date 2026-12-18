@@ -7,8 +7,8 @@
  * Its own file rather than more of `hub.test.tsx`, because the claims here are about a
  * *seam* and all five of them are invisible in a component test with a stubbed fetch:
  *
- * 1. an empty query produces a list, and produces it from `list_apps` — the command whose
- *    empty-filter answer is everything — rather than from `list_actions`, whose empty-filter
+ * 1. an empty query produces a list, and produces it from `list_apps`, the command whose
+ *    empty-filter answer is everything, rather than from `list_actions`, whose empty-filter
  *    answer is deliberately nothing;
  * 2. a keystroke narrows what is already held and crosses no IPC boundary at all;
  * 3. the ⌘K verb palette's rule survives untouched, which is the one thing a show-all list
@@ -142,7 +142,7 @@ describe('typing', () => {
     await user.type(launcherField(), 'slack');
     await waitFor(() => expect(rowTitles()).toEqual(['Slack']));
 
-    // Five characters, one fetch — the one that happened on entry. The old shape was a
+    // Five characters, one fetch, the one that happened on entry. The old shape was a
     // ranking pass in Rust per settled keystroke; this is `filterApps` over an array.
     expect(callsTo('list_apps')).toHaveLength(1);
   });
@@ -156,7 +156,7 @@ describe('typing', () => {
       { id: 'app.qr', title: 'QR Codes', alias: null },
     ];
 
-    // `code` begins a *word* of two of them and merely sits inside Xcode — so those two
+    // `code` begins a *word* of two of them and merely sits inside Xcode, so those two
     // keep the order Rust gave them (Visual Studio Code was ahead of QR Codes and stays
     // ahead) and Xcode drops to the substring tier below. That is the ordering rule in one
     // assertion: tier first, then the order it was given, and never a locally invented
@@ -177,7 +177,7 @@ describe('typing', () => {
     // `vsc` is nobody's prefix and is Visual Studio Code's initials, which outranks the
     // substring tier Xcode cannot even reach.
     expect(filterApps(given, 'vsc').map((app) => app.title)).toEqual(['Visual Studio Code']);
-    // `x` is a prefix of Xcode's title and merely inside the others — tier before order.
+    // `x` is a prefix of Xcode's title and merely inside the others, tier before order.
     expect(filterApps(given, 'x').map((app) => app.title)).toEqual(['Xcode']);
   });
 
@@ -212,7 +212,7 @@ describe('typing', () => {
  * The space, which is the thing a local matcher is most likely to lose.
  *
  * Rust hands nucleo one `Pattern::new(filter, …, AtomKind::Fuzzy)`, and nucleo splits a
- * pattern on whitespace into independent atoms — `ranking.rs`'s own passing test
+ * pattern on whitespace into independent atoms: `ranking.rs`'s own passing test
  * `filter_words_are_matched_independently` is that behaviour pinned ("'pretty json' finds
  * 'Pretty-print JSON' even though those words are not adjacent in that order"), and
  * `AppCatalog::candidates` hands it *every* application, so nothing pre-filtered these
@@ -239,7 +239,7 @@ describe('a query with more than one word', () => {
 
   it('finds one by the initials of the words it abbreviated', () => {
     // The canonical launcher idiom, and the one the regression lost: `vs` is not the
-    // prefix of any single word — it is "Visual Studio" initialled — and `code` is the
+    // prefix of any single word, it is "Visual Studio" initialled, and `code` is the
     // prefix of the third.
     expect(filterApps(APPS, 'vs code').map((app) => app.title)).toEqual([
       'Visual Studio Code',
@@ -267,7 +267,7 @@ describe('a query with more than one word', () => {
       { id: 'app.prefix', title: 'Visual Studio Code', alias: null },
     ];
     // "Visual Studio Code" *starts with* the query, which is tier 1 and beats the
-    // word-by-word tier "Visual Noise Studio" reaches — so the better match is promoted
+    // word-by-word tier "Visual Noise Studio" reaches, so the better match is promoted
     // over the frecency order it arrived in. The scattered one still appears: the point of
     // the new tier is that it is the lowest, not that it is absent.
     expect(filterApps(given, 'visual studio').map((app) => app.title)).toEqual([
@@ -292,7 +292,7 @@ describe('a query with more than one word', () => {
   });
 
   it('the pure function never matches an abbreviation inside a word, by design and permanently', () => {
-    // `ps` for "Photoshop" is a subsequence *within one word* — no word starts with it,
+    // `ps` for "Photoshop" is a subsequence *within one word*, no word starts with it,
     // and no run of initials spells it ("Adobe Photoshop" initials are `ap`). Nucleo
     // matched `ps2025`; `filterApps` matches neither it nor the spaced form, because the
     // space is not what is missing. Written the other way round first, with `ps 2025` as
@@ -300,7 +300,7 @@ describe('a query with more than one word', () => {
     //
     // This test did **not** change when the fallback landed, and that is the claim worth
     // keeping it for. It used to be named for "the stated limit" of the *list*, and that
-    // reading is now false — `useLauncher` recovers `ps2025` by showing Rust's ranked
+    // reading is now false: `useLauncher` recovers `ps2025` by showing Rust's ranked
     // answer, and the surface-level test below proves it reaches the row. What is pinned
     // here is narrower and permanent: `filterApps` is a pure local function with six
     // literal tiers and it will never match a subsequence, because the fallback sits
@@ -330,7 +330,7 @@ describe('a query with more than one word', () => {
  * already sent once per settled keystroke for the machine commands, and its reply has
  * always carried up to twelve ranked application rows for the same filter that
  * `commandsOnly` threw away. The fallback reads them (`launcherIpc::listRanked`). So the
- * claims below are about *which rows are shown*, never about a new request — and the
+ * claims below are about *which rows are shown*, never about a new request, and the
  * call-counting assertions are what keep that honest.
  *
  * Measured first, because the feature is void if the premise is false: under the exact
@@ -343,11 +343,11 @@ describe('the fallback to Rust', () => {
    * Three applications, two of which Rust cannot reach with `ps` either.
    *
    * Narrow on purpose. The double has no scoring, so it answers in fixture order, and a
-   * broad fixture would make "which three rows" ambiguous — `fuzzyNames` says so. These
+   * broad fixture would make "which three rows" ambiguous: `fuzzyNames` says so. These
    * two controls are chosen by measurement: `ps` is not a subsequence of "Xcode",
    * "Terminal", `app.xcode` or `app.terminal`, so the one row that can come back is the
    * one being asserted. (The ids matter: Rust searches the id too, every id starts with
-   * `app.`, and `app.safari` *does* subsequence-match `ps` — which is why the default
+   * `app.`, and `app.safari` *does* subsequence-match `ps`, which is why the default
    * fixture is wrong for this test.)
    */
   function adobeFixture() {
@@ -374,7 +374,7 @@ describe('the fallback to Rust', () => {
     await user.type(launcherField(), 'ps2025');
 
     // The request shape is untouched: `{ filter }` and nothing else. `toEqual` on the
-    // whole args object is deliberate — adding so much as a `limit` would break it, which
+    // whole args object is deliberate, adding so much as a `limit` would break it, which
     // is the constraint that picked this call over the other one. The last call, waited
     // for: the first can be 'p' alone where a loaded runner lets the debounce fire between
     // keystrokes (forced in the follow-up to the 0.5.1 release gate's record-step
@@ -387,14 +387,14 @@ describe('the fallback to Rust', () => {
     await waitFor(() => expect(rowTitles()).toEqual(['Adobe Photoshop 2025']));
 
     // What makes this "part of the call out" rather than a new call: one browse, the one
-    // on entry — a fallback routed through `list_apps` would show up here, and would also
+    // on entry, a fallback routed through `list_apps` would show up here, and would also
     // fire `refresh_if_stale` on every keystroke in Rust.
     expect(callsTo('list_apps')).toHaveLength(1);
   });
 
   it('leaves the fast path alone when the local filter answers', async () => {
     // `defaultFakeApps` plus nothing: `sl` is Slack's prefix locally, and the control is
-    // Sublime Text — Rust's subsequence matcher *does* reach it (`s`…`l` in "sublime"),
+    // Sublime Text: Rust's subsequence matcher *does* reach it (`s`…`l` in "sublime"),
     // so if the fallback fired for a query the local filter had already answered, this
     // list would be two rows long. It is one.
     const user = await renderHub();
@@ -404,8 +404,8 @@ describe('the fallback to Rust', () => {
     await user.type(launcherField(), 'sl');
     await waitFor(() => expect(rowTitles()).toEqual(['Slack']));
 
-    // Held for a moment, because the fallback's rows would arrive *after* the local ones
-    // — a bare assertion here could pass by running too early.
+    // Held for a moment, because the fallback's rows would arrive *after* the local ones,
+    // a bare assertion here could pass by running too early.
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(rowTitles()).toEqual(['Slack']);
     expect(callsTo('list_apps')).toHaveLength(1);
@@ -421,8 +421,8 @@ describe('the fallback to Rust', () => {
 
     // The claim this copy now makes is the stronger one: nothing locally *and* nothing
     // from Rust's matcher for the same query. `zzz` is the negative control that misses
-    // in both — it scored `None` against every haystack in the nucleo measurement.
-    // In the scope's own words (design G8): "Nothing in Apps for 'zzz' — search everything (⌘1)".
+    // in both, it scored `None` against every haystack in the nucleo measurement.
+    // In the scope's own words (design G8): "Nothing in Apps for 'zzz', search everything (⌘1)".
     expect(await screen.findByText(/^Nothing in Apps for 'zzz'/)).toBeInTheDocument();
     // And it is not still waiting: a settled empty answer must settle the list.
     expect(screen.queryByText('Finding your applications…')).toBeNull();
@@ -430,7 +430,7 @@ describe('the fallback to Rust', () => {
 
   it('does not fire for bare `ps` on a machine that ships Apps, Maps and Tips', async () => {
     // The limitation, as a test rather than only as a comment. The trigger is "the local
-    // filter found nothing", and tier 4 is a plain substring — so on a real Mac the three
+    // filter found nothing", and tier 4 is a plain substring, so on a real Mac the three
     // bundles in `/System/Applications` whose names contain the literal `ps` answer `ps`
     // locally, the fallback never fires, and Photoshop stays absent. Measured on this
     // machine: `ls /System/Applications | grep -i ps` → Apps.app, Maps.app, Tips.app.
@@ -455,7 +455,7 @@ describe('the fallback to Rust', () => {
     // scores `ps` on "Adobe Photoshop 2025" at 46 and would have sent the row; the local
     // filter answering at all is what stops it being shown.
     expect(rowTitles()).toEqual(['Maps', 'Tips']);
-    // The longer form is the one a person types to disambiguate, and it is recovered —
+    // The longer form is the one a person types to disambiguate, and it is recovered,
     // the positive control for the same fixture, so the miss above is the trigger and not
     // the fixture.
     await user.type(launcherField(), '2025');
@@ -466,14 +466,14 @@ describe('the fallback to Rust', () => {
 // ───────────────────────────────────────────────────────────────────────────
 describe('the ⌘K verb palette', () => {
   it('still offers verbs and not applications on an empty filter', async () => {
-    // Sixty applications in the catalogue — the exact thing `AppCatalog::candidates`
+    // Sixty applications in the catalogue, the exact thing `AppCatalog::candidates`
     // refuses to put in front of a clip's six verbs.
     fake.apps = [...defaultFakeApps(), ...manyFakeApps(60)];
     const user = await renderHub();
     await screen.findAllByRole('option');
     // ⌘1 is the hub's opening mode and it holds application rows too, so the browse has
     // already happened once by now. The claim is that opening the palette does not add
-    // one — recorded rather than assumed to be zero, because assuming it was zero is what
+    // one, recorded rather than assumed to be zero, because assuming it was zero is what
     // this assertion got wrong on its first run.
     await waitFor(() => expect(callsTo('list_apps')).toHaveLength(1));
     const browsesBefore = callsTo('list_apps').length;
@@ -486,7 +486,7 @@ describe('the ⌘K verb palette', () => {
     });
     await screen.findByLabelText('Search actions');
 
-    // The verbs are there — the positive control, so "no applications" is not passing
+    // The verbs are there: the positive control, so "no applications" is not passing
     // because the panel is empty.
     expect(within(panel).getByText('Trim whitespace')).toBeInTheDocument();
     // And not one of the 63 applications is.
@@ -506,8 +506,8 @@ describe('the ⌘K verb palette', () => {
 // ───────────────────────────────────────────────────────────────────────────
 describe('icons on a long list', () => {
   /**
-   * Sixty rows against a jsdom viewport of 880 px and a 36 px row — `VirtualList`'s
-   * `UNMEASURED_VIEWPORT_PX` and `textMetrics(15)` — so about thirty are mounted and the
+   * Sixty rows against a jsdom viewport of 880 px and a 36 px row, `VirtualList`'s
+   * `UNMEASURED_VIEWPORT_PX` and `textMetrics(15)`, so about thirty are mounted and the
    * tail is not. The numbers are not asserted; what is asserted is that the count is
    * bounded below the list and that a row past the window was never asked for.
    */
@@ -535,7 +535,7 @@ describe('icons on a long list', () => {
     await waitFor(() => expect(callsTo('get_app_icon').length).toBeGreaterThan(0));
 
     // `s` → `sl` → `s` takes Safari out of the list and puts it back. `VirtualList` keys
-    // rows by the application id, so that is a real unmount and remount — and the webview
+    // rows by the application id, so that is a real unmount and remount, and the webview
     // cache is what stops it being a second IPC call.
     await user.type(launcherField(), 'sl');
     await waitFor(() => expect(rowTitles()).toEqual(['Slack']));
@@ -549,8 +549,8 @@ describe('icons on a long list', () => {
   /**
    * **What is NOT asserted here, and why there is no test for it.**
    *
-   * Two independent guards suppress that second IPC call — `launcherIpc::appIcon` returns
-   * the held answer, and `AppIcon` does not call it at all — so removing *either one alone*
+   * Two independent guards suppress that second IPC call, `launcherIpc::appIcon` returns
+   * the held answer, and `AppIcon` does not call it at all, so removing *either one alone*
    * leaves the assertion above green. Found by mutating them one at a time; only removing
    * both turns it red, which is the honest description of the pair.
    *
@@ -559,7 +559,7 @@ describe('icons on a long list', () => {
    * glyph for one frame. A test was written for that and **deleted**, because it passed with
    * the guard removed as well. `render()` goes through `act()`, which drains the microtask
    * that resolves an already-held icon before the query can run, so jsdom cannot distinguish
-   * the two renders — and by the same argument a real browser runs that microtask before it
+   * the two renders, and by the same argument a real browser runs that microtask before it
    * paints, so the frame very likely never reached a screen either. The guard is kept as the
    * cheaper and simpler path, not as a fix for a flash anyone has seen. If someone later
    * claims it removes a visible flicker, that claim is unmeasured.
@@ -628,8 +628,8 @@ describe('the bound on one browse', () => {
  *
  * A staleness class the move from fetch-per-keystroke to fetch-per-mode-entry created:
  * the old shape self-healed within one keystroke, and the new one holds the list it
- * fetched on arrival. Rust invalidates its side immediately — `set_enabled(false)`
- * empties the snapshot and `set_search_paths` marks it stale — so without a refetch the
+ * fetched on arrival. Rust invalidates its side immediately, `set_enabled(false)`
+ * empties the snapshot and `set_search_paths` marks it stale, so without a refetch the
  * webview draws rows whose ids `AppCatalog::noun` no longer resolves, and ↵ on one of
  * them fails with "no application with id". The mirror case is as bad: switch the
  * launcher *on* and ⌘3 keeps saying there are none.
@@ -696,13 +696,13 @@ describe('the empty list, when it is empty', () => {
    * The cold open, as a transition rather than as a transient.
    *
    * `AppCatalog::new` does no I/O and the first walk runs on its own thread (`lib.rs`,
-   * ~60 ms for ~124 bundles), so the first answer to an empty filter is an empty list —
+   * ~60 ms for ~124 bundles), so the first answer to an empty filter is an empty list,
    * which under show-all is indistinguishable from "this Mac has no applications". An
    * empty `fake.apps` stands in for a walk in progress, and is filled in to stand for it
    * finishing.
    *
    * The claim is the **retry**: nothing is typed, no mode is switched, and ⌘1 → ⌘3 is not
-   * a refetch because both draw application rows — so the only route from zero rows to
+   * a refetch because both draw application rows, so the only route from zero rows to
    * three is `useLauncher` asking again on its own. The first version of this test instead
    * waited for the "Finding your applications…" copy to appear, and it was flaky: that
    * state lasts 850 ms, and under a full file it had already settled before the query ran.
@@ -738,7 +738,7 @@ describe('the empty list, when it is empty', () => {
     await waitFor(() => expect(appRows()).toHaveLength(3));
 
     // Leave ⌘3 and come back by way of a mode that does *not* draw applications, which
-    // is what makes `enabled` flip and the fetch happen again — and make that fetch
+    // is what makes `enabled` flip and the fetch happen again, and make that fetch
     // answer empty, as a refresh caught mid-walk would.
     fake.apps = [];
     await user.keyboard('{Meta>}2{/Meta}');
@@ -749,7 +749,7 @@ describe('the empty list, when it is empty', () => {
     await waitFor(() => expect(callsTo('list_apps').length).toBeGreaterThan(1));
 
     // Still three. The empty answer was questioned, not published. Nothing is asserted
-    // about what happens after the retries exhaust here — "says there are none once it
+    // about what happens after the retries exhaust here: "says there are none once it
     // has stopped asking" is that claim, and it starts from no list at all.
     expect(appRows()).toHaveLength(3);
   });
@@ -759,8 +759,8 @@ describe('the empty list, when it is empty', () => {
     const user = await renderHub();
     await enterLauncher(user);
 
-    // Finite retries, because "no applications" is a legitimate answer — `launcher.enabled`
-    // can be off — and a surface that said "finding" forever would be lying.
+    // Finite retries, because "no applications" is a legitimate answer, `launcher.enabled`
+    // can be off, and a surface that said "finding" forever would be lying.
     expect(
       await screen.findByText('No applications found'),
     ).toBeInTheDocument();
@@ -787,7 +787,7 @@ describe('the empty list, when it is empty', () => {
    *
    * Deterministic where the assembled surface is not: three of these are states the hub
    * passes through in under a second, and a test that waited for one of them raced it. The
-   * ordering is the fix the user reported, so it is worth pinning on its own — `loading` is
+   * ordering is the fix the user reported, so it is worth pinning on its own: `loading` is
    * checked *before* the query, which is the opposite of the old order. With them the other
    * way round, a cold open shows "No applications found", which is the one thing it must
    * never say about a machine full of them.
@@ -806,7 +806,7 @@ describe('the empty list, when it is empty', () => {
     cold.unmount();
 
     // Still loading *and* something typed: the walk, not the query, is why there is
-    // nothing — so still "finding", never "no match".
+    // nothing, so still "finding", never "no match".
     const typing = render(<AppList {...props} query="saf" loading error={null} />);
     expect(typing.getByText('Finding your applications…')).toBeInTheDocument();
     expect(typing.queryByText(/No application matches/)).toBeNull();

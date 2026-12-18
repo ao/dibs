@@ -1,6 +1,6 @@
 /**
  * The snippet editor (design §4.3): a name, a body, the placeholders marked and the problems
- * listed — over the panel, in a sheet.
+ * listed, over the panel, in a sheet.
  *
  * **It saves itself, as the note editor does.** The body is written a moment after typing stops and
  * again as the sheet closes; the name is written when it is a valid name, on ↵ or on leaving the
@@ -8,13 +8,13 @@
  * snippet comes into being at its first valid name.
  *
  * **Closing never throws away what was typed without saying so** (bug hunt 040 #9). Done or ⎋ on a
- * new snippet waits for its name to be written; with no usable name — none, an invalid one, a
- * taken one — the sheet stays, says why under the name, and a second Done or ⎋ closes without it.
+ * new snippet waits for its name to be written; with no usable name, none, an invalid one, a
+ * taken one, the sheet stays, says why under the name, and a second Done or ⎋ closes without it.
  * The same for a rename of an existing snippet, whose body is saved either way. And a name written
  * while the body is being typed never puts the body back as it was (`apply`'s `keep`).
  *
  * **A hidden snippet's body is never here.** Rust does not send it (`store::snippets::get`); the
- * editor says ⌥S shows it, and ⌥S does — after which the body is Rust's to send.
+ * editor says ⌥S shows it, and ⌥S does, after which the body is Rust's to send.
  *
  * The placeholders and problems are Rust's reading of the body (`snippet_check`): one parser,
  * `snippets::template`, which the fuzz target holds.
@@ -66,15 +66,15 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
   idRef.current = id;
   const nameField = useRef<HTMLInputElement>(null);
   /**
-   * A create in flight: ↵, a blur and the close can all ask for one, and only one is made — and a
+   * A create in flight: ↵, a blur and the close can all ask for one, and only one is made, and a
    * close that comes while it is (a click on Done blurs the name field first) waits for its answer.
    */
   const creating = useRef<Promise<string | null> | null>(null);
   const bodyField = useRef<HTMLTextAreaElement>(null);
 
   /**
-   * Take what Rust holds. `load` puts its body in the field; `keep` — after a name or a hide was
-   * written — leaves the field's body alone when it has been typed in since the last save, so the
+   * Take what Rust holds. `load` puts its body in the field; `keep`, after a name or a hide was
+   * written, leaves the field's body alone when it has been typed in since the last save, so the
    * typing of the round trip is not undone, and the next save writes it.
    */
   const apply = useCallback((s: Snippet, body: 'load' | 'keep' = 'keep') => {
@@ -130,7 +130,7 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
 
   /**
    * Write the name, when it is a valid one that changed. A new snippet is made here. Resolves to
-   * the problem that kept it from being written — shown under the name — or `null`.
+   * the problem that kept it from being written, shown under the name, or `null`.
    */
   const commitName = useCallback((): Promise<string | null> => {
     const wanted = name.trim();
@@ -163,7 +163,7 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
   }, [apply, name]);
 
   /**
-   * Write the body, when it changed — for an existing snippet; a new one waits for its name. Whether
+   * Write the body, when it changed, for an existing snippet; a new one waits for its name. Whether
    * it is written (or had nothing to write), for a caller that must not go on before it is.
    */
   const flushBody = useCallback((): Promise<boolean> => {
@@ -213,7 +213,7 @@ export function SnippetEditor({ id: givenId, initialName, focus, onClose, notify
     const isNew = idRef.current === null;
     const unsavedName = isNew ? wanted !== '' : wanted !== saved.current.name;
     const unsavedBody = isNew && bodyRef.current !== '';
-    // Nothing would be lost — or this is the second close, which was told what it drops.
+    // Nothing would be lost, or this is the second close, which was told what it drops.
     if ((!unsavedName && !unsavedBody) || warned.current) {
       void flushBody();
       onClose();

@@ -3,7 +3,7 @@
  *
  * Model output is untrusted input. It is rendered inside a webview that holds
  * an `invoke()` handle to the Rust core, so a prompt-injected answer that
- * executes script does not just deface a page — it reaches the process that owns
+ * executes script does not just deface a page, it reaches the process that owns
  * the clipboard history and the Keychain-backed provider keys. That makes this
  * file a security boundary, not a formatting detail.
  *
@@ -46,7 +46,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   apos: "'",
   nbsp: ' ',
   hellip: '…',
-  mdash: '—',
+  mdash: '\u2014',
   ndash: '–',
   copy: '©',
   reg: '®',
@@ -68,7 +68,7 @@ function fromCodePoint(value: number): string | null {
 /**
  * Turn HTML entities into the characters they name.
  *
- * Needed because marked's lexer hands back `text` with entities intact — its own
+ * Needed because marked's lexer hands back `text` with entities intact, its own
  * renderer writes them straight into an HTML string, where the browser decodes
  * them. We render React text nodes instead, so `&amp;` would otherwise be
  * *displayed* as `&amp;`.

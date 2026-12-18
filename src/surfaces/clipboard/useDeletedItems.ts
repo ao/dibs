@@ -4,8 +4,8 @@
  * The toast that follows a delete names ⌘Z for six seconds; after that, without this, nothing
  * on screen says the window exists. A count rather than a flag because the hint says how many.
  *
- * Asked of Rust rather than counted here, because the window outlives this component — a
- * restart, another panel's delete, the hourly purge — and the store is the only one that knows.
+ * Asked of Rust rather than counted here, because the window outlives this component, a
+ * restart, another panel's delete, the hourly purge, and the store is the only one that knows.
  * Refreshed on mount, whenever the panel is shown (which is when a purge since the last look
  * would show), on the events that change the window from outside (a re-copy revives a held
  * clip and arrives as `clip:added`; an erase arrives as `history:cleared`), and by `refresh()`

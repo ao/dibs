@@ -1,8 +1,8 @@
 /**
- * A file row's keys and verbs as the panel draws them — through `ClipboardSurface`, against the
+ * A file row's keys and verbs as the panel draws them, through `ClipboardSurface`, against the
  * test fake (`../testing.ts`): → into a folder and back, Quick Look that follows the cursor, a
  * terminal, Paste as…, ⌘K's File noun, Move to… browsed in the field, and ⌘↵ attaching a file
- * to Ask with nothing sent until ↵ — as a chip on the field's card, as every row's is
+ * to Ask with nothing sent until ↵, as a chip on the field's card, as every row's is
  * (`askOrAttach.ts`), and a file in the cloud downloaded only once the question is asked.
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -155,7 +155,7 @@ describe('a file row’s keys in the panel', () => {
     expect(ops('pasteForms')).toHaveLength(1);
   });
 
-  it('while a file is attached, ↵ on a path is still the row’s — nothing is sent with the file', async () => {
+  it('while a file is attached, ↵ on a path is still the row’s, nothing is sent with the file', async () => {
     fake.settings['ai.enabled'] = true;
     fake.settings['ai.defaultProvider'] = 'anthropic';
     withAiProvider();
@@ -214,7 +214,7 @@ describe('a file row’s keys in the panel', () => {
   });
 
   // The 0.3.0 hunt's 11: with the field on a folder, ↵ put the file in the folder under the
-  // cursor — `~/Documents/Clients` — not the one the field names. The field names it; → goes into
+  // cursor, `~/Documents/Clients`, not the one the field names. The field names it; → goes into
   // a folder first to name that one.
   it('Move to… with the field naming a folder puts it in that folder, not the row under the cursor', async () => {
     const CLIENTS: FileHit = { path: '/Users/me/Documents/Clients', display: '~/Documents/Clients', name: 'Clients', isDir: true, reveals: false, source: 'path', field: '~/Documents/Clients/' };
@@ -235,8 +235,8 @@ describe('a file row’s keys in the panel', () => {
     await waitFor(() => expect(ops('transfer')).toEqual([{ op: 'transfer', path: README.path, into: '~/Documents/', copy: false, row: CLIENTS.path }]));
   });
 
-  // The owner's refinement of the hunt's 11: a field that names no folder — still being guessed
-  // at — goes into the folder row under the cursor, as 0.3.0's first build did. The panel cannot
+  // The owner's refinement of the hunt's 11: a field that names no folder, still being guessed
+  // at, goes into the folder row under the cursor, as 0.3.0's first build did. The panel cannot
   // tell whether `~/s/di/` names a folder, so it sends the row with the field and Rust decides
   // (`commands::destination`); a file row sends none, and Rust then says what is wrong. The
   // re-check's own test of this took the cursor to the file row and so held only the second
@@ -289,7 +289,7 @@ describe('a file row’s keys in the panel', () => {
     await waitFor(() => expect(reads()).toBeGreaterThan(before));
   });
 
-  /** Until no `files_search` has been asked for a while — past the rows' 80 ms debounce. */
+  /** Until no `files_search` has been asked for a while, past the rows' 80 ms debounce. */
   async function readsSettle(reads: () => number): Promise<number> {
     for (let last = -1; last !== reads(); ) {
       last = reads();
@@ -319,7 +319,7 @@ describe('a file row’s keys in the panel', () => {
     await waitFor(() => expect(reads()).toBeGreaterThan(before));
   });
 
-  // The re-check of the hunt's 12: a verb run after its download — Duplicate, Compress — makes a
+  // The re-check of the hunt's 12: a verb run after its download, Duplicate, Compress, makes a
   // file beside the one downloaded, and the sheet's way out was not held to read the rows again.
   it('a verb run after the download sheet is followed by its folder read again', async () => {
     fake.actions = [...fake.actions, { id: 'files.duplicate', title: 'Duplicate', kind: 'file' }];
@@ -366,7 +366,7 @@ describe('a file row’s keys in the panel', () => {
     await user.type(field(), '~/src/dibs/');
     await onRow('README.md');
     await user.keyboard('{Meta>}{Enter}{/Meta}');
-    // Read at once — so the chip can say what goes, or that it will not — and only as it is.
+    // Read at once, so the chip can say what goes, or that it will not, and only as it is.
     await waitFor(() => expect(fileReads()).toEqual([{ kind: 'file', id: README.path, download: false }]));
     expect(within(await chips()).queryByText(/downloads it/)).toBeNull();
     await user.type(field(), 'what is this project?');
@@ -388,7 +388,7 @@ describe('a file row’s keys in the panel', () => {
       fake.files.attachments[README.path] = 'One field for everything you copied.';
     });
 
-    it('⌘↵ attaches it unread, and the chip says ↵ downloads it — never a refusal', async () => {
+    it('⌘↵ attaches it unread, and the chip says ↵ downloads it, never a refusal', async () => {
       const user = await renderHub();
       await user.type(field(), '~/src/dibs/');
       await onRow('README.md');
@@ -453,7 +453,7 @@ describe('a file row’s keys in the panel', () => {
 
 describe('the Files switch (`files.enabled`)', () => {
   // Review focus 3: Files switched off in Settings while `~/src/` is already in the field. The rows
-  // must go on the next render — ↵ on one would open a folder from a feature that is off — and no
+  // must go on the next render, ↵ on one would open a folder from a feature that is off, and no
   // further `files_search` may be asked, or Spotlight is still being asked by name.
   it('switching files off takes the file rows away from the field already showing them', async () => {
     const user = await renderHub();

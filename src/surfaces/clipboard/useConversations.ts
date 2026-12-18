@@ -7,13 +7,13 @@
  * back to the standard [Dibs] window by pressing cmd+1.. but how do i ever get back to
  * that specific Ask AI?"
  *
- * There *was* an answer — ⌘Y inside Ask opens a searchable archive — and it was the wrong
+ * There *was* an answer, ⌘Y inside Ask opens a searchable archive, and it was the wrong
  * shape of answer: it lives in the surface you have just left, so finding your way back
  * requires already being back. Every other durable thing Dibs holds is reachable by
  * typing a word from it into the one field. A conversation was the exception.
  *
  * So a conversation becomes a **row**. Type a word from the question and the thread comes
- * back, ranked beside the clips and notes that mention the same word — which is the
+ * back, ranked beside the clips and notes that mention the same word, which is the
  * "activated as you type" model applied to the one kind of thing that was outside it.
  *
  * ## Why this is a separate hook rather than a branch inside `useNotes`
@@ -41,7 +41,7 @@ export const DEBOUNCE_MS = 60;
 /**
  * How many to ask for.
  *
- * `MIXED_CAPS.chats` is 3, so asking for more would be fetching rows to throw away — but
+ * `MIXED_CAPS.chats` is 3, so asking for more would be fetching rows to throw away, but
  * a *little* more than the cap, because the list may drop a row whose conversation has
  * since been deleted, and coming back with two when three exist reads as a search bug.
  */
@@ -71,7 +71,7 @@ export function useConversations(query: string, enabled: boolean): UseConversati
       // No conversations on an empty query, and this is a product decision rather than an
       // optimisation: the opening view is "the things you kept", and a conversation is
       // not something you pinned. Showing the most recent three there would push the
-      // clipboard history — the reason the window exists — down by three rows on every
+      // clipboard history, the reason the window exists, down by three rows on every
       // launch, to answer a question the user has not asked yet.
       latest.current += 1;
       setChats([]);

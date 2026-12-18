@@ -1,6 +1,6 @@
 /**
  * The ⌘K panel on a file row: only file verbs, and only those Rust said are for *this* file
- * (`applies_to_file`, asked with `list_actions { filePath }`) — no *Eject* on a PDF.
+ * (`applies_to_file`, asked with `list_actions { filePath }`), no *Eject* on a PDF.
  */
 import { describe, expect, it } from 'vitest';
 import { applies } from './ranking';
@@ -16,7 +16,7 @@ describe('a file as the noun', () => {
   const pretty = makeAction({ id: 'json.pretty', title: 'Pretty-print JSON', kind: 'clip' });
   const restart = makeAction({ id: 'system.restart', title: 'Restart', kind: 'global' });
 
-  it('offers file verbs alone — never a clip’s, never the whole Mac’s', () => {
+  it('offers file verbs alone, never a clip’s, never the whole Mac’s', () => {
     expect(applies(pdfText, PDF, '')).toBe(true);
     expect(applies(pretty, PDF, '')).toBe(false);
     expect(applies(restart, PDF, '')).toBe(false);

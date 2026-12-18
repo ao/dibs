@@ -4,7 +4,7 @@
  * **This file never ships.** `askIpc.ts` only imports it when
  * `import.meta.env.DEV && !TEST && !isTauri`, and `import.meta.env.DEV` is
  * statically replaced, so `vite build` eliminates the whole module. It exists so
- * that `npm run dev:web` — no Rust, no macOS permissions, no native build — is a
+ * that `npm run dev:web`, no Rust, no macOS permissions, no native build, is a
  * real way to develop and look at this surface. Three of the seven streams work
  * that way (AGENTS.md), so it stays even though the AI backend has landed.
  *
@@ -22,7 +22,7 @@
  * |--------------------|-------------------------------------------------------|
  * | `selection=short`  | A selection "in Safari" (served by `src/ipc/mock.ts`)   |
  * | `selection=big`    | One large enough to trip the truncation note           |
- * | `providers=nokeys` | No key anywhere — first run, and the inline key prompt  |
+ * | `providers=nokeys` | No key anywhere: first run, and the inline key prompt  |
  * | `providers=none`   | An empty catalogue, as if every provider errored        |
  * | `endpoint=bad`     | A `compatible` base URL Dibs refuses, with objection  |
  * | `bedrock=unchosen` | Bedrock's AWS profile found, waiting to be chosen       |
@@ -38,7 +38,7 @@
  * passed by construction while this file answered `ask_send` unseen. Apple's on-device provider
  * stands as `mock.ts`'s on-device state says (`mockAppleStanding`), and a finished turn is kept
  * there too (`__recordFinishedTurn`), so the field card's ↵ pastes it as the app does. The 0.3.0
- * commands — `ask_on_device_status`, `ask_selection`, `ask_verb`, `ask_open_settings_pane` — are
+ * commands, `ask_on_device_status`, `ask_selection`, `ask_verb`, `ask_open_settings_pane`, are
  * not answered here at all: `mock.ts` answers them, once, for `dev:web` and for tests alike. Nor
  * is `push_clip`: the mock files a real clip and announces it (`clip:added`), which is how ⌘C on a
  * verb's card and ⌘⇧C in Ask learn that capture kept it.
@@ -85,14 +85,14 @@ function param(name: string): string | null {
  * frontend change. These ids exist so the ⌘M picker has something plausible to
  * render in a browser tab.
  *
- * The **provider** ids, though, are exactly the five `ProviderId::ALL` serves —
- * `anthropic`, `openai`, `gemini`, `compatible`, `bedrock` — because those are also the
+ * The **provider** ids, though, are exactly the five `ProviderId::ALL` serves,
+ * `anthropic`, `openai`, `gemini`, `compatible`, `bedrock`, because those are also the
  * `ai.defaultProvider` variants and the Keychain account names. A fixture using
  * `ollama` or `google` here would make the harness disagree with every real
  * install, and `set_ai_key` would reject the id the picker just offered.
  *
  * With nothing chosen, `resolveChoice` takes the first configured provider's recommended
- * model (`recommendedModel`) — Sonnet 5 here — because `ai.defaultModel` ships empty.
+ * model (`recommendedModel`), Sonnet 5 here, because `ai.defaultModel` ships empty.
  */
 interface DevProvider extends AiProviderInfo {
   /** Models this provider offers once it has a key. */
@@ -199,7 +199,7 @@ const PROVIDERS: DevProvider[] = [
   },
 ];
 
-/** Keys the browser session has "stored". Never a value — only whether. */
+/** Keys the browser session has "stored". Never a value, only whether. */
 const keysHeld = new Set(PROVIDERS.filter((p) => p.keyStored).map((p) => p.id));
 
 /**
@@ -356,7 +356,7 @@ function seed(): void {
   });
 }
 
-/** The last user message — what the caller just asked. */
+/** The last user message: what the caller just asked. */
 function question(args: AskSendArgs): string {
   return [...args.messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 }
@@ -385,7 +385,7 @@ function answerFor(args: AskSendArgs): string {
   );
 }
 
-/** Split into human-sized chunks — a real stream is not one character at a time. */
+/** Split into human-sized chunks: a real stream is not one character at a time. */
 function chunk(text: string): string[] {
   return text.match(/\s*\S+|\s+/g) ?? [];
 }
@@ -459,11 +459,11 @@ function startStream(conv: DevConversation, args: AskSendArgs, keeping: boolean)
  *
  * The rejection wording is `AiError::MissingKey`'s, verbatim, so the harness
  * exercises the same message a real install would show. The UI must still not
- * *match* on it — see `sendGate` — but it is what the user reads.
+ * *match* on it, see `sendGate`, but it is what the user reads.
  */
 function send(sentArgs: AskSendArgs): void {
   // Rust's `refuse_handed_clips`, first as in `ask_send`: a handed clip that is hidden, or one Ask
-  // never reads, refuses the question (fix round 3) — an @-chip's too (the bug hunt).
+  // never reads, refuses the question (fix round 3), an @-chip's too (the bug hunt).
   const refused = handedClipRefusal(sentArgs.messages);
   if (refused !== null) throw new Error(refused);
   // Then `resendable`: what a clip hidden since took out of the archive is not sent again.
@@ -572,7 +572,7 @@ export async function devInvoke<T>(cmd: string, args: Record<string, unknown>): 
         clearTimers(conv.id);
         stopped = true;
         // A cancelled turn finishes with `ai:done` and the partial text it already
-        // sent, exactly as `TauriEventSink::finished` does — a cancellation is not
+        // sent, exactly as `TauriEventSink::finished` does, a cancellation is not
         // a failure and must never arrive as one.
         emitMock('ai:done', { conversationId: conv.id, turnId: conv.turnId });
       }
@@ -591,7 +591,7 @@ export async function devInvoke<T>(cmd: string, args: Record<string, unknown>): 
       // keeps no accessor: nothing in the webview may hold one.
       keysHeld.add(provider);
       // Announced as `ipc::commands::set_ai_key` announces it, so Settings › Ask and the Ask
-      // tab — one window here as in the app — hear a key the other one saved.
+      // tab, one window here as in the app, hear a key the other one saved.
       emitMock('ai:providers-changed', { provider });
       return undefined as T;
     }
@@ -617,7 +617,7 @@ export async function devInvoke<T>(cmd: string, args: Record<string, unknown>): 
     }
 
     case 'get_conversation': {
-      // `Ok(None)` for a thread that is gone, and nested — `LoadedConversation` — as Rust sends
+      // `Ok(None)` for a thread that is gone, and nested, `LoadedConversation`, as Rust sends
       // it. This answered a flat thread, which is what kept a resumed thread's lost id invisible.
       const conv = conversations.get(String(args.id));
       if (!conv || conv.messages.length === 0) return null as T;

@@ -2,8 +2,8 @@
  * Apple Shortcuts' calls into the core (`src-tauri/src/shortcuts/commands.rs`).
  *
  * Through `src/ipc/client`'s `invoke` and `src/ipc/channel`'s `openChannel`, never
- * `@tauri-apps/api` (`tests/architecture.rs`). Every refusal — Shortcuts off, a shortcut no longer
- * in the library, four already running — is Rust's own sentence, which the card shows.
+ * `@tauri-apps/api` (`tests/architecture.rs`). Every refusal, Shortcuts off, a shortcut no longer
+ * in the library, four already running, is Rust's own sentence, which the card shows.
  *
  * **Nothing here sends output back.** ↵ and ⌘C on the card name the run; Rust pastes or copies
  * what it kept for it.
@@ -19,7 +19,7 @@ import { openChannel } from '../../../ipc/channel';
 
 export type { ShortcutEvent, ShortcutInput, ShortcutOutcome, ShortcutRow, ShortcutsStatus, ShortcutStarted };
 
-/** The library's state — and a new listing, off the keystroke path, when the last one is stale. */
+/** The library's state, and a new listing, off the keystroke path, when the last one is stale. */
 export function shortcutsStatus(): Promise<ShortcutsStatus> {
   return invoke<ShortcutsStatus>('shortcuts_status');
 }

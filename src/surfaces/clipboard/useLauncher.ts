@@ -4,17 +4,17 @@
  * Reported: *"the launcher panel should show all the applications and then when you
  * search it should filter them instead of showing nothing first."*
  *
- * That sentence moves the work. This hook used to be shaped like `useClips` —
+ * That sentence moves the work. This hook used to be shaped like `useClips`,
  * debounced and sequence-guarded, because *membership* depended on the filter and
  * every keystroke was therefore a ranking pass in Rust. It is now two different
  * things glued together, and the split is the design:
  *
  * - **The applications are fetched once**, with no filter, and narrowed locally by
- *   `filterApps`. No debounce, no sequence guard, no round trip per keystroke — there
+ *   `filterApps`. No debounce, no sequence guard, no round trip per keystroke, there
  *   is nothing to race, because the answer never arrives late. "Once" means once per
  *   `enabled` transition, which is coarser than once per mode switch: ⌘1 and ⌘3 both
  *   show application rows, so moving between those two does not refetch. That is the
- *   behaviour you want — the list does not blink on a scope change — and it is the
+ *   behaviour you want, the list does not blink on a scope change, and it is the
  *   reason `list_apps` carries the staleness check in Rust rather than relying on this
  *   effect running often (`ipc::commands::list_apps`).
  * - **The commands are still fetched per keystroke**, debounced and
@@ -24,7 +24,7 @@
  * ## The one query the local filter cannot answer
  *
  * `filterApps` has six literal tiers and none of them reaches an abbreviation of the
- * inside of a word — `ps` for "Photoshop". Rust's nucleo does (measured: `ps2025`
+ * inside of a word: `ps` for "Photoshop". Rust's nucleo does (measured: `ps2025`
  * scores 144 on "Adobe Photoshop 2025"), and the key fact is that **Rust is already
  * being asked**: the commands call above sends the same query on the same keystroke
  * and its reply has always carried the ranked application rows too, which
@@ -34,7 +34,7 @@
  * debounce and no second sequence guard, because the fallback rides the commands'
  * call: the only thing that is new is *when the rows are shown*, which is "when the
  * local filter found nothing and the reply in hand answers this very query". Keeping
- * "when to call" and "when to show" separate is what makes that true — see
+ * "when to call" and "when to show" separate is what makes that true, see
  * `wantsFallback` and the `apps` memo.
  *
  * It does **not** make bare `ps` work on a real Mac: Apps, Maps and Tips all contain
@@ -46,8 +46,8 @@
  *
  * ## The cold open, which show-all made visible
  *
- * `AppCatalog::new` does no I/O and the first walk runs on its own thread —
- * `lib.rs`'s comment measures it at about 60 ms for ~124 bundles — so `browse()`
+ * `AppCatalog::new` does no I/O and the first walk runs on its own thread,
+ * `lib.rs`'s comment measures it at about 60 ms for ~124 bundles, so `browse()`
  * answers *empty* for the first moments of the process. That used to be invisible,
  * and `lib.rs` even says why: "Until it finishes the palette simply offers no
  * applications, which is the same thing it offers on an empty filter anyway." The
@@ -65,11 +65,11 @@
  * Fetching once per mode entry buys the keystroke path and sells something the old
  * shape had for free: a per-keystroke fetch self-healed a settings change within one
  * keystroke. Two preferences invalidate this list, and Rust acts on both the instant
- * they are written — `AppCatalog::set_enabled(false)` empties the snapshot outright and
+ * they are written: `AppCatalog::set_enabled(false)` empties the snapshot outright and
  * `set_search_paths` marks it stale. Holding the old rows across either is not merely
  * out of date: `AppCatalog::noun` stops resolving their ids, so ↵ on a row that is still
  * on screen fails with "no application with id". Switching the launcher *on* is the same
- * bug the other way up — ⌘3 keeps saying there are none.
+ * bug the other way up: ⌘3 keeps saying there are none.
  *
  * So `settings:changed` for those two keys refetches, and for no other key: every write
  * emits that event, and a walk of /Applications behind the text-size dial is the version
@@ -93,8 +93,8 @@ const DEBOUNCE_MS = 60;
  * How long to wait before asking again, when an empty filter answered empty.
  *
  * Three retries over 850 ms, back to front of the measured 60 ms walk with room for
- * a cold disk cache. Finite because "no applications" is a legitimate answer — the
- * launcher can be switched off — and a list that said "finding your applications"
+ * a cold disk cache. Finite because "no applications" is a legitimate answer, the
+ * launcher can be switched off, and a list that said "finding your applications"
  * forever would be lying about a settled state.
  */
 const CATALOGUE_RETRY_MS: readonly number[] = [100, 250, 500];
@@ -109,7 +109,7 @@ const NO_APPS: readonly AppEntry[] = [];
  * nicety (DIBS-M51 criterion 5): a bare array of rows cannot tell a list answering
  * the current query from one answering the previous one, so the only safe thing to
  * do with an untagged reply is show it, which is the bug. Carried as one piece of
- * state rather than two so the query and its rows can never be set apart — two
+ * state rather than two so the query and its rows can never be set apart, two
  * `useState` calls would have a render between them in which they disagree.
  *
  * This is belt *and* braces with the `latest` sequence guard below, deliberately.
@@ -130,7 +130,7 @@ const NO_RANKED: RankedApps = { query: '', apps: NO_APPS };
  * The preferences that change what is installed, as far as Dibs can see.
  *
  * A list rather than a `startsWith('launcher.')` test, because the namespace holds
- * more than these two — a chord, for one — and a refetch per unrelated launcher
+ * more than these two, a chord, for one, and a refetch per unrelated launcher
  * preference is the cheap version of this that walks the disk for nothing.
  */
 const CATALOGUE_SETTINGS: readonly string[] = ['launcher.enabled', 'launcher.searchPaths'];
@@ -142,13 +142,13 @@ export interface UseLauncher {
    * One exception, and it is the fallback: in a caller for which applications are the
    * whole list, when the local tiers match **nothing** for a non-empty query, these are
    * instead up to `FALLBACK_ROWS` rows from Rust's fuzzy ranking of the same query, in
-   * Rust's rank order. Always one or the other, never a mixture — see the `apps` memo for
+   * Rust's rank order. Always one or the other, never a mixture, see the `apps` memo for
    * why that makes the append rule trivial. In the mixed list there is no exception: these
    * are exactly `filterApps`'s rows.
    */
   readonly apps: readonly AppEntry[];
   /**
-   * Machine and window commands matching the query — "Restart", "Screenshot Region".
+   * Machine and window commands matching the query: "Restart", "Screenshot Region".
    *
    * Still a separate ranked call, and no longer sharing one with the applications:
    * the two have different cadences now, so merging them would force the browse
@@ -158,12 +158,12 @@ export interface UseLauncher {
   /** The browse hit `BROWSE_LIMIT`, so `AppList` has to say the list is partial. */
   readonly truncated: boolean;
   /**
-   * No settled answer yet — so `AppList` must not claim an absence.
+   * No settled answer yet, so `AppList` must not claim an absence.
    *
    * Two causes now, and they are the same claim: the catalogue's first walk has not
    * landed (the cold open), **or** the local filter missed and Rust's ranked answer for
    * this query is still in flight. Both mean "the list does not know yet", which is
-   * precisely what `loading` has always meant and what `AppList` already draws — it
+   * precisely what `loading` has always meant and what `AppList` already draws, it
    * checks `loading` before the query, so a non-empty query in this state says
    * "Finding your applications…" rather than "No application matches".
    */
@@ -171,7 +171,7 @@ export interface UseLauncher {
   /**
    * The backend's real message, never a generic one (§10).
    *
-   * The **catalogue's** failure, specifically — `list_apps`. A `list_actions`
+   * The **catalogue's** failure, specifically: `list_apps`. A `list_actions`
    * failure is not reported here, and that is a decision rather than an oversight:
    * it would put a message about verbs under a heading about applications, in a
    * list that is working. The same broken command is already reported in the
@@ -182,7 +182,7 @@ export interface UseLauncher {
   readonly error: string | null;
   /**
    * Ask for the commands again, for the same text: a command that ran and stayed in the list may
-   * now be called something else — Keep Awake is "Stop Keeping Awake" while it holds (re-check
+   * now be called something else: Keep Awake is "Stop Keeping Awake" while it holds (re-check
    * #11), and a row that keeps the old name is a row that says the opposite of what ↵ does.
    */
   readonly refreshCommands: () => void;
@@ -197,7 +197,7 @@ export interface UseLauncher {
  *
  * That difference is the whole safety argument. Showing Rust's fuzzy answer when the local
  * tiers found nothing replaces an **empty** list, which is why no row the user chose can be
- * displaced — but in the mixed list the empty thing it replaces is a whole section inside a
+ * displaced, but in the mixed list the empty thing it replaces is a whole section inside a
  * list that is not empty at all, so a clipboard search matching no application by name grows
  * an Applications section out of nowhere. Measured over this machine's 139-bundle catalogue,
  * 17,363 of the 18,252 two- and three-letter queries match nothing locally and nucleo answers
@@ -213,13 +213,13 @@ export function useLauncher(
   enabled: boolean,
   appsAreTheWholeList: boolean,
 ): UseLauncher {
-  /** `null` until the first answer — distinct from `[]`, which is an answer. */
+  /** `null` until the first answer, distinct from `[]`, which is an answer. */
   const [catalogue, setCatalogue] = useState<readonly AppEntry[] | null>(null);
   const [truncated, setTruncated] = useState(false);
   const [settling, setSettling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [commands, setCommands] = useState<readonly CommandEntry[]>([]);
-  /** The other half of the same reply — see `RankedApps` and the `apps` memo below. */
+  /** The other half of the same reply, see `RankedApps` and the `apps` memo below. */
   const [ranked, setRanked] = useState<RankedApps>(NO_RANKED);
   /** Bumped when a setting invalidates the catalogue, which re-runs the fetch below. */
   const [invalidated, setInvalidated] = useState(0);
@@ -261,7 +261,7 @@ export function useLauncher(
     let attempt = 0;
 
     // Deliberately *not* `setCatalogue(null)`. Arriving back shows the list it had,
-    // immediately, and the refetch replaces it — a mode that blanked itself on every
+    // immediately, and the refetch replaces it, a mode that blanked itself on every
     // visit to notice a newly installed app would trade the common case for the rare
     // one.
     setSettling(true);
@@ -271,7 +271,7 @@ export function useLauncher(
         .then((found) => {
           if (!live) return;
           setError(null);
-          // Empty is ambiguous until the retries run out — see the header. Ask again
+          // Empty is ambiguous until the retries run out, see the header. Ask again
           // rather than announce it, and **hold** whatever list is already on screen
           // while doing so: publishing the empty answer first would blank a perfectly
           // good list for 100 ms on an arrival that merely caught a refresh mid-walk.
@@ -317,7 +317,7 @@ export function useLauncher(
     if (!enabled) return;
 
     if (query.trim() === '') {
-      // Not a request that returns nothing — no request at all. Also cancels any
+      // Not a request that returns nothing, no request at all. Also cancels any
       // in-flight one, so deleting the query cannot be overtaken by its own
       // earlier reply.
       latest.current += 1;
@@ -361,14 +361,14 @@ export function useLauncher(
    *
    * All five clauses are necessary.
    *
-   * **This list is the applications** (`appsAreTheWholeList`) — see the parameter's own
+   * **This list is the applications** (`appsAreTheWholeList`), see the parameter's own
    * comment. In the mixed list the fallback would invent a section rather than fill an
    * empty one.
    *
    * **A mode that draws them is on screen** (`enabled`). Without this term the flag can
    * latch: the two effects above return early when `enabled` is false, so leaving ⌘3 for
    * ⌘2 with a non-matching query held would leave `catalogue` non-null, `local` empty and
-   * `ranked` tagged with the previous query — and `loading` therefore true, with nothing
+   * `ranked` tagged with the previous query, and `loading` therefore true, with nothing
    * running that could ever make it false again. `loading` must not be a state the hook
    * can enter and never leave, and the comment below says so, so this is the term that
    * makes that sentence true rather than aspirational.
@@ -379,7 +379,7 @@ export function useLauncher(
    * catalogue is `AppsEmpty`'s business. And **zero local rows**, which is the trigger.
    *
    * Zero, and the honest reason is not the flattering one. It is *not* that a query the
-   * local tiers all miss is too specific for nucleo to spray on — measured over this
+   * local tiers all miss is too specific for nucleo to spray on, measured over this
    * machine's real catalogue, 2,343 of the local-zero two- and three-letter queries match
    * more than three applications and the worst (`api`) matches 86 (`launcherIpc`'s header
    * has the full table and the enumeration rule). The noise is bounded by `FALLBACK_ROWS`,
@@ -426,8 +426,8 @@ export function useLauncher(
    *
    * Folded into `loading` rather than reported as a new field, which is both smaller and
    * more correct. `AppList` already checks `loading` **before** the query and already
-   * has the right copy for it — "Finding your applications…", never "No application
-   * matches" — and `appsBrowse.test.tsx` already pins that precedence for a non-empty
+   * has the right copy for it, "Finding your applications…", never "No application
+   * matches", and `appsBrowse.test.tsx` already pins that precedence for a non-empty
    * query. Without this, typing `ps2025` would draw "No application matches “ps2025”"
    * and then replace it with Photoshop ~60 ms later: a false absence, and the exact
    * "the list moved under my finger" defect DIBS-M51 exists to prevent.

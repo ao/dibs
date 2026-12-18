@@ -66,7 +66,7 @@ describe('the rows', () => {
     expect(today.id).not.toBe(tomorrow.id);
   });
 
-  it('draw no section at all for no rows — an empty header is a control that shows nothing', () => {
+  it('draw no section at all for no rows, an empty header is a control that shows nothing', () => {
     expect(shortcutsSection([])).toBeNull();
     expect(agendaSection(null)).toBeNull();
   });

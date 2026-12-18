@@ -1,20 +1,20 @@
 /**
- * A file row's keys — `ROW_CHORDS.file` (`keymap/rowChords.ts`), kept here beside the verbs they
+ * A file row's keys: `ROW_CHORDS.file` (`keymap/rowChords.ts`), kept here beside the verbs they
  * reach so the file feature is one folder.
  *
  * | Key | On a file row |
  * |---|---|
  * | ⌘R | reveal in Finder |
  * | ⌘C | copy its path (the field's own copy while it holds a selection) |
- * | → (with the caret at the end of the field) | into a folder — the field becomes its path; on a file, its actions |
+ * | → (with the caret at the end of the field) | into a folder: the field becomes its path; on a file, its actions |
  * | ⌘↑, or ← at the end of a path ending in `/` | up a folder |
  * | ⌘[ ⌘] | back and forward through the folders visited |
  * | ⌘Y (`hotkey.togglePreview`) | Quick Look, over the panel |
  * | ⌘T | a terminal there |
- * | ⌥↵ (`hotkey.pasteAs`) | paste as… — path, `~` path, quoted, the file, a Markdown link, `[[link]]` |
+ * | ⌥↵ (`hotkey.pasteAs`) | paste as…: path, `~` path, quoted, the file, a Markdown link, `[[link]]` |
  *
  * ↵ (open, or reveal anything that would run), ⌘↵ (attach to Ask) and ⌘K (the actions) are keys
- * every row has, so they are the surface's, not this table's — `rowChords.test.ts` holds that.
+ * every row has, so they are the surface's, not this table's: `rowChords.test.ts` holds that.
  *
  * Each matcher answers its key whatever the state, and each `run` decides what the key does now:
  * ← goes up only at the end of a folder path, and → goes in only with the caret at the end of the
@@ -25,17 +25,17 @@ import type { FileHit } from '@dibs/api';
 import { matchesChord, parseAccelerator } from '../accelerator';
 import type { ChordSpec, RowAccelerators, RowChord, RowChordEnv } from '../keymap/rowChords';
 
-/** The file verbs the keys reach — the surface's (`useFileMode`). */
+/** The file verbs the keys reach, the surface's (`useFileMode`). */
 export interface FileChordEnv {
   /** → on a folder: the field becomes its path. */
   readonly into: (file: FileHit) => void;
   /** → on a file: its verbs, the ⌘K panel. */
   readonly actions: (file: FileHit) => void;
-  /** ⌘↑ — or ← when it may. Whether the field went up. */
+  /** ⌘↑, or ← when it may. Whether the field went up. */
   readonly up: () => boolean;
   /** Whether ← goes up now: the field ends in `/` and the caret is at its end. */
   readonly leftGoesUp: () => boolean;
-  /** Whether the caret is at the end of the field, with nothing selected — where → acts. */
+  /** Whether the caret is at the end of the field, with nothing selected, where → acts. */
   readonly caretAtEnd: () => boolean;
   readonly back: () => void;
   readonly forward: () => void;

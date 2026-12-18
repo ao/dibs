@@ -1,10 +1,10 @@
 /**
  * The panel's chords that are no setting, for Settings to refuse a hotkey of the panel's recorded
- * onto one — read from the panel's own key tables, not listed again here.
+ * onto one, read from the panel's own key tables, not listed again here.
  *
- * **One rule** (final hunt 040's nit, then ff1's re-check): none of the panel's own hotkeys — pin,
+ * **One rule** (final hunt 040's nit, then ff1's re-check): none of the panel's own hotkeys, pin,
  * rename, delete, hide, preview, "Add to board…", the action panel's, the stack's, Ask's in-window
- * key — may be recorded onto one of these. The keymaps read a user's chord and these in a fixed
+ * key, may be recorded onto one of these. The keymaps read a user's chord and these in a fixed
  * order, and either way one of the two dies: recorded onto ⌘⇧R, "Add to board…" took Rewrite from
  * every clip, since a clip's own keys are read before the verbs; recorded onto ⌘., any of them never
  * fired, since the stop key is read before every row's.
@@ -18,8 +18,8 @@
  * - and the hub's, which live in `ClipboardSurface`'s `onHubKeyDown` (⌘1–⌘5, ⌘, ⌘Q) and the search
  *   field's own editing keys (⌘A ⌘C ⌘V ⌘X), matched here as they are matched there.
  *
- * **A keystroke is judged by the panel's own matcher alone** — which knows the character the key
- * types on this layout — and a stored chord, with no keystroke to ask, only against the chords the
+ * **A keystroke is judged by the panel's own matcher alone**, which knows the character the key
+ * types on this layout, and a stored chord, with no keystroke to ask, only against the chords the
  * panel matches by physical key ([`FixedChord.stored`]). ⌘. is the cancel key whichever key types
  * a full stop (`isStopChord`), so on French AZERTY ⇧ and the US comma's key is refused while ⌘ and
  * the US full stop's key, which types `:` there, is free.
@@ -37,11 +37,11 @@ export interface FixedChord {
   /**
    * The kind of row it is a key of, for one from a row's own table: it stands in the way only of a
    * hotkey that row also answers. A settings pane's ⌥↵ and the shipped "Paste a table as…" on ⌥↵
-   * never meet — that one is a clip's and a file's.
+   * never meet, that one is a clip's and a file's.
    */
   readonly row?: RowKind;
   /**
-   * The chord as Settings stores it, for a stored chord with no keystroke to ask — only when the
+   * The chord as Settings stores it, for a stored chord with no keystroke to ask, only when the
    * panel matches it by physical key. Empty for one matched by the character it types (⌘Z, ⌘., ⌘,),
    * which is a different key on another layout.
    */
@@ -71,7 +71,7 @@ const commandOnly = (event: KeyboardEvent) => event.metaKey && !event.altKey && 
 
 /**
  * A ⌘ letter as text fields match it: by the character, and by position only where the layout's
- * letters are not Latin — as `undoDelete.ts`'s `isUndoChord` does for ⌘Z.
+ * letters are not Latin, as `undoDelete.ts`'s `isUndoChord` does for ⌘Z.
  */
 function commandLetter(letter: string): (event: KeyboardEvent) => boolean {
   return (event) => {

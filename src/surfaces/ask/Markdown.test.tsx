@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.mocked(openExternal).mockClear();
 });
 
-describe('Markdown — block structure', () => {
+describe('Markdown: block structure', () => {
   it('renders paragraphs', () => {
     const { container } = render(<Markdown source={'First line.\n\nSecond line.'} />);
     const paragraphs = container.querySelectorAll('p.ask-md-p');
@@ -76,7 +76,7 @@ describe('Markdown — block structure', () => {
   });
 });
 
-describe('Markdown — code fences', () => {
+describe('Markdown: code fences', () => {
   it('renders a fenced block with its language and a copy button', () => {
     render(<Markdown source={'```ts\nconst x = 1;\n```'} />);
     expect(screen.getByText('ts')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('Markdown — code fences', () => {
   });
 });
 
-describe('Markdown — untrusted model output', () => {
+describe('Markdown: untrusted model output', () => {
   // This webview holds an `invoke()` handle to the Rust core, so script
   // execution here reaches the clipboard history and the Keychain-backed
   // provider keys. These are the regression tests for that boundary.
@@ -121,7 +121,7 @@ describe('Markdown — untrusted model output', () => {
 
   it('strips event handlers from tags it does keep, and keeps the text', () => {
     // marked hands inline HTML back as separate open/close tokens, so the tag
-    // survives sanitisation without its content — the text is rendered as a
+    // survives sanitisation without its content, the text is rendered as a
     // sibling. What matters is that the handler is gone and nothing is lost.
     const { container } = render(<Markdown source={'<b onmouseover="alert(1)" title="ok">hi</b>'} />);
     expect(container.querySelector('b')).not.toBeNull();
@@ -155,11 +155,11 @@ describe('Markdown — untrusted model output', () => {
    *
    * This asserted an `href` once, and the `href` was the hole: the click was intercepted, but
    * WebKit's context menu still offered Open Link, which navigates the panel's one long-lived
-   * webview to the model's URL and replaces the whole app until a restart — and nothing in Rust
+   * webview to the model's URL and replaces the whole app until a restart, and nothing in Rust
    * refuses a navigation. Without an `href` there is no link for a menu, a drag or a middle
    * click to follow; the URL is still on screen, in the title.
    */
-  /** A surface that confirms by opening at once — the user pressing Open. */
+  /** A surface that confirms by opening at once, the user pressing Open. */
   function confirming() {
     const confirm = vi.fn((_url: string, open: () => void) => open());
     return { links: { refused: vi.fn(), copy: vi.fn(), confirm }, confirm };
@@ -184,7 +184,7 @@ describe('Markdown — untrusted model output', () => {
   });
 
   it('never opens a link in one click: it asks the surface, and with no surface to ask it opens nothing', () => {
-    // A model's link can carry what it saw — a clip, a note — to the site it names, so the
+    // A model's link can carry what it saw, a clip, a note, to the site it names, so the
     // full address is shown before anything is opened.
     const links = { refused: vi.fn(), copy: vi.fn(), confirm: vi.fn() };
     const { unmount } = render(
@@ -222,7 +222,7 @@ describe('Markdown — untrusted model output', () => {
   });
 });
 
-describe('Markdown — a link the OS would not open', () => {
+describe('Markdown: a link the OS would not open', () => {
   const REASON = 'only http, https and mailto links can be opened';
 
   function renderLinked(source: string) {
@@ -244,7 +244,7 @@ describe('Markdown — a link the OS would not open', () => {
     await waitFor(() => expect(links.refused).toHaveBeenCalledWith('https://example.invalid/x', REASON));
   });
 
-  it('copies the link on ⌘C while it has focus — there is no href for a menu to copy', () => {
+  it('copies the link on ⌘C while it has focus, there is no href for a menu to copy', () => {
     const links = renderLinked('[docs](https://example.invalid/x)');
     const link = screen.getByRole('link', { name: 'docs' });
 
@@ -267,8 +267,8 @@ describe('sanitizeToReact', () => {
 
   it('drops the class an answer gives its own markup, so it cannot dress up as the app', () => {
     // `dibs-hub-settingspane` is `position: absolute; inset: 0; z-index: 40` in the panel's own
-    // stylesheet. An answer allowed to borrow it could draw a convincing Settings pane — or a
-    // key prompt — over the whole window.
+    // stylesheet. An answer allowed to borrow it could draw a convincing Settings pane, or a
+    // key prompt, over the whole window.
     const nodes = sanitizeToReact('<div class="dibs-hub-settingspane">Enter your API key</div>');
     const { container } = render(<section>{nodes}</section>);
     expect(container.querySelector('.dibs-hub-settingspane')).toBeNull();
@@ -312,7 +312,7 @@ describe('decodeEntities', () => {
   });
 
   it('does not re-decode its own output into markup', () => {
-    // `&amp;lt;` means the five characters `&lt;` — decoding twice would turn a
+    // `&amp;lt;` means the five characters `&lt;`, decoding twice would turn a
     // literal the model wrote into a tag.
     expect(decodeEntities('&amp;lt;script&amp;gt;')).toBe('&lt;script&gt;');
   });

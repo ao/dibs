@@ -28,8 +28,8 @@ describe('the Dibs chip’s commands', () => {
   });
 
   // Catches `>` offering New sticky with Stickies off: a row that reaches Rust only to be refused
-  // is a door the switch was meant to close. Show or hide goes with it — the menu bar item and the
-  // chord do — and the stickies already open keep their own ✕.
+  // is a door the switch was meant to close. Show or hide goes with it, the menu bar item and the
+  // chord do, and the stickies already open keep their own ✕.
   it('> offers New sticky only while stickies are on', () => {
     const state = { aiEnabled: false, tabsShown: false, shellEnabled: false };
     const ids = (stickiesEnabled?: boolean) => dibsCommands({ ...state, stickiesEnabled }).map((c) => c.id);

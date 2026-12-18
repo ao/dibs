@@ -4,7 +4,7 @@
  *
  * Both cases were silent before: a successor that never started left the old build quietly
  * back on screen (or nothing at all), and an older copy opened from Spotlight replaced a newer
- * build without a word. AGENTS.md §1.1 — a failure the user can act on reaches the screen.
+ * build without a word. AGENTS.md §1.1, a failure the user can act on reaches the screen.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -74,7 +74,7 @@ describe('the instance notice banner', () => {
 
   it('after an update that did not start, says this is a temporary copy and that the fix is to reinstall', async () => {
     // The update replaced Applications' copy, so "the other copy of Dibs" is what Applications now
-    // holds, and this one runs from where the update moved it aside — a copy that will not
+    // holds, and this one runs from where the update moved it aside, a copy that will not
     // update and that nothing else points at. Reinstalling is the one thing that helps.
     fake.instanceNotice = { ...failedHandover, other: '/Applications/Dibs.app', previousVersion: '0.1.0' };
     render(<Harness />);
@@ -82,7 +82,7 @@ describe('the instance notice banner', () => {
     const banner = await screen.findByRole('alert');
     expect(banner).toHaveTextContent('The update did not start.');
     expect(banner).toHaveTextContent(/previous version, running from a temporary copy/);
-    // The version that is running, by name, with install.sh's documented setting — not "the
+    // The version that is running, by name, with install.sh's documented setting, not "the
     // command in the README" alone, which installs the latest release: the update that failed.
     expect(banner).toHaveTextContent(/Reinstall Dibs 0\.1\.0 .*DIBS_VERSION=0\.1\.0.* to put a working copy in Applications/);
     expect(banner).toHaveTextContent(/or wait for a release that fixes the update/);

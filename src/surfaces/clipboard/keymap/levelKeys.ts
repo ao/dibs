@@ -1,5 +1,5 @@
 /**
- * The keys every row of a level shares — inside an open board, and under `;` — for the hooks that
+ * The keys every row of a level shares, inside an open board, and under `;`, for the hooks that
  * answer them (`useBoards.onKeyDown` and `onFieldKeyDown`, `useSnippets.onKeyDown`) and for the
  * Help sheet, which lists them from these very matchers, as `everyRow.ts` does for All's keys.
  *
@@ -45,7 +45,7 @@ export interface LevelKey {
   readonly label: string;
   /** The line it is printed on. */
   readonly level: 'board' | 'snippets';
-  /** Whether this keystroke is the key, with the field empty or not — the hook's own test. */
+  /** Whether this keystroke is the key, with the field empty or not, the hook's own test. */
   readonly matches: (event: KeyboardEvent, fieldEmpty: boolean) => boolean;
 }
 

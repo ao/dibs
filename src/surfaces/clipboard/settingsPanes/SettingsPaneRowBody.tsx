@@ -1,7 +1,7 @@
 /**
  * How a System Settings row looks: the pane's own icon, its name or the page's, the keyword it
- * matched on when that was not its name — as an application's alias is shown, so a row is never in
- * the list for a reason the user cannot see (design §1.1) — and, at the trailing edge where an
+ * matched on when that was not its name, as an application's alias is shown, so a row is never in
+ * the list for a reason the user cannot see (design §1.1), and, at the trailing edge where an
  * application row says "Application", where it lives: its pane, "General", or "System Settings".
  */
 import { useEffect, useState } from 'react';
@@ -23,7 +23,7 @@ export function SettingsPaneRowBody({ pane }: { readonly pane: SettingsPaneRow }
   );
 }
 
-/** The pane's icon once it arrives, a drawn gear until then — `AppIcon`'s three rules. */
+/** The pane's icon once it arrives, a drawn gear until then: `AppIcon`'s three rules. */
 function PaneIcon({ id }: { readonly id: string }) {
   const [src, setSrc] = useState<string | null>(() => cachedPaneIcon(id) ?? null);
   const [broken, setBroken] = useState(false);

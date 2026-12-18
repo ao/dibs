@@ -1,10 +1,10 @@
 /**
  * "Copy text from image", "Make a note from image text" and "Make a sticky from image text", as
  * the hub runs them: the verb's view, "Reading the text…" while Rust reads, what each says it did,
- * the note's toast and its Undo — and once per ↵ while a read is in flight.
+ * the note's toast and its Undo, and once per ↵ while a read is in flight.
  *
- * What Rust decides — which images are offered (never a hidden one), where the text comes from,
- * whether it is kept, the refusals — is asserted in `src-tauri/src/recall/image_text.rs` and
+ * What Rust decides, which images are offered (never a hidden one), where the text comes from,
+ * whether it is kept, the refusals, is asserted in `src-tauri/src/recall/image_text.rs` and
  * `src-tauri/src/stickies/from_clip.rs`.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -181,7 +181,7 @@ describe('Make a sticky from image text', () => {
     expect(fake.stickies.size).toBe(0);
   });
 
-  /** Bug class 3: the toast's Undo is a button only — ⌘Z is still the clips' undo-delete. */
+  /** Bug class 3: the toast's Undo is a button only: ⌘Z is still the clips' undo-delete. */
   it('leaves ⌘Z to the clips', async () => {
     const user = await renderHub([picture('shot', 'Gate 22'), makeClip({ id: 'two', previewText: 'second clip' })]);
     await user.keyboard('{ArrowDown}');

@@ -1,5 +1,5 @@
 /**
- * Frecency — the `frecency(action, clipKind)` factor of spec §9's ranking.
+ * Frecency, the `frecency(action, clipKind)` factor of spec §9's ranking.
  *
  * ## Why frequency alone is not enough
  *
@@ -16,7 +16,7 @@
  * `ranking.ts` filtering non-matches out entirely, that means frecency only ever
  * reorders genuine candidates.
  *
- * Pure and DOM-free on purpose — `now` is a parameter, so every property below
+ * Pure and DOM-free on purpose: `now` is a parameter, so every property below
  * is a plain assertion rather than a test that has to wait for a clock.
  */
 import type { ActionUsage, ClipKind } from './types';
@@ -31,7 +31,7 @@ export const FRECENCY_MAX_BOOST = 1.5;
  * Decayed uses at which the boost reaches half its ceiling.
  *
  * Three, because the point at which something is a habit is the third time you
- * do it, not the thirtieth — and a value that made the curve slow would leave
+ * do it, not the thirtieth, and a value that made the curve slow would leave
  * frecency doing nothing for a week of ordinary use.
  */
 export const FRECENCY_SATURATION = 3;
@@ -92,7 +92,7 @@ function ageInDays(lastUsedAt: string | null, now: number): number {
  *
  * Rust owns the persisted counts, but waiting for a round trip before
  * re-ranking would mean the action you just ran is still ranked as if you had
- * not — visible as the list reshuffling a moment after the panel reopens.
+ * not, visible as the list reshuffling a moment after the panel reopens.
  */
 export function withUseRecorded(
   table: ReadonlyMap<string, ActionUsage>,

@@ -6,7 +6,7 @@
  * invisible in a screenshot review and obvious in an assertion.
  *
  * The state machine itself lives in `src-tauri/src/stacks.rs`. Nothing here
- * decides a transition — if you find yourself wanting to, the rule belongs in
+ * decides a transition, if you find yourself wanting to, the rule belongs in
  * Rust, where it is already tested.
  */
 import type { ActionResult, StackEffect, StackPhase, StackState, ToastVariant } from './types';
@@ -139,7 +139,7 @@ export function describeEffect(effect: StackEffect, options: EffectMessageOption
       return { message: `${verb} ${plural(effect.ids.length, 'item')} joined.`, variant: 'info' };
 
     case 'cleared':
-      // Nothing was marked, so nothing was lost — saying so would be noise.
+      // Nothing was marked, so nothing was lost, saying so would be noise.
       return effect.was === 0
         ? null
         : { message: `Stack cleared: ${plural(effect.was, 'item')} dropped.`, variant: 'info' };
@@ -150,7 +150,7 @@ export function describeEffect(effect: StackEffect, options: EffectMessageOption
  * What to tell the user about an action's result.
  *
  * `ActionResult` is a frozen contract (§5.2) and Rust is its source of truth:
- * `replaceClip`, `newClip`, `toast`, `close`, `none`, and **no `pushList`** — the
+ * `replaceClip`, `newClip`, `toast`, `close`, `none`, and **no `pushList`**, the
  * TypeScript sketch in the spec shows one, the Rust enum does not have it, and
  * this switch is exhaustive over the generated type so adding one upstream would
  * be a compile error here rather than a silently ignored result.

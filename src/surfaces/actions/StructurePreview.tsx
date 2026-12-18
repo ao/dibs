@@ -1,5 +1,5 @@
 /**
- * "Paste table as…" — the converted table, shown before it is pasted.
+ * "Paste table as…", the converted table, shown before it is pasted.
  *
  * A conversion is a guess about what was copied (which row is the header, where a column
  * ends, whether `02134` is a number), and a paste sends the guess somewhere Dibs cannot take
@@ -11,9 +11,9 @@
  * | Key | Does |
  * |---|---|
  * | ← → | the previous or next format |
- * | 1 – 6 | that format |
+ * | 1 to 6 | that format |
  * | ↵ | paste it into the app behind the panel (`paste_structure`) |
- * | ⌘C | copy it as a new clip (the format's `structure.copy*` verb) — unless text is selected in the preview, which ⌘C then copies as usual |
+ * | ⌘C | copy it as a new clip (the format's `structure.copy*` verb), unless text is selected in the preview, which ⌘C then copies as usual |
  * | ⎋ | back |
  *
  * Nothing is converted here. The preview is Rust's (`structure_preview`), and the paste
@@ -54,11 +54,11 @@ const COPY = parseAccelerator('CmdOrCtrl+C');
 
 /**
  * How long a format must stay chosen before it is converted. Each conversion reads the whole
- * clip in Rust — up to 8 MB — and a user stepping through formats with → → → wants the last.
+ * clip in Rust, up to 8 MB, and a user stepping through formats with → → → wants the last.
  */
 const SETTLE_MS = 150;
 
-/** Text the user has selected in the page — which ⌘C must copy rather than be taken from. */
+/** Text the user has selected in the page, which ⌘C must copy rather than be taken from. */
 function hasSelection(): boolean {
   const selection = typeof window === 'undefined' ? null : window.getSelection();
   return selection !== null && selection.toString() !== '';
@@ -96,7 +96,7 @@ export function StructurePreview({ clip, initialFormat, onBack, onPasted, onNoti
 
   const ready = loaded.status === 'ready';
 
-  // The format on screen — the one Rust answered with — and not the one last chosen: what ↵
+  // The format on screen, the one Rust answered with, and not the one last chosen: what ↵
   // pastes is what the user is looking at.
   const shown = loaded.status === 'ready' ? loaded.preview.format : null;
 
@@ -138,8 +138,8 @@ export function StructurePreview({ clip, initialFormat, onBack, onPasted, onNoti
     );
   }, [clip.id, onNotice, shown]);
 
-  // A layout effect, not a passive one. The handler is this render's — `paste` reads `shown`, the
-  // format on screen — and React runs a commit's passive effects in a later task than the commit
+  // A layout effect, not a passive one. The handler is this render's, `paste` reads `shown`, the
+  // format on screen, and React runs a commit's passive effects in a later task than the commit
   // (it yields to paint first). Bound in `useEffect`, the listener in place while the converted
   // table was already on screen was the "Converting…" render's, whose `shown` is `null`, so a ↵
   // that landed between the two did nothing and said nothing. A layout effect re-binds it inside

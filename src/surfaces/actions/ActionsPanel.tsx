@@ -1,5 +1,5 @@
 /**
- * The ⌘K action panel — contextual, searchable, ranked (spec §9).
+ * The ⌘K action panel, contextual, searchable, ranked (spec §9).
  *
  * ## Verb-object
  *
@@ -7,21 +7,21 @@
  * list, `→` opens this panel, and every action that applies to that clip is one
  * fuzzy match away. That ordering is the product. Maccy's answer to "trim this
  * whitespace", "rewrite this text", "diff these two clips" is a label reading
- * *"can be implemented with Shortcuts"* on seven closed issues (§15.2) — users
+ * *"can be implemented with Shortcuts"* on seven closed issues (§15.2), users
  * asking for verbs, told to leave the app. This panel is the reply.
  *
  * ## The typed string is also a noun
  *
  * `kind: 'query'` actions operate on what you typed. So the search field filters
  * the list *and* supplies an argument, and a query action stays reachable even
- * when it matches nothing textually — "explain this like I'm five" names no
+ * when it matches nothing textually: "explain this like I'm five" names no
  * action, and *Ask AI* still has to be one ↵ away. That generalisation is why
  * "Ask AI" is an ordinary registry entry here rather than a hardcoded row
  * (§5.2), and it is implemented in `ranking.ts`, not special-cased in this file.
  *
  * ## Two ways to mount it
  *
- * `variant="overlay"` draws it over a host panel — the intended production shape,
+ * `variant="overlay"` draws it over a host panel, the intended production shape,
  * because a fourth window would need a fourth `SurfaceId` and `SurfaceId` is a
  * frozen contract. `variant="surface"` fills the viewport, which is what
  * `?surface=actions` uses.
@@ -50,42 +50,42 @@ import './actions.css';
 export interface ActionsPanelProps {
   /** The noun: a clip reached with `→`, or nothing at all. */
   readonly target: ActionTarget;
-  /** Dismiss. The host decides what that means — hide a window, or unmount. */
+  /** Dismiss. The host decides what that means, hide a window, or unmount. */
   readonly onClose: () => void;
   readonly variant?: 'surface' | 'overlay';
   /**
    * A verb asked for a view. The host owns the screen, so it owns opening one.
    *
-   * `ActionResult::Reveal` names a view — `"image"` for a full-size picture, `"ask"` for
-   * a question about the clip — and this panel deliberately does not know what any of
+   * `ActionResult::Reveal` names a view, `"image"` for a full-size picture, `"ask"` for
+   * a question about the clip, and this panel deliberately does not know what any of
    * them look like. That is what keeps a *presentation* verb from turning the action
    * registry into a thing that depends on the UI.
    *
    * Optional, so a host with nowhere to put a view simply gets the verb ignored rather
-   * than a crash — the ⌘K surface in `dev:web` being the case that exists today.
+   * than a crash, the ⌘K surface in `dev:web` being the case that exists today.
    */
   readonly onReveal?: (view: string, clipId: string | null) => void;
   /**
    * A verb finished by sending the user somewhere else, so the window should get out of
    * the way.
    *
-   * `ActionResult::Close` means "dismiss the panel" — the *whole* panel. This overlay's
+   * `ActionResult::Close` means "dismiss the panel", the *whole* panel. This overlay's
    * own `onClose` only unmounts the overlay, which left Dibs floating on top of the
    * thing the verb had just opened: `app.reveal` activated Finder behind an always-on-top
    * panel, and `app.<bundle>` launched an application the user then could not see. Both
    * read as "it did nothing".
    *
-   * The list already got this right — `launch()` in the clipboard surface calls `close()`
+   * The list already got this right: `launch()` in the clipboard surface calls `close()`
    * on `close`, with the comment "leaving the hub floating over the application it just
    * started is the one outcome nobody wants." This is that reasoning, applied to the route
    * that was missing it.
    *
-   * Optional, so the standalone `?surface=actions` route and the browser harness — neither
-   * of which owns a window to hide — keep working.
+   * Optional, so the standalone `?surface=actions` route and the browser harness, neither
+   * of which owns a window to hide, keep working.
    */
   readonly onHide?: () => void;
   /**
-   * Open straight onto "Paste table as…" for the clip — `hotkey.pasteAs`, ⌥↵ in the list.
+   * Open straight onto "Paste table as…" for the clip: `hotkey.pasteAs`, ⌥↵ in the list.
    *
    * Then ⎋ closes the overlay rather than going back to a verb list the user never saw.
    */
@@ -111,7 +111,7 @@ export function ActionsPanel({
   const [selected, setSelected] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   /**
-   * The shortcut running on the clip now (`shortcut.*` verbs), by its verb's title — said on screen
+   * The shortcut running on the clip now (`shortcut.*` verbs), by its verb's title, said on screen
    * with its Stop, ⌘., because a run on a clip has no card of its own and can take two minutes.
    */
   const [runningShortcut, setRunningShortcut] = useState<string | null>(null);
@@ -127,7 +127,7 @@ export function ActionsPanel({
    * A confirmation *step* rather than a modal dialog, because the panel is a keyboard
    * surface: a dialog would need its own focus trap and its own escape handling, and the
    * gesture that runs a verb here is `↵`. So the first `↵` arms and the second commits,
-   * which is the same shape as `⌫⌫` in mail clients — and it stays on the keyboard.
+   * which is the same shape as `⌫⌫` in mail clients, and it stays on the keyboard.
    *
    * Held as an **id**, not a boolean, so that arrowing to a different row cancels it: an
    * armed confirmation that survived a change of selection would apply to whatever row
@@ -150,7 +150,7 @@ export function ActionsPanel({
    * Frozen for the life of the panel.
    *
    * Frecency decay is measured in days, so re-reading the clock on every
-   * keystroke would change nothing except making the ranking memo impure — and
+   * keystroke would change nothing except making the ranking memo impure, and
    * an impure memo is a list that can reorder while you are reading it.
    */
   const now = useRef(Date.now()).current;
@@ -190,7 +190,7 @@ export function ActionsPanel({
       if (!entry) return;
 
       // A destructive verb takes two presses. `app.trash` moves an application bundle to
-      // the Trash — recoverable, but only via Finder and only if you noticed — and this
+      // the Trash, recoverable, but only via Finder and only if you noticed, and this
       // list is one the user is *typing into*, so the row under `↵` changes as they type.
       if (entry.action.destructive === true && confirming !== entry.action.id) {
         confirmation.close();
@@ -204,7 +204,7 @@ export function ActionsPanel({
 
       const clipId = target.type === 'clip' ? target.clip.id : null;
       const appId = target.type === 'app' ? target.app.id : null;
-      // A file's path — Rust checks it again (`FileNoun::from_wire`) before any verb sees it.
+      // A file's path: Rust checks it again (`FileNoun::from_wire`) before any verb sees it.
       // Sent only for a file, so a call about a clip or an app is the call it always was.
       const file = target.type === 'file' ? { filePath: target.file.path } : {};
       const shortcut = entry.action.id.startsWith('shortcut.');
@@ -227,11 +227,11 @@ export function ActionsPanel({
           }
           notify(describeResult(result, entry.action.title));
           // The clip list refreshes from `clip:updated` / `clip:added`, which
-          // Rust emits as part of performing the action — this panel does not
+          // Rust emits as part of performing the action, this panel does not
           // reach into another surface's state.
           if (result.type === 'close') {
             // The overlay *and* the window. `Close` means the verb has sent the user
-            // somewhere else — Finder, or an application it just launched — and a panel
+            // somewhere else, Finder, or an application it just launched, and a panel
             // left floating on top of that destination is why "Reveal in Finder" looked
             // like it did nothing.
             onClose();
@@ -249,7 +249,7 @@ export function ActionsPanel({
             // to look at, and both would be listening for ⎋.
             onClose();
             // The clip id goes with it. The host could read its own state instead, but
-            // `onClose` has just asked it to forget which clip this panel was opened on —
+            // `onClose` has just asked it to forget which clip this panel was opened on,
             // so relying on that value still being there in the same tick would be relying
             // on React not having processed a `setState` yet.
             onReveal?.(result.view, clipId);
@@ -302,7 +302,7 @@ export function ActionsPanel({
       return;
     }
     // Layered: Esc walks back out of whatever you are in the middle of. A stack
-    // is the deepest state, so it is the first thing Esc undoes — closing the
+    // is the deepest state, so it is the first thing Esc undoes, closing the
     // panel and silently keeping a stack armed would leave the next ⌘⇧V
     // unexplainable.
     if (view.visible) {
@@ -324,7 +324,7 @@ export function ActionsPanel({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      // A composition owns the *bare* keys — ⇥ ⎋ ← mid-composition are the input
+      // A composition owns the *bare* keys: ⇥ ⎋ ← mid-composition are the input
       // method's, and so are the ↵ and ⎋ WebKit delivers just after `compositionend`. It
       // does not own ⌘⇧V, ⌥⌘V or ⌘K: this used to be `if (event.isComposing) return`, the
       // blanket guard `isImeKeystroke` replaced everywhere else, so mid-composition those
@@ -333,7 +333,7 @@ export function ActionsPanel({
       // marked text, which no keydown handler can prevent (see `isImeKeystroke`). ⌥⎋ and
       // ⌘⎋ always close, so the panel can always be left.
       if (isImeKeystroke(event)) return;
-      // ⌘. stops the shortcuts running on clips — here, where one was started and is said to run,
+      // ⌘. stops the shortcuts running on clips, here, where one was started and is said to run,
       // and where Rust's "too many" is drawn naming ⌘. (the window's own ⌘. is off under this
       // overlay). A chord the user bound to ⌘. keeps it while no run of this panel's is going.
       if (isStopChord(event) && (runningShortcut !== null || intentFor(event, chords, query === '') === null)) {
@@ -386,8 +386,8 @@ export function ActionsPanel({
     [chords, drainNext, escape, failed, join, mark, onClose, query, runningShortcut, structure],
   );
 
-  // A layout effect, not a passive one. The keymap is this render's — whether a stack is drawn,
-  // whether the preview is up, which chords Settings bound — and React runs a commit's passive
+  // A layout effect, not a passive one. The keymap is this render's, whether a stack is drawn,
+  // whether the preview is up, which chords Settings bound, and React runs a commit's passive
   // effects in a later task than the commit (it yields to paint first). Bound in `useEffect`, a
   // key in between reached the previous render's keymap: ⎋ pressed as the stack appeared closed
   // the panel instead of dropping the stack. A layout effect re-binds it inside the commit.

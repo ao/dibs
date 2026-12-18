@@ -1,14 +1,14 @@
 /**
- * Where your Macs meet — the provider picker (stream FX-P's item 6; the owner's ruling 4: iCloud
+ * Where your Macs meet, the provider picker (stream FX-P's item 6; the owner's ruling 4: iCloud
  * Drive, Dropbox, Google Drive, OneDrive, Box, Syncthing, Resilio, a NAS and a drive all work
  * equally well).
  *
- * Shown when this Mac sets sync up — "Show recovery code" with no key yet, which is adding a second
- * Mac — and when the backup switch is turned on. It offers the cloud folders this Mac has, by name,
+ * Shown when this Mac sets sync up, "Show recovery code" with no key yet, which is adding a second
+ * Mac, and when the backup switch is turned on. It offers the cloud folders this Mac has, by name,
  * iCloud Drive first where it is on (Rust's `providers::choices`), and "Other folder…" for
  * Syncthing, Resilio Sync, a NAS or a drive. Whatever is chosen is CHECKED before anything is made
- * (`sync_check_folder`): Rust says what will happen there — who carries it, how files are put in
- * place, what the volume does — or why it cannot be, and Continue stays off until a folder passes.
+ * (`sync_check_folder`): Rust says what will happen there, who carries it, how files are put in
+ * place, what the volume does, or why it cannot be, and Continue stays off until a folder passes.
  */
 import { useEffect, useState } from 'react';
 import { syncCheckFolder, syncChooseFolder, syncFolderChoices } from './syncIpc';

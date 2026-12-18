@@ -1,17 +1,17 @@
 /**
- * All's list under a prefix or one of All's own chips — what `prefix.ts`'s routes do to the list
+ * All's list under a prefix or one of All's own chips, what `prefix.ts`'s routes do to the list
  * `rows.ts` built, and then "Ask AI: …" slotted in by `fieldIntent.arrangeField`.
  *
- * - **`?` alone**: the Help sheet, and nothing else — a search for "?" finds nothing useful,
+ * - **`?` alone**: the Help sheet, and nothing else, a search for "?" finds nothing useful,
  *   and a question mark is not a question.
  * - **`@` and the start of a word**: the scope words it could be, above the results.
- * - **`/` and `~`**: the files first, under a "Files" header, then everything — never instead of
+ * - **`/` and `~`**: the files first, under a "Files" header, then everything, never instead of
  *   the results. **`=`** needs nothing here: the answer section already leads (`rows.ts`), and the
  *   surface asks the answers router for what follows the `=`.
  * - **The Vault chip** (`@vault`): the vault's notes, by words and by meaning, up to the scope's
  *   own cap rather than All's five.
  * - **The Dibs chip** (`>`, `@cmd`): Dibs's commands, then the Mac's (`system.*`). With no
- *   match the normal results follow under the empty-scope line — never a dead end.
+ *   match the normal results follow under the empty-scope line, never a dead end.
  *
  * - **The Shortcuts chip** (`@shortcuts`): the library, narrowed by the same prefix rules All
  *   uses (`src-tauri/src/shortcuts/matching.rs`), up to the scope's own cap.
@@ -21,17 +21,17 @@
  *   (`shortcuts/sections.ts`'s `placeMiniApps`).
  *
  * - **The System Settings chip** (`@settings`): every pane in the sidebar's order, the panes and
- *   pages the text names, or — after → — one pane's pages (`settingsPanes/`).
+ *   pages the text names, or, after →, one pane's pages (`settingsPanes/`).
  * - **In All**, a System Settings section beside the commands, which `rows.ts` places.
  *
  * - **The Boards chip** (`@boards`) and **the Snippets chip** (`;`): what `boards/` and `snippets/`
- *   built for the text — the boards or an open board's clips, the snippets `;` names — as they hand
+ *   built for the text, the boards or an open board's clips, the snippets `;` names, as they hand
  *   it in (`scoped`). Both are where a thing is chosen rather than searched for, so neither has the
  *   Ask row the other scopes keep last.
  * - **In All**, a Boards section after Notes when a board's name starts a word of the text
  *   (`boards/sections.ts`'s `placeBoards`).
  *
- * An empty scope says so, and how out: "Nothing in Vault for 'x' — search everything (⌘1)".
+ * An empty scope says so, and how out: "Nothing in Vault for 'x', search everything (⌘1)".
  * The Ask row stays last in all of them, as it is in All.
  */
 import type { FileHit } from '@dibs/api';
@@ -67,18 +67,18 @@ export interface FieldSectionsInput {
   readonly dibs: readonly DibsCommand[];
   /** The Mac's commands the launcher found for the query. */
   readonly commands: readonly CommandEntry[];
-  /** The vault's notes for the query — the Vault chip's own list. */
+  /** The vault's notes for the query, the Vault chip's own list. */
   readonly vault: readonly VaultHit[];
   /** The vault's notes found by meaning that its words missed. */
   readonly meaningVault?: readonly VaultHit[];
-  /** The Shortcuts the text names — All's rule, or `@shortcuts`' (`useShortcuts`). */
+  /** The Shortcuts the text names: All's rule, or `@shortcuts`' (`useShortcuts`). */
   readonly shortcuts?: readonly ShortcutRow[];
   /** The calendar's row for the text, or `null` (`useAgenda`). */
   readonly agenda?: AgendaPreview | null;
   /** `@calendar` with nothing typed: the rows to choose from (`useAgendaSuggestions`). */
   readonly agendaSuggestions?: readonly AgendaPreview[];
   /**
-   * Why `@shortcuts` or `@calendar` is empty, when it is not that nothing matched — switched off,
+   * Why `@shortcuts` or `@calendar` is empty, when it is not that nothing matched, switched off,
    * never listed, a listing that failed (`shortcutsScopeNote`, `calendarScopeNote`).
    */
   readonly scopeNote?: string | null;
@@ -109,7 +109,7 @@ export function fieldSections(input: FieldSectionsInput): readonly Section[] {
     return withAsk(rows.length > 0 ? [{ id: 'shortcuts', title: '', rows }] : [emptyScope('shortcuts', query, input.scopeNote)]);
   }
 
-  // `@settings`: every pane, every match, or one pane's pages — and the empty line pointing at `>`
+  // `@settings`: every pane, every match, or one pane's pages, and the empty line pointing at `>`
   // for Dibs's own settings (`settingsScopeNote`).
   if (chip === 'settings') {
     const rows: Row[] = (input.settingsPanes ?? []).map(paneRowItem);
@@ -122,7 +122,7 @@ export function fieldSections(input: FieldSectionsInput): readonly Section[] {
     return withAsk(rows.length > 0 ? [{ id: 'agenda', title: '', rows }] : [emptyScope('calendar', query, input.scopeNote)]);
   }
 
-  // Pickers, not searches: a board, or a snippet, is chosen here — so no Ask row under either.
+  // Pickers, not searches: a board, or a snippet, is chosen here, so no Ask row under either.
   if (chip === 'boards' || chip === 'snippets') return input.scoped ?? [];
 
   if (chip === 'dibs') {
@@ -167,7 +167,7 @@ export function fieldSections(input: FieldSectionsInput): readonly Section[] {
   }
 }
 
-/** The one row an empty scope shows: what was not found — or why nothing could be — and ↵ to search everything. */
+/** The one row an empty scope shows: what was not found, or why nothing could be, and ↵ to search everything. */
 export function emptyScope(scope: 'vault' | 'dibs' | 'shortcuts' | 'calendar' | 'settings', query: string, note?: string | null): Section {
   const empty = note ? { scope, query, note } : { scope, query };
   return { id: 'scopeEmpty', title: '', rows: [{ type: 'scopeEmpty', id: 'scope-empty', empty }] };

@@ -3,8 +3,8 @@
  *
  * `paste_clip` hides the hub, waits for Dibs's panel to let go of the keyboard, and refuses
  * rather than type into itself if it never does (`commands.rs`, `press_when_released`). The clip
- * is on the clipboard by then, so a red "Paste failed" — which is what an unrecognised refusal
- * becomes — would be false about the one thing the user needs to know.
+ * is on the clipboard by then, so a red "Paste failed", which is what an unrecognised refusal
+ * becomes, would be false about the one thing the user needs to know.
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

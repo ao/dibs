@@ -2,7 +2,7 @@
  * The preview pane.
  *
  * This pane is the reason ClipBook's author abandoned Maccy (§15.4): long text
- * "just disapears" — truncated with an ellipsis, no full-content view, and the
+ * "just disapears", truncated with an ellipsis, no full-content view, and the
  * text cannot be selected. All three are requirements here, not niceties:
  *
  * - **No truncation.** `dibs-detail-body` is `pre-wrap` + `break-word`; the full
@@ -10,7 +10,7 @@
  * - **Selectable.** `Detail` sets `user-select: text` inline for exactly this,
  *   and `src/ui/List.test.tsx` already pins it down.
  * - **Metadata.** Source app, first/last copied, copy count, byte size, image
- *   dimensions — the questions you have when two clips look alike.
+ *   dimensions, the questions you have when two clips look alike.
  *
  * When the store's 4 KB `previewText` cap has actually clipped something, the
  * pane says so. A preview that silently shows 4 KB of a 40 KB clip is the exact
@@ -43,8 +43,8 @@ export interface ClipPreviewProps {
   /**
    * True when the pointer, not the selection, chose this clip.
    *
-   * The pane and the selection can legitimately disagree — hover drives the
-   * pane, the keyboard drives what ↵ will paste (see `useHoverPreview`) — so the
+   * The pane and the selection can legitimately disagree, hover drives the
+   * pane, the keyboard drives what ↵ will paste (see `useHoverPreview`), so the
    * pane says which mode it is in. Surfaced as a data attribute rather than as a
    * sentence: the hovered row carries a visible tint, so the answer to "about
    * which row?" is already on screen, and a caption on every hover would be
@@ -56,7 +56,7 @@ export interface ClipPreviewProps {
    * `⌥S`-style label for the un-hide chord, so the pane can name the way back.
    *
    * Passed in rather than read here, because the chord is a preference and this component
-   * has no settings access — the same arrangement `ClipRow` uses for its pin and rename
+   * has no settings access, the same arrangement `ClipRow` uses for its pin and rename
    * labels. Defaulted so the many callers that never show a secret need not thread it.
    */
   secretAcceleratorLabel?: string;
@@ -73,7 +73,7 @@ function metadataFor(clip: Clip): { label: string; value: string }[] {
       label: 'Source',
       value: clip.source.appName ?? clip.source.bundleId ?? 'Unknown',
     },
-    // The page it was copied from, and the words read in an image — none for a hidden clip.
+    // The page it was copied from, and the words read in an image, none for a hidden clip.
     ...recallFacts(clip),
     { label: 'First copied', value: formatAbsolute(clip.firstCopiedAt) },
     { label: 'Last copied', value: formatAbsolute(clip.lastCopiedAt) },
@@ -101,7 +101,7 @@ function metadataFor(clip: Clip): { label: string; value: string }[] {
  *
  * The plain text and not `flavors[0]`: `previewText` is a truncation of the plain text, and since
  * `flavors` is listed in the order the copy brought them, the first is as often a screenshot's
- * TIFF or a page's HTML — which made "16.9 MB more is stored than the preview index holds" of an
+ * TIFF or a page's HTML, which made "16.9 MB more is stored than the preview index holds" of an
  * image, whose preview is no truncation of anything.
  */
 function clippedBytes(clip: Clip): number {
@@ -118,16 +118,16 @@ export function ClipPreview({
 }: ClipPreviewProps) {
   const secret = clipSecret(clip);
   // Not for a secret: the swatch *is* the content, and `previewText` on a hidden colour
-  // clip is its name, which would parse as no colour anyway — but relying on that would
+  // clip is its name, which would parse as no colour anyway, but relying on that would
   // make the masking an accident of the parser rather than a decision.
   const color = clip.kind === 'color' && !secret ? parseCssColor(clip.previewText) : null;
   const clipped = clippedBytes(clip);
   const name = clipLabel(clip);
   // Drawn only in the not-secret branch below, for the reason `clipped` is: a size is a fact
-  // about the content. That branch is the one guard — "is not mentioned on a hidden clip" holds it.
+  // about the content. That branch is the one guard: "is not mentioned on a hidden clip" holds it.
   const notKept = droppedNote(droppedFlavors(clip));
   // Beside it and for the same reason: "Size" is what is stored, which for a rebuilt screenshot
-  // is its PNG's — and it is a size, so it is drawn where `notKept` is, never on a hidden clip.
+  // is its PNG's, and it is a size, so it is drawn where `notKept` is, never on a hidden clip.
   const rebuilt = rebuiltNote(rebuiltFlavors(clip));
 
   return (
@@ -139,7 +139,7 @@ export function ClipPreview({
       data-from-hover={fromHover}
       aria-label="Preview"
     >
-      {/* The clip's own name is a better title than its kind — "Prod deploy
+      {/* The clip's own name is a better title than its kind: "Prod deploy
           token" tells you what you are looking at and "Text" does not. The kind
           is still in the metadata table below. */}
       <Detail title={name ?? kindLabel(clip.kind)} metadata={metadataFor(clip)}>
@@ -158,8 +158,8 @@ export function ClipPreview({
 
             `!secret` is the half Rust cannot reach. `ClipThumbnail` draws
             `meta.thumbnail` first and swaps in the fetched original only when it
-            arrives — and marking leaves `meta` alone by design (DIBS-111 criterion 9,
-            which is how the row keeps its name) — so the 48px picture is already in
+            arrives, and marking leaves `meta` alone by design (DIBS-111 criterion 9,
+            which is how the row keeps its name), so the 48px picture is already in
             this renderer's hands before `get_clip_image` is called, and the store
             refusing the original does nothing about it. `ClipRow.tsx` has always
             returned its lock branch ahead of the thumbnail; the pane had not. */}

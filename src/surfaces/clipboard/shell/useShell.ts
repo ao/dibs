@@ -1,5 +1,5 @@
 /**
- * The `!` scope: the chip, the list, the runs, and every key — one hook, so `ClipboardSurface`
+ * The `!` scope: the chip, the list, the runs, and every key, one hook, so `ClipboardSurface`
  * only has to say when the scope is up and where its keys go.
  *
  * ## The safety rules this file keeps
@@ -8,13 +8,13 @@
  *   the command through `visible.ts`; a saved command's placeholders are filled by Rust and shown
  *   before anything runs (the first ↵ fills, the second runs).
  * - **A second ↵** (rule 2) for a command that came from a paste, a clip or AI, spans lines,
- *   carries hidden characters, or that `classify` flags — the first ↵ is `shell_arm`, which judges
+ *   carries hidden characters, or that `classify` flags, the first ↵ is `shell_arm`, which judges
  *   it as it will really run (its stored provenance, what is piped into it, the clipboard it
  *   reads) and hands back a one-shot token; the pane says why above the command, and shows in
  *   full anything it would run that the field does not. The second ↵ carries the token, and Rust
  *   refuses a run without it (`Shell::start`). Any edit disarms; a held ↵ is not a second one.
  * - **Where a command came from never gets better** (rule 2): a paste, a drop, an autocorrect
- *   (`beforeinput`'s input types) makes it foreign until a run or a hide starts afresh — emptying
+ *   (`beforeinput`'s input types) makes it foreign until a run or a hide starts afresh, emptying
  *   the field and ⌘Z bring nothing back as typed; a pin and an edit keep the row's provenance.
  * - **A command of several lines is held, not typed**: the field cannot hold a line break, so a
  *   pasted or edited multi-line command is kept here and drawn in full, line by line, in the pane.
@@ -78,7 +78,7 @@ export interface ShellOptions {
   readonly setChip: (on: boolean) => void;
   /** The field's whole text. */
   readonly fieldText: string;
-  /** All is the tab on screen — the only place the scope exists. */
+  /** All is the tab on screen, the only place the scope exists. */
   readonly inAll: boolean;
   /** Whether `!` may make the chip now: All, with nothing modal over it. */
   readonly chipAllowed: boolean;
@@ -93,12 +93,12 @@ export interface ShellOptions {
   /** Hide the window. */
   readonly close: () => void;
   /**
-   * ⎋ with nothing of the shell's own left to peel — the hub's next layer (design G8: the text,
+   * ⎋ with nothing of the shell's own left to peel, the hub's next layer (design G8: the text,
    * then the chip, then the window). Without it, ⎋ closes the window, as it did.
    */
   readonly escape?: () => void;
   readonly turnOn: () => void;
-  /** Paste a run's stdout the way a clip is pasted — the surface's toasts and refusals. */
+  /** Paste a run's stdout the way a clip is pasted, the surface's toasts and refusals. */
   readonly pasteRun: (runId: string) => void;
   readonly aiEnabled: boolean;
   readonly settings: Readonly<Record<string, unknown>>;
@@ -121,7 +121,7 @@ export interface Armed {
   readonly rowId: string;
   /** What was typed or chosen; any change to it disarms. */
   readonly source: string;
-  /** What will run — placeholders filled. */
+  /** What will run: placeholders filled. */
   readonly command: string;
   readonly provenance: ShellProvenance;
   readonly verdict: ShellVerdict;
@@ -131,7 +131,7 @@ export interface Armed {
   readonly cwd: string | null;
   /** Why a second press is owed when the verdict alone would not say: "its placeholders were filled". */
   readonly note: string | null;
-  /** It goes to the terminal rather than running here — ⌘T, or a command that needs one. */
+  /** It goes to the terminal rather than running here: ⌘T, or a command that needs one. */
   readonly terminal: boolean;
   readonly stdin: StdinSource | null;
   /** What the second ↵ hands Rust (`Shell::arm`); `null` when Rust needs none. */
@@ -142,7 +142,7 @@ export interface Armed {
   readonly args: readonly string[];
   /** Which placeholder each argument fills. */
   readonly filled: readonly string[];
-  /** What it would run that the field does not show — drawn in full above the command. */
+  /** What it would run that the field does not show, drawn in full above the command. */
   readonly unseen: readonly ShellUnseen[];
   /** When it was armed, for `destructiveKeyboardDecisionIsFresh`. */
   readonly armedAt: number;
@@ -182,7 +182,7 @@ export interface UseShell {
   readonly onFieldKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => void;
   /**
    * A paste into the field: the command is now foreign (rule 2). `true` when the scope took the
-   * text itself — several lines, which the field cannot hold — and the field must not insert it.
+   * text itself, several lines, which the field cannot hold, and the field must not insert it.
    */
   readonly onFieldPaste: (text: string) => boolean;
   /** The field's `beforeinput`: a drop or an autocorrect makes the command foreign too. */
@@ -204,7 +204,7 @@ function wireStdin(source: StdinSource | null): ShellStdin {
 
 /**
  * Where a row's command came from, for a re-run, an edit or a pin: the history's stored word (a
- * paste stays a paste), a session run's, Ask's, the user's terminal's — else `fallback`.
+ * paste stays a paste), a session run's, Ask's, the user's terminal's, else `fallback`.
  */
 function provenanceOf(row: ShellRow, fallback: ShellProvenance): ShellProvenance {
   switch (row.kind) {
@@ -236,8 +236,8 @@ export function useShell(options: ShellOptions): UseShell {
   opts.current = options;
   const { enabled, chip, setChip, fieldText, inAll } = options;
   // The chip is the whole of the routing now (design G8): `!` typed into the unscoped field is
-  // the Shell chip, and everything after it is the command. `@cmd` is the Dibs chip — one word,
-  // one thing — so the hub never opens the `commands` scope; the history is searched under `!`.
+  // the Shell chip, and everything after it is the command. `@cmd` is the Dibs chip, one word,
+  // one thing, so the hub never opens the `commands` scope; the history is searched under `!`.
   const scope = (!inAll ? null : chip ? 'chip' : null) as ShellScope;
   const text = chip ? fieldText : '';
   const active = scope !== null;
@@ -426,7 +426,7 @@ export function useShell(options: ShellOptions): UseShell {
     const still = row !== undefined && row.id === armed.rowId && rowCommand(row) === armed.source;
     if (!still) setArmed(null);
   }, [armed, row]);
-  // Typing replaces a held command — and, like any edit of a foreign one, stays foreign. An emptied
+  // Typing replaces a held command, and, like any edit of a foreign one, stays foreign. An emptied
   // field is *not* a fresh start: ⌘Z would bring a paste back as typed. A run or a hide is one.
   useEffect(() => {
     if (text !== '' && held !== null) setHeld(null);
@@ -594,17 +594,17 @@ export function useShell(options: ShellOptions): UseShell {
     [],
   );
 
-  /** A run on its way out — a second ↵ before the first's classify answered is not a second run. */
+  /** A run on its way out, a second ↵ before the first's classify answered is not a second run. */
   const inFlight = useRef(false);
   /** The arming already spent: two ↵ before React re-renders must not run it twice. */
   const spent = useRef<Armed | null>(null);
 
   /**
    * Run `command` from `rowId`, or open it in the terminal: filled and armed if it has
-   * placeholders; armed if its verdict says so — **the terminal included**, because Terminal.app's
+   * placeholders; armed if its verdict says so: **the terminal included**, because Terminal.app's
    * `do script` runs what it is handed, so a pasted `sudo …` owes its second press too; else go.
    *
-   * `stdin` is what this run reads: the chip's, for the Run row only — a re-run of a history row
+   * `stdin` is what this run reads: the chip's, for the Run row only, a re-run of a history row
    * reads nothing it was not written to read.
    */
   const runFlow = useCallback(
@@ -662,8 +662,8 @@ export function useShell(options: ShellOptions): UseShell {
           if (expansion.provenance === 'clip') provenanceNow = 'clip';
           note = `Filled in: ${expansion.filled.join(', ')}, handed to it as $1${expansion.filled.length > 1 ? '…' : ''}, never as part of the command. Read them first.`;
         }
-        // Judged by Rust as it will really run — its stored provenance, its stdin, the clipboard
-        // it reads — with a token for the second ↵ when one is owed.
+        // Judged by Rust as it will really run, its stored provenance, its stdin, the clipboard
+        // it reads, with a token for the second ↵ when one is owed.
         const verdict = await ipc.armCommand({
           command,
           cwd: folder,
@@ -715,7 +715,7 @@ export function useShell(options: ShellOptions): UseShell {
     [armed, cwd?.path, openTerminal, start],
   );
 
-  /** The Run row's stdin: the chip's, else — for `| cmd` typed or pasted — the clip to come. */
+  /** The Run row's stdin: the chip's, else, for `| cmd` typed or pasted, the clip to come. */
   const runRowStdin = useCallback((): StdinSource | null | 'none-to-pipe' => {
     if (stdin !== null) return stdin;
     if (input.kind !== 'pipe') return null;
@@ -796,7 +796,7 @@ export function useShell(options: ShellOptions): UseShell {
     [runFlow],
   );
 
-  /** Put `command` where ↵ runs it: in the field, or — several lines — held beside it. */
+  /** Put `command` where ↵ runs it: in the field, or, several lines, held beside it. */
   const edit = useCallback((command: string, from: ShellProvenance) => {
     const o = opts.current;
     setChip(true);
@@ -863,7 +863,7 @@ export function useShell(options: ShellOptions): UseShell {
           const last = target.entry.lastRun;
           if (last === null) {
             // Nothing to paste: a saved command never run goes into the field, where ↵ runs it.
-            // Never straight from here — a scope that lists commands does not run one on ↵.
+            // Never straight from here, a scope that lists commands does not run one on ↵.
             edit(target.entry.command, provenanceOf(target, 'history'));
             return;
           }
@@ -1075,7 +1075,7 @@ export function useShell(options: ShellOptions): UseShell {
 
   const textRef = useRef(text);
   textRef.current = text;
-  /** The user moved the cursor since the text last changed — ⌥⌫ is the row's only then. */
+  /** The user moved the cursor since the text last changed: ⌥⌫ is the row's only then. */
   const moved = useRef(false);
   const onFieldKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -1116,7 +1116,7 @@ export function useShell(options: ShellOptions): UseShell {
       // While naming, `!` and `|` are characters of the name being typed (and refused by it).
       if (naming !== null) return;
       if (event.key === '!' && after === '' && plain(event)) {
-        // `!!`: the last command, in the field to edit — never run.
+        // `!!`: the last command, in the field to edit, never run.
         event.preventDefault();
         ipc
           .lastCommand()
@@ -1248,7 +1248,7 @@ export function useShell(options: ShellOptions): UseShell {
         return;
       }
       // Only on a row there is something to delete, and only when the user went to it or there
-      // is nothing typed: otherwise ⌥⌫ is the field's, deleting a word of what is being typed —
+      // is nothing typed: otherwise ⌥⌫ is the field's, deleting a word of what is being typed,
       // in `@cmd dep` the first row is a history row, and a reflexive ⌥⌫ twice must not erase it.
       if (
         (row?.kind === 'history' || row?.kind === 'live') &&

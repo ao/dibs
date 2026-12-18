@@ -1,7 +1,7 @@
 /**
  * `~` and `/` for the browser harness (`npm run dev:web`): a small file system in memory, shaped
- * like the owner's — Desktop, Documents, Downloads, a project in `~/src`, a OneDrive folder with
- * a file whose bytes are in the cloud, iCloud Drive, a volume, a vault — so the field's places,
+ * like the owner's: Desktop, Documents, Downloads, a project in `~/src`, a OneDrive folder with
+ * a file whose bytes are in the cloud, iCloud Drive, a volume, a vault, so the field's places,
  * fuzzy paths, file keys and file verbs can all be exercised in a tab.
  *
  * Mirrors `src-tauri/src/files/` in what the panel can see, and refuses what Rust refuses:
@@ -16,7 +16,7 @@
  * - **A placeholder is not read** without `download`; a key or an `.env` is never read at all.
  *
  * What it does not do is pretend to be macOS: Quick Look, a terminal and "Open with" are recorded
- * and answered, not shown — `mockFileOps()` is what a test reads.
+ * and answered, not shown: `mockFileOps()` is what a test reads.
  */
 import type { FileHit } from '@dibs/api';
 import { DEMO } from './demo';
@@ -136,7 +136,7 @@ function join(dir: string, name: string): string {
   return dir === '/' ? `/${name}` : `${dir}/${name}`;
 }
 
-/** `path` read as `cd` reads it: `.` dropped, each `..` taking the name before it — `files::lexical`. */
+/** `path` read as `cd` reads it: `.` dropped, each `..` taking the name before it: `files::lexical`. */
 function lexical(path: string): string {
   const out: string[] = [];
   for (const part of path.split('/')) {
@@ -147,7 +147,7 @@ function lexical(path: string): string {
   return `/${out.join('/')}`;
 }
 
-/** The path a field's text names — `files::field_path`: `~` is home, `.` and `..` are `cd`'s. */
+/** The path a field's text names: `files::field_path`: `~` is home, `.` and `..` are `cd`'s. */
 export function mockFieldPath(text: string): string {
   if (text === '~') return MOCK_HOME;
   if (text.startsWith('~/')) return lexical(`${MOCK_HOME}/${text.slice(2)}`);
@@ -345,7 +345,7 @@ export interface MockFileNoun {
   readonly isDir: boolean;
 }
 
-/** A path from the page, checked as Rust checks it — or the refusal Rust gives. */
+/** A path from the page, checked as Rust checks it, or the refusal Rust gives. */
 export function mockFileNoun(path: string): MockFileNoun {
   if (!path.startsWith('/')) throw new Error('That is not a full path to a file.');
   if (path.split('/').includes('..')) throw new Error('A path that climbs with `..` is not accepted.');
@@ -381,7 +381,7 @@ const MOVE_IN_VAULT = 'Move notes inside the vault in Obsidian, so it can update
 const NOTE_MOVE = 'That note is in your Obsidian vault: move it in Obsidian, which updates the links to it.';
 
 /**
- * Whether the file verb `id` is for `noun` — `fileverbs::FileVerb::applies_by_id`. Extensions and
+ * Whether the file verb `id` is for `noun`: `fileverbs::FileVerb::applies_by_id`. Extensions and
  * kinds only, as in Rust: no verb is offered that its run would refuse for being the wrong noun.
  */
 export function mockFileVerbApplies(id: string, noun: MockFileNoun): boolean {
@@ -405,7 +405,7 @@ export function mockFileVerbApplies(id: string, noun: MockFileNoun): boolean {
   }
 }
 
-/** What `run_action` answers for a file verb in a tab — the same refusals Rust makes, then a toast. */
+/** What `run_action` answers for a file verb in a tab, the same refusals Rust makes, then a toast. */
 export function mockRunFileVerb(id: string, title: string, noun: MockFileNoun, download: boolean): unknown {
   if (!mockFileVerbApplies(id, noun)) throw new Error(`${title} does not apply to that.`);
   const entry = fs.get(noun.path);
@@ -587,7 +587,7 @@ export function mockFilesOp(
       };
       if (result.type === 'newClip') {
         if (newClip === undefined) {
-          throw new Error('mock IPC: files_op — downloaded new clips need the history outcome');
+          throw new Error('mock IPC: files_op, downloaded new clips need the history outcome');
         }
         return {
           kind: 'action',
@@ -597,7 +597,7 @@ export function mockFilesOp(
       return { kind: 'action', result };
     }
     default:
-      throw new Error(`mock IPC: files_op — no op '${op}'`);
+      throw new Error(`mock IPC: files_op, no op '${op}'`);
   }
 }
 

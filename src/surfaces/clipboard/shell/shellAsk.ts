@@ -1,12 +1,12 @@
 /**
- * ⌘↵ in the `!` scope — what is asked, and what comes back — pure.
+ * ⌘↵ in the `!` scope, what is asked, and what comes back, pure.
  *
  * Two questions, and both only on ⌘↵ (safety rule 8: output reaches Ask on that key and no other):
  *
- * - **While typing English** — "find files bigger than 1 GB" — Ask is asked for one command. The
+ * - **While typing English**: "find files bigger than 1 GB": Ask is asked for one command. The
  *   answer fills the field, editable, with its risk badge, and **never runs**: it came from AI, so
  *   ↵ arms and a second ↵ runs (`ShellProvenance::Ai`, rule 2).
- * - **On a finished run** — Ask is asked to *fix* it (a non-zero exit) or *explain* it (zero). What
+ * - **On a finished run**: Ask is asked to *fix* it (a non-zero exit) or *explain* it (zero). What
  *   goes with the question is Rust's `shell_ask_context`: the command, the folder, the exit status
  *   and the last 4 KB of output, secrets taken out. A command in the answer becomes a "Use" row.
  *
@@ -62,7 +62,7 @@ export function runRequest(failed: boolean, context: string): ShellAskRequest {
 /**
  * The command in an answer: the first fenced block (```sh, ```bash, ```zsh, ```shell, ```console or
  * bare ```), its `$ ` prompts taken off; else a line that is wholly inline code. `null` when the
- * answer holds none — a "Use" row is only offered for a command that is plainly there.
+ * answer holds none, a "Use" row is only offered for a command that is plainly there.
  */
 export function extractCommand(answer: string): string | null {
   const fence = /```(?:sh|bash|zsh|shell|console|terminal)?[ \t]*\n([\s\S]*?)```/i.exec(answer);

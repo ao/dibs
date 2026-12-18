@@ -49,7 +49,7 @@ describe('cursorAfterRebuild', () => {
   it('follows the row a move in the same render reached, not the row the mark was on before it', () => {
     // A ↓ and a rebuild in one render (a source landing as the key is pressed): the index is
     // the move's, into the list the user saw (`on`), and the mark is the commit's before it.
-    // Following the mark's own row undid the ↓ — the prefixes flake, ↵ on the row above.
+    // Following the mark's own row undid the ↓, the prefixes flake, ↵ on the row above.
     const on = ['>', '!', '=', '@'];
     const mark = { key: '!', search: '?', at: 1, moved: true, on };
     expect(cursorAfterRebuild(mark, '?', ['>', '!', '=', '@'], 2)).toBe(2);
@@ -64,7 +64,7 @@ describe('cursorAfterRebuild', () => {
 
   it('puts a cursor nobody moved back at the top when the top moves up under it', () => {
     // All opens on the newest Recent clip, below Kept (`rows.ts::openingIndex`), so its top is
-    // past the pins. Folding Kept — a click, or the setting landing after the clips at launch —
+    // past the pins. Folding Kept, a click, or the setting landing after the clips at launch,
     // moves the top to row 0; a clamp kept the old index and drew the cursor on the third
     // Recent clip, so ↵ pasted a clip nobody chose instead of the last copy.
     const still = { key: 'r1', search: '', at: 8, moved: false, on: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'r1', 'r2', 'r3'] };

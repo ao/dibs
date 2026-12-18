@@ -55,7 +55,7 @@ describe('isMissingCommand', () => {
  * Every clip-scoped call sends the clip's id under **both** names.
  *
  * Tauri camelCases command arguments, so `commands.rs`'s `clip_id` is `clipId` on
- * the wire — while `src/ipc/mock.ts`, the `dev:web` harness, still reads
+ * the wire, while `src/ipc/mock.ts`, the `dev:web` harness, still reads
  * `args.id`, and `paste_clip` genuinely takes `id`. Serde drops the key a command
  * does not declare, so one payload satisfies all of them. This is the test that
  * notices if that shim is quietly dropped while `mock.ts` still needs it.
@@ -90,7 +90,7 @@ describe('setClipLabel', () => {
     expect(callsTo('set_clip_label')[0]!.args).toMatchObject({ label: 'Prod deploy token' });
   });
 
-  // `null` is the one spelling of "no name" — matching `store::clips::set_label`,
+  // `null` is the one spelling of "no name", matching `store::clips::set_label`,
   // which *removes* the key rather than writing a null, so `clipLabel` never has
   // to special-case a second one.
   it('normalises a blank name to null', async () => {
@@ -154,7 +154,7 @@ describe('deleteClip', () => {
  * The full-resolution preview image.
  *
  * `null` for all three of "no image flavour", "the blob is gone" and "this build
- * has no `get_clip_image`" — the caller draws the same thing for each, so a
+ * has no `get_clip_image`", the caller draws the same thing for each, so a
  * rejection would only be a way for a picture to take the pane down with it.
  */
 describe('clipImage', () => {

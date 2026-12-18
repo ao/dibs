@@ -8,7 +8,7 @@
  * might wonder how all these things are related or work."
  *
  * The tab strip was the problem, and it was a *modelling* problem rather than a visual
- * one. Three of those four are lists of things you have — clips, notes, applications — and
+ * one. Three of those four are lists of things you have, clips, notes, applications, and
  * the fourth, Ask, is a **verb**. Three nouns and a verb presented as peers, so a new user
  * reads the window as four apps sharing a frame, because that is what it said.
  *
@@ -16,7 +16,7 @@
  *
  * Quicksilver's grammar: **noun → verb.** You find a thing, then you say what to do with
  * it. Dibs's `→` gesture already *is* that gesture, and the action registry already is
- * the verb half. Tuna — a Quicksilver revival — describes its own modes as *"not four
+ * the verb half. Tuna, a Quicksilver revival, describes its own modes as *"not four
  * separate apps, four ways into the same command system"*.
  *
  * So: one field, one list of **things**, and `→` for the **verbs**. Ask stops being a
@@ -37,7 +37,7 @@
  *    Raycast all group, and they did not arrive there by accident.
  *
  * What *is* shared is the keyboard: sections flatten into **one** sequence, so ↓ walks out
- * of Clips and into Notes without a mode switch — the same trick the pinned section and the
+ * of Clips and into Notes without a mode switch, the same trick the pinned section and the
  * history already play on one list.
  *
  * ## Why this file is pure
@@ -76,7 +76,7 @@ import type { SettingsPaneRow } from './settingsPanes/settingsPanesIpc';
  *
  * `type` is also the extension seam. A community extension will one day contribute rows,
  * and the thing that makes that possible is that this list is a list of *things* rather
- * than four hardcoded tabs — a tab is not something an extension can add.
+ * than four hardcoded tabs, a tab is not something an extension can add.
  */
 export type Row =
   | { readonly type: 'clip'; readonly id: string; readonly ranked: RankedClip }
@@ -84,17 +84,17 @@ export type Row =
   | { readonly type: 'app'; readonly id: string; readonly app: AppEntry }
   | { readonly type: 'chat'; readonly id: string; readonly chat: ConversationSummary }
   /**
-   * A worked-out answer, not a thing Dibs has — a sum, a conversion, a time, a date, a rate.
+   * A worked-out answer, not a thing Dibs has, a sum, a conversion, a time, a date, a rate.
    *
    * The one row type with no store behind it: `useAnswer` asks Rust's `answers::route` what the
    * query means and gets an answer or nothing. Still `'calc'` and `calc`, because calc was its
    * first grammar and other streams' rows sit beside this one. Its `id` is the query itself,
-   * which is the only stable identity a computed row can have — and the reason it is
+   * which is the only stable identity a computed row can have, and the reason it is
    * deliberately never latched (see `latchKind`).
    */
   | { readonly type: 'calc'; readonly id: string; readonly calc: Answer }
   /**
-   * A machine or window command — "Restart", "Screenshot Region", "Left Half".
+   * A machine or window command: "Restart", "Screenshot Region", "Left Half".
    *
    * Here rather than in an application's verb list, which is where they were and where they
    * were wrong: "should these not be from the primary window rather?" A verb about the whole
@@ -102,7 +102,7 @@ export type Row =
    */
   | { readonly type: 'command'; readonly id: string; readonly command: CommandEntry }
   /**
-   * "Ask AI: …" — the query, as a question to the user's own model.
+   * "Ask AI: …", the query, as a question to the user's own model.
    *
    * Not a thing Dibs has, like `calc`, and placed by `fieldIntent.arrangeField` rather than
    * here: last, or first when the user forces it with `? ` and a word. With Ask AI off it offers
@@ -116,19 +116,19 @@ export type Row =
   /** A note in the user's Obsidian vault (`src-tauri/src/vault/`), keyed by its path. */
   | { readonly type: 'vault'; readonly id: string; readonly hit: VaultHit }
   /**
-   * A file or folder, for `/…` and `~…` (`files.rs`): ↵ opens it — or shows it in Finder, for
-   * anything that would run — ⌘R reveals it and ⌘C copies its path. Placed above the results,
+   * A file or folder, for `/…` and `~…` (`files.rs`): ↵ opens it, or shows it in Finder, for
+   * anything that would run, ⌘R reveals it and ⌘C copies its path. Placed above the results,
    * never instead of them (`prefix.ts`).
    */
   | { readonly type: 'file'; readonly id: string; readonly file: FileHit }
-  /** One of Dibs's own commands, under the Dibs chip — a Settings pane, About, Quit. */
+  /** One of Dibs's own commands, under the Dibs chip, a Settings pane, About, Quit. */
   | { readonly type: 'dibs'; readonly id: string; readonly dibs: DibsCommand }
   /** A prefix row of the `?` (Help) sheet: ↵ puts its prefix in the field. */
   | { readonly type: 'prefixHelp'; readonly id: string; readonly help: PrefixHelp }
   /** A scope word `@` could be the start of: ↵ makes its chip. */
   | { readonly type: 'scope'; readonly id: string; readonly scope: ScopeWord }
   /**
-   * "Nothing in Vault for 'x' — search everything (⌘1)": a scope with nothing to show, and the
+   * "Nothing in Vault for 'x', search everything (⌘1)": a scope with nothing to show, and the
    * way out of it. ↵ drops the chip and keeps the text.
    */
   | {
@@ -202,13 +202,13 @@ export interface Section {
  * Caps exist so no single type can bury the others: without them a query matching 300
  * clips would push Notes and Applications off the bottom, and the user would conclude
  * Dibs cannot find their note. Narrowing with ⌘2/⌘3/⌘4 removes the cap entirely, because
- * a scope keeps its own dedicated renderer — the windowed clip list, `AppList`, `NoteList` —
+ * a scope keeps its own dedicated renderer, the windowed clip list, `AppList`, `NoteList`,
  * each of which is better at its one type than a generic mixed list can be. This module is
  * only the **mixed** view, which is what ⌘1 shows.
  *
  * Clips get the largest share because they are the reason the window exists and because
  * the history is the biggest set. Five each for notes and applications is enough to
- * recognise the one you meant — past five you are better off scoping.
+ * recognise the one you meant, past five you are better off scoping.
  */
 export const MIXED_CAPS: Readonly<
   Record<'clips' | 'notes' | 'vault' | 'apps' | 'chats' | 'commands', number>
@@ -223,8 +223,8 @@ export const MIXED_CAPS: Readonly<
   // one switches surface. Three is enough to recognise the one you meant, and the archive
   // (⌘Y inside Ask) is where you go to browse them.
   chats: 3,
-  // Four. A command is named, not browsed — you type "resta" because you already know what you
-  // want — so the cap only has to cover the near-misses of a real name, and a machine verb is
+  // Four. A command is named, not browsed, you type "resta" because you already know what you
+  // want, so the cap only has to cover the near-misses of a real name, and a machine verb is
   // the most consequential row here to hit by accident.
   commands: 4,
 };
@@ -237,12 +237,12 @@ export interface BuildInput {
   /**
    * Saved AI conversations matching the query.
    *
-   * Optional, and empty is the ordinary case — a build with no AI key configured has
+   * Optional, and empty is the ordinary case, a build with no AI key configured has
    * none, and every existing caller and test stays valid without mentioning them.
    */
   readonly chats?: readonly ConversationSummary[];
   /**
-   * What the query evaluates to, or `null` — which is the ordinary case.
+   * What the query evaluates to, or `null`, which is the ordinary case.
    *
    * Not a list, because a calculation is not a set of matches: there is one answer or none.
    */
@@ -251,31 +251,31 @@ export interface BuildInput {
   readonly commands?: readonly CommandEntry[];
   /** Obsidian vault notes matching the query. Optional, and empty without a vault. */
   readonly vault?: readonly VaultHit[];
-  /** The trimmed query. Empty changes the shape of the answer entirely — see below. */
+  /** The trimmed query. Empty changes the shape of the answer entirely, see below. */
   readonly query: string;
   /**
    * What this query has resolved to before, in preference order.
    *
-   * The learned half of the ordering. Empty is the ordinary case — a query nobody has ever
-   * committed to — and everything still works without it, which is the point: latching
+   * The learned half of the ordering. Empty is the ordinary case, a query nobody has ever
+   * committed to, and everything still works without it, which is the point: latching
    * *refines* an order that is already correct rather than being the thing that makes it
    * correct. Optional so every existing caller and test stays valid.
    */
   readonly latches?: readonly LatchedTarget[];
   /**
-   * Clips found by meaning (and by plain date and app words) that the clip search did not find
-   * — `recall.ts`'s `meaningRows`. Optional, and empty is the ordinary case.
+   * Clips found by meaning (and by plain date and app words) that the clip search did not find:
+   * `recall.ts`'s `meaningRows`. Optional, and empty is the ordinary case.
    */
   readonly meaning?: readonly RankedClip[];
   /**
-   * Vault notes found by meaning that the vault's own group does not hold — `recall.ts`'s
+   * Vault notes found by meaning that the vault's own group does not hold: `recall.ts`'s
    * `meaningVaultRows`. Vault rows, under the clips found by meaning.
    */
   readonly meaningVault?: readonly VaultHit[];
-  /** The "by meaning" group's header — `recall.ts`'s `meaningTitle`. */
+  /** The "by meaning" group's header: `recall.ts`'s `meaningTitle`. */
   readonly meaningTitle?: string;
   /**
-   * System Settings' panes and pages for the query (`settingsPanes/`), already capped by Rust — five,
+   * System Settings' panes and pages for the query (`settingsPanes/`), already capped by Rust, five,
    * two from one pane. Optional, and empty is the ordinary case.
    */
   readonly sysPanes?: readonly SettingsPaneRow[];
@@ -294,7 +294,7 @@ export interface BuildInput {
  *
  * Deliberately *not* empty, and this is the one place Dibs differs from every competitor
  * on purpose: Spotlight, Alfred and Raycast all show nothing until you type. Dibs's whole
- * claim is durable memory, so opening shows the things you chose to keep — pinned clips and
+ * claim is durable memory, so opening shows the things you chose to keep, pinned clips and
  * pinned notes together, because "pinned" means the same thing to both and splitting them
  * would be filing by implementation rather than by intent.
  *
@@ -367,7 +367,7 @@ function keptSections(input: Required<BuildInput>): readonly Section[] {
  * Clips-always-first is wrong for the launcher case and right for everything else, so the
  * order has to follow **intent**. The signal is a *prefix* match on an application's name:
  * typing `out` for Outlook, `saf` for Safari, `sl` for Slack is how launcher use looks, and it
- * is nothing like how clipboard search looks — you search a clip by a word from the middle of
+ * is nothing like how clipboard search looks, you search a clip by a word from the middle of
  * it, almost never by the first letters of the first word.
  *
  * A prefix match, specifically, and not "any application matched":
@@ -379,7 +379,7 @@ function keptSections(input: Required<BuildInput>): readonly Section[] {
  *   Raycast both weight most heavily.
  *
  * Short queries only. Past a handful of characters the user is describing content rather than
- * naming an app — nobody types eleven characters to launch Outlook — and by then a clip match
+ * naming an app, nobody types eleven characters to launch Outlook, and by then a clip match
  * is the better guess again.
  */
 export function looksLikeALaunch(
@@ -393,7 +393,7 @@ export function looksLikeALaunch(
   // Commands count as launch intent, exactly like applications, and the reason is the report
   // that put them in this list: "if i wanted to 'restart' or 'screenshot' or whatever". Typing
   // `resta` is naming a thing to *run*; it is not searching content. Without this, a clip that
-  // merely mentions the word — "restart the deploy" — leads, and the command the user was
+  // merely mentions the word, "restart the deploy", leads, and the command the user was
   // reaching for sits below it.
   const named = (title: string) => {
     const lower = title.toLowerCase();
@@ -426,7 +426,7 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
   const vaultRows = input.vault.slice(0, MIXED_CAPS.vault).map(vaultRow);
 
   const clips: Section = { id: 'clips', title: 'Clips', rows: promote(clipRows, input.latches) };
-  // Clips the words missed. After everything the words found — Dibs's notes and the vault's —
+  // Clips the words missed. After everything the words found, Dibs's notes and the vault's,
   // because a match by meaning is the weaker kind, and before applications and commands, which are
   // a different intent. Never one the clips section already holds: one clip twice in one sequence
   // is two rows with one identity.
@@ -436,7 +436,7 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
     title: input.meaningTitle,
     rows: [
       ...input.meaning.filter((ranked) => !shownClips.has(ranked.clip.id)).map(clipRow),
-      // And the vault's notes the words missed, as vault rows — never one the vault group holds.
+      // And the vault's notes the words missed, as vault rows, never one the vault group holds.
       ...input.meaningVault.filter((hit) => !vaultRows.some((row) => row.id === hit.path)).map(vaultRow),
     ],
   };
@@ -462,20 +462,20 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
   // Conversations go last in both orders, and that is a claim about what a query means
   // rather than about their value: `sla` is almost never "find the chat where I mentioned
   // Slack", so a conversation earning a place above a clip would need the *latch* to say
-  // so — which it can, below, once you have chosen one for that query.
-  // A pane or page named by the text is launch intent too — and its exact name at any length
+  // so, which it can, below, once you have chosen one for that query.
+  // A pane or page named by the text is launch intent too, and its exact name at any length
   // (`settingsPanes/sections.ts`).
   const launching =
     looksLikeALaunch(input.query, input.apps, input.commands) || panesLookLikeALaunch(input.query, input.sysPanes);
   // Commands sit beside Applications in both orders, and above Clips when the query is naming
-  // something: "resta" and "outl" are the same kind of intent — you are naming a thing to run,
-  // not searching content — so the two belong on the same side of the list.
+  // something: "resta" and "outl" are the same kind of intent, you are naming a thing to run,
+  // not searching content, so the two belong on the same side of the list.
   // The vault's notes sit beside Dibs's own, in both orders, and "by meaning" under both.
   // System Settings joins the launch group, which its first rows' name tiers order: `display` puts
   // Displays, the exact name, above Sleep Displays (`orderLaunchGroup`).
   const order = launching
     ? [...orderLaunchGroup([apps, commands, sysPanes], (section) => launchTier(section, input.query)), clips, notes, vault, meaning, chats]
-    : // Without it, beside the commands — and a setting, which only opens a window, ahead of a
+    : // Without it, beside the commands, and a setting, which only opens a window, ahead of a
       // command neither is named by (`monitor`: Display Settings, not Sleep Displays).
       [clips, notes, vault, meaning, apps, ...orderLaunchGroup([commands, sysPanes], (section) => launchTier(section, input.query)), chats];
 
@@ -512,7 +512,7 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
    * Outlook for `out`, `out` means Outlook.
    *
    * It moves a whole **section**, and only after `promote` has already put the latched row
-   * first inside it — so the row you learned ends up as row one. Moving the *row* out of its
+   * first inside it, so the row you learned ends up as row one. Moving the *row* out of its
    * section instead would put an application under a "Clips" header, which is the one thing
    * grouping exists to prevent.
    *
@@ -522,7 +522,7 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
    * Applications leads *regardless* of what has been learned. The latch then only orders the
    * sections behind it.
    *
-   * This is the whole lesson of Sol #315 and Cerebro #313 — open since May 2017 — where "has
+   * This is the whole lesson of Sol #315 and Cerebro #313, open since May 2017, where "has
    * this ever been chosen" is compared *before* match quality, so one historical pick outranks
    * every exact prefix match forever and typing `cal` surfaces an app called "Cap". Kunkun #131
    * is the same class. Raycast's published ladder demotes frecency to the last tiebreak for
@@ -531,7 +531,7 @@ function mixedSections(input: Required<BuildInput>): readonly Section[] {
    * A test caught this in the first draft of this function, which promoted unconditionally and
    * therefore reproduced the bug in section form.
    *
-   * Where there is *no* strong textual signal about type — an ordinary content search — the
+   * Where there is *no* strong textual signal about type, an ordinary content search, the
    * latch may lead, because then nothing better is being overridden.
    */
   const top = topLatch(input.latches);
@@ -610,7 +610,7 @@ export function latchKind(row: Row): LatchTargetKind | null {
     // Two reasons, either sufficient. Rust deserialises this into
     // `store::latch::LatchTargetKind` and would reject a value that enum does not have. And
     // more importantly there is nothing here worth learning: a latch records "for this query
-    // you chose *that thing*", and the answer to `2+2` is not a choice among alternatives —
+    // you chose *that thing*", and the answer to `2+2` is not a choice among alternatives,
     // it is the only candidate. Recording it would fill the table with one row per arithmetic
     // expression the user ever typed, each of which can never be usefully recalled.
     case 'calc':
@@ -643,7 +643,7 @@ export function latchKind(row: Row): LatchTargetKind | null {
     case 'shortcut':
     case 'agenda':
     // `null`: `LatchTargetKind` has neither, and `dibs.db`'s latch table is not where a board or
-    // a snippet is ranked — a board by its own order, a snippet by this Mac's frecency (`;`).
+    // a snippet is ranked, a board by its own order, a snippet by this Mac's frecency (`;`).
     case 'board':
     case 'snippet':
       return null;
@@ -678,7 +678,7 @@ function chatRow(chat: ConversationSummary): Row {
 /**
  * The answer row.
  *
- * Keyed by the **query**, because a computed row has no other stable identity — and that is
+ * Keyed by the **query**, because a computed row has no other stable identity, and that is
  * the right key: it is what makes the cursor stay on the answer while you keep typing
  * digits, since `indexOf` compares type and id.
  */
@@ -698,8 +698,8 @@ export function vaultRow(hit: VaultHit): Row {
  * Every row, in one sequence.
  *
  * This is what makes the sections a presentation detail rather than a navigation one: ↓
- * walks out of Clips and into Notes, and the selection is one number. The alternative —
- * a per-section cursor — is four cursors to keep in step and a ↓ that stops at a boundary
+ * walks out of Clips and into Notes, and the selection is one number. The alternative,
+ * a per-section cursor, is four cursors to keep in step and a ↓ that stops at a boundary
  * for no reason the user can see.
  */
 export function flatten(sections: readonly Section[]): readonly Row[] {
@@ -728,8 +728,8 @@ export function rowAt(sections: readonly Section[], index: number): Row | undefi
 /**
  * A row's flat index, or `-1`.
  *
- * Ids are unique across types in practice — clips and notes are uuidv7, applications are
- * `app.<bundle>` — but this compares `type` as well, because "unique in practice" is not a
+ * Ids are unique across types in practice, clips and notes are uuidv7, applications are
+ * `app.<bundle>`, but this compares `type` as well, because "unique in practice" is not a
  * property to build a selection on.
  */
 export function indexOf(sections: readonly Section[], row: Row): number {

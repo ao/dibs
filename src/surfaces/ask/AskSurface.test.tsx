@@ -12,7 +12,7 @@ import type { AiModelInfo, AiProviderInfo, AskWireMessage } from './types';
 
 /**
  * Only `invoke` is stubbed. `onEvent` and `emitMock` come through from the real
- * module, so they share the same listener registry the surface subscribes to —
+ * module, so they share the same listener registry the surface subscribes to,
  * which is what lets these tests drive `ai:delta` the same way the browser dev
  * harness and the real backend do, rather than through a parallel fake.
  *
@@ -39,12 +39,12 @@ const MODELS: Record<string, AiModelInfo[]> = {
 };
 
 /**
- * The frontmost application's selection, as `ask_selection` sends it: an `AskSelection` — the
+ * The frontmost application's selection, as `ask_selection` sends it: an `AskSelection`, the
  * text, its count, whether Rust capped it, and the application's name and bundle when it knows
  * them.
  *
  * Built from the text by [`askSelectionOf`] with **no** application name, so the chip says
- * "Selected text" and the attachment names no source in every test that does not say otherwise —
+ * "Selected text" and the attachment names no source in every test that does not say otherwise,
  * the double once answered with a shape naming Safari that Rust never sent, and every test passed
  * against it while the app threw on the first real selection. `selectionApp` names one for the test
  * that is about the name.
@@ -73,7 +73,7 @@ interface Recorded {
 
 let calls: Recorded[];
 let settings: Record<string, unknown>;
-/** Which providers have a key in the "Keychain". Never a value — only whether. */
+/** Which providers have a key in the "Keychain". Never a value, only whether. */
 let keys: Set<string>;
 let endpointObjection: string | null;
 let catalogueOverride: AiProviderInfo[] | null;
@@ -92,7 +92,7 @@ let deleteAnswer: () => Promise<boolean>;
 let announceKeyChanges: boolean;
 /**
  * While set, `list_ai_providers` answers with the catalogue as it stood when it was asked, but
- * only once `releaseHeld()` is called — an endpoint that is slow to answer.
+ * only once `releaseHeld()` is called, an endpoint that is slow to answer.
  */
 let holdCatalogue: boolean;
 let held: (() => void)[];
@@ -151,7 +151,7 @@ async function handler(cmd: string, args: Record<string, unknown> = {}): Promise
   calls.push({ cmd, args });
   switch (cmd) {
     case 'get_settings':
-      // As Rust answers: the effective settings, defaults included — `ai.defaultProvider` ships as
+      // As Rust answers: the effective settings, defaults included: `ai.defaultProvider` ships as
       // `anthropic`. Answering `{}` claimed no provider was ever chosen, which no install can be,
       // and from 0.3.0 that matters: with none chosen, a model on this Mac answers first.
       return { 'ai.defaultProvider': 'anthropic', ...settings };
@@ -203,7 +203,7 @@ beforeEach(() => {
   endpointObjection = null;
   catalogueOverride = null;
   // No selection unless a test asks for one. A test that says nothing about
-  // context must not have any riding along in what it asserts was sent — that is
+  // context must not have any riding along in what it asserts was sent, that is
   // the whole failure mode spec §8.4 is about.
   selection = null;
   selectionApp = null;
@@ -258,7 +258,7 @@ async function ask(user: User, text: string): Promise<void> {
  * The turn a send was tagged with, which Rust echoes on every event of that turn.
  *
  * Events are matched on it as well as on the conversation, because one conversation has many
- * turns and a stopped one still ends with an `ai:done` — see `useAsk`.
+ * turns and a stopped one still ends with an `ai:done`, see `useAsk`.
  */
 function turnOf(index = sent().length - 1): string | undefined {
   const turnId = sent()[index]?.args.turnId;
@@ -271,7 +271,7 @@ function delta(text: string, conversationId = convOf(), turnId = turnOf()): void
   });
 }
 
-/** A setting changed by someone else — Settings › Ask, in the real app — as Rust announces it. */
+/** A setting changed by someone else, Settings › Ask, in the real app, as Rust announces it. */
 function changeSetting(key: string, value: unknown): void {
   settings[key] = value;
   act(() => {
@@ -285,7 +285,7 @@ function done(conversationId = convOf(), turnId = turnOf()): void {
   });
 }
 
-describe('AskSurface — streaming', () => {
+describe('AskSurface: streaming', () => {
   it('accumulates ai:delta into the answer as it arrives', async () => {
     const user = await renderAsk();
     await ask(user, 'why is the sky blue');
@@ -303,7 +303,7 @@ describe('AskSurface — streaming', () => {
 
     expect(messagesOf(0)).toEqual([{ role: 'user', content: 'hello' }]);
     expect(sent()[0]?.args).toMatchObject({ provider: 'anthropic', model: 'claude-opus-5' });
-    // `ask_send` returns nothing, so the id has to come from here — and it is what
+    // `ask_send` returns nothing, so the id has to come from here, and it is what
     // every `ai:*` event for this turn will be tagged with.
     expect(convOf(0)).toMatch(/^conv-/);
   });
@@ -347,7 +347,7 @@ describe('AskSurface — streaming', () => {
     await ask(user, 'question');
 
     delta('mine');
-    delta(' — not mine', 'some-other-conversation');
+    delta(' \u2014 not mine', 'some-other-conversation');
 
     expect(screen.getByText('mine')).toBeInTheDocument();
     expect(screen.queryByText(/not mine/)).toBeNull();
@@ -386,7 +386,7 @@ describe('AskSurface — streaming', () => {
   });
 });
 
-describe('AskSurface — cancel', () => {
+describe('AskSurface: cancel', () => {
   it('cancels mid-stream on Esc, aborts the request, and stops appending', async () => {
     const user = await renderAsk();
     await ask(user, 'long question');
@@ -411,7 +411,7 @@ describe('AskSurface — cancel', () => {
     delta('half');
     await user.keyboard('{Escape}');
 
-    // The backend answers a cancel with `ai:done` carrying the partial text — a
+    // The backend answers a cancel with `ai:done` carrying the partial text, a
     // cancellation is not an error and must never arrive as one.
     done(conversationId);
 
@@ -424,8 +424,8 @@ describe('AskSurface — cancel', () => {
   });
 
   /**
-   * A stopped turn still ends — Rust sends `ai:done` for a cancel, so a panel left streaming
-   * hears the end — and it ends tagged with the same conversation as the follow-up the user has
+   * A stopped turn still ends, Rust sends `ai:done` for a cancel, so a panel left streaming
+   * hears the end, and it ends tagged with the same conversation as the follow-up the user has
    * already sent. Matched on the conversation alone, that late `ai:done` closed the *new* turn,
    * and every word of its answer after that was dropped.
    */
@@ -515,7 +515,7 @@ describe('AskSurface — cancel', () => {
  * A question typed in Japanese, Chinese or Korean.
  *
  * The composer is where Ask's text is written, so it is where a composition is open in the
- * common case — and ↵, ⎋ and ⇥ are three of the keys an input method spends: ↵ accepts a
+ * common case, and ↵, ⎋ and ⇥ are three of the keys an input method spends: ↵ accepts a
  * candidate, ⎋ dismisses the candidate window, ⇥ moves through predictions in several.
  * Acting on them sent half a question, cleared the composer or hid the panel, and expanded a
  * saved prompt over text still being composed.
@@ -524,7 +524,7 @@ describe('AskSurface — cancel', () => {
  * WebKit one, delivered after `compositionend` with only `keyCode` 229 to say the input
  * method took it. See `isImeKeystroke`.
  */
-describe('AskSurface — a composition in the composer', () => {
+describe('AskSurface: a composition in the composer', () => {
   const COMPOSING = { isComposing: true, keyCode: 229 } as const;
   const JUST_ENDED = { isComposing: false, keyCode: 229 } as const;
 
@@ -566,7 +566,7 @@ describe('AskSurface — a composition in the composer', () => {
   });
 });
 
-describe('AskSurface — follow-up thread', () => {
+describe('AskSurface: follow-up thread', () => {
   it('keeps the same conversation id across follow-ups', async () => {
     const user = await renderAsk();
     await ask(user, 'first question');
@@ -608,7 +608,7 @@ describe('AskSurface — follow-up thread', () => {
   });
 });
 
-describe('AskSurface — selected-text context', () => {
+describe('AskSurface: selected-text context', () => {
   beforeEach(() => {
     selection = SELECTED_TEXT;
   });
@@ -703,8 +703,8 @@ describe('AskSurface — selected-text context', () => {
     await ask(user, 'follow up');
 
     const thread = messagesOf(1);
-    // The first turn keeps the attachment it was answered with — the thread has to
-    // stay coherent — but the new question carries nothing the user did not attach.
+    // The first turn keeps the attachment it was answered with, the thread has to
+    // stay coherent, but the new question carries nothing the user did not attach.
     expect(thread[0]?.content).toContain(SELECTED_TEXT);
     expect(thread[thread.length - 1]).toEqual({ role: 'user', content: 'follow up' });
   });
@@ -735,7 +735,7 @@ describe('AskSurface — selected-text context', () => {
   });
 });
 
-describe('AskSurface — model switching', () => {
+describe('AskSurface: model switching', () => {
   it('switches provider and model with ⌘M and remembers the choice', async () => {
     const user = await renderAsk();
 
@@ -775,7 +775,7 @@ describe('AskSurface — model switching', () => {
   });
 
   it('names the provider that has no key instead of leaving it out', async () => {
-    // It offers no models, so it produces no rows — and a provider with no rows is
+    // It offers no models, so it produces no rows, and a provider with no rows is
     // invisible, which would make ⌘M the one place that cannot fix it. So it heads a group
     // of its own, saying so.
     const user = await renderAsk();
@@ -790,14 +790,14 @@ describe('AskSurface — model switching', () => {
   });
 
   it('shows the endpoint objection beside the provider it belongs to', async () => {
-    endpointObjection = 'ai.compatibleBaseUrl is http://10.0.0.9:11434/v1 — plaintext HTTP to a remote host.';
+    endpointObjection = 'ai.compatibleBaseUrl is http://10.0.0.9:11434/v1 \u2014 plaintext HTTP to a remote host.';
     const user = await renderAsk();
     await user.keyboard('{Meta>}m{/Meta}');
     const dialog = await screen.findByRole('dialog', { name: 'Choose a provider and model' });
 
     const compatible = providerHeader(dialog, 'OpenAI-compatible');
     expect(compatible).toHaveTextContent('plaintext HTTP to a remote host');
-    // A key would not fix a URL, so none is offered for this one — while the
+    // A key would not fix a URL, so none is offered for this one, while the
     // keyless provider beside it still gets its button.
     expect(within(compatible).queryByRole('button')).toBeNull();
     expect(within(dialog).getAllByRole('button', { name: /^Add key for/ })).toHaveLength(1);
@@ -824,7 +824,7 @@ describe('AskSurface — model switching', () => {
     settings = { 'ai.defaultProvider': 'compatible', 'ai.defaultModel': 'llama3.3:70b' };
     render(<AskSurface />);
     await waitFor(() => expect(footerModel()).toHaveTextContent('Llama 3.3 70B'));
-    // Not merely displayed — it is what the next send actually uses.
+    // Not merely displayed: it is what the next send actually uses.
     const user = userEvent.setup();
     await ask(user, 'q');
     expect(sent()[0]?.args).toMatchObject({ provider: 'compatible', model: 'llama3.3:70b' });
@@ -840,7 +840,7 @@ describe('AskSurface — model switching', () => {
   });
 });
 
-describe('AskSurface — the missing key', () => {
+describe('AskSurface: the missing key', () => {
   const keyField = (provider = 'Google Gemini'): HTMLElement => screen.getByLabelText(`${provider} API key`);
 
   it('offers a field instead of sending to a provider with no key', async () => {
@@ -919,9 +919,9 @@ describe('AskSurface — the missing key', () => {
     expect(await screen.findByLabelText('Add an API key for Google Gemini')).toBeInTheDocument();
   });
 
-  it('never sends a draft when a key is saved from ⌘M — only a question the user already sent (#11)', async () => {
+  it('never sends a draft when a key is saved from ⌘M, only a question the user already sent (#11)', async () => {
     // The bug hunt's #11: saving a key sent whatever the composer held, so a half-written
-    // question went to the provider the moment its key was stored — and the button said so.
+    // question went to the provider the moment its key was stored, and the button said so.
     const user = await renderAsk();
     await user.type(composer(), 'a draft I have not sent');
     await user.keyboard('{Meta>}m{/Meta}');
@@ -985,7 +985,7 @@ describe('AskSurface — the missing key', () => {
 
   it('offers a key on a first run, when there is no model to send to at all', async () => {
     keys = new Set();
-    endpointObjection = 'ai.compatibleBaseUrl is empty — set it to a local server, or pick a hosted provider.';
+    endpointObjection = 'ai.compatibleBaseUrl is empty \u2014 set it to a local server, or pick a hosted provider.';
     settings = { 'ai.defaultProvider': 'anthropic' };
 
     const user = userEvent.setup();
@@ -1025,7 +1025,7 @@ describe('AskSurface — the missing key', () => {
   });
 
   it('says what is wrong with a refused endpoint rather than sending to it', async () => {
-    endpointObjection = 'ai.compatibleBaseUrl is http://10.0.0.9:11434/v1 — plaintext HTTP to a remote host.';
+    endpointObjection = 'ai.compatibleBaseUrl is http://10.0.0.9:11434/v1 \u2014 plaintext HTTP to a remote host.';
     const user = await renderAsk();
 
     await user.type(composer(), 'loc summarise this');
@@ -1055,7 +1055,7 @@ describe('AskSurface — the missing key', () => {
   });
 });
 
-describe('AskSurface — provider errors', () => {
+describe('AskSurface: provider errors', () => {
   it('shows the provider status and message verbatim, never a generic failure', async () => {
     const user = await renderAsk();
     await ask(user, 'q');
@@ -1221,7 +1221,7 @@ describe('AskSurface — provider errors', () => {
   });
 });
 
-describe('AskSurface — empty state', () => {
+describe('AskSurface: empty state', () => {
   it('shows the model, recent conversations and saved prompts instead of a blank box', async () => {
     await renderAsk();
     expect(await screen.findByText('Why is my NSPanel stealing focus?')).toBeInTheDocument();
@@ -1243,10 +1243,10 @@ describe('AskSurface — empty state', () => {
   });
 });
 
-describe('AskSurface — nothing set up yet', () => {
+describe('AskSurface: nothing set up yet', () => {
   /**
-   * "if nothing is configured for the AI provider, then it asks you to configure the AI thing"
-   * — the Ask tab is always on screen now, so the first thing many people see in it is a
+   * "if nothing is configured for the AI provider, then it asks you to configure the AI thing",
+   * the Ask tab is always on screen now, so the first thing many people see in it is a
    * provider with no key. The empty state says what to do and offers the control that does
    * it, rather than a model pill reading "No model configured".
    */
@@ -1342,7 +1342,7 @@ describe('AskSurface — nothing set up yet', () => {
   });
 });
 
-describe('AskSurface — saved prompts', () => {
+describe('AskSurface: saved prompts', () => {
   it('surfaces the matching saved prompt as the keyword is typed', async () => {
     const user = await renderAsk();
     await user.type(composer(), 'tr');
@@ -1369,12 +1369,12 @@ describe('AskSurface — saved prompts', () => {
     await ask(user, 'ex');
 
     // The template already carries the selection, so no second copy is fenced on
-    // after it — that would duplicate it in the request and bill for it twice.
+    // after it, that would duplicate it in the request and bill for it twice.
     expect(messagesOf(0)).toEqual([{ role: 'user', content: `Explain this:\n\n${SELECTED_TEXT}` }]);
   });
 });
 
-describe('AskSurface — conversation history', () => {
+describe('AskSurface: conversation history', () => {
   it('resumes a past conversation from ⌘Y', async () => {
     const user = await renderAsk();
     await user.keyboard('{Meta>}y{/Meta}');
@@ -1405,7 +1405,7 @@ describe('AskSurface — conversation history', () => {
 
   it('stops a turn that is still streaming before it opens another conversation', async () => {
     // `resume` replaced the thread and forgot the open turn without telling Rust, so the
-    // answer went on streaming — at the user's expense, at the provider — into nothing.
+    // answer went on streaming, at the user's expense, at the provider, into nothing.
     const user = await renderAsk();
     await ask(user, 'a question still being answered');
     const streaming = convOf();
@@ -1424,7 +1424,7 @@ describe('AskSurface — conversation history', () => {
 
   it('deleting the open thread starts a new one', async () => {
     // A thread deleted from ⌘Y while it is on screen would otherwise go on taking follow-ups
-    // under an id that no longer exists — each one kept again as a new thread with half its
+    // under an id that no longer exists, each one kept again as a new thread with half its
     // history missing.
     settings['hotkey.delete'] = 'Alt+Backspace';
     const user = await renderAsk();
@@ -1523,7 +1523,7 @@ describe('AskSurface — conversation history', () => {
   });
 });
 
-describe('AskSurface — a resumed conversation keeps its own provider', () => {
+describe('AskSurface: a resumed conversation keeps its own provider', () => {
   /** The archive's conversation, had with `provider`'s `model`. */
   function hadWith(provider: string, model: string): typeof ARCHIVED {
     return { ...ARCHIVED, conversation: { ...ARCHIVED.conversation, provider, model } };
@@ -1575,7 +1575,7 @@ describe('AskSurface — a resumed conversation keeps its own provider', () => {
     expect(holdCard()).toBeNull();
   });
 
-  it('never sends a conversation that stayed on this Mac off it without asking — and Not now sends nothing', async () => {
+  it('never sends a conversation that stayed on this Mac off it without asking, and Not now sends nothing', async () => {
     // Apple's model answered it; it cannot now (no Apple row in this catalogue), and the choice
     // is a cloud. The whole thread would go with the question.
     archived = hadWith('apple', 'apple-on-device');
@@ -1630,7 +1630,7 @@ describe('AskSurface — a resumed conversation keeps its own provider', () => {
   });
 });
 
-describe('AskSurface — the answer as an artefact', () => {
+describe('AskSurface: the answer as an artefact', () => {
   async function answered(): Promise<User> {
     const user = await renderAsk();
     await ask(user, 'q');
@@ -1712,7 +1712,7 @@ describe('AskSurface — the answer as an artefact', () => {
   });
 });
 
-describe('AskSurface — waiting for the first word', () => {
+describe('AskSurface: waiting for the first word', () => {
   it('says it is thinking until the first delta lands, then shows the answer instead', async () => {
     // A slow first token used to look like nothing happening: an empty bubble and a caret.
     const user = await renderAsk();
@@ -1743,10 +1743,10 @@ describe('AskSurface — waiting for the first word', () => {
 });
 
 /**
- * Settings › Ask and this tab share a window, and this tab stays mounted behind Settings — so
+ * Settings › Ask and this tab share a window, and this tab stays mounted behind Settings, so
  * what is chosen or stored there has to reach here without a reopen.
  */
-describe('AskSurface — live updates', () => {
+describe('AskSurface: live updates', () => {
   it('re-reads the catalogue when a key is stored somewhere else', async () => {
     const user = await renderAsk();
     expect(called('list_ai_providers')).toHaveLength(1);
@@ -1816,8 +1816,8 @@ describe('AskSurface — live updates', () => {
 
   it('keeps a key change when a slower, older reload lands after it', async () => {
     // The review's repro: the URL moved to a host that took its time, then a key was added.
-    // The key's reload answered first and the endpoint's — asked earlier, so it predates the
-    // key — answered last, and the panel adopted whichever finished last.
+    // The key's reload answered first and the endpoint's, asked earlier, so it predates the
+    // key, answered last, and the panel adopted whichever finished last.
     const user = await renderAsk();
     holdCatalogue = true;
     changeSetting('ai.compatibleBaseUrl', 'http://slow.local:11434/v1');

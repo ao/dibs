@@ -1,8 +1,8 @@
 /**
  * The calendar's row and the card ↵ fills.
  *
- * **The row always says the moment it resolved to** — `Today, 5:00 PM`, `In 20 minutes · 10:20 AM`,
- * `Wed 28 Oct` — because a reading the user did not mean must be seen before ↵, not after; and a row
+ * **The row always says the moment it resolved to**: `Today, 5:00 PM`, `In 20 minutes · 10:20 AM`,
+ * `Wed 28 Oct`, because a reading the user did not mean must be seen before ↵, not after; and a row
  * that will *write* says so (`adds to Reminders`), because that ↵ changes something outside Dibs.
  *
  * The card is the field's answer card's frame (`fieldAsk.css`), and every hint on it is a key that
@@ -31,7 +31,7 @@ export function AgendaRowBody({ agenda }: { readonly agenda: AgendaPreview }) {
   );
 }
 
-/** The card's keys now — never a key that would not do what it says. */
+/** The card's keys now, never a key that would not do what it says. */
 export function agendaCardHints(card: Card, now: number): ReadonlyArray<readonly [string, string]> {
   const answer = card.answer;
   const hints: (readonly [string, string])[] = [];
@@ -147,7 +147,7 @@ export function AgendaCard({ card, now }: { readonly card: Card; readonly now: n
   );
 }
 
-/** The panel footer's hints while the card holds the keyboard — the card's own, nothing else. */
+/** The panel footer's hints while the card holds the keyboard, the card's own, nothing else. */
 export function AgendaCardHints({ card, now }: { readonly card: Card; readonly now: number }) {
   return (
     <span className="dibs-hub-hints">

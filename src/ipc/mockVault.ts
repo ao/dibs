@@ -1,10 +1,10 @@
 /**
- * The Obsidian vault for `npm run dev:web` — a small vault in memory, shaped like the owner's:
+ * The Obsidian vault for `npm run dev:web`, a small vault in memory, shaped like the owner's:
  * daily notes, a few projects, Syncthing conflict copies counted but never listed as notes.
  *
  * Mirrors `src-tauri/src/vault/` in what the UI can see: search ranks a title match first and
  * matches without case, an empty query lists the most recently edited, writes name a clip id
- * and refuse a hidden clip, and a new note never overwrites — a taken name gets ` 1`.
+ * and refuse a hidden clip, and a new note never overwrites, a taken name gets ` 1`.
  */
 import type { AppendTarget } from '@dibs/api/generated/AppendTarget';
 import type { MigrationReport } from '@dibs/api/generated/MigrationReport';
@@ -161,12 +161,12 @@ function append(path: string, text: string): MockNote {
 }
 
 /**
- * One vault command. `clipText` reads a clip by id, or throws for a gone or hidden one — the
+ * One vault command. `clipText` reads a clip by id, or throws for a gone or hidden one, the
  * mock's half of Rust's `clip_text`.
  */
 /**
  * `@vault`'s chip (`ask_attachment` with `kind: 'vault'`): the note read whole, or its part under
- * a heading — and, as Rust's `Vault::attachment`, never a note marked private.
+ * a heading, and, as Rust's `Vault::attachment`, never a note marked private.
  */
 export function mockVaultAttachment(path: string, heading: string | null): unknown[] {
   const note = notes.find((n) => n.path === path);

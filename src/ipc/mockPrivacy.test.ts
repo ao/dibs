@@ -4,7 +4,7 @@
  *
  * AGENTS.md §1.5: a fake must not accept what production refuses. Rust keeps a password manager's
  * clip from becoming a note (`stickies::from_clip::kept_here`), so the harness does too, with
- * Rust's words — otherwise a test of "Make a note" could pass on the one clip it must refuse.
+ * Rust's words, otherwise a test of "Make a note" could pass on the one clip it must refuse.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Clip, ShellEvent, ShellExpansion, ShellRunDetail, ShellStarted, ShellStdin } from '@dibs/api';
@@ -37,7 +37,7 @@ describe('privacy facts in the harness', () => {
     );
   });
 
-  // Re-review minor (AGENTS §1.5): the harness refuses what Rust refuses — a clip from a password
+  // Re-review minor (AGENTS §1.5): the harness refuses what Rust refuses, a clip from a password
   // manager, or one its app marked private, is never attached, worked on or handed to a model.
   it('the mock never sends a clip whose secrecy is uncertain to a model, as Rust does not', async () => {
     const UNCERTAIN = 'This clip came from a password manager or was marked private by its app, or was made from such a clip, so it is never sent to an AI provider.';
@@ -66,7 +66,7 @@ describe('privacy facts in the harness', () => {
 
   // S-PRIV fix round 4, ruling 4 (AGENTS §1.5): Rust never asks about a command given a clip Ask
   // never reads, nor one piped on from it (`Shell::ask_context`), and records each so in
-  // `commands.db` — the harness asked about any run, and recorded its stdin as `clip`.
+  // `commands.db`: the harness asked about any run, and recorded its stdin as `clip`.
   it('the mock never asks about a command given a clip Ask never reads, and records it as Rust does', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     expect(await mockInvoke('shell_enable')).toBe(true);
@@ -109,7 +109,7 @@ describe('privacy facts in the harness', () => {
     const after = await run({ kind: 'run', runId: control.runId });
     await expect(mockInvoke('shell_ask_context', { runId: after.runId })).resolves.toContain('Command: echo hi');
 
-    // The bug hunt (F2-2): hidden after the runs started, the clip is asked about again at ⌘↵ —
+    // The bug hunt (F2-2): hidden after the runs started, the clip is asked about again at ⌘↵,
     // of the run it was piped into, and of the run after that one's `|`.
     await mockInvoke('set_clip_secret', { clipId: ordinary.id, secret: true });
     for (const runId of [control.runId, after.runId]) {
@@ -173,8 +173,8 @@ describe('privacy facts in the harness', () => {
 });
 
 describe('a hide in the harness (owner decision 2026-11-05)', () => {
-  // AGENTS §1.5: Rust's hide replaces what every command given the clip printed — on stdin, or
-  // through a `|` from such a run — with one sentence, and refuses to paste, copy or pipe it on;
+  // AGENTS §1.5: Rust's hide replaces what every command given the clip printed, on stdin, or
+  // through a `|` from such a run, with one sentence, and refuses to paste, copy or pipe it on;
   // a run still going sends nothing more and records the sentence. The harness does the same.
   it('takes what every run given the clip printed, as Rust does, and hands none of it on', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);

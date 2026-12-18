@@ -1,8 +1,8 @@
 /**
- * Where System Settings' rows go, as ALWAYS and NEVER (design §1.2, §9.4) — over `rows.ts`'
+ * Where System Settings' rows go, as ALWAYS and NEVER (design §1.2, §9.4), over `rows.ts`'
  * `buildSections` itself, so the launch group's order is the one the surface draws.
  *
- * The safety rule first: `display` must never put Sleep Displays — whose ↵ blanks the screens — on
+ * The safety rule first: `display` must never put Sleep Displays, whose ↵ blanks the screens, on
  * the cursor ahead of the Displays pane.
  */
 import { describe, expect, it } from 'vitest';
@@ -59,7 +59,7 @@ describe('ALWAYS', () => {
     expect(order(sections)[0]).toBe('sysPanes');
   });
 
-  it('lock screen keeps the command first — a tie keeps today’s order', () => {
+  it('lock screen keeps the command first, a tie keeps today’s order', () => {
     const sections = buildSections({
       clips: NO_CLIPS,
       notes: [],
@@ -83,7 +83,7 @@ describe('ALWAYS', () => {
     expect(order(sections)).toEqual(['sysPanes', 'clips']);
   });
 
-  it('without launch intent, System Settings sits beside the commands — ahead of one the text does not name', () => {
+  it('without launch intent, System Settings sits beside the commands, ahead of one the text does not name', () => {
     const clip = { clip: { id: 'c1' }, score: 1, matches: [] } as never;
     const sections = buildSections({
       clips: { pinned: [], unpinned: [clip] },
@@ -133,7 +133,7 @@ describe('ALWAYS', () => {
 });
 
 describe('NEVER', () => {
-  it('a keyword tie never puts the command — which acts — ahead of the setting, which only opens a window', () => {
+  it('a keyword tie never puts the command, which acts, ahead of the setting, which only opens a window', () => {
     // `monitor`: Sleep Displays has `monitor` as a keyword, and so does Display Settings. Neither
     // is named by the text, so the one that only opens a window goes first: ↵ on a guess must not
     // blank the screens.
@@ -186,7 +186,7 @@ const CLIP_WORDS: Record<string, readonly (readonly [boolean, string, number])[]
   number: [[false, 'Serial Number', 3], [false, 'RTT Relay number', 3], [false, 'Date and number formats', 3], [false, 'Overlay', 4], [false, 'Apple ID', 4]],
 };
 
-describe('NEVER — an ordinary clip search turned into a launch by a page title (re-check #5)', () => {
+describe('NEVER: an ordinary clip search turned into a launch by a page title (re-check #5)', () => {
   // A clip that mentions the word: ↵ must paste it. No application or command names any of these.
   const clip = { clip: { id: 'c1' }, score: 1, matches: [] } as never;
   for (const [word, rows] of Object.entries(CLIP_WORDS)) {
@@ -203,7 +203,7 @@ describe('NEVER — an ordinary clip search turned into a launch by a page title
     expect(panesLookLikeALaunch('network', [pane('Network', 0)])).toBe(true);
     expect(panesLookLikeALaunch('display settings', [pane('Display Settings', 0, { isPane: false })])).toBe(true);
     expect(panesLookLikeALaunch('screen recording', [pane('Screen Recording', 0, { isPane: false })])).toBe(true);
-    // One word, a page's whole title — "Name", "Automation", "Camera" — is a search, not a name.
+    // One word, a page's whole title, "Name", "Automation", "Camera", is a search, not a name.
     expect(panesLookLikeALaunch('name', [pane('Name', 0, { isPane: false })])).toBe(false);
     // The start of a pane's name is not either: `login`, `user`, `date` are words people search.
     expect(panesLookLikeALaunch('login', [pane('Login Items', 1)])).toBe(false);

@@ -44,7 +44,7 @@ function ids(ranked: readonly RankedAction[]): string[] {
 describe('applies', () => {
   it('offers a clip action only for the kinds it names', () => {
     // §5.2: "smart type detection is nothing more than this". It is a predicate,
-    // so a mismatch is not offered at all — a JSON formatter listed under a PNG
+    // so a mismatch is not offered at all, a JSON formatter listed under a PNG
     // is worse than absent, because the user has to read it to reject it.
     expect(applies(prettyJson, onJson, '')).toBe(true);
     expect(applies(prettyJson, onImage, '')).toBe(false);
@@ -80,7 +80,7 @@ describe('applies', () => {
   });
 
   it('offers a global action only when nothing is selected', () => {
-    // The premise here used to be "always", and it was wrong — reported once 28 machine verbs
+    // The premise here used to be "always", and it was wrong, reported once 28 machine verbs
     // existed to make it visible: "the actions for the Application type are for the System as a
     // whole, for e.g. Restart, Screenshot etc.. should these not be from the primary window
     // rather?" Pressing `→` on Safari listed *Restart* and *Shut Down* among its actions.
@@ -93,7 +93,7 @@ describe('applies', () => {
   });
 });
 
-describe('rankActions — contextual with nothing typed', () => {
+describe('rankActions: contextual with nothing typed', () => {
   it('puts the action that names the clip kind above one that applies to anything', () => {
     // This is what "contextual" means in §9: select a JSON clip and the JSON
     // action is already first, before a keystroke.
@@ -126,7 +126,7 @@ describe('rankActions — contextual with nothing typed', () => {
   });
 });
 
-describe('rankActions — searching', () => {
+describe('rankActions: searching', () => {
   it('ranks the better fuzzy match first', () => {
     const ranked = rank([minifyJson, prettyJson], 'pretty', onJson);
     expect(ids(ranked)[0]).toBe('json.pretty');
@@ -158,10 +158,10 @@ describe('rankActions — searching', () => {
   });
 });
 
-describe('rankActions — the typed string as a noun (§5.2, §15.2)', () => {
+describe('rankActions: the typed string as a noun (§5.2, §15.2)', () => {
   it('keeps a query action reachable even when it matches nothing', () => {
     // "explain this like I am five" names no action. *Ask AI* must still be one
-    // ↵ away, because the query is its argument rather than its filter — that
+    // ↵ away, because the query is its argument rather than its filter, that
     // generalisation is what makes "Ask AI" an ordinary registry entry.
     const ranked = rank([prettyJson, askAi], 'explain this like I am five', onJson);
     expect(ids(ranked)).toEqual(['ask.query']);
@@ -185,7 +185,7 @@ describe('rankActions — the typed string as a noun (§5.2, §15.2)', () => {
   });
 });
 
-describe('rankActions — frecency', () => {
+describe('rankActions: frecency', () => {
   it('lifts a habitual action above an equally good match', () => {
     // Titles of the same length, so the fuzzy factor is genuinely equal and the
     // only thing that can reorder them is history.

@@ -1,9 +1,9 @@
 /**
- * The runs started this session, as the panel holds them — a pure reducer over `ShellEvent`s.
+ * The runs started this session, as the panel holds them, a pure reducer over `ShellEvent`s.
  *
  * Rust sends each stream's first 128 KB in full and, past that, the latest 16 KB four times a
  * second (`shell::run`), so what is held here is bounded however much a command prints. The
- * whole output — up to Rust's 1 MB — is one `shell_get_run` away ("Show all").
+ * whole output, up to Rust's 1 MB, is one `shell_get_run` away ("Show all").
  */
 import type { ShellCwd, ShellEvent, ShellExit, ShellExitEvent, ShellProvenance, ShellVerdict } from '@dibs/api';
 
@@ -48,7 +48,7 @@ export interface LiveRun {
   readonly exit: ShellExitEvent | null;
   /** It could not be started after all. */
   readonly failed: string | null;
-  /** Where its text came from — what a re-run or an edit of it keeps. */
+  /** Where its text came from, what a re-run or an edit of it keeps. */
   readonly provenance: ShellProvenance;
   /** Given something Ask never reads (`ShellStarted.keptFromAi`): ⌘↵ is not offered on it. */
   readonly keptFromAi: boolean;
@@ -135,7 +135,7 @@ function update(runs: Runs, runId: string, change: (run: LiveRun) => LiveRun): R
 
 /**
  * A clip hidden while its runs are on screen: `given` is Rust's list of the runs it was given to
- * (`shell_runs_given_clip` — on stdin, in `{clipboard}`, through a `|`), and a run piped it here is
+ * (`shell_runs_given_clip`, on stdin, in `{clipboard}`, through a `|`), and a run piped it here is
  * one too. Each keeps none of what it printed, is not asked about, and stops showing more; a run
  * whose chip named the clip loses the name, which may be the clip's first words.
  */
@@ -164,7 +164,7 @@ export function isRunning(run: LiveRun): boolean {
 }
 
 /**
- * One stream as the pane draws it: the live head, and — once that was spent — the latest tail with
+ * One stream as the pane draws it: the live head, and, once that was spent, the latest tail with
  * a line saying how much is not shown. Each line keeps only what follows its last carriage return,
  * which is what a terminal would be showing.
  */
@@ -176,7 +176,7 @@ export function streamText(head: string, tail: { text: string; total: number } |
   return `${collapseLines(head)}\n… ${formatBytes(missing)} not shown …\n${collapseLines(tail.text)}`;
 }
 
-/** Each line, only what follows its last `\r` — a progress bar's last redraw. */
+/** Each line, only what follows its last `\r`, a progress bar's last redraw. */
 export function collapseLines(text: string): string {
   if (!text.includes('\r')) return text;
   return text
@@ -196,7 +196,7 @@ export function formatBytes(n: number): string {
   return n === 1 ? '1 byte' : `${n} bytes`;
 }
 
-/** `1.2s`, `45s`, `2m 05s`, `130ms` — how long a run took. */
+/** `1.2s`, `45s`, `2m 05s`, `130ms`, how long a run took. */
 export function formatDuration(ms: number): string {
   if (ms < 1000) return `${Math.max(0, Math.round(ms))}ms`;
   const s = ms / 1000;
@@ -239,7 +239,7 @@ export function age(at: number, now: number): string {
   return `${Math.round(h / 24)}d`;
 }
 
-/** The last part of a folder's path — the history row's short "where": `dibs` for `~/src/dibs`. */
+/** The last part of a folder's path, the history row's short "where": `dibs` for `~/src/dibs`. */
 export function folderName(path: string): string {
   const parts = path.split('/').filter(Boolean);
   return parts.length === 0 ? '/' : parts[parts.length - 1] ?? '/';

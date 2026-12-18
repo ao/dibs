@@ -23,11 +23,11 @@ import { parseCitationHref, splitWikilinks, type Citation } from './citations';
  * HTML string, and a string is the wrong intermediate here for two reasons. It
  * would have to be injected as HTML (see `SafeHtml.tsx` for why that is the path
  * this surface refuses to take), and it would leave no seam to swap a fenced
- * block for a real `<CodeBlock>` component with its own copy button — the
+ * block for a real `<CodeBlock>` component with its own copy button, the
  * alternative being to post-process the DOM, which is worse in every way.
  *
  * Walking the token tree into React elements gives both, and makes the one place
- * raw HTML *can* appear — an `html` token — explicit and singular.
+ * raw HTML *can* appear, an `html` token, explicit and singular.
  *
  * Re-lexed on every delta while streaming. That is affordable because the lexer
  * is linear over a few kilobytes and `memo` keeps finished messages from
@@ -42,23 +42,23 @@ export interface MarkdownProps {
 /**
  * What the surface does with a link in an answer beyond opening it.
  *
- * A link the OS refused — `open_url`'s scheme allowlist, or Launch Services failing — did
+ * A link the OS refused, `open_url`'s scheme allowlist, or Launch Services failing, did
  * nothing on screen at all, and the URL could not be taken anywhere else: the element has no
  * `href` (see `OsLink`), so there is no Copy Link in a menu either. Now a refusal comes here
- * with its reason, for the surface to say, and ⌘C on a focused link copies it — the keyboard
+ * with its reason, for the surface to say, and ⌘C on a focused link copies it, the keyboard
  * route to the "Copy link" the surface offers. Without a provider a refusal is only logged.
  */
 export interface AnswerLinkHandlers {
   readonly refused: (url: string, reason: string) => void;
   readonly copy: (url: string) => void;
   /**
-   * Show `url` whole and call `open` only if the user chooses to — never a one-click open. A
+   * Show `url` whole and call `open` only if the user chooses to, never a one-click open. A
    * model's link can carry what it saw to the site it names (`LinkConfirm`). Without it a link
    * is drawn and opens nothing.
    */
   readonly confirm?: (url: string, open: () => void) => void;
   /**
-   * A citation was chosen — a clip, a Dibs note or a vault note the answer used
+   * A citation was chosen, a clip, a Dibs note or a vault note the answer used
    * (`citations.ts`). Without it a citation is drawn but does nothing.
    */
   readonly cite?: (citation: Citation) => void;
@@ -124,8 +124,8 @@ function renderBlock(token: Token, key: string): ReactNode {
     case 'html':
       return <SafeHtml key={key} html={(token as Tokens.HTML).text} block />;
 
-    // A task item's box. marked 18 hands it over as a token of its own — first in a tight
-    // item's tokens, first in a loose item's paragraph — and `renderList` already draws the
+    // A task item's box. marked 18 hands it over as a token of its own, first in a tight
+    // item's tokens, first in a loose item's paragraph, and `renderList` already draws the
     // item's ■/□, so the token draws nothing. Left to the default it showed its source, `[x] `,
     // beside the glyph.
     case 'checkbox':
@@ -282,7 +282,7 @@ function renderInline(tokens: Token[] | undefined, path: string): ReactNode[] {
       /**
        * Inline raw HTML. marked emits the opening and closing tags as separate
        * tokens with the text between them as a third, so a sanitised `<b>` keeps
-       * its tag but not its children — the emphasis is lost while the words
+       * its tag but not its children, the emphasis is lost while the words
        * survive. Left as-is deliberately: pairing the tokens up would mean
        * re-assembling and re-parsing a string of model-authored HTML, which is
        * the one thing this renderer exists to avoid, in exchange for bolding in
@@ -315,10 +315,10 @@ function renderInline(tokens: Token[] | undefined, path: string): ReactNode[] {
  * A link only the OS can follow: a link to assistive technology and to the keyboard, and
  * **no `href`**.
  *
- * The panel must never navigate — it is one long-lived webview, and a model's URL loaded into it
+ * The panel must never navigate, it is one long-lived webview, and a model's URL loaded into it
  * replaces the whole app until a restart (see `openExternal`). A click was always intercepted,
  * but the element carried the `href` anyway, so WebKit's context menu offered Open Link, and a
- * middle click or a drag could follow it too — and nothing in Rust refuses a navigation. With no
+ * middle click or a drag could follow it too, and nothing in Rust refuses a navigation. With no
  * `href` there is no link for any of them to follow; the URL stays visible in the title.
  */
 function OsLink({
@@ -360,7 +360,7 @@ function OsLink({
           open();
           return;
         }
-        // ⌘C copies the link, not the answer — unless text is selected, which is the user
+        // ⌘C copies the link, not the answer, unless text is selected, which is the user
         // copying that (the same rule as Ask's own ⌘C).
         const copyChord = (e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'c';
         if (!links || !copyChord) return;
@@ -390,7 +390,7 @@ function renderText(text: string, key: string): ReactNode {
 }
 
 /**
- * Something from the user's own library that the answer used — a clip, a note — drawn as a chip
+ * Something from the user's own library that the answer used, a clip, a note, drawn as a chip
  * and opened in Dibs rather than by the OS. Keyboard-reachable like `OsLink`, and with no
  * `href` for the same reason.
  */
@@ -441,7 +441,7 @@ function renderLink(token: Tokens.Link, key: string): ReactNode {
   const href = safeHref(token.href);
   const children = renderInline(token.tokens, key);
   if (!href) {
-    // Not a link, but still the text the model wrote — with the rejected target
+    // Not a link, but still the text the model wrote, with the rejected target
     // visible, so a `javascript:` payload is exposed rather than silently eaten.
     return (
       <span key={key} className="ask-md-link-blocked" title={`Link not opened: ${token.href}`}>
@@ -462,7 +462,7 @@ function renderLink(token: Tokens.Link, key: string): ReactNode {
  *
  * A model can put any URL in an image, and an `<img src>` fetches it on render.
  * That is an outbound request nobody asked for, from a surface whose whole point
- * is that context is explicit (spec §8.4) — and it would fire even for an
+ * is that context is explicit (spec §8.4), and it would fire even for an
  * answer the user immediately dismissed. So the URL is shown and left for the
  * user to open.
  */

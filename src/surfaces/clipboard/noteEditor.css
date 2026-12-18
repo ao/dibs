@@ -6,7 +6,7 @@
  * The same reason `ask.css`, `actions.css` and `settings.css` exist: a component that owns a
  * behaviour owns the rules that draw it, and a 40 KB shared sheet is where two streams touch
  * the same lines for unrelated reasons. `clipboard.css` keeps every rule that was already
- * there — nothing here replaces one; the two rules below that *reach into* `.dibs-hub-notebody`
+ * there, nothing here replaces one; the two rules below that *reach into* `.dibs-hub-notebody`
  * do it with a two-class selector, so they win on specificity and not on the order Vite
  * happens to concatenate the imports in. Load order changes when an import moves; a
  * specificity argument does not.
@@ -15,7 +15,7 @@
 /* ── The find bar ─────────────────────────────────────────────────────────── */
 
 /*
- * Under the title, over the text — Safari's placement, for the same reason: it must not
+ * Under the title, over the text: Safari's placement, for the same reason: it must not
  * cover the thing it is finding, and it must be obviously *inside* this note rather than a
  * second search field for the list.
  */
@@ -126,7 +126,7 @@
 /*
  * **The alignment rule.** Every property that decides where a character lands is set on the
  * textarea and on the mirror by one declaration block, because a mirror that is styled
- * separately drifts the first time either side is touched — and a drifted mirror paints a
+ * separately drifts the first time either side is touched, and a drifted mirror paints a
  * highlight over the wrong word, which is worse than no highlight at all.
  *
  * `box-sizing` and the zero border are in here for the same reason: a 1px border on one of
@@ -183,7 +183,7 @@
 
 /*
  * Same pane, same padding, same line rhythm as the write view, so ⌘E does not move the text
- * under the reader's eye — it only changes what the text is allowed to be.
+ * under the reader's eye, it only changes what the text is allowed to be.
  */
 .dibs-hub-noteread {
   flex: 1 1 auto;
@@ -250,7 +250,7 @@
   padding: 1px 0;
 }
 
-/* A real checkbox, so the platform draws its own focus ring — but the accent-tinted
+/* A real checkbox, so the platform draws its own focus ring, but the accent-tinted
  * one from `--dibs-focus` is the one the rest of the app uses, and a list of tasks is
  * exactly where a user tabs from one to the next. */
 .dibs-hub-notecheck:focus-visible {
@@ -274,7 +274,7 @@
 
 /*
  * A real `<input type="checkbox">`, not a styled span. It is a control the user clicks and
- * a screen reader announces as checked or not — the two things a span cannot be — and the
+ * a screen reader announces as checked or not, the two things a span cannot be, and the
  * accent colour is the platform's own affordance for "this is on".
  */
 .dibs-hub-notecheck {

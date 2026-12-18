@@ -1,8 +1,8 @@
 /**
  * The stickies' rows in the Dibs chip (`>`): *New sticky*, and *Show or hide stickies*.
  *
- * Rows here and the work in Rust, like every other `>` command; what the hub must do around them
- * — get out of the way of a sticky that has just taken the keyboard, say what happened — is
+ * Rows here and the work in Rust, like every other `>` command; what the hub must do around them,
+ * get out of the way of a sticky that has just taken the keyboard, say what happened, is
  * [`runStickyCommand`], which the hub's `runDibsCommand` asks first.
  */
 import type { DibsCommand } from '../clipboard/dibsCommands';

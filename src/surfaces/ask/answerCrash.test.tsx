@@ -2,7 +2,7 @@
  * One answer the renderer cannot draw shows as its own plain text, and the thread goes on.
  *
  * `Thread` had no boundary, so a Markdown or HTML render error in one answer unmounted the
- * whole window — every earlier answer, the composer, the clip list behind the tab.
+ * whole window, every earlier answer, the composer, the clip list behind the tab.
  */
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

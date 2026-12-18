@@ -4,7 +4,7 @@
  *
  * ## What it is, and what it reuses
  *
- * A second `useAsk` — the Ask tab's own hook, so the card gets `turnId` matching, the heartbeat
+ * A second `useAsk`: the Ask tab's own hook, so the card gets `turnId` matching, the heartbeat
  * and its watchdog, cancel and the pre-flight rejection exactly as Ask has them. What is new is
  * only what the field needs around it: the rows it may take along, the model, the card's keymap,
  * and the handover to the Ask tab (⌘J).
@@ -12,27 +12,27 @@
  * ## ⌘↵: ask, or attach (0.3.0)
  *
  * The owner's rule is "nothing is sent until ↵". So ⌘↵ on a row with anything but a plain
- * question in the field — nothing, `saf` on Safari, "convert to json" on a clip, a path on a file —
+ * question in the field, nothing, `saf` on Safari, "convert to json" on a clip, a path on a file,
  * **attaches** it: the card opens *composing*, the row a removable chip on it, and nothing sent.
  * **What was typed is kept**, selected, as the card's question (the bug hunt's I1): a request is
  * then asked about the row on ↵, and a search that found the row is replaced by the first key
- * typed. Only a path is cleared — it is where a file was found, never a question. ↵ on the
+ * typed. Only a path is cleared, it is where a file was found, never a question. ↵ on the
  * Selection row attaches it the same way (I5). More ⌘↵-attaches add chips, up to [`MAX_CHIPS`].
  * ↵ with a question sends it with the chips, composed as Ask composes its @-chips
  * (`attachments.ts`); ↵ with nothing typed says what to do; ⎋ drops them; ⌫ in the empty field
  * takes the last one off; typing is the question, so it does not take the card away. With a
- * **question** in the field — it ends with "?" or starts with a question word — ⌘↵ sends, as it
+ * **question** in the field, it ends with "?" or starts with a question word, ⌘↵ sends, as it
  * always has. The judgement is `askOrAttach.ts`'s, a pure function with its own corpus.
  *
- * Every chip that Rust reads — a clip, a vault note — is **read again at ↵** (the bug hunt's #2):
+ * Every chip that Rust reads, a clip, a vault note, is **read again at ↵** (the bug hunt's #2):
  * a clip hidden after it was attached (⌥S reaches the list under a composing card) is refused
  * there, and its chip says so; the question goes without it. A new opening of the panel takes a
  * selection chip off a composing card (#10): it was the last app's.
  *
- * ## Nothing leaves without being asked — each part of it
+ * ## Nothing leaves without being asked, each part of it
  *
  * - **The question** goes on ⌘↵ with a question, on ↵ on a composing card, or on ↵ / one click
- *   on the Ask row once the user has chosen it — moved to it, or forced it first with `? `. A
+ *   on the Ask row once the user has chosen it, moved to it, or forced it first with `? `. A
  *   cursor that is merely resting on it (it is the only row while the sources land) does not
  *   count. A second click of a double-click is not a second ask (`UnifiedList`).
  * - **A row** rides along with a question only when the user moved the cursor to it this query,
@@ -43,29 +43,29 @@
  *   image or a file clip, which carry no text (`actions::carries_text`).
  * - **What a chip sends is what Rust read**: a clip's whole text and a vault note through
  *   `ask_attachment` (which refuses a hidden clip and a private note), a note's body, a file
- *   through `ask_attachment` too (refused by name until the stream that adds files lands — the
+ *   through `ask_attachment` too (refused by name until the stream that adds files lands, the
  *   chip then says why and the question goes without it). An application is the few facts this
  *   side holds about it; the Selection row is what Rust read behind its own gates
  *   (`ask_selection`). A shell run is the `!` scope's to ask about, with its own ⌘↵.
  * - **The provider** is the one saved for Ask (`ai.defaultProvider`, and `ai.defaultModel` when
- *   one is set). Ask's tab falls back to any provider with a key; the field does not — a question
+ *   one is set). Ask's tab falls back to any provider with a key; the field does not, a question
  *   typed into a search box must not go somewhere the user did not choose. The card names the
  *   model before anything is sent.
  * - **Ask AI off** sends nothing: ⌘↵ puts the cursor on the Ask row, which opens the Ask tab's
  *   own card, as ⌘5 does; it never attaches either, since the chip could go nowhere.
  *
- * Everything else that touches the card takes it away — typing (except into a composing card), ⎋,
- * a hide (`surface:hidden`), the switch going off, Erase everything (`conversations:erased`) — and
+ * Everything else that touches the card takes it away, typing (except into a composing card), ⎋,
+ * a hide (`surface:hidden`), the switch going off, Erase everything (`conversations:erased`), and
  * a running answer is stopped at Rust with it.
  *
  * ## The one-key verbs (⌘⇧R, ⌘⇧S, ⌘⇧T)
  *
  * Rewrite, summarise, translate the row under the cursor (`aiVerbs.ts` says which row and which
- * text). Streamed into the same card through `useAsk.send`'s verb option — `ask_verb` rather than
- * `ask_send` — so it is stopped, watched and pasted exactly as an answer is. The card names what
+ * text). Streamed into the same card through `useAsk.send`'s verb option, `ask_verb` rather than
+ * `ask_send`, so it is stopped, watched and pasted exactly as an answer is. The card names what
  * Rust titled it ("Translation into French") and who answered; ⌘C keeps it **as a new clip**
  * (`push_clip`), because a rewrite is something to keep, not only to paste once. A refusal with a
- * door (the translation languages not downloaded) is said on the card, with the button — and ↵ —
+ * door (the translation languages not downloaded) is said on the card, with the button, and ↵,
  * that opens System Settings there. When Rust worked on only the start of the text (Apple's
  * model takes about 4,096 tokens), the card says so before ↵ replaces a whole selection with it.
  * "Kept as a new clip" is said once capture has recorded it (`clip:added`), not before: capture
@@ -74,13 +74,13 @@
  * ## What ↵ pastes
  *
  * What the card drew (`answerText`), not the model's source; never while the card's error
- * boundary stands in for it; and, for an answer longer than the card, only on a second ↵ — the
+ * boundary stands in for it; and, for an answer longer than the card, only on a second ↵, the
  * first scrolls to the end and says that all of it, the part out of view too, will go.
  *
  * ## ⌘J: the thread goes to the Ask tab, still streaming if it is
  *
  * `ask_send` sends what it is handed and a turn is kept for ⌘Y only once it ends (`ai::kept`), so
- * the card's thread — its streaming turn above all — *is* the conversation.
+ * the card's thread, its streaming turn above all, *is* the conversation.
  * ⌘J hands it over whole (`useAsk.release` → `adopt`), at the moment the Ask tab can hear its
  * events (`AskSurface.takeThread`), so an answer still arriving keeps arriving there. Not a verb's
  * card, whose prompt is Rust's and not the thread's, and not a composing card, which has asked
@@ -114,7 +114,7 @@ import { getNote } from './notesIpc';
 import type { Row } from './rows';
 import { selectionTitle } from './selection';
 
-/** What rides along with the question, as the chip shows it — one row, by the pre-0.3.0 route. */
+/** What rides along with the question, as the chip shows it, one row, by the pre-0.3.0 route. */
 export interface FieldContext {
   readonly kind: 'clip' | 'note' | 'vault';
   readonly id: string;
@@ -128,23 +128,23 @@ export interface FieldContext {
   readonly vaultRef?: VaultRef;
 }
 
-/** The kinds a ⌘↵ chip holds — every `AttachmentKind` but `recent`, which only `@` names. */
+/** The kinds a ⌘↵ chip holds, every `AttachmentKind` but `recent`, which only `@` names. */
 export type FieldChipKind = Exclude<AttachmentKind, 'recent'>;
 
 /** A row attached with ⌘↵ (or ↵ on the Selection row): a chip on the card. */
 export interface FieldChip {
   readonly key: string;
   readonly kind: FieldChipKind;
-  /** Its identity within its kind — the same row twice is one chip. */
+  /** Its identity within its kind, the same row twice is one chip. */
   readonly id: string;
   /** What the chip says it is. */
   readonly label: string;
   /** Exactly what will be sent, as Rust read it; `null` while it is being read, or refused. */
   readonly attachment: Attachment | null;
-  /** Why it will not go, when reading it was refused — said on the chip. */
+  /** Why it will not go, when reading it was refused, said on the chip. */
   readonly refused: string | null;
   /**
-   * Not read yet, on purpose, and what ↵ will do about it — a file whose contents are in the
+   * Not read yet, on purpose, and what ↵ will do about it, a file whose contents are in the
    * cloud (`FileHit.dataless`): reading it downloads it, which Dibs does only once the question
    * is asked (`ask_attachment` with `download`), and never on ⌘↵ alone.
    */
@@ -177,7 +177,7 @@ export interface FieldVerb {
   readonly onDevice: boolean;
   /** How much of the source Rust worked on, once it has said (`AskVerbStarted.chars`). */
   readonly chars: number | null;
-  /** Rust worked on only the start of it — said on the card, so ↵ is not a silent partial paste. */
+  /** Rust worked on only the start of it, said on the card, so ↵ is not a silent partial paste. */
   readonly truncated: boolean;
 }
 
@@ -203,7 +203,7 @@ export interface FieldCard {
   /** Which ask this is, so a preparation the user has since dismissed sends nothing. */
   readonly seq: number;
   readonly question: string;
-  /** The field as it was when the card opened. Any change to it dismisses the card — unless composing. */
+  /** The field as it was when the card opened. Any change to it dismisses the card, unless composing. */
   readonly fieldText: string;
   readonly context: FieldContext | null;
   /** The rows attached with ⌘↵, in the order they were. */
@@ -212,15 +212,15 @@ export interface FieldCard {
   readonly withheld: string | null;
   /** A row the user did not choose, left out and offered: ⌘↵ again takes it along. */
   readonly offered: { readonly row: Row; readonly label: string } | null;
-  /** Who answers — "Claude Opus 5 · Anthropic" — known before anything is sent. */
+  /** Who answers, "Claude Opus 5 · Anthropic", known before anything is sent. */
   readonly via: string | null;
   readonly stage: FieldStage;
   readonly blocked: string | null;
   /** Beside `blocked`: the System Settings pane that fixes it, when there is one. */
   readonly door: FieldDoor | null;
   /**
-   * Beside `blocked`: who would make a translation this Mac cannot — "Claude Opus 5 · Anthropic"
-   * — and ↵ is the explicit yes (`ask_verb` with `viaModel`). Nothing is sent before it.
+   * Beside `blocked`: who would make a translation this Mac cannot, "Claude Opus 5 · Anthropic",
+   * and ↵ is the explicit yes (`ask_verb` with `viaModel`). Nothing is sent before it.
    */
   readonly offer: string | null;
   /** A one-key verb's card, or `null` for a question's. */
@@ -240,7 +240,7 @@ export interface FieldAnswer {
   readonly turnId: string | null;
   /**
    * What the model looked up or asked to do this turn (`ai:tool`), drawn on the card as Ask
-   * draws them: what was sent, and an ask-first write's Allow/Don't — without which a write the
+   * draws them: what was sent, and an ask-first write's Allow/Don't, without which a write the
    * model asked for from the field would wait, unanswerable, until it timed out.
    */
   readonly tools: readonly ToolCard[];
@@ -250,7 +250,7 @@ const NO_ANSWER: FieldAnswer = { text: '', streaming: false, error: null, stoppe
 
 /**
  * The most chips one question takes. Five is enough to compare a handful of things and few enough
- * that every chip stays readable on the card — and that `ai.contextCharLimit`, shared among them,
+ * that every chip stays readable on the card, and that `ai.contextCharLimit`, shared among them,
  * leaves each a useful share.
  */
 export const MAX_CHIPS = 5;
@@ -259,24 +259,24 @@ export interface FieldAskOptions {
   /** `ai.enabled`. */
   readonly aiEnabled: boolean;
   /**
-   * A citation chosen in the card's answer or a tool card — the hub's own door, which opens a
+   * A citation chosen in the card's answer or a tool card, the hub's own door, which opens a
    * vault note in Obsidian. `false` when it did not take it (a clip, a Dibs note), and the card
    * says where it can be opened.
    */
   readonly openCitation?: (citation: Citation) => boolean;
-  /** Give the keyboard back to the search field — after the link question closes. */
+  /** Give the keyboard back to the search field, after the link question closes. */
   readonly refocus?: () => void;
-  /** The settings as `get_settings` answered them — the model choice and the context limit. */
+  /** The settings as `get_settings` answered them, the model choice and the context limit. */
   readonly settings: Readonly<Record<string, unknown>>;
   /** What is in the field now. */
   readonly fieldText: string;
   /** What this query has been latched to, for "plainly what it asks for". */
   readonly latches: readonly LatchedTarget[];
-  /** Whether the Ask tab is showing — where a handed-over thread is waiting to be taken. */
+  /** Whether the Ask tab is showing, where a handed-over thread is waiting to be taken. */
   readonly onAskTab: boolean;
   readonly notify: (message: string, variant?: 'info' | 'error') => void;
   /**
-   * ↵ on a finished answer: the text to paste, as drawn, and the turn it is the answer of —
+   * ↵ on a finished answer: the text to paste, as drawn, and the turn it is the answer of:
    * Rust pastes only text drawn from a turn it finished (`paste_text`).
    */
   readonly pasteAnswer: (text: string, turnId: string) => void;
@@ -285,14 +285,14 @@ export interface FieldAskOptions {
   /** ⌘J with a thread: the host hands `take` to the Ask tab (`AskSurface.takeThread`) and shows it. */
   readonly openThread: (take: () => ThreadHandoff | null) => void;
   /**
-   * The question, and what it is about, into the Ask tab — its composer, or with Ask AI off its
+   * The question, and what it is about, into the Ask tab, its composer, or with Ask AI off its
    * card with the question waiting. ⌘5's door: nothing is sent and no setting changes.
    */
   readonly openQuestion: (question: string, context: FieldContext | null) => void;
   /** ⌘↵ with Ask AI off: put the cursor on the Ask row, which opens Ask. */
   readonly selectAskRow: () => void;
   /**
-   * Empty the field, as ⌘↵ attaching a row with nothing kept does — a path, the search that found
+   * Empty the field, as ⌘↵ attaching a row with nothing kept does, a path, the search that found
    * a file, is spent.
    */
   readonly clearField: () => void;
@@ -326,7 +326,7 @@ export interface UseFieldAsk {
   readonly acceptOffer: () => void;
   /**
    * ↵ or a click on the Ask row. `moved`: the user put the cursor on it this query (a click
-   * does), which — or a forcing `? ` — is what lets ↵ act on it at all.
+   * does), which, or a forcing `? `, is what lets ↵ act on it at all.
    */
   readonly activateAskRow: (row: Extract<Row, { type: 'ask' }>, moved: boolean) => void;
   /** ⎋, a hide, a typed character: the card goes, and a running answer is stopped. */
@@ -334,7 +334,7 @@ export interface UseFieldAsk {
   /** For `AskSurface.takeThread`: the thread, released, or `null` if there is none to give. */
   readonly release: () => ThreadHandoff | null;
   /**
-   * The card's keymap, which replaces All's while the card is up — except a composing card's,
+   * The card's keymap, which replaces All's while the card is up, except a composing card's,
    * which takes only its own keys and answers `false` for the rest, so the list's keys (↑ ↓, ⌘↵ on
    * another row) still reach the list.
    */
@@ -342,7 +342,7 @@ export interface UseFieldAsk {
   /** The user's Allow or Don't on an ask-first tool call drawn on the card (`useAsk.decide`). */
   readonly decide: (approvalId: string, approved: boolean) => void;
   /**
-   * A link in the answer, waiting to be seen whole before it opens (`ask/LinkConfirm`) — the
+   * A link in the answer, waiting to be seen whole before it opens (`ask/LinkConfirm`), the
    * Ask tab's own step, so a model's address cannot carry what it saw anywhere on one click.
    * `null` when none is.
    */
@@ -359,7 +359,7 @@ export interface FieldLinkConfirm {
   readonly cancel: () => void;
 }
 
-/** ⌘↵, exactly — its home is `keymap/askChord.ts`, which Settings reads too; re-exported for the keymaps. */
+/** ⌘↵, exactly, its home is `keymap/askChord.ts`, which Settings reads too; re-exported for the keymaps. */
 export { isAskChord };
 
 /** A ⌘<letter> chord with nothing else held, by physical key (⌥ composes `key` on a Mac). */
@@ -403,7 +403,7 @@ const FIELD_DOOR: AskDoor = {
   chooseModel: '⌘J opens Ask to choose a model.',
 };
 
-/** The provider and model the user saved for Ask — and nothing else — or why there is none. */
+/** The provider and model the user saved for Ask, and nothing else, or why there is none. */
 export function savedChoice(
   providers: readonly AiProviderInfo[],
   settings: Readonly<Record<string, unknown>>,
@@ -536,7 +536,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
   /** Each chip being read, by key, so a send waits for what its chips will carry. */
   const chipReads = useRef(new Map<string, Promise<FieldChip>>());
   /**
-   * The last verb run, for the yes to its card's offer (`acceptOffer`) — with the provider and model
+   * The last verb run, for the yes to its card's offer (`acceptOffer`), with the provider and model
    * it was asked with, which the offer names: the yes goes there, not to whatever Ask has saved by
    * the time ↵ is pressed.
    */
@@ -608,7 +608,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
   );
 
   /**
-   * A chip for this row, and its text read in the background — a clip and a vault note by Rust
+   * A chip for this row, and its text read in the background, a clip and a vault note by Rust
    * (`ask_attachment`), a note's body, a file. Kept in `chipReads` until a send takes it; the
    * card's copy is updated when it lands, if the card is still the one it was made for.
    */
@@ -689,7 +689,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     [update],
   );
 
-  /** Ask `question`, taking `row` along — the caller has decided it may — and any chips. */
+  /** Ask `question`, taking `row` along, the caller has decided it may, and any chips. */
   const ask = useCallback(
     (question: string, row: Row | undefined, offered: FieldCard['offered'], carried: readonly FieldChip[] = []) => {
       const opts = optionsRef.current;
@@ -859,14 +859,14 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
             contextTruncated: attached?.payload?.truncated ?? false,
             // The clip's link, in the context's header (`composeUserContent`): what Rust reads to
             // refuse it at the send, to name the answer's sources, and to take it out of the kept
-            // conversation when it is hidden — without it, hiding the clip left its text in ⌘Y (the
+            // conversation when it is hidden, without it, hiding the clip left its text in ⌘Y (the
             // bug hunt). Rust takes the link out of what the provider is sent.
             contextClipId: attached?.kind === 'clip' ? attached.id : null,
             contextVault: attached?.kind === 'vault' ? attached.vaultRef ?? null : null,
             attachments: fitted,
           });
           // A rejection is already on the thread (`useAsk.send` renders it), and the card draws
-          // the thread — so from here the card only has to say it is no longer sending.
+          // the thread, so from here the card only has to say it is no longer sending.
           update(seq, (current) => ({ ...current, stage: 'asked' }));
         } catch (err) {
           block(seq, `Could not ask: ${errorMessage(err)}`);
@@ -877,7 +877,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
   );
 
   /**
-   * A chip on the composing card — opening one if none is up — and the field kept, selected, as its
+   * A chip on the composing card, opening one if none is up, and the field kept, selected, as its
    * question (`keep`), or emptied for one.
    */
   const attachTarget = useCallback(
@@ -923,7 +923,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         opts.notify(decision.why);
         return;
       }
-      // ↵ never sends: whatever is typed — a question too — is kept as the card's question (I5).
+      // ↵ never sends: whatever is typed, a question too, is kept as the card's question (I5).
       // Not a path: it is where a file was found (Ask about this on a file's actions), never a question.
       attachTarget(row, opts.fieldText.trim() !== '' && !looksLikePath(opts.fieldText));
     },
@@ -1012,7 +1012,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
   const activateAskRow = useCallback(
     (row: Extract<Row, { type: 'ask' }>, moved: boolean) => {
       const opts = optionsRef.current;
-      // The Ask row is last, but it is also the *only* row while nothing else has matched — and
+      // The Ask row is last, but it is also the *only* row while nothing else has matched, and
       // the sources land at different times, so for a moment after a keystroke it can be under
       // a cursor nobody moved, with the calculator's answer a debounce away. ↵ there is not a
       // choice of this row, and a choice of this row is the only ↵ that may ask.
@@ -1033,7 +1033,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
   );
 
   /**
-   * The verb on what it works on — once more with `viaModel` after the user said yes to a model
+   * The verb on what it works on, once more with `viaModel` after the user said yes to a model
    * making a translation this Mac cannot (the offer on a blocked card).
    */
   const startVerb = useCallback(
@@ -1059,7 +1059,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
 
       void (async () => {
         try {
-          // The saved choice, as an ask sends it — and a translation with none still goes, to be
+          // The saved choice, as an ask sends it, and a translation with none still goes, to be
           // done on this Mac if Rust can (`onDevice`). With Ask off nothing reads the catalogue,
           // which Rust refuses then.
           let choice: ModelChoice | null = null;
@@ -1172,8 +1172,8 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     return handoff;
   }, [releaseThread]);
 
-  // The card answers what is in the field. The field changing — a character typed, ⌫, the field
-  // emptied by a tab switch or a hide — means it no longer does. Except while the Ask tab is
+  // The card answers what is in the field. The field changing, a character typed, ⌫, the field
+  // emptied by a tab switch or a hide, means it no longer does. Except while the Ask tab is
   // taking the thread: that switch empties the field too, and it must not stop the answer. And
   // except a composing card, whose question the field is: typing is how it is asked.
   useEffect(() => {
@@ -1182,7 +1182,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     if (options.fieldText !== current.fieldText) dismiss();
   }, [dismiss, options.fieldText]);
 
-  // A handover the Ask tab never took — it failed to draw, or the user left it first — is not
+  // A handover the Ask tab never took, it failed to draw, or the user left it first, is not
   // left streaming out of sight. Keyed on the handover starting as well as on the tab: a ⌘J whose
   // host never reached the tab is the same case as one the user walked away from.
   const handingOff = card?.handingOff === true;
@@ -1190,12 +1190,12 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     if (handingOff && !options.onAskTab) dismiss();
   }, [dismiss, handingOff, options.onAskTab]);
 
-  // The hub's reset on a hide (`surface:hidden`) — the field is emptied there too, which the
+  // The hub's reset on a hide (`surface:hidden`), the field is emptied there too, which the
   // effect above would answer, but a card is cleared by name rather than as a side effect of
   // something else: a hidden panel must never be streaming into a card nobody can see, nor keep
-  // chips — a selection among them — for whoever opens it next.
+  // chips, a selection among them, for whoever opens it next.
   //
-  // And a show — a new opening, with or without a hide before it (`useSelection`) — takes a
+  // And a show, a new opening, with or without a hide before it (`useSelection`), takes a
   // selection chip off a composing card (the bug hunt's #10): it was the last app's selection, and
   // the row now offers this opening's.
   useEffect(() => {
@@ -1289,7 +1289,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         return true;
       }
       if (event.key === 'Enter' && plain) {
-        // A path in the field is somewhere to go — the user is finding a file to attach — so ↵
+        // A path in the field is somewhere to go, the user is finding a file to attach, so ↵
         // is that row's, as it is with no card (`files/`), and nothing is sent: not the path as a
         // question, and not the chips with it.
         if (looksLikePath(opts.fieldText)) return false;
@@ -1334,7 +1334,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       const body = bodyRef.current;
 
       // The link question, while it is up, has the keyboard: ⎋ closes it (the card stays), and
-      // ↵ does nothing — not paste the answer behind it, and not open the link unread. Its
+      // ↵ does nothing, not paste the answer behind it, and not open the link unread. Its
       // buttons are clicked; everything else is left alone.
       if (pendingLinkRef.current !== null) {
         if (event.key === 'Escape' || event.key === 'Enter') {
@@ -1398,7 +1398,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
 
       if (isAskChord(event)) {
         event.preventDefault();
-        // The row it left out, asked for by name: the same question again, with it this time —
+        // The row it left out, asked for by name: the same question again, with it this time,
         // and with the chips it was asked with, if any.
         if (current.offered !== null) {
           if (current.chips.length > 0) {
@@ -1412,7 +1412,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
       }
 
       if (commandLetter(event, 'KeyC')) {
-        // Text selected in the field or in the answer is the user copying *that* — the rule
+        // Text selected in the field or in the answer is the user copying *that*, the rule
         // Ask's own ⌘C follows.
         const field = document.activeElement;
         const fieldSelection =
@@ -1439,7 +1439,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         event.preventDefault();
         if (current.verb !== null) {
           // Rust built a verb's prompt from its source, so the thread holds the answer and not
-          // the question — there is nothing coherent for the Ask tab to follow up on.
+          // the question, there is nothing coherent for the Ask tab to follow up on.
           opts.notify(`A ${current.verb.title.toLowerCase()} stays on this card: ↵ pastes it, ⌘C keeps it as a clip.`);
           return true;
         }
@@ -1489,7 +1489,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
         event.preventDefault();
         return true;
       }
-      // Everything else — typing above all — is the field's, and typing dismisses the card.
+      // Everything else, typing above all, is the field's, and typing dismisses the card.
       return false;
     },
     [acceptOffer, ask, dismiss, keepAsClip, makeChip, onComposingKeyDown, openDoor, release],
@@ -1504,7 +1504,7 @@ export function useFieldAsk(options: FieldAskOptions): UseFieldAsk {
     return {
       copy,
       // Ask's step before a link opens (`LinkConfirm`): the address whole, then Open, Copy or
-      // Cancel. `open` is `OsLink`'s — `openExternal`, so Rust's `open_url` and its scheme
+      // Cancel. `open` is `OsLink`'s: `openExternal`, so Rust's `open_url` and its scheme
       // allowlist are the last word, as in the Ask tab.
       confirm: (url, open) => setPendingLink({ url, open }),
       refused: (_url, reason) =>

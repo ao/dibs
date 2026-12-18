@@ -1,6 +1,6 @@
 /**
  * The queue a family's commands are sent through (`inTurn.ts`) goes on whatever the command before
- * did — answered, refused, threw — and never sends the next one before this one's own answer, however
+ * did, answered, refused, threw, and never sends the next one before this one's own answer, however
  * long it takes. A caller left waiting a minute is told its command may still finish.
  *
  * ff2's first version gave up on a command after a minute and sent the next while Rust was still
@@ -12,7 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { commandQueue, STILL_RUNNING, StillRunning, UNANSWERED_AFTER_MS } from './inTurn';
 
-/** A command whose answer the test gives, when it likes — or never. */
+/** A command whose answer the test gives, when it likes, or never. */
 function held<T>(): { send: () => Promise<T>; sent: () => boolean; answer: (value: T) => void; refuse: (reason: unknown) => void } {
   let sent = false;
   let answer: (value: T) => void = () => {};

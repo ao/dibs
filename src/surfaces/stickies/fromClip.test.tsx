@@ -1,10 +1,10 @@
 /**
  * "Make a note" and "Make a sticky" on a clip, as the hub runs them: the verb's view, the note
- * made of the clip, where it opens, the toast that names it and its Undo — once per ↵, and never
+ * made of the clip, where it opens, the toast that names it and its Undo, once per ↵, and never
  * on ⌘Z.
  *
- * What Rust decides — which clips are offered (never a hidden one), what the note holds, the
- * refusals — is asserted in `src-tauri/src/stickies/from_clip.rs`.
+ * What Rust decides, which clips are offered (never a hidden one), what the note holds, the
+ * refusals, is asserted in `src-tauri/src/stickies/from_clip.rs`.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
@@ -88,7 +88,7 @@ describe('Make a note', () => {
     await runVerb(user, 'note.fromClip', 'Make a note', NOTE_FROM_CLIP_VIEW);
     const body = (await screen.findByLabelText('Note')) as HTMLTextAreaElement;
     const undo = await waitFor(() => within(toast() as HTMLElement).getByRole('button', { name: 'Undo' }));
-    await user.type(body, ' — and the car');
+    await user.type(body, ' \u2014 and the car');
     await user.click(undo);
     await waitFor(() => expect(toast()).toHaveTextContent('was changed after it was made, so Undo left it'));
     expect(fake.notes).toHaveLength(1);
@@ -113,7 +113,7 @@ describe('Make a sticky', () => {
     expect(fake.notes).toHaveLength(0);
   });
 
-  /** Bug class 3: the toast's Undo is a button only — ⌘Z is still the clips' undo-delete. */
+  /** Bug class 3: the toast's Undo is a button only: ⌘Z is still the clips' undo-delete. */
   it('leaves ⌘Z to the clips: a delete before it is what ⌘Z puts back, and the sticky stays', async () => {
     const user = await renderHub();
     await user.keyboard('{ArrowDown}');
@@ -187,7 +187,7 @@ describe('once per ↵', () => {
   });
 
   /**
-   * The toast's Undo, activated twice before the first has answered — a double-click the toast
+   * The toast's Undo, activated twice before the first has answered, a double-click the toast
    * itself did not swallow, or two toasts' worth of the same action: one delete.
    */
   it('undoes once for two activations of the same Undo', async () => {

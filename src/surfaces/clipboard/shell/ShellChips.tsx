@@ -1,9 +1,9 @@
 /**
- * The `!` scope's chips in the search row — the scope itself, what is piped in, and the folder —
+ * The `!` scope's chips in the search row, the scope itself, what is piped in, and the folder,
  * and its hints in the footer.
  *
  * The chip is the only sign that ↵ will *run* something rather than paste a clip, so it is drawn
- * where the eye already is, at the start of the field, and it reads `!` — the key that made it.
+ * where the eye already is, at the start of the field, and it reads `!`, the key that made it.
  */
 import type { ShellCwd } from '@dibs/api';
 import type { StdinSource } from './runs';
@@ -42,7 +42,7 @@ export function CwdChip({ cwd }: { readonly cwd: ShellCwd }) {
   );
 }
 
-/** The footer's keys for the selected row — only ones that row can use (AGENTS.md §1.1). */
+/** The footer's keys for the selected row, only ones that row can use (AGENTS.md §1.1). */
 export function ShellHints({ row }: { readonly row: ShellRow | undefined }) {
   if (row === undefined) return null;
   const hint = (keys: string, what: string) => (

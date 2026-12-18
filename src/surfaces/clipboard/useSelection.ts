@@ -5,8 +5,8 @@
  * ## One read per opening, and it is this one
  *
  * Rust reads the frontmost application's selection once per opening of the panel, behind Ask's
- * gates, and only while the panel is on screen (`ask_selection`). The hub starts that read —
- * `fresh: true` — on **every** show, whatever scope the panel opens onto, and hands the answer to
+ * gates, and only while the panel is on screen (`ask_selection`). The hub starts that read,
+ * `fresh: true`, on **every** show, whatever scope the panel opens onto, and hands the answer to
  * the Ask tab's chip as well (`AskSurface`'s `selection`), so an opening has exactly one read.
  * Nothing re-reads it within an opening: a re-read per keystroke or per tab switch would ask
  * another application a question whose answer cannot have changed.
@@ -14,8 +14,8 @@
  * Every show, not every show that followed a hide: the user clicks into another app and the
  * hotkey brings the panel back, and Rust shows it again with no `surface:hidden` between. Treating
  * that as "the same opening" kept the first app's selection on the row, one ↵ from being attached
- * to a question about the second. So a show drops what was held at once — nothing stale can be
- * attached while the new read is on its way — and the answer replaces it.
+ * to a question about the second. So a show drops what was held at once, nothing stale can be
+ * attached while the new read is on its way, and the answer replaces it.
  *
  * A mount is not an opening: the panel is created hidden at launch and kept warm, so nothing was
  * selected *for* it. With Ask off nothing is read; turned on mid-opening, the read happens then.
@@ -25,8 +25,8 @@
  *
  * ## And why it is dropped on hide
  *
- * A paragraph selected an hour ago and still on the row would be offered — and, one ↵ later,
- * attached — to a question about something else. The hide is when it stops being "what I was just
+ * A paragraph selected an hour ago and still on the row would be offered, and, one ↵ later,
+ * attached, to a question about something else. The hide is when it stops being "what I was just
  * looking at", so the row goes with it; an answer that lands after the hide is dropped too.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -40,7 +40,7 @@ export function selectionReadable(aiEnabled: boolean, settings: Readonly<Record<
 }
 
 /**
- * `aiEnabled`: Ask's switch — off reads nothing and drops what was read, as everything of Ask's
+ * `aiEnabled`: Ask's switch, off reads nothing and drops what was read, as everything of Ask's
  * goes; `settings`, for the row's own switch and a paused capture (`selectionReadable`).
  */
 export function useSelection(aiEnabled: boolean, settings: Readonly<Record<string, unknown>> = {}): AskSelection | null {

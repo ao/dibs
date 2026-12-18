@@ -4,7 +4,7 @@
  * ## Layout
  *
  * Two lines in a row half again as tall as the others. The first is the question as Rust read it,
- * left and muted, and the answer, right and emphasised — `100 USD → AED  ·  367.25 AED`. The
+ * left and muted, and the answer, right and emphasised: `100 USD → AED  ·  367.25 AED`. The
  * second is the subtitle, which is never optional: it says what was assumed (`PST read as
  * Pacific time (PDT on that day)`, `$ read as USD`) and where the answer came from (`Rates 27 Oct
  * · Frankfurter`). One line could not hold both halves and the subtitle; dropping the subtitle
@@ -15,11 +15,11 @@
  *
  * ## What the keys do
  *
- * - **↵ pastes the value** where the user was typing, like a clip (`paste_answer`) — the
+ * - **↵ pastes the value** where the user was typing, like a clip (`paste_answer`), the
  *   design's G1. The value is the paste form, not the row: `367.25`, not `367.25 AED`.
  * - **⌘C copies it**, and leaves the panel open.
  * - On the "Turn on live answers" row, ↵ turns `answers.live` on; the answer follows.
- * - On a row still fetching, neither does anything yet, and the footer offers neither — a hint
+ * - On a row still fetching, neither does anything yet, and the footer offers neither, a hint
  *   for a key that does nothing is AGENTS.md §1.1's first defect.
  */
 import type { Answer, AnswerKind } from '@dibs/api';
@@ -71,7 +71,7 @@ export function answerEnterHint(answer: Answer): string | null {
  * Whether the answer row starts with the cursor on it.
  *
  * Only for a strong match: an answer that is not a city still being typed (`fetchOnEnter`, as
- * `weather man` is), and no clip in the list that contains the query — `3pm pst` is a question
+ * `weather man` is), and no clip in the list that contains the query: `3pm pst` is a question
  * and also what a copied invite says. Otherwise the cursor starts on the first row below, and the
  * answer is still there, one ↑ away (the re-check, 2026-10-27).
  */
@@ -81,17 +81,17 @@ export function answerTakesTheCursor(answer: Answer, query: string, clipTexts: r
   return needle === '' || !clipTexts.some((text) => text.toLowerCase().includes(needle));
 }
 
-/** Whether ⌘C on this row copies its value — only when there is one to copy. */
+/** Whether ⌘C on this row copies its value, only when there is one to copy. */
 export function canCopyAnswer(answer: Answer): boolean {
   return answerVerb(answer) === 'paste';
 }
 
 export interface AnswerActions {
-  /** Paste the answer to `query` — Rust works it out again and pastes only that. */
+  /** Paste the answer to `query`: Rust works it out again and pastes only that. */
   readonly paste: (query: string) => void;
-  /** ↵ on an offer: ask whether to turn live answers on — never turn them on outright. */
+  /** ↵ on an offer: ask whether to turn live answers on, never turn them on outright. */
   readonly turnOnLive: () => void;
-  /** Ask Rust to fetch this answer now — a forecast whose city may still be growing. */
+  /** Ask Rust to fetch this answer now, a forecast whose city may still be growing. */
   readonly fetch: () => void;
 }
 
@@ -114,7 +114,7 @@ export function activateAnswer(answer: Answer, actions: AnswerActions): void {
 
 /**
  * Whether `event` is ⌘C meant for the answer: the chord, a value to copy, and no text selected
- * in the field — a selection is what ⌘C copies when there is one, and taking that away would
+ * in the field, a selection is what ⌘C copies when there is one, and taking that away would
  * break the field's own copy.
  */
 export function isAnswerCopy(event: KeyboardEvent, answer: Answer, chord: (event: KeyboardEvent) => boolean): boolean {

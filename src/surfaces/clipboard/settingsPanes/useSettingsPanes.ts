@@ -5,7 +5,7 @@
  *
  * Rust reads the panes on a thread of its own at launch and keeps them in memory
  * (`settings_panes::SettingsPanes::warm`). This hook asks for the status when it mounts and when
- * the panel is shown (`surface:shown`) — which is when Rust checks whether the catalogue is stale —
+ * the panel is shown (`surface:shown`), which is when Rust checks whether the catalogue is stale,
  * and per settled keystroke asks `settings_panes_search`, which reads the snapshot only. While the
  * first build is still running the reply says `ready: false`, and the hook asks again a bounded
  * number of times so the rows appear when it lands.
@@ -13,7 +13,7 @@
  * ## Rows only for the text they answer
  *
  * `useShortcuts`' rule: a reply is drawn only while its text, scope and pane are the field's, so a
- * row from `disp` is never drawn — or opened — under `displ`.
+ * row from `disp` is never drawn, or opened, under `displ`.
  *
  * ## The keys' state is read from refs
  *
@@ -24,8 +24,8 @@
  * ## One open at a time
  *
  * ↵, a double-click and a held key all reach `activate`; a second press while the first open is
- * on its way does nothing (bug class 5). An open that fails says so where the user is looking —
- * the panel stays up, so the toast is seen (bug class 11) — and one that works hides the panel.
+ * on its way does nothing (bug class 5). An open that fails says so where the user is looking,
+ * the panel stays up, so the toast is seen (bug class 11), and one that works hides the panel.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { onDibsEvent } from '../../../ipc/events';
@@ -47,7 +47,7 @@ const DEBOUNCE_MS = 60;
 const RECHECK_MS = 250;
 const RECHECKS = 20;
 
-/** The one empty answer — a fresh `[]` per render would rebuild every memo that reads it. */
+/** The one empty answer: a fresh `[]` per render would rebuild every memo that reads it. */
 const NO_ROWS: readonly SettingsPaneRow[] = [];
 
 /** Where the rows are for: All, `@settings`, or nowhere (another tab, another chip). */
@@ -77,12 +77,12 @@ export interface UseSettingsPanesArgs {
 }
 
 export interface UseSettingsPanes {
-  /** The rows for the field's text now — empty while a reply for it is on its way. */
+  /** The rows for the field's text now, empty while a reply for it is on its way. */
   readonly rows: readonly SettingsPaneRow[];
   /** Whether a catalogue has been read (the last reply said so). */
   readonly ready: boolean;
   /**
-   * A reply for the field's text is still to come — on its way, or waiting for the first catalogue
+   * A reply for the field's text is still to come, on its way, or waiting for the first catalogue
    * to be read. While it is, ↵ on a cursor nobody moved waits (`ClipboardSurface`): the rows it
    * brings can outrank the one under the cursor (`display` puts Displays above Sleep Displays).
    */
@@ -136,13 +136,13 @@ export function useSettingsPanes({ query, scope, enabled, enterScope, clearField
   const active = enabled && scope !== 'off';
   const pane = scope === 'scoped' ? (drilled?.id ?? null) : null;
 
-  // The chip went (another tab, ⌘1, a click on it): the pane goes with it — before the next key,
+  // The chip went (another tab, ⌘1, a click on it): the pane goes with it, before the next key,
   // so no handler finds a pane the list no longer shows.
   useLayoutEffect(() => {
     if (scope !== 'scoped' && drilledRef.current !== null) setDrilled(null);
   }, [scope, setDrilled]);
 
-  // The status: on mount, and each time the panel is shown — never on a keystroke.
+  // The status: on mount, and each time the panel is shown, never on a keystroke.
   useEffect(() => {
     if (!enabled) {
       setStatus(null);

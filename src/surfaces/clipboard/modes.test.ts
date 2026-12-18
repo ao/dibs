@@ -29,7 +29,7 @@ function digit(n: number, extra: Partial<Record<string, boolean>> = {}) {
 }
 
 describe('the scopes', () => {
-  it('are All, Clips, Launcher, Notes — one list and three filters on it', () => {
+  it('are All, Clips, Launcher, Notes, one list and three filters on it', () => {
     // The strip used to be Clips · Apps · Ask · Notes: three nouns and a *verb*, presented
     // as peers, which is what made the window read as four apps sharing a frame.
     expect(SCOPES).toEqual(['all', 'clips', 'apps', 'notes']);
@@ -40,8 +40,8 @@ describe('the scopes', () => {
   });
 
   it('does not make Ask a scope, because Ask is not a filter over the list', () => {
-    // The four scopes narrow one list. Ask is a pane of its own, so it is a *tab* — see
-    // `TABS` below — but never a value of `scopeFilter`.
+    // The four scopes narrow one list. Ask is a pane of its own, so it is a *tab*, see
+    // `TABS` below, but never a value of `scopeFilter`.
     expect(SCOPES).not.toContain('ask');
     expect(MODES).toContain('ask');
   });
@@ -67,7 +67,7 @@ describe('the tab strip', () => {
   it('leaves every digit above the tabs to the numeric paste shortcuts', () => {
     // Derived from `TABS.length` rather than written as 6, so adding a tab moves the
     // boundary here as well as in the keymap. Hardcoding it is what made an earlier version
-    // of this test fail when a mode was added — the assertion was about a number, not a rule.
+    // of this test fail when a mode was added, the assertion was about a number, not a rule.
     for (let n = NUMERIC_PASTE_FIRST_INDEX + 1; n <= 9; n += 1) {
       expect(modeForChord(digit(n))).toBeNull();
       // The same chord is still a paste chord, which is the half of the split that has to
@@ -92,7 +92,7 @@ describe('the tab strip', () => {
     }
   });
 
-  it('starts numeric pasting exactly where the tabs stop — at ⌘6', () => {
+  it('starts numeric pasting exactly where the tabs stop, at ⌘6', () => {
     expect(NUMERIC_PASTE_FIRST_INDEX).toBe(TABS.length);
     expect(NUMERIC_PASTE_FIRST_INDEX).toBe(5);
     const firstPasteDigit = NUMERIC_PASTE_FIRST_INDEX + 1;
@@ -121,7 +121,7 @@ describe('the tab strip', () => {
 describe('the scope filter', () => {
   it('turns a scope into the filter the row builder takes', () => {
     // `all` answering `null` is what lets `buildSections` treat "no filter" as a different
-    // *shape* of answer — what you kept, rather than a capped mixed search — rather than as
+    // *shape* of answer, what you kept, rather than a capped mixed search, rather than as
     // a fourth case to remember.
     expect(scopeFilter('all')).toBeNull();
     expect(scopeFilter('clips')).toBe('clips');

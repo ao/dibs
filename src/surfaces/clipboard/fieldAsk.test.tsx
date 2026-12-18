@@ -175,7 +175,7 @@ describe('the Ask row', () => {
     expect(callsTo('ask_send')).toHaveLength(0);
   });
 
-  it('does not ask on ↵ while it is only the row nobody moved to — and a late answer then gets ↵', async () => {
+  it('does not ask on ↵ while it is only the row nobody moved to, and a late answer then gets ↵', async () => {
     // A pasted calculation, before the calculator's answer has landed: the Ask row is the only
     // row for a moment, under the cursor. ↵ there must not send the question to a provider.
     aiOn();
@@ -214,7 +214,7 @@ describe('the Ask row', () => {
     expect(lastTurn().messages).toEqual([{ role: 'user', content: 'webhook' }]);
   });
 
-  it('leads, and asks on ↵, when forced with "? " and a word — which are not sent', async () => {
+  it('leads, and asks on ↵, when forced with "? " and a word, which are not sent', async () => {
     aiOn();
     const user = await renderAll();
     await typeQuery(user, '? webhook');
@@ -256,7 +256,7 @@ describe('the Ask row', () => {
 });
 
 describe('the Ask row with Ask AI off', () => {
-  it('opens the Ask tab’s card with the question waiting — exactly ⌘5 — and turns nothing on', async () => {
+  it('opens the Ask tab’s card with the question waiting, exactly ⌘5, and turns nothing on', async () => {
     const user = await renderAll();
     await typeQuery(user, 'webhook', ['clip', 'ask']);
     expect(askRow().textContent).toContain('off: opens Ask, sends nothing');
@@ -284,7 +284,7 @@ describe('the Ask row with Ask AI off', () => {
     await act(async () => {});
     expect(aiSwitchWrites()).toEqual([]);
     expect(callsTo('ask_send')).toHaveLength(0);
-    // A deliberate click still turns it on — the card's button is where the switch lives.
+    // A deliberate click still turns it on, the card's button is where the switch lives.
     fireEvent.click(turnOn, { detail: 1 });
     await waitFor(() => expect(aiSwitchWrites()).toEqual([true]));
   });
@@ -360,7 +360,7 @@ describe('everything in one list', () => {
 describe('⌘↵ from any row', () => {
   // From 0.3.0 ⌘↵ with only a row's own search in the field attaches it and sends nothing
   // (`askOrAttach.ts`, and the "ask or attach" block below), so a search like `webhook` no longer
-  // asks. These are the questions — the half of ⌘↵ that sends — and each is one the fake's search
+  // asks. These are the questions, the half of ⌘↵ that sends, and each is one the fake's search
   // still finds the row for.
   /** A clip a question can find: "what is this webhook for?" is a subsequence of it, not its phrase. */
   const WEBHOOK_Q = makeClip({ id: 'c4', previewText: 'what is this slack webhook url for? https://hooks.example/abc' });
@@ -405,9 +405,9 @@ describe('⌘↵ from any row', () => {
     expect(within(card()!).getByText(/characters/)).toBeInTheDocument();
   });
 
-  it('takes along, unasked, only a row plainly about the query — a name it covers', async () => {
+  it('takes along, unasked, only a row plainly about the query, a name it covers', async () => {
     aiOn();
-    // The question is not the clip's phrase — "what is the aws account id" occurs nowhere in it —
+    // The question is not the clip's phrase, "what is the aws account id" occurs nowhere in it,
     // but every word of the name the user gave it is in the question.
     const account = makeClip({ id: 'c3', previewText: 'what is the id? aws account id 1234-5678', meta: { label: 'AWS account ID' } });
     const user = await renderAll([account]);
@@ -490,7 +490,7 @@ describe('⌘↵ from any row', () => {
       title: 'Lighthouse',
       folder: 'Projects',
       heading: null,
-      snippet: 'what is lighthouse — the plan',
+      snippet: 'what is lighthouse \u2014 the plan',
       vaultId: { root: '/vault', device: '1', inode: '2' },
       modifiedMs: 1_793_059_200_000,
     };
@@ -553,7 +553,7 @@ describe('⌘↵ from any row', () => {
     expect(within(card()!).queryByText(/no text to send/)).toBeNull();
   });
 
-  it('with Ask AI off sends nothing and puts the cursor on the Ask row — wherever it is', async () => {
+  it('with Ask AI off sends nothing and puts the cursor on the Ask row, wherever it is', async () => {
     const user = await renderAll();
     await typeQuery(user, 'webhook', ['clip', 'ask']);
 
@@ -631,7 +631,7 @@ describe('who answers', () => {
 
   it('is never a fallback: a saved provider that cannot answer stops the question', async () => {
     aiOn();
-    // Chosen for Ask: OpenAI, which has no key. Anthropic has one — and must not be used instead.
+    // Chosen for Ask: OpenAI, which has no key. Anthropic has one, and must not be used instead.
     fake.settings['ai.defaultProvider'] = 'openai';
     fake.aiProviders = [
       ...fake.aiProviders,
@@ -685,7 +685,7 @@ describe('the answer card', () => {
     expect(rowTypes()).toEqual(['ask']);
   });
 
-  it('pastes with ↵ what the card showed — no comment, no definition, links with their address', async () => {
+  it('pastes with ↵ what the card showed, no comment, no definition, links with their address', async () => {
     aiOn();
     const user = await renderAll();
     await asked(user);
@@ -784,7 +784,7 @@ describe('the answer card', () => {
     );
   });
 
-  it('does not paste a stopped answer — Rust holds no finished answer for it', async () => {
+  it('does not paste a stopped answer: Rust holds no finished answer for it', async () => {
     aiOn();
     const user = await renderAll();
     await asked(user);
@@ -912,7 +912,7 @@ describe('the answer card', () => {
     expect(await within(card()!).findByText(/429: rate limited/)).toBeInTheDocument();
   });
 
-  it('never offers ↵ to paste an answer that failed part-way — ⌘C copies what is there', async () => {
+  it('never offers ↵ to paste an answer that failed part-way: ⌘C copies what is there', async () => {
     // A nit of the bug hunt: the footer said "↵ paste" over a cut-short or failed answer, which ↵
     // refuses ("Only a finished answer is pasted").
     aiOn();
@@ -952,7 +952,7 @@ describe('the answer card', () => {
     expect(callsTo('ask_send')).toHaveLength(0);
   });
 
-  it('opens the thread in the Ask tab with ⌘J — still arriving, and without the frontmost selection', async () => {
+  it('opens the thread in the Ask tab with ⌘J, still arriving, and without the frontmost selection', async () => {
     aiOn();
     // Something is selected in the frontmost app. Ask attaches that by default on an ordinary
     // arrival; a thread handed over from the card is not about it.
@@ -969,7 +969,7 @@ describe('the answer card', () => {
     await waitFor(() => expect(within(pane).getByText('what is the capital of france')).toBeInTheDocument());
     await waitFor(() => expect(within(pane).getByText('Par')).toBeInTheDocument());
     expect(callsTo('ask_cancel')).toHaveLength(0);
-    // Nothing read the selection for it — the handover is not an opening, and Ask reads none.
+    // Nothing read the selection for it, the handover is not an opening, and Ask reads none.
     expect(callsTo('ask_selection')).toHaveLength(0);
 
     delta('is.');
@@ -1062,8 +1062,8 @@ describe('the answer card', () => {
 });
 
 describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
-  // The owner's rule. ⌘↵ on a row whose own search is in the field attaches it — a chip on a
-  // composing card, the field emptied for the question — and sends nothing; ↵ with a question
+  // The owner's rule. ⌘↵ on a row whose own search is in the field attaches it, a chip on a
+  // composing card, the field emptied for the question, and sends nothing; ↵ with a question
   // sends it with the chips. `askOrAttach.test.ts` holds the judgement; these hold the window.
 
   function composing(): boolean {
@@ -1078,7 +1078,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
     await user.keyboard('{Meta>}{Enter}{/Meta}');
 
     await waitFor(() => expect(composing()).toBe(true));
-    // The search stays, selected: typing replaces it with the question (I1 — nothing typed is
+    // The search stays, selected: typing replaces it with the question (I1, nothing typed is
     // thrown away).
     expect(searchField().value).toBe('webhook');
     expect([searchField().selectionStart, searchField().selectionEnd]).toEqual([0, 'webhook'.length]);
@@ -1148,7 +1148,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
       title: 'Plan',
       folder: 'Projects',
       heading: null,
-      snippet: 'what is plan — project plan',
+      snippet: 'what is plan \u2014 project plan',
       vaultId,
       modifiedMs: 1_793_059_200_000,
     });
@@ -1195,7 +1195,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
 
   it('keeps a request typed before ⌘↵ as the question, with the row attached, and sends it only on ↵ (I1)', async () => {
     // The integration hunt's I1, a regression from 0.2.1: "convert to json" is not a question by
-    // the rule, so ⌘↵ attached the row — and emptied the field, throwing the request away.
+    // the rule, so ⌘↵ attached the row, and emptied the field, throwing the request away.
     aiOn();
     const INVOICE = makeClip({ id: 'c9', previewText: 'convert this invoice to json: total 12, due friday' });
     const user = await renderAll([INVOICE]);
@@ -1218,7 +1218,7 @@ describe('⌘↵ ask or attach (0.3.0): nothing is sent until ↵', () => {
   });
 
   it('drops a chip whose clip was hidden after ⌘↵ before the question goes, and says so on it (#2)', async () => {
-    // The bug hunt's #2: the chip's text was read once, at ⌘↵, and sent as read — so a clip
+    // The bug hunt's #2: the chip's text was read once, at ⌘↵, and sent as read, so a clip
     // hidden in between (⌥S on the row under the cursor, which a composing card leaves to the
     // list) went to the provider anyway. Every chip is read again at ↵.
     aiOn();

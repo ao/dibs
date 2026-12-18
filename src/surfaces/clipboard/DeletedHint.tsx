@@ -1,5 +1,5 @@
 /**
- * "⌘Z put back 3 deleted" — the footer's reminder that the delete window holds something
+ * "⌘Z put back 3 deleted", the footer's reminder that the delete window holds something
  * (`DIBS-M55` criterion 11). Not drawn when it holds nothing: a hint for a chord that would
  * only answer "nothing to put back" is the hint §1.1 says not to draw.
  *

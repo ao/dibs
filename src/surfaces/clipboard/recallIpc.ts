@@ -6,7 +6,7 @@
  * Through `src/ipc/client`'s `invoke` like every other surface (`cargo test --test architecture`
  * enforces it). The wire types are written here rather than generated: they are four small
  * shapes around the generated `Clip` and `VaultHit`, and `src-tauri/src/recall/hybrid.rs` is
- * their source — `SemanticResults`, `SemanticMatch`, `Why`, serialised camelCase.
+ * their source: `SemanticResults`, `SemanticMatch`, `Why`, serialised camelCase.
  */
 import type { Clip } from '@dibs/api';
 import type { VaultHit } from '@dibs/api/generated/VaultHit';
@@ -23,7 +23,7 @@ export interface SemanticMatch {
 
 export interface SemanticResults {
   readonly matches: readonly SemanticMatch[];
-  /** The date and app words the query named, as written — `["yesterday", "from Slack"]`. */
+  /** The date and app words the query named, as written: `["yesterday", "from Slack"]`. */
   readonly filters: readonly string[];
   /**
    * Vault notes the query means, one each at its best passage, as the vault's own rows

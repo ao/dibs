@@ -1,6 +1,6 @@
 /**
  * One test per `SettingKind`. These are the seven branches every shipped
- * setting — and the ~60 that parity needs — is drawn by, so a break here is a
+ * setting, and the ~60 that parity needs, is drawn by, so a break here is a
  * break in most of the window.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -76,7 +76,7 @@ describe('int', () => {
     expect(onChange).toHaveBeenCalledWith(600);
   });
 
-  it('does not clamp out-of-range input — the backend owns the range', async () => {
+  it('does not clamp out-of-range input, the backend owns the range', async () => {
     const { onChange, user } = renderControl(def('appearance.previewWidth'), 450);
     const field = screen.getByRole('spinbutton');
     await user.clear(field);
@@ -103,18 +103,18 @@ describe('int', () => {
   it('offers the shipped limit as a suggestion rather than writing it', async () => {
     // `maxTotalBytes` ships a limit (2 GiB), and unticking used to write it at once.
     // Against a budget that now counts the disk, that write could remove clips on the
-    // next copy with no question asked (the verifier, 2026-10-14) — so it behaves
+    // next copy with no question asked (the verifier, 2026-10-14), so it behaves
     // like the others: the field opens, the shipped limit is its placeholder, and
     // nothing is written until a number is committed.
     const { onChange, user } = renderControl(def('clipboard.maxTotalBytes'), 0);
     await user.click(screen.getByRole('checkbox', { name: 'No limit' }));
     expect(onChange).not.toHaveBeenCalled();
-    // In bytes, because the field takes bytes — and in the units Settings shows under
+    // In bytes, because the field takes bytes, and in the units Settings shows under
     // it, because a bare ten-digit number reads as nothing (the verifier, round 3).
     expect(screen.getByRole('spinbutton')).toHaveAttribute('placeholder', '2147483648 = 2 GiB');
   });
 
-  // Where the shipped default IS "no limit", there is no limit to restore — and the
+  // Where the shipped default IS "no limit", there is no limit to restore, and the
   // fallback used to be `Math.max(min, 1)`. Unticking "No limit" on "Remove items
   // older than (days)" wrote 1, so the next capture purged every unpinned clip older
   // than a day; on "Number of items to keep", once its default became unlimited, it
@@ -144,7 +144,7 @@ describe('int', () => {
     '%s: unticking and then ticking "No limit" again returns to no limit, writing nothing',
     async (key) => {
       // The click on the checkbox used to blur the field first: the blur committed the
-      // empty field, which re-ticked the box, and then the click un-ticked it again —
+      // empty field, which re-ticked the box, and then the click un-ticked it again,
       // a checkbox that could not be ticked (AGENTS.md §1.1, the verifier's finding).
       const { onChange, user } = renderControl(def(key), 0);
       await user.click(screen.getByRole('checkbox', { name: 'No limit' }));
@@ -160,7 +160,7 @@ describe('int', () => {
 
   it('from the keyboard, Tab to "No limit" and Space ticks it again, writing nothing', async () => {
     // Tabbing from the open, empty field to its own checkbox used to blur the field,
-    // which put it back to "No limit" — so the box was ticked by the time it had focus
+    // which put it back to "No limit", so the box was ticked by the time it had focus
     // and Space opened the field again: the keyboard path undid itself (the verifier,
     // round 3). Moving between the field and its own box is one control.
     const { onChange, user } = renderControl(def('clipboard.purgeAfterDays'), 0);
@@ -228,7 +228,7 @@ describe('enum', () => {
   });
 
   it('falls back to a popup once the segments would not fit', async () => {
-    // Five variants — `appearance.popupAt` is the schema's widest enum.
+    // Five variants: `appearance.popupAt` is the schema's widest enum.
     const { onChange, user } = renderControl(def('appearance.popupAt'), 'lastPosition');
     const select = screen.getByRole('combobox', { name: 'Show window at' });
     expect(select).toHaveValue('lastPosition');
@@ -426,7 +426,7 @@ describe('color', () => {
   });
 
   // Dismissing the hub hides the panel rather than unmounting it (`close` calls
-  // `hide_surface` and nothing else), so the unmount save above never runs — and
+  // `hide_surface` and nothing else), so the unmount save above never runs, and
   // a hidden WKWebView may throttle the settle timer. Hiding the page is a save.
   it('saves a drag still settling when the page is hidden', () => {
     vi.useFakeTimers();
@@ -483,7 +483,7 @@ describe('color', () => {
 
 /**
  * Every text-shaped control commits on ↵, and ↵ is what accepts a candidate in Japanese,
- * Chinese and Korean input — so the first candidate a user accepted in a settings field
+ * Chinese and Korean input, so the first candidate a user accepted in a settings field
  * used to commit the setting with the composition still in it.
  *
  * Each field is sent the accepting ↵ in both shapes it arrives in (mid-composition, and
@@ -514,7 +514,7 @@ describe('a composition in a field that commits on ↵', () => {
   });
 
   it('int: commits on the user’s ↵, not the input method’s', async () => {
-    // Full-width digits are composed, and WebKit lets an input method into a number field —
+    // Full-width digits are composed, and WebKit lets an input method into a number field,
     // only `PasswordInputType` turns them off.
     const { onChange, user } = renderControl(def('appearance.previewWidth'), 450);
     const field = screen.getByRole('spinbutton');
@@ -562,8 +562,8 @@ describe('a composition in a field that commits on ↵', () => {
  * Each text-shaped control keeps a draft of what is typed and follows the stored value when it
  * changes. It followed it in `useEffect`, and React runs a commit's passive effects in a later
  * task than the commit (it yields to paint first), so on a field drawn by an update React
- * scheduled — Settings draws its rows once Rust's values arrive, Bedrock's profile field once
- * the providers are listed — an edit made in that task was put back to the stored value by the
+ * scheduled, Settings draws its rows once Rust's values arrive, Bedrock's profile field once
+ * the providers are listed, an edit made in that task was put back to the stored value by the
  * mount's own effect. That was the flake in `AiProviders.test.tsx`'s "saves a profile typed into
  * its row", which saved `defaultexample1`.
  *

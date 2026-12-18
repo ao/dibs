@@ -1,14 +1,14 @@
 /**
- * The tour: first a card, "Turn on what you use" (`FirstRunChoices`) — the clipboard, and a switch
- * each for launching apps, Ask AI, files and Stickies — then eleven chords, and you press them.
- * ⌘5, Ask, is one of them whether or not Ask AI is on — with it off, the tab opens the card that
+ * The tour: first a card, "Turn on what you use" (`FirstRunChoices`), the clipboard, and a switch
+ * each for launching apps, Ask AI, files and Stickies, then eleven chords, and you press them.
+ * ⌘5, Ask, is one of them whether or not Ask AI is on, with it off, the tab opens the card that
  * turns it on, so the step can always be ticked.
  *
  * ## Why it is not a carousel
  *
  * The thing being taught is muscle memory. A slideshow of screenshots with dots at
- * the bottom teaches recognition — you can finish one and still not know how to open
- * the app — and it is also the single most-copied onboarding pattern there is. So this
+ * the bottom teaches recognition, you can finish one and still not know how to open
+ * the app, and it is also the single most-copied onboarding pattern there is. So this
  * is a **list of chords you actually press**, and pressing one ticks it off. That is
  * the whole mechanic: the tour is complete when your fingers have done it once.
  *
@@ -52,7 +52,7 @@ export interface TourPaneProps {
   readonly onDone: () => void;
   /** Go to Permissions, which is where the tour sends you next. */
   readonly onShowPermissions: () => void;
-  /** Told once, when the pane is first drawn rather than held — see `SettingsSurface.onTourShown`. */
+  /** Told once, when the pane is first drawn rather than held, see `SettingsSurface.onTourShown`. */
   readonly onShown?: () => void;
   /** The first-run card's switches and their one setter (`FirstRunChoices`); no card without it. */
   readonly choices?: FirstRunChoicesProps;
@@ -86,7 +86,7 @@ const TAB_LESSONS: Record<Mode, string> = {
   apps: 'Start typing to launch an application.',
   notes: 'Write something down. It saves itself.',
   // True whether or not Ask AI is on: with it off, ⌘5 opens the card that turns it on. How it
-  // stands on this Mac — Apple's model answering, or what is in the way — is drawn from Rust's own
+  // stands on this Mac, Apple's model answering, or what is in the way, is drawn from Rust's own
   // words (`OnDeviceReadView`) under the first-run card's Ask AI switch, or under this step when
   // no card is drawn; "using your own key" stopped being the whole truth when Apple's on-device
   // model arrived in 0.3.0.
@@ -100,14 +100,14 @@ function asAccelerator(value: unknown, fallback: string): string {
 export function TourPane({ values, onDone, onShowPermissions, onShown, choices, onDevice }: TourPaneProps) {
   /** Step ids the user has pressed. */
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
-  // Read for the sync line only: what sync is on this Mac — Ready, off, sending, or too old a macOS
+  // Read for the sync line only: what sync is on this Mac: Ready, off, sending, or too old a macOS
   // (providers.md R7).
   const [syncStatus] = useSyncStatus();
   const syncLine = tourSyncLine(syncStatus);
 
   // NOTE: this pane deliberately writes **no** setting.
   //
-  // `general.showTourOnLaunch` is spent by the code that acts on it — `lib.rs`, at the
+  // `general.showTourOnLaunch` is spent by the code that acts on it: `lib.rs`, at the
   // moment it decides to put the tour in front of someone unasked. Two earlier
   // arrangements were wrong:
   //
@@ -116,22 +116,22 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
   //    every launch forever.
   // 2. Clearing it on *mount* here looked right and was worse: the sidebar's first
   //    section is Tour, so opening Settings to any pane mounts this component for one
-  //    render before the requested pane resolves — silently disabling the tour for
+  //    render before the requested pane resolves, silently disabling the tour for
   //    someone who only wanted to change a preference.
   //
   // The launch flag belongs to the launch path, so this pane no longer takes a `set`
-  // prop at all — the type is now what stops the mistake from being made a third time.
+  // prop at all, the type is now what stops the mistake from being made a third time.
   // What it does take is `onShown`, which the hub passes only while the first-run Tour it
   // took from Rust is waiting to be acknowledged: telling the hub "I am on screen" is not
   // a write, and the hub's `tour_shown` is where the flag is spent.
   //
   // Told when the pane is first drawn, not when it mounts: mounted, it is held until Apple's
   // model's state is known (the module comment), and a Tour acknowledged while held would spend
-  // the flag on a pane nobody had seen — or on one that then failed to draw, which the hub's
+  // the flag on a pane nobody had seen, or on one that then failed to draw, which the hub's
   // error boundary otherwise leaves unacknowledged so that it is offered again. A held pane is
   // released once and never held again, so this is still once.
   //
-  // The first-run card (`choices`) does write — but only on a press of one of its switches,
+  // The first-run card (`choices`) does write, but only on a press of one of its switches,
   // through a setter whose key is a `FirstRunKey`, so it cannot write on mount and cannot be
   // handed this pane's own flag.
   const shownRef = useRef(onShown);
@@ -142,7 +142,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
 
   const groups = useMemo<readonly Group[]>(() => {
     const openHub = asAccelerator(values['hotkey.surface.clipboard'], 'CmdOrCtrl+Ctrl+V');
-    // On unless switched off — the setting ships on, and an install that has never
+    // On unless switched off: the setting ships on, and an install that has never
     // stored it is on.
     const doubleTap = values['hotkey.doubleTapCommand'] !== false;
     const pin = asAccelerator(values['hotkey.pin'], 'Alt+P');
@@ -161,7 +161,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
             id: 'open',
             accelerator: openHub,
             // The habit worth forming is the double-tap: no stretch, and no application's
-            // shortcut. The chord is named as the way that always works — before
+            // shortcut. The chord is named as the way that always works, before
             // Accessibility is granted, and in a password field, where the taps are not
             // seen. Ticking the step still means pressing the chord: a tour step is ticked
             // by a keydown inside the window, and a tap of ⌘ alone is not one.
@@ -182,7 +182,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
         //
         // Ask is ⌘5 for everyone. It used to be a separate step drawn only while Ask AI was on,
         // because nothing then opened Ask with it off; the tab now opens the card that turns
-        // it on, so the step is true — and can be ticked — on every install.
+        // it on, so the step is true, and can be ticked, on every install.
         steps: TABS.map((tab, index) => ({
           id: tab,
           accelerator: `Cmd+${index + 1}`,
@@ -195,8 +195,8 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
           {
             id: 'actions',
             accelerator: 'Right',
-            // No count. This said "Twenty-three" — the built-in transforms when it was
-            // written — and was wrong by 0.1.9 twice over: the registry had 28 clip verbs, and
+            // No count. This said "Twenty-three", the built-in transforms when it was
+            // written, and was wrong by 0.1.9 twice over: the registry had 28 clip verbs, and
             // `→` never shows them all, because each applies to some kinds of clip and not
             // others (fifteen for a URL, twelve for plain text). A number here is a number
             // that goes stale with the next verb, and nothing would fail when it did.
@@ -252,7 +252,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      // A composition owns the bare keys but not a ⌘ or ⌥ chord — the same rule the
+      // A composition owns the bare keys but not a ⌘ or ⌥ chord, the same rule the
       // panel's keymaps follow, and the reason ⌥N registers here. The shared predicate
       // rather than a copy of it: the copy that lived here read only `isComposing`, so the
       // ⎋ WebKit delivers after `compositionend` ticked the ⎋ row.
@@ -294,7 +294,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [chords]);
 
-  // Just closes. The flag was spent on mount — see above — so this button no longer has
+  // Just closes. The flag was spent on mount, see above, so this button no longer has
   // to be the one route out for the setting to be written.
   const finish = onDone;
 
@@ -326,7 +326,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
               >
                 <kbd className="dibs-tour-chord">{formatAccelerator(step.accelerator)}</kbd>
                 {step.id === 'ask' && choices === undefined ? (
-                  // The real state under the lesson, read from Rust (`onDevice`) — here only when
+                  // The real state under the lesson, read from Rust (`onDevice`), here only when
                   // the card, which draws it under its Ask AI switch, is not.
                   <div className="dibs-tour-label">
                     <span>{step.label}</span>
@@ -357,7 +357,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
       </div>
 
       {/* `aria-live` rather than `role="status"`: the progress is worth announcing, but
-          claiming the `status` role would make this the surface's status region — and
+          claiming the `status` role would make this the surface's status region, and
           the one that matters is the "could not load settings" message, which a reader
           must not have to hunt for behind a tour's progress count. */}
       <p className="dibs-tour-count" aria-live="polite">
@@ -382,7 +382,7 @@ export function TourPane({ values, onDone, onShowPermissions, onShown, choices, 
 
       {/* The owner's ruling 1: sync is on and ready, and says what that means before anything
           could leave the Mac (FX-S2), and which way the code goes (the final hunt's item 15). Not
-          a step — nothing to press. On macOS 13 sync stays off (providers.md R7); off, or already
+          a step, nothing to press. On macOS 13 sync stays off (providers.md R7); off, or already
           sending, it says that instead: the tour opens again long after the first run; and
           nothing until the status is read (`tourSyncLine`). */}
       {syncLine !== null && (

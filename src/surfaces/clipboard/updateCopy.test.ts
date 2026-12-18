@@ -3,8 +3,8 @@
  *
  * Two rules carry most of the weight and each has a test that would fail without it:
  *
- * 1. **A failed automatic check never produces a banner.** Every check fails today — the
- *    releases repository does not exist, so the server answers 404 — and a banner for that
+ * 1. **A failed automatic check never produces a banner.** Every check fails today, the
+ *    releases repository does not exist, so the server answers 404, and a banner for that
  *    would greet every tester on every launch with an error they cannot act on.
  * 2. **"Nothing was changed" is only said when Rust says the bundle is intact.**
  */
@@ -125,7 +125,7 @@ describe('the banner', () => {
   it('draws no Restart button for a copy that cannot replace itself, and says why', () => {
     // §1.1: a control that cannot work must not be drawn. This used to be "the `tauri dev`
     // case"; a debug binary is now a `developmentBuild` (tested below), so what is left here is
-    // a bare release binary, where installing would rename its directory away — and the
+    // a bare release binary, where installing would rename its directory away, and the
     // sentence no longer calls it a development build, because it is not one.
     const banner = bannerFor(status({ available: OFFER, installBlocker: 'notABundle' }));
     expect(banner?.actions).toEqual(['later']);

@@ -1,5 +1,5 @@
 /**
- * The Ask tab while Ask AI is off — which is how Dibs ships.
+ * The Ask tab while Ask AI is off, which is how Dibs ships.
  *
  * The tab is on screen either way, because "otherwise users don't know it's an option", and
  * this is what is behind it: what Ask does, what turning it on means, and the switch.
@@ -7,8 +7,8 @@
  * ## What this component deliberately cannot do
  *
  * Reach a provider, the network or the Keychain. It takes no handler but `onTurnOn`, and the one
- * thing it reads is Apple's on-device model's state (`useOnDeviceStatus`, `ask_on_device_status`)
- * — whether that model is on this Mac and switched on, which sends nothing and reads no key, and
+ * thing it reads is Apple's on-device model's state (`useOnDeviceStatus`, `ask_on_device_status`),
+ * whether that model is on this Mac and switched on, which sends nothing and reads no key, and
  * which Rust answers with Ask off by design. So "while the switch is off nothing is sent and no
  * key is read" stays true by construction rather than by care: `AskSurface`, which does all of
  * those, is not mounted until the switch is on (`ClipboardSurface`).
@@ -17,7 +17,7 @@
  *
  * From 0.3.0 Ask is on by itself wherever Apple's model can answer (the owner, 2026-10-28), so a
  * user who sees this card is on a Mac where it cannot yet: Apple Intelligence switched off, the
- * model downloading, an Intel Mac or an older macOS — or they switched Ask off. The card says which,
+ * model downloading, an Intel Mac or an older macOS, or they switched Ask off. The card says which,
  * in Rust's words, with the button that opens Apple Intelligence's settings when that is the fix,
  * and the other ways to an answer.
  *
@@ -28,12 +28,12 @@
  * ## Held until the state is known
  *
  * The hub mounts this once `get_settings` has answered, and the model's state answers a moment
- * later. Drawn in between, the card put its switch up first and the state — about 120 px of it —
+ * later. Drawn in between, the card put its switch up first and the state, about 120 px of it,
  * above the switch after, so the button moved under a pointer already on its way (after-0.5.1 item
  * 8; the release gate's screenshot suite pressed down on the button and let go on the panel). So
  * the card's contents wait for the state, and arrive in one frame with the switch where it stays.
  * A state that cannot be read does not hold it: the card is drawn, and the panel's place says the
- * state could not be read (`OnDeviceReadView`) — a card held for an answer that never comes is a
+ * state could not be read (`OnDeviceReadView`), a card held for an answer that never comes is a
  * switch that is not there (AGENTS.md §1.1).
  *
  * The hold is `OnDeviceHold`'s, shared with the Tour and Settings › Ask, which had the same jump.
@@ -52,13 +52,13 @@ export interface AskOffProps {
 export function AskOff({ question, onTurnOn }: AskOffProps) {
   const onDevice = useOnDeviceStatus();
   return (
-    // Focusable, because this is where the hub puts the keyboard — on the card, not on its
+    // Focusable, because this is where the hub puts the keyboard, on the card, not on its
     // switch (`focusAsk` says why). Nothing inside until the model's state is known (the module
     // comment): then all of it at once.
     <OnDeviceHold read={onDevice} className="ask-setup ask-off" aria-label="Ask AI is off" tabIndex={-1}>
       <h2 className="ask-setup-title">Ask an AI, from Dibs</h2>
       {/* Every provider Ask has. Amazon Bedrock arrived in 0.1.7 and this card went on naming
-          three plus a local model until 0.1.9's website screenshots showed it — and Bedrock is the
+          three plus a local model until 0.1.9's website screenshots showed it, and Bedrock is the
           one that signs in with an AWS profile rather than a key, so "your own API key" alone
           was not true of it either. */}
       <p className="ask-setup-text">
@@ -80,7 +80,7 @@ export function AskOff({ question, onTurnOn }: AskOffProps) {
         </p>
       )}
       {/* Not the second click of a double-click: the Ask row in All opens this card on its first
-          click, and the second then lands here, under the same pointer — turning on the switch
+          click, and the second then lands here, under the same pointer, turning on the switch
           that sends things off the machine, unasked. A deliberate click is a first click. */}
       <button
         type="button"

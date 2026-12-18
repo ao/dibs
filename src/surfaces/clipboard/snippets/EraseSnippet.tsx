@@ -1,9 +1,9 @@
 /**
- * "Erase ;pw?" — asked before a hidden snippet is deleted (bug hunt 040 #3).
+ * "Erase ;pw?", asked before a hidden snippet is deleted (bug hunt 040 #3).
  *
  * A hidden snippet is erased at once and is not kept for ⌘Z (`store::snippets::delete`, design
  * §4.3), so ⌥⌫ on one is a delete with no way back: it asks first, says so, and opens on Cancel, so
- * a second ⌥⌫ or a stray ↵ erases nothing. An ordinary snippet is deleted at once, as before — ⌘Z
+ * a second ⌥⌫ or a stray ↵ erases nothing. An ordinary snippet is deleted at once, as before: ⌘Z
  * brings it back.
  */
 import { DestructiveConfirmButton } from '../../../ui/DestructiveConfirmation';

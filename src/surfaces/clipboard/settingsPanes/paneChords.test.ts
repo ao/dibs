@@ -1,6 +1,6 @@
 /**
  * ⌘C on a System Settings row, and on a vault row, is the key the layout calls C (re-check #13):
- * by the character first — AZERTY's, Dvorak's — and by the position only on a layout with no
+ * by the character first, AZERTY's, Dvorak's, and by the position only on a layout with no
  * Latin letters, where WebKit reports the layout's own letter (Russian `с`, Greek `ψ`, Hebrew `ב`).
  */
 import { describe, expect, it } from 'vitest';

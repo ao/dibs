@@ -1,17 +1,17 @@
 /**
- * The settings surface — a loop over the schema, not sixty components.
+ * The settings surface, a loop over the schema, not sixty components.
  *
  * Sidebar of sections, one card of rows per section, and a filter over label,
  * key, section and tooltip because the shipped schema already outruns scanning
  * and parity takes it to ~60 (spec §7.3). The count itself is `schema()`'s, not
- * this comment's — see `SettingControl.tsx`'s note on why no file here states it.
+ * this comment's, see `SettingControl.tsx`'s note on why no file here states it.
  *
  * Everything that could have been hardcoded is read from
  * `get_settings_schema` instead: which settings exist, what kind of control each
  * one needs, its range, its variants, its default, its explanation, and which
  * other setting it depends on. Appending a preference in
  * `src-tauri/src/settings/schema.rs` makes it appear here, in the right section,
- * with the right control — no edit to this file.
+ * with the right control, no edit to this file.
  *
  * Except where a few settings are only meaningful together: `settingBlock` names the ones a
  * bespoke block draws instead, today Ask's provider and model (`AiProviders`).
@@ -50,8 +50,8 @@ import { useSettingsStore } from './useSettingsStore';
 import './settings.css';
 
 /**
- * The chord the panel keeps for itself that `typed`, the keystroke being recorded, is — by the
- * panel's own matcher alone, which knows what that key types on this layout — or, for a stored
+ * The chord the panel keeps for itself that `typed`, the keystroke being recorded, is, by the
+ * panel's own matcher alone, which knows what that key types on this layout, or, for a stored
  * `accelerator` with no keystroke to ask, that it is by key among those the panel matches by key.
  */
 function fixedChordUnder(key: string, accelerator: string, typed?: KeyboardEvent): FixedChord | undefined {
@@ -62,7 +62,7 @@ function fixedChordUnder(key: string, accelerator: string, typed?: KeyboardEvent
 
 export interface SettingsSurfaceProps {
   /**
-   * Which screen to open on — a section name, `"tour"`, or `"permissions"`.
+   * Which screen to open on, a section name, `"tour"`, or `"permissions"`.
    *
    * Comes from Rust's `surface:shown` payload, which is how the status item, ⌘, and
    * the first-run tour all land somewhere specific.
@@ -70,13 +70,13 @@ export interface SettingsSurfaceProps {
   readonly initialPane?: string | null;
   /**
    * Leave Settings. Present when this is a pane of the hub, absent in the browser
-   * dev harness where there is nothing to go back to — so the Done button appears
+   * dev harness where there is nothing to go back to, so the Done button appears
    * exactly when it can do something.
    */
   readonly onClose?: () => void;
   /**
-   * Told once the Tour pane is drawn — mounted, it is held until Apple's model's state is known
-   * (`TourPane`) — the hub's ack for the first-run Tour (`tour_shown`).
+   * Told once the Tour pane is drawn, mounted, it is held until Apple's model's state is known
+   * (`TourPane`), the hub's ack for the first-run Tour (`tour_shown`).
    * Passed only while that Tour is waiting to be acknowledged, so a Tour opened from General
    * says nothing.
    */
@@ -107,7 +107,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
    * every one after it.
    */
   // The nav lists every section, whatever the filter shows, so it never reshuffles
-  // under the pointer while typing. Tour and Permissions lead — see `panes.ts`.
+  // under the pointer while typing. Tour and Permissions lead, see `panes.ts`.
   const sectionNames = useMemo(
     () => [...EXTRA_PANES, ...groupBySection(defs).map((g) => g.name)],
     [defs],
@@ -116,7 +116,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
   useEffect(() => {
     if (typeof initialPane !== 'string' || initialPane.trim() === '') return;
     // Matched against the schema's own section names as well as the two extra panes,
-    // because Rust documents `pane` as either — so a future "take me to Hotkeys" needs
+    // because Rust documents `pane` as either, so a future "take me to Hotkeys" needs
     // no new wire vocabulary. Case-insensitively, since Rust sends `"tour"` and the
     // sidebar says `"Tour"`: the section names are user-visible copy and must stay free
     // to change without breaking the wire.
@@ -156,12 +156,12 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
   /**
    * Chord collisions inside Dibs, caught before the write.
    *
-   * The backend catches the other half — a chord another *application* already
+   * The backend catches the other half, a chord another *application* already
    * owns is refused by `GlobalShortcut` and comes back as an inline error on the
    * row. Neither case silently wins.
    *
    * Only against rows that are drawn. A row behind a closed gate holds no chord Rust
-   * honours — Ask's ⌥Space is not registered while Ask AI is off — and "already used by
+   * honours, Ask's ⌥Space is not registered while Ask AI is off, and "already used by
    * Ask AI" over a pane with no such row named a control the user could not find. What
    * that permits, a clash that appears when the gate opens, is reported by
    * `standingConflict` below and, for a global chord, by the hotkey banner.
@@ -171,7 +171,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
     (accelerator, typed) => {
       // And the panel's own chords that are no setting, for every hotkey of the panel's: one rule,
       // and the row says why (`keymap/fixedChords.ts`). The keystroke being recorded is judged by
-      // the panel's own matchers, as this layout types it — ⌘. is whichever key types a full stop.
+      // the panel's own matchers, as this layout types it: ⌘. is whichever key types a full stop.
       const fixed = fixedChordUnder(key, accelerator, typed);
       if (fixed !== undefined) {
         return `${formatAccelerator(accelerator)} is the panel's own key for “${fixed.label}”, so a shortcut set here cannot use it. Record a different chord.`;
@@ -187,7 +187,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
   /**
    * A chord this drawn row shares with another drawn row, said on the row.
    *
-   * `conflictFor` stops a clash being *recorded*; this is for one that already exists —
+   * `conflictFor` stops a clash being *recorded*; this is for one that already exists,
    * because opening a gate revealed it (⌘⇧A taken by Pin while Ask AI was off), or because
    * settings.json was edited by hand. An in-window chord is registered with nobody, so
    * without this the hub would simply honour one of the two and the other would do
@@ -228,7 +228,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
         <div className="dibs-set-titlerow" data-tauri-drag-region="deep">
           <h1 className="dibs-set-title">Settings</h1>
           {/* Only when there is somewhere to go back to. This is a pane of the hub now,
-              so there is no title bar and no close button — ⎋ works, and a visible
+              so there is no title bar and no close button: ⎋ works, and a visible
               button is what a pointer user needs. */}
           {onClose !== undefined && (
             <button type="button" className="dibs-set-close" onClick={onClose}>
@@ -273,12 +273,12 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
           <TourPane
             values={values}
             // No `set` for the pane itself. It is mounted for one render whenever Settings opens
-            // to any other section — Tour is the sidebar's first entry, so it is the fallback
-            // until the requested pane resolves — and anything it wrote on mount would be
+            // to any other section, Tour is the sidebar's first entry, so it is the fallback
+            // until the requested pane resolves, and anything it wrote on mount would be
             // written for someone who only came to change a preference. `set` reaches only the
             // first-run card (`choices`, below), and only on a press of one of its four switches.
             // Finishing the tour leaves Settings altogether when there is somewhere to
-            // go — the point of the tour is to get you *into* the app.
+            // go, the point of the tour is to get you *into* the app.
             onDone={onClose ?? (() => setChosenSection('Permissions'))}
             onShowPermissions={() => setChosenSection('Permissions')}
             onShown={onTourShown}
@@ -308,7 +308,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
             <div className="dibs-settings-card">
               {/* What Dibs does with a copied password, above every Privacy control (DIBS-M84). */}
               {group.name === 'Privacy' && <PrivacyStatement values={values} />}
-              {/* How Apple's on-device model stands, first in Ask — drawn here only while the
+              {/* How Apple's on-device model stands, first in Ask, drawn here only while the
                   provider list is not, which draws it at its own top: the list is behind Ask's
                   switch, and the owner's first-run case is exactly Ask off with Apple
                   Intelligence off, where Settings › Ask said nothing about the model at all. */}
@@ -326,7 +326,7 @@ export function SettingsSurface({ initialPane, onClose, onTourShown }: SettingsS
                 // through its Choose folder… (`settingBlock`).
                 if (block === 'syncFolder') return null;
                 if (block !== null) {
-                  // Drawn once, where the first of its settings would have been — so a search
+                  // Drawn once, where the first of its settings would have been, so a search
                   // that matched only the model still finds the list, in the list's place.
                   if (group.defs.findIndex((d) => settingBlock(d) === block) !== i) return null;
                   return (

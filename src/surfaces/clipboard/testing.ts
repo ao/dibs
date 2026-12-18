@@ -1,7 +1,7 @@
 /**
  * Test doubles for the clipboard surface.
  *
- * Not a `*.test.ts` file, so vitest does not collect it — it is the module that
+ * Not a `*.test.ts` file, so vitest does not collect it, it is the module that
  * `vi.mock('../../ipc/client')` swaps in. It reimplements the IPC boundary's
  * *shape* (`invoke` / `onEvent` / `emitMock` / `isTauri`) rather than the mock
  * backend's behaviour, so a test can pin the exact clips, settings and failures
@@ -16,7 +16,7 @@
  * streams F and G's report lists the signatures). They are answered here for the
  * same reason the surface calls them at all: the ⌘K overlay is mounted *inside*
  * this surface, so a test about the overlay is a test about this component. The
- * stack below is a puppet — `src-tauri/src/stacks.rs` is the specification and
+ * stack below is a puppet: `src-tauri/src/stacks.rs` is the specification and
  * its tests are the proof. A test that wants the pre-Rust behaviour instead puts
  * the command in `fake.unimplemented`, which is exactly what the native app does
  * today.
@@ -61,7 +61,7 @@ import { clipByteSize } from './format';
 import type { SemanticResults } from './recallIpc';
 import type { AgendaAnswer, AgendaPreview } from './agenda/agendaIpc';
 // Boards and snippets (`boards/`, `snippets/`): the browser harness's in-memory copies, over
-// `fake.clips` — leaf modules with type-only imports, so no cycle through `ipc/client`.
+// `fake.clips`: leaf modules with type-only imports, so no cycle through `ipc/client`.
 import { eraseHeldMockBoards, forgetMockBoards, heldMockBoards, mockBoards, resetMockBoards } from '../../ipc/mockBoards';
 import { eraseHeldMockSnippets, forgetMockSnippets, heldMockSnippets, mockSnippets, resetMockSnippets } from '../../ipc/mockSnippets';
 import { imageNoteTitle, lineCount, mockImageText } from '../../ipc/mockImageText';
@@ -74,7 +74,7 @@ import { CLIP_LINK, FILE_LINK } from '../ask/links';
 
 /**
  * Ask AI's switch, as Rust reads it (`ai::enabled`): only a stored `true` is on. Shared by the
- * arms that must refuse what the backend refuses while it is off — a double that offered
+ * arms that must refuse what the backend refuses while it is off, a double that offered
  * "Ask AI about this" to a fresh install would let a test pass that the binary fails.
  */
 function aiOn(): boolean {
@@ -83,7 +83,7 @@ function aiOn(): boolean {
 
 /**
  * `stickies::commands::refuse_unless_on`: every command that makes a sticky refuses while Stickies
- * are off, as Rust does — a fake that made one would let a test pass on a door production shuts.
+ * are off, as Rust does, a fake that made one would let a test pass on a door production shuts.
  */
 function refuseUnlessStickiesOn(): void {
   if (fake.settings['stickies.enabled'] === false) {
@@ -91,7 +91,7 @@ function refuseUnlessStickiesOn(): void {
   }
 }
 
-/** `ai::is_ai_verb` — the `ai` namespace. */
+/** `ai::is_ai_verb`: the `ai` namespace. */
 function isAiVerb(id: string): boolean {
   return id.split('.')[0] === 'ai' && id.includes('.');
 }
@@ -114,14 +114,14 @@ function fakeExcludedApps(): string[] {
 export interface FakePaste {
   readonly id: string;
   /**
-   * `plain: Option<bool>` (`src-tauri/src/ipc/commands.rs:344`) — three states on
+   * `plain: Option<bool>` (`src-tauri/src/ipc/commands.rs:344`), three states on
    * the wire, and absent is kept apart from `false` because `DIBS-095` criterion 4
    * turns on that distinction for `keepOpen`.
    */
   readonly plain: boolean | undefined;
   /** The flavours written. `plain: true` writes only plain text (`commands.rs:382-392`). */
   readonly flavors: readonly ClipFlavor[];
-  /** `keepOpen` as received — recorded, not obeyed. See the `paste_clip` arm. */
+  /** `keepOpen` as received: recorded, not obeyed. See the `paste_clip` arm. */
   readonly keepOpen: boolean | undefined;
   /** Whether the surface was hidden, which `behavior.keepOpenAfterPaste` decides (`commands.rs:414-420`). */
   readonly surfaceHidden: boolean;
@@ -142,7 +142,7 @@ function defaultFakeActions(): ActionDescriptor[] {
     { id: 'text.trim', title: 'Trim whitespace', kind: 'clip' },
     { id: 'case.upper', title: 'UPPERCASE', kind: 'clip', appliesToKinds: ['text'] },
     // The two verbs that open a *view* rather than rewriting text. Present here because
-    // the seam worth testing on this side is "the panel ran it and a view appeared" —
+    // the seam worth testing on this side is "the panel ran it and a view appeared",
     // whether the registry offers them on the right kinds is Rust's claim, asserted by
     // `the_view_verbs_are_offered_on_exactly_the_kinds_they_are_for`.
     {
@@ -153,12 +153,12 @@ function defaultFakeActions(): ActionDescriptor[] {
     },
     { id: 'ai.ask', title: 'Ask AI about this', kind: 'clip' },
     // The launcher's verbs. In the catalogue like everything else, and kept off a clip's
-    // panel by `kind: 'app'` alone — which is the property worth having them here for:
+    // panel by `kind: 'app'` alone, which is the property worth having them here for:
     // if the kind gate broke, "Move to Trash" would appear under a copied paragraph.
     { id: 'app.reveal', title: 'Reveal in Finder', kind: 'app' },
     { id: 'app.info', title: 'Show size and version', kind: 'app' },
     { id: 'app.trash', title: 'Move to Trash', kind: 'app', destructive: true },
-    // The openers — the answer to "how do i access files/folders, go to links, go to urls".
+    // The openers: the answer to "how do i access files/folders, go to links, go to urls".
     // Here so a surface test can assert that a `file` clip has verbs at all, which it did not
     // until `actions::openers` shipped.
     { id: 'file.reveal', title: 'Reveal in Finder', kind: 'clip', appliesToKinds: ['file'] },
@@ -167,14 +167,14 @@ function defaultFakeActions(): ActionDescriptor[] {
 }
 
 /**
- * Applications, as `list_apps` returns them — and as `list_actions` returns them
+ * Applications, as `list_apps` returns them, and as `list_actions` returns them
  * once a filter is typed.
  *
  * Three, and one of them shares a prefix with another, so "sa" is a real ranking
  * question rather than a single hit. Deliberately still three: `list_apps` now answers
  * an empty filter with all of them, so every existing assertion about *how many* rows a
  * query produces is an assertion about this fixture's size. A larger default would have
- * rewritten those tests silently — `manyFakeApps` is how a test asks for a long list.
+ * rewritten those tests silently: `manyFakeApps` is how a test asks for a long list.
  */
 export function defaultFakeApps(): LauncherRow[] {
   return [
@@ -185,7 +185,7 @@ export function defaultFakeApps(): LauncherRow[] {
 }
 
 /**
- * `count` applications with distinct, predictable names — a list longer than a viewport.
+ * `count` applications with distinct, predictable names, a list longer than a viewport.
  *
  * For the two claims only a long list can carry: that `VirtualList` mounts a window
  * rather than the list, and therefore that icons are fetched for rows a person can see
@@ -193,8 +193,8 @@ export function defaultFakeApps(): LauncherRow[] {
  * is beyond the window: `Browser 0` … `Browser N-1`, zero-padded so the titles sort the
  * same way as the indices and a `toContain` assertion cannot pass on a prefix.
  *
- * Titles carry no digit a one-letter filter would reach by accident — `Browser` shares
- * no first letter with `Safari`, `Slack` or `Sublime Text` — so a test may append this
+ * Titles carry no digit a one-letter filter would reach by accident, `Browser` shares
+ * no first letter with `Safari`, `Slack` or `Sublime Text`, so a test may append this
  * to `defaultFakeApps()` without disturbing what the `s` queries match.
  */
 export function manyFakeApps(count: number): LauncherRow[] {
@@ -221,7 +221,7 @@ export function manyFakeApps(count: number): LauncherRow[] {
  * The values are deliberately **not** the shipped ones. `buildLabel` carries a
  * different build number and sha from anything a real build produces, so a screenshot
  * or a failing assertion from this double can never be mistaken for the app, and
- * `builtAt` is inside the fixture clock's week — the same reason `src/ipc/mock.ts`
+ * `builtAt` is inside the fixture clock's week, the same reason `src/ipc/mock.ts`
  * answers `0.1.0-dev` rather than `0.1.0`.
  */
 function defaultFakeAppInfo(): Omit<AppInfo, 'clipCount' | 'totalBytes'> {
@@ -238,7 +238,7 @@ function defaultFakeAppInfo(): Omit<AppInfo, 'clipCount' | 'totalBytes'> {
  * What `update_status` answers on an ordinary launch: nothing checked yet, nothing on offer.
  *
  * The banner is conditional on an offer, so this default is what every other test in the
- * hub asserts against without saying so — exactly as `hotkeyConflicts: []` is.
+ * hub asserts against without saying so, exactly as `hotkeyConflicts: []` is.
  */
 export function defaultFakeUpdateStatus(): UpdateStatus {
   return {
@@ -259,13 +259,13 @@ export const fake = {
   /**
    * The delete window, as `store::trash` keeps it: each held clip with the batch it left in
    * and where it sat. `undo_delete` puts the newest batch back where it was, latest removal
-   * first, so a test that refetches sees the list it had. A hidden clip is never held — Rust
-   * erases it at once — and a double that let ⌘Z restore one would pass a test against the
+   * first, so a test that refetches sees the list it had. A hidden clip is never held, Rust
+   * erases it at once, and a double that let ⌘Z restore one would pass a test against the
    * one undo the product refuses.
    */
   trash: [] as { clip: Clip; batch: number; index: number }[],
   /**
-   * How many clips of a batch one ⌘Z may put back before the history's limits are reached —
+   * How many clips of a batch one ⌘Z may put back before the history's limits are reached:
    * `store::trash::fitting`, reduced to a number a test sets. `null` is "no limit in the way".
    * The rest of the batch stays in `trash`, as the store leaves it held under its stamp.
    */
@@ -275,7 +275,7 @@ export const fake = {
   /**
    * The active layout's name when it has no `v` on any key; `null` when it has one.
    *
-   * The second reason paste-back can fail, and the one no permission fixes —
+   * The second reason paste-back can fail, and the one no permission fixes:
    * `com.apple.keylayout.Turkmen` ships with macOS and the Turkmen alphabet has no `v`.
    * Modelled separately from `accessibilityGranted` because a machine can be both, and a
    * double that could only be one of them would make the precedence untestable.
@@ -283,12 +283,12 @@ export const fake = {
   layoutWithoutV: null as string | null,
   /**
    * What `paste_clip` resolves with: `null` for a whole paste, a sentence for one that went out
-   * without part of the clip — a screenshot whose TIFF macOS no longer rebuilds exactly
+   * without part of the clip, a screenshot whose TIFF macOS no longer rebuilds exactly
    * (`capture::rebuild::STALE_WARNING`), which the surface must put on screen (§1.1).
    */
   pasteWarning: null as string | null,
   /**
-   * The macOS version `permissions_state` answers as — and therefore whether the
+   * The macOS version `permissions_state` answers as, and therefore whether the
    * pasteboard read is gated.
    *
    * There is no separate `pasteboardGated` flag on purpose. In Rust the gate is a
@@ -297,7 +297,7 @@ export const fake = {
    * (`src-tauri/src/platform/macos/permissions.rs:85-88`), read together with the
    * version by one command (`src-tauri/src/ipc/commands.rs:551-557`). A fake with
    * two independent fields could answer `{ pasteboardGated: false, osVersion:
-   * '26.6' }`, which is a report **no Mac produces** — and `src/ipc/mock.ts` used
+   * '26.6' }`, which is a report **no Mac produces**, and `src/ipc/mock.ts` used
    * to answer exactly that. `'15.3'` is the OS with no such gate, which is what
    * `DIBS-407` criterion 3's two-row pane is about.
    */
@@ -305,7 +305,7 @@ export const fake = {
   /** The ⌘K registry, as an unfiltered `list_actions` would return it. */
   actions: defaultFakeActions(),
   /**
-   * Installed applications — what `list_apps` browses, and what a *filtered*
+   * Installed applications, what `list_apps` browses, and what a *filtered*
    * `list_actions` adds to the registry.
    *
    * Separate from `actions` because that is what Rust does: the ⌘K catalogue fetch is
@@ -324,15 +324,15 @@ export const fake = {
    * Real bundle icons by application id, as `get_app_icon` returns them.
    *
    * **Empty by default, and that is the interesting default.** `None` is an ordinary
-   * answer in Rust — a `.app` need not carry an icon AppKit will rasterise — so the
+   * answer in Rust, a `.app` need not carry an icon AppKit will rasterise, so the
    * common case is a row drawing its own glyph, and every assertion about an application
    * row has to hold without a picture. A test that wants the arrival path puts a
    * `data:image/…` URL in here, exactly as `clipImages` works for a clip's preview.
    */
   appIcons: {} as Record<string, string>,
   /**
-   * Rust's `applies_to` for a verb, where it is stricter than the kinds the descriptor declares
-   * — "Sort lines" prefers text and refuses a one-line clip. Absent, a verb applies to the kinds
+   * Rust's `applies_to` for a verb, where it is stricter than the kinds the descriptor declares:
+   * "Sort lines" prefers text and refuses a one-line clip. Absent, a verb applies to the kinds
    * it declares (any clip when it declares none). Read only by `list_actions` with a clip, the
    * ranked path, which is where Rust applies the real predicate.
    */
@@ -368,7 +368,7 @@ export const fake = {
   /**
    * Learned query preferences, keyed by normalised query.
    *
-   * Empty is the ordinary case — nothing has been learned — and every list must be correct
+   * Empty is the ordinary case, nothing has been learned, and every list must be correct
    * without it, because latching only refines an order that is already right.
    */
   latches: {} as Record<string, LatchedTarget[]>,
@@ -386,13 +386,13 @@ export const fake = {
   /**
    * Global accelerators the OS refused.
    *
-   * Empty by default, because that is the working install — and the banner is
+   * Empty by default, because that is the working install, and the banner is
    * conditional on it, so every other test in this file asserts against a window with no
    * banner in it without saying so.
    */
   hotkeyConflicts: [] as HotkeyConflict[],
   /**
-   * What `answer_query` returns for a query, by the trimmed query — an `Answer`, or a function for
+   * What `answer_query` returns for a query, by the trimmed query, an `Answer`, or a function for
    * one that changes between asks (a fetch that lands). Anything else falls to the arithmetic
    * the fake does itself, then to `null`.
    */
@@ -400,42 +400,42 @@ export const fake = {
   /** Every value `paste_answer` was asked to paste, in order. */
   answerPastes: [] as string[],
   /**
-   * A pane Rust is holding for the window until it can listen — the first-run Tour — or `null`.
+   * A pane Rust is holding for the window until it can listen, the first-run Tour, or `null`.
    * `take_pending_pane` hands it over once and clears it, as `PendingPane::take` does.
    */
   pendingPane: null as string | null,
   /**
-   * Which build is running when it is not the one asked for (`instance.rs`), or `null` —
+   * Which build is running when it is not the one asked for (`instance.rs`), or `null`,
    * every ordinary launch, and so the default every other test asserts against.
    */
   instanceNotice: null as InstanceNotice | null,
   /**
-   * A quarantined database, or `null` — which is every ordinary launch and therefore the
+   * A quarantined database, or `null`, which is every ordinary launch and therefore the
    * default every other test in this file asserts against without saying so.
    */
   databaseRecovery: null as DatabaseRecovery | null,
-  /** Damage found while this session ran, or `null` — every ordinary session. */
+  /** Damage found while this session ran, or `null`, every ordinary session. */
   databaseDamage: null as DatabaseDamage | null,
   /** What `update_status` answers; `check_for_updates` answers `updateAfterCheck` if set. */
   updateStatus: defaultFakeUpdateStatus(),
   /** The status a `check_for_updates` produces, or `null` to leave `updateStatus` as it is. */
   updateAfterCheck: null as UpdateStatus | null,
   /**
-   * A copy refused for its size, or `null` — every ordinary session. `dismiss_capture_refusal`
+   * A copy refused for its size, or `null`, every ordinary session. `dismiss_capture_refusal`
    * clears it only when the `id` it is sent matches, as the Rust slot does.
    */
   captureRefusal: null as CaptureRefusal | null,
   /**
    * AI providers, as `list_ai_providers` reports them.
    *
-   * Empty by default — a fresh install with no key — so Ask shows its key prompt. A test
+   * Empty by default, a fresh install with no key, so Ask shows its key prompt. A test
    * that needs the composer calls `withAiProvider()`.
    */
   aiProviders: [] as AiProviderInfo[],
   /** Ask's saved prompts, as `list_saved_prompts` reports them. None by default. */
   savedPrompts: [] as SavedPrompt[],
   /**
-   * The frontmost application's selection, as text — what `ask_selection` answers with no
+   * The frontmost application's selection, as text, what `ask_selection` answers with no
    * application named, or `null` for none. The shorthand most tests want; `selection` below names
    * the application too.
    */
@@ -447,7 +447,7 @@ export const fake = {
    */
   selection: null as AskSelection | null,
   /**
-   * What `ask_on_device_status` answers. `null` — the default — rejects, so in a test not about it
+   * What `ask_on_device_status` answers. `null`, the default, rejects, so in a test not about it
    * every screen that draws the state draws that it could not be read (`OnDeviceReadView`), and
    * the screens that wait for it (`OnDeviceHold`: Ask's off card, the Tour, Settings › Ask) are
    * drawn once the rejection lands.
@@ -486,7 +486,7 @@ export const fake = {
    * sent.
    */
   pastes: [] as FakePaste[],
-  /** What each `paste_text` wrote to the board, oldest first — an Ask answer has no clip id. */
+  /** What each `paste_text` wrote to the board, oldest first, an Ask answer has no clip id. */
   pastedTexts: [] as string[],
   /**
    * The Ask turns a test has finished (`ai:done` through `emitMock`), by their wire name: Rust
@@ -495,7 +495,7 @@ export const fake = {
    */
   finishedTurns: new Set<string>(),
   /**
-   * What `semantic_search` answers — the "by meaning" group (`recall/hybrid.rs`). Empty by
+   * What `semantic_search` answers, the "by meaning" group (`recall/hybrid.rs`). Empty by
    * default, which is what Rust answers with no sentence model and nothing the words missed.
    */
   meaning: { matches: [], filters: [] } as SemanticResults,
@@ -504,19 +504,19 @@ export const fake = {
   /** Commands with no implementation at all, as the real mock backend does. */
   unimplemented: new Set<string>(),
   /**
-   * Commands whose answer waits for a promise the test settles — a source landing late. Hold one
+   * Commands whose answer waits for a promise the test settles, a source landing late. Hold one
    * with `holdCommand`, which returns the release.
    */
   holds: new Map<string, Promise<void>>(),
   calls: [] as IpcCall[],
   /**
    * The Obsidian vault (`src-tauri/src/vault/commands.rs`). The default is what a Mac with no
-   * vault answers — `state: 'none'` — so a test that is not about the vault never sees one.
+   * vault answers, `state: 'none'`, so a test that is not about the vault never sees one.
    */
   vault: defaultFakeVault(),
   /**
    * Apple Shortcuts and the calendar (`src-tauri/src/shortcuts/`, `src-tauri/src/agenda/`). Inert by
-   * default — no shortcut matches and no text is a calendar question — so a test that is not about
+   * default, no shortcut matches and no text is a calendar question, so a test that is not about
    * them never sees a row of theirs.
    */
   miniApps: defaultFakeMiniApps(),
@@ -526,7 +526,7 @@ export const fake = {
    */
   files: defaultFakeFiles(),
   /**
-   * System Settings (`src-tauri/src/settings_panes/`). Inert by default — no pane matches — so a test
+   * System Settings (`src-tauri/src/settings_panes/`). Inert by default, no pane matches, so a test
    * that is not about them never sees a row of theirs. `live` answers from the harness's small
    * catalogue (`ipc/mockSettingsPanes.ts`) instead; `opened` is every URL Rust would have opened.
    */
@@ -534,7 +534,7 @@ export const fake = {
 };
 
 function defaultFakeSettingsPanes() {
-  /** `building`: the first catalogue is still being read — every answer says `ready: false`. */
+  /** `building`: the first catalogue is still being read, every answer says `ready: false`. */
   return { live: false, opened: mockSettingsPanesOpened, building: false };
 }
 
@@ -552,7 +552,7 @@ function defaultFakeFiles() {
     attachments: {} as Record<string, string>,
     /** Paths whose contents are in the cloud: `ask_attachment` refuses them without `download`. */
     inCloud: [] as string[],
-    /** The cloud files an `ask_attachment` with `download` read — downloaded, in Rust. */
+    /** The cloud files an `ask_attachment` with `download` read, downloaded, in Rust. */
     downloaded: [] as string[],
   };
 }
@@ -561,7 +561,7 @@ function defaultFakeFiles() {
  * A configured provider with one model, so Ask draws its composer.
  *
  * Ask shows a key prompt when nothing is configured, and that is the right default for every
- * other test — so a test that needs the composer says so explicitly by calling this.
+ * other test, so a test that needs the composer says so explicitly by calling this.
  */
 export function withAiProvider(): void {
   fake.aiProviders = [
@@ -743,20 +743,20 @@ export function resetFake(): void {
   resetMockSnippets();
   listeners.clear();
   // `launcherIpc` holds every icon it has ever been handed, for the life of the
-  // module — which under vitest is the life of the *file*, not of the test. Leaving it
+  // module, which under vitest is the life of the *file*, not of the test. Leaving it
   // would let one test's fetch satisfy the next test's assertion that a row asked at
   // all, which is the shape of `appIcons.test.tsx`'s "asks once per row" claim.
   clearAppIconCache();
 }
 
-/** The stack as the UI reads it — mirrors `stacks.rs`'s serialized shape. */
+/** The stack as the UI reads it, mirrors `stacks.rs`'s serialized shape. */
 function stackSnapshot(): StackState {
   const { items, next } = fake.stack;
   if (items.length === 0 || next >= items.length) return { phase: 'idle' };
   return next === 0 ? { phase: 'marking', items: [...items] } : { phase: 'draining', items: [...items], next };
 }
 
-/** `⇥` — a toggle, so pressing it twice on one clip leaves the stack empty. */
+/** `⇥`: a toggle, so pressing it twice on one clip leaves the stack empty. */
 function applyMark(clipId: string): StackApplied {
   const { items, next } = fake.stack;
   const pendingAt = items.indexOf(clipId, next);
@@ -844,7 +844,7 @@ function clipArg(args: Record<string, unknown>): Clip {
  *
  * serde gives it three inhabitants and refuses a fourth: missing and `null` are
  * `None`, a boolean is `Some`, and anything else fails to deserialize before the
- * command body runs. Coercing — `Boolean(args.plain)` — would accept a caller the
+ * command body runs. Coercing, `Boolean(args.plain)`, would accept a caller the
  * binary rejects and lose the distinction `DIBS-095` criterion 4 is about.
  */
 function optionalBool(value: unknown, cmd: string, field: string): boolean | undefined {
@@ -854,13 +854,13 @@ function optionalBool(value: unknown, cmd: string, field: string): boolean | und
 }
 
 /**
- * Does `filter` name this row the way Rust's matcher does? — `ranking::best_match`.
+ * Does `filter` name this row the way Rust's matcher does? `ranking::best_match`.
  *
  * **Subsequence, not substring**, and the difference is the whole reason this helper
  * exists. Rust builds `Pattern::new(filter, …, AtomKind::Fuzzy)` and scores it against
  * the title, then the keywords, then the **id** (`ranking.rs`); a subsequence match is
  * what that accepts. This arm used to test `title.includes(filter)`, and
- * `"adobe photoshop 2025".includes("ps")` is `false` — so a double built on `includes`
+ * `"adobe photoshop 2025".includes("ps")` is `false`, so a double built on `includes`
  * **refuses what production accepts**, which is the named defect class of this repo
  * pointing the other way. A test for the `ps` fallback written against the old double
  * got an empty answer and could only be made green by asserting the feature did not
@@ -869,7 +869,7 @@ function optionalBool(value: unknown, cmd: string, field: string): boolean | und
  * Measured against nucleo 0.5.0 under the exact production configuration, so the
  * agreement is not assumed: `ps` → "Adobe Photoshop 2025" scores 46, `ps2025` 144,
  * `ps 2025` 160, and all three are subsequence hits here. Negative controls that miss
- * in both: `zzz` against everything, and `ort` against "Microsoft Word" — there is no
+ * in both: `zzz` against everything, and `ort` against "Microsoft Word", there is no
  * `t` after the last `r`.
  *
  * The **id** is searched because Rust searches it, and that is deliberately
@@ -889,11 +889,11 @@ function optionalBool(value: unknown, cmd: string, field: string): boolean | und
  *    space falls in the right place in "Adobe Photoshop 2025"; `2025 ps` would not.
  * 2. **No scoring, so no rank order.** Rust returns its 12 best by score × frecency;
  *    this returns fixture order. A test must therefore not assert *which three* rows a
- *    broad query yields — only that a specific one is reachable from a fixture narrow
+ *    broad query yields, only that a specific one is reachable from a fixture narrow
  *    enough to have an unambiguous answer.
  *
  * `src/ipc/mock.ts` already did exactly this, in `fuzzyHit`/`namedBy`, which is where
- * the shape came from — it is copied rather than reinvented so the two doubles cannot
+ * the shape came from, it is copied rather than reinvented so the two doubles cannot
  * disagree about one query.
  */
 function fuzzyNames(filter: string, row: { title: string; keywords?: readonly string[] | null; id: string }): boolean {
@@ -912,7 +912,7 @@ function fuzzyNames(filter: string, row: { title: string; keywords?: readonly st
 
 /**
  * Why `Paster::paste` would refuse on the machine this double describes, as the sentence
- * Rust sends — `PlatformError`'s `Display` in `platform/mod.rs`, verbatim, because
+ * Rust sends: `PlatformError`'s `Display` in `platform/mod.rs`, verbatim, because
  * `ClipboardSurface`'s `refusedPasteBack` matches on it. The grant first and the layout
  * second, the order `MacPaster::post_command_v` checks them in. Secure keyboard entry, the
  * third refusal, has no field on this double.
@@ -954,13 +954,13 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // `clipboard.searchMode`'s modes rather than only a substring `LIKE`.
       //
       // This used to be a substring filter, and it had to change with the backend: the
-      // renderer no longer drops a row its own matcher missed (`results.ts` explains why — Rust
+      // renderer no longer drops a row its own matcher missed (`results.ts` explains why: Rust
       // matches 128 KiB of full text while the renderer sees a 4 KB preview), so a fake that
       // returned everything would make every mode test assert against an unfiltered list. The
       // division of labour is the thing under test, so the double has to have the same shape.
       //
-      // The mode comes from the **request**, and reading it from `fake.settings` instead —
-      // which is what this did — is the exact defect the argument was added to remove: the
+      // The mode comes from the **request**, and reading it from `fake.settings` instead,
+      // which is what this did, is the exact defect the argument was added to remove: the
       // chip's write is optimistic, so a double that looked the mode up itself would answer a
       // just-switched mode with the old one and every test would call that correct.
       const mode = requiredSearchMode(args);
@@ -981,19 +981,19 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
      *
      * The arm this file did not have at all, which is why the Permissions pane's own
      * tests had to mock `../../ipc/client` a second time with a bespoke `vi.fn()`
-     * (`src/surfaces/settings/PermissionsPane.test.tsx:17-43`) — a fourth double,
+     * (`src/surfaces/settings/PermissionsPane.test.tsx:17-43`), a fourth double,
      * whose report nothing else in the suite can reach.
      *
      * `pasteboardGated` is computed from `fake.osVersion` rather than stored, for the
      * reason `fake.osVersion` gives: in Rust it is a predicate over the version and
      * nothing else, so two independent fields here could answer a pair no machine can
-     * report. Both answers `DIBS-407` needs are reachable — the default gates it, and
+     * report. Both answers `DIBS-407` needs are reachable, the default gates it, and
      * `fake.osVersion = '15.3'` is the OS that does not.
      */
     case 'permissions_state':
       return {
         accessibility: fake.accessibilityGranted,
-        // `permissions.rs:86-87`, and Rust is the only source of this boundary —
+        // `permissions.rs:86-87`, and Rust is the only source of this boundary:
         // `src/ipc/mock.ts` mirrors it independently rather than importing it, because
         // that file is the `dev:web` backend and this one is deliberately not.
         pasteboardGated: pasteboardIsGated(fake.osVersion),
@@ -1018,7 +1018,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     /**
      * `{ clipId, label }` → the updated `Clip`.
      *
-     * Stored in `meta.label` — where `clipLabel` reads it, and the only place it
+     * Stored in `meta.label`, where `clipLabel` reads it, and the only place it
      * can live: `Clip` is frozen (spec §5) and `meta` is the field the contract
      * designates as loose. **Naming pins**, mirroring `store::clips::set_label`,
      * which sets `pinned` in the same transaction because every eviction budget
@@ -1033,7 +1033,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     case 'set_clip_secret': {
       // Mirrors `store::clips::set_secret`, including the part that is easy to forget: the
       // preview becomes the **name**, not a mask and not an empty string. A fake that only
-      // flipped the flag would let a renderer bug — one that put the contents back — pass.
+      // flipped the flag would let a renderer bug, one that put the contents back, pass.
       const clip = clipArg(args);
       const meta = { ...(clip.meta as Record<string, unknown>) };
       const label = typeof meta.label === 'string' ? meta.label : '';
@@ -1143,8 +1143,8 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       return { clips: twice.length, bytes, hidden: 0, kept: 0, keptBytes: 0 } as T;
     }
     /**
-     * `{}` → a `Reclaimed`, every candidate's TIFF taken as its PNG's rebuild — the fake has no
-     * AppKit to ask — and each clip left as Rust leaves it: the TIFF's flavour gone, its slot in
+     * `{}` → a `Reclaimed`, every candidate's TIFF taken as its PNG's rebuild, the fake has no
+     * AppKit to ask, and each clip left as Rust leaves it: the TIFF's flavour gone, its slot in
      * `meta.rebuiltFlavors`.
      */
     case 'reclaim_screenshots': {
@@ -1199,7 +1199,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       const clip = clipArg(args);
       const plain = optionalBool(args.plain, 'paste_clip', 'plain');
       // `keepOpen`, not `keep_open`: Tauri camelCases Rust's `keep_open`, so the
-      // snake_case spelling is one serde drops — the panel would close against the
+      // snake_case spelling is one serde drops, the panel would close against the
       // built binary while the test passed here. The same trap as `clip_id`/`clipId`.
       if ('keep_open' in args) {
         throw new Error(
@@ -1214,7 +1214,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
           : clip.flavors;
       if (written.length === 0) throw new Error('clip has no plain-text representation');
       // `keepOpen` is recorded and **not** obeyed: the argument is not on the wire
-      // yet (`DIBS-095` criterion 8 — *"exactly 3 after this lands … and 2 today"*,
+      // yet (`DIBS-095` criterion 8: *"exactly 3 after this lands … and 2 today"*,
       // `commands.rs:341-345`), so until it is, serde drops it and the real binary
       // hides the panel whatever the caller sent. A double that let it win would turn
       // a `[fails-today]` criterion green over a binary that closes the window, which
@@ -1225,8 +1225,8 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // board first and then propagates `state.paster.paste()`'s error with `?`, so with
       // paste-back on (`unwrap_or(true)`) and no grant the command rejects *after* the
       // copy and *before* the hide. This arm used to resolve whatever
-      // `accessibilityGranted` said — while this file's own `paste_readiness` and
-      // `permissions_state` arms read it — so every ↵ pressed against a denied grant took
+      // `accessibilityGranted` said, while this file's own `paste_readiness` and
+      // `permissions_state` arms read it, so every ↵ pressed against a denied grant took
       // the surface's `.then` branch, which production reaches only with the setting off
       // (roadmap step 14 (b), `AGENTS.md` §1.5).
       const refusal =
@@ -1243,7 +1243,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     }
     /**
      * `{ text }` → nothing: an Ask answer pasted from the field's card. Rust's refusals in
-     * Rust's order — nothing to paste before the board is touched, the keystroke after it —
+     * Rust's order, nothing to paste before the board is touched, the keystroke after it,
      * and what reached the board kept in `fake.pastedTexts`, for the reason `fake.pastes` is.
      */
     case 'paste_text': {
@@ -1311,7 +1311,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     /**
      * `{ keepPinned }` → a `DeleteOutcome`: how many left, how many ⌘Z can put back.
      *
-     * The argument is **required**, exactly as it is in Rust — `keep_pinned: bool`
+     * The argument is **required**, exactly as it is in Rust: `keep_pinned: bool`
      * with no default and no `Option`. A caller that omits it is a caller whose
      * clear would fail against the real binary while passing here, which is the
      * `toggle_pin` trap all over again with data loss on the other side of it. So
@@ -1332,11 +1332,11 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
      * Two calls in one, exactly as in `ipc::commands::list_actions`.
      *
      * No arguments is the *catalogue*: the registry, and deliberately no
-     * applications — several hundred bundles would be a six-figure payload on
+     * applications, several hundred bundles would be a six-figure payload on
      * every panel open. A filter is the *ranked* answer, which is the only path an
      * application can reach the panel on, and only for a non-empty filter, because
      * "show applications once something is typed" is a membership rule
-     * (`AppCatalog::candidates`). The matching is `fuzzyNames` — a subsequence over
+     * (`AppCatalog::candidates`). The matching is `fuzzyNames`, a subsequence over
      * title, keywords and id, which is what `ranking::best_match` accepts. It used to
      * be `includes`, and that was a double **refusing what production accepts**: see
      * `fuzzyNames` for the measurement and for the two divergences that remain.
@@ -1347,10 +1347,10 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
      */
     case 'list_actions': {
       // `ai.*` verbs are withheld while Ask AI is off, as `ipc::commands::withhold_verbs`
-      // withholds them — `fake.settings` starts empty, which reads as off, exactly as a
+      // withholds them: `fake.settings` starts empty, which reads as off, exactly as a
       // fresh install does. A test about "Ask AI about this" says `'ai.enabled': true`.
       const offered = fake.actions.filter((action) => aiOn() || !isAiVerb(action.id));
-      // With a clip: the ranked path, which applies `applies_to` for real — only the clip
+      // With a clip: the ranked path, which applies `applies_to` for real, only the clip
       // verbs that accept this clip. Answering the catalogue here instead would let the panel
       // pass a test while offering a verb Rust refuses.
       // With a file: its verbs, as `applies_to_file` would answer for any file.
@@ -1385,12 +1385,12 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // carries the registry rows a launch query surfaces, and `AppCatalog::noun` resolves
       // applications only. A verb id must be refused here exactly as Rust refuses it.
       if (!fake.apps.some((app) => app.id === id && app.source === 'discovered')) {
-        throw new Error(`testing invoke: get_app_icon — no application with id '${id}'`);
+        throw new Error(`testing invoke: get_app_icon, no application with id '${id}'`);
       }
       return (fake.appIcons[id] ?? null) as T;
     }
     /**
-     * Apps mode's browse — `ipc::commands::list_apps`.
+     * Apps mode's browse: `ipc::commands::list_apps`.
      *
      * The *other* half of the pair, and the reason there are two commands. Where
      * `list_actions` above answers an empty filter with the registry and no
@@ -1402,7 +1402,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
      *
      * 1. **`source === 'discovered'` only.** `fake.apps` also carries the registry rows
      *    a launch query surfaces (see `unified.test.tsx`), and Rust's `browse()` cannot
-     *    return one — it reads the application snapshot. A double that returned them
+     *    return one, it reads the application snapshot. A double that returned them
      *    would let `appsOnly` look like a redundant filter.
      * 2. **The limit is honoured and reported by length.** `launcherIpc::browseApps`
      *    infers `truncated` from the reply arriving at exactly `limit`, so a double that
@@ -1415,8 +1415,8 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
      * threw on it would be lying about the wire. `fuzzyNames` again, and in **both** arms
      * rather than one: Rust's typed `list_apps` branch goes through the same `rank_all`
      * and therefore the same `best_match`, so two doubles disagreeing about one query
-     * would be a difference no binary has. Nothing in the surface sends a filter here —
-     * the narrowing is `filterApps` client-side and the fallback rides `list_actions` —
+     * would be a difference no binary has. Nothing in the surface sends a filter here,
+     * the narrowing is `filterApps` client-side and the fallback rides `list_actions`,
      * which is itself worth asserting, and `appsBrowse.test.tsx` does.
      */
     case 'list_apps': {
@@ -1434,7 +1434,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // Refused with Rust's own words (`AiError::Disabled`), for the same reason.
       if (!aiOn() && isAiVerb(String(args.id ?? ''))) throw new Error(AI_OFF);
       return fake.actionResult as T;
-    // "Paste table as…" — the converted text names its format, so a test sees which is shown.
+    // "Paste table as…", the converted text names its format, so a test sees which is shown.
     case 'structure_preview':
       return {
         format: args.format,
@@ -1458,11 +1458,11 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     // hub is a test about a tree that includes it. Every one of these is answered
     // emptily rather than left to reject: Ask tolerates all four failing, but a
     // console full of "unhandled command" makes a real failure harder to see, and
-    // `copy_text` in particular has to be *recorded* — "the hidden Ask surface did
+    // `copy_text` in particular has to be *recorded*: "the hidden Ask surface did
     // not copy its answer when ⌘C was pressed in Clips mode" is only assertable if
     // the call would have shown up in `fake.calls`.
     // Configurable, because whether a provider exists decides whether Ask draws a
-    // **composer** or a key prompt — and a hub test about reaching Ask cannot assert
+    // **composer** or a key prompt, and a hub test about reaching Ask cannot assert
     // anything about the composer against a hard-coded empty list. Empty stays the default:
     // that is a fresh install, and every other test asserts against it without saying so.
     case 'list_ai_providers':
@@ -1472,7 +1472,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     case 'list_saved_prompts':
       return fake.savedPrompts as T;
     /**
-     * `{ conversationId, messages, provider?, model? }` → nothing, at once — as Rust's does: the
+     * `{ conversationId, messages, provider?, model? }` → nothing, at once, as Rust's does: the
      * answer arrives as `ai:*` events, which a test emits itself, tagged from `callsTo('ask_send')`.
      */
     case 'ask_send':
@@ -1552,7 +1552,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     //
     // The learned "this query means that thing" preference. `fake.latches` is keyed by the
     // normalised query so a test can pin exactly what has been learned, and `record_query_choice`
-    // is recorded in `fake.calls` like everything else — asserting *that the choice was recorded*
+    // is recorded in `fake.calls` like everything else, asserting *that the choice was recorded*
     // is most of what the frontend owes here, since the ordering rules are Rust's.
     case 'list_query_latches':
       return (fake.latches[String(args.query ?? '').trim().toLowerCase()] ?? []) as T;
@@ -1571,7 +1571,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
             note.title.toLowerCase().includes(needle) ||
             note.body.toLowerCase().includes(needle),
         )
-        // Pinned first, then most recently edited — the order Rust returns, so a
+        // Pinned first, then most recently edited, the order Rust returns, so a
         // test cannot pass against an order the app will not produce.
         .slice()
         .sort((a, b) => {
@@ -1580,16 +1580,16 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
         })
         .map(noteSummary) as T;
     }
-    // The answers router. `null` is the ordinary answer and the important one — every grammar
+    // The answers router. `null` is the ordinary answer and the important one, every grammar
     // in `answers/` keeps a corpus of what it must refuse. The real router is Rust's; this
     // answers simple arithmetic as calc would, and whatever a test put in `fake.answers` for a
-    // query — including the shapes Rust sends while fetching (`pending`) or with live answers
-    // off (`needsLive`) — so the row can be driven through each of them.
+    // query, including the shapes Rust sends while fetching (`pending`) or with live answers
+    // off (`needsLive`), so the row can be driven through each of them.
     case 'answer_query':
       return fakeAnswer(String(args.query ?? '')) as T;
     /**
      * `{ query, locale, hour12 }` → nothing, after the write. Like Rust's, it works the answer to
-     * the query out again and pastes only that (`Service::paste_value`) — there is no `text` to
+     * the query out again and pastes only that (`Service::paste_value`), there is no `text` to
      * send. Refused where `paste_clip` is refused, and for the same reason: Rust writes the board
      * first and then presses ⌘V, so a denied grant rejects after the copy (`deliver`).
      */
@@ -1633,7 +1633,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       }
       return undefined as T;
     // The updater (`ipc::commands`, "Updates"). `install_update` resolves to nothing because in
-    // the app a successful one never returns — the process exits — and a failed one arrives as
+    // the app a successful one never returns, the process exits, and a failed one arrives as
     // an `update:status` event, which a test emits itself.
     case 'update_status':
       return fake.updateStatus as T;
@@ -1643,8 +1643,8 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     case 'install_update':
       return undefined as T;
     case 'dismiss_update': {
-      // Exactly `Updates::dismiss`: hide this version for the session, and end a failed install
-      // — except a relaunch failure, whose update is already on disk.
+      // Exactly `Updates::dismiss`: hide this version for the session, and end a failed install,
+      // except a relaunch failure, whose update is already on disk.
       const install = fake.updateStatus.install;
       const endsFailure = install.state === 'failed' && install.failure !== 'relaunch';
       fake.updateStatus = {
@@ -1657,7 +1657,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     // The schema, from the same generated fixture `src/ipc/mock.ts` serves.
     //
     // Settings is a *pane of this surface* now rather than a window of its own, so a test
-    // that opens it is a test about this component — and without the schema it opened to
+    // that opens it is a test about this component, and without the schema it opened to
     // its own "could not load settings" state, which is a truthful answer to a question
     // nobody asked.
     case 'get_settings_schema':
@@ -1680,10 +1680,10 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       // `Ok(None)` for a thread that is gone, as `store::conversations::load` answers.
       const found = fake.conversations.find((chat) => chat.id === String(args.id));
       if (!found) return null as T;
-      // **Nested** — `LoadedConversation` — because that is what Rust sends; this answered a
+      // **Nested**: `LoadedConversation`, because that is what Rust sends; this answered a
       // flat thread once, and so did the surface's type, so a resumed thread lost its id in the
       // app and kept it here. One user message, reconstructed from the preview: enough for the
-      // assertion that matters here — that resuming reaches Ask with *that* thread.
+      // assertion that matters here, that resuming reaches Ask with *that* thread.
       const { id, title, provider, model, createdAt, updatedAt } = found;
       const loaded: LoadedConversation = {
         conversation: { id, title, provider, model, createdAt, updatedAt },
@@ -1739,7 +1739,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       return (fake.notes.length < before) as T;
     }
     // "Make a note" / "Make a sticky" (`stickies::from_clip`): Rust's refusals, and the note made
-    // of the clip's text — the clip itself untouched.
+    // of the clip's text, the clip itself untouched.
     case 'note_from_clip': {
       if (args.sticky === true) refuseUnlessStickiesOn();
       const clip = fake.clips.find((candidate) => candidate.id === String(args.clipId));
@@ -1763,7 +1763,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       return { note: { ...note }, warning: null } as T;
     }
     // "Copy text from image" and a note or a sticky of it (`recall::image_text`): the lines copied,
-    // or the note made of the picture's text — `null` and `0` for one with none.
+    // or the note made of the picture's text: `null` and `0` for one with none.
     // The rules, refusals and words are `src/ipc/mockImageText.ts`'s, shared with the harness's double.
     case 'copy_image_text': {
       const lines = lineCount(mockImageText(fake.clips, String(args.clipId), fakeExcludedApps(), false));
@@ -1851,8 +1851,8 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
       fake.vault.opened.push(String(args.path));
       return undefined as T;
     case 'ask_attachment': {
-      // The kinds the field's ⌘↵ chips read beside `@vault`'s: a clip — refused when hidden, as
-      // Rust refuses it whatever the chip showed — and a file (`files::attach`): the text Rust
+      // The kinds the field's ⌘↵ chips read beside `@vault`'s: a clip, refused when hidden, as
+      // Rust refuses it whatever the chip showed, and a file (`files::attach`): the text Rust
       // would read, Rust's refusal for one it never reads, and for one in the cloud the refusal
       // `download` lifts.
       if (args.kind === 'clip') {
@@ -1988,7 +1988,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
         channel?.onmessage({ type: 'finished', outcome: ended });
       };
       fake.miniApps.live[runId] = finish;
-      // A held run goes on until it is stopped or the test ends it (`fake.miniApps.finishAll`) —
+      // A held run goes on until it is stopped or the test ends it (`fake.miniApps.finishAll`),
       // the way a shortcut waiting on its own question does. Otherwise it answers at once.
       if (!fake.miniApps.hold) setTimeout(() => finish(outcome), 0);
       else fake.miniApps.held[runId] = () => finish(outcome);
@@ -2081,7 +2081,7 @@ function defaultFakeMiniApps() {
     shortcuts: [] as ShortcutRow[],
     /** What `shortcuts_status` says over the library's own count: a listing running, or one that failed. */
     status: {} as Partial<{ refreshing: boolean; unlisted: boolean; error: string | null }>,
-    /** Whether `row` is one of the rows `query` gets — a prefix of its name, by default. */
+    /** Whether `row` is one of the rows `query` gets, a prefix of its name, by default. */
     matches: (query: string, row: ShortcutRow) => row.name.toLowerCase().startsWith(query.toLowerCase()),
     /** What every run gives back. */
     output: '',
@@ -2114,7 +2114,7 @@ function defaultFakeMiniApps() {
  *
  * Counted rather than read from the clock: two notes written in one test land inside
  * the same millisecond, and an ordering assertion against `Date.now()` would be
- * asserting how fast the machine is — the same reason `store::notes`'s own tests
+ * asserting how fast the machine is, the same reason `store::notes`'s own tests
  * backdate instead of racing the wall clock.
  */
 let noteClock = 0;
@@ -2123,7 +2123,7 @@ function noteStamp(): string {
   return new Date(Date.UTC(2026, 8, 16) + noteClock).toISOString();
 }
 
-/** Mirrors `store::notes::preview_of` — one line, 200 characters. */
+/** Mirrors `store::notes::preview_of`: one line, 200 characters. */
 function noteSummary(note: Note): NoteSummary {
   return {
     id: note.id,
@@ -2149,14 +2149,14 @@ export function emitMock(name: string, payload: unknown): void {
    * already has.
    *
    * `ipc::commands::set_setting` writes the store and *then* emits, so the event is
-   * Rust's announcement of a completed write — there is no moment in the app where a
+   * Rust's announcement of a completed write, there is no moment in the app where a
    * listener has the new value and the backend does not. A double that only notified
    * listeners left exactly that moment available, which is a lie in the *lenient*
    * direction: it lets a test pass against a backend state the app can never be in.
    *
    * This used to matter most for `clipboard.searchMode`, because `list_clips` read the
    * mode off the settings store rather than taking it as an argument. It does not any
-   * more — the mode travels with the request — and the moment that read created is
+   * more, the mode travels with the request, and the moment that read created is
    * exactly the race that change closed. The mirroring stays for every preference the
    * commands here still read out of band (`clipboard.sortBy`, the eviction budgets),
    * and for `get_settings`, which has to agree with the events already emitted.
@@ -2212,7 +2212,7 @@ export function defaultFakeSettings(): Record<string, unknown> {
   return {
     /**
      * **Off**, as shipped (`schema.rs`, AGENTS.md §1.7). A test about Ask states its premise
-     * with `fake.settings['ai.enabled'] = true` — the user who turned it on — rather than
+     * with `fake.settings['ai.enabled'] = true`, the user who turned it on, rather than
      * inheriting a default no fresh install has.
      */
     'ai.enabled': false,
@@ -2231,7 +2231,7 @@ export function defaultFakeSettings(): Record<string, unknown> {
     /**
      * **Closed**, unlike the shipped default.
      *
-     * `schema.rs` ships `previewAutoOpen: true` and that is the product's behaviour —
+     * `schema.rs` ships `previewAutoOpen: true` and that is the product's behaviour:
      * `the_preview_pane_ships_open` asserts it. This fake says `false` because a pane that is
      * always up duplicates every row's text into the document, and then `getByText` finds two
      * of everything: the assertion "the row shows ⌥A" starts failing because the *pane* shows
@@ -2243,17 +2243,17 @@ export function defaultFakeSettings(): Record<string, unknown> {
     'hotkey.pin': 'Alt+P',
     'hotkey.delete': 'Alt+Backspace',
     // ⌘Y, not ⌃Space. macOS claims ⌃Space for switching input sources, so a panel
-    // bound to it never sees the key — which is what "neither should the Preview
+    // bound to it never sees the key, which is what "neither should the Preview
     // [work]" turned out to be.
     //
     // Spelled `Cmd+Y` rather than the schema's `CmdOrCtrl+Y`, and that is not a
     // divergence: `CmdOrCtrl` *is* Command on the only platform Dibs ships to. It has
     // to be spelled out here because `accelerator.ts` resolves the token from
-    // `navigator.platform`, and under jsdom that is empty — so `CmdOrCtrl` would parse as
+    // `navigator.platform`, and under jsdom that is empty, so `CmdOrCtrl` would parse as
     // **Ctrl** and every test would be pressing a chord the app never uses.
     'hotkey.togglePreview': 'Cmd+Y',
     // `hotkey.rename` is deliberately absent, so the tests keep exercising the
-    // panel's fallback to `CLIPBOARD_SETTING_FALLBACKS` — the same path it takes
+    // panel's fallback to `CLIPBOARD_SETTING_FALLBACKS`, the same path it takes
     // against a backend one version behind. ⌥R rather than ⌥N there: ⌥N is a dead
     // key and macOS may never dispatch it at all.
   };
@@ -2265,7 +2265,7 @@ export function defaultFakeSettings(): Record<string, unknown> {
  * Duplicated **deliberately**, the way `FakeBundles` duplicates the URL scheme allowlist
  * (AGENTS.md §1.5's corollary): this list is the double's copy of `store::search::MODES`, and
  * a double that borrowed the renderer's own list could not refuse a mode the renderer had
- * invented — which is precisely the disagreement it exists to catch.
+ * invented, which is precisely the disagreement it exists to catch.
  */
 const FAKE_SEARCH_MODES = ['exact', 'fuzzy', 'regex', 'mixed'] as const;
 
@@ -2296,14 +2296,14 @@ function sortFakeClips(clips: readonly Clip[], sort: FakeClipSort): Clip[] {
  * Required, with no default and no `Option` on either side of the wire: a caller that omits
  * it is a caller whose search would fail against the real binary (Tauri cannot deserialize the
  * command at all) while quietly passing here, and one that names a mode this build does not
- * know would get a page of results from a mode nobody asked for — §1.1 with an answer attached.
+ * know would get a page of results from a mode nobody asked for: §1.1 with an answer attached.
  * The message names the value *and* the modes that work, mirroring
  * `store::search::SearchMode::parse`, because "invalid mode" tells the next person nothing.
  */
 function requiredSearchMode(args: Record<string, unknown>): FakeSearchMode {
   const value = args.mode;
   if (typeof value !== 'string') {
-    throw new Error('list_clips: mode is required — a search has to say how to read its query');
+    throw new Error('list_clips: mode is required, a search has to say how to read its query');
   }
   const known = FAKE_SEARCH_MODES.find((mode) => mode === value);
   if (!known) {
@@ -2318,13 +2318,13 @@ function requiredSearchMode(args: Record<string, unknown>): FakeSearchMode {
  * The fake backend's search predicate for one mode.
  *
  * A deliberately small mirror of `store::search`: exact is a substring, fuzzy is a
- * subsequence, regex is a `RegExp`, mixed is either. What it is *not* is a reimplementation —
+ * subsequence, regex is a `RegExp`, mixed is either. What it is *not* is a reimplementation,
  * it exists so a surface test can assert "the backend filtered and the renderer drew what came
  * back", which is the seam that moved.
  *
  * It matches the clip's **name** as well as its text. `results.ts` matches the label locally,
  * and now that the backend filters first, a clip findable only by its name has to survive the
- * backend or naming stops working — the same gap that had to be fixed in `search.rs` itself.
+ * backend or naming stops working, the same gap that had to be fixed in `search.rs` itself.
  */
 function matchesFakeSearch(query: string, mode: FakeSearchMode): (clip: Clip) => boolean {
   const needle = query.toLowerCase();
@@ -2332,8 +2332,8 @@ function matchesFakeSearch(query: string, mode: FakeSearchMode): (clip: Clip) =>
    * The same needle with whitespace dropped, for the subsequence **only**.
    *
    * `Matcher::subsequence` filters whitespace out of the query and `Matcher::substring`
-   * does not, so `ret fn` finds `retry function` in Rust — the example
-   * `store::search::SearchMode::Fuzzy`'s own doc comment gives — and used to match
+   * does not, so `ret fn` finds `retry function` in Rust, the example
+   * `store::search::SearchMode::Fuzzy`'s own doc comment gives, and used to match
    * nothing here or in `src/ipc/mock.ts`. Dropping it for `exact` too would go the
    * other way and make the double accept what production refuses, which is the
    * direction AGENTS.md §1.5's corollary forbids.

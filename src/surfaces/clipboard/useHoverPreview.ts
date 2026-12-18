@@ -5,7 +5,7 @@
  *
  * Hover drives the *preview* and nothing else. It never moves `selected`, so
  * ↵, `hotkey.pin`, `hotkey.delete` and `→` always act on the row the user
- * deliberately chose — never on the row the cursor happens to be resting over.
+ * deliberately chose, never on the row the cursor happens to be resting over.
  * Before this hook the rows called `onSelect` from `onMouseMove`, which meant a
  * mouse parked over row 14 silently retargeted the *delete* chord. Two cursors
  * that look different (selection: filled tint plus accent ring; hover: a bare
@@ -25,19 +25,19 @@
  *    the unchanged coordinates so hover state can be recomputed. Honouring
  *    those would drag the preview back to the mouse on every ↓. A `mousemove`
  *    whose client coordinates equal the last ones we saw is therefore not
- *    travel and is ignored — and any keyboard navigation calls `clear()`, which
+ *    travel and is ignored, and any keyboard navigation calls `clear()`, which
  *    hands the preview back to the selection immediately rather than after a
  *    timeout.
  *
  * Ignoring that re-dispatch has a cost the panel pays: when the rows move under a
  * still pointer, nothing the pointer does says so. So the panel calls `clear()`
- * itself whenever they do — a scroll, a rebuilt list, another tab, the window
+ * itself whenever they do, a scroll, a rebuilt list, another tab, the window
  * hidden. Without that, ⌥P ⌥R ⌥S acted on a hovered clip that was no longer under
  * the pointer at all.
  *
  * ## Why an id and not an index
  *
- * The list reorders while the panel is open — a new clip arrives, a search
+ * The list reorders while the panel is open, a new clip arrives, a search
  * narrows, a pin jumps a row into the pinned section. A remembered *index*
  * would then name a different clip and the preview would change content with
  * the pointer completely still. A remembered id either still exists (correct
@@ -66,7 +66,7 @@ export interface HoverPreview {
   /**
    * Give the preview back to the selection now.
    *
-   * Called from several places with one meaning — "the pointer is no longer
+   * Called from several places with one meaning: "the pointer is no longer
    * pointing at what it was": the list's `onMouseLeave`, every keyboard
    * navigation in the panel's keymap, and everything that moves the rows under
    * a still pointer (see the header).

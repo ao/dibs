@@ -1,7 +1,7 @@
 /**
  * Settings › Privacy closes with *What leaves this Mac*: every network call Rust lists
  * (`privacy::network`), its hosts, and the state of the switch that controls it, read from the
- * settings the pane holds — so switching live answers on says On while the pane is still open.
+ * settings the pane holds, so switching live answers on says On while the pane is still open.
  */
 import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

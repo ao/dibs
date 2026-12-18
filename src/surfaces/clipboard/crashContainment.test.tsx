@@ -1,9 +1,9 @@
 /**
  * A part that fails to draw takes only itself down.
  *
- * Each window was one React root with no error boundary, so any render error anywhere — one bad
+ * Each window was one React root with no error boundary, so any render error anywhere, one bad
  * answer, one clip the preview choked on, one IPC answer in an unexpected shape (two have
- * shipped) — unmounted the whole hub and left a blank always-on-top panel. Here each guarded
+ * shipped), unmounted the whole hub and left a blank always-on-top panel. Here each guarded
  * part is made to throw on demand, and the claim is always two-sided: the fallback says what
  * failed, *and* the rest of the hub still does its job.
  */
@@ -163,7 +163,7 @@ describe('a part that fails to draw', () => {
     await user.keyboard('{ArrowRight}');
     const overlay = await screen.findByText('The actions could not be drawn.');
     expect(overlay).toBeInTheDocument();
-    // ↵ is not a paste while it is up — the keymap stood down for the overlay, as it should.
+    // ↵ is not a paste while it is up, the keymap stood down for the overlay, as it should.
     await user.keyboard('{Enter}');
     expect(callsTo('paste_clip')).toHaveLength(0);
 

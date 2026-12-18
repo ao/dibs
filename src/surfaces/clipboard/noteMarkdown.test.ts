@@ -3,7 +3,7 @@
  *
  * These are the claims that make "it is just Markdown in the body" true rather than a slogan:
  * a checkbox is six characters, toggling it rewrites one line and leaves the rest alone, and
- * every function says where the caret goes — which is the half a screenshot cannot show and
+ * every function says where the caret goes, which is the half a screenshot cannot show and
  * the half that is wrong first.
  */
 import { describe, expect, it } from 'vitest';
@@ -51,7 +51,7 @@ describe('toggling the task on a line', () => {
   });
 
   it('ticks a task that already exists without moving the caret at all', () => {
-    // `[ ]` and `[x]` are the same width, so nothing shifts — and a caret that jumped on a
+    // `[ ]` and `[x]` are the same width, so nothing shifts, and a caret that jumped on a
     // tick would be a visible glitch for no reason.
     expect(toggleTaskAt('- [ ] ship it', 10)).toEqual({ text: '- [x] ship it', caret: 10 });
     expect(toggleTaskAt('- [x] ship it', 10)).toEqual({ text: '- [ ] ship it', caret: 10 });
@@ -138,7 +138,7 @@ describe('⌘B and ⌘I over a selection', () => {
   });
 
   it('does not mistake the inner asterisk of bold text for italics', () => {
-    // The regression: unwrapping one `*` inside `**bold**` silently demotes bold to italic —
+    // The regression: unwrapping one `*` inside `**bold**` silently demotes bold to italic,
     // a chord that damages the text it was asked to describe.
     expect(wrapSelection('**bold**', 2, 6, ITALIC_MARKER).text).toBe('***bold***');
   });

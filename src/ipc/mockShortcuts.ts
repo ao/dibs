@@ -1,5 +1,5 @@
 /**
- * Apple Shortcuts for `npm run dev:web` and the tests — a small library in memory, and runs that
+ * Apple Shortcuts for `npm run dev:web` and the tests, a small library in memory, and runs that
  * answer the way the real tool does (`src-tauri/src/shortcuts/`).
  *
  * Mirrors what the UI can see of the Rust side, and refuses what it refuses:
@@ -7,7 +7,7 @@
  * - **Matching** is `shortcuts::matching`'s rule, ported: the start of the name or of one of its
  *   words, never a substring; All waits for two characters and shows three; `@shortcuts` lists the
  *   library; the whole name and then text hands the text over as the input. The Rust corpora are
- *   the specification — this is the harness's copy of the rule, kept as small as the rule.
+ *   the specification, this is the harness's copy of the rule, kept as small as the rule.
  * - **Only a listed shortcut runs**, by the identifier its row carried; at most four at once.
  * - **The output pasted is the one kept for the run id**, never text sent back.
  * - **Shortcuts off** (`shortcuts.enabled`): nothing is found or run.

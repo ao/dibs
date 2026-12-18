@@ -4,7 +4,7 @@
  * Built for one report, in the user's words: *"once i have setup a model, say gemini for
  * example, i can't see that i have an api key setup or not, also i can't toggle to other
  * providers and see what is configured or not"*. Settings drew `ai.defaultProvider` as four
- * segments and `ai.defaultModel` as a free-text field, and no key anywhere — the only way to
+ * segments and `ai.defaultModel` as a free-text field, and no key anywhere, the only way to
  * add one was to be refused by a send, and there was no way at all to see one was saved,
  * replace it, or remove it.
  *
@@ -12,15 +12,15 @@
  * `schema.ts`): one row per provider from `list_ai_providers`, with
  *
  * - its **status** (`providerStatus`, the same line ⌘M's headers show);
- * - its **key verbs** (`keyAction`) — Add key, or Replace and Remove. The field is
+ * - its **key verbs** (`keyAction`): Add key, or Replace and Remove. The field is
  *   `KeyPrompt`, Ask's own, so every rule about a key's value holds here by construction:
  *   never displayed, never prefilled, gone from state once the Keychain has it;
  * - **Use this**, a radio group over `ai.defaultProvider`;
- * - the **settings only that provider reads** (`PROVIDER_SETTINGS`) — Amazon Bedrock's AWS
- *   profile and Region — as fields in its row, with the schema's own labels and tooltips, because
+ * - the **settings only that provider reads** (`PROVIDER_SETTINGS`), Amazon Bedrock's AWS
+ *   profile and Region, as fields in its row, with the schema's own labels and tooltips, because
  *   a profile name means nothing apart from the provider it signs in to;
  * - and for the provider in use, its **model**, a choice among the models that provider
- *   itself lists, writing `ai.defaultModel` — with "Recommended", the empty value, first.
+ *   itself lists, writing `ai.defaultModel`, with "Recommended", the empty value, first.
  *
  * It is drawn only while Ask AI is on, because the AI commands refuse while it is off: the two
  * settings it stands for are `requires`'d on `ai.enabled`, so the gate is the schema's.
@@ -48,15 +48,15 @@ import { TextField } from './controls/TextField';
 import { asString, type SettingDef } from './schema';
 
 export interface AiProvidersProps {
-  /** Every setting's current value — the store's `values`. */
+  /** Every setting's current value: the store's `values`. */
   readonly values: Readonly<Record<string, unknown>>;
-  /** What `set_setting` said about a key, verbatim — the store's `errors`. */
+  /** What `set_setting` said about a key, verbatim, the store's `errors`. */
   readonly errors: Readonly<Record<string, string>>;
   readonly onChange: (key: string, value: unknown) => void;
   /** Indented under "Turn on Ask AI", like every other row that switch reveals. */
   readonly dependent?: boolean;
   /**
-   * The schema, by key — where a provider's own fields (`PROVIDER_SETTINGS`) take their label and
+   * The schema, by key, where a provider's own fields (`PROVIDER_SETTINGS`) take their label and
    * tooltip, so neither is a second copy of the schema's words.
    */
   readonly defs?: ReadonlyMap<string, SettingDef>;
@@ -98,8 +98,8 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
   /** The providers as the settings listener sees them: it subscribes once and outlives renders. */
   const providersRef = useRef<AiProviderInfo[]>([]);
   /**
-   * The newest catalogue read, by number. Reads overlap — the endpoint asked about after its
-   * URL moved can answer after a key saved since — and taking whichever finished last put the
+   * The newest catalogue read, by number. Reads overlap, the endpoint asked about after its
+   * URL moved can answer after a key saved since, and taking whichever finished last put the
    * older catalogue back: a row read "Key saved" and then "No key" again.
    */
   const reads = useRef(0);
@@ -130,11 +130,11 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
 
   // The shared cache (`providerCatalogue.ts`): the Ask tab behind this pane has usually read
   // it already, and every read is a round trip to every provider. Read for Settings while this
-  // is on screen — Bedrock's row says whether its AWS profile exists, which the Ask tab's read
-  // does not look at — so opened before the first read, and closed with the pane.
+  // is on screen, Bedrock's row says whether its AWS profile exists, which the Ask tab's read
+  // does not look at, so opened before the first read, and closed with the pane.
   //
-  // **On screen**, not mounted (the bug hunt's #8): the pane stays mounted across a hide — a
-  // permission request hides every panel and promises the pane is still there — and a count held
+  // **On screen**, not mounted (the bug hunt's #8): the pane stays mounted across a hide, a
+  // permission request hides every panel and promises the pane is still there, and a count held
   // through the hide had a key change heard while hidden read `~/.aws` for nobody. So the hide
   // closes it and the next show opens it again.
   useEffect(() => {
@@ -200,7 +200,7 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
   }, [focusKeyOf, catalogue]);
 
   // The question gets the focus, on its safe answer. React reused the focused "Remove key"
-  // button as the confirmation's "Remove", so the press that asked could also answer — ↵ ↵, a
+  // button as the confirmation's "Remove", so the press that asked could also answer: ↵ ↵, a
   // double click or a key's auto-repeat removed a key nobody had confirmed.
   useEffect(() => {
     if (editing?.step === 'confirmRemove') confirmCancel.current?.focus();
@@ -229,7 +229,7 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
   };
 
   /**
-   * Close what `providerId`'s row has open and give its key button the focus — only if that
+   * Close what `providerId`'s row has open and give its key button the focus, only if that
    * row is still the one open. A remove that finished closed whatever was open, so a key half
    * pasted into another row's field while it ran was thrown away, and its focus taken.
    */
@@ -263,7 +263,7 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
     );
   };
 
-  // ⎋ closes what is open in a row — the key field, or the remove confirmation — and nothing
+  // ⎋ closes what is open in a row, the key field, or the remove confirmation, and nothing
   // more. The hub takes ⎋ on the document's capture phase to close Settings, so a ⎋ this row
   // waited for in the bubble phase never arrived and the press closed the whole pane instead.
   // A window capture listener runs first, as `HotkeyRecorder`'s does while it records.
@@ -283,7 +283,7 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
   }, [openRow]);
 
   // Which provider Ask is actually sending to: `resolveChoice` falls back from a chosen provider
-  // that cannot answer to one that can. "In use" is that provider's word alone — beside a
+  // that cannot answer to one that can. "In use" is that provider's word alone, beside a
   // chosen provider with no key, above "Until then Ask uses Google Gemini", it contradicted the
   // line under it. The chosen one that cannot answer yet reads "Chosen".
   const fallback = resolveChoice(providers, values as Record<string, unknown>);
@@ -538,7 +538,7 @@ export function AiProviders({ values, errors, onChange, dependent = false, defs,
                       : `${provider.name} has no models to offer right now.`}
                     {answering !== undefined && answering.id !== provider.id && ` Until then Ask uses ${answering.name}.`}
                     {/* `resolveChoice` never falls back from a provider that answers on this Mac, so
-                        there is no "until then" to name — and the user should know why not. */}
+                        there is no "until then" to name, and the user should know why not. */}
                     {staysOnTheMac(providers, provider.id) &&
                       ' Ask waits for it, rather than send your questions off this Mac.'}
                   </p>

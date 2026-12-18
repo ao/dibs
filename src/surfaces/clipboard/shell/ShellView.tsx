@@ -1,11 +1,11 @@
 /**
- * The `!` scope on screen: the list of commands and runs, and the pane beside it — the command
+ * The `!` scope on screen: the list of commands and runs, and the pane beside it, the command
  * drawn fully visible, its risk, and its output as it streams.
  *
  * Everything it draws comes from `useShell`; the keys are that hook's. The rows use the panel's
  * own row classes so the scope reads as part of the window, not a terminal pasted into it.
  *
- * The output is drawn here and nowhere else — inside the panel, which keeps its screen-capture
+ * The output is drawn here and nowhere else, inside the panel, which keeps its screen-capture
  * exclusion (safety rule 9).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -29,7 +29,7 @@ export interface ShellViewProps {
   readonly onOpenSettings?: () => void;
 }
 
-/** The time, twice a second while anything is running — for elapsed times and "stops in". */
+/** The time, twice a second while anything is running, for elapsed times and "stops in". */
 function useNow(ticking: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -288,7 +288,7 @@ function RiskBadge({ verdict }: { readonly verdict: ShellVerdict }) {
 
 /**
  * A command, every character visible: line breaks as `↵` and a break, hidden ones as marks, long
- * padding as a counted mark — and, under it, how long it is and how many lines.
+ * padding as a counted mark, and, under it, how long it is and how many lines.
  */
 export function VisibleCommand({ command, label = 'The command, as it will run' }: { readonly command: string; readonly label?: string }) {
   return (
@@ -350,7 +350,7 @@ function Reasons({ verdict }: { readonly verdict: ShellVerdict }) {
   );
 }
 
-/** The verdict, said before the command it is about — read first, then the command. */
+/** The verdict, said before the command it is about, read first, then the command. */
 function ArmedBanner({ armed }: { readonly armed: Armed }) {
   const key = armed.trigger === 'rerun' ? '⌘R' : armed.trigger === 'terminal' ? '⌘T' : '↵';
   return (
@@ -372,7 +372,7 @@ function ArmedBanner({ armed }: { readonly armed: Armed }) {
   );
 }
 
-/** Text the command would use that is not in the field, in full — above the command, before its second ↵. */
+/** Text the command would use that is not in the field, in full, above the command, before its second ↵. */
 function Unseen({ unseen, filled }: { readonly unseen: readonly ShellUnseen[]; readonly filled: readonly string[] }) {
   if (unseen.length === 0) return null;
   let argument = 0;

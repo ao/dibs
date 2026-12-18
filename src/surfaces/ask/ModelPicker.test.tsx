@@ -1,6 +1,6 @@
 /**
  * ⌘M, on its own: every provider under a header that says how it stands, and the key verb
- * each one needs — the user's "i can't toggle to other providers and see what is configured or
+ * each one needs, the user's "i can't toggle to other providers and see what is configured or
  * not", answered where the providers are chosen.
  */
 import { render, screen, within } from '@testing-library/react';
@@ -75,7 +75,7 @@ function header(dialog: HTMLElement, name: string): HTMLElement {
   return found;
 }
 
-describe('ModelPicker — provider headers', () => {
+describe('ModelPicker: provider headers', () => {
   it('gives every provider a header with its status, including one with nothing to list', () => {
     const { dialog } = renderPicker();
     expect(header(dialog, 'Google Gemini')).toHaveTextContent('No key');
@@ -123,9 +123,9 @@ describe('ModelPicker — provider headers', () => {
   });
 });
 
-describe('ModelPicker — the keyboard', () => {
+describe('ModelPicker: the keyboard', () => {
   it('picks the first model on ↵, never the header above it', async () => {
-    // The list opens on a header — Gemini's — and "open ⌘M, ↵" must still mean a model.
+    // The list opens on a header, Gemini's, and "open ⌘M, ↵" must still mean a model.
     const { onPick, onKey, user } = renderPicker();
     await user.keyboard('{Enter}');
     expect(onPick).toHaveBeenCalledWith({ provider: 'anthropic', model: 'claude-opus-5' });

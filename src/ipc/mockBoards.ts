@@ -1,8 +1,8 @@
 /**
  * The browser harness's boards (`src-tauri/src/boards/`, `store::boards`), in memory.
  *
- * It refuses what Rust refuses — a name another live board holds (by the same fold), the 65th
- * board, a full board — and keeps what Rust keeps: a board holds clips by **hash**, so a clip on two
+ * It refuses what Rust refuses, a name another live board holds (by the same fold), the 65th
+ * board, a full board, and keeps what Rust keeps: a board holds clips by **hash**, so a clip on two
  * boards is one clip, a deleted board waits for ⌘Z with its clips, and nothing here deletes a clip.
  * The order keys are plain numbers: the harness has no second Mac to merge with, and what it must
  * mirror is the order a user sees, not `boards::order`'s strings.
@@ -42,7 +42,7 @@ export function resetMockBoards(): void {
   sequence = 0;
 }
 
-/** The deleted boards waiting for ⌘Z — `trash::held`'s `boards`. */
+/** The deleted boards waiting for ⌘Z: `trash::held`'s `boards`. */
 export function heldMockBoards(): number {
   return boards.filter((b) => b.deletedAt !== null).length;
 }

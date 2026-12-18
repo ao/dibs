@@ -1,5 +1,5 @@
 /**
- * The file rows' two answers per keystroke — the completion at once, Spotlight's a moment later —
+ * The file rows' two answers per keystroke, the completion at once, Spotlight's a moment later,
  * and the folder read again after a verb changes it.
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -27,7 +27,7 @@ const HOME = row('', { name: 'Home', place: 'home' });
 beforeEach(() => invoke.mockReset());
 
 describe('the file rows', () => {
-  // I7 of the 0.3.0 hunt: a second search no longer waits for Finder's answer to the first — it
+  // I7 of the 0.3.0 hunt: a second search no longer waits for Finder's answer to the first, it
   // goes on without "where you just were". The completion's answer has that row, and Spotlight's,
   // arriving after it, must not take it away.
   it('keep a row the first answer has when the second, arriving later, lacks it', async () => {

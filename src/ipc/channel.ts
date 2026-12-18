@@ -1,5 +1,5 @@
 /**
- * A Tauri `Channel` — an ordered stream of messages for one command call — behind the IPC
+ * A Tauri `Channel`, an ordered stream of messages for one command call, behind the IPC
  * boundary like everything else here.
  *
  * `shell_run` streams a command's output through one, rather than through app-wide events,

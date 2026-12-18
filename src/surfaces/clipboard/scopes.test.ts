@@ -50,7 +50,7 @@ describe('All under a prefix', () => {
     expect(got[0]!.rows.map((r) => r.id)).toEqual(['notes']);
   });
 
-  // The Ask row is All's, and stays last whatever is above it — offering Ask with Ask AI off.
+  // The Ask row is All's, and stays last whatever is above it, offering Ask with Ask AI off.
   it('puts files above the results under `/` and `~`, never instead of them', () => {
     expect(ids(sections({ query: '/Us', files: [file] }))).toEqual(['files', 'clips', 'ask']);
     expect(sections({ query: '~/a', files: [file] })[0]!.title).toBe('Files');
@@ -84,7 +84,7 @@ describe('All’s own chips', () => {
     expect(got[0]!.rows[0]).toMatchObject({ type: 'dibs', id: 'quit' });
   });
 
-  it('falls through to the normal results when no command matches — never a dead end', () => {
+  it('falls through to the normal results when no command matches, never a dead end', () => {
     const got = sections({ chip: 'dibs', query: 'zzz', ai: true });
     expect(ids(got)).toEqual(['scopeEmpty', 'clips', 'ask']);
   });

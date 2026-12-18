@@ -1,12 +1,12 @@
 /**
- * A modal sheet over the clipboard panel — the chrome shared by About and the
+ * A modal sheet over the clipboard panel, the chrome shared by About and the
  * Clear confirmation.
  *
  * ## Why a sheet inside the panel rather than a window
  *
  * The same reason the ⌘K panel is an overlay: a fourth window would need a
  * fourth `SurfaceId`, and `SurfaceId` is frozen (spec §5). It is also the right
- * shape regardless — the panel is a non-activating floating panel, and a separate
+ * shape regardless, the panel is a non-activating floating panel, and a separate
  * window for "are you sure?" would take activation away from the app the user is
  * pasting into.
  *
@@ -17,17 +17,17 @@
  * 1. **The host unsubscribes its document keymap while a sheet is open**, exactly
  *    as it does for the ⌘K overlay and the rename field. An `if` at the top of
  *    that handler would leave a live listener for anything added to the keymap
- *    later to trip over — and ⎋ in particular would dismiss the sheet *and* hide
+ *    later to trip over, and ⎋ in particular would dismiss the sheet *and* hide
  *    the window, so one press would make the whole app disappear.
  * 2. **This component stops propagation of every keystroke it sees.** The design
  *    system's `List` also listens on `document`, and React attaches its own
- *    listeners at the root container — below `document` — so stopping propagation
+ *    listeners at the root container, below `document`, so stopping propagation
  *    here keeps a sheet's keys its own no matter what else is mounted. Same
  *    mechanism `RenameField` relies on.
  *
  * Focus is trapped rather than merely placed: ⇥ is the clipboard panel's
  * `hotkey.stack.mark`, so a sheet that let ⇥ walk focus out would leave a modal
- * on screen with focus behind it, in a panel whose keymap is suspended — i.e. a
+ * on screen with focus behind it, in a panel whose keymap is suspended, i.e. a
  * window that has stopped responding to the keyboard for no visible reason.
  */
 import {
@@ -44,7 +44,7 @@ export interface PanelSheetProps {
   /** The visible heading. */
   readonly title: string;
   /**
-   * The accessible name, when it should differ from the heading — the About
+   * The accessible name, when it should differ from the heading, the About
    * sheet's heading is the wordmark, which on its own does not say what the
    * dialog is.
    */
@@ -94,12 +94,12 @@ export function PanelSheet({ title, label, onDismiss, children }: PanelSheetProp
       /**
        * A modified Space presses nothing.
        *
-       * Space activates the focused button — that is the platform's behaviour and
+       * Space activates the focused button, that is the platform's behaviour and
        * this sheet wants it. But Space is also the key in `hotkey.togglePreview`,
        * which ships as ⌃Space, and the browser activates a focused button on Space
        * whether or not a modifier is held. So a user who reached for their preview
        * chord while the Clear confirmation was up would press whichever button had
-       * focus — which is "Clear unpinned". Cancelling the keydown is what stops the
+       * focus, which is "Clear unpinned". Cancelling the keydown is what stops the
        * activation, since the click a button synthesises from Space comes on keyup.
        */
       if (event.key === ' ' && (event.metaKey || event.ctrlKey || event.altKey)) {

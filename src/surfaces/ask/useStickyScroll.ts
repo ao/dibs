@@ -22,7 +22,7 @@ export function isAtBottom(m: ScrollMetrics, slack = BOTTOM_SLACK_PX): boolean {
 }
 
 export interface StickyScroll {
-  /** False once the user has scrolled up — show a "jump to latest" affordance. */
+  /** False once the user has scrolled up, show a "jump to latest" affordance. */
   pinned: boolean;
   jumpToLatest: () => void;
 }
@@ -33,7 +33,7 @@ export interface StickyScroll {
  * Autoscroll that cannot be escaped is the most-complained-about behaviour in
  * every streaming chat UI: scrolling back to re-read the paragraph that just went
  * past gets yanked away by the next token. So the invariant is the user's, not
- * ours — we follow only while they are already at the bottom, and going back
+ * ours, we follow only while they are already at the bottom, and going back
  * there re-arms it.
  */
 export function useStickyScroll<T extends HTMLElement>(ref: RefObject<T | null>, watch: unknown): StickyScroll {

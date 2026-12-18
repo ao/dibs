@@ -1,9 +1,9 @@
 /**
- * Apple Shortcuts in the field, as scenarios — over the browser harness's backend
+ * Apple Shortcuts in the field, as scenarios, over the browser harness's backend
  * (`src/ipc/mockShortcuts.ts`) through the real hooks and card.
  *
- * What Rust decides — the matching corpora, the argv, the environment, the bounds, the hung and
- * flooding tools — is asserted in `src-tauri/src/shortcuts/` and `tests/chaos_shortcuts.rs`. These
+ * What Rust decides, the matching corpora, the argv, the environment, the bounds, the hung and
+ * flooding tools, is asserted in `src-tauri/src/shortcuts/` and `tests/chaos_shortcuts.rs`. These
  * hold what the field does with it: which rows a keystroke draws, that a keystroke never lists,
  * what ↵ sends, and that the card's keys do what its hints say.
  */
@@ -81,7 +81,7 @@ describe('Scenario: typing the start of a shortcut’s name finds it in All', ()
     expect((await rowsFor('brea')).map((r) => r.name)).toEqual(['Take a Break']);
   });
 
-  it('When I type one letter, Then All offers no shortcut — but @shortcuts lists them', async () => {
+  it('When I type one letter, Then All offers no shortcut, but @shortcuts lists them', async () => {
     const { result, rerender } = renderHook(({ q, scope }: { q: string; scope: ShortcutScope }) => useShortcuts(q, scope, true), {
       initialProps: { q: 't', scope: 'all' as ShortcutScope },
     });
@@ -121,10 +121,10 @@ describe('Scenario: a keystroke never lists the library', () => {
     expect(callsTo('shortcuts_status').length).toBe(2);
   });
 
-  it('When a keystroke puts a chip on and takes it off again (`@vault `, then ⌫), Then the status is not asked again — a chip is a keystroke too', async () => {
+  it('When a keystroke puts a chip on and takes it off again (`@vault `, then ⌫), Then the status is not asked again, a chip is a keystroke too', async () => {
     // The status is what starts a stale listing in Rust (`shortcuts_status` → `refresh_if_stale`),
-    // so asking it when the rows' scope comes back on — `@vault` and `>` turn the rows off, ⌫
-    // turns them on — would list the library on a key.
+    // so asking it when the rows' scope comes back on, `@vault` and `>` turn the rows off, ⌫
+    // turns them on, would list the library on a key.
     const { rerender } = renderHook(({ q, scope }: { q: string; scope: ShortcutScope }) => useShortcuts(q, scope, true), {
       initialProps: { q: '', scope: 'all' as ShortcutScope },
     });
@@ -187,7 +187,7 @@ describe('Scenario: ↵ runs a shortcut and its output lands in the card', () =>
     expect(callsTo('shortcuts_copy')).toHaveLength(1);
   });
 
-  it('Given a shortcut that waits on a question, When I press ⌘., Then it is stopped — and the card says so; ⎋ and ↵ are not the card’s while it runs', async () => {
+  it('Given a shortcut that waits on a question, When I press ⌘., Then it is stopped, and the card says so; ⎋ and ↵ are not the card’s while it runs', async () => {
     const [row] = await rowsFor('take a break');
     render(<Card start={row!} />);
     await act(async () => screen.getByText('run').click());
@@ -206,11 +206,11 @@ describe('Scenario: ↵ runs a shortcut and its output lands in the card', () =>
     expect(liveMockShortcuts()).toBe(0);
   });
 
-  it('Given a shortcut that waits on a question, When I press ⌘. before Rust has said it started, Then it is stopped as soon as it has — not left running with no card', async () => {
+  it('Given a shortcut that waits on a question, When I press ⌘. before Rust has said it started, Then it is stopped as soon as it has, not left running with no card', async () => {
     // Rust starts the run when the ↵ arrives (`Shortcuts::start`) and only then answers with its
     // id; until that answer the card cannot name the run to stop. A ⎋ in that moment that only
     // closed the card would leave a shortcut with no deadline running and nothing on screen to
-    // stop it — the panel stepped aside behind it for as long as it ran.
+    // stop it, the panel stepped aside behind it for as long as it ran.
     let answer: () => void = () => {};
     runAnswered = new Promise<void>((resolve) => {
       answer = resolve;

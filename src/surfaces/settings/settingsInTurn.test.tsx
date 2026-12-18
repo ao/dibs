@@ -1,12 +1,12 @@
 /**
- * Every setting write goes to Rust one at a time, in the order it was asked — from Settings, from
+ * Every setting write goes to Rust one at a time, in the order it was asked, from Settings, from
  * the panel's chips and from Ask alike (final hunt 040 #8, #9).
  *
  * `set_setting` runs off the main thread since 0.4.0. Two writes in flight are two tasks, and
  * nothing makes the first asked the first done: Ask AI switched on then off could land off-then-on,
  * leaving the setting on and ⌥Space grabbed system-wide under a switch that said off; a hotkey
- * recorded twice could keep the first chord. And a read that follows a write — the vault's status
- * after `vault.path` changed — was asked before the write had landed, and answered for the old path.
+ * recorded twice could keep the first chord. And a read that follows a write, the vault's status
+ * after `vault.path` changed, was asked before the write had landed, and answered for the old path.
  */
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -24,7 +24,7 @@ const tick = () => act(() => new Promise<void>((done) => setTimeout(done, 30)));
 afterEach(() => resetFake());
 
 describe('Scenario: setting writes are sent in turn', () => {
-  it('Settings: Ask AI on then off — the off waits for the on, and off is what is stored', async () => {
+  it('Settings: Ask AI on then off, the off waits for the on, and off is what is stored', async () => {
     resetFake();
     const { result } = renderHook(() => useSettingsStore());
     await tick();

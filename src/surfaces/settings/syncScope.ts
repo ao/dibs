@@ -1,5 +1,5 @@
 /**
- * Which settings can sync — Rust's rule (`src-tauri/src/sync/local.rs`), as Settings › Sync's
+ * Which settings can sync: Rust's rule (`src-tauri/src/sync/local.rs`), as Settings › Sync's
  * "Settings that sync" offers it.
  *
  * `sync.settings` stores setting keys. What syncs is decided in Rust (`Policy::syncs_setting`):
@@ -79,7 +79,7 @@ export function isChosen(choice: SyncChoice, stored: readonly string[]): boolean
 }
 
 /**
- * The stored list with `choice` turned on or off. Every other entry stays as it was, in its place —
+ * The stored list with `choice` turned on or off. Every other entry stays as it was, in its place,
  * a key this build does not know, or one that never syncs, included: nothing here is dropped
  * unasked. On adds every key of the choice; off removes them all.
  */

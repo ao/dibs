@@ -3,7 +3,7 @@
  *
  * Fetched on mount and taken from every `capture:refused`. Both, and the reason is when this
  * happens: the user copies in another app while the panel is hidden, and opens Dibs later to
- * find the copy — so the mount read is the one that usually matters, and the event covers a
+ * find the copy, so the mount read is the one that usually matters, and the event covers a
  * panel that is already open. Same shape as `useHotkeyConflicts`, for the same kind of fact.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import type { CaptureRefusal } from '@dibs/api';
 import { invoke, onEvent } from '../../ipc/client';
 
 export interface UseCaptureRefusal {
-  /** The refused copy, or `null` — every ordinary session. */
+  /** The refused copy, or `null`, every ordinary session. */
   readonly refusal: CaptureRefusal | null;
   /** Clear the refusal the banner drew. Rust clears it only if it is still that one. */
   readonly dismiss: (refusal: CaptureRefusal) => void;

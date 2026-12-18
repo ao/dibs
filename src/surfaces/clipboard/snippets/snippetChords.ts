@@ -7,12 +7,12 @@
  * | → or ⌘E | edits it |
  * | ⌥R (`hotkey.rename`) | edits it, on its name |
  * | ⌥S (`hotkey.secret`) | hides it, or shows it |
- * | ⌥⌫ (`hotkey.delete`) | deletes it — ⌘Z in `;` brings it back; a hidden one is erased at once |
- * | ⌘C | copies it, filled in — the field's own copy while it holds a selection |
+ * | ⌥⌫ (`hotkey.delete`) | deletes it, ⌘Z in `;` brings it back; a hidden one is erased at once |
+ * | ⌘C | copies it, filled in, the field's own copy while it holds a selection |
  *
  * **While the field holds `name text`, → and ⌥⌫ are the field's**: the text is being typed, and
  * the caret's right and the word before it are what those keys do to text. ⌥⌫ there deleted the
- * snippet being filled in — erased it, when it was hidden (bug hunt 040 #3).
+ * snippet being filled in, erased it, when it was hidden (bug hunt 040 #3).
  *
  * ↵ (paste), ⇥ (complete the name), ⌘Z and ⌘↵ (which asks nothing here) mean the same on every
  * row of the chip, so they are `useSnippets`'s, not this table's.
@@ -21,7 +21,7 @@ import { matchesChord, parseAccelerator } from '../accelerator';
 import type { ChordAccelerators, ChordSpec, RowChord, RowOf } from '../keymap/rowChords';
 import type { SnippetMatch } from './route';
 
-/** What the snippet keys reach — `useSnippets`'s verbs, handed to the table by the surface. */
+/** What the snippet keys reach: `useSnippets`'s verbs, handed to the table by the surface. */
 export interface SnippetChordEnv {
   readonly edit: (match: SnippetMatch, focus: 'body' | 'name') => void;
   readonly toggleSecret: (match: SnippetMatch) => void;
@@ -35,11 +35,11 @@ function plain(event: KeyboardEvent): boolean {
   return !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
 }
 
-/** ⌘E — a snippet's editor. Settings refuses a hotkey recorded onto it (`keymap/fixedChords.ts`). */
+/** ⌘E: a snippet's editor. Settings refuses a hotkey recorded onto it (`keymap/fixedChords.ts`). */
 export const SNIPPET_EDIT_CHORD = parseAccelerator('Cmd+E');
 const COPY = parseAccelerator('Cmd+C');
 
-/** The snippet under the cursor, when the row is one — not "New snippet…" or "nothing found". */
+/** The snippet under the cursor, when the row is one, not "New snippet…" or "nothing found". */
 function matchOf(row: RowOf<'snippet'>): SnippetMatch | null {
   return row.snippet.kind === 'snippet' ? row.snippet.match : null;
 }

@@ -1,6 +1,6 @@
 /**
  * Above the list: a problem with its remedy and a way to the page that fixes it; a note shown once
- * and gone when dismissed — without waiting for Rust, and for good.
+ * and gone when dismissed, without waiting for Rust, and for good.
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

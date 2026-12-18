@@ -1,24 +1,24 @@
 /**
- * Snippets in the field (design §4): the `;` chip's rows, the keys on them, and the two sheets — the
+ * Snippets in the field (design §4): the `;` chip's rows, the keys on them, and the two sheets, the
  * editor and the questions a snippet asks before it is pasted.
  *
  * | Key on a snippet | Does |
  * |---|---|
- * | ↵ | pastes it — asking its questions first, unless `;name text` answered the only one |
+ * | ↵ | pastes it: asking its questions first, unless `;name text` answered the only one |
  * | ⌘C | copies it, filled in |
  * | → or ⌘E | edits it |
  * | ⌥R | edits it, on its name |
  * | ⌥S | hides it, or shows it |
- * | ⌥⌫ | deletes it — ⌘Z in `;` brings it back; a hidden one is erased, after asking |
- * | ⇥ | completes its name, and a space for the text — keeping the text already typed after it |
+ * | ⌥⌫ | deletes it: ⌘Z in `;` brings it back; a hidden one is erased, after asking |
+ * | ⇥ | completes its name, and a space for the text, keeping the text already typed after it |
  *
- * While the field holds `name text`, ⌥⌫ and → are the field's — the word before the caret, the
- * caret right — not the snippet's (bug hunt 040 #3).
+ * While the field holds `name text`, ⌥⌫ and → are the field's, the word before the caret, the
+ * caret right, not the snippet's (bug hunt 040 #3).
  *
  * **⌘Z** is the field's own undo while the field holds text typed since the last delete, as in
  * All (`undoDelete.undoRoute`); otherwise it puts back the deleted snippets the window still holds,
- * newest first — those of an earlier opening too, for as long as `clipboard.keepDeletedForDays`
- * keeps them, as its tooltip promises (final hunt 040 #5) — and with none left it is the panel's
+ * newest first, those of an earlier opening too, for as long as `clipboard.keepDeletedForDays`
+ * keeps them, as its tooltip promises (final hunt 040 #5), and with none left it is the panel's
  * ⌘Z, which puts back the clip deleted last.
  *
  * Rust fills a snippet in and pastes it (`snippets/commands.rs`); this sends the snippet's id and
@@ -61,11 +61,11 @@ export interface SnippetsHost {
   /** The field's text, inside the chip. */
   readonly query: string;
   readonly notify: (message: string, variant?: 'info' | 'error') => void;
-  /** Put text in the field, as if typed — ⇥'s completion. */
+  /** Put text in the field, as if typed: ⇥'s completion. */
   readonly setField: (text: string) => void;
-  /** Leave the chip and search everything for `text` — `;` and all. */
+  /** Leave the chip and search everything for `text`: `;` and all. */
   readonly searchEverything: (text: string) => void;
-  /** Turn the `;` chip on — for an editor opened from a clip's verb. */
+  /** Turn the `;` chip on, for an editor opened from a clip's verb. */
   readonly enterSnippets: () => void;
 }
 
@@ -81,7 +81,7 @@ export function answersFromRow(summary: SnippetSummary, input: string | null): S
   return null;
 }
 
-/** What follows the field's name, as typed: `;greet  Sam ` gives ` Sam ` — `readSnippetQuery`'s
+/** What follows the field's name, as typed: `;greet  Sam ` gives ` Sam `: `readSnippetQuery`'s
  * `rest` before it is trimmed, so ⇥ keeps the answer exactly. */
 function rawRest(text: string): string {
   const typed = text.trimStart();
@@ -176,7 +176,7 @@ export function useSnippets(host: SnippetsHost) {
           reload();
         })
         .catch((err: unknown) => {
-          // Copied, and the ⌘V refused — no Accessibility grant, a layout with no `v`: the text is
+          // Copied, and the ⌘V refused, no Accessibility grant, a layout with no `v`: the text is
           // on the clipboard, Rust counted it as used, and the user's ⌘V is all that is left. Said
           // as a clip's paste says it, not as a red failure over a copy that happened (#10).
           const refused = refusedPasteBack(err);
@@ -225,7 +225,7 @@ export function useSnippets(host: SnippetsHost) {
   );
 
   /**
-   * A keystroke every row of the chip shares — `true` when it was the chip's and has been answered:
+   * A keystroke every row of the chip shares: `true` when it was the chip's and has been answered:
    * ⌘↵ (which asks nothing here), ⌘Z, and ⇥ on a snippet (its name, and a space for the text). A
    * row's own keys are the table's (`snippets/snippetChords.ts`).
    */
@@ -237,7 +237,7 @@ export function useSnippets(host: SnippetsHost) {
         return true;
       };
       // ⌘↵ asks from every other row of the field. Here the text is a snippet's name and the answer
-      // to its question — which is never stored, synced or logged (design §4.5), so never sent to a
+      // to its question, which is never stored, synced or logged (design §4.5), so never sent to a
       // provider either: ⌘↵ does nothing on a snippet row (§4.3), and says what ↵ does.
       if (isAskChord(event)) {
         notify('⌘↵ does not ask from Snippets; ↵ pastes the snippet');
@@ -273,7 +273,7 @@ export function useSnippets(host: SnippetsHost) {
     [active, notify, query, refreshHeld, reload, setField],
   );
 
-  /** Delete it: into the undo window, or — hidden, and asked — erased. */
+  /** Delete it: into the undo window, or, hidden, and asked, erased. */
   const removeNow = useCallback(
     (summary: SnippetSummary) => {
       return deleteSnippet(summary.id)
@@ -389,7 +389,7 @@ export function useSnippets(host: SnippetsHost) {
     sheetOpen: sheet !== null,
     sheet: sheetElement,
     reload,
-    /** Read again how many deleted snippets ⌘Z can reach — as Settings, which can erase them, closes. */
+    /** Read again how many deleted snippets ⌘Z can reach, as Settings, which can erase them, closes. */
     refreshHeld,
   };
 }

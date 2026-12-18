@@ -3,7 +3,7 @@
  *
  * Rust does the work (`src-tauri/src/recall/hybrid.rs`): it embeds the query on the device,
  * scans the vectors, blends them with the index and with plain date and app words, and never
- * returns a hidden clip. This hook only debounces, drops stale replies and follows its clips —
+ * returns a hidden clip. This hook only debounces, drops stale replies and follows its clips,
  * the same shape as `useCalc`, at the 120ms `useQueryLatches` waits, because this group sits
  * *below* the clips and arriving a little later moves nothing under the user's finger.
  *
@@ -25,9 +25,9 @@ export function useMeaning(query: string, enabled: boolean): SemanticResults | n
   /** The newest request: an out-of-order reply must not overwrite a newer one. */
   const latest = useRef(0);
   /**
-   * What happened to clips since the newest request went out, while it is out — `null` when no
+   * What happened to clips since the newest request went out, while it is out: `null` when no
    * request is, so nothing collects on a panel left open with no query. Its reply was computed by
-   * a scan that may have run before them — a clip hidden meanwhile is still in it, as it was — so
+   * a scan that may have run before them, a clip hidden meanwhile is still in it, as it was, so
    * they are applied to the reply before it is shown. Idempotent, so an event the scan already
    * saw changes nothing.
    */

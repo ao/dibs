@@ -31,7 +31,7 @@ describe('applyEvent', () => {
     expect(runs[0]!.provenance).toBe('paste');
   });
 
-  it('ignores what arrives for a run the panel no longer holds — an erase took it', () => {
+  it('ignores what arrives for a run the panel no longer holds, an erase took it', () => {
     const runs: Runs = [];
     expect(applyEvent(runs, { kind: 'background', runId: 'gone', code: 0, signal: null }, meta)).toBe(runs);
   });

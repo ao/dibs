@@ -1,16 +1,16 @@
 /**
  * The name fold, as Rust folds a snippet's or a board's name (`snippets::names::fold`,
- * `store::boards::fold_name`, both `store::normalize::fold` with accents kept) — so the field offers
+ * `store::boards::fold_name`, both `store::normalize::fold` with accents kept), so the field offers
  * "New snippet ;café" exactly when Rust would take that name, and puts the exact name first.
  *
  * Rust's steps, in Rust's order, over Rust's own tables (`nameFoldTables.ts`):
  *
- * 1. **width** — the three full-width and half-width ranges to their width-neutral form;
+ * 1. **width**: the three full-width and half-width ranges to their width-neutral form;
  * 2. LONG S and LONG S WITH DOT ABOVE to `s` and `ṡ`, as the index's tokenizer folds them;
- * 3. **compose** — one left-to-right pass joining a starter and the mark after it when the pair has
+ * 3. **compose**: one left-to-right pass joining a starter and the mark after it when the pair has
  *    a precomposed form, as typing it would have given. It is not full NFC: no canonical
  *    reordering, no Hangul jamo, no second mark on an already-composed letter;
- * 4. **lowercase**, one code point at a time — never `String.prototype.toLowerCase` over the whole
+ * 4. **lowercase**, one code point at a time, never `String.prototype.toLowerCase` over the whole
  *    name, which writes a final sigma as `ς` where Rust's `char::to_lowercase` writes `σ`;
  * 5. step 2 again.
  *

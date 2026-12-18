@@ -2,7 +2,7 @@
  * What Settings › Privacy says, from Rust's facts and the user's own settings (DIBS-M84).
  *
  * Against the generated fixture (`privacy::facts`), so a route or a password manager added in Rust
- * reaches these sentences with no edit here — and the counts come from `values`, the settings the
+ * reaches these sentences with no edit here, and the counts come from `values`, the settings the
  * pane already holds, so an edit to a list below the statement changes it at once.
  */
 import { describe, expect, it } from 'vitest';

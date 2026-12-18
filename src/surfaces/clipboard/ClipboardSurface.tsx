@@ -1,5 +1,5 @@
 /**
- * The clipboard surface — a full-parity Maccy replacement (§7.3), and the hub
+ * The clipboard surface, a full-parity Maccy replacement (§7.3), and the hub
  * every other surface is now a mode of.
  *
  * ## The shape of the thing
@@ -7,15 +7,15 @@
  * A floating, non-activating panel: a real search field, a pinned section with
  * its own height budget, a windowed history, an optional preview pane, and a
  * footer. Rows are 44px and single-line, because showing twenty clips at once
- * beats showing six large tiles (§15.4) — density is the feature.
+ * beats showing six large tiles (§15.4), density is the feature.
  *
  * ## One window, three modes
  *
  * "The AI screen and the CLIPBOARD screen seem like 2 completely separate
  * apps.... we need to integrate them all in together.... same with the
  * applauncher." They were separate: three windows, three hotkeys, three React
- * trees. This window is now the hub and the others are modes inside it —
- * ⌘1 Clips, ⌘2 Apps, ⌘3 Ask — which needs no new `SurfaceId` (frozen, §5)
+ * trees. This window is now the hub and the others are modes inside it,
+ * ⌘1 Clips, ⌘2 Apps, ⌘3 Ask, which needs no new `SurfaceId` (frozen, §5)
  * because no window is being added. The modes are one keystroke apart, so there
  * is no routing menu and no extra hop; a menu-then-choose design would be
  * strictly slower than what Spotlight and Tuna already do.
@@ -23,11 +23,11 @@
  * Rust decides which mode a hotkey lands in (`surfaces::hub_mode_for`): ⌥Space
  * shows this window and asks for Ask, while ⌘⇧M shows it and names no mode at
  * all. Both arrive as `surface:shown`, and a payload without a `mode` means
- * *leave the mode alone* — pressing the clipboard's own hotkey must not throw
+ * *leave the mode alone*, pressing the clipboard's own hotkey must not throw
  * away the mode the user switched to with ⌘2.
  *
  * `AskSurface` is mounted the first time the Ask tab is shown with Ask AI on, and then
- * kept across tab switches — see `askLive` and the mount comment below. Its keymap runs
+ * kept across tab switches, see `askLive` and the mount comment below. Its keymap runs
  * only while it is frontmost (`active`). Turning Ask AI off is the one thing that
  * unmounts it.
  *
@@ -35,7 +35,7 @@
  *
  * One document-level keymap per mode owns every chord, so the search field can
  * keep DOM focus at all times. That is what makes ⌘A, ⌥←/→ and ⌘←/→ work in the
- * search box — Maccy closed those as `wontfix` (#311, #428) because `NSMenu` could
+ * search box: Maccy closed those as `wontfix` (#311, #428) because `NSMenu` could
  * not host a text field, and a webview gets them for nothing (§15.3). The panel
  * therefore intercepts a deliberately *small*, named set of chords and lets
  * everything else fall through to the input.
@@ -48,13 +48,13 @@
  * The pin / delete / preview chords come from `hotkey.pin`, `hotkey.delete` and
  * `hotkey.togglePreview` rather than from constants, so rebinding one is a
  * settings change (parity: "configurable modifiers"). The paste-the-nth-clip
- * chords — ⌘<`NUMERIC_PASTE_FIRST_INDEX` + 1> through ⌘9, so ⌘6–⌘9 as
- * `modes.ts` currently stands — obey `behavior.numericShortcutsEnabled`, which
+ * chords, ⌘<`NUMERIC_PASTE_FIRST_INDEX` + 1> through ⌘9, so ⌘6–⌘9 as
+ * `modes.ts` currently stands, obey `behavior.numericShortcutsEnabled`, which
  * exists because those chords collide with the frontmost app's own (#1392). The
  * digits below that boundary are the **tab** chords (⌘1–⌘5: All, Clips,
  * Launcher, Notes, Ask) and are not part of it, because they are how the user
  * gets around the window at all. Both ranges are derived from `TABS` rather than
- * written down twice — see `modes.ts`.
+ * written down twice, see `modes.ts`.
  *
  * ## The ⌘K overlay
  *
@@ -66,7 +66,7 @@
  *
  * While it is mounted **this keymap unsubscribes itself**. Both keymaps listen
  * on the document, so a host listener that merely ignored the overlay would
- * still double-handle every chord the two share — ⎋ would dismiss the overlay
+ * still double-handle every chord the two share: ⎋ would dismiss the overlay
  * *and* hide the window, and ⇥ would mark the clip twice, which in a toggle
  * means marking and instantly unmarking it.
  *
@@ -75,12 +75,12 @@
  * Preferences, About, Clear and Quit, in their own row under the counts
  * (`FooterActions`). Every one of them was previously reachable only through the
  * menu bar item, which can be invisible for three separate reasons the app cannot
- * detect — the same argument that put ⌘, in this keymap.
+ * detect, the same argument that put ⌘, in this keymap.
  *
  * The two that raise a sheet do it the way the ⌘K overlay does: `PanelSheet` owns
  * the keyboard and this keymap stands down, because ↵ on a focused "Clear
  * unpinned" button has to press that button rather than paste a clip. Clear also
- * asks first, and the safe answer — pins and named clips kept — is the default,
+ * asks first, and the safe answer, pins and named clips kept, is the default,
  * since naming a clip pins it and a named clip is usually a credential.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -279,12 +279,12 @@ import './files/files.css';
 // The row height is no longer a constant: it follows `appearance.textSize`, because a
 // bigger font in a fixed row is a cramped row. `textMetrics` derives both from one
 // setting, so the number the virtual list multiplies and the token the CSS reads cannot
-// disagree — which a `const` beside a token could only ask for, never enforce.
+// disagree, which a `const` beside a token could only ask for, never enforce.
 
 /**
  * The last ⌘<digit> that pastes: nine, because ⌘0 is not a natural "tenth".
  *
- * The *first* is `NUMERIC_PASTE_FIRST_INDEX`, which is `TABS.length` — the
+ * The *first* is `NUMERIC_PASTE_FIRST_INDEX`, which is `TABS.length`, the
  * leading digits belong to the tab strip (⌘1–⌘5 today), so pasting starts at
  * ⌘6 and moves on its own if a tab is ever added or removed.
  */
@@ -297,7 +297,7 @@ const NO_ROUTE: FieldRoute = { kind: 'all' };
  * The two footer chords, as glyphs.
  *
  * Written out rather than passed through `formatAccelerator`, because unlike the
- * pin / delete / preview chords these are *not* settings — they are hardcoded in
+ * pin / delete / preview chords these are *not* settings, they are hardcoded in
  * `onHubKeyDown` (⌘, has to be, since it is the fallback route to the window that
  * edits the settings). Formatting a string that no schema entry backs would only
  * dress up a constant as a preference. `formatAccelerator` also has no glyph for
@@ -313,7 +313,7 @@ const LIVE_CHORD = parseAccelerator(CONFIRM_LIVE_CHORD);
  * The clip history listbox's `id`, which also names each of its options
  * (`optionId`).
  *
- * The search field never gives up DOM focus — not to the list, not to the pinned
+ * The search field never gives up DOM focus, not to the list, not to the pinned
  * section, not for the lifetime of the panel. So the list cannot be *focused*; it
  * has to be *addressed*, and the only vocabulary for that is `role="combobox"` on
  * the field with `aria-controls` naming the listbox and `aria-activedescendant`
@@ -340,7 +340,7 @@ const QUIT_AGAIN_MS = 10_000;
  */
 const REPEATING_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp']);
 
-/** A keystroke as a chord — the physical key and the modifiers held — for `heldClaim`. */
+/** A keystroke as a chord, the physical key and the modifiers held, for `heldClaim`. */
 function heldChord(event: KeyboardEvent): string {
   const mods = [event.metaKey, event.altKey, event.ctrlKey, event.shiftKey].map(Number).join('');
   return `${event.code}:${mods}`;
@@ -358,7 +358,7 @@ function rowKeyOf(type: Row['type'], id: string): string {
 export interface ClipboardSurfaceProps {
   /**
    * Which mode to open in. `main.tsx` reads it from `?mode=`, so every mode is
-   * developable and screenshottable on its own in `npm run dev:web` — the same
+   * developable and screenshottable on its own in `npm run dev:web`, the same
    * courtesy `?surface=` already extends to the surfaces.
    *
    * In the app this is always absent: Rust decides the mode per hotkey and says
@@ -373,17 +373,17 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const marks = useStackMarks();
   /**
    * The Ask AI switch (`ai.enabled`, off by default). While it is off the Ask tab shows
-   * `AskOff` — what Ask does, and the switch — and `AskSurface` is not mounted (`askLive`), so
+   * `AskOff`: what Ask does, and the switch, and `AskSurface` is not mounted (`askLive`), so
    * nothing in this window reads the provider catalogue, a conversation or a key. There are no
-   * conversation rows either. Rust withholds the rest — ⌥Space, the tray item, the `ai.*`
+   * conversation rows either. Rust withholds the rest: ⌥Space, the tray item, the `ai.*`
    * verbs, every provider call.
    */
   const aiEnabled = settings.bool('ai.enabled');
-  /** `files.enabled`: off, `/` and `~` are search text — no Files rows, no `files_search` (`prefix.ts`). */
+  /** `files.enabled`: off, `/` and `~` are search text, no Files rows, no `files_search` (`prefix.ts`). */
   const filesEnabled = settings.bool('files.enabled');
   /**
-   * `stickies.enabled`: off, no door here makes a sticky — ⌥⌘S on a note and in the editor, the
-   * editor's ▤, `>`'s rows — and Rust refuses the rest (`stickies::commands::refuse_unless_on`).
+   * `stickies.enabled`: off, no door here makes a sticky, ⌥⌘S on a note and in the editor, the
+   * editor's ▤, `>`'s rows, and Rust refuses the rest (`stickies::commands::refuse_unless_on`).
    */
   const stickiesEnabled = settings.bool('stickies.enabled');
 
@@ -394,7 +394,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Mounted lazily and then kept: Ask's first paint costs four IPC calls
    * (settings, providers, saved prompts, the selection capture), and a user who
    * only ever pastes clips should not pay them. Once it is up it stays up, even
-   * hidden, because it holds a conversation and possibly a streaming turn —
+   * hidden, because it holds a conversation and possibly a streaming turn,
    * unmounting on a mode switch would drop an answer mid-stream.
    *
    * Latched by an effect below, never by `switchMode`: the Ask tab is reachable with the
@@ -411,7 +411,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    */
   const askLive = aiEnabled && (askMounted || mode === 'ask');
   /**
-   * How many times this window has been put on screen — one per `surface:shown` for it.
+   * How many times this window has been put on screen, one per `surface:shown` for it.
    *
    * Handed to Ask with whether Ask is the tab showing, because a reopen onto the Ask tab is an
    * arrival too, and arrivals are when Ask re-reads the frontmost selection. Ask cannot tell by
@@ -420,26 +420,26 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [shows, setShows] = useState(0);
 
   /**
-   * What the user has typed, and what the panel searched for — two values, because
+   * What the user has typed, and what the panel searched for, two values, because
    * an input method makes them different for the length of a composition.
    *
    * `fieldText` is the field's own value. It follows every keystroke, including the
    * ones inside a composition, and it has to: the input is controlled, and a
    * controlled input whose `value` stops following the keystrokes cannot hold a
-   * composition at all — React writes the stale value back and the candidate window
+   * composition at all: React writes the stale value back and the candidate window
    * loses the text the user is in the middle of choosing.
    *
    * `query` is what the search pipeline sees, and it is held still while a
-   * composition is open. Everything downstream reads it — the six fetch hooks, the
+   * composition is open. Everything downstream reads it, the six fetch hooks, the
    * matcher, the three selection-reset effects, both empty states and the
-   * highlighters — so each of them is asking about a string the user has committed
+   * highlighters, so each of them is asking about a string the user has committed
    * to rather than about a half-composed one.
    *
    * **Why both halves and not just the suppression.** Gating requests *while*
    * composing and stopping there gives `(0 during, 0 after)`: a list that never
    * updates at all for anyone whose input method composes, who would type a query
-   * and watch nothing happen. The second half — exactly one request *when the
-   * composition commits* — is `onCompositionEnd` below, and it is the half that is
+   * and watch nothing happen. The second half, exactly one request *when the
+   * composition commits*, is `onCompositionEnd` below, and it is the half that is
    * about the user. See `70-epics/EPIC-05-search-that-finds-it.md` criterion 5 of
    * `T-05.4`, which says so, and `features/search-normalisation/`'s
    * `DIBS-430-a-composition-owns-the-bare-keys.feature`, which measures the pair.
@@ -447,7 +447,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [fieldText, setFieldText] = useState('');
   const [query, setQuery] = useState('');
   /**
-   * All's own chips — Vault (`@vault`) and Dibs (`>`, `@cmd`) — which narrow All rather than
+   * All's own chips, Vault (`@vault`) and Dibs (`>`, `@cmd`), which narrow All rather than
    * being a tab of their own. The other chips *are* the mode: `@notes` and ⌘4 are one state
    * (`prefix.ts`, design G8), so the chip showing is [`chip`] below, derived from both.
    */
@@ -457,7 +457,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /** What was typed to make the chip on, for Backspace to give back (`chipPrefix`). */
   const [chipOrigin, setChipOrigin] = useState<string | null>(null);
   /**
-   * The `!` chip — All's own like Vault and Dibs, but its view and keys are the shell's
+   * The `!` chip: All's own like Vault and Dibs, but its view and keys are the shell's
    * (`shell/useShell.ts`), which turns it on and off through `setShellChip`.
    */
   const shellChip = allScope === 'shell';
@@ -479,11 +479,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [pasted, setPasted] = useState(false);
   const pastedRef = useRef(false);
   /**
-   * What All's searches look for: the field, and nothing under the `!` chip — a command is not a
+   * What All's searches look for: the field, and nothing under the `!` chip, a command is not a
    * search of the history, and typing one must not send it to every source as a query. Nor under
    * `;` or `@boards`, whose rows are their own (`snippets/`, `boards/`, which read `query`): what is
    * typed there is a snippet's name and the answer to its question, or a board's filter, and every
-   * All source — the clip search, the vault, the sentence model, the latches, notes, conversations —
+   * All source, the clip search, the vault, the sentence model, the latches, notes, conversations,
    * searched it on each keystroke for rows nothing drew (bug hunt 040 #8).
    */
   // And under `@settings`, whose rows are System Settings' alone (`settingsPanes/`).
@@ -501,9 +501,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * **It is cleared on reopen and on blur as well, because `compositionend` can be
    * lost and a stuck flag used to end searching for the session.** The path is
-   * measured: a ⌘ or ⌥ chord reaches the app while a composition is open *by design* —
+   * measured: a ⌘ or ⌥ chord reaches the app while a composition is open *by design*,
    * that is `DIBS-430` #2's whole point, `isImeKeystroke`'s *"a composition owns the bare
-   * keys, and a chord with ⌘ or ⌥ held is still ours"* (`src/ui/ime.ts`) — and `close()` calls
+   * keys, and a chord with ⌘ or ⌥ held is still ours"* (`src/ui/ime.ts`), and `close()` calls
    * `hide_surface` and nothing else, so the webview hides and this component stays
    * mounted (`src/main.tsx` mounts it once with no key, and `DIBS-048` is an entire
    * capability about a reopened panel keeping its query). The flag survived the hide
@@ -515,8 +515,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * one `input` with `isComposing` false kept the gate, a second one cleared it, on the
    * reasoning that nothing legitimately fires two non-composing `input`s inside one
    * composition. **That reasoning is false, and an auditor measured it against this
-   * component.** A DOM that under-reports `isComposing` — which is the exact failure
-   * the second signal in this pair exists to cover — fires a run of them, and the
+   * component.** A DOM that under-reports `isComposing`, which is the exact failure
+   * the second signal in this pair exists to cover, fires a run of them, and the
    * machine then issued a request on every keystroke after the second: four inputs
    * inside one open composition produced `["ni","nih","niho","日本"]`, three of them
    * mid-composition, where the plain boolean produced `["日本"]` alone. **The fix for a
@@ -532,7 +532,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * One function rather than two `set` calls at each site. Two states that must agree
    * and two independent writers is a bug waiting for the third writer, and both
-   * callers — a scope switch, and handing the typed text to Ask — mean both. The
+   * callers, a scope switch, and handing the typed text to Ask, mean both. The
    * composition flag is cleared with them: if the field is emptied mid-composition
    * there is no composition left to wait for, and no `compositionend` need arrive to
    * say so.
@@ -544,7 +544,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     pastedRef.current = false;
     setPasted(false);
   }, []);
-  /** The chip on the field: the mode's own, or one of All's — `null` in All itself. */
+  /** The chip on the field: the mode's own, or one of All's: `null` in All itself. */
   const chip: ChipScope | null = mode === 'all' ? allScope : mode;
   /**
    * The latest mode decision, including one queued in this browser task but not rendered yet.
@@ -569,7 +569,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [selected, setSelected] = useState(0);
   /** Whether the user moved the Clips cursor since it last started an answer (`cursor.ts`). */
   const clipsMoved = useRef(false);
-  /** Put the Clips cursor somewhere on purpose — the user's move, which a rebuild then follows. */
+  /** Put the Clips cursor somewhere on purpose, the user's move, which a rebuild then follows. */
   const placeClipsCursor = useCallback((next: number | ((i: number) => number)) => {
     clipsMoved.current = true;
     setSelected(next);
@@ -579,22 +579,22 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * Separate from `selected` on purpose: that one indexes the clip list, and one
    * shared number would mean switching modes silently pointed at whatever
-   * happened to occupy that row in the other list — the same class of bug the
+   * happened to occupy that row in the other list, the same class of bug the
    * ⌘K overlay avoids by holding a clip *id*.
    */
   const [appSelected, setAppSelected] = useState(0);
-  /** Notes mode's own cursor — its own for the same reason `appSelected` is. */
+  /** Notes mode's own cursor: its own for the same reason `appSelected` is. */
   const [noteSelected, setNoteSelected] = useState(0);
   /**
    * The note being edited, with its body, or `null` for the list.
    *
    * The whole `Note` rather than an id, because the editor needs the body and the
-   * list rows carry only a preview — so opening one is a fetch, and holding the
+   * list rows carry only a preview, so opening one is a fetch, and holding the
    * result here is what makes the editor's first paint immediate rather than empty.
    */
   const [openNote, setOpenNote] = useState<Note | null>(null);
   /**
-   * Whether Kept is folded to its header — in All and in the Clips scope alike, one setting
+   * Whether Kept is folded to its header, in All and in the Clips scope alike, one setting
    * (`appearance.keptCollapsed`, §1.7) rather than this scope's own `useState`. Held only in React
    * state, a fold came undone at every launch, and All's Kept and the Clips scope's disagreed about
    * the same pins.
@@ -604,21 +604,21 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     () => setSetting('appearance.keptCollapsed', !pinsCollapsed),
     [pinsCollapsed, setSetting],
   );
-  /** Kept's height budget in rows, before it scrolls inside itself — All's pane and the Clips scope's alike. */
+  /** Kept's height budget in rows, before it scrolls inside itself: All's pane and the Clips scope's alike. */
   const keptMaxRows = settings.int('appearance.pinnedSectionMaxRows');
   const [previewOpen, setPreviewOpen] = useState(false);
   /**
    * What the ⌘K overlay is acting on, or `null` when it is shut.
    *
    * A `(type, id)` pair rather than a clip id, because `→` now works on a launcher row
-   * too — "the applications show in the list, when i hover over them i am not able to
+   * too: "the applications show in the list, when i hover over them i am not able to
    * press right key to get to their actions". Carrying the type is what lets the id be
    * looked up in the right list: a clip id indexes `flat`, an application id indexes the
    * launcher's own snapshot, and the two id spaces are not interchangeable.
    *
    * A clip target also carries **the clip as it was when → was pressed**. The overlay is about
-   * that clip, and a list that is merely *filtered* under it — a search landing a few
-   * milliseconds after the →, which is exactly what CI caught — must not take it away. Only
+   * that clip, and a list that is merely *filtered* under it, a search landing a few
+   * milliseconds after the →, which is exactly what CI caught, must not take it away. Only
    * the clip ceasing to exist closes the overlay (the `clip:removed` / `history:cleared`
    * effect below); the live row, when there is one, still wins for fresh data.
    */
@@ -630,7 +630,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     | { type: 'file'; id: string; file: FileHit }
     | null
   >(null);
-  /** The file the ⌘K overlay was last opened on — what a `files:*` view it names is about. */
+  /** The file the ⌘K overlay was last opened on, what a `files:*` view it names is about. */
   const fileTargetRef = useRef<FileHit | null>(null);
   /** The file rows' mode (`files/useFileMode`), for the callbacks declared before it. */
   const filesRef = useRef<FileMode | null>(null);
@@ -653,7 +653,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * The Settings pane's requested screen, or `null` when Settings is closed.
    *
    * **A pane, not a mode, and not a window.** Settings used to be a separate
-   * decorated window and failed twice to be visible — once to the activation policy,
+   * decorated window and failed twice to be visible, once to the activation policy,
    * once by opening beneath the `alwaysOnTop` panel that launched it. "it would be
    * more ideal if it opened in the same window that we do everything else in. we
    * should never have it more complex or less UX than we need to."
@@ -662,8 +662,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Settings, Permissions and the Tour are screens about the *application*. A fifth
    * tab would also have taken another ⌘<digit> from the numeric paste range.
    *
-   * The string is the screen — `'settings'`, `'tour'`, `'permissions'`, or a section
-   * name — so one piece of state answers both "is it open" and "showing what".
+   * The string is the screen, `'settings'`, `'tour'`, `'permissions'`, or a section
+   * name, so one piece of state answers both "is it open" and "showing what".
    */
   const [settingsPane, setSettingsPane] = useState<string | null>(null);
   // The password managers `clipUncertain` knows Ask's refusals by (`passwordManagers.ts`), read
@@ -675,7 +675,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * The clip being shown full size, as it was when the viewer opened, or `null`.
    *
    * Resolved by its id at every render (`imageClip`), so the viewer follows a clip that gets
-   * rewritten under it — the same rule `actionsOn` follows, and for the same reason: a view
+   * rewritten under it, the same rule `actionsOn` follows, and for the same reason: a view
    * holding a frozen copy of a row shows a moment that has passed. The copy is what it falls
    * back on when no list the panel draws holds the clip, which a search can do to it at any
    * keystroke; it closes on Rust's word that the clip is gone (`clip:removed`,
@@ -694,14 +694,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     source: string;
     /** The text is the clip's 4 KiB preview and the clip is longer (`previewIsPartial`). */
     truncated: boolean;
-    /** The clip it is, which Ask reads again at ↵ — hidden since, it is not sent. */
+    /** The clip it is, which Ask reads again at ↵, hidden since, it is not sent. */
     clipId: string | null;
   } | null>(null);
   /**
    * A conversation Ask should reopen, or `null` for a fresh thread.
    *
    * The id rather than the conversation, because the messages are a fetch and `AskSurface`
-   * already owns `get_conversation` — handing it the id keeps the loading, the failure
+   * already owns `get_conversation`, handing it the id keeps the loading, the failure
    * toast and the composer focus in the one place that knows what to do with them.
    */
   const [askResumeId, setAskResumeId] = useState<AskRequest | null>(null);
@@ -715,7 +715,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [askQuestion, setAskQuestion] = useState<AskRequest | null>(null);
   /** The last `AskRequest.seq` handed out. A ref: nothing renders from the counter itself. */
   const askRequests = useRef(0);
-  /** A new request for `value` — new even when the value is not (see `AskRequest`). */
+  /** A new request for `value`, new even when the value is not (see `AskRequest`). */
   const askRequest = useCallback((value: string): AskRequest => {
     askRequests.current += 1;
     return { value, seq: askRequests.current };
@@ -725,8 +725,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * `explains` records *which paste-back state this sentence was true of*. A toast
    * saying "press ⌘V to paste it yourself" stops being true the moment the user
-   * grants Accessibility in System Settings — which they can do with the panel
-   * open, because macOS does not require a relaunch — and nothing re-evaluated a
+   * grants Accessibility in System Settings, which they can do with the panel
+   * open, because macOS does not require a relaunch, and nothing re-evaluated a
    * live toast, so the advice outlived the fact. Only toasts that carry it are
    * cleared by a readiness change; a confirmation like "Pinned." is about a clip
    * and has nothing to do with the permission, and the secure-input refusal has no
@@ -739,10 +739,10 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     explains?: PasteState['kind'];
     /** An Undo button, on the report of a delete ⌘Z can take back (`DIBS-M55`). */
     action?: { readonly label: string; readonly onActivate: () => void };
-    /** How long an info toast stays, when it must outlast a confirmation's — Ask's one-time notice. */
+    /** How long an info toast stays, when it must outlast a confirmation's: Ask's one-time notice. */
     durationMs?: number;
     /**
-     * Which report this is — a counter, never read for its value.
+     * Which report this is, a counter, never read for its value.
      *
      * It exists to be the `<Toast>` element's `key`, and that is the only thing it is
      * for. `Toast`'s timer resets when its `message` changes, because `message` is the
@@ -750,7 +750,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
      * re-render of the first, so a repeated identical confirmation inherited whatever
      * was left of the previous one's 2.5 seconds and could flash. React's own identity
      * signal for "this is a new thing, not the old thing re-rendered" is `key`, and
-     * only the caller knows a new report happened — so supplying it is the caller's
+     * only the caller knows a new report happened, so supplying it is the caller's
      * job, not something the primitive can derive.
      */
     seq: number;
@@ -781,14 +781,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Destructured rather than kept as an object, so `clearHover` is a stable
    * reference. The keymap depends on it transitively, and the keymap is a
-   * document listener that re-subscribes whenever its identity changes — an
+   * document listener that re-subscribes whenever its identity changes, an
    * object literal that changed on every hover would tear down and re-add a
    * `keydown` listener on every pixel of mouse travel.
    */
   const { hoveredId, onRowMove: onRowHover, clear: clearHover } = useHoverPreview();
 
   /**
-   * The *search* mode — fuzzy, exact, regex, mixed.
+   * The *search* mode, fuzzy, exact, regex, mixed.
    *
    * Spelled out rather than left as `mode`, because `mode` is now the window's
    * mode (Clips / Apps / Ask) and two things called `mode` in one keymap is how a
@@ -817,8 +817,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Apps mode's rows: every application, narrowed by the query.
    *
-   * Asked for only while a mode that draws application rows is on screen — mounting
-   * the hub must not cost a walk of /Applications nobody is looking at — but **once**
+   * Asked for only while a mode that draws application rows is on screen, mounting
+   * the hub must not cost a walk of /Applications nobody is looking at, but **once**
    * per such arrival rather than once per keystroke, because the narrowing is now
    * local (`useLauncher`, `launcherIpc::filterApps`). ⌘1 and ⌘3 are both such modes,
    * so moving between them is not a refetch.
@@ -830,7 +830,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * The third argument is the one thing ⌘1 and ⌘3 do **not** share: whether applications
    * are the whole list. Only ⌘3's list is allowed the fuzzy fallback, because only there
-   * does it fill an empty list rather than invent a section in a list of clips — see
+   * does it fill an empty list rather than invent a section in a list of clips, see
    * `useLauncher`'s `appsAreTheWholeList`, and `unified.test.tsx` for the absence.
    */
   const launcher = useLauncher(routedQuery, mode === 'apps' || mode === 'all', mode === 'apps');
@@ -839,8 +839,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Notes mode's rows.
    *
    * Shaped like the launcher: an empty query is a list rather than a prompt. It was
-   * once the exception — "a list of every installed bundle is noise" was the reason
-   * Apps mode showed nothing — and that reason is gone, reported as "the launcher
+   * once the exception, "a list of every installed bundle is noise" was the reason
+   * Apps mode showed nothing, and that reason is gone, reported as "the launcher
    * panel should show all the applications". See `useNotes`.
    */
   const notes = useNotes(routedQuery, mode === 'notes' || mode === 'all');
@@ -848,7 +848,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * The Obsidian vault's notes (`useVault`): in All once something is typed, beside Dibs's
    * own; in Notes under them, the most recently edited before anything is typed.
    */
-  // All shows five (`MIXED_CAPS.vault`); Notes and the Vault chip are scopes, and show more —
+  // All shows five (`MIXED_CAPS.vault`); Notes and the Vault chip are scopes, and show more,
   // the Vault chip its most recent notes before anything is typed, as Notes does.
   const vaultScoped = mode === 'notes' || allScope === 'vault';
   const vault = useVault(routedQuery, vaultScoped || (mode === 'all' && routedQuery.trim() !== ''), vaultScoped ? 30 : 8);
@@ -867,7 +867,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Chords another application took first.
    *
    * Not gated on a mode: a taken hotkey is a fact about the whole app, and the banner has
-   * to be visible in whichever view the user opened — which, when the *clipboard* chord
+   * to be visible in whichever view the user opened, which, when the *clipboard* chord
    * is the one that was refused, is whatever the tray menu gave them.
    */
   const hotkeyConflicts = useHotkeyConflicts();
@@ -890,7 +890,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    */
   const captureRefusal = useCaptureRefusal();
   /**
-   * What the query means, when it means anything — `answers::route` (`useAnswer`).
+   * What the query means, when it means anything: `answers::route` (`useAnswer`).
    *
    * Only in All, like conversations: a scope is a promise about what the list holds, and ⌘2
    * promising clips and then answering `2+2` would break it.
@@ -915,7 +915,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
   /**
    * The calendar's row for the text (`agenda/`), in All and under `@calendar`: the grammar and the
-   * clock, no EventKit — the calendar is read, and a reminder written, only on ↵.
+   * clock, no EventKit, the calendar is read, and a reminder written, only on ↵.
    */
   const agendaOn = settings.bool('agenda.enabled') && mode === 'all' && (allScope === null || allScope === 'calendar');
   const agendaPreview = useAgendaPreview(routedQuery, agendaOn);
@@ -952,8 +952,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    */
   const notifyLater = useRef<(message: string, variant?: 'info' | 'error', explains?: undefined, action?: ToastAction) => void>(() => {});
   /**
-   * A mixed row the cursor is to stay on as the list rebuilds — a board or a clip just moved, the
-   * board just left (`boards/`) — by `rowKey`, until a rebuild has it (the effect below the cursor).
+   * A mixed row the cursor is to stay on as the list rebuilds, a board or a clip just moved, the
+   * board just left (`boards/`), by `rowKey`, until a rebuild has it (the effect below the cursor).
    */
   const [mixedFollow, setMixedFollow] = useState<string | null>(null);
   const boards = useBoards({
@@ -1001,14 +1001,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   });
 
   /**
-   * Clips found by meaning — and by plain date and app words — that the clip search did not
+   * Clips found by meaning, and by plain date and app words, that the clip search did not
    * find: the "by meaning" group under Clips (`recall.ts`, `useMeaning`). Only in All, like the
    * answer, and only while `recall.semantic` is on; of what All searches for.
    */
   const meaning = useMeaning(routedQuery, mode === 'all' && settings.bool('recall.semantic'));
 
   /**
-   * What this query has resolved to before — the learned half of the ranking.
+   * What this query has resolved to before, the learned half of the ranking.
    *
    * Only in the mixed list: the scoped views show one type, so there is nothing for a
    * cross-type preference to reorder.
@@ -1016,10 +1016,10 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const latching = useQueryLatches(routedQuery, mode === 'all');
 
   /**
-   * A clip the panel draws, by id — what a verb's view (`reveal`), the image viewer and the
+   * A clip the panel draws, by id, what a verb's view (`reveal`), the image viewer and the
    * vault sheet resolve the id they were handed against.
    *
-   * Not `clips` alone. That is `useClips`' page — the word search — and All draws clip rows from
+   * Not `clips` alone. That is `useClips`' page, the word search, and All draws clip rows from
    * a second source: the "by meaning" group (`useMeaning`), which holds exactly the clips the
    * word search did *not* return. Looked up in `clips` only, a row from there resolved to
    * nothing, so "Ask AI about this" switched to Ask and handed it nothing: "It doesn't populate
@@ -1029,7 +1029,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * `clips` first, because it is the list `clip:updated` lands in.
    *
    * **And the open board's clips** (`useBoards`), a third source: a board holds clips from anywhere
-   * in the history, and one older than the word search's page of 200 was in neither — so on a board
+   * in the history, and one older than the word search's page of 200 was in neither, so on a board
    * ⌥R closed as it opened, the viewer shut, "Ask AI about this" attached nothing and "Pipe into
    * command…" did nothing (bug hunt 040 #1).
    */
@@ -1042,7 +1042,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Text size and everything derived from it — the row height above all.
+   * Text size and everything derived from it, the row height above all.
    *
    * `ROW_HEIGHT` used to be a module constant mirroring a CSS token by hand. Now both come
    * from one setting through `textMetrics`, so they cannot drift.
@@ -1056,7 +1056,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The pane follows `appearance.previewAutoOpen` **in both directions**.
    *
-   * It used to only ever open — `if (autoOpen) setPreviewOpen(true)` — which is a real bug and
+   * It used to only ever open, `if (autoOpen) setPreviewOpen(true)`, which is a real bug and
    * not only a test artefact: turning the setting *off* left the pane up until the app
    * restarted, because nothing ever set it back. It also misled the whole test suite, since
    * `useSettings` starts from the fallback table before `get_settings` resolves, so the first
@@ -1074,7 +1074,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const compiled = useMemo(() => createMatcher(searchMode, routedQuery), [searchMode, routedQuery]);
   /**
    * Inside a board the field is the board's own filter (`boards/sections.ts`), which the clip search
-   * no longer sees (`routedQuery`) — and a pattern that does not compile is still the field's to
+   * no longer sees (`routedQuery`), and a pattern that does not compile is still the field's to
    * mark, as it is everywhere else.
    */
   const boardMatcher = useMemo(() => (boards.inBoard ? createMatcher(searchMode, query) : null), [boards.inBoard, query, searchMode]);
@@ -1091,7 +1091,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * The navigation order: pins first, then history — one sequence, so ↓ walks
+   * The navigation order: pins first, then history, one sequence, so ↓ walks
    * out of the pinned section and into the list without a mode switch. A
    * collapsed pinned section drops out of it entirely, which is what makes
    * collapsing worth doing.
@@ -1102,7 +1102,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Every clip matched, pins first, whatever the fold says — the clips All can draw.
+   * Every clip matched, pins first, whatever the fold says, the clips All can draw.
    *
    * `flat` is the Clips tab's own sequence, and a folded Kept leaves it. All folds Kept too, but
    * only in its empty view: a query searches every clip, pins ranked among the rest, so its verbs
@@ -1122,14 +1122,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Which listbox the search field controls, and which option in it is live.
    *
-   * `null` means "the field is a plain text box this frame" — no `role="combobox"`,
+   * `null` means "the field is a plain text box this frame", no `role="combobox"`,
    * no `aria-controls`, no `aria-activedescendant`. That is not a fallback, it is
    * the only correct answer when there is nothing to name: `aria-controls` and
    * `aria-activedescendant` both take an IDREF, and an IDREF that resolves to
    * nothing is worse than an absent attribute, because a screen reader announces
    * the combobox pattern and then finds no popup in it.
    *
-   * `null` for the whole field — not Clips. Apps, Notes and All draw their rows
+   * `null` for the whole field, not Clips. Apps, Notes and All draw their rows
    * through `AppList`, `NoteList` and `UnifiedList`, none of which takes an `id`.
    * Those three files are outside this change's paths, so their options have no ids
    * to point at and their lists stay unaddressed. Reported, not worked around.
@@ -1143,7 +1143,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *    so there is no popup: `aria-expanded` is `false` and `aria-controls` is
    *    absent rather than naming an element that is not in the document.
    * 2. **The live row is a pinned row.** `PinnedSection` renders its own
-   *    `role="listbox"` with its own options and takes no `id` either — also
+   *    `role="listbox"` with its own options and takes no `id` either, also
    *    outside this change's paths. So while the selection sits in the pinned
    *    section (which, with the 6-pin fixture, is where it *starts*) the field can
    *    say a list exists but not which row is live. `aria-activedescendant` is
@@ -1161,7 +1161,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       expanded,
       listId: expanded ? CLIP_LIST_ID : undefined,
       // `optionId`'s index is the position in the whole navigable sequence, and
-      // `selected` already is that — the pinned rows occupy `0 … pinCount - 1` and
+      // `selected` already is that, the pinned rows occupy `0 … pinCount - 1` and
       // `VirtualList` adds `posinsetOffset` back on. So no arithmetic here, which is
       // the point of indexing the ids that way.
       activeOptionId:
@@ -1172,14 +1172,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [flat.length, mode, pinCount, selected]);
 
   /**
-   * The mixed list — clips, notes and applications in one sequence, grouped by type.
+   * The mixed list, clips, notes and applications in one sequence, grouped by type.
    *
    * What ⌘1 shows, and the reason the window stopped being four apps in a frame. See
    * `rows.ts` for why it groups rather than blending three incomparable scores.
    *
    * Built even when another scope is showing, because it costs one pass over lists that are
    * already in memory and because gating it on `mode` would mean the ⌘1 selection had to be
-   * rebuilt — and re-clamped — on every switch back.
+   * rebuilt, and re-clamped, on every switch back.
    */
   const meaningVault = useMemo(
     () => meaningVaultRows(meaning, new Set(vault.hits.map((hit) => hit.path))),
@@ -1243,15 +1243,15 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * What was selected in the frontmost app when the panel opened (`ask_selection`), for the
-   * Selection row at the top of All while Ask is on — never the cursor's starting row
+   * Selection row at the top of All while Ask is on, never the cursor's starting row
    * (`selection.ts`, `useSelection`).
    */
   const inAllUnscoped = mode === 'all' && allScope === null;
   const selection = useSelection(aiEnabled, settings.raw);
   /**
-   * …as the prefix or All's chip arranges it — the `?` sheet, the scope words `@` offers, files
+   * …as the prefix or All's chip arranges it, the `?` sheet, the scope words `@` offers, files
    * above everything under `/` and `~`, the vault's notes under the Vault chip, Dibs's commands
-   * and the Mac's under the Dibs chip (`scopes.ts`) — and then "Ask AI: …" slotted in, always
+   * and the Mac's under the Dibs chip (`scopes.ts`), and then "Ask AI: …" slotted in, always
    * last, first only when forced with `? ` (`fieldIntent.ts`); and above it all, in All with Ask
    * on, the Selection row (`selection.ts`).
    */
@@ -1305,7 +1305,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     ],
   );
 
-  /** The `?` (Help) sheet is what the list shows — its prefix rows, and the keys under them. */
+  /** The `?` (Help) sheet is what the list shows, its prefix rows, and the keys under them. */
   const helpUp = sections.some((section) => section.id === 'help');
   /** Whether ⌘⇧T does anything here, for the sheet's every-row keys (`useTranslates`). */
   const translates = useTranslates(helpUp, aiEnabled);
@@ -1314,7 +1314,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const [mixedSelected, setMixedSelected] = useState(0);
   const mixedRows = useMemo(() => flatten(sections), [sections]);
   /**
-   * Whether Kept is drawn as its own pane (`Section.pane`) — folded, it has no rows, and its header
+   * Whether Kept is drawn as its own pane (`Section.pane`), folded, it has no rows, and its header
    * and count are then the only thing saying the pins exist. So the list is drawn for it, and the
    * empty states stand down, with no Recent clip under it.
    */
@@ -1323,13 +1323,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Where a cursor nobody moved starts: on the answer row only when it is a strong match, else on
    * the row below it (`answerTakesTheCursor`).
    *
-   * "Below it" is the first result, or an Ask row the user forced with `? ` — never the Ask row
+   * "Below it" is the first result, or an Ask row the user forced with `? `, never the Ask row
    * that is only there because it is always last. Its ↵ asks nothing until the user moves to it
    * (`useFieldAsk.activateAskRow`), so a cursor parked there by this rule would make ↵ do
    * nothing on a list whose only other row is the answer.
    */
-  // And never on the Selection row, which sits above everything without taking the cursor, nor —
-  // with nothing typed — on Kept: ↵ on a panel just opened pastes the newest clip (`selection.ts`,
+  // And never on the Selection row, which sits above everything without taking the cursor, nor,
+  // with nothing typed, on Kept: ↵ on a panel just opened pastes the newest clip (`selection.ts`,
   // `opening`). This said so before it was true. With pins, the cursor started on the first of
   // them and ↵ pasted a pin; the owner, 2026-12-16: "if we have a lot of kept items, then it takes
   // a while to get to the latest screenshots or clipboard items".
@@ -1370,12 +1370,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * A ↵ held for System Settings' reply to this text, still to come (`useSettingsPanes.pending`): the
    * text it was pressed on, or `null`. `display` and a fast ↵ ran Sleep Displays, because the pane
    * rows go while their reply for the new text is on its way and the launcher keeps its commands
-   * (re-check UI #2). A cursor nobody moved, on a row a pane can outrank — an application, a
-   * command, a shortcut, or nothing yet — acts on the list the text settles to, so ↵ waits for it;
+   * (re-check UI #2). A cursor nobody moved, on a row a pane can outrank, an application, a
+   * command, a shortcut, or nothing yet, acts on the list the text settles to, so ↵ waits for it;
    * a move, new text or a hide drops it (the effect after `activateRow`).
    */
   const heldEnter = useRef<string | null>(null);
-  /** Put the mixed cursor somewhere on purpose — the user's move, which a rebuild then follows. */
+  /** Put the mixed cursor somewhere on purpose, the user's move, which a rebuild then follows. */
   const placeMixedCursor = useCallback((next: number | ((i: number) => number)) => {
     mixedMoved.current = true;
     heldEnter.current = null;
@@ -1383,7 +1383,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, []);
 
   // A new query is a new answer; start at the top of it. A layout effect, like the follow below,
-  // so no frame shows — or lets ↵ act on — the old index in the new answer.
+  // so no frame shows, or lets ↵ act on, the old index in the new answer.
   useLayoutEffect(() => {
     mixedMoved.current = false;
     setMixedSelected(mixedTop);
@@ -1397,7 +1397,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * This is the failure it prevents, and it is not hypothetical. The three sources arrive at
    * different times: clips are already in memory, notes and applications land after a 60ms
    * debounce and an IPC round trip. So the list is *rebuilt* mid-keystroke, and when the query
-   * is a launch query the applications section is inserted **above** the clips — which moves
+   * is a launch query the applications section is inserted **above** the clips, which moves
    * whatever was under the cursor. Press ↵ in that window and you act on something you never
    * chose.
    *
@@ -1408,7 +1408,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * **The mark is written after the commit, never during render.** It used to be assigned in
    * the render body, so by the time this effect ran it already held the row that had slid under
-   * the old index — the effect "found" it where it was, and the cursor kept its row number. That
+   * the old index, the effect "found" it where it was, and the cursor kept its row number. That
    * is also why a new query did not start at the top: the reset to 0 was overridden by a follow
    * that found the old index's row.
    */
@@ -1421,8 +1421,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * The fold takes that row out of the list, and a cursor the user moved whose row is gone is
    * clamped by number (`cursor.ts`): from the eighth kept row it landed on the oldest Recent clip,
-   * a row nobody chose, and ↵ pasted it (final review M2). A fold is not a delete, though — the
-   * user put Kept away — so the cursor is treated as one nobody moved, and goes to the top. Before
+   * a row nobody chose, and ↵ pasted it (final review M2). A fold is not a delete, though, the
+   * user put Kept away, so the cursor is treated as one nobody moved, and goes to the top. Before
    * the follow below, in the same commit, so the follow reads the mark as reset; a cursor whose
    * row the fold left (one in Recent) is not touched, and is followed as ever.
    */
@@ -1437,12 +1437,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [mixedKeys, pinsCollapsed]);
 
   // Layout effects, both: a passive effect runs after the browser has painted the rebuilt rows,
-  // which leaves a frame in which the old index is lit on the wrong row — and a ↵ landing in that
+  // which leaves a frame in which the old index is lit on the wrong row, and a ↵ landing in that
   // frame acts on it. This one re-renders before anything can read the stale cursor.
   useLayoutEffect(() => {
     // Read now, not inside the updater: React runs the updater on the next render, after the
     // effect below has already written this commit's mark over the one being followed. And a ↓
-    // in this same render — a source landing as it was pressed — moved the index on from that
+    // in this same render, a source landing as it was pressed, moved the index on from that
     // mark, into the rows the mark was taken on, which is why the mark carries them (`on`).
     const mark = mixedMark.current;
     const keys = mixedKeys;
@@ -1459,8 +1459,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   });
 
   /**
-   * A row the cursor was asked to stay on (`mixedFollow`, from `boards/`): put there — a cursor the
-   * user put somewhere, which the rebuild above then follows by the row (`cursor.ts`) — as soon as a
+   * A row the cursor was asked to stay on (`mixedFollow`, from `boards/`): put there, a cursor the
+   * user put somewhere, which the rebuild above then follows by the row (`cursor.ts`), as soon as a
    * rebuild has it. A board or clip moved with ⌥⌘↓ is the same row a moment later, one place down,
    * and a cursor left on the row number moved the next one back on the second press (bug hunt 040
    * #5). Dropped after a few rebuilds without it, so a row that never comes cannot take the cursor
@@ -1485,7 +1485,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * The clip the pointer is over, resolved by id against the *current* list rather
-   * than remembered as a row number — so a list that reorders under a stationary
+   * than remembered as a row number, so a list that reorders under a stationary
    * pointer (a clip arrives, a pin jumps sections) falls back to the selection
    * instead of silently describing whatever now occupies that row.
    */
@@ -1497,14 +1497,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The clip the panel is currently *about*: the hovered row, else the selected one.
    *
-   * This is what the preview pane shows, and — for pin and name — what the keyboard
+   * This is what the preview pane shows, and, for pin and name, what the keyboard
    * acts on. "when hovering over a clipboard history item, if you press the shortcut
    * to 'name' it": the pointer is resting on a row and the preview beside it is
    * describing that row, so a chord that named a different clip would be acting on
    * something the user is not looking at.
    *
    * **↵ and delete deliberately stay on `selected`.** Every keyboard *move* calls
-   * `clearHover`, but typing does not — so a pointer left resting over row 5 while
+   * `clearHover`, but typing does not, so a pointer left resting over row 5 while
    * the user types a query still counts as hovered. Pasting or deleting row 5
    * because the mouse happened to be there is a data-losing surprise; pinning or
    * naming it is one keystroke to undo.
@@ -1520,11 +1520,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * The Clips cursor follows its **clip** across a rebuild, by the mixed list's rule
-   * (`cursor.ts`), and is clamped when the clip is gone — a delete, a narrowing search.
+   * (`cursor.ts`), and is clamped when the clip is gone, a delete, a narrowing search.
    *
    * It was a row number, and was only clamped. `clip:added` reloads the list with the new clip
    * on top, which moved every row down one under a cursor that stayed put, so ↵ pasted the clip
-   * above the one the user had chosen — into whatever they were typing in.
+   * above the one the user had chosen, into whatever they were typing in.
    */
   const clipSearch = `${searchMode}\u0000${query}`;
   const clipsMark = useRef<CursorMark | null>(null);
@@ -1558,8 +1558,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // Notes mode's list is Dibs's notes and then the vault's (`vaultRows.ts`).
   const notesModeCount = notes.notes.length + vault.hits.length;
   /**
-   * Whether a scope has nothing for what was typed — the case that says "Nothing in Notes for 'x'
-   * — search everything (⌘1)" and where ↵ does it. Settled answers only: a list still loading,
+   * Whether a scope has nothing for what was typed, the case that says "Nothing in Notes for 'x',
+   * search everything (⌘1)" and where ↵ does it. Settled answers only: a list still loading,
    * or one that failed, says that instead.
    */
   const notesScopeEmpty =
@@ -1573,19 +1573,19 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * A toast that explained a paste-back state does not outlive that state.
    *
-   * The user can grant Accessibility in System Settings with the panel open —
+   * The user can grant Accessibility in System Settings with the panel open,
    * macOS does not require a relaunch, which is why `usePasteReadiness` listens for
    * `perm:accessibility-changed` and the banner disappears by itself. The toast did
    * not: nothing re-evaluated a live one, so "press ⌘V to paste it yourself" sat
    * there advising a workaround for a permission the user had just granted.
    *
    * Keyed on `.kind` and not on `pasteBack`, because the hook merges rather than
-   * re-reads and hands back a fresh object for an unchanged verdict — on identity
+   * re-reads and hands back a fresh object for an unchanged verdict, on identity
    * this would fire on every `perm:accessibility-changed`, including one that
    * changed nothing.
    *
    * Only toasts carrying `explains` are touched. "Pinned." is about a clip, and the
-   * secure-input refusal has no readiness state to change — clearing either on an
+   * secure-input refusal has no readiness state to change, clearing either on an
    * unrelated readiness read would be this fix causing the silent disappearance it
    * exists to prevent.
    */
@@ -1682,7 +1682,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // indistinguishable from one that is not running"*, attributed to §10. **That
       // sentence is not in the design document.** It is a gloss written in
       // `clipboardIpc.ts`, tagged §10, which then propagated here and into
-      // `ActionsPanel.tsx` as if it were a quotation — the project's own worst
+      // `ActionsPanel.tsx` as if it were a quotation, the project's own worst
       // recorded pattern, a drifted citation. The principle is sound and §10 does
       // support it; the words above are the ones §10 actually uses. The other two
       // copies are outside this lease and are in the hand-back.
@@ -1692,7 +1692,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Paste one clip — the clip itself, not a row number.
+   * Paste one clip, the clip itself, not a row number.
    *
    * Two lists draw clips and they number them differently: `flat` is the Clips tab's sequence,
    * which drops the pins while that tab's pinned section is collapsed, and All draws every pin
@@ -1720,8 +1720,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             notify(partial, 'error');
             return;
           }
-          // Resolving does not mean a keystroke was sent — with
-          // `behavior.pasteAutomatically` off nothing tries — so when readiness says
+          // Resolving does not mean a keystroke was sent, with
+          // `behavior.pasteAutomatically` off nothing tries, so when readiness says
           // paste-back cannot work, ↵ was a copy and the toast has to say so. Which
           // reason matters: "press ⌘V yourself" is useless advice on a layout that has
           // no `v`, so that case names the layout instead (§1.1).
@@ -1736,7 +1736,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         .catch((err: unknown) => {
           // A refusal is not a failure, and the difference is whether the clip is on
           // the clipboard. `paste_clip` writes the board **first** and only then calls
-          // `state.paster.paste()`, propagating its error with `?` — so every refusal
+          // `state.paster.paste()`, propagating its error with `?`, so every refusal
           // `refusedPasteBack` recognises arrives *after* a successful copy. Reporting
           // those as "Paste failed" was false about the one thing the user needed to
           // know, and it contradicted `DegradedBanner` two inches above it, which was
@@ -1747,8 +1747,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           // never sees in production: that branch needs `behavior.pasteAutomatically`
           // OFF, and it defaults to ON (`commands.rs`, `unwrap_or(true)`).
           //
-          // Narrowing, not emptying. Anything else — a missing blob, an unreadable
-          // file, a refusal to paste into Dibs itself — is a real failure, stays red
+          // Narrowing, not emptying. Anything else, a missing blob, an unreadable
+          // file, a refusal to paste into Dibs itself, is a real failure, stays red
           // and keeps its real message (§10: never a silent no-op, never swallow).
           // `refused.variant`, not a literal `'info'`. Two of the three refusals have a
           // `DegradedBanner` on screen saying the same thing and can leave on a timer;
@@ -1813,7 +1813,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, []);
 
   /**
-   * A name typed and then dropped — the window hid under it, or its row left the list — to be
+   * A name typed and then dropped, the window hid under it, or its row left the list, to be
    * said out loud: a hide cancels a rename, and it used to do it silently, so a name the user
    * had half typed was simply gone the next time the panel opened. Said at once if the panel is
    * up, otherwise on the next show (the show clears toasts, so one raised while hiding would
@@ -1854,7 +1854,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         .then((updated) => {
           replaceLocal(updated);
           // Naming pins (`store::clips::set_label`), so the clip has just jumped
-          // into the pinned section. Follow the clip, not the row number — the
+          // into the pinned section. Follow the clip, not the row number, the
           // same reason `togglePin` does.
           setFollowId(updated.id);
           notify(value.trim() === '' ? 'Name cleared.' : `Named “${value.trim()}”.`);
@@ -1934,7 +1934,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * Whether a delete, a clear or a ⌘Z that put something back is newer than the last edit to
-   * the search field — which of the two ⌘Z belongs to (`undoDelete.undoRoute`). A ref: nothing
+   * the search field, which of the two ⌘Z belongs to (`undoDelete.undoRoute`). A ref: nothing
    * renders from it. Cleared by **every** `input` on the field, in its `onChange` below, and
    * not by a change of `query`: the query is held still while an input method composes, so a
    * delete would otherwise look newer than everything typed in Japanese since.
@@ -1947,10 +1947,10 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * ⌘Z, and the toast's Undo: put back the most recent delete or clear (`DIBS-M55`).
    *
-   * Rust owns the order — last deleted, first restored — so pressing it again walks back
+   * Rust owns the order, last deleted, first restored, so pressing it again walks back
    * through everything still in the window, after a reopen or a restart as well. The rows go
-   * back in place without a refetch (`useClips.restoreLocal`) — a batch of more than a page is
-   * answered with its count and the list reloads — and a single restored clip is
+   * back in place without a refetch (`useClips.restoreLocal`), a batch of more than a page is
+   * answered with its count and the list reloads, and a single restored clip is
    * selected so the user can see what came back. An empty window says so: §1.1, a chord that
    * did nothing must not look like one that is broken.
    */
@@ -1968,7 +1968,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         if (restoredCount > 0) deletedSinceTyping.current = true;
         refreshDeleted();
         // What did not fit the history's limits stayed deleted, and the toast says where
-        // the limits are — with the button that goes there, which also keeps a sentence
+        // the limits are, with the button that goes there, which also keeps a sentence
         // that long on screen long enough to read.
         notify(
           restoredMessage(outcome),
@@ -2002,7 +2002,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Delete one clip after any required question — by the clip, for the reason `paste` takes one.
+   * Delete one clip after any required question, by the clip, for the reason `paste` takes one.
    * Resolves to whether the delete is held for ⌘Z (`false` when the store requires hidden-clip
    * consent or a delete failed), for callers with an undo order of their own to keep in step (a
    * board's).
@@ -2084,7 +2084,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // button that does nothing and a Clear that says "Cleared." without clearing
   // are each worse than an error (§10).
 
-  /** Give the search field its focus back — see `closeActions` for why. */
+  /** Give the search field its focus back, see `closeActions` for why. */
   const refocusSearch = useCallback(() => {
     searchRef.current?.focus();
   }, []);
@@ -2100,7 +2100,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * which makes this the least specific claim about Ask's markup that still works.
    */
   const focusAsk = useCallback(() => {
-    // With Ask AI off the tab is `AskOff`, and the keyboard goes to the card — **not** to its
+    // With Ask AI off the tab is `AskOff`, and the keyboard goes to the card: **not** to its
     // switch. The mode survives a hide, so the next clipboard hotkey can open straight onto
     // the card, and a focused switch would be pressed by the reflex ↵ that pastes, or by the
     // first space of a query. Turning on the feature that sends things off the machine takes
@@ -2111,14 +2111,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Put the keyboard back where this mode expects it.
    *
-   * One function, because "where the caret lives" is per mode and every caller —
-   * a mode switch, a click on a tab, leaving the footer bar — wants the same
+   * One function, because "where the caret lives" is per mode and every caller,
+   * a mode switch, a click on a tab, leaving the footer bar, wants the same
    * answer rather than its own guess.
    */
   const refocusMode = useCallback(() => {
     // Not while Settings or a footer sheet is open: each is drawn over the mode and holds the
     // keyboard itself, and focusing the mode's field under one sent what the user typed next
-    // into a search box they could not see — which a re-show did, every time, under Settings;
+    // into a search box they could not see, which a re-show did, every time, under Settings;
     // and a sheet's own focus lost to this effect when Settings closed as the sheet opened.
     // Closing either calls this again: the effect that follows `refocusMode` runs when they
     // change.
@@ -2132,7 +2132,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [boards.sheetOpen, focusAsk, mode, openNote, refocusSearch, settingsPane, sheet, snippets.sheetOpen, vaultSheet]);
 
   /**
-   * Open Settings — in this window.
+   * Open Settings, in this window.
    *
    * No IPC at all now, which is the simplification: the old route asked Rust to raise
    * a window, and the two ways that could fail invisibly were the two bugs the user
@@ -2147,7 +2147,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * Not by calling `refocusSearch`, which this did: in Ask, or with a note open in the editor,
    * there is no search field, so focus fell to <body> and the next keystroke went nowhere. Not by
-   * calling `refocusMode` here either — it stands down while the pane is set, and in this
+   * calling `refocusMode` here either, it stands down while the pane is set, and in this
    * callback it still is. The effect that follows `refocusMode` does it, after the pane is gone.
    */
   const closeSettings = useCallback(() => {
@@ -2156,7 +2156,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * Settings › Storage can empty the delete window ("Erase deleted items now"), and nothing tells
-   * the panel: what counts the window is read again as the pane closes, however it closes — the
+   * the panel: what counts the window is read again as the pane closes, however it closes, the
    * footer's ⌘Z hint, and the deleted boards and snippets ⌘Z in `@boards` and `;` reaches (final
    * hunt 040 #5), which would otherwise offer a board the erase took.
    */
@@ -2174,12 +2174,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [refreshDeleted, refreshHeldBoards, refreshHeldSnippets, settingsOpen]);
 
   /**
-   * Quit — once the note being written is saved.
+   * Quit, once the note being written is saved.
    *
    * The editor saves 400 ms after the last keystroke and a quit ends the process, so a ⌘Q a
    * moment after typing took the tail of the note with it. The save goes first now. A quit over
    * a note that would not save is refused once, with the reason: the text is still in the editor,
-   * and the next ⌘Q quits without it — the "Don't Save" every Mac app offers, without a dialog.
+   * and the next ⌘Q quits without it, the "Don't Save" every Mac app offers, without a dialog.
    *
    * "Next" means an answer to that refusal, so it holds for `QUIT_AGAIN_MS` and no longer. It
    * used to hold until a quit went through: refused once, then an hour later a ⌘Q over another
@@ -2214,7 +2214,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Actually clear, once the user has answered the pinned question.
    *
-   * The sheet closes first, which is also what makes a double clear impossible —
+   * The sheet closes first, which is also what makes a double clear impossible,
    * there is no second button left to press while the first call is in flight.
    */
   const clearNow = useCallback(
@@ -2223,7 +2223,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       clearHistory(keepPinned)
         .then((outcome) => {
           // The store's own count, not a guess from the page of clips this panel
-          // happens to be holding — and its own word on how many ⌘Z can put back.
+          // happens to be holding, and its own word on how many ⌘Z can put back.
           deletedSinceTyping.current = offersUndo(outcome);
           refreshDeleted();
           notify(
@@ -2245,7 +2245,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The Clear sheet's "Erase everything now": every clip, pins included, and the whole delete
    * window, gone at once and for good. The sheet asked; the toast says it is done, and there is
-   * deliberately no Undo on it — after this, ⌘Z answers "Nothing deleted to put back", which is
+   * deliberately no Undo on it, after this, ⌘Z answers "Nothing deleted to put back", which is
    * the point for a user handing the Mac to someone else.
    */
   const eraseNow = useCallback(() => {
@@ -2267,7 +2267,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * **Settings closes first.** The pane is drawn at z-index 40 and a sheet at 25
    * (`clipboard.css`), so a sheet raised under an open pane was out of sight while its default
-   * button — "Clear unpinned" — held the keyboard, and the next ↵ or Space cleared the history
+   * button, "Clear unpinned", held the keyboard, and the next ↵ or Space cleared the history
    * without the question ever being seen. A confirmation is only a confirmation on top.
    */
   useEffect(() => {
@@ -2288,7 +2288,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, []);
 
   /**
-   * A pane Rust held for this window until it could listen — the first-run Tour.
+   * A pane Rust held for this window until it could listen, the first-run Tour.
    *
    * Setup used to ask for it with `surface:shown`, emitted before this page had subscribed to
    * anything, so it reached no listener; and the flag deciding it was spent at the same moment,
@@ -2307,12 +2307,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, []);
 
   /**
-   * Whether the Tour Rust held is still to be acknowledged — set when the hub takes it, cleared
+   * Whether the Tour Rust held is still to be acknowledged, set when the hub takes it, cleared
    * by `ackLaunchTour` once the Tour is drawn (`TourPane`'s `onShown`).
    *
    * The first-run flag is spent by that ack (`tour_shown`), not by the take: taking it only
    * says the page asked, and a Tour that then failed to draw would have spent the one launch
-   * that shows it. Only this route acks — the Tour opened from General must not switch off a
+   * that shows it. Only this route acks, the Tour opened from General must not switch off a
    * flag the user has just turned back on.
    */
   const [launchTourWaiting, setLaunchTourWaiting] = useState(false);
@@ -2322,7 +2322,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, []);
 
   /**
-   * A quit the tray asked for and Rust refused — `clipboard.clearHistoryOnQuit` could not erase
+   * A quit the tray asked for and Rust refused: `clipboard.clearHistoryOnQuit` could not erase
    * the history, so Dibs stayed. The tray cannot draw that; it opens this panel, and this is
    * where the reason reaches the screen (§1.1).
    */
@@ -2339,7 +2339,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     };
   }, [notify]);
 
-  /** ⇧⇥ — the keyboard route into the bar. See the keymap below. */
+  /** ⇧⇥: the keyboard route into the bar. See the keymap below. */
   const focusActionBar = useCallback(() => {
     actionBarRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
   }, []);
@@ -2347,8 +2347,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // ── Modes ─────────────────────────────────────────────────────────────
   //
   // The tab strip, in `TABS` order, which is also chord order: ⌘1 All · ⌘2
-  // Clips · ⌘3 Launcher · ⌘4 Notes │ ⌘5 Ask. Ask is a tab but not a scope — it is
-  // not a filter over the list — and with Ask AI off its tab shows `AskOff`. ⌘⇧A
+  // Clips · ⌘3 Launcher · ⌘4 Notes │ ⌘5 Ask. Ask is a tab but not a scope, it is
+  // not a filter over the list, and with Ask AI off its tab shows `AskOff`. ⌘⇧A
   // opens it too. The labels are `TAB_LABELS`, not the ids: `apps` is shown as
   // "Launcher". See `modes.ts` for why the chords are digits at all and what it
   // cost the numeric paste shortcuts.
@@ -2356,7 +2356,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * Show a mode. Mounting Ask on the way in is the only side effect.
    *
-   * Focus is deliberately *not* done here — see the effect below.
+   * Focus is deliberately *not* done here, see the effect below.
    */
   const switchMode = useCallback((next: Mode) => {
     // Move the key-routing view now, before React renders it; see `modeForKeys`.
@@ -2371,7 +2371,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     // It used to persist, and the argument for that was real: typing `sla` and pressing
     // ⌘2 finds Slack, which is what Spotlight's scope bar does with the text you have
     // already typed. But it is the wrong default, because the *common* case is not
-    // re-scoping one query — it is going somewhere else. A stale filter makes the new
+    // re-scoping one query, it is going somewhere else. A stale filter makes the new
     // mode look empty, and "Notes is broken" is a worse outcome than retyping three
     // characters.
     //
@@ -2379,7 +2379,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     // effects that watch `query`, so a mode arrives at the top of its list rather than
     // wherever the last one's cursor was.
     clearField();
-    // A mode is a chip of its own, so All's chips go — and so does what was typed for any.
+    // A mode is a chip of its own, so All's chips go, and so does what was typed for any.
     setAllScope(null);
     setChipOrigin(null);
   }, [clearField]);
@@ -2392,7 +2392,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * And it is not decoration: the search field and Ask's composer each keep DOM
    * focus permanently in their own mode, so a switch that left focus behind would
-   * produce a panel whose keymap works and whose typing goes nowhere — the bug
+   * produce a panel whose keymap works and whose typing goes nowhere, the bug
    * `closeActions` and `endRename` already exist to prevent, one level up.
    */
   useEffect(() => {
@@ -2403,14 +2403,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Rust says which mode a hotkey meant.
    *
    * ⌥Space asks for Ask; the clipboard's own hotkey asks for nothing, and a
-   * payload with no `mode` must leave the mode alone — the user's place in the app
+   * payload with no `mode` must leave the mode alone, the user's place in the app
    * is not something a window becoming visible should discard.
    *
    * The listener is subscribed **once** and reaches the current focus target
    * through a ref, rather than depending on `mode` and re-subscribing on every
    * switch: `onDibsEvent` resolves asynchronously, so a re-subscribing effect
    * has a window in which the old listener is gone and the new one has not
-   * landed — and the `surface:shown` that is *about* to arrive is the one event
+   * landed, and the `surface:shown` that is *about* to arrive is the one event
    * this must not drop.
    */
   const refocusModeRef = useRef(refocusMode);
@@ -2425,7 +2425,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // The cursor goes back to the top, in every mode, before anything else.
       //
       // The panel is hidden rather than unmounted (`close` calls `hide_surface` and nothing
-      // else), so React state survives a hide — and the three reset effects above all key on
+      // else), so React state survives a hide, and the three reset effects above all key on
       // the *query*. Reopening with the query it already had, which is what an empty field
       // always is, restored wherever the cursor was left: press ↓ three times, dismiss, come
       // back, and row 4 is selected in a list you have not looked at yet.
@@ -2434,16 +2434,16 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // the first in the list, at the moment the index stays where it was the last time."
       //
       // The mode is deliberately NOT touched here: a payload without one leaves the user's
-      // scope alone (`requestedMode`). The query is emptied on the way *out* instead — the
+      // scope alone (`requestedMode`). The query is emptied on the way *out* instead, the
       // `surface:hidden` effect below says why not here. This was the fourth piece of reopen
       // state when it was written, against DIBS-048's own table of three; the toast below
-      // makes five. The count is maintained in one place — the comment on `setToast(null)`.
+      // makes five. The count is maintained in one place, the comment on `setToast(null)`.
       //
       // **Four cursors, not three.** `mixedSelected` is the default mode's own, and the first
-      // version of this reset covered the other three — so Apps and Notes came back at the top
+      // version of this reset covered the other three, so Apps and Notes came back at the top
       // while ⌘1, the mode the user actually sees first, did not. The test for the mixed list is
       // what caught it.
-      // The top, past a Selection row still up — a show of a panel already on screen keeps it —
+      // The top, past a Selection row still up, a show of a panel already on screen keeps it,
       // and, with nothing typed, past Kept to the newest Recent clip: where All opens (`opening`).
       const opening = openingRef.current;
       setMixedSelected(opening > 0 ? opening : startAfterSelection(mixedRowsRef.current, () => 0));
@@ -2453,12 +2453,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       setAppSelected(0);
       setNoteSelected(0);
       // A composition cannot still be open in a panel that is being shown. This is the
-      // recovery for a lost `compositionend` — see `composingRef`'s declaration for why
+      // recovery for a lost `compositionend`, see `composingRef`'s declaration for why
       // it belongs here and not in the field's `onChange`. The hide is where the event
       // goes missing, so the show is where the flag is retired.
       composingRef.current = false;
       // **Five pieces of reopen state, not four.** A toast reports an action the user
-      // just took, so it is stale by construction in a panel that is being opened —
+      // just took, so it is stale by construction in a panel that is being opened,
       // and because an `error` toast sets no timer, a stale one came back on every
       // single reopen and stayed. That is the mechanism behind the report *"this text
       // in red is showing at the bottom of the modal the whole time … and i can't get
@@ -2477,13 +2477,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       setShows((n) => n + 1);
       const requested = requestedMode(payload);
       if (requested !== null) switchMode(requested);
-      // A pane request from Rust: the status item's Settings entry. Only when present — a
+      // A pane request from Rust: the status item's Settings entry. Only when present, a
       // plain re-show carries no pane, and must not reopen one the user has closed. (Not the
       // first-run Tour any more: it is asked for on mount, below `tray:clear-requested`.)
       //
       // The pane is drawn over everything, so whatever was modal under it is closed first: a
       // footer sheet, the ⌘K overlay, a rename and the image viewer each hold the keyboard while
-      // they are up, and left under the pane they went on holding it out of sight — the Clear
+      // they are up, and left under the pane they went on holding it out of sight, the Clear
       // sheet's focused "Clear unpinned" was one ↵ from clearing the history unseen.
       const pane = (payload as { readonly pane?: unknown }).pane;
       if (typeof pane === 'string' && pane.trim() !== '') {
@@ -2495,9 +2495,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       }
       // Unconditionally, because a re-show into the same mode changes no state at
       // all: the effect above would not run, and the window comes back from the
-      // OS with focus on <body> — a panel that is visible and cannot be typed
+      // OS with focus on <body>, a panel that is visible and cannot be typed
       // into. When the mode *did* change, that effect runs after this commit and
-      // has the last word. Except under a pane — one already open, which
+      // has the last word. Except under a pane, one already open, which
       // `refocusMode` stands down for, or one this very payload asked for, which takes
       // the keyboard as it mounts.
       if (typeof pane !== 'string' || pane.trim() === '') refocusModeRef.current();
@@ -2514,18 +2514,18 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * **Fresh: nothing typed last time comes back.** The user's call on 2026-10-26, which answers
-   * DIBS-048's open row (the query across a hide — "no rule found"): *"everytime we reopen the
+   * DIBS-048's open row (the query across a hide: "no rule found"): *"everytime we reopen the
    * [Dibs] popup, it should be fresh without showing anything we typed in last time."*
    *
    * So when the panel goes away, the search field empties, and the things that sit over the
-   * list close with it — the actions overlay (which has a filter field of its own), a rename,
-   * a footer sheet, and the full-size image — because each would put the last visit back on
+   * list close with it, the actions overlay (which has a filter field of its own), a rename,
+   * a footer sheet, and the full-size image, because each would put the last visit back on
    * screen. What is the user's *content* stays: an open note, an Ask conversation and its
    * draft, the scope, and the Settings pane (a permission request hides every panel and
    * promises the pane is still there when the user comes back from System Settings).
    *
    * **On the way out, not on the way in**, for two reasons a review found. `surface:shown` is
-   * also sent to a panel that is already up — Settings… in the menu bar — so a reset there
+   * also sent to a panel that is already up, Settings… in the menu bar, so a reset there
    * emptied the field the user was typing in, and saved a half-typed rename as it went. And
    * the show is when the window server puts the last frame back on screen, so a reset there
    * could let the old query flash before React replaced it. Rust sends `surface:hidden` from
@@ -2547,7 +2547,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // a quit from the menu bar can follow inside the autosave's 400 ms, and ends the process.
       void noteFlushRef.current?.();
       // And the clip "Ask AI about this" handed over goes. Unsent, it stayed attached across
-      // every hide — Ask will not read the live selection over a subject the host settled — so
+      // every hide, Ask will not read the live selection over a subject the host settled, so
       // a clip chosen hours ago went out with the next question. The conversation stays.
       setAskContext(null);
       setActionsOn(null);
@@ -2606,7 +2606,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * verb is the clip the user pressed `→` on and stays that clip. A row can be
    * evicted or pushed down the list while the overlay is open, and an overlay
    * that silently re-pointed at whatever now occupies that row number would aim
-   * a destructive verb at a clip the user never chose — the worst failure
+   * a destructive verb at a clip the user never chose, the worst failure
    * verb-object has available. If the clip goes away the overlay unmounts
    * instead.
    *
@@ -2639,10 +2639,10 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [current]);
 
   /**
-   * ⌥↵ — the actions overlay, opened on "Paste table as…" for `clip`.
+   * ⌥↵, the actions overlay, opened on "Paste table as…" for `clip`.
    *
-   * Only on a clip Rust calls a table: the chord asks `list_actions` for the clip — the same
-   * `applies_to` the → panel offers "Paste table as…" by — rather than opening a preview that
+   * Only on a clip Rust calls a table: the chord asks `list_actions` for the clip, the same
+   * `applies_to` the → panel offers "Paste table as…" by, rather than opening a preview that
    * can only say "No table found".
    */
   const openPasteAs = useCallback(
@@ -2668,14 +2668,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * The registry names views (`ActionResult::Reveal`) and this is where a name becomes a
    * screen. `"image"` opens the full-size viewer on the clip the verb ran against;
    * `"ask"` switches to Ask, which is the first half of Ask becoming a verb rather than a
-   * mode. An unknown name is ignored on purpose — a backend one version ahead can offer a
+   * mode. An unknown name is ignored on purpose, a backend one version ahead can offer a
    * view this build cannot draw, and the honest response is to do nothing rather than to
    * break.
    */
-  /** `shell.pipeClip`, which is made below this — "Pipe into command…" reaches it through here. */
+  /** `shell.pipeClip`, which is made below this: "Pipe into command…" reaches it through here. */
   const pipeClipRef = useRef<(clip: StdinSource) => void>(() => {});
   /**
-   * What the hub shows — mode, field text, the note in the editor — as of this render, for a slow
+   * What the hub shows, mode, field text, the note in the editor, as of this render, for a slow
    * verb that would move it (`imageText.ts`): read through the ref, so a read that answers seconds
    * later compares the hub as it is then, not as `reveal` last closed over it (bug class 2).
    */
@@ -2686,18 +2686,18 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // A file verb's second step (`files:pasteAs`, `files:moveTo`, …), on the file it ran on.
       const fileTarget = fileTargetRef.current;
       if (fileTarget !== null && filesRef.current?.reveal(view, fileTarget) === true) return;
-      // "Add to board…" and "Remove from board…" (`boards/verbs.rs`): on the clip they ran on — or,
+      // "Add to board…" and "Remove from board…" (`boards/verbs.rs`): on the clip they ran on, or,
       // adding, on every clip marked with ⇥, in one write.
       if (isBoardView(view)) {
         if (clipId === null) return;
-        // Adding: every marked clip, one of them as much as forty — a single mark is a choice too,
+        // Adding: every marked clip, one of them as much as forty, a single mark is a choice too,
         // and adding the cursor's clip instead ignored it (bug hunt 040 #18).
         const marked = view === 'boards:add' && marks.state.phase === 'marking' ? marks.state.items : [];
         boards.openPicker(view, marked.length > 0 ? marked : [clipId], marked.length > 0);
         return;
       }
       // "Delete from history" on a board's clip (`boards/verbs.rs`): the delete ⌥⌫ makes in All,
-      // its toast and its ⌘Z — and the board's own ⌘Z reaches it in its turn (bug hunt 040 #11).
+      // its toast and its ⌘Z, and the board's own ⌘Z reaches it in its turn (bug hunt 040 #11).
       if (view === BOARD_DELETE_VIEW) {
         const clip = clipId === null ? undefined : clipById(clipId);
         if (clip === undefined) return;
@@ -2729,7 +2729,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         if (clipId !== null) snippets.fromClip(clipId);
         return;
       }
-      // The `obsidian.*` verbs: a picker, a form, or "adding…" — on the clip they ran on.
+      // The `obsidian.*` verbs: a picker, a form, or "adding…", on the clip they ran on.
       if (isVaultView(view)) {
         // The vault it is opened on is the one it writes to (`WriteScope` in Rust).
         if (clipId !== null) setVaultSheet({ view, clipId, root: vault.status?.root ?? null });
@@ -2753,7 +2753,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       if (view === 'ask') {
         // The clip *is* the question's subject, and handing it over is the whole verb.
         // Without this Ask fell back to the frontmost app's selection, which is whatever is
-        // selected in the frontmost application — so "Ask AI about this" asked about
+        // selected in the frontmost application, so "Ask AI about this" asked about
         // something else, or about nothing. "that action doesn't seem to actually send the
         // info to that action." By `clipById`, not `clips`: a row All found by meaning is not
         // in the word search's page, and that lookup handed Ask nothing for it.
@@ -2769,13 +2769,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           });
         }
         // The way back is the strip, which stays on screen in Ask: "when I 'ask ai about'
-        // something, like a clip, then how do i get back to it?" — the tab it came from.
+        // something, like a clip, then how do i get back to it?", the tab it came from.
         switchMode('ask');
         return;
       }
       if (view === 'pasteQuote') {
         // *Paste as quote with link* (`recall/back.rs`): a verb cannot press ⌘V, so it names
-        // this, and the paste goes out the way every paste does — `paste_clip`'s machinery.
+        // this, and the paste goes out the way every paste does: `paste_clip`'s machinery.
         if (clipId !== null) pasteClipAsQuote(clipId).catch(failed('Could not paste the quote'));
         return;
       }
@@ -2798,7 +2798,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const enterAsk = useCallback(() => {
     // `fieldText` and not `query`: the question is what the user has typed, which is
     // what they can see in the field. Those are the same string except during a
-    // composition, and during one `query` is deliberately the *older* value — so
+    // composition, and during one `query` is deliberately the *older* value, so
     // reading it here would send Ask the question the user had before they started
     // composing the one they are looking at.
     const question = fieldText.trim();
@@ -2822,7 +2822,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * - Otherwise it is going *back* to Ask, and the tab is now the main way back: keep what
    *   Ask is holding. Clearing the seeded clip here made `AskSurface` fall back to the
    *   frontmost app's selection, so the next question in the same thread asked about
-   *   something else — the bug `reveal` documents.
+   *   something else, the bug `reveal` documents.
    */
   const openAskTab = useCallback(() => {
     if (mode === 'ask') return;
@@ -2832,13 +2832,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [enterAsk, fieldText, mode, openNote, settings, switchMode]);
 
   /**
-   * Drop the chip and search everything — ⌘1, the active scope's digit again, Esc in the empty
+   * Drop the chip and search everything: ⌘1, the active scope's digit again, Esc in the empty
    * field, a click on the chip, and ↵ on "search everything (⌘1)".
    *
    * **The text stays.** Widening is the one move that is not "going somewhere else" (see
-   * `switchMode`): the empty scope says "Nothing in Notes for 'x' — search everything", and that
+   * `switchMode`): the empty scope says "Nothing in Notes for 'x', search everything", and that
    * is a promise to search everything *for x*. A field the note editor was hiding is the
-   * exception — its text is a query the user cannot see — and is cleared.
+   * exception, its text is a query the user cannot see, and is cleared.
    */
   const widenToAll = useCallback(() => {
     const fieldHidden = modeForKeys.current === 'notes' && openNote !== null;
@@ -2852,7 +2852,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * Put a chip on, from a typed prefix (`@notes `, `>`) or a row that stands for one. Clips, Apps
-   * and Notes are the modes ⌘2–⌘4 show — the same state, which is the point — and Vault and
+   * and Notes are the modes ⌘2–⌘4 show, the same state, which is the point, and Vault and
    * Dibs narrow All. The prefix goes from the field; Backspace brings it back.
    */
   const applyChip = useCallback(
@@ -2924,7 +2924,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * A tab, chosen by its chord or a click. The active scope's own digit — and ⌘1 — drop the
+   * A tab, chosen by its chord or a click. The active scope's own digit, and ⌘1, drop the
    * chip and keep the text (`widenToAll`); ⌘1 in All with no chip clears the field, as it did.
    */
   const selectTab = useCallback(
@@ -2944,9 +2944,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // ── Ask from the one field (⌘↵) ───────────────────────────────────────
   //
   // The rules, the card and its keys are `fieldIntent.ts` and `useFieldAsk.ts`; what is here is
-  // only what the hub owns — pasting, the toasts, and the way into the Ask tab.
+  // only what the hub owns, pasting, the toasts, and the way into the Ask tab.
 
-  /** A thread the field's card is handing to the Ask tab (⌘J) — see `AskSurface.takeThread`. */
+  /** A thread the field's card is handing to the Ask tab (⌘J), see `AskSurface.takeThread`. */
   const [askTake, setAskTake] = useState<{
     readonly seq: number;
     readonly take: () => ThreadHandoff | null;
@@ -2973,7 +2973,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * A citation chosen in an Ask answer or a tool card — in the Ask tab or the field's card. A vault note opens in Obsidian, by the
+   * A citation chosen in an Ask answer or a tool card, in the Ask tab or the field's card. A vault note opens in Obsidian, by the
    * `[[Folder/Note#Heading]]` the answer cites it with, and the window gets out of the way as a
    * vault row's ↵ does. A clip or a Dibs note is left to Ask's own peek, with Copy.
    */
@@ -3030,12 +3030,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       clearHover();
       placeMixedCursor(at);
     },
-    // ⌘↵ attaching a row: the field is kept, selected, as its question — or, for a path, emptied.
+    // ⌘↵ attaching a row: the field is kept, selected, as its question, or, for a path, emptied.
     clearField,
     selectField: () => searchRef.current?.select(),
   });
 
-  // Ask's one-time "Ask is on now, answered on this Mac" — taken on a show, said once, never again
+  // Ask's one-time "Ask is on now, answered on this Mac", taken on a show, said once, never again
   // (`useOnDeviceNotice`). The tour and Settings › Ask draw the state; only the hub takes this.
   // It comes once, ever, so it stays long enough to read (`noticeDurationMs`), not 2.5 s.
   // Held while Settings, the Tour or Permissions covers the hub: the toast is drawn under them.
@@ -3043,17 +3043,17 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /** ↵ on a shortcut row: the run, and the card its output lands in (`shortcuts/useShortcutRun`). */
   const shortcutRun = useShortcutRun({ notify });
-  /** ↵ on a calendar row, and — with `agenda.readAsYouType` on — the read as you type (`agenda/`). */
+  /** ↵ on a calendar row, and, with `agenda.readAsYouType` on, the read as you type (`agenda/`). */
   const agenda = useAgenda(routedQuery, agendaOn, { notify, readAsYouType: settings.bool('agenda.readAsYouType') });
   const { dismiss: dismissShortcutCard, stop: stopFieldRun, select: selectShortcutCard, deselect: deselectShortcutCard } = shortcutRun;
   // A card chosen with ↑ sits above the top row, as a row would: once the list's cursor is anywhere
-  // else — ⇟, a rebuild — ↵ is the list's again, for the row drawn as chosen.
+  // else, ⇟, a rebuild, ↵ is the list's again, for the row drawn as chosen.
   useEffect(() => {
     if (mixedSelected !== 0) deselectShortcutCard();
   }, [deselectShortcutCard, mixedSelected]);
   /**
    * ⌘.: stop the shortcut running on the card (`useShortcutRun.stop`); with none there, every one
-   * running on a clip — which has no card of its own (`shortcuts_stop_verbs`) — and say which, or
+   * running on a clip, which has no card of its own (`shortcuts_stop_verbs`), and say which, or
    * that nothing is running.
    */
   const stopShortcuts = useCallback(() => {
@@ -3072,7 +3072,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     dismissShortcutCard();
     dismissAgendaCard();
   }, [dismissAgendaCard, dismissShortcutCard, query]);
-  // And on a hide, which may leave the text as it was — a card under `@calendar`'s empty field.
+  // And on a hide, which may leave the text as it was, a card under `@calendar`'s empty field.
   useEffect(() => {
     let disposed = false;
     let off: (() => void) | null = null;
@@ -3090,7 +3090,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     };
   }, [dismissAgendaCard, dismissShortcutCard]);
 
-  // Switched off — from this window's own Settings pane, which sits over the tabs — `askLive`
+  // Switched off, from this window's own Settings pane, which sits over the tabs, `askLive`
   // goes false, which unmounts `AskSurface`, so nothing stays subscribed to a provider. The tab
   // stays where it is and shows `AskOff`. What Ask was holding is forgotten with it, so the
   // next mount is a fresh one rather than an old question re-seeded. Only on the transition:
@@ -3122,12 +3122,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     // The overlay's own search field held DOM focus; unmounting it drops focus on
     // <body>, and this panel's field only autofocuses on mount. Without this,
     // closing the overlay leaves a clipboard panel whose keymap works and whose
-    // typing goes nowhere — the search field is the whole point of the surface
+    // typing goes nowhere, the search field is the whole point of the surface
     // (§15.3), so it gets its focus back explicitly.
     searchRef.current?.focus();
     // The overlay can mark, drain and clear the stack, and an action can rewrite
     // the very clip it was opened on. Both are Rust's state, and for the stack
-    // the host has no push notification at all — so re-read on the way out
+    // the host has no push notification at all, so re-read on the way out
     // rather than keep drawing badges and rows that describe a moment that has
     // passed.
     refreshMarks();
@@ -3143,8 +3143,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     if (actionsOn !== null && actionsTarget === null) setActionsOn(null);
   }, [actionsOn, actionsTarget]);
 
-  // A clip target closes when the clip stops existing — deleted, evicted, or the history
-  // cleared — and not when the list is filtered so that it is not showing.
+  // A clip target closes when the clip stops existing, deleted, evicted, or the history
+  // cleared, and not when the list is filtered so that it is not showing.
   useEffect(() => {
     let live = true;
     const offs: Array<() => void> = [];
@@ -3156,7 +3156,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     keep(
       onDibsEvent('clip:removed', ({ id }) => {
         setActionsOn((on) => (on?.type === 'clip' && on.id === id ? null : on));
-        // The full-size viewer too, by id, whichever list held the clip — or none: this event, and
+        // The full-size viewer too, by id, whichever list held the clip, or none: this event, and
         // not a lookup that misses, is what closes it (`imageClip`).
         setImageOn((on) => (on?.id === id ? null : on));
       }),
@@ -3179,13 +3179,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * **The viewer is about one clip, not about the list**, so no list decides whether it stays.
    * It used to be looked up in `clips` on the premise that `clips` was the unfiltered history,
    * and an effect closed the viewer whenever the lookup failed. `clips` is Rust's answer to the
-   * query, though — as `flat` is — so a keystroke whose search came back without the image shut
+   * query, though, as `flat` is, so a keystroke whose search came back without the image shut
    * the viewer 60 ms after it was typed. The test that claimed otherwise asserted inside the
    * debounce, before the search had been sent.
    *
    * So the clip the viewer opened on is the source, and no query filters it. `clipById` is read
-   * first only so a rewrite (`clip:updated`) shows — in `clips`, in the group All found by meaning,
-   * or on the open board — and the copy stands in when none of them holds it. What closes the
+   * first only so a rewrite (`clip:updated`) shows, in `clips`, in the group All found by meaning,
+   * or on the open board, and the copy stands in when none of them holds it. What closes the
    * viewer is Rust saying the clip is gone: `clip:removed` and `history:cleared`, above.
    */
   const imageClip = useMemo(
@@ -3202,7 +3202,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     [settings],
   );
 
-  /** ⇥ on a clip: marked, or unmarked — in Clips, and on a board's clips (`markClip`'s callers). */
+  /** ⇥ on a clip: marked, or unmarked, in Clips, and on a board's clips (`markClip`'s callers). */
   const markClip = useCallback(
     (clip: Clip) => {
       marks
@@ -3252,7 +3252,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // ── `!` commands (`shell/`) ───────────────────────────────────────────
   //
   // The scope, its rows, its pane and its keys are `useShell`'s; what is here is only what the
-  // hub owns — the field, pasting, the toasts, and hiding the window.
+  // hub owns, the field, pasting, the toasts, and hiding the window.
 
   /** ↵ on a finished run: its stdout pasted like a clip, with a clip's refusals and notices. */
   const pasteRun = useCallback(
@@ -3275,14 +3275,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Shell commands on — after macOS's own dialog says yes (`Shell::enable`). `set_setting` refuses
+   * Shell commands on, after macOS's own dialog says yes (`Shell::enable`). `set_setting` refuses
    * to turn them on, so nothing this page does can skip the dialog.
    */
   const turnShellOn = useCallback(() => {
     enableShell()
       .then((on) => notify(on ? 'Shell commands are on. Type ! and a command.' : 'Shell commands stay off.'))
       .catch((err: unknown) => notify(shellReason(err), 'error'))
-      // The dialog took the keyboard; the field has it back after, yes or no — with the `!` chip
+      // The dialog took the keyboard; the field has it back after, yes or no, with the `!` chip
       // still on (nothing here touches it). `refocusMode` stands down under Settings.
       .finally(() => refocusModeRef.current());
   }, [notify]);
@@ -3307,7 +3307,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       setFieldText(text);
       setQuery(text);
     },
-    // `!|`: the clip the cursor was on when `!` was typed, else the newest. Never a hidden one —
+    // `!|`: the clip the cursor was on when `!` was typed, else the newest. Never a hidden one:
     // Rust refuses those, and offering one would be a pipe that could only fail.
     clipForPipe: () => {
       const under = mixedCurrent?.type === 'clip' ? mixedCurrent.ranked.clip : undefined;
@@ -3341,7 +3341,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [shellChip]);
   const fieldInputRef = useRef(shell.onFieldInput);
   fieldInputRef.current = shell.onFieldInput;
-  // `beforeinput` names how text arrived — a drop, a paste, an autocorrect — which React's own
+  // `beforeinput` names how text arrived, a drop, a paste, an autocorrect, which React's own
   // events do not, so it is listened for on the element: any of those makes a command foreign.
   useEffect(() => {
     const field = searchRef.current;
@@ -3354,7 +3354,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const chords = useMemo(
     () => ({
       pin: parseAccelerator(pinAccel),
-      /** `hotkey.rename`, default `Alt+R` — not ⌥N, a dead key on the US layout (`settings/schema.rs`). */
+      /** `hotkey.rename`, default `Alt+R`, not ⌥N, a dead key on the US layout (`settings/schema.rs`). */
       rename: parseAccelerator(renameAccel),
       remove: parseAccelerator(deleteAccel),
       preview: parseAccelerator(previewAccel),
@@ -3363,7 +3363,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
        *
        * ⌥S and not ⌥H ("hide"): H is a plausible pin alias and ⌥H is macOS's own
        * Hide-Application chord in many apps. S also survives being a *character* key,
-       * because the panel matches on `event.code` — the ß it would otherwise type never
+       * because the panel matches on `event.code`, the ß it would otherwise type never
        * reaches the field. Unlike ⌥N, S is not one of the five dead keys.
        */
       secret: parseAccelerator(secretAccel),
@@ -3372,7 +3372,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
        *
        * An **in-panel** accelerator, never a `GlobalShortcut`: ⌘K is already
        * Slack's quick switcher, VS Code's chord prefix and every browser's
-       * search bar, and taking it machine-wide breaks all three — which is what
+       * search bar, and taking it machine-wide breaks all three, which is what
        * the schema entry's own tooltip promises the user.
        *
        * There is deliberately no global equivalent to offer instead. The ⌘K
@@ -3381,30 +3381,30 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
        * window to open; the three keys that are registered globally are
        * `hotkey.surface.clipboard`, `.ask` and `.settings`, which are the
        * surfaces that are windows. This comment used to name a
-       * `hotkey.surface.actions` that has never existed in `settings/schema.rs`
-       * — a promised binding nobody can make is §1.7's lying setting one level
+       * `hotkey.surface.actions` that has never existed in `settings/schema.rs`,
+       * a promised binding nobody can make is §1.7's lying setting one level
        * up, in prose.
        */
       actions: parseAccelerator(actionsAccel),
       /** `hotkey.stack.mark`, default `Tab`. */
       mark: parseAccelerator(markAccel),
       /**
-       * `hotkey.ask`, default `CmdOrCtrl+Shift+A` — the in-window door to Ask.
+       * `hotkey.ask`, default `CmdOrCtrl+Shift+A`, the in-window door to Ask.
        *
        * An **in-panel** chord, like `hotkey.actions`: ⌥Space is the global one and stays
-       * the global one. A second way to the Ask tab, which ⌘5 is the first — kept because
+       * the global one. A second way to the Ask tab, which ⌘5 is the first, kept because
        * it predates the tab and someone may rely on it. The footer names ⌘5, the chord the
        * tab itself prints.
        */
       ask: parseAccelerator(askAccel),
       /**
-       * `hotkey.openSource`, default `CmdOrCtrl+O` — *Open where I copied this*: the clip's page,
+       * `hotkey.openSource`, default `CmdOrCtrl+O`: *Open where I copied this*: the clip's page,
        * at the copied text (`recall/back.rs`). In the panel only; ⌘O is every app's Open….
        */
       openSource: parseAccelerator(openSourceAccel),
-      /** `hotkey.pasteAs`, default `Alt+Enter` — ↵ pastes, ⌘⇧↵ pastes plain, ⌥↵ pastes as… */
+      /** `hotkey.pasteAs`, default `Alt+Enter`: ↵ pastes, ⌘⇧↵ pastes plain, ⌥↵ pastes as… */
       pasteAs: parseAccelerator(pasteAsAccel),
-      /** `hotkey.addToBoard`, unbound as shipped — "Add to board…" on any clip row. */
+      /** `hotkey.addToBoard`, unbound as shipped: "Add to board…" on any clip row. */
       addToBoard: addToBoardChord,
     }),
     [
@@ -3430,7 +3430,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * is "the pointer proposes, the keyboard decides" (see `useHoverPreview`), and
    * the moment the keyboard decides is the moment it moves. Typing is not a
    * decision about *which row*, but it rebuilds the list, and a rebuild ends the
-   * hover for its own reason — see the effect after this one.
+   * hover for its own reason, see the effect after this one.
    */
   const move = useCallback(
     (delta: number) => {
@@ -3451,7 +3451,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The hover ends when the rows move under a still pointer: the list rebuilt (a search, a copy
    * landing, a pin jumping sections), or another tab shown. It was remembered by id, so it went on
-   * naming its clip wherever that clip had moved to — and ⌥P, ⌥R and ⌥S, which act on the hovered
+   * naming its clip wherever that clip had moved to, and ⌥P, ⌥R and ⌥S, which act on the hovered
    * row, pinned, named or hid a clip that was no longer under the pointer. The pointer proposes
    * again the moment it really moves. A scroll does the same in the lists; a hide in
    * `surface:hidden`.
@@ -3460,7 +3460,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
   /**
    * ⌘O: the page a clip was copied from, opened at the copied text, and the window out of the
-   * way — the browser is where the user is going. A clip with no page says so, in Rust's words.
+   * way, the browser is where the user is going. A clip with no page says so, in Rust's words.
    */
   const openSource = useCallback(
     (clip: Clip | undefined) => {
@@ -3481,7 +3481,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    */
   const onClipsKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      // A composition owns the *bare* keys — typing Japanese or Chinese in the
+      // A composition owns the *bare* keys, typing Japanese or Chinese in the
       // search field must not fire navigation. It does not own ⌥N, which is the
       // tilde dead key and was also `hotkey.rename`. See `isImeKeystroke`.
       if (isImeKeystroke(event)) return;
@@ -3495,7 +3495,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // ⌥<letter> pin alias, and the binding has to win.
       if (matchesChord(like, chords.pin)) {
         event.preventDefault();
-        // `previewed`, not `current` — the row the panel is about. See its comment.
+        // `previewed`, not `current`, the row the panel is about. See its comment.
         togglePin(previewed?.clip);
         return;
       }
@@ -3509,7 +3509,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
       if (matchesChord(like, chords.secret)) {
         // Costs ⌥S as a pin alias, the same trade again. `previewed`, not `current`, so
-        // the row you are looking at is the row you hide — with a preview pane open those
+        // the row you are looking at is the row you hide, with a preview pane open those
         // two can legitimately differ, and hiding the wrong clip is the mistake this
         // feature can least afford.
         event.preventDefault();
@@ -3529,7 +3529,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       if (matchesChord(like, chords.preview)) {
         event.preventDefault();
         // On an image, the same chord goes straight to full size. "the current small
-        // previews are too small in most cases" — and for a picture that is not a
+        // previews are too small in most cases", and for a picture that is not a
         // preference, it is what a preview *is*: a 400pt sidebar cannot show a screenshot
         // of a screen. Text still toggles the pane, where a sidebar is exactly right
         // because you keep arrowing the list while reading it.
@@ -3565,7 +3565,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         return;
       }
 
-      // `hotkey.addToBoard` (unbound as shipped): "Add to board…" — on every marked clip when
+      // `hotkey.addToBoard` (unbound as shipped): "Add to board…", on every marked clip when
       // there are any, as → and ⌘K's verb is. Here too, where ⇥ marks (bug hunt 040 #18).
       if (matchesChord(like, chords.addToBoard)) {
         if (!current) return;
@@ -3579,7 +3579,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       if (numeric !== null) {
         // ⌘1–⌘5 are the tab chords and were claimed by `onHubKeyDown` before
         // this listener ran. Returning rather than falling through keeps the two
-        // features from ever both firing on one press — see `modes.ts` for why
+        // features from ever both firing on one press, see `modes.ts` for why
         // the mode chords win, and note that the row hints are drawn from the
         // same constant so nothing on screen advertises a chord that pastes
         // nothing.
@@ -3620,7 +3620,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         case 'ArrowRight':
           // Verb-object (§9): the noun is already selected, so `→` only has to
-          // choose the verb. Plain `→` only — ⌥→ and ⌘→ are the search field's
+          // choose the verb. Plain `→` only: ⌥→ and ⌘→ are the search field's
           // word and line motions and ⇧→ is its selection, all three of which
           // §15.5.8 exists to keep. That does cost the field its
           // one-character-right, which is the same trade the delete chord makes
@@ -3654,7 +3654,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           // "⇥ has to be cancelled, not merely handled".
           //
           // Plain ⇥ is usually claimed above as `hotkey.stack.mark`, so reaching
-          // here means the mark chord did not claim it — the user rebound it, or
+          // here means the mark chord did not claim it, the user rebound it, or
           // left it unbound. The old `|| !event.shiftKey` returned in that case
           // and let the browser's focus traversal run, which moved focus off the
           // search field to no visible control and left the panel unable to accept
@@ -3662,7 +3662,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           // field is the whole surface (§15.3), and one focus owner for the panel's
           // lifetime is the decision this implements.
           //
-          // ⇧⇥ still costs the field nothing — it has no text-editing meaning — and
+          // ⇧⇥ still costs the field nothing, it has no text-editing meaning, and
           // still enters the footer action bar, which is where traversal backwards
           // from the top of the panel would land anyway.
           //
@@ -3673,14 +3673,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         case 'Enter':
           if (plainModifiers && flat.length === 0 && query.trim() !== '') {
-            // "Nothing in Clips for 'x' — search everything (⌘1)", and ↵ does it.
+            // "Nothing in Clips for 'x', search everything (⌘1)", and ↵ does it.
             event.preventDefault();
             widenToAll();
           } else if (plainModifiers) {
             event.preventDefault();
             activate(selected);
           } else if (event.metaKey && event.shiftKey && !event.altKey && !event.ctrlKey) {
-            // Parity: "paste without formatting" — plain flavor only.
+            // Parity: "paste without formatting", plain flavor only.
             event.preventDefault();
             activate(selected, true);
           }
@@ -3691,7 +3691,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           peelEscape();
           return;
         default:
-          // Everything else — ⌘A, ⌥←/→, ⌘←/→, ordinary typing — is the search
+          // Everything else, ⌘A, ⌥←/→, ⌘←/→, ordinary typing, is the search
           // field's. Not intercepting is a feature (§15.3).
           return;
       }
@@ -3726,13 +3726,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Apps mode's keymap — a launcher, and nothing else.
+   * Apps mode's keymap, a launcher, and nothing else.
    *
    * Deliberately *not* Clips' keymap with the clip chords switched off. Pin,
    * name, delete, preview, ⇥-mark, → and ⌘4–⌘9 are all verbs about a clip, and
    * an application row is not a clip; a shared handler with eight `if (mode ===
    * 'clips')` guards is a handler where the ninth one gets forgotten. What the
-   * two do share — ⌘, ⌘Q and the mode chords — is in the hub's listener, which is
+   * two do share, ⌘, ⌘Q and the mode chords, is in the hub's listener, which is
    * the only reason this can be this short.
    *
    * ⎋ hides the window rather than dropping back to Clips: the modes are siblings
@@ -3779,7 +3779,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         }
         case 'Tab':
           // ⇧⇥ into the footer bar, exactly as in Clips mode. Plain ⇥ is not the
-          // mark chord here — there is nothing to mark — but it still has to be
+          // mark chord here, there is nothing to mark, but it still has to be
           // cancelled, because its default action moves focus off the search
           // field and leaves the mode unable to type. ⌘⇥ and ⌥⇥ stay the system's.
           if (!plainModifiers) return;
@@ -3823,7 +3823,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   }, [failed, notes]);
 
   /**
-   * Open one for editing — a fetch, because the row has a preview and the editor
+   * Open one for editing, a fetch, because the row has a preview and the editor
    * needs the body.
    */
   const openNoteAt = useCallback(
@@ -3935,22 +3935,22 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   /**
-   * Notes mode's keymap — the list only. The editor brings its own, and this one
+   * Notes mode's keymap, the list only. The editor brings its own, and this one
    * stands down while it is open (see `modeKeymap`).
    *
    * ⌘N creates. Chosen over ⌘⇧N or a button because ⌘N is the new-document chord in
-   * every Mac application, and in this window it is otherwise unclaimed — Ask uses
+   * every Mac application, and in this window it is otherwise unclaimed: Ask uses
    * it for a new conversation, and Ask's keymap is unsubscribed whenever Ask is not
    * frontmost (`active`).
    */
   // ── The mixed list (⌘1) ───────────────────────────────────────────────
   //
   // "we should move to the SINGLE tab approach discussed." One list, three kinds of thing,
-  // one cursor — and ↵ means whatever the row under it means.
+  // one cursor, and ↵ means whatever the row under it means.
 
   /**
    * One of Dibs's own commands, from the Dibs chip (`dibsCommands.ts`). Each is a piece of
-   * this hub's own state — a pane, a sheet, a switch — so each is done here and not in Rust.
+   * this hub's own state, a pane, a sheet, a switch, so each is done here and not in Rust.
    */
   const runDibsCommand = useCallback(
     (id: string) => {
@@ -4002,7 +4002,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     [clearField, close, notify, quit, setSetting, turnShellOn],
   );
 
-  /** A file row's ↵ (`files.rs`): opened — or, if opening it would run anything, shown in Finder. */
+  /** A file row's ↵ (`files.rs`): opened, or, if opening it would run anything, shown in Finder. */
   const openFileRow = useCallback(
     (file: FileHit, reveal: boolean) => {
       openFile(file.path, reveal)
@@ -4055,7 +4055,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const activateRow = useCallback(
     (row: Row | undefined) => {
       if (!row) return;
-      // Learned on **commit**, before doing the thing — this is the press that says "for this
+      // Learned on **commit**, before doing the thing, this is the press that says "for this
       // query, that row". Not on selection: arrowing past a row is not a statement about it, and
       // training on movement would teach the list every row the cursor crossed.
       //
@@ -4067,7 +4067,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       switch (row.type) {
         case 'clip':
           // The row carries its clip. Looking it up in `flat` instead found nothing for a pin
-          // while ⌘2's pinned section was collapsed — see `allClips`.
+          // while ⌘2's pinned section was collapsed, see `allClips`.
           paste(row.ranked.clip);
           return;
         case 'app': {
@@ -4081,7 +4081,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         }
         case 'chat': {
-          // "how do i ever get back to that specific Ask AI?" — this is the answer: the
+          // "how do i ever get back to that specific Ask AI?", this is the answer: the
           // thread is a row, and ↵ resumes it with its messages.
           //
           // The context is cleared first. A seeded context is a *subject the host settled*
@@ -4093,12 +4093,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         }
         case 'command': {
-          // No noun, because a machine verb has none — `run_action` with a bare id. The
+          // No noun, because a machine verb has none: `run_action` with a bare id. The
           // `Close` that `system.*` verbs return is what takes the window out of the way
           // before the screenshot crosshair or the restart dialog appears, which is the same
           // rule `launch()` follows and the same one `Reveal in Finder` needed.
           //
-          // One at a time: a second ↵ (or a held one) while a command runs sends nothing — Toggle
+          // One at a time: a second ↵ (or a held one) while a command runs sends nothing: Toggle
           // Bluetooth, Keep Awake and Toggle Wi-Fi each read, then set, and two runs undo the
           // first (re-check UI #11). And a command that stays in the list after it ran is asked
           // for again, so its row says what ↵ does now: "Stop Keeping Awake".
@@ -4117,13 +4117,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         }
         case 'vault':
-          // In Obsidian, where the note lives — and the window out of the way, as `launch()`
+          // In Obsidian, where the note lives, and the window out of the way, as `launch()`
           // leaves it, so the note does not open behind the panel.
           vault.open(row.hit).then(close).catch(failed('Could not open that note'));
           return;
         case 'calc': {
-          // ↵ pastes the answer's value where you were typing, as it does a clip — the design's
-          // G1 — and ⌘C copies it (`onMixedKeyDown`). A "Turn on live answers" row turns them
+          // ↵ pastes the answer's value where you were typing, as it does a clip, the design's
+          // G1, and ⌘C copies it (`onMixedKeyDown`). A "Turn on live answers" row turns them
           // on, and the answer follows (`useAnswer` re-asks). A paste refused after the copy is
           // a copy, said as one, by the clip's own rule (`refusedPasteBack`).
           activateAnswer(row.calc, {
@@ -4140,12 +4140,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         }
         case 'ask':
-          // Asks here, in a card above the list — or, with Ask AI off, turns it on and sends
+          // Asks here, in a card above the list, or, with Ask AI off, turns it on and sends
           // nothing. `useFieldAsk.activateAskRow`.
           field.activateAskRow(row, mixedMoved.current);
           return;
         case 'file':
-          // Opens it — or, while Move to… is browsing, puts it in the folder chosen.
+          // Opens it, or, while Move to… is browsing, puts it in the folder chosen.
           files.activate(row.file);
           return;
         case 'dibs':
@@ -4165,7 +4165,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           field.attach(row);
           return;
         case 'shortcut':
-          // ↵ runs it — given the text after its name, when the field held the whole name and more.
+          // ↵ runs it: given the text after its name, when the field held the whole name and more.
           shortcutRun.start(row.shortcut);
           return;
         case 'agenda':
@@ -4173,15 +4173,15 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           agenda.run(row.agenda);
           return;
         case 'board':
-          // A board opens — from All's Boards section too, which puts the chip on first.
+          // A board opens: from All's Boards section too, which puts the chip on first.
           boards.activate(row);
           return;
         case 'snippet':
-          // Pasted, filled in by Rust — after its questions, unless `;name text` answered the only one.
+          // Pasted, filled in by Rust, after its questions, unless `;name text` answered the only one.
           snippets.activate(row);
           return;
         case 'settingsPane':
-          // System Settings at the pane or page — the panel hides once it opened; a refusal stays
+          // System Settings at the pane or page, the panel hides once it opened; a refusal stays
           // on screen as a toast (`useSettingsPanes`).
           settingsPanes.activate(row, { close, notify });
           return;
@@ -4223,7 +4223,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   );
 
   // The ↵ held for System Settings' reply (`heldEnter`), once the reply has settled: on the row the
-  // settled list puts under the cursor — for the text it was pressed on only, and only while nobody
+  // settled list puts under the cursor, for the text it was pressed on only, and only while nobody
   // moved the cursor since (a hide empties the field, so it is dropped then too).
   useEffect(() => {
     const held = heldEnter.current;
@@ -4236,7 +4236,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The mixed list's keymap.
    *
-   * The keys every row shares — undo, ⌘↵, the digits, navigation, ↵, ⇥ and ⎋ — and, between
+   * The keys every row shares, undo, ⌘↵, the digits, navigation, ↵, ⇥ and ⎋, and, between
    * undo and the ask, the row's own keys from `keymap/rowChords.ts`. Those were once a run of
    * `if (row.type === …)` blocks here, which is the shape where the next one gets forgotten
    * and where two could take one key on one row without anything saying so; the table is
@@ -4252,7 +4252,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       const like: KeyEventLike = event;
 
       // The live-answers confirmation, while it is open, has the keyboard's yes and no: ⌘↵
-      // turns them on, ⎋ leaves them off (and not the panel), and a plain ↵ does nothing — the
+      // turns them on, ⎋ leaves them off (and not the panel), and a plain ↵ does nothing, the
       // whole point is that ↵ is not consent (`LiveAnswersConfirm`).
       if (liveConfirm !== null) {
         if (matchesChord(like, LIVE_CHORD)) {
@@ -4269,7 +4269,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
       // The keys every row of a board or of `;` shares, first, under their chips: ⌘Z there undoes the
       // chip's own last delete, and ⌘↑ ⎋ ← leave a board (`boards/`, `snippets/`). A board's and a
-      // snippet's row keys — ⌥⌫ inside a board taking the clip off it — are the chord table's, below.
+      // snippet's row keys, ⌥⌫ inside a board taking the clip off it, are the chord table's, below.
       if (boards.onKeyDown(event, { fieldEmpty: fieldText === '' }) || snippets.onKeyDown(event, mixedCurrent)) {
         return;
       }
@@ -4281,8 +4281,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       if (claimUndo(event)) return;
 
       /**
-       * The row under the cursor's own keys — a clip's verbs, an answer's ⌘C, a vault note's
-       * link, a file's ⌘R and ⌘C, → on a clip or an application — from one table
+       * The row under the cursor's own keys, a clip's verbs, an answer's ⌘C, a vault note's
+       * link, a file's ⌘R and ⌘C, → on a clip or an application, from one table
        * (`keymap/rowChords.ts`), which the Help sheet's key list is read from too.
        *
        * Here, after undo and before the ask, where these blocks always ran: a user who bound a
@@ -4340,8 +4340,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // ⌘K on a file row is the table's too (`rowChords.ts`'s `fileActionsHotkey`).
       if (dispatchRowChord(event, mixedCurrent, rowChordEnv)) return;
 
-      // ⌘K on a board or a snippet: neither has verbs, and the key did nothing at all — a dead
-      // control (AGENTS.md §1.1; final hunt 040 nit). Said, with the keys that do work there —
+      // ⌘K on a board or a snippet: neither has verbs, and the key did nothing at all, a dead
+      // control (AGENTS.md §1.1; final hunt 040 nit). Said, with the keys that do work there,
       // on a board or a snippet itself, not on "New board…", "New snippet…" or a "no match" row,
       // where those keys do something else.
       const verbless =
@@ -4367,7 +4367,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         return;
       }
 
-      // ⌘⇧R / ⌘⇧S / ⌘⇧T rewrite, summarise or translate the row under the cursor — or what is
+      // ⌘⇧R / ⌘⇧S / ⌘⇧T rewrite, summarise or translate the row under the cursor, or what is
       // typed (`aiVerbs.ts`). After the row's own keys, as ⌘↵ is, so a chord a user bound wins;
       // and never on a composition's text, which the user has not committed.
       const verb = verbChord(event);
@@ -4382,7 +4382,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       }
 
       // ⌘↵ asks the field's question from any row, with this row attached when it can ride
-      // along — or, with only that row's own search in the field, attaches it and sends nothing
+      // along, or, with only that row's own search in the field, attaches it and sends nothing
       // (`askOrAttach.ts`). After the clip chords, so a user who bound one of them to ⌘↵ keeps it.
       // Under the `!` chip the shell's keymap has ⌘↵.
       if (isAskChord(event)) {
@@ -4402,14 +4402,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       const numeric = numericShortcutIndex(event);
       if (numeric !== null) {
         // ⌘1–⌘5 were claimed by `onHubKeyDown` before this ran. Above that, the digit
-        // pastes the Nth *clip* — counted in the clips this list draws, not in this mixed
+        // pastes the Nth *clip*, counted in the clips this list draws, not in this mixed
         // sequence, because "⌘6 pastes the sixth clip" must not depend on how many notes
         // matched. All of them, pins included, whatever ⌘2's collapse says (`allClips`).
         if (numeric < NUMERIC_PASTE_FIRST_INDEX) return;
         if (!numericEnabled) return;
         event.preventDefault();
         // Inside a board the digit counts the board's clips on screen; under `;` and in the boards
-        // list no clip is drawn, so it pastes none — `allClips` is the history's search, and ⌘6
+        // list no clip is drawn, so it pastes none: `allClips` is the history's search, and ⌘6
         // there pasted a clip the user could not see (bug hunt 040 #2).
         if (allScope === 'boards' || allScope === 'snippets') {
           const drawn = boards.inBoard ? mixedRows.flatMap((row) => (row.type === 'clip' ? [row.ranked.clip] : [])) : [];
@@ -4441,7 +4441,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           event.preventDefault();
           placeMixedCursor((i) => Math.max(0, i - 10));
           return;
-        // The first row and the last, across Kept's pane and out of it — the spec's anti-goal, "Home
+        // The first row and the last, across Kept's pane and out of it, the spec's anti-goal, "Home
         // and End must reach the first kept row and the last recent one" (final review I3: neither
         // was bound). The field gives up nothing: on the Mac, Home and End scroll a document and
         // never move a text field's caret. ⇧Home and ⇧End stay the field's, to select.
@@ -4465,9 +4465,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           if (!plainModifiers) return;
           event.preventDefault();
           // A cursor nobody moved, on a row that runs something and that System Settings' reply
-          // for this text — still to come — can put a pane above (an application, a command, a
+          // for this text, still to come, can put a pane above (an application, a command, a
           // shortcut), or on nothing yet: ↵ waits for it, and then acts on the row the settled list
-          // puts there (`heldEnter`). Every other row — a clip, an answer, a scope word — is not
+          // puts there (`heldEnter`). Every other row, a clip, an answer, a scope word, is not
           // displaced by a pane, and ↵ acts on it at once.
           const displaceable =
             mixedCurrent === undefined || mixedCurrent.type === 'app' || mixedCurrent.type === 'command' || mixedCurrent.type === 'shortcut';
@@ -4479,7 +4479,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         }
         case 'Escape':
-          // Quick Look, a Move to… — then the text, the chip, the window.
+          // Quick Look, a Move to…, then the text, the chip, the window.
           event.preventDefault();
           if (files.escape()) return;
           peelEscape();
@@ -4586,7 +4586,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           return;
         case 'Tab':
           // ⇧⇥ into the footer bar; plain ⇥ cancelled so it cannot move focus off
-          // the search field — the same rule Apps mode follows.
+          // the search field, the same rule Apps mode follows.
           if (!plainModifiers) return;
           event.preventDefault();
           if (event.shiftKey) focusActionBar();
@@ -4616,7 +4616,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * teleport out of a Clear confirmation with ⌘2, and ⎋ over the ⌘K overlay must close
    * the overlay rather than the window.
    *
-   * Settings is in the list for the same reason, with one addition — ⌘, is *also*
+   * Settings is in the list for the same reason, with one addition: ⌘, is *also*
    * suspended, so pressing it again while Settings is open does nothing rather than
    * re-requesting the pane it is already showing.
    */
@@ -4635,7 +4635,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Whether ⎋ has a layer to peel before it reaches the panel.
    *
    * Not in `modalOpen`: a toast steals no focus, covers nothing the user is reading
-   * and blocks no chord — suspending the whole mode keymap for it would make a
+   * and blocks no chord, suspending the whole mode keymap for it would make a
    * report about the last action disable the next one. It gates exactly one key, in
    * `onHubKeyDown`, and only when `modeKeymapLive` says that key would otherwise have
    * meant `close()`. The toast is the **bottom** layer of ⎋, not the top; see the
@@ -4644,7 +4644,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   const errorToastUp = toast !== null && toast.variant === 'error';
 
   /**
-   * The mode keymap — **exactly one, and absent rather than inert.**
+   * The mode keymap: **exactly one, and absent rather than inert.**
    *
    * There is one `addEventListener` for the three modes' keymaps, and which one it
    * gets is a single expression. That is the whole guarantee: two of these
@@ -4655,21 +4655,21 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * keymap, so leaving this one attached would run two keymaps over one
    * keystroke: ⎋ would dismiss Ask *and* hide the window (the user sees the whole
    * app vanish for one press), and ⇥ would reach both a saved-prompt completion
-   * and `stack_mark`. The reverse direction — Ask's keymap while another mode is
-   * showing — is solved the same way, from Ask's side: it subscribes only while
+   * and `stack_mark`. The reverse direction, Ask's keymap while another mode is
+   * showing, is solved the same way, from Ask's side: it subscribes only while
    * `active`.
    *
    * `ActionsPanel` and the `List` primitive inside it also listen on the document,
    * which is why the ⌘K overlay suspends this listener too. The two overlap on
    * exactly the keys that matter: ⎋ would dismiss the overlay *and* hide the
-   * window, and ⇥ would reach both `mark` implementations — which for a toggle
+   * window, and ⇥ would reach both `mark` implementations, which for a toggle
    * means marking the clip and unmarking it again, a key that visibly does
    * nothing.
    *
    * Unsubscribing is the mechanism rather than an `if` at the top of the
    * handler, because an early return still leaves a live listener for anything
    * added to this keymap later to trip over. `ActionsPanel` calls `onClose`, the
-   * dependency flips back, and the listener returns on the next commit — after
+   * dependency flips back, and the listener returns on the next commit, after
    * the keystroke that closed it has finished dispatching, so the closing ⎋
    * cannot also reach `close()`.
    *
@@ -4678,14 +4678,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * them are most of what typing a name needs. `RenameField` owns ↵ and ⎋ while
    * it is mounted.
    *
-   * A footer sheet — About, or the Clear confirmation — is the third instance, and
+   * A footer sheet, About, or the Clear confirmation, is the third instance, and
    * the one where getting it wrong would be expensive rather than merely
    * confusing: ↵ on a focused "Clear unpinned" button must press that button, and
    * with a mode keymap live it would paste a clip instead, leaving a modal on
    * screen that appears not to respond. `PanelSheet` owns ↵, ⎋ and ⇥ while it is
    * mounted.
    */
-  /** The Ask tab with Ask AI off: ⎋ drops the Ask chip, as it does every other — then the window. */
+  /** The Ask tab with Ask AI off: ⎋ drops the Ask chip, as it does every other, then the window. */
   const onAskOffKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (isImeKeystroke(event)) return;
@@ -4712,7 +4712,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * A shortcut's or the calendar's card is up: its keys first (↵ paste and ⌘C copy on a finished
    * card that has them, ⎋ back, ⌘Z undo a new reminder), and anything it does not claim is the
-   * list's, as before — ↵ and ⎋ included while a shortcut runs, whose stop is ⌘. (the hub's keys).
+   * list's, as before: ↵ and ⎋ included while a shortcut runs, whose stop is ⌘. (the hub's keys).
    */
   const shortcutKeys = shortcutRun.onKeyDown;
   const agendaKeys = agenda.onKeyDown;
@@ -4720,7 +4720,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     (event: KeyboardEvent) => {
       if (shortcutKeys(event) || agendaKeys(event)) return;
       // ↑ from the top row chooses a finished shortcut card the text or a hide moved on from, so
-      // its ↵ pastes the output — the card sits above the list, as a row above the first would.
+      // its ↵ pastes the output, the card sits above the list, as a row above the first would.
       const plainUp = event.key === 'ArrowUp' && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
       if (plainUp && mixedSelected === 0 && selectShortcutCard()) {
         event.preventDefault();
@@ -4739,11 +4739,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         ? null
         : onAskOffKeyDown
       : mode === 'all'
-        ? // The `!` scope holds All's keys while it is up: ↵ runs or pastes a run, not a row —
+        ? // The `!` scope holds All's keys while it is up: ↵ runs or pastes a run, not a row:
           // and ⌘↵ there is the shell's (asks for a command), never the field's ask.
           shell.active
           ? shell.onKeyDown
-          : // The answer card, while it is up, holds All's keys: ↵ pastes the answer, not a row —
+          : // The answer card, while it is up, holds All's keys: ↵ pastes the answer, not a row:
             // except a composing card, which holds only its own (`onComposingKeyDown`).
             field.card?.stage === 'composing'
             ? onComposingKeyDown
@@ -4765,21 +4765,21 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             : onClipsKeyDown;
 
   /**
-   * **Whether the mode keymap is actually subscribed** — one expression, read in two
+   * **Whether the mode keymap is actually subscribed**: one expression, read in two
    * places, and that is the whole point of its existing.
    *
    * The subscription below is the only thing that maps bare ⎋ to `close()`. Anything
    * that wants to *layer* ⎋ in front of the panel needs to know that it is
-   * displacing `close()` and nothing else — and the only honest test for that is
+   * displacing `close()` and nothing else, and the only honest test for that is
    * "would the mode keymap have got this key". Two conditions suppress it and they
    * are different in kind: `modalOpen` (a sheet, a rename, the ⌘K overlay, Settings,
    * the image viewer), and `modeKeymap === null`, which is Ask mode and a note open
-   * in the editor — each of those owns ⎋ itself and layers it on state this file
+   * in the editor, each of those owns ⎋ itself and layers it on state this file
    * cannot see.
    *
    * A boolean rather than the keymap, because the keymap's identity changes on
    * nearly every render and `onHubKeyDown` must not be re-subscribed that often.
-   * Derived from the same two operands as the guard below, so the two cannot drift —
+   * Derived from the same two operands as the guard below, so the two cannot drift,
    * which is the whole reason it is not written out twice.
    */
   const modeKeymapLive = modeKeymap !== null && !modalOpen;
@@ -4789,11 +4789,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * **A held key repeats a move, never an act.** macOS sends a held key as a stream of keydowns
    * with `repeat: true`, and nothing here read the flag: holding ⌥⌫ a moment too long deleted a
-   * run of clips — the hidden ones among them erased with no undo — and holding ↵ or ⌘6 with the
+   * run of clips, the hidden ones among them erased with no undo, and holding ↵ or ⌘6 with the
    * panel kept open pasted again and again. So a repeat reaches a keymap only for the keys that
    * move a cursor. Any other repeat of a chord the press claimed is claimed again and dropped
    * (let through, ⌥⌫ would start deleting words in the search field instead), and a repeat the
-   * press did not claim — a held letter, a held ⌫ — stays the field's.
+   * press did not claim, a held letter, a held ⌫, stays the field's.
    *
    * **Dropped by a listener that is always there**, not by the keymap that claimed the press. The
    * press often takes that keymap away: ⌥R opens a rename, which unsubscribes the mode keymap
@@ -4801,8 +4801,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * name. And a chord the hub claims itself is not the mode keymap's to filter: a held ⌘Q over
    * a note that would not save was refused by the press and then answered by its own repeat,
    * which quit without the note. So the claim is recorded by both claimers, and the repeats are
-   * stopped on the window, in the capture phase, before any listener in the panel — whichever
-   * is subscribed by then — can see them.
+   * stopped on the window, in the capture phase, before any listener in the panel, whichever
+   * is subscribed by then, can see them.
    */
   const heldClaim = useRef<string | null>(null);
 
@@ -4824,7 +4824,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   // A layout effect, not a passive one, as `List`, `ActionsPanel` and `StickySurface` bind theirs:
   // the keymap closes over this render's rows, and React runs a commit's passive effects in a later
   // task than the commit (it yields to paint first). Bound in `useEffect`, a key in between reached
-  // the previous render's keymap — harmless while a list only changes, since the cursor follows its
+  // the previous render's keymap, harmless while a list only changes, since the cursor follows its
   // row, but not when an empty list fills: ⌥⌫, ↵, ⌘R, ⌘E, ⌘T or ⌥P pressed in the frame the `!`
   // history first appeared met a keymap with no row and did nothing (`keymapWindow.test.tsx`).
   useLayoutEffect(() => {
@@ -4861,14 +4861,14 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * ## ⌘, and ⌘Q
    *
-   * Both are about the application rather than about a clip — the footer bar they
-   * duplicate belongs to the hub and stays visible in every mode — so they live
+   * Both are about the application rather than about a clip, the footer bar they
+   * duplicate belongs to the hub and stays visible in every mode, so they live
    * here and keep working in Apps and Ask. They are handled in-panel rather than
    * as global accelerators because the panel has key focus while it is open, so
    * the webview swallows them either way: handling them means ⌘, reaches Settings
    * and ⌘Q quits, and not handling them means both do nothing at all in an app
    * whose only other route is a status item that can be invisible for three
-   * reasons it cannot detect. ⇧⌘Q is excluded — that is the system's log-out
+   * reasons it cannot detect. ⇧⌘Q is excluded, that is the system's log-out
    * chord.
    */
   const onHubKeyDown = useCallback(
@@ -4885,7 +4885,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // before the `!modalOpen` gate because Settings is one of the things that gate
       // excludes. `stopPropagation` as well as `preventDefault`, and that is the part
       // that matters: this listener is on the **capture** phase, so without it the same
-      // ⎋ still travels down to every bubble listener in the tree — including a mode
+      // ⎋ still travels down to every bubble listener in the tree, including a mode
       // keymap that has not been torn down yet on the very first press, whose ⎋ calls
       // `hide_surface`. One key would then both close the pane and take the window
       // down, which is exactly what was reported.
@@ -4900,15 +4900,15 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
       // ⎋ dismisses a live ERROR toast before the panel gets it.
       //
-      // "this text in red is showing at the bottom of the modal the whole time —
-      // 'Paste failed: accessibility permission not granted' — and i can't get rid of
+      // "this text in red is showing at the bottom of the modal the whole time,
+      // 'Paste failed: accessibility permission not granted', and i can't get rid of
       // it."
       //
       // `Toast` now draws a close button, and that is a *pointer* route only from
       // inside this panel: `DIBS-M75` measures the panel's reach under plain ⇥ as a
       // closed set of two islands, because all four `case 'Tab':` arms cancel the key.
-      // So the keyboard route for it has to be a `panel` route — a document-level
-      // chord — and it belongs here rather than in the shared primitive, which must
+      // So the keyboard route for it has to be a `panel` route, a document-level
+      // chord, and it belongs here rather than in the shared primitive, which must
       // not claim the document keymap on every surface's behalf.
       //
       // ⎋ rather than a new chord, and **layered**, which is the pattern Ask already
@@ -4925,13 +4925,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // **The toast is the LAST thing in line for ⎋, not the first**, and the first
       // version of this gate had it the wrong way round. It ran before the `!modalOpen`
       // check and called `stopPropagation()`, so with an error toast up ⎋ no longer
-      // closed the ⌘K/→ Actions overlay — `ActionsPanel` listens on `document` in the
+      // closed the ⌘K/→ Actions overlay: `ActionsPanel` listens on `document` in the
       // *bubble* phase (`ActionsPanel.tsx`), and a stop flag set here at capture ends
       // the dispatch before it runs. The overlay is `z-index: 20` (`actions.css`) and
       // `.dibs-toast` has no z-index (`tokens.css`), so the toast was *behind* the
       // overlay: the user pressed ⎋, nothing on screen changed, and the overlay stayed.
       // A fix for a state the user could not get out of had introduced a keypress that
-      // did nothing visible — and a key that sometimes works is worse than one that
+      // did nothing visible, and a key that sometimes works is worse than one that
       // never does, because the user cannot learn it. The warning against exactly this
       // is seventy lines above, in this function's own doc comment.
       //
@@ -4946,8 +4946,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       //   otherwise                   → the window hides         (the mode keymap)
       //
       // Every row produces a visible change, and the order is the paint order. The
-      // condition that expresses it is `modeKeymapLive` — "would the mode keymap have
-      // got this key" — because `close()` is the only meaning of ⎋ that this layer is
+      // condition that expresses it is `modeKeymapLive`, "would the mode keymap have
+      // got this key", because `close()` is the only meaning of ⎋ that this layer is
       // allowed to displace. `!modalOpen` alone would NOT have been enough: a note open
       // in the editor is not in `modalOpen`, and `NoteEditor`'s ⎋ is a React handler on
       // its own subtree, which a document-capture `stopPropagation()` reaches first.
@@ -4960,7 +4960,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       //
       // The cost is stated rather than hidden: in Ask mode and in the note editor an
       // error toast has no ⎋ route, only its close button. That is correct for the
-      // rule — in those configurations the toast is not the frontmost thing — and the
+      // rule, in those configurations the toast is not the frontmost thing, and the
       // button is pointer-reachable there. Clearing the toast on a mode switch would
       // remove the case altogether and is probably right; it is a separate change and
       // it is in the hand-back.
@@ -4978,11 +4978,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       // ⎋ is deliberately **not** intercepted for Ask, and the reason is worth stating so it
       // is not "fixed" later.
       //
-      // Ask claims ⎋ unconditionally and *layers* it — dismiss an overlay, then a key prompt,
+      // Ask claims ⎋ unconditionally and *layers* it, dismiss an overlay, then a key prompt,
       // then cancel a streaming turn, then clear the composer, then hide (`AskSurface`).
       // Which layer fires is Ask's internal state, and this listener is capture-phase, so it
       // runs *before* Ask and cannot know. Taking ⎋ here would therefore abandon an answer
-      // mid-stream some of the time — a data-losing surprise to buy a shortcut that already
+      // mid-stream some of the time, a data-losing surprise to buy a shortcut that already
       // exists.
       //
       // So going back is the strip, which stays on screen in Ask with every chord printed on
@@ -5016,7 +5016,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         // so each chord and its footer button are one implementation. They used
         // to be two, and two is how one of them ends up degrading differently
         // from the other.
-        // ⌘. — the Mac's cancel key — stops a running shortcut, from any tab: the card leaves ↵ and
+        // ⌘. the Mac's cancel key, stops a running shortcut, from any tab: the card leaves ↵ and
         // ⎋ to the panel while it runs (`useShortcutRun`).
         if (isStopChord(event)) {
           event.preventDefault();
@@ -5047,7 +5047,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     },
     // `openAskTab` is here and has to be: through `enterAsk` it closes over `query`, so a
     // listener holding a stale copy switches to Ask with an empty question. That is exactly the bug the first
-    // draft of the chord shipped with — the mode changed, so it *looked* wired up, and the
+    // draft of the chord shipped with, the mode changed, so it *looked* wired up, and the
     // one thing it was for silently did not happen.
     // `errorToastUp` is the boolean and not `toast`, deliberately: the listener is
     // re-subscribed whenever anything in here changes, and on `toast` that would be
@@ -5073,7 +5073,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
     const listener = (event: KeyboardEvent) => {
       const claimed = event.defaultPrevented;
       onHubKeyDown(event);
-      // Its chords are held like any other — see `heldClaim`.
+      // Its chords are held like any other, see `heldClaim`.
       if (!event.repeat && !claimed && event.defaultPrevented) heldClaim.current = heldChord(event);
     };
     document.addEventListener('keydown', listener, true);
@@ -5085,12 +5085,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    *
    * The clip can be deleted, evicted or filtered out from under the editor while
    * it is open; without this the panel would be left with its keymap
-   * unsubscribed and no field on screen to type into — a panel that has stopped
+   * unsubscribed and no field on screen to type into, a panel that has stopped
    * responding to the keyboard for no visible reason.
    *
    * Against the clips the current mode draws. All draws every pin, and checking `flat` there
    * closed a rename on a pin the moment it opened while ⌘2's pins were collapsed. All also draws
-   * the "by meaning" group, which is not in the word search's clips at all — so it is asked of
+   * the "by meaning" group, which is not in the word search's clips at all, so it is asked of
    * `clipById`, which holds both; checking `allClips` closed a rename on such a row the same way.
    */
   useEffect(() => {
@@ -5106,7 +5106,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * All three belong to a clip the user is no longer looking at, and every one of
    * them suspends the mode keymap while it is set (`modalOpen`). A rename left
    * behind by ⌥Space would be a rename whose field is not on screen and whose
-   * `renamingOn` is still holding the keyboard hostage — precisely the "stopped
+   * `renamingOn` is still holding the keyboard hostage, precisely the "stopped
    * responding for no visible reason" failure the effect above exists to prevent,
    * arrived at from the other direction.
    */
@@ -5121,7 +5121,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
    * Leaving Notes closes the editor, which is what saves it.
    *
    * ⌘1 out of a half-written note has to keep the note. Unmounting `NoteEditor`
-   * flushes its pending autosave, so this effect *is* the save — which is why it
+   * flushes its pending autosave, so this effect *is* the save, which is why it
    * unmounts rather than hiding the editor the way Ask is hidden.
    */
   useEffect(() => {
@@ -5219,7 +5219,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
   /**
    * The clip the preview pane should describe, or `undefined` to collapse it.
    *
-   * In Clips that is `previewed` — the hovered row, else the selected one. In All it is the
+   * In Clips that is `previewed`, the hovered row, else the selected one. In All it is the
    * mixed cursor's row **when that row is a clip**: a note's body is already in the editor
    * one ↵ away and an application has nothing a text pane could say, so showing an empty
    * frame for them would be worse than showing nothing.
@@ -5281,7 +5281,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
       {/* A chord another application took first.
           Below the Accessibility banner, because paste-back being off degrades every
-          use of the app while a taken chord degrades one route into it — and two
+          use of the app while a taken chord degrades one route into it, and two
           banners at once should be ordered by how much they cost. */}
       <HotkeyConflictBanner
         conflicts={hotkeyConflicts.conflicts}
@@ -5303,9 +5303,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
 
       {/* The byte budget removed clips the user never asked to remove. Below the chord
           and build banners: the clips are already gone, so what is left to do is a
-          setting — and while the history is still over, more will go until it is fixed. */}
+          setting, and while the history is still over, more will go until it is fixed. */}
       <StorageTrimBanner onOpenStorage={() => setSettingsPane('Storage')} />
-      {/* A sync problem and its remedy, and the merge's notes — an ⌥-letter that moved, history
+      {/* A sync problem and its remedy, and the merge's notes, an ⌥-letter that moved, history
           erased on another Mac (`SyncNotesBanner`). */}
       <SyncNotesBanner onOpenSync={() => setSettingsPane('Sync')} />
 
@@ -5328,11 +5328,11 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       {stripShown && <ModeTabs mode={mode} onSelect={selectTab} onAfterSelect={refocusMode} />}
 
       {settings.bool('appearance.showTitle') && (
-        // Moves the window, like every row of chrome here — see the field's row below.
+        // Moves the window, like every row of chrome here, see the field's row below.
         <div className="dibs-hub-title" data-tauri-drag-region="deep">
           <span className="dibs-hub-wordmark">Dibs</span>
           {/* Parity: "current size display". The footer carries the counts, so
-              the title row carries the one number it does not — and only in the
+              the title row carries the one number it does not, and only in the
               mode it is about, since the history's size says nothing about an
               application list or a conversation. */}
           {mode === 'clips' && totalBytes > 0 && (
@@ -5345,8 +5345,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         One search field, shared by Clips and Apps.
 
         Shared deliberately: typing `sla` and pressing ⌘2 should find Slack. That
-        is the integration the user asked for — two fields for one caret would be
-        two apps again — and it is what Spotlight's scope bar does with the string
+        is the integration the user asked for, two fields for one caret would be
+        two apps again, and it is what Spotlight's scope bar does with the string
         you have already typed.
 
         Absent in Ask mode, where `AskSurface` brings its own composer. Two text
@@ -5357,7 +5357,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           own, and a third one above them that filters a list nobody can see would be
           a place for a keystroke to disappear into. */}
       {/*
-        `data-tauri-drag-region="deep"`, on this row and on every row of chrome in the panel —
+        `data-tauri-drag-region="deep"`, on this row and on every row of chrome in the panel,
         the hint line, the footers, the action bar, the strip, the title: a press anywhere in
         it moves the window, except on a control. Tauri's drag script (`drag.js`, Tauri 2.11.5)
         stops its walk at a button, an input, a link, a `role` of button/tab/option/…, anything
@@ -5365,7 +5365,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         input method and the chips still click.
 
         Deep, not bare. A bare mark moves the window only from a press on the marked element
-        itself — none of its children — and these rows are all children: spans, `<kbd>`s, an
+        itself, none of its children, and these rows are all children: spans, `<kbd>`s, an
         icon. 0.2.0 hid the tab strip, the one row with gaps of its own, and what was left was a
         panel that "stays where it has opened and it can be resized only" (owner, 2026-10-30).
         `dragRegions.test.tsx` runs Tauri's own walk over every screen.
@@ -5382,7 +5382,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             <path d="M10.2 10.2 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
           {/* The scope chip, at the field's left: which kind of thing is being searched. None
-              in All — the field with no chip is everything (`ScopeChip`, `prefix.ts`). */}
+              in All, the field with no chip is everything (`ScopeChip`, `prefix.ts`). */}
           {chip !== null && chip !== 'ask' && (
             <ScopeChip
               scope={chip}
@@ -5438,7 +5438,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             }
             value={fieldText}
             onPaste={(e) => {
-              // A paste never makes a chip (`chipFromTyping`) — and under the `!` chip it marks the
+              // A paste never makes a chip (`chipFromTyping`), and under the `!` chip it marks the
               // command as one the user did not type, which earns it a second ↵. Several lines
               // are held by the shell rather than joined into one by the field.
               markPasted(true);
@@ -5446,7 +5446,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             }}
             onDrop={() => markPasted(true)}
             onKeyDown={(e) => {
-              // The `!` chip, Backspace on it, `!!` and `|` are the shell's (`useShell`) — the
+              // The `!` chip, Backspace on it, `!!` and `|` are the shell's (`useShell`), the
               // chip only in the unscoped field, like every prefix.
               shell.onFieldKeyDown(e);
               if (e.defaultPrevented) return;
@@ -5477,7 +5477,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               if (typed === '') markPasted(false);
               setFieldText(typed);
               // Any input, composing or not, makes typing the newest thing the user did,
-              // so ⌘Z is the field's again (`undoDelete`'s routing table) — under `@boards` and
+              // so ⌘Z is the field's again (`undoDelete`'s routing table), under `@boards` and
               // `;` as well, whose deletes keep their own ⌘Z (`boards/`, `snippets/`).
               deletedSinceTyping.current = false;
               boards.noteTyping();
@@ -5494,7 +5494,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               //
               // **A third failure neither signal covers: a `compositionend` that never
               // arrives.** Both of the pair reduce to the ref being stuck, so neither
-              // can clear it. **It is not fixable from inside this handler** — see the
+              // can clear it. **It is not fixable from inside this handler**, see the
               // ref's declaration. It is cleared on reopen and on blur instead, because
               // nothing an `input` event carries distinguishes "the composition ended
               // and nobody told us" from "the composition is open and the DOM is
@@ -5510,8 +5510,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             onBlur={() => {
               // A second escape from the latch above, and the cheaper one when it
               // fires at all: a field that is not focused has no composition open.
-              // Not the primary fix — this input holds DOM focus for the lifetime of
-              // the panel by design, so `blur` may never arrive — which is exactly
+              // Not the primary fix, this input holds DOM focus for the lifetime of
+              // the panel by design, so `blur` may never arrive, which is exactly
               // why the `'ending'` state carries the guarantee and this does not.
               composingRef.current = false;
             }}
@@ -5528,9 +5528,9 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               // `currentTarget.value`, not `fieldText`. Two reasons and both are
               // load-bearing. This handler may run before the `input` event that
               // carries the committed text, so `fieldText` can be one update stale;
-              // and when the commit does not change the value — which is the normal
+              // and when the commit does not change the value, which is the normal
               // case, because the field already held the composed text while the
-              // candidate window was open — React's value tracker suppresses
+              // candidate window was open, React's value tracker suppresses
               // `onChange` entirely, so there is no later event to rely on. That
               // suppression is exactly why this build used to issue *no* request
               // after a commit: measured as `0` in DIBS-430's feature file before this
@@ -5557,7 +5557,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             /*
               The combobox half of "one focus owner".
 
-              The field holds DOM focus from open to close — no list container in
+              The field holds DOM focus from open to close, no list container in
               the panel is ever focused programmatically, and the ⇥ cases in all
               four scope keymaps now cancel the browser's traversal rather than
               letting it move focus out. The consequence is that the list can never
@@ -5567,8 +5567,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               spelled here: `src/ui/tokens.css`'s focus-ownership note is the place
               that names it, and a lint over these files greps for the literal.)
 
-              `aria-autocomplete="list"` because that is what this is — typing
-              filters a list and never writes into the field — and the ARIA pattern
+              `aria-autocomplete="list"` because that is what this is, typing
+              filters a list and never writes into the field, and the ARIA pattern
               requires the field to say which flavour it is.
 
               Each relationship is conditional on there being something real to
@@ -5601,7 +5601,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       )}
       {/* Move to… browsing, or a file attached to the next question (`files/`). */}
       {searchShown && <DestinationChip files={files} />}
-      {/* One line under an empty field: the scopes' chords and the sheet — the strip's whole
+      {/* One line under an empty field: the scopes' chords and the sheet, the strip's whole
           job, in the space of a hint (design G8). Gone with the first character typed. */}
       {searchShown && fieldText === '' && (
         <div className="dibs-hub-hintline" data-tauri-drag-region="deep">
@@ -5615,7 +5615,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         </div>
       )}
 
-      {/* One panel whose contents change, named after the mode showing in it — a `tabpanel`
+      {/* One panel whose contents change, named after the mode showing in it, a `tabpanel`
           while the tab strip above it is drawn, and a named region when the chip says it. */}
       <div
         className="dibs-hub-body"
@@ -5725,10 +5725,10 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
                 }, { stickies: stickiesEnabled })}
               />
             )}
-            {/* And the keys every row answers — ⌘↵, ⌘Z, ⌘6–⌘9, the one-key verbs — from the
+            {/* And the keys every row answers, ⌘↵, ⌘Z, ⌘6–⌘9, the one-key verbs, from the
                 keymap's own matchers (`keymap/everyRow.ts`). */}
             {helpUp && <EveryRowHelpKeys keys={everyRowKeys({ numeric: numericEnabled, translates, shortcuts: shortcutsOn })} />}
-            {/* And the keys a level shares — an open board's way back and sideways, `;`'s ⇥ —
+            {/* And the keys a level shares, an open board's way back and sideways, `;`'s ⇥,
                 from the hooks' own matchers (`keymap/levelKeys.ts`; final hunt 040 #14). */}
             {helpUp && <LevelHelpKeys />}
             {/* Under a lone Ask row as well: "nothing matches" is still true, and still says
@@ -5759,7 +5759,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               loading={launcher.loading}
               error={launcher.error}
               // The list is everything now, so the one case where it is not has to say
-              // so — `AppList` draws a note rather than stopping silently.
+              // so: `AppList` draws a note rather than stopping silently.
               truncated={launcher.truncated}
               onSelect={setAppSelected}
               onActivate={launch}
@@ -5798,7 +5798,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
               />
             ) : (
               // Keyed by id, so opening a different note replaces the editor rather
-              // than reusing it — the draft refs inside are per note, and a reused
+              // than reusing it, the draft refs inside are per note, and a reused
               // instance would carry one note's unsaved text into another.
               <NoteEditor
                 key={openNote.id}
@@ -5836,16 +5836,16 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           **Mounted once and then hidden, not unmounted.** It holds the
           conversation and, while a turn is streaming, an in-flight response;
           remounting on every ⌘1 would drop an answer mid-stream, and hoisting its
-          state out is not available — that state lives in `useAsk` and in the
+          state out is not available, that state lives in `useAsk` and in the
           component itself, both of which belong to another stream. Hidden with
           `hidden` rather than by unmounting, so the DOM and the React state both
           survive the trip.
 
           Staying mounted does not mean staying in charge of the keyboard: Ask's
-          `document` keymap is subscribed only while it is frontmost — the tab on
+          `document` keymap is subscribed only while it is frontmost, the tab on
           screen with nothing modal over it (`active`).
 
-          Not stretched across the full 860px either — see `.dibs-hub-askpane`.
+          Not stretched across the full 860px either, see `.dibs-hub-askpane`.
         */}
         {askLive && (
           <div
@@ -5873,7 +5873,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
                 selection={selection}
                 active={mode === 'ask' && !modalOpen}
                 onOpenCitation={openCitation}
-                // The Ask chip, at the composer's left like every chip at the field's — and ⎋
+                // The Ask chip, at the composer's left like every chip at the field's, and ⎋
                 // in the empty composer drops it, as it does in every other scope (G8).
                 leading={stripShown ? undefined : <ScopeChip scope="ask" onClear={widenToAll} />}
                 onEscapeEmpty={widenToAll}
@@ -5882,8 +5882,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           </div>
         )}
 
-        {/* The Ask tab while Ask AI is off. Not a hidden pane like `AskSurface` — it holds no
-            state worth keeping across a trip to another tab — so it is simply not rendered
+        {/* The Ask tab while Ask AI is off. Not a hidden pane like `AskSurface`, it holds no
+            state worth keeping across a trip to another tab, so it is simply not rendered
             elsewhere. Turning the switch on is the same write Settings → Ask makes; the
             question it is holding becomes `AskSurface`'s `initialInput` on the mount that
             follows. */}
@@ -5959,7 +5959,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           Leaving it out of the mixed list was a regression, not a simplification: "the
           default view that shows the clips (All), doesn't have the preview pane on the
           right". The pane is how you tell two similar clips apart without pasting either,
-          and All is now the view people live in — so removing it there removed it in
+          and All is now the view people live in, so removing it there removed it in
           practice.
 
           It shows the *previewed* clip in Clips and the mixed cursor's clip in All, and
@@ -5968,7 +5968,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         */}
         {previewOpen && previewPaneClip && !(mode === 'all' && shell.active) && (
           // Reset by clip, so the next clip previewed is tried afresh rather than inheriting the
-          // last one's failure — a reset, not a `key`, which would remount the pane on every
+          // last one's failure, a reset, not a `key`, which would remount the pane on every
           // move. The list beside it never depends on the pane.
           <ErrorBoundary
             resetKey={previewPaneClip.id}
@@ -5992,15 +5992,15 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       {/*
         The counts-and-hints row is per mode; the action bar below it is not.
 
-        Ask has a footer of its own — the model name, and the hints that go with a
-        streaming answer — so a second one under it would be two footers saying
+        Ask has a footer of its own, the model name, and the hints that go with a
+        streaming answer, so a second one under it would be two footers saying
         different things about the same window.
       */}
       {/*
         All's counts and hints.
 
         Missing from the mixed list was a regression: "doesn't have ... the shortcut keys at
-        the bottom.. this is a real missing problem." It is more than cosmetic — this row is
+        the bottom.. this is a real missing problem." It is more than cosmetic, this row is
         the only thing on screen that says `→` exists, and `→` is now how *every* verb is
         reached. Without it the redesign hides its own central gesture.
 
@@ -6086,7 +6086,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             {/* The one hint that is a whole feature rather than a shortcut: → is how every
                 verb is reachable, and nothing else on screen says so.
 
-                Hidden on a note row, because there it is not true yet — "the hotkey is
+                Hidden on a note row, because there it is not true yet: "the hotkey is
                 shown however" was the complaint about applications, and advertising a
                 gesture that does nothing is how that complaint happened. */}
             {mixedCurrent !== undefined &&
@@ -6133,7 +6133,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
                 <kbd>⌘C</kbd> copy link
               </span>
             )}
-            {/* Ask, named on screen, as ⌘5 — the chord the tab prints. The label follows the
+            {/* Ask, named on screen, as ⌘5, the chord the tab prints. The label follows the
                 field: with something typed, the chord takes the question with it, and saying
                 so is what makes it worth pressing. Drawn with Ask AI off too, because the tab
                 is: the chord opens the card that turns it on, and keeps the question. */}
@@ -6161,7 +6161,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
                 </span>
               </>
             )}
-            {/* The clip verbs, advertised only on a clip row — a hint that names a chord the
+            {/* The clip verbs, advertised only on a clip row, a hint that names a chord the
                 selected row cannot use is worse than no hint. Reported as: "in that 'all'
                 view, not all the hotkeys are there, for example the 'name' something or 'pin'
                 something." They work now; these say so. */}
@@ -6211,7 +6211,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         </div>
       )}
 
-      {/* The editor draws its own footer — it is about saving, not about counting —
+      {/* The editor draws its own footer, it is about saving, not about counting,
           so this row is the list's only. */}
       {mode === 'notes' && openNote === null && settings.bool('appearance.showFooter') && (
         <div className="dibs-footer dibs-hub-footer" data-tauri-drag-region="deep">
@@ -6233,7 +6233,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       {mode === 'clips' && settings.bool('appearance.showFooter') && (
         <div className="dibs-footer dibs-hub-footer" data-tauri-drag-region="deep">
           <span className="dibs-hub-count">
-            {/* "1 item of 2" — how much of the history the search let through, which is
+            {/* "1 item of 2", how much of the history the search let through, which is
                 the one number that tells a user their query is narrow rather than their
                 history empty. The rules, now that the panel holds a page rather than the
                 history, are `countLabel`'s: no query reads the history's count, a search
@@ -6241,7 +6241,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
             {countLabel(results.matchedCount, historyCount, query.trim() !== '', truncated)}
           </span>
           {/* `data-optional` marks the hints a 450px panel drops. All of them
-              used to be hidden below 520px, which is *the shipped width* — so at
+              used to be hidden below 520px, which is *the shipped width*, so at
               the size the app actually ships, nothing on screen said that
               pinning existed. That is a large part of why the user reported
               being unable to favourite anything. */}
@@ -6279,13 +6279,13 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
         Two decisions, both deliberate:
 
         - *Its own row.* The counts row is already out of pixels at the shipped
-          450px width — it drops two of its five hints there, and hiding the whole
+          450px width, it drops two of its five hints there, and hiding the whole
           row below 520px is what once made pinning invisible in the app as it
           ships. Putting four buttons in it would take those hints back out.
           The rows also differ in kind: one is status and teaching, the other is
           four commands, one of which is destructive. Maccy separates them too.
-        - *Always present.* `appearance.showFooter` turns off the counts and hints
-          — a density preference. It must not also be the switch that removes the
+        - *Always present.* `appearance.showFooter` turns off the counts and hints,
+          a density preference. It must not also be the switch that removes the
           only mouse route to Preferences and to Quit, because "the status item is
           invisible and I cannot reach Settings" is the bug this bar exists to
           close, and a user who cannot find Preferences cannot turn the footer back
@@ -6307,7 +6307,7 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
           // The identity signal `Toast` cannot derive for itself.
           //
           // Its timer resets when `message` changes, because `message` is the only
-          // identity the props carry — so two consecutive `notify('Pinned.')` calls
+          // identity the props carry, so two consecutive `notify('Pinned.')` calls
           // (pin one clip, then another) looked like a re-render of the first, the
           // effect did not re-run, and the second confirmation lived out whatever was
           // left of the first's 2.5 seconds. At 2.4s in, it flashed.
@@ -6375,8 +6375,8 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       )}
 
       {/* Later still, so a sheet is above the ⌘K overlay as well as the list.
-          They cannot both be open — the keymap that reaches the overlay is
-          unsubscribed while a sheet is up — but paint order should not be the
+          They cannot both be open, the keymap that reaches the overlay is
+          unsubscribed while a sheet is up, but paint order should not be the
           thing standing between a modal and the panel it is modal over. */}
       {sheet === 'about' && <AboutPanel onDismiss={closeSheet} />}
       {vaultSheet !== null && (
@@ -6416,12 +6416,12 @@ export function ClipboardSurface({ initialMode }: ClipboardSurfaceProps = {}) {
       )}
 
       {/*
-        Settings, Permissions and the Tour — in this window, over everything.
+        Settings, Permissions and the Tour, in this window, over everything.
 
         Last in the tree and `position: absolute; inset: 0` in CSS, so it covers the
         modes, the footer and the ⌘K overlay. Unmounted rather than hidden when closed:
         it holds no in-flight work (unlike Ask), and `PermissionsPane` polls while it is
-        mounted — a hidden pane quietly asking macOS for the accessibility state twice a
+        mounted, a hidden pane quietly asking macOS for the accessibility state twice a
         second forever is a cost with no reader.
       */}
       {settingsPane !== null && (
@@ -6520,7 +6520,7 @@ function EmptyState({ error, patternError, loading, query, onRetry, onWiden }: E
  *
  * Its own component rather than reusing `EmptyState`, because the reasons differ. That one is
  * about clips and says "Copy something and it appears here"; this one is the whole surface, so
- * the first-run case has to say what the window is *for* — and the no-match case has to
+ * the first-run case has to say what the window is *for*, and the no-match case has to
  * mention that scoping exists, since a mixed search is capped and someone whose note did not
  * surface needs to know ⌘4 shows all of them.
  */

@@ -11,7 +11,7 @@ import { commandQueue } from '../clipboard/inTurn';
 
 /**
  * Every sticky command from this webview, in turn (`clipboard/inTurn.ts`): the stickies' family.
- * They run off the main thread, where two in flight finish in either order — two quick header
+ * They run off the main thread, where two in flight finish in either order, two quick header
  * switches could land as the second then the first, leaving the window and the sidecar on the
  * older one. The note's own saves are the notes family's (`notesIpc.ts`), not this one.
  */
@@ -31,7 +31,7 @@ export type StickyColour = 'yellow' | 'blue' | 'green' | 'pink' | 'purple' | 'gr
 /** Every colour, in the order the header's picker offers them. */
 export const STICKY_COLOURS: readonly StickyColour[] = ['yellow', 'blue', 'green', 'pink', 'purple', 'grey'];
 
-/** `stickies::Frame` — points, top-left origin. */
+/** `stickies::Frame`: points, top-left origin. */
 export interface StickyFrame {
   readonly x: number;
   readonly y: number;
@@ -61,7 +61,7 @@ export interface StickyView {
 /** `commands::StickyChanged`. */
 export interface StickyChanged {
   readonly layout: StickyLayout;
-  /** Applied, but not saved for the next launch — said on the sticky. */
+  /** Applied, but not saved for the next launch, said on the sticky. */
   readonly warning: string | null;
 }
 
@@ -86,7 +86,7 @@ export function stickyClose(noteId: string): Promise<void> {
 
 /**
  * The sticky's editor holds words it could not write (a refused save, a failed one), or no longer
- * does. A quit Rust cannot refuse — a logout, an update — still says at the next launch which
+ * does. A quit Rust cannot refuse, a logout, an update, still says at the next launch which
  * sticky's words were not kept.
  */
 export function stickyHeld(noteId: string, held: boolean): Promise<void> {
@@ -95,7 +95,7 @@ export function stickyHeld(noteId: string, held: boolean): Promise<void> {
 
 /**
  * Make a note a sticky (or bring up the one it is), with the keyboard. A warning when it is on
- * screen but its place could not be saved for the next launch — said, and not a failure.
+ * screen but its place could not be saved for the next launch, said, and not a failure.
  */
 export function stickyMake(noteId: string): Promise<string | null> {
   return inTurn(() => invoke<string | null>('sticky_make', { noteId })).then((warning) => warning ?? null);
@@ -112,14 +112,14 @@ export function stickyNew(): Promise<StickyMade> {
   return inTurn(() => invoke<StickyMade>('sticky_new'));
 }
 
-/** `commands::QUIT_REQUESTED`: the user is quitting — write what is held, and answer. */
+/** `commands::QUIT_REQUESTED`: the user is quitting, write what is held, and answer. */
 export const QUIT_REQUESTED = 'sticky:quit-requested';
 /** `commands::NOTE_GONE`: this sticky's note was deleted. */
 export const NOTE_GONE = 'sticky:note-gone';
 /** `commands::UNDO_REQUESTED`: the hub's Undo of "Make a sticky" asks to take this one back. */
 export const UNDO_REQUESTED = 'sticky:undo-requested';
 
-/** `commands::INSERT`: a clip pasted from the hub — put this text in where the caret is. */
+/** `commands::INSERT`: a clip pasted from the hub, put this text in where the caret is. */
 export const INSERT = 'sticky:insert';
 
 /** `commands::Gone`. */

@@ -284,7 +284,7 @@ describe('the import row', () => {
 
   it('an import that ends after the row has gone is there when the row comes back, with its undo', async () => {
     // Review N1: the end was told only to the row that started it, which had gone, so the next row
-    // showed nothing — and that import could no longer be undone as a batch.
+    // showed nothing, and that import could no longer be undone as a batch.
     let finish: (v: unknown) => void = () => {};
     importFrom = () => new Promise((resolve) => (finish = resolve));
     const user = userEvent.setup();

@@ -1,16 +1,16 @@
 /**
- * The panel can be moved from its chrome — in every mode, footer on or off — and from nothing else.
+ * The panel can be moved from its chrome, in every mode, footer on or off, and from nothing else.
  *
  * The owner's report (FX-DRAG, 2026-10-30): "it should be possible to move [Dibs] popup around the
  * screen once it's open, right now it stays where it has opened and it can be resized only." 0.1.6
  * made the tab strip a drag region, 0.2.0 hid the strip by default, and what was left were bare
- * `data-tauri-drag-region` marks — which Tauri reads as "this element itself", so a footer made of
+ * `data-tauri-drag-region` marks, which Tauri reads as "this element itself", so a footer made of
  * `<span>`s moved the window from the few pixels between them.
  *
  * Every assertion here runs Tauri's own walk (`tauriDrag.testing.ts`, copied from Tauri 2.11.5's
  * `drag.js`), three ways:
  *
- * - **Each handle moves the window**, from every pixel of it that is not a control — through a real
+ * - **Each handle moves the window**, from every pixel of it that is not a control, through a real
  *   `mousedown`, React's handlers included, so a handler that swallowed the press would show.
  * - **No control does**: the field, the composer, every button, row and tab, and what is inside them.
  * - **Nothing outside the chrome does**: the list, the preview, the answer card, Ask's thread, the note
@@ -82,7 +82,7 @@ const CONTROLS = [
   ...['button', 'link', 'menuitem', 'tab', 'checkbox', 'radio', 'switch', 'option'].map((r) => `[role="${r}"]`),
 ].join(', ');
 
-/** Text in the chrome that exists to be selected and copied — the build stamp, for a bug report. */
+/** Text in the chrome that exists to be selected and copied, the build stamp, for a bug report. */
 const SELECTABLE = '.dibs-hub-build';
 
 const CLIPS: Clip[] = [
@@ -142,7 +142,7 @@ function describeEl(el: Element): string {
 function expectMovableFromChromeOnly(handles: readonly string[]): void {
   const all = Array.from(document.body.querySelectorAll('*'));
 
-  // 1. Each handle moves the window — from itself and from every descendant that is not a control,
+  // 1. Each handle moves the window, from itself and from every descendant that is not a control,
   //    not inside one, and not opted out. Through a real press, so a swallowed mousedown fails here.
   for (const selector of handles) {
     const found = Array.from(document.querySelectorAll(selector));
@@ -165,7 +165,7 @@ function expectMovableFromChromeOnly(handles: readonly string[]): void {
     expect(dragsByPath(el), `a press on the control ${describeEl(el)} stays with it`).toBe(false);
   }
 
-  // 3. Nothing outside the chrome moves it — the list, a preview, an answer, Ask's thread, a note.
+  // 3. Nothing outside the chrome moves it, the list, a preview, an answer, Ask's thread, a note.
   for (const el of all) {
     if (dragsByPath(el)) {
       expect(inside(el, CHROME), `${describeEl(el)} moves the panel, and it is not chrome`).toBe(true);
@@ -259,7 +259,7 @@ describe.each([
     expectMovableFromChromeOnly(['.dibs-hub-chiprow', '.dibs-hub-actionbar']);
   });
 
-  it('in Ask with an answer on screen: the composer’s row and Ask’s footer — and never the answer', async () => {
+  it('in Ask with an answer on screen: the composer’s row and Ask’s footer, and never the answer', async () => {
     fake.settings['ai.enabled'] = true;
     withAiProvider();
     invalidateProviderCatalogue();
@@ -291,7 +291,7 @@ describe.each([
     expectMovableFromChromeOnly(['.dibs-hub-searchrow', '.dibs-hub-hintline', ...footerRow, '.dibs-hub-actionbar']);
   });
 
-  it('in Settings, from the title row — over a footer it covers — and never from the scroller under it', async () => {
+  it('in Settings, from the title row, over a footer it covers, and never from the scroller under it', async () => {
     const user = await renderHub();
     await user.click(screen.getByRole('button', { name: 'Settings' }));
     const search = await screen.findByLabelText('Search settings');
@@ -355,7 +355,7 @@ describe('the controls in the chrome stay controls', () => {
 });
 
 describe('the Ask window', () => {
-  it('moves from its footer — an undecorated window that cannot be moved is a trap', async () => {
+  it('moves from its footer: an undecorated window that cannot be moved is a trap', async () => {
     // `tauri.conf.json`'s second window loads `?surface=ask`: AskSurface alone, with the composer
     // alone at its top. Every route shows the hub today, but the window is built and kept warm.
     render(<AskSurface />);
@@ -367,7 +367,7 @@ describe('the Ask window', () => {
 describe('a double-click on the chrome leaves the keyboard where it was (re-check #10)', () => {
   /**
    * Tauri's script cancels the first press of a click and, on macOS, returns from the second
-   * without cancelling it — and ignores a third. The browser then moved the focus out of the field
+   * without cancelling it, and ignores a third. The browser then moved the focus out of the field
    * and selected a word, so the next keys typed nowhere and ↵ pasted the top row. The page's guard
    * cancels every later press in a drag region (`ui/dragRegion.ts`); user-event honours a
    * cancelled press the way WebKit does, by leaving the focus alone.
@@ -381,7 +381,7 @@ describe('a double-click on the chrome leaves the keyboard where it was (re-chec
     watch.remove();
     expect(document.activeElement, `the field still has the keyboard after ${clicks} clicks on ${describeEl(place)}`).toBe(field);
     // user-event numbers the presses of a run as WebKit does (`detail`); every one after the first
-    // reaches the page — Tauri's script lets it through — and every one is cancelled.
+    // reaches the page, Tauri's script lets it through, and every one is cancelled.
     const later = watch.presses.filter((p) => p.detail >= 2);
     expect(later.length, 'the later presses reached the page').toBeGreaterThanOrEqual(clicks - 1);
     expect(later.every((p) => p.cancelled), 'every later press is cancelled').toBe(true);
@@ -433,8 +433,8 @@ describe('a double-click on the chrome leaves the keyboard where it was (re-chec
 
 describe('a Settings field’s draft is kept when the pane closes over it (re-check #24)', () => {
   /**
-   * A press on the title row moves the window and so cancels the press, which leaves the focus —
-   * and a text setting's draft — where it was: no blur, so no commit. ⎋ then closed the pane with
+   * A press on the title row moves the window and so cancels the press, which leaves the focus,
+   * and a text setting's draft, where it was: no blur, so no commit. ⎋ then closed the pane with
    * the draft in it and dropped it. The field commits a draft it still holds when it goes away, as
    * the long-text field already did for ⎋.
    */

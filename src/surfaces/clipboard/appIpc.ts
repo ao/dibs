@@ -1,10 +1,10 @@
 /**
- * The clipboard panel's *app-scoped* calls into the core — the four commands
+ * The clipboard panel's *app-scoped* calls into the core, the four commands
  * behind the footer action bar.
  *
  * Same shape and the same reasons as `clipboardIpc.ts` and
  * `actions/actionsIpc.ts`: everything goes through `src/ipc/client`'s `invoke`
- * (never `@tauri-apps/api` — enforced by `cargo test --test architecture`), and
+ * (never `@tauri-apps/api`, enforced by `cargo test --test architecture`), and
  * one module owns the boundary so a divergence between the harness and the
  * binary has a single place to be found and fixed.
  *
@@ -15,7 +15,7 @@
  *
  * `clipImage` can return `null` when `get_clip_image` is missing, because the
  * caller draws the same placeholder either way. None of these four have a
- * sensible "same thing, quietly" — a Preferences button that does nothing, a
+ * sensible "same thing, quietly", a Preferences button that does nothing, a
  * Quit button that does nothing, and above all a Clear that reports success
  * without clearing are each worse than an error (§10). So they reject with the
  * backend's own message and the panel toasts it.
@@ -23,8 +23,8 @@
  * That matters more than usual here: `src/ipc/mock.ts` (the `dev:web` harness,
  * orchestrator-owned) does not fake these yet, so in a browser tab each raises a
  * visible toast naming the missing command. It is the same trap `toggle_pin` fell
- * into for weeks — real in the mock, absent from `generate_handler!`, so the
- * harness pinned happily while the app could not pin at all — pointed the other
+ * into for weeks, real in the mock, absent from `generate_handler!`, so the
+ * harness pinned happily while the app could not pin at all, pointed the other
  * way round, and loudly.
  */
 import type { DeleteOutcome, HistoryTrimmedPayload } from '@dibs/api';
@@ -39,13 +39,13 @@ import { invoke } from '../../ipc/client';
  * `clip_count` arrive as `clipCount`.
  */
 export interface AppInfo {
-  /** The bundle's product name — "Dibs", read from the build, not assumed. */
+  /** The bundle's product name: "Dibs", read from the build, not assumed. */
   readonly name: string;
   /**
    * e.g. `"0.1.0"`. Shown verbatim: a user reads it back in a bug report.
    *
-   * **It is the same in every build ever made** — the Tauri package version from
-   * `tauri.conf.json` — so it names the *release*, not the build. `buildLabel` is
+   * **It is the same in every build ever made**: the Tauri package version from
+   * `tauri.conf.json`, so it names the *release*, not the build. `buildLabel` is
    * what tells two builds of `0.1.0` apart, and its absence is why the user rebuilt
    * twice and said *"i dont see the new version running"*.
    */
@@ -70,14 +70,14 @@ export interface AppInfo {
   /** Clips currently stored. The one number about *this user*, not the build. */
   readonly clipCount: number;
   /**
-   * The live log file — `~/Library/Logs/Dibs/dibs.log` — or empty when this session
+   * The live log file, `~/Library/Logs/Dibs/dibs.log`, or empty when this session
    * has no file log. Empty means **draw no reveal control**: one that reveals nothing is
    * AGENTS.md §1.1. Read it as possibly-absent at runtime, as with `buildLabel`:
    * `src/ipc/mock.ts` does not answer with it.
    */
   readonly logPath: string;
   /**
-   * About what the history occupies on disk — `store::clips::total_bytes`, the sum of
+   * About what the history occupies on disk: `store::clips::total_bytes`, the sum of
    * its clips' costs (`store::cost`), the number `clipboard.maxTotalBytes` is enforced
    * against. The title row shows this rather
    * than a sum over the clips it holds, which was a page's flavours: a different
@@ -90,7 +90,7 @@ export interface AppInfo {
 /**
  * Open the Settings window.
  *
- * The mouse half of ⌘, — and the third route to Settings overall, after ⌘, and
+ * The mouse half of ⌘, and the third route to Settings overall, after ⌘, and
  * the menu bar item. Three, because a status item can be invisible for reasons
  * the app cannot detect (under the notch, hidden by a menu-bar manager, or
  * switched off in `general.showInStatusBar`), and each of those used to leave the
@@ -104,7 +104,7 @@ export function openSettings(): Promise<void> {
 }
 
 /**
- * The pane Rust held for this window until it could listen — the first-run Tour — or `null`.
+ * The pane Rust held for this window until it could listen, the first-run Tour, or `null`.
  *
  * Asked once, on mount. An event Rust emits during setup reaches no listener, because the page
  * has not subscribed to anything yet, so a request made then has to be collected rather than
@@ -125,7 +125,7 @@ export function tourShown(): Promise<void> {
 }
 
 /**
- * The byte budget's notice as it stands (`store::clips::TrimLedger`), or `null` —
+ * The byte budget's notice as it stands (`store::clips::TrimLedger`), or `null`,
  * read when the panel mounts, because a trim made while no window was open was only
  * ever an event, and an event nobody heard said nothing.
  */
@@ -148,14 +148,14 @@ export function appInfo(): Promise<AppInfo> {
  *
  * No argument on purpose: the webview asks for *the* log and Rust reveals the file it is
  * writing, so nothing this side can point Finder anywhere else. Rejects with the platform's
- * message — a reveal that silently did nothing is the bug `Reveal in Finder` was reported for.
+ * message, a reveal that silently did nothing is the bug `Reveal in Finder` was reported for.
  */
 export function revealLog(): Promise<void> {
   return invoke<void>('reveal_log');
 }
 
 /**
- * Open an `http`, `https` or `mailto` URL in the default app — `open_url`, whose allowlist is
+ * Open an `http`, `https` or `mailto` URL in the default app: `open_url`, whose allowlist is
  * Rust's. For the About panel's licence link.
  */
 export function openUrl(url: string): Promise<void> {
@@ -169,8 +169,8 @@ export function openUrl(url: string): Promise<void> {
  *
  * `keepPinned` is a required argument with no default, mirroring the Rust
  * command (`clear_history`), and callers should pass `true` unless the user has
- * explicitly chosen otherwise. Naming a clip pins it — `store::clips::set_label`
- * sets `pinned` in the same transaction — so a pinned clip is usually a
+ * explicitly chosen otherwise. Naming a clip pins it, `store::clips::set_label`
+ * sets `pinned` in the same transaction, so a pinned clip is usually a
  * credential the user deliberately saved and named. "Did you mean to destroy
  * those too?" is a question the *caller* must have already answered.
  *
@@ -183,8 +183,8 @@ export function clearHistory(keepPinned: boolean): Promise<DeleteOutcome> {
 }
 
 /**
- * Erase the whole history now — every clip, pins included, and everything in the delete
- * window — resolving to how many clips went. The Clear sheet's explicitly destructive choice:
+ * Erase the whole history now, every clip, pins included, and everything in the delete
+ * window, resolving to how many clips went. The Clear sheet's explicitly destructive choice:
  * the one route to a history that is gone at once, for a user handing over a Mac.
  */
 export function eraseHistory(): Promise<number> {
@@ -201,7 +201,7 @@ export function resetShellHistory(): Promise<void> {
 
 /**
  * How many clips this launch erased to finish a quit's "Clear history when Dibs quits" that
- * was cut short (`store::trash::finish_pending_forget`) — once, and `null` after that and on
+ * was cut short (`store::trash::finish_pending_forget`), once, and `null` after that and on
  * every ordinary launch. Rust takes it as it answers, so the panel says it once.
  */
 export function forgetNotice(): Promise<number | null> {
@@ -210,7 +210,7 @@ export function forgetNotice(): Promise<number | null> {
 
 /**
  * How many clips this launch cleared to finish a Clear that was cut short
- * (`store::trash::finish_pending_clear`) — once, and `null` after that and on every ordinary
+ * (`store::trash::finish_pending_clear`), once, and `null` after that and on every ordinary
  * launch.
  */
 export function clearNotice(): Promise<number | null> {
@@ -222,7 +222,7 @@ export function clearNotice(): Promise<number | null> {
  *
  * Nothing is lost: the history is on disk. Dibs has no Dock icon
  * (`ActivationPolicy::Accessory`), so before the action bar the only way out was
- * the menu bar item — the same invisible-status-item problem as Settings, with a
+ * the menu bar item, the same invisible-status-item problem as Settings, with a
  * worse symptom, because "I cannot quit this app" is a worse first impression
  * than any missing feature.
  */

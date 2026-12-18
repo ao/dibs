@@ -1,5 +1,5 @@
 /**
- * Where a clip came from on the web, on its row and in its preview — "Take me back"'s visible
+ * Where a clip came from on the web, on its row and in its preview: "Take me back"'s visible
  * half (`src-tauri/src/recall/`).
  *
  * Nothing at all for a clip with no page, and for a hidden one whatever its `meta` holds

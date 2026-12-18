@@ -13,7 +13,7 @@ export interface ThreadProps {
   streaming: boolean;
   /** The catalogue, so a refused key can be named and its remedy worded for what is stored. */
   providers?: AiProviderInfo[];
-  /** Open the key prompt for a provider — a refused key's "Replace key". */
+  /** Open the key prompt for a provider, a refused key's "Replace key". */
   onKey?: (providerId: string) => void;
   /** Explicitly send the failed turn again. */
   onRetry?: (assistantTurnId: string) => void;
@@ -27,7 +27,7 @@ export interface ThreadProps {
  * The conversation. Question, answer, follow-up, in order (spec §8.2).
  *
  * The scroll container lives here rather than around the whole surface so the
- * composer and the context chip stay fixed while tokens land — a composer that
+ * composer and the context chip stay fixed while tokens land, a composer that
  * drifts as an answer grows is the layout jump the brief calls out, and it is
  * also how you lose the thing you were half-way through typing.
  */
@@ -42,7 +42,7 @@ export function Thread({ turns, streaming, providers = [], onKey, onRetry, onDec
     ? [...turns].reverse().find((t) => t.role === 'assistant' && !t.error && !t.cancelled)
     : undefined;
   const openTurnId = openTurn?.id;
-  // Busy while an answer is being *written*, so a screen reader is not read every token —
+  // Busy while an answer is being *written*, so a screen reader is not read every token,
   // and not while waiting for the first, or `aria-busy` would also hold back "Thinking…".
   const writing = openTurn !== undefined && openTurn.content !== '';
 
@@ -114,7 +114,7 @@ export function Thread({ turns, streaming, providers = [], onKey, onRetry, onDec
               )}
               {turn.content ? (
                 // One answer the renderer cannot draw shows as its own plain text, and the
-                // thread around it — and the composer — carry on. Reset by each new token, so
+                // thread around it, and the composer, carry on. Reset by each new token, so
                 // a stream that tripped it half-way is formatted again once it can be.
                 <ErrorBoundary
                   name="an answer"
@@ -130,7 +130,7 @@ export function Thread({ turns, streaming, providers = [], onKey, onRetry, onDec
                 </ErrorBoundary>
               ) : (
                 // Words where there used to be a lone blinking caret. A model that takes
-                // seconds over its first token — a large one, a cold local server — left an
+                // seconds over its first token, a large one, a cold local server, left an
                 // empty bubble that read as nothing happening. The first delta replaces it,
                 // and `aria-live` says it, since a caret said nothing to a screen reader.
                 turn.id === openTurnId && (
@@ -173,8 +173,8 @@ export function Thread({ turns, streaming, providers = [], onKey, onRetry, onDec
  * A provider failure, shown as the provider described it (spec §10).
  *
  * The status and the message are both rendered verbatim, because "failed" is not
- * actionable and the three failures that actually happen — no key, rate limit,
- * wrong model id — each need a different response from the user. The hint is
+ * actionable and the three failures that actually happen, no key, rate limit,
+ * wrong model id, each need a different response from the user. The hint is
  * added *beside* the real message, never instead of it.
  */
 export function ErrorBlock({
@@ -218,7 +218,7 @@ export function ErrorBlock({
  * The key remedy, as a button where it can be one.
  *
  * It used to read "Add or update this provider's API key in Settings", and there was no such
- * control in Settings — the hint named a fix the user could not find. Now it opens the key
+ * control in Settings, the hint named a fix the user could not find. Now it opens the key
  * prompt for the provider this turn was asked of, in place. Only when that provider is not in
  * the catalogue does it fall back to words, and the words name a place that exists.
  */
@@ -264,8 +264,8 @@ const text = (sentence: string): ErrorHint => ({ kind: 'text', text: sentence })
  *
  * A user reported an HTTP 503 whose body read *"This **model** is currently
  * experiencing high demand. Spikes in demand are usually temporary. Please try again
- * later."* — and Dibs's hint underneath it said *"That model may no longer be offered
- * — pick another with ⌘M."*
+ * later."*, and Dibs's hint underneath it said *"That model may no longer be offered,
+ * pick another with ⌘M."*
  *
  * The `/model/` heuristic matched the word in a message that was about *load*, so the
  * app told the user to change something that was not wrong, and buried the one word
@@ -275,7 +275,7 @@ const text = (sentence: string): ErrorHint => ({ kind: 'text', text: sentence })
  *
  * Now: a 5xx is answered before any text is read, and the `/model/` fallback only
  * applies when there is no status at all to go on. Being wrong about a remedy is worse
- * than offering none — it sends someone to fix a thing that was fine.
+ * than offering none, it sends someone to fix a thing that was fine.
  */
 export function errorHint(error: AskError): ErrorHint | null {
   const message = error.message.toLowerCase();
@@ -288,8 +288,8 @@ export function errorHint(error: AskError): ErrorHint | null {
   }
   // 503 is the one the user hit, and 500/502/504 mean the same thing to a reader:
   // nothing you can change will help, and it is very likely fixed by waiting. Dibs
-  // has already retried once (`provider::is_retryable`), so this is the second refusal
-  // — worth saying, or "try again" reads as advice the app did not take itself.
+  // has already retried once (`provider::is_retryable`), so this is the second refusal,
+  // worth saying, or "try again" reads as advice the app did not take itself.
   if (error.status !== null && error.status >= 500) {
     return text(
       error.status === 503
@@ -311,8 +311,8 @@ export function errorHint(error: AskError): ErrorHint | null {
     // fact, and a model id cannot be the explanation for a request that was not sent.
     return text('The request never reached the provider. Check the network, or pick a local model with ⌘M.');
   }
-  // Only with a status that is none of the above — a 4xx we have no specific reading
-  // of — is the word "model" worth acting on.
+  // Only with a status that is none of the above, a 4xx we have no specific reading
+  // of, is the word "model" worth acting on.
   if (/unknown model|model not found|no such model|invalid model/.test(message)) {
     return text('That model may no longer be offered. Pick another with ⌘M.');
   }

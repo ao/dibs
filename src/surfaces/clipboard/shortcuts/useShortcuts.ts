@@ -1,5 +1,5 @@
 /**
- * The Shortcuts the field's text names — All's rows and `@shortcuts`' list.
+ * The Shortcuts the field's text names: All's rows and `@shortcuts`' list.
  *
  * ## A keystroke never lists
  *
@@ -9,14 +9,14 @@
  * `shortcuts_search`, which reads the cache. While a listing is running the status is asked again
  * a bounded number of times, so rows appear when it lands rather than at the next keystroke.
  *
- * **Keyed on the setting, never on the scope.** The scope moves with keys — `@vault ` and `>` turn
- * the rows off, ⌫ turns them back on, ⌘1 changes the tab — so a status asked whenever the rows came
+ * **Keyed on the setting, never on the scope.** The scope moves with keys, `@vault ` and `>` turn
+ * the rows off, ⌫ turns them back on, ⌘1 changes the tab, so a status asked whenever the rows came
  * back on was a listing started by a key. Only `shortcuts.enabled` turning on asks again.
  *
  * ## Rows only for the text they answer
  *
  * The same rule `useAnswer` keeps: a reply is drawn only while its query is the field's, so a row
- * from `tra` is never drawn — or run — under `trans`.
+ * from `tra` is never drawn, or run, under `trans`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { onDibsEvent } from '../../../ipc/events';
@@ -31,7 +31,7 @@ const RECHECKS = 20;
 
 /**
  * The one empty answer. A fresh `[]` per render is a new dependency for every memo that reads the
- * rows — All's sections among them — and a list rebuilt on every render re-runs the cursor's
+ * rows, All's sections among them, and a list rebuilt on every render re-runs the cursor's
  * follow effects until React gives up (measured: "Maximum update depth exceeded" in `unified.test`).
  */
 const NO_ROWS: readonly ShortcutRow[] = [];
@@ -40,7 +40,7 @@ const NO_ROWS: readonly ShortcutRow[] = [];
 export type ShortcutScope = 'all' | 'scoped' | 'off';
 
 export interface UseShortcuts {
-  /** The rows for the field's text now — empty while a reply for it is on its way. */
+  /** The rows for the field's text now, empty while a reply for it is on its way. */
   readonly rows: readonly ShortcutRow[];
   /** The library's state, once asked. */
   readonly status: ShortcutsStatus | null;
@@ -58,7 +58,7 @@ export function useShortcuts(query: string, scope: ShortcutScope, enabled: boole
   const latest = useRef(0);
   const active = scope !== 'off';
 
-  // The status: on mount, and each time the panel is shown — never on a keystroke.
+  // The status: on mount, and each time the panel is shown, never on a keystroke.
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;

@@ -4,7 +4,7 @@
  * "there should be a shortcut/hotkey shown to 'Ask AI' directly from the main Dibs
  * Window.. right now you can only get to it from the alt+space hotkey."
  *
- * Ask stopped being a tab when it became a verb, which was right — three of the four old tabs
+ * Ask stopped being a tab when it became a verb, which was right, three of the four old tabs
  * were nouns and Ask was the odd one out. But the redesign left it reachable only by a
  * *global* chord or by running `ai.ask` on a clip, so from inside the window there was no
  * door and nothing on screen said there was one. A verb still needs a door, and the door has
@@ -59,7 +59,7 @@ function searchField(): HTMLInputElement {
  */
 const ASK_CHORD = '{Control>}{Shift>}A{/Shift}{/Control}';
 
-describe('the Ask chord, while Ask AI is off — as Dibs ships', () => {
+describe('the Ask chord, while Ask AI is off, as Dibs ships', () => {
   it('opens the Ask card, keeping what you typed for the question', async () => {
     // ⌘⇧A and ⌘5 are one door now. With Ask AI off the door leads to the card that turns it
     // on, and the question the user typed waits for them rather than being thrown away.
@@ -190,7 +190,7 @@ describe('the Ask chord', () => {
     expect(searchField().value).toBe('');
   });
 
-  it('does not send the question — the composer is where it is reviewed', async () => {
+  it('does not send the question, the composer is where it is reviewed', async () => {
     // A chord that fired a request the user had not finished writing is a chord that costs a
     // token for a half-formed question.
     const user = await renderHub();

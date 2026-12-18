@@ -4,12 +4,12 @@
  *
  * Two jobs, both pure so they can be tested without a DOM:
  *
- * 1. `segmentize` — interleave matched and unmatched runs.
- * 2. `clampForRow` — bound how much text a row renders, and *scroll the window
+ * 1. `segmentize`: interleave matched and unmatched runs.
+ * 2. `clampForRow`: bound how much text a row renders, and *scroll the window
  *    to the match* when the match is past the clamp. A row that says
  *    `Lorem ipsum dolor…` when you searched for a word 4 KB in tells you
  *    nothing about why it matched; showing `…the word you typed…` tells you
- *    everything. This is the one legitimate place to truncate (§15.5.7) — the
+ *    everything. This is the one legitimate place to truncate (§15.5.7), the
  *    preview pane never does.
  */
 import { expandToWholeCodePoints, mergeSpans, type Span } from './search';
@@ -27,7 +27,7 @@ export interface Segment {
 
 /**
  * Split `text` at every span boundary. Spans must be non-overlapping and
- * ascending — `mergeSpans` guarantees both.
+ * ascending: `mergeSpans` guarantees both.
  */
 export function segmentize(text: string, spans: readonly Span[]): Segment[] {
   if (spans.length === 0) return text === '' ? [] : [{ text, matched: false }];
@@ -51,7 +51,7 @@ export function segmentize(text: string, spans: readonly Span[]): Segment[] {
  *
  * Used by file rows, which render the directory and the basename as separate
  * elements so the *directory* is what gets truncated. Ellipsising the end of a
- * path — which is what a single element would do — hides the filename, i.e. the
+ * path, which is what a single element would do, hides the filename, i.e. the
  * only part the user is looking for.
  */
 export function splitSpans(spans: readonly Span[], at: number): [Span[], Span[]] {

@@ -49,7 +49,7 @@ const SHIPPED: ChordAccelerators = {
 
 /**
  * A chord as the Mac reads it, as one comparable string. `CmdOrCtrl` is ⌘ on the only platform
- * Dibs ships on, while jsdom reads it as ⌃ — so two specs that would collide on a Mac must
+ * Dibs ships on, while jsdom reads it as ⌃, so two specs that would collide on a Mac must
  * collide here too, whichever way each spelled ⌘.
  */
 function macKey(accel: string): string {
@@ -201,7 +201,7 @@ function press(accel: string): KeyboardEvent {
 describe('the chord table', () => {
   it('gives no chord two meanings on one kind of row, at the shipped settings', () => {
     // Two `if`s matching one key on one row compiled fine, and the second was dead code nobody
-    // saw. The table makes "one key, one verb, per row kind" a property to check — in each place a
+    // saw. The table makes "one key, one verb, per row kind" a property to check, in each place a
     // row can be: everywhere, and inside a board, where a chord `within: 'board'` stands in for
     // the one with its key (⌥⌫ is "remove from board" there and "delete" elsewhere).
     for (const kind of KINDS) {
@@ -221,7 +221,7 @@ describe('the chord table', () => {
   it('takes no key that every row already means', () => {
     // A row chord on ⌘↵ would stop the ask from that row. These are the keys `onMixedKeyDown`
     // and `onHubKeyDown` give every row. Not ⌘K (`hotkey.actions`): no keymap of All's ever gave
-    // it to every row — it did nothing there — and it is now a clip's and an application's own
+    // it to every row, it did nothing there, and it is now a clip's and an application's own
     // key, beside →, which is asserted below.
     const everyRow = new Set(
       [
@@ -344,7 +344,7 @@ describe('the chord table', () => {
       expect(ran, kind).toEqual(['actions']);
       expect(event.defaultPrevented, kind).toBe(true);
     }
-    // Rebound, it follows the setting — and to an ⌥ letter, it wins over a clip's name.
+    // Rebound, it follows the setting, and to an ⌥ letter, it wins over a clip's name.
     const rebound = recordingEnv({ ...SHIPPED, actions: 'Alt+K' });
     dispatchRowChord(press('Alt+K'), ROWS.clip!, rebound.env);
     expect(rebound.ran).toEqual(['actions']);
@@ -413,7 +413,7 @@ describe('the Help sheet’s key list', () => {
     expect(chordLabel({ kind: 'accelerator', accel: '' })).toBe('');
   });
 
-  it('lists a file row’s ⌘K beside its other keys — the verbs, as → opens them', () => {
+  it('lists a file row’s ⌘K beside its other keys, the verbs, as → opens them', () => {
     const file = helpKeys(SHIPPED).find((group) => group.kind === 'file')!;
     const actions = file.keys.find((key) => key.keys === chordLabel({ kind: 'accelerator', accel: SHIPPED.actions }));
     expect(actions?.label, 'the Help sheet leaves out ⌘K on a file row').toBe('actions');
@@ -432,7 +432,7 @@ describe('the Help sheet’s keys on every row', () => {
     stop: { key: '.', code: 'Period', metaKey: true },
   };
 
-  it('names every key the list gives every row — ⌘↵, ⌘Z, ⌘., ⌘6–⌘9 and the one-key verbs — each one the keymap answers', () => {
+  it('names every key the list gives every row, ⌘↵, ⌘Z, ⌘., ⌘6–⌘9 and the one-key verbs, each one the keymap answers', () => {
     const keys = everyRowKeys({ numeric: true, translates: true, shortcuts: true });
     expect(keys.map((key) => `${key.keys} ${key.id}`)).toEqual([
       '⌘↵ ask',
@@ -486,7 +486,7 @@ describe('the Help sheet’s keys on every row', () => {
     expect(stopKey.matches(new KeyboardEvent('keydown', { key: '.', code: 'Semicolon', metaKey: true, shiftKey: true }))).toBe(true);
     expect(stopKey.matches(new KeyboardEvent('keydown', { key: '>', code: 'Period', metaKey: true, shiftKey: true }))).toBe(false);
     expect(stopKey.matches(new KeyboardEvent('keydown', { key: '.', code: 'Period', metaKey: true, altKey: true }))).toBe(false);
-    // The US full stop's key types another character on other layouts — V on Dvorak, : on AZERTY —
+    // The US full stop's key types another character on other layouts, V on Dvorak, : on AZERTY,
     // and ⌘ with it is that character's chord (⌘V the field's paste), never the cancel key.
     expect(stopKey.matches(new KeyboardEvent('keydown', { key: 'v', code: 'Period', metaKey: true })), 'Dvorak’s ⌘V').toBe(false);
     expect(stopKey.matches(new KeyboardEvent('keydown', { key: ':', code: 'Period', metaKey: true })), 'AZERTY’s ⌘:').toBe(false);

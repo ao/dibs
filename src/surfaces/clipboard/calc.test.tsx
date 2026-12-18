@@ -3,7 +3,7 @@
  * the spec suite's manifest (`spec-trace.tsv`, a copy of `~/src/dibs-spec`'s) names this file
  * and its first test for DIBS-188 and DIBS-200.
  *
- * The engine is `src-tauri/src/answers/` — calc and five more grammars, each with its NEVER and
+ * The engine is `src-tauri/src/answers/`: calc and five more grammars, each with its NEVER and
  * ALWAYS corpora, asserted there. This file asserts only what the assembled surface adds: that
  * the answer is the first row, what ↵ and ⌘C do on it, the "turn on live answers" offer, a row
  * reserved while a fetch runs, and that a query which means nothing leaves the list as it was.
@@ -67,7 +67,7 @@ const CONVERTED: Answer = {
 
 describe('an answer', () => {
   it('is the first row, above the clips that also matched', async () => {
-    // If you typed a question, the answer is what you want — Alfred, Raycast, Spotlight and
+    // If you typed a question, the answer is what you want: Alfred, Raycast, Spotlight and
     // Tinycast all put it first, and the clip that happens to contain the words is not
     // competing with it.
     const user = await renderHub();
@@ -96,8 +96,8 @@ describe('an answer', () => {
 
   it('pastes its value on ↵, as a clip pastes', async () => {
     // The design's G1, and a deliberate change from the calculator's ↵, which copied: the
-    // answer goes where you were typing. What goes is the paste form — `367.25`, not the row's
-    // `367.25 AED` — because a number pasted into a spreadsheet must not carry its unit.
+    // answer goes where you were typing. What goes is the paste form, `367.25`, not the row's
+    // `367.25 AED`, because a number pasted into a spreadsheet must not carry its unit.
     fake.answers['100 usd to aed'] = CONVERTED;
     const user = await renderHub();
     await user.type(searchField(), '100 usd to aed');
@@ -112,7 +112,7 @@ describe('an answer', () => {
 
   it('never pastes an answer to a query that is no longer the one in the field', async () => {
     // The race the re-check found: `2+2` answered `4`, a `0` was typed, and ↵ landed before
-    // `2+20` was answered — pasting `4`. The row shows only an answer to the query in the field,
+    // `2+20` was answered, pasting `4`. The row shows only an answer to the query in the field,
     // and the paste is Rust's answer to that query, worked out again when ↵ is pressed.
     const user = await renderHub();
     await user.type(searchField(), '2+2');
@@ -129,7 +129,7 @@ describe('an answer', () => {
   });
 
   it('keeps its row for a moment while a keystroke stops the query meaning anything', async () => {
-    // Mid-typing a query often stops matching for a keystroke or two — `2+2` → `2+2a` → `2+2`.
+    // Mid-typing a query often stops matching for a keystroke or two: `2+2` → `2+2a` → `2+2`.
     // Dropping the row at once moved every row under it; the slot is held, empty and inert, for
     // a moment, then let go (the re-check, 2026-10-27).
     const user = await renderHub();
@@ -273,7 +273,7 @@ describe('where the cursor starts', () => {
   });
 
   it('is the top clip when the answer is a city that may still be growing', async () => {
-    // `weather man`: Man is a city in Côte d'Ivoire, and the start of Manila and Manchester —
+    // `weather man`: Man is a city in Côte d'Ivoire, and the start of Manila and Manchester,
     // a weak match, which waits for ↵ to fetch, and does not take the cursor.
     fake.clips = [makeClip({ id: 'c3', previewText: 'the weather man said rain' })];
     fake.answers['weather man'] = {
@@ -305,7 +305,7 @@ describe('a forecast', () => {
   };
 
   it('is asked for only once the query has been still for half a second', async () => {
-    // Every keystroke of `weather in san francisco` was a request — for `san`, a city in Mali,
+    // Every keystroke of `weather in san francisco` was a request, for `san`, a city in Mali,
     // among others (the re-check). While typing, the hook asks without fetching; once the query
     // is still it asks once more, allowing a fetch.
     fake.answers['weather in new york'] = RESERVED;
@@ -360,7 +360,7 @@ describe('a live answer', () => {
     // Off as shipped: nothing leaves the Mac without the user's say. A plain ↵ on a row is how
     // a clip is pasted, so it must not also be how two hosts start being contacted (the
     // re-check, 2026-10-27): ↵ shows what turning them on fetches, and only an explicit
-    // "Turn on" — a click, or ⌘↵ — says yes.
+    // "Turn on", a click, or ⌘↵, says yes.
     offerUntilLive();
     const user = await renderHub();
     await user.type(searchField(), '100 usd to aed');
@@ -415,7 +415,7 @@ describe('a live answer', () => {
   it('reserves its row while the answer is fetched, and fills it in when it arrives', async () => {
     // Rust answers at once with a pending row and fetches in the background; `answers:ready`
     // says when to ask again. The row is there from the first keystroke, so the clips under it
-    // do not move when the answer lands — and ↵ on it does nothing yet, so the footer offers
+    // do not move when the answer lands, and ↵ on it does nothing yet, so the footer offers
     // nothing.
     let arrived = false;
     fake.answers['weather in new york'] = () =>

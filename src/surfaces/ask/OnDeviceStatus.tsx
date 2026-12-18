@@ -4,14 +4,14 @@
  * Ask's off card. One component, so the three cannot say three different things.
  *
  * The headline and the sentence are Rust's (`ask_on_device_status`), drawn as sent: the state is
- * Rust's to know — Apple Intelligence's switch, the model's download, the Mac it runs on — and so
+ * Rust's to know, Apple Intelligence's switch, the model's download, the Mac it runs on, and so
  * are its words. What this adds:
  *
  * - **"Open Apple Intelligence settings"**, when Rust says it can help (`canOpenSettings`: Apple
  *   silicon and macOS 26 with the switch off). It opens System Settings at Apple Intelligence &
  *   Siri (`ask_open_settings_pane`), and a refusal is said under it rather than swallowed (§1.1).
- * - **The ways out** while the model cannot answer — your own key, a local model, or skipping
- *   Ask — as where to go rather than as buttons none of the three hosts could honour (`onDevice.ts`).
+ * - **The ways out** while the model cannot answer, your own key, a local model, or skipping
+ *   Ask, as where to go rather than as buttons none of the three hosts could honour (`onDevice.ts`).
  *
  * Before the state is known it draws nothing; when it could not be read it says so, in the same
  * place and under the same name, and claims no state (`OnDeviceReadView`).
@@ -38,7 +38,7 @@ import './onDevice.css';
 
 export interface OnDeviceStatusViewProps {
   readonly status: OnDeviceStatus;
-  /** Which screen it is on — a styling hook, and the name a test or a capture can find it by. */
+  /** Which screen it is on, a styling hook, and the name a test or a capture can find it by. */
   readonly variant: 'tour' | 'settings' | 'askOff';
 }
 
@@ -89,7 +89,7 @@ export function OnDeviceStatusView({ status, variant }: OnDeviceStatusViewProps)
 
 /**
  * What a read of the state draws: nothing while it is pending, the state once known, and the
- * failure when it could not be read — from the read its host holds its screen on (`OnDeviceHold`).
+ * failure when it could not be read, from the read its host holds its screen on (`OnDeviceHold`).
  */
 export function OnDeviceReadView({
   read,

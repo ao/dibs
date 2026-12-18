@@ -4,8 +4,8 @@
  * ## Why this is a module of its own, with no imports
  *
  * It belongs with `appIcon` in `launcherIpc`, and it cannot live there. The test double
- * has to be able to empty it — a cache that survived `resetFake` would let one test's
- * fetch satisfy the next test's assertion that a row *asked* — and `testing.ts` is the
+ * has to be able to empty it, a cache that survived `resetFake` would let one test's
+ * fetch satisfy the next test's assertion that a row *asked*, and `testing.ts` is the
  * module that `vi.mock('../../ipc/client')` swaps in. So `testing.ts` importing
  * `launcherIpc` is a genuine cycle: `testing.ts` → `launcherIpc` → `ipc/client` →
  * `testing.ts`. It does not merely look untidy; it hangs vitest before the first test
@@ -17,7 +17,7 @@
  *
  * ## Three states, and the third is the one that matters
  *
- * `undefined` — never asked. `null` — asked, and Rust had nothing. A string — the icon.
+ * `undefined`: never asked. `null`, asked, and Rust had nothing. A string, the icon.
  * A row holding `null` must draw its glyph and ask *nothing*, which is why "not present"
  * and "present and null" cannot be collapsed: `Map::get` answers both with `undefined`
  * unless the `null` was stored deliberately, and `appIcon` stores it deliberately.
@@ -25,7 +25,7 @@
  * Icons are immutable for the life of the process, so there is no invalidation path and
  * no eviction. A bundle whose icon changed while Dibs was running is not a case worth a
  * cache key for, and the whole table is one small data URL per installed application
- * (~7 KB each measured, ~0.94 MiB for all 140 on this machine) — and only for the rows
+ * (~7 KB each measured, ~0.94 MiB for all 140 on this machine), and only for the rows
  * that were actually drawn.
  */
 const held = new Map<string, string | null>();
@@ -50,7 +50,7 @@ export function rememberAppIcon(id: string, icon: string | null): void {
 /**
  * Forget every held icon.
  *
- * Exists for the test doubles, which is stated rather than hidden — see the header.
+ * Exists for the test doubles, which is stated rather than hidden, see the header.
  * `resetFake` calls it. Nothing in the app does.
  */
 export function clearAppIconCache(): void {

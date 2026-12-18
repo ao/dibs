@@ -1,5 +1,5 @@
 /**
- * The stickies' commands go to Rust one at a time, in the order they were asked for — the
+ * The stickies' commands go to Rust one at a time, in the order they were asked for, the
  * stickies' family queue (`stickiesIpc.ts`, `clipboard/inTurn.ts`). They run off the main thread,
  * where two in flight finish in either order; the newer must never be sent before the older has
  * answered. (fx-st had its own `saveQueue.ts` for this; 0.4.0's `commandQueue` is the one queue.)

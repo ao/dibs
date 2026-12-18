@@ -158,7 +158,7 @@ describe('with Stickies off (`stickies.enabled`)', () => {
     actions: 'CmdOrCtrl+K',
   };
 
-  // Catches ⌥⌘S reaching `sticky_make` with the switch off — a door the switch was meant to close —
+  // Catches ⌥⌘S reaching `sticky_make` with the switch off, a door the switch was meant to close,
   // and the sheet still naming it, which teaches a key that does nothing (AGENTS.md §1.1).
   it('⌥⌘S on a note does nothing while stickies are off, and the ? sheet does not list it', async () => {
     fake.settings['stickies.enabled'] = false;

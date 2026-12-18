@@ -28,7 +28,7 @@ describe('contextToSend', () => {
 
   it('never cuts a character in half at the limit', () => {
     // `slice` counts UTF-16 units and 😀 is two of them. Cutting between them left a lone high
-    // surrogate, which `JSON.stringify` writes as `\ud83d` — and serde_json refuses a lone
+    // surrogate, which `JSON.stringify` writes as `\ud83d`, and serde_json refuses a lone
     // surrogate escape, so `ask_send` was rejected over the attachment instead of sending it.
     const payload = contextToSend(capture(`${'a'.repeat(9)}😀b`), 10);
     expect(payload.text).toBe('a'.repeat(9));
@@ -47,7 +47,7 @@ describe('contextToSend', () => {
     expect(payload.truncated).toBe(true);
   });
 
-  it('reports the sent count, not the selected count — the chip must not overstate', () => {
+  it('reports the sent count, not the selected count, the chip must not overstate', () => {
     const payload = contextToSend(capture('y'.repeat(9_000)), CONTEXT_CHAR_LIMIT_FALLBACK);
     expect(payload.chars).toBe(CONTEXT_CHAR_LIMIT_FALLBACK);
     expect(describeContext(payload)).toBe('8,000 of 9,000 characters');

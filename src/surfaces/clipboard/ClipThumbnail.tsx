@@ -1,7 +1,7 @@
 /**
  * An image clip's thumbnail, in the row and in the preview pane.
  *
- * One component for both because the interesting part is not the `<img>` — it is
+ * One component for both because the interesting part is not the `<img>`, it is
  * the two ways there isn't one, and getting those wrong twice would be the
  * obvious mistake:
  *
@@ -9,7 +9,7 @@
  *    is `meta.thumbnail` and the capture pipeline only started writing it
  *    recently, so every image captured before then is permanently without.
  *    Rendering `<img src={null}>`, or an `<img>` whose src is a path the
- *    webview cannot load, gets the platform's broken-image glyph — which reads
+ *    webview cannot load, gets the platform's broken-image glyph, which reads
  *    as "this app is broken", not as "this image has no thumbnail".
  * 2. **A stored thumbnail that will not decode.** Truncated base64, a
  *    mislabelled MIME type. `onError` is the only signal, and without handling
@@ -22,7 +22,7 @@
  *
  * The row draws `meta.thumbnail`, which is ~48px and rides along in `meta_json`
  * for every row of every `list_clips`. The *preview* asks Rust for
- * `get_clip_image` — the real pixels, for exactly one clip — because a 48px
+ * `get_clip_image`: the real pixels, for exactly one clip, because a 48px
  * thumbnail stretched across a 400px pane is not a preview of anything. Until
  * that resolves (and forever, on a build that has no such command) the pane shows
  * the thumbnail at its own small size rather than a blurry upscale of it, which
@@ -51,7 +51,7 @@ export function ClipThumbnail({ clip, variant }: ClipThumbnailProps) {
   /**
    * Fetch the real image, for the preview only.
    *
-   * `live` rather than an AbortController because there is nothing to abort — the
+   * `live` rather than an AbortController because there is nothing to abort, the
    * call is a Tauri command, not a fetch. What matters is that a reply for the
    * clip the pointer *used* to be on cannot overwrite the one it is on now: the
    * pane does not remount between clips, so a slow reply would otherwise arrive
@@ -91,7 +91,7 @@ export function ClipThumbnail({ clip, variant }: ClipThumbnailProps) {
      * Spec §10: say which of the two it is.
      *
      * "The pixels would not decode" and "there are no pixels here" have different
-     * answers — the first is a bug worth reporting, the second is just an old clip
+     * answers, the first is a bug worth reporting, the second is just an old clip
      * captured before the pipeline wrote thumbnails. Both reach this branch, so
      * the sentence has to distinguish them, and the accessible name has to say the
      * same thing the sighted user reads.

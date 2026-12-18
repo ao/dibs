@@ -88,7 +88,7 @@ function placedFolder(path: string): string {
   return path.endsWith('/Dibs Sync') ? path : `${path}/Dibs Sync`;
 }
 
-/** Why Rust refuses `path` as the sync folder, in its words, or null — in its order: a full path
+/** Why Rust refuses `path` as the sync folder, in its words, or null, in its order: a full path
  * (`typed_folder`), `providers::refusal`, then a folder that is there, or a `Dibs Sync` not made
  * yet in one that is (`validate_folder`). */
 function mockRefusal(path: string): string | null {
@@ -130,7 +130,7 @@ export function setMockJoinElsewhere(provider: string | null): void {
 /** Why "Try again" on an unsent erase is still refused, as Rust says it (`retry_erase`), or `null`. */
 let stillUnsent: string | null = null;
 
-/** For tests: Try again finds the erase still not sendable — the Keychain still refusing — or sends it. */
+/** For tests: Try again finds the erase still not sendable, the Keychain still refusing, or sends it. */
 export function setMockStillUnsent(why: string | null): void {
   stillUnsent = why;
 }

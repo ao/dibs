@@ -3,7 +3,7 @@
  *
  * The group's rows come from a `semantic_search` reply. Before this the hook subscribed to
  * nothing, so after ⌥⌫, ⌥S, a rename or Clear history the group kept the clip as the reply had
- * it — a hidden clip's text stayed on screen until the query changed. These hold the hook's half:
+ * it, a hidden clip's text stayed on screen until the query changed. These hold the hook's half:
  * it hears `clip:*` without asking Rust again, a Clear takes every clip out and asks again for the
  * ones that survived it, and a reply that was already on its way when a clip was hidden does not
  * bring it back.
@@ -52,8 +52,8 @@ describe('useMeaning', () => {
 
   it('clearing the history drops its clips at once, then asks again for the ones that survived', async () => {
     // Review M3. A Clear keeps pinned clips by default, and they vanished from the group until the
-    // query changed. The event does not say which clear it was — "Erase everything now" takes the
-    // pinned ones too — so the group shows none of them at once, and then what Rust still finds.
+    // query changed. The event does not say which clear it was, "Erase everything now" takes the
+    // pinned ones too, so the group shows none of them at once, and then what Rust still finds.
     const pinned = { ...A, pinned: true };
     search.mockResolvedValueOnce(results([pinned, B])).mockResolvedValueOnce(results([pinned]));
     const { result } = renderHook(() => useMeaning('car insurance', true));
@@ -68,7 +68,7 @@ describe('useMeaning', () => {
 
   it('a reply already on its way when a clip is hidden does not bring it back', async () => {
     // Rust ran the scan before the hide, so its reply still holds the clip as it was. The events
-    // heard since the request went out are applied to the reply before it is shown — the same
+    // heard since the request went out are applied to the reply before it is shown, the same
     // patch, so the privacy rule is one rule and not two.
     let reply: (answer: SemanticResults) => void = () => {};
     search.mockImplementation(() => new Promise<SemanticResults>((resolve) => (reply = resolve)));

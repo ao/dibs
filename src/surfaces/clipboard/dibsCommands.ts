@@ -1,5 +1,5 @@
 /**
- * The Dibs chip (`>`, `@cmd`): Dibs's own commands — a Settings pane, About, Clear, Quit, and
+ * The Dibs chip (`>`, `@cmd`): Dibs's own commands, a Settings pane, About, Clear, Quit, and
  * the switches the field itself depends on. The Mac's own verbs ("Restart", "Left Half") are the
  * `system.*` rows the launcher already lists, and the chip shows them beside these.
  *

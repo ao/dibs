@@ -2,15 +2,15 @@
  * The hub: one window, three modes.
  *
  * Separate from `ClipboardSurface.test.tsx` because these are assertions about
- * the *container* — which mode is showing, which keymap is live, and what a hidden
- * `AskSurface` is and is not allowed to do — rather than about clips. The file it
+ * the *container*, which mode is showing, which keymap is live, and what a hidden
+ * `AskSurface` is and is not allowed to do, rather than about clips. The file it
  * is separated from is 2,100 lines of the latter.
  *
  * ## What most of this file is for
  *
  * Three keymaps now live in one document: this surface's, `AskSurface`'s, and
  * `ActionsPanel`'s. Two of them running over one keystroke is the failure mode
- * that is invisible in a screenshot — ⎋ dismissing Ask *and* hiding the window
+ * that is invisible in a screenshot: ⎋ dismissing Ask *and* hiding the window
  * looks like one press doing one thing until you notice the app has gone, and
  * ⌘N resetting a conversation nobody is looking at leaves no trace at all.
  *
@@ -34,7 +34,7 @@ import { callsTo, defaultFakeSettings, emitMock, fake, makeClip, resetFake, with
 beforeEach(() => {
   resetFake();
   fake.settings = defaultFakeSettings();
-  // This file is about the strip and the modes behind it, so it draws the strip — which is
+  // This file is about the strip and the modes behind it, so it draws the strip, which is
   // behind `ui.showTabs` now (design G8). `prefixes.test.tsx` holds the panel without it.
   fake.settings['ui.showTabs'] = true;
 });
@@ -90,11 +90,11 @@ function askIsShowing(): boolean {
 
 /** Enter Ask mode and put something in the composer, which is the tell-tale. */
 /**
- * Enter Ask, and put something in the composer — the tell-tale for every "the other keymap
+ * Enter Ask, and put something in the composer, the tell-tale for every "the other keymap
  * did nothing" assertion below.
  *
  * Through `surface:shown` rather than ⌘5, because that is the route the ⌥Space global
- * hotkey, the status item and the `ai.ask` verb's reveal all share — ⌘5 has tests of its own
+ * hotkey, the status item and the `ai.ask` verb's reveal all share: ⌘5 has tests of its own
  * in "the modes".
  */
 async function enterAskWithText(user: UserEvent, text = 'why is the sky blue'): Promise<void> {
@@ -106,7 +106,7 @@ async function enterAskWithText(user: UserEvent, text = 'why is the sky blue'): 
   expect(composer().value).toBe(text);
 }
 
-/** Answer the turn Ask sent last with `text`, then end it — the way Rust streams one. */
+/** Answer the turn Ask sent last with `text`, then end it, the way Rust streams one. */
 function answer(text: string): void {
   const sent = callsTo('ask_send').at(-1)!.args;
   const conversationId = String(sent.conversationId);
@@ -136,7 +136,7 @@ function claims(init: KeyboardEventInit): boolean {
 
 // ───────────────────────────────────────────────────────────────────────────
 describe('the modes', () => {
-  it('opens on All — one list, not four apps', async () => {
+  it('opens on All: one list, not four apps', async () => {
     // The default is the mixed single list. That is the redesign: "we should move to the
     // SINGLE tab approach discussed."
     await renderHub();
@@ -157,8 +157,8 @@ describe('the modes', () => {
 
   it('offers Ask as the fifth tab, at ⌘5, after a divider', async () => {
     // "cmd+5 should be where we put the AI pane, as right now it seems very disconnected from
-    // the rest of Dibs." Drawn whether or not Ask AI is on — "otherwise users don't know
-    // it's an option" — and after a divider, because the four before it are filters on one
+    // the rest of Dibs." Drawn whether or not Ask AI is on, "otherwise users don't know
+    // it's an option", and after a divider, because the four before it are filters on one
     // list and Ask is not.
     await renderHub();
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
@@ -236,7 +236,7 @@ describe('the modes', () => {
   });
 
   /**
-   * ⌘2 used to paste the second clip. It cannot do both — see `modes.ts` — and
+   * ⌘2 used to paste the second clip. It cannot do both, see `modes.ts`, and
    * the half that must not happen silently is the paste.
    */
   it('does not also paste the clip at that position', async () => {
@@ -289,7 +289,7 @@ describe('the modes', () => {
 
 // ───────────────────────────────────────────────────────────────────────────
 describe('the mode a hotkey asks for', () => {
-  it('follows surface:shown — ⌥Space asks for Ask', async () => {
+  it('follows surface:shown: ⌥Space asks for Ask', async () => {
     // Premise: a user who has turned Ask AI on (`ai.enabled` ships off).
     fake.settings['ai.enabled'] = true;
     await renderHub();
@@ -331,7 +331,7 @@ describe('going back to Ask', () => {
   /** The attached-context chip. Absent once the seeded clip is gone: the fake has no selection. */
   const chip = () => screen.queryByTitle('Show exactly what will be sent');
 
-  /** "Ask AI about this" on the first clip — the verb, which reveals Ask with the clip. */
+  /** "Ask AI about this" on the first clip, the verb, which reveals Ask with the clip. */
   async function askAboutFirstClip(user: UserEvent) {
     fake.actionResult = { type: 'reveal', view: 'ask' };
     await user.keyboard('{ArrowRight}');
@@ -359,7 +359,7 @@ describe('going back to Ask', () => {
 
   it('lets go of the clip when the window is hidden, so it is not attached hours later', async () => {
     // A clip handed over by "Ask AI about this" and never sent stayed attached across every
-    // hide, and Ask will not read the live selection over a subject the host settled — so
+    // hide, and Ask will not read the live selection over a subject the host settled, so
     // nothing ever replaced it, and it went out with whatever was asked next.
     const user = await renderHub();
     await askAboutFirstClip(user);
@@ -373,7 +373,7 @@ describe('going back to Ask', () => {
 
   it('by ⌘5 from Ask itself goes back to All, and keeps what Ask holds', async () => {
     // The active scope's own digit returns to All (design G8). Ask stays mounted with the clip
-    // it is about, and nothing is read again on the way out — or on the way back.
+    // it is about, and nothing is read again on the way out, or on the way back.
     const user = await renderHub();
     await askAboutFirstClip(user);
     const selections = callsTo('ask_selection').length;
@@ -421,7 +421,7 @@ describe('the selection Ask offers to attach', () => {
   //
   // From 0.3.0 the capture is the hub's: Rust reads the frontmost application's selection once per
   // opening of the panel, when the hub asks with `fresh: true` on `surface:shown`
-  // (`useSelection`), and the hub hands that capture to Ask. Ask reads none of its own — a read
+  // (`useSelection`), and the hub hands that capture to Ask. Ask reads none of its own, a read
   // of its own could reach Rust before the hub's and find nothing, or make two. So each test
   // below opens the panel as Rust does, with `surface:shown`.
   beforeEach(() => {
@@ -429,7 +429,7 @@ describe('the selection Ask offers to attach', () => {
     withAiProvider();
   });
 
-  /** The chip's count — what will be sent — or `null` when nothing is attached. */
+  /** The chip's count, what will be sent, or `null` when nothing is attached. */
   const attached = (): string | null =>
     document.querySelector('.ask-chip-count')?.textContent ?? null;
 
@@ -438,12 +438,12 @@ describe('the selection Ask offers to attach', () => {
     act(() => emitMock('surface:shown', { surface: 'clipboard' }));
   }
 
-  /** Every `ask_selection` that was not the hub's fresh one — Ask's, which there must not be. */
+  /** Every `ask_selection` that was not the hub's fresh one: Ask's, which there must not be. */
   const asksOwn = () => callsTo('ask_selection').filter((call) => call.args.fresh !== true);
 
   it('attaches the frontmost selection, as ask_selection sends it', async () => {
     // Ask once read `get_selected_text`'s bare string as an object with a `text` field, so the
-    // first real selection threw while the chip was being drawn — and with no error boundary
+    // first real selection threw while the chip was being drawn, and with no error boundary
     // above it, the whole window went blank. The capture is an object now; the fake builds it
     // from `fake.selectedText` with no application named.
     fake.selectedText = 'The selected paragraph.';
@@ -459,7 +459,7 @@ describe('the selection Ask offers to attach', () => {
   });
 
   it('shows the selection of this opening each time the Ask tab is entered, and a new one on the next', async () => {
-    // Ask stays mounted behind the other tabs, so entering it is not a mount — and the chip it
+    // Ask stays mounted behind the other tabs, so entering it is not a mount, and the chip it
     // drew the first time stayed attached to every question after it. Now the chip is this
     // opening's capture: the same while the panel is up, and the next opening's after a hide.
     fake.selectedText = 'alpha';
@@ -482,7 +482,7 @@ describe('the selection Ask offers to attach', () => {
 
   it('drops a selection that is gone when the window comes back on the Ask tab', async () => {
     // The privacy half. The hub is hidden and shown, not remounted, and Rust says
-    // `surface: 'clipboard'` on every show — so Ask's own `surface === 'ask'` listener never
+    // `surface: 'clipboard'` on every show, so Ask's own `surface === 'ask'` listener never
     // fired, and a paragraph selected hours ago went out with an unrelated question.
     fake.selectedText = 'yesterday’s contract clause';
     const user = await renderHub();
@@ -513,7 +513,7 @@ describe('the selection Ask offers to attach', () => {
 
   it('does not attach again a selection the user detached, until it changes', async () => {
     // Re-reading on every arrival re-attached what ⌘⇧↵ had just detached: detach, ⌘2, ⌘5,
-    // and the chip was back — attached — for the next ↵ to send.
+    // and the chip was back, attached, for the next ↵ to send.
     fake.selectedText = 'a private paragraph';
     const user = await renderHub();
     opening();
@@ -544,7 +544,7 @@ describe('the selection Ask offers to attach', () => {
 
   it('reads nothing while Ask is behind another tab', async () => {
     // A re-show onto Clips is not a reason for Ask to read the selection. From 0.3.0 the opening
-    // has exactly one read, and it is the hub's — `fresh: true`, which starts Rust's capture for
+    // has exactly one read, and it is the hub's: `fresh: true`, which starts Rust's capture for
     // the Selection row and for every reader after it (`useSelection`). Ask, out of sight, adds
     // none: its reads would be the ones without `fresh`.
     const user = await renderHub();
@@ -564,7 +564,7 @@ describe('the selection Ask offers to attach', () => {
 });
 
 describe('Ask AI switched on again from Settings', () => {
-  it('does not mount Ask behind another tab — only when Ask is shown', async () => {
+  it('does not mount Ask behind another tab, only when Ask is shown', async () => {
     // Before the tab, mounting only ever followed opening Ask. Turning the switch back on
     // from Settings while on Clips must not start reading the selection and the provider
     // catalogue behind the user's back.
@@ -601,7 +601,7 @@ describe('Ask AI about a clip longer than its preview', () => {
 
   it('says the attachment was cut short when the clip is longer than what the panel holds', async () => {
     // The verb hands Ask `previewText`, which Rust caps at 4 KiB (`PREVIEW_TEXT_MAX_BYTES`),
-    // and marked it `truncated: false` — so a 50 KB log went out as its first 4 KB under a chip
+    // and marked it `truncated: false`, so a 50 KB log went out as its first 4 KB under a chip
     // promising the whole thing.
     await askAbout(
       makeClip({
@@ -614,7 +614,7 @@ describe('Ask AI about a clip longer than its preview', () => {
     );
 
     expect(screen.getByText('truncated')).toBeInTheDocument();
-    // And the count is what is sent — not "4,096 of 4,096", a total the panel does not know.
+    // And the count is what is sent, not "4,096 of 4,096", a total the panel does not know.
     expect(document.querySelector('.ask-chip-count')?.textContent).toBe('4,096 characters');
   });
 
@@ -657,16 +657,16 @@ describe('before the settings have loaded', () => {
   });
 });
 
-describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
+describe('Ask, while Ask AI is switched off, as Dibs ships', () => {
   /**
    * `ai.enabled` is false, so Rust registers no ⌥Space, offers no `ai.ask`, builds no
-   * provider and reads no key. The tab is still there — a door nobody can see is a feature
-   * nobody has — and behind it is a card that says what Ask does and turns it on. The card
+   * provider and reads no key. The tab is still there, a door nobody can see is a feature
+   * nobody has, and behind it is a card that says what Ask does and turns it on. The card
    * is the whole of Ask while the switch is off: nothing behind it may reach for a provider,
    * the network or the Keychain.
    *
    * One read is allowed, and it is named rather than matched loosely: `ask_on_device_status`,
-   * which asks macOS whether Apple's on-device model is here and switched on — no provider, no
+   * which asks macOS whether Apple's on-device model is here and switched on, no provider, no
    * network, no key, and answered by Rust with Ask off by design. From 0.3.0 the card says how
    * Ask stands on this Mac (`AskOff`), and the hub takes Ask's one-time notice on a show.
    */
@@ -689,7 +689,7 @@ describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
     await user.keyboard('{Meta>}5{/Meta}');
 
     await waitFor(() => expect(currentMode()).toBe('ask'));
-    // What being off guarantees — no provider contacted, no key read — and no promise about what
+    // What being off guarantees, no provider contacted, no key read, and no promise about what
     // you copy, which sync, not this switch, decides (final hunt 040, upgrade #8). Waited for: the
     // card's words are drawn once Apple's model's state has answered (`AskOff`, after-0.5.1 item 8).
     await waitFor(() => expect(offCard()).toHaveTextContent(/no AI provider is contacted and no API key is read/i));
@@ -697,13 +697,13 @@ describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
     expect(tab('Ask')).toHaveAttribute('aria-selected', 'true');
     expect(askIsMounted()).toBe(false);
     expect(aiCalls()).toEqual([]);
-    // The keyboard lands on the card, not on its switch — see the next test for why.
+    // The keyboard lands on the card, not on its switch, see the next test for why.
     await waitFor(() => expect(document.activeElement).toBe(offCard()));
   });
 
   it('does not turn Ask AI on by a stray ↵ or space', async () => {
     // The mode survives a hide, so the next clipboard hotkey can open straight onto this
-    // card — and with the switch focused, the reflex ↵ that pastes, or the first space of a
+    // card, and with the switch focused, the reflex ↵ that pastes, or the first space of a
     // query, would press it. Turning on the one feature that sends things off the machine
     // must take a deliberate click (or ⇥ to the button, then ↵).
     const user = await renderHub();
@@ -767,9 +767,9 @@ describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
     await waitFor(() => expect(composer().value).toBe('what is a monad'));
   });
 
-  it('goes back to All on ⎋, like every other scope — and the next ⎋ hides the window', async () => {
+  it('goes back to All on ⎋, like every other scope, and the next ⎋ hides the window', async () => {
     // Ask's own keymap layers ⎋ (an overlay, a stream, the composer, then the chip), but the
-    // card has none of those layers — and with no Ask mounted there would otherwise be nothing
+    // card has none of those layers, and with no Ask mounted there would otherwise be nothing
     // at all listening for ⎋ in this tab.
     const user = await renderHub();
     await user.keyboard('{Meta>}5{/Meta}');
@@ -785,7 +785,7 @@ describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
 
   it('stays on the Ask tab, showing the card, when the switch is turned off', async () => {
     // Settings is a pane of this window, so the switch can be turned off with Ask underneath
-    // it. Ask is unmounted — nothing behind the card may stay subscribed to a provider — but
+    // it. Ask is unmounted, nothing behind the card may stay subscribed to a provider, but
     // the user is left where they were rather than thrown back to a list.
     fake.settings['ai.enabled'] = true;
     await renderHub();
@@ -809,16 +809,16 @@ describe('Ask, while Ask AI is switched off — as Dibs ships', () => {
  * - **This surface's own keymaps are unsubscribed**, from a single
  *   `addEventListener` whose handler is chosen by mode. Two of them cannot be
  *   live because there is only ever one subscription.
- * - **`AskSurface` unsubscribes its own**, whenever it is not frontmost — behind
+ * - **`AskSurface` unsubscribes its own**, whenever it is not frontmost, behind
  *   another tab, or under Settings or a footer sheet (`active`). It used to stay
  *   subscribed, and the hub claimed its chords by marking them `defaultPrevented`
- *   instead — which took ⌘C from the search field and from every Settings field
+ *   instead, which took ⌘C from the search field and from every Settings field
  *   while Ask was mounted. So the claims below are now *absent*: nothing is
  *   prevented, and the proof that Ask did nothing is its own state.
  */
 describe('one keymap at a time', () => {
   // Premise: a user who has turned Ask AI on. Every case here is about Ask being mounted,
-  // and with `ai.enabled` off — the shipped default — it never is.
+  // and with `ai.enabled` off, the shipped default, it never is.
   beforeEach(() => {
     fake.settings['ai.enabled'] = true;
   });
@@ -852,7 +852,7 @@ describe('one keymap at a time', () => {
     expect(document.querySelector('.dibs-hub-preview')).toBeNull();
   });
 
-  it('gives the clipboard keymap back — and only it — on the way out', async () => {
+  it('gives the clipboard keymap back, and only it, on the way out', async () => {
     const user = await renderHub();
     await enterAskWithText(user);
 
@@ -875,7 +875,7 @@ describe('one keymap at a time', () => {
 
   /**
    * ⌘N is the dangerous one: nothing in Clips mode claims it, so once it reached a
-   * hidden `AskSurface` and reset the conversation — no toast, no visible change, an
+   * hidden `AskSurface` and reset the conversation, no toast, no visible change, an
    * answer gone. Nothing claims it now either; Ask is simply not listening.
    */
   it('does not let ⌘N reset a hidden conversation', async () => {
@@ -896,12 +896,12 @@ describe('one keymap at a time', () => {
   /**
    * ⌘C, which was the ugly one.
    *
-   * A hidden Ask copies its last answer onto the clipboard on ⌘C — a real write,
-   * captured as a new clip — and its own guard only consults `window.getSelection()`,
+   * A hidden Ask copies its last answer onto the clipboard on ⌘C, a real write,
+   * captured as a new clip, and its own guard only consults `window.getSelection()`,
    * which never reports a selection inside an `<input>`. So the hub used to claim ⌘C
    * while Ask was mounted, and ⌘C in the search field copied nothing at all. Ask is
    * unsubscribed while hidden now: ⌘C is the field's, unclaimed, so the browser's own
-   * copy runs — and still nothing of Ask's is written.
+   * copy runs, and still nothing of Ask's is written.
    */
   it('leaves ⌘C to the search field while Ask is hidden, and copies no answer', async () => {
     const user = await renderHub();
@@ -939,7 +939,7 @@ describe('one keymap at a time', () => {
     await user.click(await screen.findByLabelText('Search settings'));
     const conversations = callsTo('list_conversations').length;
 
-    // Unclaimed — a Settings field's own ⌘C is the browser's copy — and Ask did nothing.
+    // Unclaimed, a Settings field's own ⌘C is the browser's copy, and Ask did nothing.
     expect(claims({ key: 'c', code: 'KeyC', metaKey: true })).toBe(false);
     expect(claims({ key: 'n', code: 'KeyN', metaKey: true })).toBe(false);
 
@@ -956,7 +956,7 @@ describe('one keymap at a time', () => {
     await screen.findByRole('dialog');
     const conversations = callsTo('list_conversations').length;
 
-    // Focus is not always inside the sheet — a click on its text leaves it on <body>, where
+    // Focus is not always inside the sheet, a click on its text leaves it on <body>, where
     // the sheet's own `stopPropagation` cannot reach.
     (document.activeElement as HTMLElement | null)?.blur();
     expect(claims({ key: 'n', code: 'KeyN', metaKey: true })).toBe(false);
@@ -1002,7 +1002,7 @@ describe('one keymap at a time', () => {
     expect(composer().value).toBe('why is the sky blue');
   });
 
-  // A mode chord must not be a way out of a modal either — and a modal left
+  // A mode chord must not be a way out of a modal either, and a modal left
   // behind by one would hold the keyboard with nothing on screen to type into.
   it('suspends the mode chords while the ⌘K overlay owns the keyboard', async () => {
     const user = await renderHub();
@@ -1014,7 +1014,7 @@ describe('one keymap at a time', () => {
     expect(document.querySelector('.dibs-actions-root[data-variant="overlay"]')).not.toBeNull();
   });
 
-  // ⌥Space can arrive while a sheet is up, and that request wins — so the sheet
+  // ⌥Space can arrive while a sheet is up, and that request wins, so the sheet
   // has to go, rather than stay set and keep the mode keymap unsubscribed.
   it('closes anything modal when a hotkey changes the mode', async () => {
     const user = await renderHub();
@@ -1035,7 +1035,7 @@ describe('one keymap at a time', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────────────
-/** Ask, the way Rust asks for it — no chord, because Ask is not a scope. */
+/** Ask, the way Rust asks for it, no chord, because Ask is not a scope. */
 function showAsk(): void {
   act(() => {
     emitMock('surface:shown', { surface: 'clipboard', mode: 'ask' });
@@ -1050,7 +1050,7 @@ describe('Ask mode', () => {
 
   /**
    * Ask's first paint costs four IPC calls. A user who only pastes clips should
-   * not pay them, so it is mounted on first use — which is also why the gate above
+   * not pay them, so it is mounted on first use, which is also why the gate above
    * costs nothing until Ask has been opened once.
    */
   it('is not mounted until it is first shown', async () => {
@@ -1099,7 +1099,7 @@ describe('Ask mode', () => {
   });
 
   it('gives the composer the keyboard back when Settings closes over Ask', async () => {
-    // Closing Settings focused the search field — which Ask does not render — so focus fell to
+    // Closing Settings focused the search field, which Ask does not render, so focus fell to
     // <body> and the next keystroke went nowhere.
     const user = await renderHub();
     showAsk();
@@ -1127,7 +1127,7 @@ describe('Ask mode', () => {
   });
 
   it('leaves the keyboard in Settings when the window is shown again under it', async () => {
-    // A re-show refocused the mode's own field — under the Settings pane still on screen, so
+    // A re-show refocused the mode's own field, under the Settings pane still on screen, so
     // what the user typed next went into a search box they could not see.
     const user = await renderHub();
     await user.keyboard('{Meta>},{/Meta}');
@@ -1164,8 +1164,8 @@ describe('Apps mode', () => {
   }
 
   /**
-   * This used to assert the opposite — *"asks for nothing until something is typed"*,
-   * with `Type to find an application` on screen and zero calls — and the user said
+   * This used to assert the opposite, *"asks for nothing until something is typed"*,
+   * with `Type to find an application` on screen and zero calls, and the user said
    * so: "the launcher panel should show all the applications and then when you search
    * it should filter them instead of showing nothing first."
    *
@@ -1191,7 +1191,7 @@ describe('Apps mode', () => {
     await user.type(searchField(), 'sl');
     await waitFor(() => expect(appRows()).toHaveLength(1));
     expect(appRows()[0]).toHaveTextContent('Slack');
-    // An action is not an application, and `source` — not the id prefix — is what
+    // An action is not an application, and `source`, not the id prefix, is what
     // tells them apart (`appsOnly`).
     expect(screen.queryByText('UPPERCASE')).toBeNull();
     // The commands are still a ranked call per settled keystroke, and it is now
@@ -1209,7 +1209,7 @@ describe('Apps mode', () => {
     const user = await renderHub();
     await enterApps(user);
 
-    // Two hits: Safari and Slack. The second one is the point — ↵ has to launch
+    // Two hits: Safari and Slack. The second one is the point: ↵ has to launch
     // what the cursor is on, not the best match.
     await user.type(searchField(), 'a');
     await waitFor(() => expect(appRows()).toHaveLength(2));
@@ -1238,13 +1238,13 @@ describe('Apps mode', () => {
    * `list_apps`, not `list_actions`, and the swap is the point. The Launcher's own
    * backend call is the browse; a broken `list_actions` now costs this mode its
    * command rows and nothing else, and is already reported in the backend's own words
-   * by the surface it belongs to — the ⌘K panel (`ClipboardSurface.test.tsx`, "opens
+   * by the surface it belongs to, the ⌘K panel (`ClipboardSurface.test.tsx`, "opens
    * and stays usable when the action registry command is missing"). Reporting it here
    * as well would put a message about verbs over a list of applications that works.
    *
    * Failed before the surface is **rendered**, not merely before ⌘3. The hub opens in
    * ⌘1, which also draws application rows, so the browse has already happened by the
-   * time ⌘3 is pressed — and `useLauncher`'s fetch keys on "a mode that shows
+   * time ⌘3 is pressed, and `useLauncher`'s fetch keys on "a mode that shows
    * applications", which All and Launcher both are. Switching between them is not a
    * refetch, which is the right behaviour and was found by this test failing.
    */
@@ -1267,14 +1267,14 @@ describe('Apps mode', () => {
   });
 
   /**
-   * The query does **not** carry over. It used to, and the argument for that was real —
+   * The query does **not** carry over. It used to, and the argument for that was real,
    * typing `sla` and pressing ⌘2 finds Slack, which is what Spotlight's scope bar does
    * with the text you have already typed. It was still the wrong default:
    *
    * > "as i switch between Clips, Apps and Notes, the search field at the top should
    * > clear, obviously"
    *
-   * The common case is not re-scoping one query, it is going somewhere else — and a
+   * The common case is not re-scoping one query, it is going somewhere else, and a
    * stale filter makes the new mode look empty, which reads as "Notes is broken" rather
    * than "there is a filter on". One field is still one field; it just starts blank.
    */
@@ -1286,7 +1286,7 @@ describe('Apps mode', () => {
     expect(searchField().value).toBe('');
     // And nothing is being filtered by it. The proof of that used to be an empty list,
     // which was only proof while an empty query meant an empty list; now it is the
-    // *whole* list — three applications, not the one `sla` would have left.
+    // *whole* list, three applications, not the one `sla` would have left.
     await waitFor(() => expect(appRows()).toHaveLength(3));
   });
 
@@ -1297,7 +1297,7 @@ describe('Apps mode', () => {
 
     // No clip is reachable: `*ByRole` skips what is hidden from the accessibility
     // tree, which is exactly what a user (and a screen reader) can get at. The rows
-    // that *are* reachable are the Launcher's — asserted by name, because "there are
+    // that *are* reachable are the Launcher's, asserted by name, because "there are
     // three options" stopped distinguishing the two lists the moment Apps mode had
     // rows of its own with nothing typed.
     expect(screen.queryByRole('listbox', { name: 'Clipboard history' })).toBeNull();
@@ -1334,18 +1334,18 @@ describe('the app-level chords', () => {
     fake.settings['ai.enabled'] = true;
     await renderHub();
     // From Ask, which is the hardest case: it brings its own document keymap, so a chord
-    // that works here works everywhere. No chord to get in — Ask is a verb now.
+    // that works here works everywhere. No chord to get in: Ask is a verb now.
     act(() => {
       emitMock('surface:shown', { surface: 'clipboard', mode: 'ask' });
     });
     await screen.findByLabelText('Ask AI');
 
     // ⌘, opens the Settings *pane* in this window. Asserted from Ask mode, because
-    // "from every mode" is the claim — the pane belongs to the hub, not to a mode.
+    // "from every mode" is the claim, the pane belongs to the hub, not to a mode.
     fireEvent.keyDown(document.body, { key: ',', code: 'Comma', metaKey: true });
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
 
-    // Out again, so ⌘Q is tested against the hub rather than against the pane —
+    // Out again, so ⌘Q is tested against the hub rather than against the pane:
     // `modalOpen` suspends the app chords while a pane is up, deliberately.
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
     await waitFor(() =>
@@ -1374,7 +1374,7 @@ describe('the app-level chords', () => {
 /**
  * ⎋ inside Settings › Ask's provider list belongs to what is open there.
  *
- * The hub takes ⎋ on the document's capture phase to close Settings — so a key field or a
+ * The hub takes ⎋ on the document's capture phase to close Settings, so a key field or a
  * "Remove the key?" confirmation that waited for its own ⎋ in the bubble phase never saw one,
  * and the press meant to close the field closed the whole pane. Only the real hub shows it:
  * the provider list on its own has no capture listener above it.
@@ -1382,7 +1382,7 @@ describe('the app-level chords', () => {
 describe('Settings › Ask’s About me', () => {
   /**
    * A multi-line field in a window full of keymaps: ↵ is a new line in it and ⌘↵ is the field's,
-   * so nothing above it — the hub's capture listener, a mode keymap, Ask's — may claim either.
+   * so nothing above it, the hub's capture listener, a mode keymap, Ask's, may claim either.
    */
   it('keeps ↵ and ⌘↵ for the field, with Settings open over the panel', async () => {
     fake.settings['ai.enabled'] = true;
@@ -1414,7 +1414,7 @@ describe('⎋ in Settings › Ask’s provider list', () => {
   async function openAskSettings(): Promise<UserEvent> {
     fake.settings['ai.enabled'] = true;
     withAiProvider();
-    // Module state, by design shared by every surface in the window — and so by every test in
+    // Module state, by design shared by every surface in the window, and so by every test in
     // this file: one that read an empty catalogue earlier would otherwise be served it here.
     invalidateProviderCatalogue();
     const user = await renderHub();
@@ -1459,7 +1459,7 @@ describe('⎋ in Settings › Ask’s provider list', () => {
 
 describe('the first-run Tour', () => {
   /**
-   * Setup asked for the Tour by emitting `surface:shown` with `pane: "tour"` — before this page
+   * Setup asked for the Tour by emitting `surface:shown` with `pane: "tour"`, before this page
    * had subscribed to anything, so the event reached no listener. And the flag that decides it
    * was spent at the same moment, so the Tour never opened on any launch. Rust holds the pane
    * now, and the window asks for it once it is mounted.

@@ -1,11 +1,11 @@
 /**
- * Where boards go in the field (design §3.5) — pure, so the order is a test.
+ * Where boards go in the field (design §3.5), pure, so the order is a test.
  *
- * - **`@boards`** with no board open: the boards, in the user's order, narrowed by the text — and
+ * - **`@boards`** with no board open: the boards, in the user's order, narrowed by the text, and
  *   the offer to make one last: "New board…" with nothing typed, "New board 'Recipes'" when the
  *   text names no board.
  * - **A board open** (`@boards › Acme`): its clips, in the board's order, narrowed by the text with
- *   the user's search mode — clip rows like any other, so every clip key works on them. An empty
+ *   the user's search mode, clip rows like any other, so every clip key works on them. An empty
  *   board says how to fill it; a narrowing that finds nothing says so.
  * - **In All**: a Boards section after Notes when a board's name has a word starting with what was
  *   typed (two characters or more), at most three. A board's name is never in its clips' search
@@ -27,7 +27,7 @@ export type BoardRowData =
   /** Inside an empty board: how to fill it. */
   | { readonly kind: 'empty'; readonly board: BoardSummary }
   /**
-   * Inside a board, nothing matched the text — or, in regex mode, the text is not a pattern, and
+   * Inside a board, nothing matched the text, or, in regex mode, the text is not a pattern, and
    * `error` says why (`search.ts`'s sentence, as the clip list shows it).
    */
   | { readonly kind: 'none'; readonly board: BoardSummary; readonly text: string; readonly error?: string };
@@ -45,7 +45,7 @@ export function boardRow(board: BoardSummary): BoardRowItem {
   return { type: 'board', id: `board:${board.id}`, board: { kind: 'board', board } };
 }
 
-/** A board's name as Rust folds it — `store::boards::fold_name`, which `nameFold.ts` mirrors. */
+/** A board's name as Rust folds it: `store::boards::fold_name`, which `nameFold.ts` mirrors. */
 export function foldBoardName(name: string): string {
   return foldText(wordsRust(name));
 }
@@ -102,7 +102,7 @@ export function boardClipSections(
 }
 
 /**
- * The clips `text` matches, by preview or by name, with spans — dropped when neither matches, since
+ * The clips `text` matches, by preview or by name, with spans, dropped when neither matches, since
  * a board's clips are matched here and nowhere else (Rust's search does not know boards).
  */
 export function narrow(clips: readonly Clip[], text: string, mode: SearchMode): RankedClip[] {
@@ -129,7 +129,7 @@ export function boardsInAll(boards: readonly BoardSummary[], query: string): Sec
   return rows.length === 0 ? null : { id: 'boards', title: 'Boards', rows };
 }
 
-/** `sections`, with All's Boards section after Notes — or the vault, or the clips — and never on the Help sheet. */
+/** `sections`, with All's Boards section after Notes, or the vault, or the clips, and never on the Help sheet. */
 export function placeBoards<S extends { readonly id: string }>(sections: readonly S[], boards: S | null): S[] {
   const out = [...sections];
   if (boards === null || out.some((section) => section.id === 'help')) return out;

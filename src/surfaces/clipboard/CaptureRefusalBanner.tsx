@@ -4,7 +4,7 @@
  * ## Why a banner
  *
  * TKT-057: a copy larger than `clipboard.maxTotalBytes` used to be stored and then deleted by
- * the eviction pass its own capture triggered — after that pass had deleted every other
+ * the eviction pass its own capture triggered, after that pass had deleted every other
  * unpinned clip trying to make room. The row appeared and vanished, nothing was said, and the
  * only remedy left was to set the budget to 0. `capture/limits.rs` now refuses such a copy
  * before anything is touched, and that is only an improvement if the user hears about it: a

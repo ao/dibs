@@ -1,11 +1,11 @@
 /**
  * The scope chip: which kind of thing the field is searching, at its left, with an icon and a
- * label — Clips, Apps, Notes, Ask, Vault or Dibs (`prefix.ts`).
+ * label: Clips, Apps, Notes, Ask, Vault or Dibs (`prefix.ts`).
  *
  * It replaced the tab strip as the thing that says where you are (`ModeTabs` is behind
  * `ui.showTabs` now). The strip said it by highlighting one of five buttons; the chip says it
  * inside the field the keystrokes go to, which is where the eye already is, and it is absent in
- * All — the field with no chip *is* everything.
+ * All, the field with no chip *is* everything.
  *
  * A button, but out of the ⇥ order like the tabs were (⇥ is `hotkey.stack.mark`): a click drops
  * the chip, as ⌘1 and Esc in the empty field do.
@@ -16,7 +16,7 @@ export interface ScopeChipProps {
   readonly scope: ChipScope;
   /** Drop the chip: back to All, keeping the text. */
   readonly onClear: () => void;
-  /** Another word for the label — the Shell chip says "Name" while a command is being named. */
+  /** Another word for the label, the Shell chip says "Name" while a command is being named. */
   readonly label?: string;
 }
 
@@ -119,7 +119,7 @@ const ICONS: Readonly<Record<ChipScope, React.ReactNode>> = {
       <path d="M1.5 5h9M5 5v5.5" {...stroke} />
     </>
   ),
-  // A semicolon in a box — the snippets' door (`snippets/`).
+  // A semicolon in a box, the snippets' door (`snippets/`).
   snippets: (
     <>
       <rect x="1.5" y="1.5" width="9" height="9" rx="1.6" {...stroke} />

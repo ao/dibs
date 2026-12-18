@@ -112,7 +112,7 @@ describe('boards in All', () => {
     expect(boardsInAll(many, 'wo')?.rows).toHaveLength(3);
   });
 
-  it('go after Notes — or the vault, or the clips — and never onto the Help sheet', () => {
+  it('go after Notes, or the vault, or the clips, and never onto the Help sheet', () => {
     const s = (...names: string[]) => names.map((id) => ({ id }));
     const boards = { id: 'boards' };
     expect(placeBoards(s('clips', 'notes', 'apps', 'ask'), boards).map((x) => x.id)).toEqual(['clips', 'notes', 'boards', 'apps', 'ask']);
@@ -142,7 +142,7 @@ describe('Erase everything erases the boards and the snippets (owner ruling 3, 2
 });
 
 describe('Erase everything erases Ask’s conversations (the owner’s decision, 2026-11-05)', () => {
-  it('the constant is the owner’s, and the sheet says so — of this Mac’s, which are the only ones it erases', () => {
+  it('the constant is the owner’s, and the sheet says so, of this Mac’s, which are the only ones it erases', () => {
     // The bug hunt (F2-3) made the sheet say they were kept; the owner reversed the erase, not the copy.
     expect(ERASE_EVERYTHING_ERASES_CONVERSATIONS).toBe(true);
     expect(eraseEverythingKeeps()).toBe('Notes are kept; boards and snippets are erased too. Ask’s conversations on this Mac are erased as well.');
@@ -151,7 +151,7 @@ describe('Erase everything erases Ask’s conversations (the owner’s decision,
 });
 
 describe('a regex that is not a pattern, inside a board (bug hunt 040, nit)', () => {
-  it('says so — the clip list’s sentence — rather than "Nothing on Acme"', () => {
+  it('says so, the clip list’s sentence, rather than "Nothing on Acme"', () => {
     const acme = board('Acme', { clipCount: 1 });
     const [section] = boardClipSections(acme, [makeClip({ id: 'one', previewText: 'first clip' })], '(unclosed', 'regex');
     const row = section!.rows[0]!;

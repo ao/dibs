@@ -1,5 +1,5 @@
 /**
- * ↵ acts on the list the typed text settles to — never on a command a System Settings reply still
+ * ↵ acts on the list the typed text settles to, never on a command a System Settings reply still
  * on its way would have put below a pane (re-check UI #2), and never twice (#11).
  *
  * The race, as the re-check measured it: `displa` shows Displays first; `y` and ↵ inside the
@@ -47,11 +47,11 @@ function selectedRow(): HTMLElement {
   return found;
 }
 
-/** Long enough for every source that is not held to have answered — never an assertion's bound. */
+/** Long enough for every source that is not held to have answered, never an assertion's bound. */
 const settle = () => act(() => new Promise((r) => setTimeout(r, 200)));
 
 describe('↵ before the System Settings reply lands', () => {
-  it('display, then y↵ inside the debounce, opens Displays — never Sleep Displays', async () => {
+  it('display, then y↵ inside the debounce, opens Displays, never Sleep Displays', async () => {
     fake.actions = [SLEEP_DISPLAYS];
     const user = await renderHub();
     await user.type(searchField(), 'displa');
@@ -100,7 +100,7 @@ describe('↵ before the System Settings reply lands', () => {
     // The pane search is held only once 'display' has been asked and answered: 'd' already puts
     // Displays under the cursor, and where a loaded runner let 'd' settle first, the hold caught
     // the whole word's own search, so the cursor moved on 'd''s list with the typed text's
-    // answers still to come — the race the tests above are about, not this one (forced in the
+    // answers still to come, the race the tests above are about, not this one (forced in the
     // follow-up to the 0.5.1 release gate's record-step failures, 2026-12-10).
     await waitFor(() => expect(callsTo('settings_panes_search').at(-1)?.args.query).toBe('display'));
     await settle();
@@ -129,7 +129,7 @@ describe('↵ before the System Settings reply lands', () => {
 });
 
 describe('a command runs once, and says what it did', () => {
-  it('a second ↵ while a command is still running sends nothing more — Toggle Bluetooth included', async () => {
+  it('a second ↵ while a command is still running sends nothing more: Toggle Bluetooth included', async () => {
     fake.settings = { ...defaultFakeSettings(), 'launcher.systemSettings': false };
     fake.actions = [TOGGLE_BLUETOOTH];
     fake.actionResult = { type: 'toast', message: 'Bluetooth off.', variant: 'info' } as never;
@@ -169,7 +169,7 @@ describe('a Finder window and a pane of the same name', () => {
     expect(selectedRow()).toHaveTextContent('Network');
   });
 
-  it('but an application of the same name as a pane keeps its place — Passwords, Siri, Time Machine', async () => {
+  it('but an application of the same name as a pane keeps its place: Passwords, Siri, Time Machine', async () => {
     fake.apps = [{ id: 'app.network', title: 'Network', icon: 'app', source: 'discovered', keywords: [] } as never];
     const user = await renderHub();
     await user.type(searchField(), 'network');

@@ -1,8 +1,8 @@
 /**
  * The row bodies for what the field's prefixes and chips add to All: a file (`/`, `~`), one of
  * Dibs's own commands (the Dibs chip), a prefix row of the `?` (Help) sheet, a scope word `@` offers, and
- * the empty-scope line. Same shape as an application or command row — a glyph, a title, and one
- * muted fact — because to a user they are the same kind of thing: something to choose.
+ * the empty-scope line. Same shape as an application or command row, a glyph, a title, and one
+ * muted fact, because to a user they are the same kind of thing: something to choose.
  */
 import type { FileHit } from '@dibs/api';
 import type { DibsCommand } from './dibsCommands';
@@ -85,7 +85,7 @@ export function ScopeEmptyRowBody({ empty }: { readonly empty: { readonly scope:
 }
 
 /**
- * The same line where a scope draws its own list — Clips, Apps, Notes — with "search everything
+ * The same line where a scope draws its own list, Clips, Apps, Notes, with "search everything
  * (⌘1)" as a button, which ↵ presses too (the scope's keymap).
  */
 export function ScopeEmptyLine({

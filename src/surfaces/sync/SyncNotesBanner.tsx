@@ -1,12 +1,12 @@
 /**
  * Above the list: a sync problem with its remedy, why sync is not running when that needs the
  * user (the Keychain refused the key, another Mac's code is needed), a Mac that has just joined,
- * and the notes the merge leaves — an ⌥-letter that moved to another clip, history erased on
+ * and the notes the merge leaves, an ⌥-letter that moved to another clip, history erased on
  * another Mac. Each note is shown until dismissed, once.
  *
  * AGENTS.md §1.1: a failure the user can act on reaches the screen, not the log. The footer's word
  * says that something is wrong; this says what, and opens the page that fixes it. A change that
- * only waits here — for room on a full board, for a name — is said as information, never as a
+ * only waits here, for room on a full board, for a name, is said as information, never as a
  * problem (s4-recheck b).
  *
  * "When the second Mac joins, both Macs say so" (the owner's ruling 1): the Macs this one has
@@ -80,15 +80,15 @@ export function SyncNotesBanner({ onOpenSync }: SyncNotesBannerProps) {
   const [forgetting, setForgetting] = useState<string | null>(null);
   // A retirement read here, put away with OK for this session (the final round's L12).
   const [retiredSeen, setRetiredSeen] = useState(false);
-  // Try again: one at a time with Settings' own (`flights.ts`), and a refusal — "Still not sent: …"
-  // (L17, L19) — said under the banner that was pressed.
+  // Try again: one at a time with Settings' own (`flights.ts`), and a refusal, "Still not sent: …"
+  // (L17, L19), said under the banner that was pressed.
   const retrying = useFlight(retryEraseFlight);
   // Why the last Try again or Forget was refused, until dismissed or tried again.
   const [refusal, setRefusal] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   if (status === null) return null;
-  // Another Mac ended the synced copy, so this one stopped — sync is off now, so the footer is
+  // Another Mac ended the synced copy, so this one stopped, sync is off now, so the footer is
   // silent; the banner says who, and after "A Mac was lost…" which code to type (L12).
   const retired = !retiredSeen && status.state !== 'problem' && status.problems.some((p) => p.kind === 'retired');
   const real = realProblems(status);
@@ -112,7 +112,7 @@ export function SyncNotesBanner({ onOpenSync }: SyncNotesBannerProps) {
     syncDismissNote(id).catch(() => {});
   };
   // Try again and Forget: one at a time (a second press while the first is answered sends
-  // nothing), and a refusal is said here, under the banner that was pressed — not only in
+  // nothing), and a refusal is said here, under the banner that was pressed, not only in
   // Settings, which the user is not looking at (AGENTS.md §1.1; rc-int, the final hunt's #16).
   const oneAtATime = (send: () => Promise<SyncStatusView>) => {
     if (sending.current) return;

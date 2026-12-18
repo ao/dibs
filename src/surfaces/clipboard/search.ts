@@ -4,7 +4,7 @@
  *
  * Why this lives in the UI at all. `list_clips` narrows; it does not return
  * spans, and the frozen `Clip` contract has no field for them. So the surface
- * recomputes the match over `previewText` for the rows it is about to draw —
+ * recomputes the match over `previewText` for the rows it is about to draw,
  * cheap, and it keeps the highlight guaranteed-consistent with what the user
  * typed rather than trusting a second implementation to agree.
  *
@@ -13,7 +13,7 @@
  * Spans are UTF-16 code-unit offsets, because that is what `String.slice`
  * takes and the renderer has to slice. Real clipboard content is full of
  * astral-plane characters (the emoji fixture), so every matcher runs its
- * output through `expandToWholeCodePoints` — a span boundary is never allowed
+ * output through `expandToWholeCodePoints`, a span boundary is never allowed
  * to fall between a surrogate pair, which is how you get U+FFFD confetti in a
  * clipboard manager.
  *
@@ -74,7 +74,7 @@ const REGEX_BASE = 500;
  *
  * A handful of code points lowercase to a different length (`İ` → `i̇`).
  * `toLowerCase()` on the whole string would therefore desynchronise every
- * index after such a character from the original — so those code points are
+ * index after such a character from the original, so those code points are
  * left in their original case instead. They then simply fail to match
  * case-insensitively, which is a far smaller bug than a shifted highlight.
  */

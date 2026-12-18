@@ -7,7 +7,7 @@
  *
  * ## The note is the note
  *
- * The body is `NoteEditor` — the Notes editor, unchanged: the same autosave, undo, find, ⌘L and
+ * The body is `NoteEditor`: the Notes editor, unchanged: the same autosave, undo, find, ⌘L and
  * clickable `- [ ]` checkboxes in the read view (⌘E). Its saves go through `update_note`, the path
  * every note edit takes, and nothing of the note is stored anywhere else. What this file adds is
  * the window's chrome, and three rules the panel never needed:
@@ -20,12 +20,12 @@
  *    menu bar a moment after typing keeps the words; ⌘Q here and every close save first and go
  *    only when the save has answered.
  * 3. **A copy from a sticky is not a clip.** The note is already in Dibs; ⌘C and ⌘X here put the
- *    text on the pasteboard as Dibs's own write (`copy_text`), which capture skips — so a
+ *    text on the pasteboard as Dibs's own write (`copy_text`), which capture skips, so a
  *    reminder copied out of its sticky does not land in the history a second time.
  *
  * ## Keys
  *
- * The editor's keys are the editor's. The header's buttons are buttons. ⌘W closes (un-sticks —
+ * The editor's keys are the editor's. The header's buttons are buttons. ⌘W closes (un-sticks,
  * the note stays in Notes) and ⌘Q quits, both after the save. ⎋ and ⌘↵, which leave the editor in
  * the panel, here only put the keyboard down: a sticky stays on screen, which is its point.
  * Deleting the note (⌘⌫ in the editor) asks first, because a note's delete cannot be undone.
@@ -35,7 +35,7 @@
  * The hub never opens a stickied note in a second editor (`hubHooks.ts`), but Ask's "append to a
  * note" writes one directly, and another Mac's edit arrives through sync. So when the window comes
  * back to the front the note is read again, and if it changed and nothing has been touched here
- * since, the editor reopens on the new text — the text a keystroke here would otherwise have
+ * since, the editor reopens on the new text, the text a keystroke here would otherwise have
  * written over. A synced change says so at once (`NOTE_CHANGED`), and a synced delete closes the
  * sticky as a delete here does (`stickies::commands::notes_synced`). And every save is over the
  * copy the editor started from (`update_note`'s compare-and-set): one that another writer
@@ -93,7 +93,7 @@ function message(err: unknown): string {
  * ⌘ and `letter` and nothing else, as macOS's key equivalents read it: **by the character**, so
  * AZERTY's ⌘Z (`code: 'KeyW'`) is undo and not a close, and its ⌘A (`'KeyQ'`) is select-all and
  * not a quit; **by the position only where the layout has no Latin letters** (Russian, Greek…),
- * where the character never matches — `isUndoChord`'s rule (`clipboard/undoDelete.ts`).
+ * where the character never matches: `isUndoChord`'s rule (`clipboard/undoDelete.ts`).
  */
 function isCommandLetter(event: KeyboardEvent, letter: 'w' | 'q'): boolean {
   if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return false;
@@ -127,7 +127,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
   /**
    * Whether the editor holds words not yet written (`NoteEditor`'s `pendingRef`): typing the
    * autosave has not sent, a save still with Rust, a refused save on screen. Nothing reopens the
-   * editor over them — not the window coming to the front, not a sync from another Mac (the
+   * editor over them, not the window coming to the front, not a sync from another Mac (the
    * re-check of st040, PROBE-1).
    */
   const pendingRef = useRef<(() => boolean) | null>(null);
@@ -140,17 +140,17 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
   const [gone, setGone] = useState<GoneReason | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
-  /** The layout as last applied here — what the next switch is computed from. */
+  /** The layout as last applied here, what the next switch is computed from. */
   const layoutRef = useRef<StickyLayout | null>(null);
   /** A close or a delete is under way: a second press must not run it twice. */
   const leavingRef = useRef(false);
-  /** Whether the note was empty when this sticky loaded — which view the editor opens on. */
+  /** Whether the note was empty when this sticky loaded, which view the editor opens on. */
   const loadedEmptyRef = useRef(true);
   /** The note's `updatedAt` as this sticky last read or wrote it. */
   const knownRef = useRef('');
   /**
    * A key or an edit here since the window came to the front: a reread must not replace it. Not a
-   * bare click — the click that brings a sticky forward reaches the page after its `focus`, and
+   * bare click, the click that brings a sticky forward reaches the page after its `focus`, and
    * counting it cancelled the very reread that `focus` started.
    */
   const touchedRef = useRef(false);
@@ -269,7 +269,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     };
   }, [noteId]);
 
-  // This note was deleted — here, on another Mac, or by the Undo of "Make a sticky" — and the
+  // This note was deleted, here, on another Mac, or by the Undo of "Make a sticky", and the
   // user is quitting, or taking a made sticky back: the page is asked before the window goes
   // (`commands::NOTE_GONE`, `QUIT_REQUESTED`, `UNDO_REQUESTED`; the re-check of st040, #2 #3 #7).
   useLayoutEffect(() => {
@@ -305,7 +305,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
 
   /**
    * The note is gone. Holding nothing, the sticky closes; holding typing it could not write, it
-   * stays and says so, with "Keep as a new note" and "Close" (`GoneBar`) — what was typed here is
+   * stays and says so, with "Keep as a new note" and "Close" (`GoneBar`), what was typed here is
    * only here now.
    */
   const noteGoneRef = useRef((_reason: GoneReason) => {});
@@ -323,7 +323,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     );
   };
 
-  /** The user is quitting: write what is held, and answer — a refusal keeps Dibs running. */
+  /** The user is quitting: write what is held, and answer, a refusal keeps Dibs running. */
   const quitAskedRef = useRef((_request: number) => {});
   quitAskedRef.current = (request) => {
     // Its note gone, what this sticky holds can be written nowhere: the quit waits for the user's
@@ -352,7 +352,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
       .catch(() => {});
   };
 
-  /** A clip pasted from the hub: in where the caret is — unfolded first, so it is seen going in. */
+  /** A clip pasted from the hub: in where the caret is, unfolded first, so it is seen going in. */
   const insertAskedRef = useRef((_text: string) => {});
   insertAskedRef.current = (text) => {
     if (gone !== null) return;
@@ -386,7 +386,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
   }, [noteId]);
 
   // The window losing the keyboard: say so to the stylesheet (see-through), and write what is
-  // pending — the user is about to be somewhere else, perhaps the menu bar's Quit.
+  // pending, the user is about to be somewhere else, perhaps the menu bar's Quit.
   useLayoutEffect(() => {
     const onFocus = () => {
       setFocused(true);
@@ -427,8 +427,8 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
 
   /**
    * Another Mac changed this note (sync). A sticky sits on screen for days, so this is how it
-   * keeps up: write what is pending first — over the copy it started from, so typing here that
-   * the other Mac's edit overtook is refused and said on the editor, never written over it — then
+   * keeps up: write what is pending first, over the copy it started from, so typing here that
+   * the other Mac's edit overtook is refused and said on the editor, never written over it, then
    * read the note again and show it, unless something was typed meanwhile.
    */
   const syncedRef = useRef(() => {});
@@ -438,7 +438,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     const saving = flushRef.current?.() ?? Promise.resolve(null);
     void saving
       .then((unsaved) => {
-        // Not written — a race the editor is showing, or a failed save it has said: nothing here
+        // Not written: a race the editor is showing, or a failed save it has said: nothing here
         // may replace that typing.
         if (unsaved !== null) return;
         return getNote(noteId).then((fresh) => {
@@ -464,7 +464,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
       .catch(() => {});
   };
 
-  /** ⌘Q: save, then quit — the hub's order, from here. */
+  /** ⌘Q: save, then quit, the hub's order, from here. */
   const quitRef = useRef(() => {});
   quitRef.current = () => {
     const saving = flushRef.current?.() ?? Promise.resolve(null);
@@ -532,7 +532,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
     apply({ collapsed: !layout.collapsed });
   }, [apply]);
 
-  /** A double-click on the header's own surface folds it — Apple's Stickies' gesture. */
+  /** A double-click on the header's own surface folds it: Apple's Stickies' gesture. */
   const onHeaderMouseUp = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       // On mouse-up, as Tauri's drag region detects its own double-click on macOS: the first
@@ -573,7 +573,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
   );
 
   /**
-   * The copy the editor now stands on — a save of its own, or the other change "Use the other"
+   * The copy the editor now stands on, a save of its own, or the other change "Use the other"
    * took. What a reread compares with: left behind, the editor's own copy read as a change from
    * somewhere else, and reopened the editor over it, losing ⌘Z (the re-check, PROBE-2).
    */
@@ -616,7 +616,7 @@ export function StickySurface({ noteId = stickyNoteId() }: { readonly noteId?: s
   }, [noteId]);
 
   /**
-   * ⌘C and ⌘X: the selection, as Dibs's own write — never recorded as a clip (see the header).
+   * ⌘C and ⌘X: the selection, as Dibs's own write, never recorded as a clip (see the header).
    * The cut's deletion goes through the field's own input event, so the editor's undo has it.
    */
   const onCopyOrCut = useCallback((event: React.ClipboardEvent<HTMLDivElement>) => {
@@ -858,7 +858,7 @@ function StickyMenu({
 
 /**
  * The note went while this sticky held typing it could not write: say so, and offer the two ways
- * out. Not a dialog — the typing stays on screen to read and copy.
+ * out. Not a dialog, the typing stays on screen to read and copy.
  */
 function GoneBar({
   name,

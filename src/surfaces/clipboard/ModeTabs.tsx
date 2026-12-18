@@ -8,8 +8,8 @@
  * other three narrow it. See `modes.ts` for why that distinction is the whole redesign, and
  * `rows.ts` for the list they filter.
  *
- * Ask is the fifth tab, at ⌘5, after a divider. It is not a filter over the list — it is a
- * conversation — and the divider is how the strip says so without hiding it: "cmd+5 should
+ * Ask is the fifth tab, at ⌘5, after a divider. It is not a filter over the list, it is a
+ * conversation, and the divider is how the strip says so without hiding it: "cmd+5 should
  * be where we put the AI pane, as right now it seems very disconnected from the rest of
  * Dibs." It used to have no tab, and while it was open this row was replaced by a
  * breadcrumb, which is exactly the disconnection: the rest of Dibs disappeared.
@@ -21,10 +21,10 @@
  * ## Always drawn, and never behind a preference
  *
  * This row is the only thing on screen that says the tabs exist. The lesson is a scar:
- * every hint about pinning used to be hidden below 520px — i.e. at the width the app
- * actually ships — which is a large part of why the user reported being unable to favourite
+ * every hint about pinning used to be hidden below 520px, i.e. at the width the app
+ * actually ships, which is a large part of why the user reported being unable to favourite
  * anything. A tab the user cannot see is a tab they do not have, so this row is not gated on
- * `appearance.showTitle` or `appearance.showFooter` — and Ask's tab is not gated on Ask AI
+ * `appearance.showTitle` or `appearance.showFooter`, and Ask's tab is not gated on Ask AI
  * being on, because "otherwise users don't know it's an option". With it off, the tab opens
  * the card that turns it on (`AskOff`).
  *
@@ -51,7 +51,7 @@ export interface ModeTabsProps {
 export function ModeTabs({ mode, onSelect, onAfterSelect }: ModeTabsProps) {
   return (
     // `data-tauri-drag-region="deep"`: the strip moves the window from anywhere that is not a
-    // tab — its gaps and the divider. The tabs stay buttons because Tauri's drag script stops
+    // tab, its gaps and the divider. The tabs stay buttons because Tauri's drag script stops
     // at a button (and at `role="tab"`). The panel had no way to be moved at all until a tester
     // asked for one (2026-10-22); `ClipboardSurface`'s field row says why deep, not bare.
     <div className="dibs-hub-modes" role="tablist" aria-label="Dibs tabs" data-tauri-drag-region="deep">
@@ -59,7 +59,7 @@ export function ModeTabs({ mode, onSelect, onAfterSelect }: ModeTabsProps) {
         const current = candidate === mode;
         return (
           <Fragment key={candidate}>
-            {/* Between the filters and the pane — see the header. */}
+            {/* Between the filters and the pane, see the header. */}
             {candidate === 'ask' && <span className="dibs-hub-modesep" aria-hidden />}
             <button
               type="button"
@@ -68,7 +68,7 @@ export function ModeTabs({ mode, onSelect, onAfterSelect }: ModeTabsProps) {
               aria-selected={current}
               aria-controls={MODE_PANEL_ID}
               data-current={current || undefined}
-              // Not in the ⇥ order — see the header.
+              // Not in the ⇥ order, see the header.
               tabIndex={-1}
               title={`${TAB_HINTS[candidate]} (${tabChordLabel(candidate)})`}
               onClick={() => {

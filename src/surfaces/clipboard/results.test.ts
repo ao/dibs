@@ -41,7 +41,7 @@ describe('rankClips', () => {
     // sent 5,000 unfiltered rows and this function was the filter. It is wrong now.
     //
     // `store::search` matches over the clip's **full text, up to 128 KiB**, while this matcher
-    // only ever sees the 4 KB `previewText`. So `match === null` no longer means "not a match" —
+    // only ever sees the 4 KB `previewText`. So `match === null` no longer means "not a match",
     // it can mean "matched 5 KB in, where the preview does not reach". Dropping the row would
     // hide the clip the user searched for, which is the defect the search rewrite existed to
     // fix, moved one layer up.
@@ -76,7 +76,7 @@ describe('rankClips', () => {
    * A clip's *name* is searchable too.
    *
    * It is the one string in a clip the user wrote themselves, so it is the one
-   * they are most likely to type — and a name you cannot search for makes naming
+   * they are most likely to type, and a name you cannot search for makes naming
    * decoration rather than a feature. The spans come back in their own array
    * because the row draws the name and the content in different elements.
    */
@@ -89,7 +89,7 @@ describe('rankClips', () => {
 
     it('ranks a name match above a clip the matcher cannot explain', () => {
       // Naming is only a feature if the name is searchable, and this is the renderer's half of
-      // that. Rust's half is the label being in the search index at all — without it the clip
+      // that. Rust's half is the label being in the search index at all, without it the clip
       // never arrives here, which is a regression this test cannot see and `search.rs` owns.
       const results = rankClips([alpha, token], matcher('exact', 'deploy'), false);
       expect(results.unpinned[0]!.clip.id).toBe('tok');

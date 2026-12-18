@@ -98,7 +98,7 @@ describe('VirtualList', () => {
    * Hover reports, it does not select.
    *
    * It used to call `onSelect` from `onMouseMove`, which made the pointer and the
-   * keyboard share one cursor — so a mouse left resting over a row silently
+   * keyboard share one cursor, so a mouse left resting over a row silently
    * retargeted ↵ and, worse, the delete chord. The panel now keeps a separate
    * preview-only hover cursor (`useHoverPreview`); the list's job is only to
    * report which row and where the pointer was.

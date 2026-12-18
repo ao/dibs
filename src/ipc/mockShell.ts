@@ -4,10 +4,10 @@
  * **A browser cannot run a command, and this does not pretend to.** It runs exactly one program,
  * `echo`, so the scope's streaming, pasting, history and follow-ups can be exercised in a tab;
  * everything else is refused with a sentence saying why. Like the rest of `mock.ts`, it refuses
- * what Rust refuses: the shell off, an interactive command, and a command that owed a second ↵ —
+ * what Rust refuses: the shell off, an interactive command, and a command that owed a second ↵,
  * which, as in Rust, is a one-shot token from `shell_arm` for exactly that command, never a flag.
- * Its classifier is a crude stand-in for `shell::classify` — enough to make the badges and the
- * second ↵ appear for the obvious cases — and errs towards flagging, as Rust's does.
+ * Its classifier is a crude stand-in for `shell::classify`, enough to make the badges and the
+ * second ↵ appear for the obvious cases, and errs towards flagging, as Rust's does.
  */
 import type {
   ShellArmed,
@@ -45,7 +45,7 @@ interface CommandRow {
   provenance: ShellProvenance;
 }
 
-/** What a token was issued for — the same things `Shell::arm` binds. */
+/** What a token was issued for, the same things `Shell::arm` binds. */
 interface Bound {
   command: string;
   cwd: string;
@@ -61,11 +61,11 @@ let sequence = 0;
 let armed = new Map<string, Bound>();
 /** One-use expansion tokens bound to the exact argument vector Rust filled. */
 let expansions = new Map<string, string>();
-/** Runs given a clip Ask never reads, or a run that was — recorded or not (`LiveRun.private_input`). */
+/** Runs given a clip Ask never reads, or a run that was, recorded or not (`LiveRun.private_input`). */
 let keptRuns = new Set<string>();
 /**
  * Runs started and not yet recorded (`Shell::live` before `finish`): what each was given by id, and
- * whether a hide has found it — then it sends no more output and records {@link HIDDEN_OUTPUT}.
+ * whether a hide has found it, then it sends no more output and records {@link HIDDEN_OUTPUT}.
  */
 let pending = new Map<string, { given: string[]; hidden: boolean }>();
 
@@ -162,7 +162,7 @@ export function mockArm(request: ShellArmRequest): ShellArmed {
   return { token, verdict, provenance, unseen, terminal };
 }
 
-/** ⌘T in the harness: judged and armed like a run, then refused — a tab has no terminal. */
+/** ⌘T in the harness: judged and armed like a run, then refused, a tab has no terminal. */
 export function mockTerminal(request: ShellTerminalRequest): never {
   const command = request.command.trim();
   const verdict = mockClassify(command, effective(command, request.provenance));
@@ -272,7 +272,7 @@ function givenKeptInput(stdin: ShellStdin, clipKeptFromAi: (clipId: string) => b
 const GIVEN_DEPTH = 16;
 
 /**
- * `Shell::run_is_private`: a run given something Ask never reads — then, or **now**: a clip it was
+ * `Shell::run_is_private`: a run given something Ask never reads, then, or **now**: a clip it was
  * given may have been hidden since it started (the bug hunt), so its recorded `clip:<id>`/`run:<id>`
  * are asked again. A kind recorded before ids were (`clip`, `run`) or one not known counts as kept.
  */
@@ -338,7 +338,7 @@ function outputHidden(runId: string): boolean {
 }
 
 /**
- * `shell::given_clip`: the runs given `clipId` — recorded or still going — naming it exactly, then
+ * `shell::given_clip`: the runs given `clipId`, recorded or still going, naming it exactly, then
  * every run piped from one, each once.
  */
 function givenClip(clipId: string): string[] {
@@ -421,8 +421,8 @@ function run(request: ShellRunRequest, channel: MockChannel<ShellEvent> | undefi
   channel?.onmessage({ kind: 'started', ...started });
   const exit: ShellExit = { code: 0, signal: null, ms: 7, timedOut: false, killed: false };
   setTimeout(() => {
-    // `Shell::finish`: a run whose clip was hidden while it ran — found by the hide, or asked again
-    // here — sends nothing more and records the sentence.
+    // `Shell::finish`: a run whose clip was hidden while it ran, found by the hide, or asked again
+    // here, sends nothing more and records the sentence.
     const hidden = pending.get(runId)?.hidden === true || givenHiddenNow(given, deps.clipHidden);
     pending.delete(runId);
     if (!hidden) channel?.onmessage({ kind: 'output', runId, stream: 'stdout', text: out });
@@ -465,7 +465,7 @@ export interface MockShellDeps {
   readonly clipKeptFromAi: (clipId: string) => boolean;
   /** Whether a cited clip still exists, so gone input is unknown rather than called private. */
   readonly clipKnown: (clipId: string) => boolean;
-  /** `ShellClips::hidden`: hidden now — not gone, not a password manager's. */
+  /** `ShellClips::hidden`: hidden now, not gone, not a password manager's. */
   readonly clipHidden: (clipId: string) => boolean;
   /** `ai::selection::for_a_command`: the selection, `null` for none, or a throw in Rust's words. */
   readonly commandSelection: () => string | null;
@@ -541,7 +541,7 @@ export function mockShell(cmd: string, args: Record<string, unknown>, enabled: b
       const query = String(args.query ?? '');
       if (command.includes('{clipboard}')) throw new Error('The browser harness cannot read the clipboard.');
       // As Rust does: each placeholder is the script's `$n`, in the order first named, never
-      // spliced into it — and `{selection}` is read behind the Selection row's refusals.
+      // spliced into it, and `{selection}` is read behind the Selection row's refusals.
       const names = (['query', 'selection'] as const)
         .filter((name) => command.includes(`{${name}}`))
         .sort((a, b) => command.indexOf(`{${a}}`) - command.indexOf(`{${b}}`));

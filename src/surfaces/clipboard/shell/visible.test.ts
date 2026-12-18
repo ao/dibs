@@ -1,6 +1,6 @@
 /**
  * Safety rule 1: a command is drawn so every character can be seen. Each case is a way a line
- * reads differently from what runs — and the count must agree with Rust's (`classify::is_hidden`),
+ * reads differently from what runs, and the count must agree with Rust's (`classify::is_hidden`),
  * so the warning and the marks never disagree.
  */
 import { describe, expect, it } from 'vitest';
@@ -61,7 +61,7 @@ describe('hiddenCount', () => {
     expect(hiddenCount('ls \u202efdp.exe')).toBe(1);
     expect(hiddenCount('cu\u200brl x')).toBe(1);
     expect(hiddenCount('echo \u0007')).toBe(1);
-    // A newline and a tab are not hidden — they are drawn.
+    // A newline and a tab are not hidden, they are drawn.
     expect(hiddenCount('a\nb\tc')).toBe(0);
     expect(isHidden(0x0d)).toBe(true);
     expect(isHidden(0x0a)).toBe(false);

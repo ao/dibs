@@ -2,7 +2,7 @@
  * Snippets' calls into the core (`src-tauri/src/snippets/commands.rs`), through `src/ipc/client`.
  *
  * **Nothing here sends the text to paste.** ↵ and ⌘C name a snippet and send the answers to its
- * questions; Rust reads the body, fills it in and pastes or copies it — so a page cannot type
+ * questions; Rust reads the body, fills it in and pastes or copies it, so a page cannot type
  * arbitrary text into the app in front through this door, and a hidden snippet's body never
  * reaches the webview at all.
  */

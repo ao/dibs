@@ -1,13 +1,13 @@
 /**
- * A board's keys, as rows of the chord table (`keymap/rowChords.ts`) — kept here beside the board
+ * A board's keys, as rows of the chord table (`keymap/rowChords.ts`), kept here beside the board
  * verbs, as `files/fileChords.ts` is, so the Help sheet lists them from the keys themselves.
  *
  * | Row | Key | Does |
  * |---|---|---|
- * | a board | → | opens it (↵ too, which every row has) — in All's Boards section as well |
+ * | a board | → | opens it (↵ too, which every row has), in All's Boards section as well |
  * | | ⌥R (`hotkey.rename`) | renames it |
- * | | ⌥⌫ (`hotkey.delete`) | deletes the board — no clip goes, and ⌘Z brings it back whole |
- * | | ⌥⌘↑ ⌥⌘↓ | moves it — these three under the chip only, where ⌘Z undoes a delete |
+ * | | ⌥⌫ (`hotkey.delete`) | deletes the board, no clip goes, and ⌘Z brings it back whole |
+ * | | ⌥⌘↑ ⌥⌘↓ | moves it: these three under the chip only, where ⌘Z undoes a delete |
  * | a clip, inside a board | ⌥⌫ | takes it off **this board**; it stays in the history |
  * | | ⌥⌘↑ ⌥⌘↓ | moves it on the board |
  * | any clip | `hotkey.addToBoard` (unbound as shipped) | "Add to board…" |
@@ -20,7 +20,7 @@ import { matchesChord, parseAccelerator } from '../accelerator';
 import type { ChordSpec, RowChord } from '../keymap/rowChords';
 import type { BoardSummary, Direction } from './boardsIpc';
 
-/** What the board keys reach — `useBoards`'s verbs, handed to the table by the surface. */
+/** What the board keys reach: `useBoards`'s verbs, handed to the table by the surface. */
 export interface BoardChordEnv {
   /**
    * The `@boards` chip is open on its list. A board row in All's Boards section is reached by ↵ and
@@ -33,7 +33,7 @@ export interface BoardChordEnv {
   readonly move: (board: BoardSummary, direction: Direction) => void;
   /** ⌥⌫ inside a board: off this board, never out of the history. */
   readonly removeHere: (clip: Clip) => void;
-  /** ⌥⌘↑ / ⌥⌘↓ inside a board — refused, and said, while the field holds a search. */
+  /** ⌥⌘↑ / ⌥⌘↓ inside a board, refused, and said, while the field holds a search. */
   readonly moveHere: (clip: Clip, direction: Direction) => void;
   readonly addToBoard: (clip: Clip) => void;
 }
@@ -52,7 +52,7 @@ const MOVE_DOWN = 'Alt+Cmd+Down';
 const MOVE_UP_CHORD = parseAccelerator(MOVE_UP);
 const MOVE_DOWN_CHORD = parseAccelerator(MOVE_DOWN);
 
-/** The board under the cursor, when the row is one — not "New board…", "empty" or "none". */
+/** The board under the cursor, when the row is one, not "New board…", "empty" or "none". */
 function boardOf(row: { readonly board: { readonly kind: string } }): BoardSummary | null {
   const data = row.board as { readonly kind: string; readonly board?: BoardSummary };
   return data.kind === 'board' && data.board !== undefined ? data.board : null;

@@ -1,5 +1,5 @@
 /**
- * `text` — a plain text field, committed on blur or Enter, and when it goes away still holding
+ * `text`: a plain text field, committed on blur or Enter, and when it goes away still holding
  * an edit.
  *
  * Not committed per keystroke: `ai.compatibleBaseUrl` would otherwise write a
@@ -34,8 +34,8 @@ export function TextField({
   const [draft, setDraft] = useState(value);
   // The stored value the draft last took, so a new one replaces the draft in the render that
   // brings it. It was followed in useEffect, which React runs a task after the commit (it
-  // yields to paint first): an edit made in that task — the field drawn once Rust's values or
-  // the providers arrived, and typed into at once — was put back to the stored value by the
+  // yields to paint first): an edit made in that task, the field drawn once Rust's values or
+  // the providers arrived, and typed into at once, was put back to the stored value by the
   // effect, and what the user typed next landed after it.
   const [followed, setFollowed] = useState(value);
   if (value !== followed) {
@@ -74,7 +74,7 @@ export function TextField({
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
-        // The ↵ that accepts a candidate is the input method's, not "commit" — see
+        // The ↵ that accepts a candidate is the input method's, not "commit", see
         // `isImeKeystroke`. Blur still commits whatever the composition left behind.
         if (e.key === 'Enter' && !isImeKeystroke(e.nativeEvent)) {
           e.preventDefault();

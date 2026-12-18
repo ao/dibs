@@ -1,12 +1,12 @@
 /**
- * "Clear" — the one control in this panel that removes many clips at once.
+ * "Clear", the one control in this panel that removes many clips at once.
  *
  * ## It asks, and it says how to take it back
  *
  * A clear is held for `clipboard.keepDeletedForDays` and one ⌘Z puts the whole of it back
- * (`DIBS-M55`, `store::trash`). It still asks first — `AGENTS.md` §1.2 counts
+ * (`DIBS-M55`, `store::trash`). It still asks first, `AGENTS.md` §1.2 counts
  * recoverable-but-annoying as destructive, and a cleared history is the most annoying thing to
- * have to walk back — and the body now states the horizon instead of "this cannot be undone",
+ * have to walk back, and the body now states the horizon instead of "this cannot be undone",
  * which became false the day the window landed. The number is the setting's, never the copy's
  * (`DIBS-099` criterion 12): a hard-coded "7 days" would lie to every user who changed it.
  *
@@ -17,7 +17,7 @@
  * ## And one choice that cannot be taken back
  *
  * A window of at least a day means a cleared history is still on the Mac, and anyone at its
- * keyboard can press ⌘Z and read it — which is wrong for the user clearing *because* someone
+ * keyboard can press ⌘Z and read it, which is wrong for the user clearing *because* someone
  * else is about to use it. "Erase everything now" is that user's door: every clip, pinned and
  * named ones included, everything already in the window, and Ask's kept conversations on this
  * Mac (the owner's decision, 2026-11-05), every saved shell command and its output gone at once;
@@ -29,7 +29,7 @@
  * **And it asks again, with Cancel as the default.** The erase row comes after the default
  * button, so it is the default's ⇥ neighbour: ⇥ then ↵ from a sheet that opened on "Clear
  * unpinned" used to erase everything. Pressing it now opens a second sheet that names the
- * counts — "Erase 40 clips and 3 deleted items?" — and opens on Cancel, so ↵ ↵ ↵ cannot
+ * counts, "Erase 40 clips and 3 deleted items?", and opens on Cancel, so ↵ ↵ ↵ cannot
  * get there and ⇥ ↵ ⇥ ↵ is a deliberate act.
  *
  * ## A damaged shell history has its own exit
@@ -48,7 +48,7 @@
  * since every eviction budget selects `WHERE pinned = 0` and a name on a clip that
  * gets evicted after 999 copies is not a feature. The consequence is that the
  * pinned set is, in practice, the set of clips the user deliberately saved and
- * named — the API token, the staging key, the licence — and destroying it is a
+ * named, the API token, the staging key, the licence, and destroying it is a
  * different act from clearing a history.
  *
  * So it is a different button. Maccy draws the same line ("Clear" versus "Clear
@@ -60,21 +60,21 @@
  *
  * ## And what happens on the other Macs
  *
- * With sync on, a Clear deletes on the other Macs too, and an erase erases there — each when it
+ * With sync on, a Clear deletes on the other Macs too, and an erase erases there, each when it
  * next syncs, and each says who erased (`sync::local`'s `ErasedEverything`, decided 2026-10-28).
  * What an erase does NOT reach is said as plainly: the encrypted copies already written to the
  * sync folder stay there until "Erase synced data" in Settings › Sync (Dibs does not compact the
  * folder yet), and iCloud Drive keeps deleted files in Recently Deleted for 30 days after that. The
  * sentences are `syncText.ts`'s, from the sync status Rust sends. With sync off here the erase is
- * this Mac's alone, and the sheet says so only where a synced copy exists — what this Mac sent
+ * this Mac's alone, and the sheet says so only where a synced copy exists, what this Mac sent
  * stays in the folder; while no other Mac has joined, nothing has left this Mac; and before the
  * status is read, it says what is true either way rather than nothing (upgrade-sync-ux #13).
  *
  * ## No counts
  *
  * Tempting, and wrong. The only clip list this panel holds is a *page* of the
- * history — capped by `clipboard.historySize`, and in exact mode already filtered
- * by the search field — so "removes 3 clips" would be a confident lie the moment
+ * history, capped by `clipboard.historySize`, and in exact mode already filtered
+ * by the search field, so "removes 3 clips" would be a confident lie the moment
  * anything is typed in the search box. The authoritative number is the one
  * `clear_history` returns, so it is reported afterwards, in the toast, where it is
  * true.
@@ -101,12 +101,12 @@ export function eraseQuestion(counts: { clips: number; deleted: number } | null)
 }
 
 export interface ClearConfirmProps {
-  /** `keepPinned` — `true` from the safe button, `false` from the explicit one. */
+  /** `keepPinned`: `true` from the safe button, `false` from the explicit one. */
   readonly onConfirm: (keepPinned: boolean) => void;
-  /** "Erase everything now" — the whole history and the delete window, with no undo. */
+  /** "Erase everything now", the whole history and the delete window, with no undo. */
   readonly onErase: () => void;
   readonly onCancel: () => void;
-  /** `clipboard.keepDeletedForDays` — how long ⌘Z can put a cleared clip back. */
+  /** `clipboard.keepDeletedForDays`: how long ⌘Z can put a cleared clip back. */
   readonly keepDays: number;
 }
 
@@ -125,7 +125,7 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
     setErasing(true);
     // The store's own numbers: the panel's page of clips is a window onto the history,
     // not a count of it.
-    // "Deleted items" are every one the window holds — its boards and snippets too, which the
+    // "Deleted items" are every one the window holds, its boards and snippets too, which the
     // erase takes with its clips (`boards::forget_with_history`; final hunt 040 #5).
     Promise.all([appInfo(), deletedItems()])
       .then(([info, held]) => setCounts({ clips: info.clipCount, deleted: held.count + (held.boards ?? 0) + (held.snippets ?? 0) }))
@@ -187,7 +187,7 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
 
   if (erasing) {
     // Its own sheet, keyed, so it mounts afresh and `PanelSheet` puts focus on *its*
-    // default — Cancel — instead of leaving it on the button that brought it here.
+    // default, Cancel, instead of leaving it on the button that brought it here.
     return (
       <PanelSheet key="erase" title={eraseQuestion(counts)} onDismiss={onCancel}>
         <p className="dibs-hub-sheet-body">
@@ -246,7 +246,7 @@ export function ClearConfirm({ onConfirm, onErase, onCancel, keepDays }: ClearCo
           onConfirm={() => onConfirm(false)}
         >
           {/* "Board clips" too: "Keep pinned" keeps the clips on boards (`trash::clear_list`), and
-              this takes them — which its label did not say (final hunt 040 nit). */}
+              this takes them, which its label did not say (final hunt 040 nit). */}
           Clear everything, pins and board clips included
         </DestructiveConfirmButton>
         <DestructiveConfirmButton

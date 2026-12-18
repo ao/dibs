@@ -6,7 +6,7 @@ import './tools.css';
 
 export interface ToolCardsProps {
   cards: ToolCard[];
-  /** Who the results went to — the provider this turn was asked of. */
+  /** Who the results went to, the provider this turn was asked of. */
   providerName?: string | undefined;
   /** The user's ✓ or ✗ on an ask-first call. */
   onDecide?: (approvalId: string, approved: boolean) => void;
@@ -40,7 +40,7 @@ const PHASE_WORD: Record<ToolCard['phase'], string> = {
  * The tool calls of one answer, drawn above its text: what the model looked up and what came
  * back, so the user sees what the model saw (spec G3, "tool results are shown in the turn").
  *
- * A read is one line — what was searched, how many came back — that opens to the list, each
+ * A read is one line, what was searched, how many came back, that opens to the list, each
  * row a way back to the clip or note. A write that waits for the user is a card that says
  * exactly what will happen and shows the text it will write, with Allow and Don't. Neither
  * button has focus when the card appears: a ↵ meant for the composer must never approve a
@@ -153,7 +153,7 @@ function ToolCardRow({
           ))}
         </ul>
       )}
-      {/* What left the Mac, character for character — not only the labels above. */}
+      {/* What left the Mac, character for character, not only the labels above. */}
       {card.sent !== undefined && (
         <>
           <div className="ask-tool-sent">

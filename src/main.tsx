@@ -11,7 +11,7 @@ import { installDragRegionGuards } from './ui/dragRegion';
 import './ui/tokens.css';
 
 /**
- * One bundle, N surfaces — and the clipboard surface is the hub the others are
+ * One bundle, N surfaces, and the clipboard surface is the hub the others are
  * modes of.
  *
  * Each Tauri window loads `index.html?surface=<id>` (see tauri.conf.json), so
@@ -26,7 +26,7 @@ import './ui/tokens.css';
  * overlay inside whichever panel raised it, because either as a window of its own
  * would need its own `SurfaceId` and `SurfaceId` is frozen (spec §5). Both keep
  * their route here so they can still be developed and screenshotted standalone
- * against `npm run dev:web` — the shape of a 640px Ask is a thing worth being
+ * against `npm run dev:web`, the shape of a 640px Ask is a thing worth being
  * able to look at on its own, and `?surface=clipboard&mode=ask` is a different
  * question from `?surface=ask`.
  *
@@ -40,12 +40,12 @@ const SURFACES = {
   ask: AskSurface,
   settings: SettingsSurface,
   // A dev route only. The ⌘K panel ships as an overlay *inside* its host
-  // surface, not as a fourth window — a window would need a fourth `SurfaceId`,
+  // surface, not as a fourth window, a window would need a fourth `SurfaceId`,
   // and `SurfaceId` is frozen (spec §5). This entry exists so the panel can be
   // developed and screenshotted standalone against `npm run dev:web`.
   actions: ActionsSurface,
   // A window per sticky, made at run time by `src-tauri/src/stickies/commands.rs` with
-  // `?surface=sticky&note=<id>` — not a `SurfaceId`, which stays frozen: a sticky is no panel.
+  // `?surface=sticky&note=<id>`: not a `SurfaceId`, which stays frozen: a sticky is no panel.
   sticky: StickySurface,
 } as const;
 
@@ -61,7 +61,7 @@ function currentSurface(): Surface {
 }
 
 /**
- * `?mode=` — which mode the hub opens in, for `npm run dev:web` only.
+ * `?mode=`, which mode the hub opens in, for `npm run dev:web` only.
  *
  * Validated by the hub rather than here (`requestedMode`, one implementation
  * shared with the `surface:shown` payload), so an unknown value falls back to the
@@ -72,12 +72,12 @@ const mode = requestedMode({ mode: param('mode') }) ?? undefined;
 
 const surface = currentSurface();
 
-// Surfaces differ in shape — a 450×800 panel, a 640×480 composer, a settings
-// window — so the attribute lets `tokens.css` scope anything that must vary
+// Surfaces differ in shape, a 450×800 panel, a 640×480 composer, a settings
+// window, so the attribute lets `tokens.css` scope anything that must vary
 // without a component needing to know which surface it is in.
 document.documentElement.dataset.surface = surface;
 
-// Every window's drag regions — the panel's chrome, a sticky's header — get what Tauri's drag
+// Every window's drag regions, the panel's chrome, a sticky's header, get what Tauri's drag
 // script leaves undone: a second press keeps the focus where it was, and a double-click's
 // mouse-up never asks for the zoom every capability denies (`ui/dragRegion.ts`).
 installDragRegionGuards();

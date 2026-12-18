@@ -10,8 +10,8 @@ import { createElement, useMemo, type ReactElement, type ReactNode } from 'react
  * Markdown permits raw HTML, so `<script>` and `<img onerror=…>` can arrive
  * inside an answer. This webview can call `invoke()`, so script execution here
  * is an XSS-to-native-privilege path straight at the clipboard history and the
- * provider keys. DOMPurify closes that, and DOMPurify output *is* safe to inject
- * — but `RETURN_DOM_FRAGMENT` lets us go one better and walk the sanitised nodes
+ * provider keys. DOMPurify closes that, and DOMPurify output *is* safe to inject,
+ * but `RETURN_DOM_FRAGMENT` lets us go one better and walk the sanitised nodes
  * into React elements, so no `innerHTML` assignment exists in this surface at
  * all and there is nothing for a future edit to accidentally un-sanitise.
  *
@@ -28,7 +28,7 @@ import { createElement, useMemo, type ReactElement, type ReactNode } from 'react
  */
 
 /**
- * Everything that can fetch, execute, style, or accept input is forbidden — not
+ * Everything that can fetch, execute, style, or accept input is forbidden, not
  * merely escaped.
  *
  * `img` is on the list for privacy rather than XSS: an answer containing
@@ -66,7 +66,7 @@ const SANITIZE_CONFIG = {
   ],
   FORBID_ATTR: [
     'style',
-    // The answer's markup must not borrow the app's own classes — see `ATTRIBUTES`.
+    // The answer's markup must not borrow the app's own classes, see `ATTRIBUTES`.
     'class',
     'src',
     'srcset',
@@ -87,7 +87,7 @@ const SANITIZE_CONFIG = {
  * DOM attribute → React prop. Anything absent here is dropped.
  *
  * **Not `class`.** It was here, and it let an answer dress its markup in the panel's own
- * stylesheet: `<div class="dibs-hub-settingspane">` is `position: absolute; inset: 0; z-index: 40` —
+ * stylesheet: `<div class="dibs-hub-settingspane">` is `position: absolute; inset: 0; z-index: 40`,
  * a convincing Settings pane, or a key prompt, drawn over the whole window by whatever a model
  * (or a page it was asked about) wrote. Nothing in `ask.css` styles a class an answer could
  * name, so dropping it costs no formatting.

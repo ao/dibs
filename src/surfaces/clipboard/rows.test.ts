@@ -1,7 +1,7 @@
 /**
  * The single list, as a set of claims about ordering and grouping.
  *
- * Pure, so every one of these is assertable without a DOM — which matters because grouping
+ * Pure, so every one of these is assertable without a DOM, which matters because grouping
  * is the part of a launcher a user notices instantly and a screenshot never shows.
  */
 import { describe, expect, it } from 'vitest';
@@ -203,8 +203,8 @@ describe('a mixed search', () => {
 /**
  * There are no scope cases here, and that is deliberate rather than an omission.
  *
- * ⌘2/⌘3/⌘4 keep their **dedicated renderers** — the windowed clip list with its own pinned
- * section, `AppList`, `NoteList` — because each is better at its one type than a generic
+ * ⌘2/⌘3/⌘4 keep their **dedicated renderers**, the windowed clip list with its own pinned
+ * section, `AppList`, `NoteList`, because each is better at its one type than a generic
  * mixed list can be, and because the clip history is up to a million rows and genuinely needs
  * windowing. This module is only the ⌘1 view. Narrowing therefore removes the caps by not
  * coming through here at all.
@@ -249,7 +249,7 @@ describe('row labels', () => {
 
 describe('whether a query is aiming at an application', () => {
   it('accepts a prefix of the title, or of any word in it', () => {
-    // `out` for Outlook, `word` for Microsoft Word, `code` for Visual Studio Code — the names
+    // `out` for Outlook, `word` for Microsoft Word, `code` for Visual Studio Code, the names
     // people actually type.
     expect(looksLikeALaunch('out', [app('a', 'Microsoft Outlook')])).toBe(true);
     expect(looksLikeALaunch('word', [app('a', 'Microsoft Word')])).toBe(true);
@@ -259,7 +259,7 @@ describe('whether a query is aiming at an application', () => {
 
   it('rejects a mere fuzzy hit, which almost any three letters produce', () => {
     // The trap this avoids: `ort` matches "Microsoft Word" as a subsequence, and promoting
-    // applications on that basis would put them first permanently — the reported bug with the
+    // applications on that basis would put them first permanently, the reported bug with the
     // sides swapped.
     expect(looksLikeALaunch('ort', [app('a', 'Microsoft Word')])).toBe(false);
     expect(looksLikeALaunch('tlk', [app('a', 'Microsoft Outlook')])).toBe(false);
@@ -285,7 +285,7 @@ describe('whether a query is aiming at an application', () => {
 describe('what the query has meant before', () => {
   it('puts the learned row first inside its own section', () => {
     // Alfred's Top Result Keyword Latching, Raycast's query-keyed frecency, Tuna's remembered
-    // queries — all three bind the preference to the exact string typed and retrain in two or
+    // queries, all three bind the preference to the exact string typed and retrain in two or
     // three picks. That is why the right thing is first, and it is not fuzzy matching.
     const sections = input({
       query: 'out',
@@ -294,14 +294,14 @@ describe('what the query has meant before', () => {
     });
 
     expect(sections[0]!.rows[0]!.id).toBe('c3');
-    // And the rest keep their own source's order — that order is match quality, and this has no
+    // And the rest keep their own source's order, that order is match quality, and this has no
     // business second-guessing it.
     expect(sections[0]!.rows.slice(1).map((r) => r.id)).toEqual(['c1', 'c2']);
   });
 
   it('brings the learned row’s whole section to the front', () => {
     // The reported problem: "if i type 'out' to open Outlook ... I may have a lot of Clips above
-    // it". Once `out` has meant Outlook, `out` means Outlook — with no heuristic involved.
+    // it". Once `out` has meant Outlook, `out` means Outlook, with no heuristic involved.
     //
     // A whole *section* moves, not the row: lifting the row out would put an application under a
     // "Clips" header, which is the one thing grouping exists to prevent.
@@ -318,7 +318,7 @@ describe('what the query has meant before', () => {
 
   it('cannot conjure a row the query did not match', () => {
     // Latching reorders what already matched. It is not a search path, so a learned target that
-    // is not in this result set simply does not appear — which is what keeps it from being able
+    // is not in this result set simply does not appear, which is what keeps it from being able
     // to show something irrelevant with confidence.
     const sections = input({
       query: 'zzz',
@@ -332,7 +332,7 @@ describe('what the query has meant before', () => {
   it('never lets a past choice outrank a better textual match across tiers', () => {
     // Sol #315 and Cerebro #313 (open since May 2017) both check "has this ever been chosen"
     // before comparing match quality, so one historical pick outranks every exact prefix match
-    // forever — typing `cal` surfaces an app called "Cap". Kunkun #131 is the same class.
+    // forever, typing `cal` surfaces an app called "Cap". Kunkun #131 is the same class.
     //
     // Here the query is a genuine prefix of the app, so Applications lead on *match* grounds;
     // a latch on a clip must reorder within Clips and must not drag Clips above Applications.
@@ -381,7 +381,7 @@ describe('conversations in the list', () => {
   }
 
   it('is a section of its own, last', () => {
-    // "how do i ever get back to that specific Ask AI?" — by typing a word from it. Last,
+    // "how do i ever get back to that specific Ask AI?", by typing a word from it. Last,
     // because a query is far more often about a clip than about a transcript.
     const sections = input({
       clips: { pinned: [], unpinned: [clip('c1')] },
@@ -416,7 +416,7 @@ describe('conversations in the list', () => {
   });
 
   it('can lead when the query has learned it means a conversation', () => {
-    // The latch is the only thing allowed to put a transcript above a clip — and it is
+    // The latch is the only thing allowed to put a transcript above a clip, and it is
     // allowed to, because by then the user has said so for this exact query. Without it
     // the ordering would be a rule the user cannot influence.
     const sections = input({
@@ -505,7 +505,7 @@ describe('the answer row', () => {
   });
 
   it('is keyed by the query, so the cursor stays on it as you keep typing', () => {
-    // A computed row has no other stable identity, and `indexOf` compares type and id — so
+    // A computed row has no other stable identity, and `indexOf` compares type and id, so
     // this is what stops the selection jumping off the answer at the next keystroke.
     const sections = input({ calc: ANSWER, query: ' 2+2 ' });
     expect(sections[0]!.rows[0]!.id).toBe('2+2');
@@ -513,7 +513,7 @@ describe('the answer row', () => {
 
   it('is not latchable, because there is nothing to learn', () => {
     // Two reasons, either sufficient: Rust's `LatchTargetKind` has no `calc` variant and
-    // would reject it, and an answer was never chosen among alternatives — recording it
+    // would reject it, and an answer was never chosen among alternatives, recording it
     // would add a latch row for every arithmetic expression ever typed.
     const sections = input({ calc: ANSWER, query: '2+2' });
     expect(latchKind(sections[0]!.rows[0]!)).toBeNull();

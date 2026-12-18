@@ -96,7 +96,7 @@ describe('the export row', () => {
 
   it('an export that ends after the row has gone is said by the row drawn on return', async () => {
     // Finding F3-4 (N1's twin): Settings draws only the chosen section, so leaving Storage
-    // unmounted the row; the export's end — a failure included — went into a reducer that was gone.
+    // unmounted the row; the export's end, a failure included, went into a reducer that was gone.
     let finish: (v: unknown) => void = () => {};
     answer = () => new Promise((_, reject) => (finish = reject));
     const user = userEvent.setup();

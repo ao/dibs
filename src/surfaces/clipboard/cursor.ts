@@ -1,5 +1,5 @@
 /**
- * Where a list's cursor goes when the list is rebuilt under it — the one rule the mixed list
+ * Where a list's cursor goes when the list is rebuilt under it, the one rule the mixed list
  * (⌘1) and the Clips tab (⌘2) both follow.
  *
  * ## The cursor stays with the row the user took it to
@@ -14,7 +14,7 @@
  * ## A cursor nobody moved stays where every answer starts
  *
  * Until the user moves it, the cursor is not on a row anyone chose: it is at the top of the
- * answer, and it has to keep meaning "the best answer" while that answer is refined — a later
+ * answer, and it has to keep meaning "the best answer" while that answer is refined, a later
  * source arriving, a copy the user just made, and above all a learned latch, which moves the row
  * this query has meant before to the top a moment after the typing stops. A cursor that followed
  * the old top would leave the latched row first on screen and not selected.
@@ -26,8 +26,8 @@
  * ## And a new search is a new answer
  *
  * A row is only followed within the search it was chosen in, and a different search puts the
- * cursor at the top whatever the index says — the reset that also says so may not have landed in
- * the same pass. When the row is gone — deleted, evicted, narrowed out — there is nothing to
+ * cursor at the top whatever the index says, the reset that also says so may not have landed in
+ * the same pass. When the row is gone, deleted, evicted, narrowed out, there is nothing to
  * follow, and the cursor is clamped instead. A fold is not one of these: when folding Kept takes
  * the cursor's row, All's hub hands this a cursor nobody moved (`ClipboardSurface`'s
  * `keptWasFolded`), so it goes to the top.
@@ -37,17 +37,17 @@
 export interface CursorMark {
   /** The row's identity: a clip id, or `rowKey` for a mixed row. */
   readonly key: string;
-  /** The search it was on the row under — mode and query, as the caller spells it. */
+  /** The search it was on the row under, mode and query, as the caller spells it. */
   readonly search: string;
   /** Its index then. */
   readonly at: number;
   /**
-   * Whether the user put it there — an arrow, a click, a jump, a pin it followed — since the
+   * Whether the user put it there, an arrow, a click, a jump, a pin it followed, since the
    * last time it was reset to the top of an answer.
    */
   readonly moved: boolean;
   /**
-   * The list's row identities at that commit, in order — what a move made since was made on.
+   * The list's row identities at that commit, in order, what a move made since was made on.
    *
    * A key pressed as a source lands is one render with the rebuild (React batches them), so
    * [`cursorAfterRebuild`] sees the index the move made and a mark from before it. Following the
@@ -63,7 +63,7 @@ export interface CursorMark {
  * The index the cursor should have in a rebuilt list.
  *
  * `keys` are the rebuilt list's row identities in order; `current` is the cursor's index as it
- * stands. `top` is where an answer starts — 0, unless the mixed list has an answer row that is
+ * stands. `top` is where an answer starts: 0, unless the mixed list has an answer row that is
  * not a strong match, which sits above the list without taking the cursor (`AnswerRow.tsx`,
  * `answerTakesTheCursor`), or All's empty view opens on the newest Recent clip below Kept
  * (`rows.ts::openingIndex`).
@@ -84,7 +84,7 @@ export function cursorAfterRebuild(
   const start = keys.length === 0 ? 0 : Math.min(top, keys.length - 1);
   const clamped = keys.length === 0 ? 0 : Math.min(current, keys.length - 1);
   if (mark !== null && mark.search !== search) return start;
-  // Moved since the mark — a key, a click or a follow in the same render as this rebuild: the row
+  // Moved since the mark: a key, a click or a follow in the same render as this rebuild: the row
   // it reached in the list it was made on (`CursorMark.on`) is the row to follow, and with that row
   // gone there is nothing to follow.
   if (mark?.on !== undefined && current !== mark.at) {

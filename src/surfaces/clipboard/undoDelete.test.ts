@@ -25,7 +25,7 @@ const outcome = (removed: number, recoverable: number, keepDays = 7): DeleteOutc
 
 describe('who gets ⌘Z', () => {
   it('puts a clip back when a delete was the last thing the user did, whatever the field holds', () => {
-    // The delete is the newer action, so it is what undo undoes — even over a filtered list,
+    // The delete is the newer action, so it is what undo undoes, even over a filtered list,
     // which is exactly where a user deletes the wrong row.
     expect(undoRoute({ fieldHasText: true, deletedSinceTyping: true })).toBe('restore');
     expect(undoRoute({ fieldHasText: false, deletedSinceTyping: true })).toBe('restore');
@@ -40,7 +40,7 @@ describe('who gets ⌘Z', () => {
     expect(undoRoute({ fieldHasText: false, deletedSinceTyping: false })).toBe('restore');
   });
 
-  it('is ⌘Z and only ⌘Z — redo and the other modifiers stay the field’s', () => {
+  it('is ⌘Z and only ⌘Z, redo and the other modifiers stay the field’s', () => {
     const z = { key: 'z', metaKey: true, ctrlKey: false, altKey: false, shiftKey: false };
     expect(isUndoChord(z)).toBe(true);
     expect(isUndoChord({ ...z, key: 'Z', shiftKey: true })).toBe(false);
@@ -53,7 +53,7 @@ describe('who gets ⌘Z', () => {
   it('is the key labelled Z on a Latin layout, wherever that key is', () => {
     // AZERTY puts Z where QWERTY has W, so the labelled Z reports `code: 'KeyW'`. Matching the
     // position would put Dibs's undo on the key labelled W. Dvorak's Z sits on QWERTY's `/`,
-    // and the key in the Z position types `;` there — ⌘; is not undo.
+    // and the key in the Z position types `;` there: ⌘; is not undo.
     const at = (key: string, code: string) =>
       isUndoChord({ key, code, metaKey: true, ctrlKey: false, altKey: false, shiftKey: false });
     expect(at('z', 'KeyW')).toBe(true); // AZERTY's Z

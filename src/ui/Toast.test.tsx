@@ -11,9 +11,9 @@
  * no-op"* for a real failure. So the pair of claims here is deliberately in
  * tension and both are asserted:
  *
- * 1. an error **does not** vanish on a timer — the user must not lose the only
+ * 1. an error **does not** vanish on a timer, the user must not lose the only
  *    explanation they were given, and
- * 2. an error **can** be dismissed — a state whose only remedy does not exist is
+ * 2. an error **can** be dismissed, a state whose only remedy does not exist is
  *    the project's worst recorded class.
  *
  * Deleting either one re-opens a defect a user reported from the running app:
@@ -70,7 +70,7 @@ describe('Toast', () => {
      *
      * The timer resets on `message`, which is the only identity the props carry. That
      * cannot tell a *second* `"Pinned."` from a re-render of the first, so a repeated
-     * identical confirmation inherited whatever was left of the previous countdown —
+     * identical confirmation inherited whatever was left of the previous countdown,
      * at 2.4s in, it flashed. The comment on that effect used to claim the opposite.
      *
      * From inside this component the two cases are the same observation; only the
@@ -108,7 +108,7 @@ describe('Toast', () => {
 
     /**
      * An info toast carries no remedy the user needs to keep, so it does not need
-     * a control of its own — the timer is the dismissal. Asserted so that adding
+     * a control of its own, the timer is the dismissal. Asserted so that adding
      * one later is a deliberate decision rather than a side effect of the error
      * affordance below.
      */
@@ -119,7 +119,7 @@ describe('Toast', () => {
   });
 
   describe('an error toast', () => {
-    it('does NOT auto-dismiss — the only explanation must not vanish on a timer', () => {
+    it('does NOT auto-dismiss: the only explanation must not vanish on a timer', () => {
       vi.useFakeTimers();
       try {
         const onDismiss = vi.fn();
@@ -134,7 +134,7 @@ describe('Toast', () => {
     /**
      * THE CONTROL for the user's report. Before this, `Toast` rendered a bare
      * `<div>` with the message and no close button, no `onClick` and no key
-     * handler — so for `variant="error"` the `onDismiss` prop was **unreachable**,
+     * handler, so for `variant="error"` the `onDismiss` prop was **unreachable**,
      * while the prop's own doc comment read *"Errors persist until dismissed"*.
      */
     it('can be dismissed by the user', async () => {
@@ -157,7 +157,7 @@ describe('Toast', () => {
      * accessibility story: a button is in the accessibility tree with a name, and
      * `↵`/`Space` activate it once it has focus. The panel's own `⇥` is cancelled
      * in all four keymaps (`DIBS-M75`), so this control is **pointer-reachable
-     * only from inside the panel** — which is exactly why the keyboard route for
+     * only from inside the panel**, which is exactly why the keyboard route for
      * it lives in `ClipboardSurface`'s document-level keymap and is tested there.
      * This assertion exists so that route is never mistaken for a `focus` route.
      */
@@ -186,7 +186,7 @@ describe('Toast', () => {
      * And `role` stays `status`, which is asserted rather than merely left alone.
      *
      * `role="alert"` is the better role for a message that persists until the user
-     * acts, and it should land — but it is a **cross-surface** change: four
+     * acts, and it should land, but it is a **cross-surface** change: four
      * surfaces render a `Toast`, `AskSurface.test.tsx` and `SettingsSurface.test.tsx`
      * query the error toast as a `status` in four places, and `AskSurface`,
      * `SettingsSurface`, `SettingControl` and `PermissionsPane` all render inline
@@ -200,7 +200,7 @@ describe('Toast', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('still shows the real message — §10, never swallow', () => {
+    it('still shows the real message: §10, never swallow', () => {
       render(
         <Toast
           message="Paste failed: accessibility permission not granted"

@@ -1,7 +1,7 @@
 /**
  * Fix round 3, ruling 3: Ask's own window offers no clip Rust will not send. The `@clip` picker
  * leaves out a password manager's clip and one its app marked private, as it leaves out a hidden
- * one, and the Ask window — which also opens on its own, with no hub — reads the password managers
+ * one, and the Ask window, which also opens on its own, with no hub, reads the password managers
  * itself (`passwordManagers.ts`).
  */
 import { render, waitFor } from '@testing-library/react';

@@ -1,13 +1,13 @@
 /**
  * ⌘↵ in the `!` scope: a question to the user's own model, answered in the shell's pane.
  *
- * A second `useAsk` — the Ask tab's own hook — so turn matching, the stall watchdog and cancel
+ * A second `useAsk`, the Ask tab's own hook, so turn matching, the stall watchdog and cancel
  * are Ask's. What is the shell's is the question (`shellAsk.ts`), the context (Rust's
  * `shell_ask_context`: secrets out, the last 4 KB), and what happens to a command in the answer:
- * it is offered as a "Use" row, and using it fills the field — it never runs (`useShell`).
+ * it is offered as a "Use" row, and using it fills the field, it never runs (`useShell`).
  *
  * **Only the provider the user saved for Ask** (`ai.defaultProvider`, and `ai.defaultModel` when
- * set). Ask's tab falls back to any provider with a key; a command line does not — a failing
+ * set). Ask's tab falls back to any provider with a key; a command line does not, a failing
  * command's output must not go somewhere the user did not choose. With none chosen, nothing is
  * sent and the pane says where to choose one.
  */
@@ -47,7 +47,7 @@ const SHELL_DOOR: AskDoor = {
   chooseModel: 'choose a model in the Ask tab (⌘5).',
 };
 
-/** The provider and model saved for Ask — and nothing else — or why there is none (`ask/savedChoice`). */
+/** The provider and model saved for Ask, and nothing else, or why there is none (`ask/savedChoice`). */
 export function savedChoice(providers: readonly AiProviderInfo[], settings: Readonly<Record<string, unknown>>): SavedChoice {
   return sharedSavedChoice(providers, settings, SHELL_DOOR);
 }

@@ -4,7 +4,7 @@
  * Reported: *"the 'ps' thing should probably be done as part of the call out."*
  *
  * Its own file, and at the hook rather than the surface, for one reason: every claim here
- * is about a *window* — the ~60 ms between a keystroke and Rust's answer, and the case of
+ * is about a *window*, the ~60 ms between a keystroke and Rust's answer, and the case of
  * two answers arriving out of order. `appsBrowse.test.tsx` asserts the fallback through
  * the assembled surface, which is the right place for "does the row appear"; it cannot
  * assert "and nothing false was shown meanwhile", because a test that waits for a state
@@ -42,7 +42,7 @@ vi.mock('./launcherIpc', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./launcherIpc')>();
   return {
     ...actual,
-    // `browseApps`, `filterApps` and `FALLBACK_ROWS` stay real — see the header.
+    // `browseApps`, `filterApps` and `FALLBACK_ROWS` stay real, see the header.
     listRanked: (filter: string) =>
       new Promise((resolve, reject) => {
         pending.push({
@@ -65,7 +65,7 @@ beforeEach(() => {
   fake.settings = defaultFakeSettings();
   pending = [];
   // Two applications `ps2025` cannot reach locally and whose ids Rust cannot reach with it
-  // either — so the only rows that can appear are the ones a test hands to `settle`.
+  // either, so the only rows that can appear are the ones a test hands to `settle`.
   fake.apps = [
     { id: 'app.xcode', title: 'Xcode', icon: 'app', source: 'discovered', keywords: [] },
     { id: 'app.terminal', title: 'Terminal', icon: 'app', source: 'discovered', keywords: [] },
@@ -75,7 +75,7 @@ beforeEach(() => {
 /** The hook with a settled catalogue, which is the precondition for any fallback at all. */
 async function mounted(query: string) {
   // `true, true` is ⌘3: a mode drawing applications is on screen *and* they are the whole
-  // list. The second flag is the fallback's gate — ⌘1 passes `true, false` and gets none of
+  // list. The second flag is the fallback's gate: ⌘1 passes `true, false` and gets none of
   // what this file tests, which `unified.test.tsx` asserts from the mixed list's side.
   const view = renderHook(({ q }: { q: string }) => useLauncher(q, true, true), {
     initialProps: { q: query },
@@ -99,7 +99,7 @@ describe('while Rust has not answered yet', () => {
 
     view.rerender({ q: 'ps2025' });
 
-    // The local filter has already missed — `filterApps` is synchronous, so this is the
+    // The local filter has already missed: `filterApps` is synchronous, so this is the
     // state the very next render is in, with the reply still in flight.
     await waitFor(() => expect(view.result.current.loading).toBe(true));
     expect(view.result.current.apps).toEqual([]);
@@ -126,7 +126,7 @@ describe('while Rust has not answered yet', () => {
       call.settle([]);
     });
 
-    // Settled, empty, and *not* loading — which is the only state in which `AppList` is
+    // Settled, empty, and *not* loading, which is the only state in which `AppList` is
     // allowed to say nothing matches. A pending state that never resolved would leave the
     // list saying "finding" forever over a query that genuinely has no answer.
     expect(view.result.current.loading).toBe(false);
@@ -159,8 +159,8 @@ describe('while Rust has not answered yet', () => {
 
 describe('`loading` is a state the hook can always leave', () => {
   it('does not stay pending when no mode drawing applications is on screen', async () => {
-    // The invariant `loading`'s own comment states — "must not be a state the hook can enter
-    // and never leave" — asserted rather than asserted *about*. Both effects above return
+    // The invariant `loading`'s own comment states, "must not be a state the hook can enter
+    // and never leave", asserted rather than asserted *about*. Both effects above return
     // early on `!enabled`, so nothing can tag `ranked` while it is false; a `fallbackPending`
     // computed without an `enabled` term would therefore be true forever here, and any future
     // consumer of `loading` outside apps mode would inherit a spinner that never stops.
@@ -200,7 +200,7 @@ describe('an answer that arrives for the wrong query', () => {
     // Measured which gate carries this: deleting the `latest` sequence guard fails this
     // test, and deleting the query tag does not. So it is the pre-existing guard that
     // holds here, and the honest reading is that the fallback **inherits** a race defence
-    // rather than needing a new one — which is the design's central claim. The next test
+    // rather than needing a new one, which is the design's central claim. The next test
     // isolates what only the tag can catch. One gate, one test, each named for the gate it
     // actually exercises.
     await act(async () => {
@@ -211,12 +211,12 @@ describe('an answer that arrives for the wrong query', () => {
     });
 
     // Photoshop answers `ps2025`, and the field says `ps2026`. Drawing it would be a row
-    // that does not match what is typed — DIBS-M51 criterion 5, which requires a result to
+    // that does not match what is typed: DIBS-M51 criterion 5, which requires a result to
     // declare the query its rows answer precisely so this is decidable.
     expect(view.result.current.apps).toEqual([]);
     // `loading` is the assertion that actually catches the regression, and it is worth
     // saying which way round: with the guard deleted, the stale reply overwrites `ranked`
-    // with a tag for `ps2025`, the tag gate then correctly refuses the rows — and the hook
+    // with a tag for `ps2025`, the tag gate then correctly refuses the rows, and the hook
     // is left *pending forever*, saying "Finding your applications…" over a query it has
     // already answered. A dropped stale reply is not the same as a hidden one.
     expect(view.result.current.loading).toBe(false);
@@ -233,7 +233,7 @@ describe('an answer that arrives for the wrong query', () => {
     expect(view.result.current.apps.map((app) => app.title)).toEqual(['Adobe Photoshop 2025']);
 
     // Now type one more character. For the next ~60 ms no request is in flight at all, so
-    // the `latest` counter has nothing to reject — `ranked` simply holds a valid, settled
+    // the `latest` counter has nothing to reject: `ranked` simply holds a valid, settled
     // answer to the query the user has just stopped typing. Only the query *tag* can tell
     // that state from a settled answer to this one.
     view.rerender({ q: 'ps2025x' });
@@ -267,7 +267,7 @@ describe('an answer that arrives for the wrong query', () => {
  *
  * The hook test above proves `loading` is true while the reply is in flight. That is only
  * half the claim the user sees: the other half is that `AppList` reads *that* boolean and
- * draws "Finding your applications…" from it, which is a coupling between two files —
+ * draws "Finding your applications…" from it, which is a coupling between two files:
  * `useLauncher` folding `fallbackPending` into `loading`, and `AppList` checking `loading`
  * **before** the query. Each half is pinned alone (here, and by the four-empty-states test
  * in `appsBrowse.test.tsx`); neither pins the wire between them, so a refactor that stopped
@@ -280,8 +280,8 @@ describe('an answer that arrives for the wrong query', () => {
  */
 describe('the false absence, through the surface', () => {
   it('says "Finding your applications…" rather than "No application matches" while Rust is answering', async () => {
-    // Photoshop joins the *catalogue* here, which changes nothing about the trigger — the
-    // pure function still cannot match `ps2025`, which `appsBrowse.test.tsx` pins — and makes
+    // Photoshop joins the *catalogue* here, which changes nothing about the trigger, the
+    // pure function still cannot match `ps2025`, which `appsBrowse.test.tsx` pins, and makes
     // the row's icon resolve, because the double refuses `get_app_icon` for an id its
     // catalogue does not hold exactly as `AppCatalog::noun` does.
     fake.apps = [
@@ -306,7 +306,7 @@ describe('the false absence, through the surface', () => {
     await user.type(screen.getByLabelText('Search applications'), 'ps2025');
     const call = await awaitCall('ps2025');
 
-    // The local filter has already missed — `filterApps` is synchronous — so this is the
+    // The local filter has already missed, `filterApps` is synchronous, so this is the
     // frame in which a surface that trusted `local` alone would publish an absence.
     expect(screen.getByText('Finding your applications…')).toBeInTheDocument();
     expect(screen.queryByText(/No application matches|Nothing in Apps for/)).toBeNull();
@@ -333,7 +333,7 @@ describe('the cap on what a fallback may append', () => {
     view.rerender({ q: 'ps2025' });
     const call = await awaitCall('ps2025');
 
-    // Rust sends up to `MAX_DISCOVERED_ROWS` — twelve — and for a two-letter query a
+    // Rust sends up to `MAX_DISCOVERED_ROWS`, twelve, and for a two-letter query a
     // measured 75 of this machine's 139 real bundles match `ps`, because `best_match`
     // searches the `app.`-prefixed id as well as the title. Taking all twelve would paste a
     // dozen strangers into a list that said "no match" a moment ago. The cap is the
@@ -349,7 +349,7 @@ describe('the cap on what a fallback may append', () => {
       );
     });
 
-    // Three, and the first three — Rust's rank order is the only order these rows have,
+    // Three, and the first three: Rust's rank order is the only order these rows have,
     // so the cap takes a prefix and never re-sorts.
     expect(view.result.current.apps.map((app) => app.title)).toEqual(['Row 0', 'Row 1', 'Row 2']);
   });

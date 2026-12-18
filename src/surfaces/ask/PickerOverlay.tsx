@@ -15,20 +15,20 @@ export interface PickerOverlayProps<T> {
   /**
    * Rendered between the filter field and the list.
    *
-   * For things that are *about* the list rather than in it — ⌘M uses it to say
+   * For things that are *about* the list rather than in it: ⌘M uses it to say
    * why a provider offers no models, which is a row that cannot exist because the
    * provider has nothing to list.
    */
   header?: ReactNode;
-  /** Rows that label a group rather than being a choice — see `List`'s `isHeader`. */
+  /** Rows that label a group rather than being a choice, see `List`'s `isHeader`. */
   isHeader?: (item: T) => boolean;
   /**
-   * A key pressed in the filter field, with the row selected as it was pressed — before `List`
+   * A key pressed in the filter field, with the row selected as it was pressed, before `List`
    * hears it on the document. ⌘Y's delete chord is read here: on the field rather than on the
    * document, so it acts only while this sheet has the keyboard, with this render's rows.
    */
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>, selected: T | undefined) => void;
-  /** The user moved the selection — an arrow, or the pointer. Not called when the list moves it. */
+  /** The user moved the selection, an arrow, or the pointer. Not called when the list moves it. */
   onSelectionChange?: (selected: T | undefined) => void;
 }
 
@@ -56,7 +56,7 @@ export function settleSelection<T>(items: T[], wanted: number, isHeader?: (item:
  * keyboard-driven list, and a footer.
  *
  * A modal sheet inside the same window rather than a second window, because the
- * point of ⌘M is "without leaving the window" (spec §8.2) — and because a panel
+ * point of ⌘M is "without leaving the window" (spec §8.2), and because a panel
  * spawning a second floating panel on macOS gets its own focus and z-order
  * problems, which is exactly what M0 spent its time proving out once already.
  *
@@ -90,13 +90,13 @@ export function PickerOverlay<T>({
   // A new filter starts from the top: the first option it matched.
   useEffect(() => {
     setSelected(settleSelection(items, 0, isHeader));
-    // Keyed on the query alone — `items` changes with it, and a list that refreshed under
+    // Keyed on the query alone: `items` changes with it, and a list that refreshed under
     // the cursor without the query changing keeps its place (below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   // Filtering or a refresh changes the list under the cursor; keeping an index that now
-  // points somewhere else — past the end, or at a header — is how you activate the wrong row.
+  // points somewhere else, past the end, or at a header, is how you activate the wrong row.
   useEffect(() => {
     setSelected((current) => settleSelection(items, current, isHeader));
   }, [items, isHeader]);

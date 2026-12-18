@@ -1,7 +1,7 @@
 /**
  * The browser harness's snippets (`src-tauri/src/snippets/`, `store::snippets`), in memory.
  *
- * It refuses what Rust refuses — an invalid or taken name, a hidden snippet's body to any surface —
+ * It refuses what Rust refuses, an invalid or taken name, a hidden snippet's body to any surface,
  * and records every paste and copy so a scenario can read what was sent. **Its filling-in is a
  * sketch of Rust's**, enough to draw a preview in a browser tab: the placeholders, `{input}` by
  * label, `{clipboard}` from the newest text clip that is not hidden, and the backslash escape. The
@@ -56,7 +56,7 @@ export function resetMockSnippets(): void {
 }
 resetMockSnippets();
 
-/** The deleted snippets waiting for ⌘Z, bodies and all — `trash::held`'s `snippets`. */
+/** The deleted snippets waiting for ⌘Z, bodies and all: `trash::held`'s `snippets`. */
 export function heldMockSnippets(): number {
   return snippets.filter((s) => s.deletedAt !== null).length;
 }
@@ -148,7 +148,7 @@ function answersFor(s: Stored, answers: readonly SnippetAnswer[]): readonly Snip
   return answers.filter((a) => !(a.value === '' && defaulted.has(fold(a.label))));
 }
 
-/** A sketch of `snippets::expand` — see the module header. */
+/** A sketch of `snippets::expand`: see the module header. */
 function expand(body: string, answers: readonly SnippetAnswer[], clips: readonly Clip[]): string {
   const text = clips
     .filter((c) => (c.meta as { secret?: unknown }).secret !== true && c.kind !== 'image' && c.kind !== 'file')

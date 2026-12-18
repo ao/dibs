@@ -1,7 +1,7 @@
 /**
  * A vault note as a row, and the vault's conflicts badge.
  *
- * The row is the note row's shape — glyph, title, a muted second fact, a kind label — so the
+ * The row is the note row's shape, glyph, title, a muted second fact, a kind label, so the
  * Vault group reads as more of the same list rather than a widget from somewhere else. What
  * differs is what it says: the folder the note is in (titles repeat across folders in a real
  * vault: every daily note is "2026-10-27" somewhere), the heading the match sits under, and the
@@ -17,7 +17,7 @@ export function VaultRowBody({ hit }: { readonly hit: VaultHit }) {
   const where = [hit.folder, hit.heading].filter((part) => part !== null && part !== '').join(' › ');
   return (
     <div className="dibs-hub-vaultrow">
-      {/* A feather — Obsidian's notes, told apart from Dibs's own page glyph. */}
+      {/* A feather: Obsidian's notes, told apart from Dibs's own page glyph. */}
       <span className="dibs-row-kind" aria-hidden>
         <svg viewBox="0 0 16 16">
           <path
@@ -39,7 +39,7 @@ export function VaultRowBody({ hit }: { readonly hit: VaultHit }) {
 }
 
 /**
- * "66 conflicts" — Syncthing's (and iCloud's, and Dropbox's) copies of notes that were edited
+ * "66 conflicts": Syncthing's (and iCloud's, and Dropbox's) copies of notes that were edited
  * in two places at once. Counted and named, never shown as notes: a stale copy in the results
  * is the wrong version of a note one row away from the right one.
  */
@@ -65,11 +65,11 @@ type KeyLike = Pick<KeyboardEvent | ReactKeyboardEvent, 'key' | 'metaKey' | 'ctr
 };
 
 /**
- * ⌘C and nothing else — the key the layout calls C, as `undoDelete.ts`' `isUndoChord` reads ⌘Z.
+ * ⌘C and nothing else, the key the layout calls C, as `undoDelete.ts`' `isUndoChord` reads ⌘Z.
  *
  * By the character first, because a macOS key equivalent is a character: Dvorak's ⌘C is the key
  * that types `c` (QWERTY's I), and AZERTY's is where it is labelled. By the position only on a
- * layout with no Latin letters — Russian, Greek, Hebrew — where WebKit reports the layout's own
+ * layout with no Latin letters, Russian, Greek, Hebrew, where WebKit reports the layout's own
  * letter (`с`, `ψ`, `ב`) and a character match never fires, so ⌘C did nothing there (re-check UI
  * #13). Limited to letters that are not Latin, so Dvorak's KeyC (`j`) is not copy.
  */

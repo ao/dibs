@@ -1,8 +1,8 @@
 /**
  * Boards in the field (design §3.5): the `@boards` chip's two levels, the keys on them, All's Boards
- * section, and the two sheets — "Add to board…" / "Remove from board…" and naming a board.
+ * section, and the two sheets: "Add to board…" / "Remove from board…" and naming a board.
  *
- * The surface hands in what it owns — the text, the toast, the parsed chords, the field — and asks
+ * The surface hands in what it owns, the text, the toast, the parsed chords, the field, and asks
  * this for the rows to draw, the label its chip shows, whether a keystroke was a board's, and what
  * ↵ on a board row does. Every write is Rust's (`boards/commands.rs`), and every refusal is Rust's
  * own sentence.
@@ -11,9 +11,9 @@
  * |---|---|---|
  * | the boards | ↵ or → | opens the board |
  * | | ⌥R | renames it (a sheet) |
- * | | ⌥⌫ | deletes it — no clip goes — and ⌘Z brings it back whole |
+ * | | ⌥⌫ | deletes it, no clip goes, and ⌘Z brings it back whole |
  * | | ⌥⌘↑ / ⌥⌘↓ | moves it |
- * | inside a board | every clip key | as everywhere — except ⌥⌫, which takes the clip off **this board** |
+ * | inside a board | every clip key | as everywhere, except ⌥⌫, which takes the clip off **this board** |
  * | | ⌘Z | puts back what was last taken off, or deleted from the history ("Delete from history") |
  * | | ⌥⌘↑ / ⌥⌘↓ | moves the clip (with nothing typed) |
  * | | ⌘↑, ⎋ or ⌫ or ← in the empty field | back to the boards |
@@ -22,13 +22,13 @@
  * **⌘Z is the field's own undo while the field holds text typed since the last delete**, as in
  * All (`undoDelete.undoRoute`), and it is read as the undo every other key equivalent is
  * (`isUndoChord`: never mid-composition, and by position on a layout with no Latin letters). In
- * the list it puts back the deleted boards the window still holds, newest first — those of an
+ * the list it puts back the deleted boards the window still holds, newest first, those of an
  * earlier opening too, for as long as `clipboard.keepDeletedForDays` keeps them, as its tooltip
- * promises (final hunt 040 #5) — and with none left, ⌘Z is the panel's, which puts back the clip
+ * promises (final hunt 040 #5), and with none left, ⌘Z is the panel's, which puts back the clip
  * deleted last. Inside a board it walks back through this visit's removals and history deletes in
  * the order they were made.
  *
- * The keys on a row — → ⌥R ⌥⌫ ⌥⌘↑ ⌥⌘↓, and `hotkey.addToBoard` on any clip — are rows of the chord
+ * The keys on a row, → ⌥R ⌥⌫ ⌥⌘↑ ⌥⌘↓, and `hotkey.addToBoard` on any clip, are rows of the chord
  * table (`boards/boardChords.ts`, `keymap/rowChords.ts`), which the Help sheet is read from;
  * [`chordEnv`] is what they reach. The keys every row of a level shares are [`onKeyDown`]'s.
  */
@@ -84,16 +84,16 @@ export interface BoardsHost {
   readonly query: string;
   readonly mode: SearchMode;
   readonly notify: (message: string, variant?: 'info' | 'error', action?: ToastAction) => void;
-  /** Empty the field — opening or leaving a board starts it fresh. */
+  /** Empty the field: opening or leaving a board starts it fresh. */
   readonly clearField: () => void;
   /** Turn the `@boards` chip on, from All's Boards section. */
   readonly enterBoards: () => void;
   /**
-   * Keep the list's cursor on this row as the list is rebuilt — a moved board or clip, the board
-   * just left — rather than on the row number, where the next row slides in under it.
+   * Keep the list's cursor on this row as the list is rebuilt, a moved board or clip, the board
+   * just left, rather than on the row number, where the next row slides in under it.
    */
   readonly follow: (type: 'board' | 'clip', id: string) => void;
-  /** The clips marked with ⇥, in the order they were marked — what "Add to board…" adds. */
+  /** The clips marked with ⇥, in the order they were marked, what "Add to board…" adds. */
   readonly marked: () => readonly string[];
 }
 
@@ -109,7 +109,7 @@ type Sheet =
 
 /**
  * One thing ⌘Z can put back inside a board: a clip taken off it, or a clip deleted from the
- * history — whose undo is the panel's delete window (`undoDelete`), so this only keeps its place
+ * history, whose undo is the panel's delete window (`undoDelete`), so this only keeps its place
  * in the order.
  */
 type Undoable = { readonly kind: 'member'; readonly member: RemovedMember } | { readonly kind: 'history' };
@@ -120,7 +120,7 @@ export function useBoards(host: BoardsHost) {
   const [open, setOpen] = useState<BoardSummary | null>(null);
   const [clips, setClips] = useState<readonly Clip[]>([]);
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  /** What ⌘Z inside the open board puts back, newest last — this visit's only. */
+  /** What ⌘Z inside the open board puts back, newest last, this visit's only. */
   const undoable = useRef<Undoable[]>([]);
   /**
    * The deleted boards the window holds: what ⌘Z in the list may bring back (final hunt 040 #5).
@@ -168,7 +168,7 @@ export function useBoards(host: BoardsHost) {
   }, []);
 
   /**
-   * The open board and the list, read again after clips left the history — at most twice for a
+   * The open board and the list, read again after clips left the history, at most twice for a
    * burst, however long (final hunt 040 #12): each `clip:removed` re-read the whole board (up to a
    * thousand clips) and the list, so an eviction drain of thousands was thousands of full reads.
    * One read in flight at a time; removals that arrive meanwhile ask for one more, after it.
@@ -227,7 +227,7 @@ export function useBoards(host: BoardsHost) {
       undoable.current = [];
       deletedSinceTyping.current = false;
     }).then((off) => (unhidden = off));
-    // A clip renamed, pinned or hidden while its board is open is drawn as it now is — the event
+    // A clip renamed, pinned or hidden while its board is open is drawn as it now is, the event
     // carries it, so the board is not read again (a full board is a thousand clips).
     void onDibsEvent('clip:updated', (updated) => {
       setClips((list) => (list.some((c) => c.id === updated.id) ? list.map((c) => (c.id === updated.id ? updated : c)) : list));
@@ -238,7 +238,7 @@ export function useBoards(host: BoardsHost) {
       rereadAfterRemovals();
     }).then((off) => (unremoved = off));
     // A Clear or Erase everything (final hunt 040 #7): the open board, the list and their counts
-    // are read again — an erase takes the boards themselves, and closes the one that was open —
+    // are read again, an erase takes the boards themselves, and closes the one that was open,
     // and so is what ⌘Z reaches. What this visit took off the open board is not put back over a
     // Clear: ⌘Z after one is the Clear's, which is the panel's.
     void onDibsEvent('history:cleared', () => {
@@ -343,7 +343,7 @@ export function useBoards(host: BoardsHost) {
     [active, create, enterBoards, notify, openBoard],
   );
 
-  /** Put a membership back — ⌘Z inside the board, and the toast's Undo after "Remove from board…". */
+  /** Put a membership back: ⌘Z inside the board, and the toast's Undo after "Remove from board…". */
   const putBack = useCallback(
     (member: RemovedMember, boardName: string) => {
       restoreMember(member)
@@ -366,7 +366,7 @@ export function useBoards(host: BoardsHost) {
           setClips((list) => list.filter((c) => c.id !== clip.id));
           reload();
           if (member === null) {
-            // Taken off already — by another Mac, or a moment ago: nothing to put back.
+            // Taken off already: by another Mac, or a moment ago: nothing to put back.
             notify(`It was not on ${board.name} any more`);
             return;
           }
@@ -381,7 +381,7 @@ export function useBoards(host: BoardsHost) {
 
   /**
    * A clip on the open board was deleted from the history (the "Delete from history" verb): its
-   * row goes, and — when the delete window holds it (`held`) — ⌘Z inside the board reaches that
+   * row goes, and, when the delete window holds it (`held`), ⌘Z inside the board reaches that
    * window in its turn. A hidden clip is erased at once: it takes no turn, so ⌘Z after it is still
    * the removal before it, not whatever older delete the window holds.
    */
@@ -400,7 +400,7 @@ export function useBoards(host: BoardsHost) {
   }, []);
 
   /**
-   * A keystroke every row of a level shares — `true` when it was the boards' and has been answered:
+   * A keystroke every row of a level shares: `true` when it was the boards' and has been answered:
    * ⌘Z (the boards deleted this session, or what was taken off this board), and inside a board ⌘↑,
    * ⎋ and the empty field's ← (up), and ⌘⇧[ ⌘⇧] (the board before or after). A row's own keys are
    * the table's.
@@ -434,7 +434,7 @@ export function useBoards(host: BoardsHost) {
         return take();
       }
 
-      // Inside a board — the keys the Help sheet lists from these same matchers (`keymap/levelKeys.ts`).
+      // Inside a board: the keys the Help sheet lists from these same matchers (`keymap/levelKeys.ts`).
       if (isBoardUpChord(event) || isBoardUpFromEmptyField(event, ctx.fieldEmpty)) {
         closeBoard();
         return take();
@@ -446,7 +446,7 @@ export function useBoards(host: BoardsHost) {
       }
       if (undo) {
         const last = undoable.current.pop();
-        // A history delete — or nothing of this board's — is the panel's delete window's to undo.
+        // A history delete, or nothing of this board's, is the panel's delete window's to undo.
         if (last === undefined || last.kind === 'history') return false;
         putBack(last.member, board.name);
         return take();
@@ -586,7 +586,7 @@ export function useBoards(host: BoardsHost) {
   return {
     boards,
     open,
-    /** The open board's clips, as drawn — what a verb's view looks its clip up in (`clipById`). */
+    /** The open board's clips, as drawn, what a verb's view looks its clip up in (`clipById`). */
     clips: open === null ? NO_CLIPS : clips,
     sections,
     inAll,
@@ -603,13 +603,13 @@ export function useBoards(host: BoardsHost) {
     noteTyping,
     noteHistoryDelete,
     openPicker,
-    /** Whether a sheet is up — the surface suspends its keymap under one, as for every sheet. */
+    /** Whether a sheet is up, the surface suspends its keymap under one, as for every sheet. */
     sheetOpen: sheet !== null,
     sheet: sheetElement,
     reload,
-    /** Read the open board's clips again — after the delete window puts one back. */
+    /** Read the open board's clips again, after the delete window puts one back. */
     reloadClips,
-    /** Read again how many deleted boards ⌘Z can reach — as Settings, which can erase them, closes. */
+    /** Read again how many deleted boards ⌘Z can reach, as Settings, which can erase them, closes. */
     refreshHeld,
     /** For tests and the harness: put clips on a board by id, as the picker does. */
     add: addToBoard,

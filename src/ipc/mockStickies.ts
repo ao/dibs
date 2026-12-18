@@ -2,7 +2,7 @@
  * The stickies' commands for the browser harness and the tests (`src-tauri/src/stickies/`).
  *
  * The layout list lives here; the notes are the mock's own, reached through `notes`, so a sticky
- * of a note deleted in the harness answers as Rust's does — `note: null`.
+ * of a note deleted in the harness answers as Rust's does: `note: null`.
  */
 import type { Note } from '@dibs/api';
 

@@ -1,6 +1,6 @@
 /**
- * The panel's two `document` keymaps — the mode's (`modeKeymap`) and the hub's own keys
- * (`onHubKeyDown`) — answer a key with the state on screen, even one pressed the moment that state
+ * The panel's two `document` keymaps, the mode's (`modeKeymap`) and the hub's own keys
+ * (`onHubKeyDown`), answer a key with the state on screen, even one pressed the moment that state
  * changed. The release gate's first root cause was a listener bound in `useEffect`, which React
  * runs after the commit that drew the change, so a key in between reached the previous render's
  * (`../dibs-spec/app-docs/superpowers/release-gate-2026-10-28.md`); ff1's re-check suspected these two of it, both
@@ -10,19 +10,19 @@
  * keymap that changes as the rows change is safe because the old one acts on the row the cursor had
  * been on, which the cursor follows. That is true of a list that changes, and false of an empty list
  * that becomes a full one: the old keymap has no row at all, so a chord pressed in the frame the
- * `!` history first appeared — ⌥⌫, ↵, ⌘R, ⌘E, ⌘T, ⌥P — met a keymap with nothing to act on, and
+ * `!` history first appeared, ⌥⌫, ↵, ⌘R, ⌘E, ⌘T, ⌥P, met a keymap with nothing to act on, and
  * did nothing. So the mode keymap is bound in a layout effect now, as `List`, `ActionsPanel` and
  * `StickySurface` bind theirs, and the shell's scenario below fails when it is bound a task late.
  *
  * The other two scenarios are guards, kept from ff2: Settings opened over the list by Rust (the
  * status item's "Settings…") and an error toast after a refusal. A trace of every `keydown` binding
  * showed both listeners unbound and re-bound before the earliest observer ran even while the mode
- * keymap was passive: React flushed those commits' passive effects in the same task — most likely
+ * keymap was passive: React flushed those commits' passive effects in the same task, most likely
  * because a layout effect in them sets state, which React renders at once, flushing the pending
  * passive effects first. Each fails when the binding (the toast's) or the unbinding (Settings') is
  * made a task late.
  *
- * Each presses its key from a MutationObserver that sees the change — the earliest anything can —
+ * Each presses its key from a MutationObserver that sees the change, the earliest anything can,
  * and makes the change outside `act()`, as Rust's event or a command's answer lands, so the commit
  * is React's own scheduling (`src/ui/List.test.tsx`).
  */
@@ -108,7 +108,7 @@ describe('Scenario: a key pressed the moment the panel changed under it', () => 
   });
 });
 
-/** A command run once, whose output is still kept — so every chord below has something to do. */
+/** A command run once, whose output is still kept, so every chord below has something to do. */
 const DATE: ShellHistoryEntry = {
   command: 'date',
   pinned: false,
@@ -173,7 +173,7 @@ describe('Scenario: a shell chord pressed in the frame the history first appears
     await waitFor(() => expect(callsTo('shell_history').length).toBeGreaterThan(0));
     expect(document.querySelector('.dibs-hub-shellrow[data-kind="history"]')).toBeNull();
 
-    // Then it lands — outside `act()`, as a command's answer does in the app — and fills the list.
+    // Then it lands, outside `act()`, as a command's answer does in the app, and fills the list.
     const press = pressWhen(init, () => document.querySelector('.dibs-hub-shellrow[data-kind="history"]') !== null);
     try {
       release();

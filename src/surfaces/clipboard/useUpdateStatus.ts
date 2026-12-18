@@ -1,14 +1,14 @@
 /**
  * The updater's state, kept current.
  *
- * Fetched on mount, then replaced by every `update:status` event — Rust emits one whenever a
+ * Fetched on mount, then replaced by every `update:status` event: Rust emits one whenever a
  * check starts or ends and at every whole percent of a download, so an update found while
  * the panel is open appears without reopening it. Refetched on `settings:changed` too,
  * because `automatic` mirrors `updates.checkAutomatically` and About says when it is off.
  *
  * **Silent when the backend has no updater** (`state not managed` off macOS, or a backend one
  * version behind): `status` stays `null` and nothing is drawn. Same rule as
- * `useDatabaseRecovery` — a hook that reports on a feature must not draw a banner about its
+ * `useDatabaseRecovery`: a hook that reports on a feature must not draw a banner about its
  * own absence.
  */
 import { useCallback, useEffect, useState } from 'react';

@@ -31,7 +31,7 @@ describe('StorageTrimBanner', () => {
     expect(banner).toHaveTextContent('More will go in the background.');
     expect(banner).not.toHaveTextContent('seconds');
 
-    // The notice is the ledger's whole state, so the last event is the one shown —
+    // The notice is the ledger's whole state, so the last event is the one shown,
     // including the one that only says the history fits again.
     await act(async () => {
       emitMock('history:trimmed', { removed: 39, budgetBytes: TWO_GIB, stillOver: false });

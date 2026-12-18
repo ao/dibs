@@ -9,7 +9,7 @@ import type { Clip, ClipKind } from '@dibs/api';
 
 /**
  * Control characters get a visible glyph instead of collapsing into
- * indistinguishable whitespace — Maccy's "show special symbols" (§7.3).
+ * indistinguishable whitespace: Maccy's "show special symbols" (§7.3).
  * Without this, a row holding a newline and a row holding a space look
  * identical, which matters when you are picking between near-duplicate clips.
  */
@@ -115,13 +115,13 @@ export function clipByteSize(clip: Clip): number {
 }
 
 /**
- * Whether `previewText` is less than the clip — what "Ask AI about this" has to say when it
+ * Whether `previewText` is less than the clip, what "Ask AI about this" has to say when it
  * hands the preview over as the question's subject.
  *
  * Rust caps the preview at `PREVIEW_TEXT_MAX_BYTES` (4 KiB, `contracts.rs`), and the webview
  * has nothing longer: a 50 KB log reaches Ask as its first 4 KiB. The verb used to send that
  * marked whole. Compared in UTF-8 bytes against the plain-text flavour, because that is what
- * the cap counts and what `byteSize` stores — a character count would call a whole clip of
+ * the cap counts and what `byteSize` stores, a character count would call a whole clip of
  * accented text cut short. With no plain-text flavour the preview is a description of the clip
  * rather than its text, so it is partial whenever the clip holds more than it.
  */
@@ -185,8 +185,8 @@ export function formatAbsolute(iso: string): string {
  *
  * Real `NSImage` app icons need bytes the `ClipSource` contract does not carry
  * (`bundleId` and `appName` only), so `appearance.showApplicationIcons` renders
- * a monogram. It still answers the question the setting exists for — "which app
- * did this come from" — at a glance, and it swaps for a real icon the moment
+ * a monogram. It still answers the question the setting exists for, "which app
+ * did this come from", at a glance, and it swaps for a real icon the moment
  * the backend can supply one.
  */
 export function appInitials(source: Clip['source']): string {
@@ -212,7 +212,7 @@ export function imageDimensions(clip: Clip): string | null {
  *
  * A `data:image/` URL only. The value is a *store* field, but it lands in an
  * `<img src>`, so the prefix check is a guard rather than a formality: anything
- * else — `javascript:`, a remote `https://`, a bare path — is refused and the
+ * else, `javascript:`, a remote `https://`, a bare path, is refused and the
  * row draws a placeholder instead. A clipboard manager whose thumbnails could
  * make network requests would leak which clips you looked at.
  */
@@ -228,13 +228,13 @@ export function thumbnailSrc(clip: Clip): string | null {
  * token", not 40 characters of base64. Stored in `meta.label` rather than in a
  * new `Clip` field because `Clip` is frozen (spec §5) and `meta` is the field
  * the contract explicitly designates as "deliberately loose"
- * (`contracts.rs`) — so naming needs no contract change and no migration.
+ * (`contracts.rs`), so naming needs no contract change and no migration.
  *
  * **Not** `pinAlias`. That is contractually a *single character* invoked with
  * ⌥<alias> (`contracts.rs`, spec §5), and `pinAliasLetter` matches exactly one
  * letter; a sentence in there would silently kill the ⌥-jump. The fallback
  * below exists only so a backend that does put a name there still renders
- * correctly instead of dropping it on the floor — anything longer than one
+ * correctly instead of dropping it on the floor, anything longer than one
  * character cannot be an alias, so it can only have been meant as a name.
  */
 export function clipLabel(clip: Clip): string | null {
@@ -258,7 +258,7 @@ export function clipLabel(clip: Clip): string | null {
  * replaced the row's `previewText` with the clip's *name* when it was marked, so the
  * secret is not in the text the renderer receives, not in what search filters on, and not
  * in the match spans the highlighter paints. This flag is what stops the UI drawing the
- * *name* twice and lets it say "hidden" instead — a renderer-only mask over a preview that
+ * *name* twice and lets it say "hidden" instead, a renderer-only mask over a preview that
  * still held the token would have leaked through the highlighter.
  */
 export function clipSecret(clip: Clip): boolean {
@@ -279,7 +279,7 @@ export function knowPasswordManagers(bundleIds: readonly string[]): void {
 }
 
 /**
- * Whether Rust refuses to send `clip` to a model — `capture::secrecy::clip_is_uncertain`'s rule,
+ * Whether Rust refuses to send `clip` to a model: `capture::secrecy::clip_is_uncertain`'s rule,
  * from what the row carries: copied from a password manager, marked concealed by its app
  * (`markedConcealed`), or made from such a clip (`derivedFromApps`, `derivedFromUncertain`). The
  * hub draws no Ask control on one (AGENTS.md §1.1), as it draws none on a hidden clip.
@@ -293,7 +293,7 @@ export function clipUncertain(clip: Clip, managers: ReadonlySet<string> = passwo
   return from.some((id) => typeof id === 'string' && managers.has(bundleKey(id)));
 }
 
-/** Rust's refusal of one (`ipc::commands::UNCERTAIN_TO_AI`), word for word — true of a clip made from one too. */
+/** Rust's refusal of one (`ipc::commands::UNCERTAIN_TO_AI`), word for word, true of a clip made from one too. */
 export const UNCERTAIN_TO_AI =
   'This clip came from a password manager or was marked private by its app, or was made from such a clip, so it is never sent to an AI provider.';
 
@@ -352,7 +352,7 @@ export function countLabel(
  * list knows only sometimes.
  *
  * Unfiltered, the census; a page that filled while searching, `-1`, ARIA's "the
- * total is unknown" — the same fact `countLabel`'s "+" states in pixels. Otherwise
+ * total is unknown", the same fact `countLabel`'s "+" states in pixels. Otherwise
  * the rows loaded, which are then all there is.
  */
 export function listSetSize(

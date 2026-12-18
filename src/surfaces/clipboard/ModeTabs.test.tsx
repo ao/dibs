@@ -6,7 +6,7 @@ import { dragsByPath } from './tauriDrag.testing';
 describe('ModeTabs', () => {
   it('lets the strip move the window from everywhere but a tab', () => {
     // A tester could not move the panel at all (2026-10-22). Tauri drags when a press lands
-    // in a `data-tauri-drag-region`; "deep" takes in the strip's children — the divider — and
+    // in a `data-tauri-drag-region`; "deep" takes in the strip's children, the divider, and
     // Tauri's walk still stops at a button, so the tabs inside it must stay unmarked to stay
     // buttons. Through Tauri's own walk (`tauriDrag.testing.ts`), not the attribute alone.
     render(<ModeTabs mode="all" onSelect={vi.fn()} />);

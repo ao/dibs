@@ -3,7 +3,7 @@ import { CLIP_LINK } from './links';
 import type { SelectionCapture } from './types';
 
 export interface ContextPayload {
-  /** Exactly the characters that will be sent — not a preview of them. */
+  /** Exactly the characters that will be sent, not a preview of them. */
   text: string;
   chars: number;
   totalChars: number;
@@ -33,7 +33,7 @@ export function contextToSend(selection: SelectionCapture, limit: number): Conte
 }
 
 /**
- * The first `limit` UTF-16 units of `text` — one fewer when the cut would split a character.
+ * The first `limit` UTF-16 units of `text`, one fewer when the cut would split a character.
  *
  * `slice` alone cut between the halves of a surrogate pair whenever an emoji (or any character
  * past U+FFFF) straddled the limit. The lone high surrogate it left is written by
@@ -50,8 +50,8 @@ function cutAt(text: string, limit: number): string {
 /**
  * The exact text of the user message that goes on the wire.
  *
- * `ask_send` takes a thread of `{role, content}` and nothing else — there is no
- * separate `context` field for the backend to keep apart — so an attachment has
+ * `ask_send` takes a thread of `{role, content}` and nothing else, there is no
+ * separate `context` field for the backend to keep apart, so an attachment has
  * to be part of the user's own message. It is fenced and labelled rather than
  * concatenated, so a model can tell the question from the quoted material, and so
  * the thing the chip promised is identifiable in the request rather than blended
@@ -63,14 +63,14 @@ function cutAt(text: string, limit: number): string {
  * A clip the host handed over ("Ask AI about this", `clipId`) is cited by its link, as an @-chip's
  * is (`composeAttachments`): Rust reads the links in the thread as the clips an answer is made from
  * (`sync::derived::cited_clips`), so an answer kept as a clip stays on this Mac exactly when that
- * clip does — an excluded app's, a hidden one's. With no `context` — a saved prompt quoted the
- * clip in `prompt` itself — a `clipId` is cited alone, after the prompt.
+ * clip does, an excluded app's, a hidden one's. With no `context`, a saved prompt quoted the
+ * clip in `prompt` itself, a `clipId` is cited alone, after the prompt.
  *
  * The link is Rust's, never the model's: `ask_send` reads it, takes both shapes out of what the
  * provider is sent (`ipc::commands::without_handed_clip_links`, which finds them by this function's
  * layout: the words, then the context block or the quoted line, then the attachments), and cites the
  * clip on the answer itself (`CitingHanded`). So a change to either shape or to the layout here is a
- * change there too — and in `unfold.ts`, which reads a kept question back into its words and its
+ * change there too, and in `unfold.ts`, which reads a kept question back into its words and its
  * chip when the thread is resumed. An @-chip's link stays in (`composeAttachments`): that one an
  * answer cites.
  */
@@ -81,15 +81,15 @@ export function composeUserContent(prompt: string, context: string | null, sourc
   if (!context) return clipId ? `${prompt}\n\n(Quoted above${named}: ${CLIP_LINK}${clipId})` : prompt;
   const from = clipId ? `${named} (${CLIP_LINK}${clipId})` : named;
   // A `"""` inside the text would close the fence where it stands, and what followed it would read
-  // as the user's own words — broken the way an @-chip's text is (`attachments.ts`).
+  // as the user's own words, broken the way an @-chip's text is (`attachments.ts`).
   return `${prompt}\n\nContext${from}:\n"""\n${unfence(context)}\n"""`;
 }
 
 /**
  * The one-line summary on the chip.
  *
- * "N of M" only when this panel knows M. Text cut short before it got here — a clip's capped
- * preview — has no total the panel can name, and "4,096 of 4,096" beside a "truncated" badge
+ * "N of M" only when this panel knows M. Text cut short before it got here, a clip's capped
+ * preview, has no total the panel can name, and "4,096 of 4,096" beside a "truncated" badge
  * would contradict it; the badge says it on its own.
  */
 export function describeContext(

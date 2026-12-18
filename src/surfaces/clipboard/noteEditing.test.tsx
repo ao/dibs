@@ -2,7 +2,7 @@
  * The editor's three new powers, at the keyboard: undo, find, and task checkboxes.
  *
  * `NoteEditor` is rendered directly rather than through the hub, because none of these claims
- * are about which mode is showing — `notes.test.tsx` already owns that, and it owns the one
+ * are about which mode is showing: `notes.test.tsx` already owns that, and it owns the one
  * claim that has to go through the hub (that leaving the mode saves). What is left is what a
  * key does to the text, which is best asserted against the component that owns the key.
  *
@@ -82,7 +82,7 @@ const CMD_SHIFT_Z = '{Meta>}{Shift>}z{/Shift}{/Meta}';
 describe('⌘Z in a note', () => {
   it('takes back a phrase in far fewer presses than it had letters', async () => {
     // Coalescing, from the outside. The exact seams are pinned in `noteHistory.test.ts`; what
-    // matters here is that ⌘Z is usable at all — one entry per keystroke would make taking
+    // matters here is that ⌘Z is usable at all, one entry per keystroke would make taking
     // back a sentence forty presses, which is the same as having no undo.
     const { user } = mount();
     await waitFor(() => expect(document.activeElement).toBe(body()));
@@ -102,7 +102,7 @@ describe('⌘Z in a note', () => {
   it('survives the note being saved under it', async () => {
     // The regression this catches is the whole reason the history is explicit. A textarea's
     // native undo stack is reset by every programmatic write to `value`, and this editor
-    // autosaves and re-renders — so leaving ⌘Z to the field means it works until the first
+    // autosaves and re-renders, so leaving ⌘Z to the field means it works until the first
     // save and then silently stops.
     const { user, onSave } = mount();
     await waitFor(() => expect(document.activeElement).toBe(body()));
@@ -303,7 +303,7 @@ describe('task checkboxes', () => {
     await user.click(box);
 
     expect(await screen.findByRole('checkbox', { name: 'ship it' })).toBeChecked();
-    // And it autosaves like any other edit — no new command, no new storage.
+    // And it autosaves like any other edit, no new command, no new storage.
     // The fourth argument is the copy it was saved over (`base`, the note's `updatedAt`).
     await waitFor(() => expect(onSave).toHaveBeenCalledWith('n1', '', '- [x] ship it\nand notes', expect.any(String)));
   });
@@ -318,7 +318,7 @@ describe('the read view', () => {
     await user.keyboard('{Meta>}e{/Meta}');
     expect(screen.queryByLabelText('Note')).not.toBeInTheDocument();
 
-    // The keymap still reaches this editor with the textarea gone — the read pane holds
+    // The keymap still reaches this editor with the textarea gone, the read pane holds
     // focus for exactly that reason.
     await user.keyboard('{Meta>}e{/Meta}');
     await waitFor(() => expect(screen.getByLabelText('Note')).toBeInTheDocument());
@@ -417,7 +417,7 @@ describe('inline Markdown while typing', () => {
  * took them (see `isImeKeystroke`). Reading only `isComposing`, the editor added a bullet under
  * every accepted candidate in a list and closed the note on every dismissed one.
  *
- * Each key is sent in both shapes it arrives in, then the user's own key as the control — so
+ * Each key is sent in both shapes it arrives in, then the user's own key as the control, so
  * the claim is "the input method's key does nothing", not "the editor stopped listening".
  */
 describe('a composition in a note', () => {
@@ -468,8 +468,8 @@ describe('⌘⌫ deletes the note, and what was typed goes with it', () => {
     await user.type(body(), 'a draft');
     await user.keyboard('{Meta>}{Backspace}{/Meta}');
     expect(onDelete).toHaveBeenCalledWith('n1', 'a draft');
-    // While the delete is with Rust nothing is written — a save landing after the delete is the
-    // bug final #1 fixed — not even when the host asks (a hide, a quit).
+    // While the delete is with Rust nothing is written, a save landing after the delete is the
+    // bug final #1 fixed, not even when the host asks (a hide, a quit).
     await act(async () => {
       await flushRef.current?.();
     });
@@ -483,8 +483,8 @@ describe('⌘⌫ deletes the note, and what was typed goes with it', () => {
   });
 
   it('writes nothing on the way out: no save of a note being deleted, so no "That note was deleted" and no "saved" after "removed" (final #1)', async () => {
-    // The unmount flush used to save the draft typed since the last autosave — after the delete,
-    // since the delete is sent first — so a note deleted within 400 ms of typing answered "That
+    // The unmount flush used to save the draft typed since the last autosave, after the delete,
+    // since the delete is sent first, so a note deleted within 400 ms of typing answered "That
     // note was deleted, so the change was not saved." to the user who deleted it, and, had the two
     // crossed off the main thread, sync heard "saved" after "removed".
     const user = userEvent.setup();
@@ -509,7 +509,7 @@ describe('⌘⌫ deletes the note, and what was typed goes with it', () => {
 /**
  * The re-check of st040 (PROBE-3): ⎋, a mode switch or opening another note unmounts the editor
  * with a refused save still unresolved. The typing cannot be written over the other change without
- * the user's say, so it is not — but it is said, never dropped without a word.
+ * the user's say, so it is not, but it is said, never dropped without a word.
  */
 describe('leaving the editor with a refused save on screen', () => {
   it('says the typing was not kept (PROBE-3)', async () => {
@@ -572,8 +572,8 @@ describe('Keep mine', () => {
 });
 
 describe('Make sticky in the editor', () => {
-  // Catches the editor drawing its ▤ button or its ⌥⌘S hint for a host that offers no sticky —
-  // the hub passes none while Stickies are off — which would be a button that does nothing.
+  // Catches the editor drawing its ▤ button or its ⌥⌘S hint for a host that offers no sticky,
+  // the hub passes none while Stickies are off, which would be a button that does nothing.
   it('the editor draws no Make sticky while the host offers none', () => {
     mount();
     expect(screen.queryByRole('button', { name: 'Make sticky' })).toBeNull();

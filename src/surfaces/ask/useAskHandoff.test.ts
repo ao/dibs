@@ -1,5 +1,5 @@
 /**
- * A thread handed from one `useAsk` to another — the field's card to the Ask tab (⌘J) — keeps
+ * A thread handed from one `useAsk` to another, the field's card to the Ask tab (⌘J), keeps
  * its answer: not stopped at Rust, not a word lost, and from then on heard by the new owner only.
  */
 import { act, renderHook, waitFor } from '@testing-library/react';

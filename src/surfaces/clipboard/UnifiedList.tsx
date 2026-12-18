@@ -7,9 +7,9 @@
  *
  * ## Windowed only when it is long
  *
- * `VirtualList` exists because the history is up to a million rows. All's own list is capped —
+ * `VirtualList` exists because the history is up to a million rows. All's own list is capped,
  * eight clips, five notes, five applications with a query; pinned plus a screenful without
- * one — and there windowing would buy nothing and cost the thing that matters here, which is
+ * one, and there windowing would buy nothing and cost the thing that matters here, which is
  * **sticky section headers positioned by normal flow**. A windowed list has to compute
  * header offsets itself, and that arithmetic is exactly where an off-by-one shows up as a
  * header floating over the wrong group.
@@ -17,12 +17,12 @@
  * But two scopes drawn here are not capped: a board holds up to 1,000 clips and `;` up to 1,000
  * snippets, and every one of them was a mounted row, every ↓ re-rendering them all (bug hunt 040
  * #7). So past [`WINDOW_FROM`] rows a list draws the rows near what is on screen and near the
- * cursor, and stands an empty block of the same height in for each run of the rest — **in normal
+ * cursor, and stands an empty block of the same height in for each run of the rest: **in normal
  * flow, inside its group**, so the headers stay sticky by the browser's own arithmetic and the
  * scroll height is the list's. Pixels map to rows by `rowHeight`, so the arithmetic counts **slots**,
  * not flat indices: a slot is one `rowHeight` of scroll height. Every row is one slot except the
  * answer row (never stood in for), and a bounded pane (Kept) is `min(rows, maxRows)` slots however
- * many rows it holds — its hidden rows are scrolled inside it, not down the list (`slotsHidden`).
+ * many rows it holds, its hidden rows are scrolled inside it, not down the list (`slotsHidden`).
  * A pane's rows are never windowed, and do not count toward [`WINDOW_FROM`]. Under [`WINDOW_FROM`] nothing changes: every row is drawn.
  *
  * ## One `listbox`, several groups
@@ -58,12 +58,12 @@ export interface UnifiedListProps {
   readonly rowHeight: number;
   readonly onSelect: (index: number) => void;
   readonly onActivate: (index: number) => void;
-  /** Pointer moved over a row — `useHoverPreview`'s input. */
+  /** Pointer moved over a row: `useHoverPreview`'s input. */
   readonly onHover?: (row: Row, x: number, y: number) => void;
   readonly onHoverEnd?: () => void;
   /** Draw a clip row. Owned by the surface, which holds the highlight settings. */
   readonly renderClip: (clip: Clip, row: Row) => React.ReactNode;
-  /** Something after a section's header — the vault's conflicts badge. */
+  /** Something after a section's header, the vault's conflicts badge. */
   readonly headerExtra?: (section: Section) => React.ReactNode;
   /** The listbox's name, when the list is not the whole window's (Notes mode). */
   readonly label?: string;
@@ -95,7 +95,7 @@ export interface DrawnRange {
 
 /**
  * The rows a viewport `height` tall, scrolled `top` down, draws: the rows its top and bottom pixels
- * are in, and [`OVERSCAN`] on each side. Rows, not pixels — so a scroll that moves neither edge
+ * are in, and [`OVERSCAN`] on each side. Rows, not pixels, so a scroll that moves neither edge
  * into another row gives the same range, and the list is not drawn again (re-check of #7).
  */
 export function drawnRange(top: number, height: number, rowHeight: number): DrawnRange {
@@ -107,7 +107,7 @@ export function drawnRange(top: number, height: number, rowHeight: number): Draw
 
 /**
  * Which flat indices a windowed list draws: those in the scrolled-to range, and those around the
- * cursor — so the row ↓ lands on is always mounted, to be scrolled to. Pure, for the test.
+ * cursor, so the row ↓ lands on is always mounted, to be scrolled to. Pure, for the test.
  */
 export function drawnRows(total: number, range: DrawnRange, selected: number): (index: number) => boolean {
   if (total < WINDOW_FROM) return () => true;
@@ -116,8 +116,8 @@ export function drawnRows(total: number, range: DrawnRange, selected: number): (
 
 /**
  * How many flat indices each section's rows sit above where their pixels are: the rows hidden
- * inside the bounded panes before it (`rows - min(rows, maxRows)` each). A row's slot — its place
- * in the scroll height, which is what `drawnRange` speaks — is its flat index minus this. Pure,
+ * inside the bounded panes before it (`rows - min(rows, maxRows)` each). A row's slot, its place
+ * in the scroll height, which is what `drawnRange` speaks, is its flat index minus this. Pure,
  * for the test.
  */
 export function slotsHidden(sections: readonly Section[]): readonly number[] {
@@ -145,7 +145,7 @@ export function UnifiedList({
 }: UnifiedListProps) {
   // The flat index, advanced as the sections are drawn. This is the only place the
   // section-relative and sequence-wide views of the list meet, which is why it is one
-  // counter here rather than an offset computed per section — an offset is a second
+  // counter here rather than an offset computed per section, an offset is a second
   // expression of the same fact, and the two can disagree.
   let flatIndex = -1;
   const total = sections.reduce((n, section) => n + section.rows.length, 0);
@@ -154,7 +154,7 @@ export function UnifiedList({
   const slotTotal = total - sections.reduce((n, s) => n + (s.pane === undefined ? 0 : s.rows.length - Math.min(s.rows.length, s.pane.maxRows)), 0);
 
   /**
-   * What is on screen, for a windowed list — as the rows it draws, not the pixels: a scroll is
+   * What is on screen, for a windowed list, as the rows it draws, not the pixels: a scroll is
    * many events a second, and one that leaves the range as it was renders nothing.
    */
   const listRef = useRef<HTMLDivElement>(null);
@@ -170,7 +170,7 @@ export function UnifiedList({
   useLayoutEffect(() => {
     if (windowed) measure();
   }, [measure, windowed, slotTotal]);
-  // And whenever the listbox changes size — the panel resized, a card above the list closed — or
+  // And whenever the listbox changes size, the panel resized, a card above the list closed, or
   // what a taller list shows would stay blank stand-ins until the next scroll (`VirtualList`'s
   // rule). jsdom has no `ResizeObserver`.
   useEffect(() => {
@@ -196,7 +196,7 @@ export function UnifiedList({
    *
    * Reported: "if i press up or down to move to the next or last item in the list, then when
    * i get to the bottom/or_top, then the list should scroll with it, otherwise i can't see the
-   * next items." This list had **no** scroll-following at all — the cursor walked off the
+   * next items." This list had **no** scroll-following at all, the cursor walked off the
    * visible area and kept going, so ↵ acted on a row the user could not see. `ui/List` and
    * `VirtualList` both do this already; the mixed list was the one that never got it, which is
    * why it only showed up in All.
@@ -208,8 +208,8 @@ export function UnifiedList({
    * (`nearest`, the passive effect below, which a layout effect always runs before).
    *
    * The hub's show reset puts the cursor on the newest Recent clip, below Kept, and `nearest` only
-   * brings that row into view. From a list left 205px down — the cursor on the 21st Recent clip,
-   * pasted, reshown — it scrolled nothing back up, and All reopened with Kept's header and pane
+   * brings that row into view. From a list left 205px down, the cursor on the 21st Recent clip,
+   * pasted, reshown, it scrolled nothing back up, and All reopened with Kept's header and pane
    * above the viewport; a list only wheel-scrolled kept its cursor, so the follow did not run at
    * all (final review I2). The old reset went to row 0, which `nearest` scrolled to the top itself.
    */
@@ -241,7 +241,7 @@ export function UnifiedList({
       role="listbox"
       aria-label={label ?? 'Everything Dibs has kept'}
       onMouseLeave={onHoverEnd}
-      // A scroll moves the rows under the pointer (see `VirtualList`) — and, windowed, which rows
+      // A scroll moves the rows under the pointer (see `VirtualList`), and, windowed, which rows
       // are drawn.
       onScroll={() => {
         onHoverEnd?.();
@@ -276,7 +276,7 @@ export function UnifiedList({
               onMouseMove={(event) => onHover?.(row, event.clientX, event.clientY)}
               // **One activation per double-click**, on every row. A double-click is two clicks
               // and a `dblclick`, and each used to activate: a shortcut ran three times, a
-              // reminder could be added twice — and a card opening above the list moves the rows,
+              // reminder could be added twice, and a card opening above the list moves the rows,
               // so the second click landed on whatever slid under the pointer, a clip, pasted
               // (bug hunt 030, mini #3; the Ask row had the rule alone). So only a click that is
               // the first of its run (`detail` 1) selects or activates; the rest of the run is
@@ -285,7 +285,7 @@ export function UnifiedList({
                 if (event.detail > 1) return;
                 onSelect(index);
               }}
-              // Single click activates, matching every other list in the app — this is a
+              // Single click activates, matching every other list in the app, this is a
               // launcher, and requiring a double click to open the thing you searched for
               // would be a second gesture for no information.
               onClick={(event) => {
@@ -356,7 +356,7 @@ export function UnifiedList({
 }
 
 /**
- * A section's rows, drawn by `draw` — and each run of rows it drew as `null` stood in for by one
+ * A section's rows, drawn by `draw`, and each run of rows it drew as `null` stood in for by one
  * empty block of the run's height, in normal flow, so the scroll height and the sticky header
  * stay what they are with every row drawn.
  */
@@ -388,7 +388,7 @@ function standIns(rows: readonly Row[], draw: (row: Row) => React.ReactNode, row
  * One row's contents, by type.
  *
  * The clip case delegates upward because a clip row needs the highlight styles, the
- * numeric hint, the pin control and the stack badge — all of which live in the surface. The
+ * numeric hint, the pin control and the stack badge, all of which live in the surface. The
  * other two are simple enough to share the row bodies their dedicated lists already use, so
  * a note looks identical whether it is here or in the Notes scope.
  */
@@ -444,7 +444,7 @@ function RowBody({
 /**
  * A machine or window command.
  *
- * The verb's own `icon` in the leading slot and its title as the body — the same shape an
+ * The verb's own `icon` in the leading slot and its title as the body, the same shape an
  * application row has, deliberately, because they are the same kind of thing to a user: a
  * named thing you run. Nothing trailing; a command has no second fact worth a column.
  */
@@ -462,13 +462,13 @@ function CommandRowBody({ command }: { readonly command: CommandEntry }) {
 /**
  * A conversation row.
  *
- * The **title** leads, and the model and message count trail as one muted line — the same
+ * The **title** leads, and the model and message count trail as one muted line, the same
  * two-line shape a note row uses, so the list reads as one list rather than four row
  * designs. The archive at ⌘Y shows the timestamp; here the query is the reason the row
  * appeared, so what matters is recognising the thread.
  *
  * `title || preview` because a conversation is titled from its first exchange and a
- * thread interrupted before the first reply has none — an empty row would be
+ * thread interrupted before the first reply has none, an empty row would be
  * indistinguishable from a broken one.
  */
 function ChatRowBody({ chat }: { readonly chat: ConversationSummary }) {
@@ -498,7 +498,7 @@ function ChatRowBody({ chat }: { readonly chat: ConversationSummary }) {
  *
  * Counted by type rather than as one number, because "18 items" over a list that is eight
  * clips, five notes and five applications tells the user less than they can already see. The
- * useful fact is *what kinds matched* — that is the answer to "is my note in here".
+ * useful fact is *what kinds matched*, that is the answer to "is my note in here".
  */
 export function describeSections(sections: readonly Section[]): string {
   const counts = new Map<Row['type'], number>();

@@ -1,5 +1,5 @@
 /**
- * Settings › Sync: what the schema rows above it cannot say — where the folder is, which Macs are
+ * Settings › Sync: what the schema rows above it cannot say, where the folder is, which Macs are
  * in it, the recovery code, joining another Mac's sync, and the two verbs that end a synced copy.
  *
  * The schema's own rows are `sync.enabled`, `sync.maxBlobBytes`, `sync.excludeApps`,
@@ -13,14 +13,14 @@
  * - **Ready is said as ready** (the owner's ruling 1): until another Mac joins, nothing from the
  *   history leaves this Mac, and the headline says so, with how to add one.
  * - **The recovery code** is the Nest's secret. It is fetched only when "Show recovery code" is
- *   pressed — which, on a Mac with no key yet, sets sync up — kept only in this component's state,
+ *   pressed, which, on a Mac with no key yet, sets sync up, kept only in this component's state,
  *   and hidden again with one press. It cannot be selected, so ⌘C copies nothing; its Copy button
  *   writes it through Rust as Dibs's own, concealed write, which no clipboard history records
  *   (sync-security #9).
  * - **Erase synced data** and **A Mac was lost…** are destructive and ask first (AGENTS.md §1.2),
  *   saying what each does on EVERY Mac and what neither can reach. Both are offered whenever this
- *   Mac holds a key — with sync off too (upgrade-sync-ux #8), when the Keychain is read on asking.
- * - **A Nest this Mac cannot join** — its code lost — has a way out: "Start a new synced copy here".
+ *   Mac holds a key, with sync off too (upgrade-sync-ux #8), when the Keychain is read on asking.
+ * - **A Nest this Mac cannot join**: its code lost, has a way out: "Start a new synced copy here".
  */
 import { useCallback, useEffect, useState } from 'react';
 import { onDibsEvent } from '../../ipc/events';
@@ -106,7 +106,7 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
   const [code, setCode] = useState<string | null>(null);
   const [newCode, setNewCode] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
-  // "Show recovery code" on a Mac with no key sets sync up — the key, the first seed and round —
+  // "Show recovery code" on a Mac with no key sets sync up, the key, the first seed and round,
   // which takes seconds on a large history (about 20 s at 10,000 clips, measured on the builder):
   // said while it runs, and not asked twice.
   const [asking, setAsking] = useState(false);
@@ -144,7 +144,7 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
   }, []);
 
   // The backup switch turned on here, before a Mac joined: where its copy is kept is asked. Turned
-  // off on a Mac alone that kept a copy, removing it is asked — yes by default (ruling 6).
+  // off on a Mac alone that kept a copy, removing it is asked, yes by default (ruling 6).
   const backup = values['sync.backup'] === true;
   const [backupWas, setBackupWas] = useState(backup);
   if (backup !== backupWas) {
@@ -249,8 +249,8 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
       .catch((e: unknown) => setError(String(e)));
   };
 
-  // One join at a time (bug class 5): a second ↵, a held ↵, a double click — or a press after ⎋
-  // closed this pane and it was opened again while Rust still joins — asks for nothing more. The
+  // One join at a time (bug class 5): a second ↵, a held ↵, a double click, or a press after ⎋
+  // closed this pane and it was opened again while Rust still joins, asks for nothing more. The
   // flight lives outside the pane (`flights.ts`, the re-check's #22), and so does its refusal.
   // `through`: join in the cloud folder a first try named (FX-P2 #2, `joinThroughName`).
   const joining = useFlight(joinFlight);
@@ -262,8 +262,8 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
       setJoinCode('');
     });
   };
-  // "Find it…" (FX-P2's P1, P2): macOS's folder window, then the join — or, for this Mac's own key,
-  // the move — in the folder chosen there.
+  // "Find it…" (FX-P2's P1, P2): macOS's folder window, then the join, or, for this Mac's own key,
+  // the move, in the folder chosen there.
   const findIt = (then: (path: string) => void) => {
     syncChooseFolder()
       .then((path) => {
@@ -628,7 +628,7 @@ export function SyncSettingsRow({ values }: SyncSettingsRowProps) {
                 joinFlight.clearError();
               }}
               onKeyDown={(e) => {
-                // ↵ joins, as the button does (the final hunt's item 16) — but not the ↵ that
+                // ↵ joins, as the button does (the final hunt's item 16), but not the ↵ that
                 // accepts an input method's candidate, which is the input method's.
                 if (e.key !== 'Enter' || isImeKeystroke(e.nativeEvent)) return;
                 e.preventDefault();

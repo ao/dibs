@@ -2,8 +2,8 @@
  * Which build is running, when it is not the one the user last asked for (`instance.rs`).
  *
  * Fetched on mount and again on every `surface:shown`. Rust sets the notice just *before* it
- * shows the hub — a launch of an older copy, or this build being started again after a
- * handover that failed — so the show is exactly when there is something new to read. Riding
+ * shows the hub, a launch of an older copy, or this build being started again after a
+ * handover that failed, so the show is exactly when there is something new to read. Riding
  * the event that already exists means no event of its own, the way `useHotkeyConflicts` rides
  * `settings:changed`.
  */

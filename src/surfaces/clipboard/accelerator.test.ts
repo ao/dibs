@@ -134,7 +134,7 @@ describe('formatAccelerator', () => {
 });
 
 /**
- * The two signals themselves, whatever modifiers are held — for the one keymap that must never
+ * The two signals themselves, whatever modifiers are held, for the one keymap that must never
  * act mid-composition even on a ⌘ chord: ⌘Z in the panel (`undoDelete.isUndoChord`), which
  * would put a deleted batch back while the candidate window is open. `isImeKeystroke` cedes
  * nothing with ⌘ held, on purpose, so ⌘Z cannot ask it; it asks this, and the signals keep one
@@ -163,16 +163,16 @@ describe('imeHoldsTheKeyboard', () => {
  *
  * Reported as: "if you press the shortcut to 'name' it, then it doesn't work and
  * instead just adds '~' into the search bar." ⌥N on a US Mac layout is the tilde
- * dead key, so WebKit sets `isComposing` on the keydown — and both keymaps used to
+ * dead key, so WebKit sets `isComposing` on the keydown, and both keymaps used to
  * begin `if (event.isComposing) return`, which sent the chord to the search field
  * instead of to the rename.
  */
 describe('isImeKeystroke', () => {
-  /** A keydown the input method has not handled carries its own key's code — 13 for ↵. */
+  /** A keydown the input method has not handled carries its own key's code: 13 for ↵. */
   const ENTER = 13;
   /** WebKit's `CompositionEventKeyCode`: the code of a keydown the input method handled. */
   const HANDLED_BY_IME = 229;
-  /** K's own keyCode — what a ⌃K carries when the input method passed it on. */
+  /** K's own keyCode: what a ⌃K carries when the input method passed it on. */
   const KEY_K = 75;
 
   function composing(mods: Partial<Record<string, boolean | number>> = {}) {
@@ -201,7 +201,7 @@ describe('isImeKeystroke', () => {
   });
 
   it('keeps ⌥ and ⌘ chords for the app mid-composition, and a ⌃ chord the input method passed on', () => {
-    // ⌥N — `hotkey.rename` as it first shipped, and the tilde dead key. This is the
+    // ⌥N: `hotkey.rename` as it first shipped, and the tilde dead key. This is the
     // assertion the bug was missing.
     expect(isImeKeystroke(composing({ altKey: true }))).toBe(false);
     // ⇧ does not turn a modified chord back into typing.
@@ -221,7 +221,7 @@ describe('isImeKeystroke', () => {
    * event, its keyCode is set to 229 in keydown event"* (same function).
    *
    * Without this the ↵ a Japanese user presses to accept 日本 also pastes the selected clip
-   * and hides the panel, and the ⎋ that dismisses the candidate window hides it too — in
+   * and hides the panel, and the ⎋ that dismisses the candidate window hides it too, in
    * every keymap that reads this function, which is all of them.
    */
   it('claims the commit key WebKit delivers after compositionend, by its keyCode alone', () => {
@@ -240,7 +240,7 @@ describe('isImeKeystroke', () => {
 
   it('leaves a ⌃ chord the input method handled to it, because that is how Kotoeri converts', () => {
     // Mid-composition the Japanese input method converts the text being composed between
-    // its kana and roman forms with ⌃J, ⌃K, ⌃L and ⌃; — it handles the key, so WebKit
+    // its kana and roman forms with ⌃J, ⌃K, ⌃L and ⌃; it handles the key, so WebKit
     // stamps it 229. Exempting ⌃ from that, as this rule first did alongside ⌘ and ⌥, fired
     // any bare-⌃ binding the user had made on every one of those conversions.
     expect(isImeKeystroke(composing({ ctrlKey: true }))).toBe(true);
@@ -250,10 +250,10 @@ describe('isImeKeystroke', () => {
 
   it('honours the next key once the composition has ended, whatever came just before it', () => {
     // The rule is "the input method handled this key", not "a composition ended a moment
-    // ago". An input method that commits and passes the key on — or a ↵ pressed after a
-    // candidate was clicked — reaches the page with its own keyCode, and it is the user's.
+    // ago". An input method that commits and passes the key on, or a ↵ pressed after a
+    // candidate was clicked, reaches the page with its own keyCode, and it is the user's.
     // The `compositionend` is dispatched for real, so a "swallow the first key after it"
-    // latch — the other common fix, declined in `isImeKeystroke`'s comment — fails here.
+    // latch, the other common fix, declined in `isImeKeystroke`'s comment, fails here.
     document.body.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '日本' }));
     expect(
       isImeKeystroke({ isComposing: false, keyCode: ENTER, metaKey: false, ctrlKey: false, altKey: false }),

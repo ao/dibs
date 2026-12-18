@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export interface KeyPromptProps {
   providerId: string;
   providerName: string;
-  /** What follows saving — "Save and send" reads better than a bare "Save". */
+  /** What follows saving: "Save and send" reads better than a bare "Save". */
   pending: boolean;
   onSave: (key: string) => Promise<void>;
   onCancel: () => void;
@@ -57,7 +57,7 @@ const CLASSES = {
  * ## What this component deliberately cannot do
  *
  * It cannot show a stored key, and no version of it should. There is no command
- * that returns one — `ApiKey` is not serialisable on the Rust side, by design — so
+ * that returns one, `ApiKey` is not serialisable on the Rust side, by design, so
  * the honest field is always empty: it accepts a new key, it never reflects the
  * existing one. `keyStored` is the only thing the UI is entitled to know, and the
  * picker already shows that.
@@ -105,7 +105,7 @@ export function KeyPrompt({
   }
 
   // In Ask the prompt interrupts a send, so it says what the send needs; in Settings nothing
-  // was interrupted — and a hosted OpenAI-compatible endpoint takes a key without needing one.
+  // was interrupted, and a hosted OpenAI-compatible endpoint takes a key without needing one.
   const title = replacing
     ? `Replace the ${providerName} API key`
     : variant === 'settings'

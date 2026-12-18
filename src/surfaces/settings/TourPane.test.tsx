@@ -4,7 +4,7 @@
  * The claims worth testing are the ones a screenshot cannot show: that a chord actually
  * registers, that ⌥N registers *despite being a dead key*, that the rebindable chords
  * come from settings rather than from a hardcoded list, that finishing turns the tour
- * off, and that ⎋ is not swallowed — because swallowing it would trap the reader on the
+ * off, and that ⎋ is not swallowed, because swallowing it would trap the reader on the
  * page teaching them how to leave.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 /**
- * Apple's model's state as Settings hands it to the pane once it has answered — here, the owner's
+ * Apple's model's state as Settings hands it to the pane once it has answered, here, the owner's
  * Mac: Apple Intelligence off. Most tests are not about the state, so the pane is drawn at once.
  */
 const KNOWN: OnDeviceRead = { kind: 'known', status: ON_DEVICE_AI_OFF };
@@ -47,7 +47,7 @@ function LiveTour(props: Omit<TourPaneProps, 'onDevice'>) {
 }
 
 function renderTour(values: Record<string, unknown> = {}) {
-  // Returns the result, so a test can re-render the same instance — which is what
+  // Returns the result, so a test can re-render the same instance, which is what
   // distinguishes "written once on mount" from "written on every settings change".
   return render(
     <TourPane
@@ -63,7 +63,7 @@ function renderTour(values: Record<string, unknown> = {}) {
  * Press a chord on the document, the way the pane listens for it.
  *
  * `act` because a tick is a state update, and a dispatch outside it leaves React free to
- * defer the re-render past the assertion — the same helper `hub.test.tsx` uses for the
+ * defer the re-render past the assertion, the same helper `hub.test.tsx` uses for the
  * same reason.
  */
 function press(init: KeyboardEventInit): boolean {
@@ -80,7 +80,7 @@ describe('the chords', () => {
     // which is worse than not teaching them at all.
     renderTour({ 'hotkey.pin': 'Ctrl+Shift+P', 'hotkey.surface.clipboard': 'Alt+Space' });
 
-    // Apple's canonical modifier order, ⌃⌥⇧⌘ — the same order the panel footer prints.
+    // Apple's canonical modifier order, ⌃⌥⇧⌘, the same order the panel footer prints.
     expect(screen.getByText('⌃⇧P')).toBeInTheDocument();
     expect(screen.getByText('⌥Space')).toBeInTheDocument();
   });
@@ -132,7 +132,7 @@ describe('the ways in', () => {
   });
 
   it('with the tabs shown, teaches each tab at the chord that selects it, named as its tab is', () => {
-    // The steps were written for a strip that no longer exists — ⌘1 Clips, ⌘2 Apps, ⌘3 Ask —
+    // The steps were written for a strip that no longer exists, ⌘1 Clips, ⌘2 Apps, ⌘3 Ask,
     // while `SCOPES` made ⌘1 All, ⌘2 Clips and ⌘3 the Launcher, so the tour taught ⌘2 as
     // "launch an application" and the hub then showed clipboard history. Derived from
     // `TABS` and `TAB_LABELS`, so the lesson and the tab cannot disagree again.
@@ -154,7 +154,7 @@ describe('the Ask step', () => {
   const askRow = () => screen.getByText(/^Ask\./).closest('.dibs-tour-step');
 
   it('is drawn whether or not Ask AI is on, at ⌘5', () => {
-    // Ask is a tab now, on screen either way, and ⌘5 always opens it — with Ask AI off it
+    // Ask is a tab now, on screen either way, and ⌘5 always opens it, with Ask AI off it
     // opens the card that turns it on. So the step is true for every install, and it can be
     // ticked on one where Ask has never been switched on.
     for (const values of [{}, { 'ai.enabled': false }, { 'ai.enabled': true }]) {
@@ -213,7 +213,7 @@ describe('pressing one', () => {
 
   it('leaves the ⎋ WebKit delivers after compositionend to the input method', () => {
     // WebKit runs the input method before the DOM keydown, so the ⎋ that dismissed the
-    // candidate window arrives with the composition already over — `isComposing` false,
+    // candidate window arrives with the composition already over: `isComposing` false,
     // and `keyCode` 229 the only sign the input method took it. Ticking ⎋ here would claim
     // the user practised a key they spent on their input method.
     renderTour();
@@ -257,15 +257,15 @@ describe('finishing', () => {
     // The tour used to turn *itself* off, and both arrangements of that were wrong.
     //
     // Clearing `general.showTourOnLaunch` from this button left it set when the user
-    // pressed ⎋ — the gesture this very pane teaches under "Getting out" — so the tour
+    // pressed ⎋, the gesture this very pane teaches under "Getting out", so the tour
     // reappeared on every launch forever. Clearing it on mount instead looked right and
     // was worse: Tour is the sidebar's first section, so opening Settings to *any* pane
     // mounts this component for one render, which silently disabled the tour for someone
     // who only wanted to change a preference. That is the bug the four
     // `SettingsSurface` hotkey tests caught.
     //
-    // The launch flag now belongs to the launch path — `lib.rs` clears it at the moment
-    // it decides to show the tour unasked — and this pane writes nothing.
+    // The launch flag now belongs to the launch path, `lib.rs` clears it at the moment
+    // it decides to show the tour unasked, and this pane writes nothing.
     const user = userEvent.setup();
     renderTour();
 
@@ -292,7 +292,7 @@ describe('finishing', () => {
       { key: '2', code: 'Digit2', metaKey: true },
       { key: '3', code: 'Digit3', metaKey: true },
       { key: '4', code: 'Digit4', metaKey: true },
-      // ⌘5, Ask — a step on every install now, Ask AI on or off.
+      // ⌘5, Ask, a step on every install now, Ask AI on or off.
       { key: '5', code: 'Digit5', metaKey: true },
       { key: 'ArrowRight', code: 'ArrowRight' },
       { key: 'p', code: 'KeyP', altKey: true },
@@ -309,7 +309,7 @@ describe('finishing', () => {
   it('says it is on screen once it is drawn, and not while it is held for Apple’s model’s state', () => {
     // `onShown` is what the hub spends the first-run flag on (`tour_shown`). The pane is mounted
     // held, empty, until the state answers (`OnDeviceHold`), and a Tour acknowledged then would be
-    // spent on a pane nobody had seen — or on one that failed to draw as it was released, which the
+    // spent on a pane nobody had seen, or on one that failed to draw as it was released, which the
     // hub's error boundary otherwise leaves unacknowledged so it is offered again.
     const onShown = vi.fn();
     const props = { values: {}, onDone, onShowPermissions, onShown };
@@ -354,7 +354,7 @@ describe('finishing', () => {
     resetMockSync();
   });
 
-  it('opened again later, says what sync is now: off, or already syncing — never "ready, nothing has left"', async () => {
+  it('opened again later, says what sync is now: off, or already syncing, never "ready, nothing has left"', async () => {
     // The mock's own Mac syncs with another.
     resetMockSync();
     const { unmount } = renderTour();
@@ -420,7 +420,7 @@ describe('the first-run card, "Turn on what you use"', () => {
   const card = () => screen.getByRole('region', { name: 'Turn on what you use' });
 
   // Catches the card drawn after the chords (below the fold of a long page), a choice missing,
-  // or a switch drawn without what it does — the card is where a first run decides.
+  // or a switch drawn without what it does, the card is where a first run decides.
   it('the card comes first and names the five things', () => {
     renderWithCard();
     const firstGroup = screen.getByRole('heading', { name: 'Getting in' });
@@ -456,7 +456,7 @@ describe('the first-run card, "Turn on what you use"', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
-  // Catches a press that writes more than its own key — the Tour's own flag above all.
+  // Catches a press that writes more than its own key, the Tour's own flag above all.
   it('pressing a switch writes that key and no other', async () => {
     const user = userEvent.setup();
     renderWithCard();
@@ -467,7 +467,7 @@ describe('the first-run card, "Turn on what you use"', () => {
   });
 
   // Review focus 2: the Tour opened weeks later from Settings shows what is set now, not what
-  // shipped — someone who turned the launcher off sees it off, and Ask on if they turned it on.
+  // shipped, someone who turned the launcher off sees it off, and Ask on if they turned it on.
   it('the card shows the values as they are, not as shipped', () => {
     renderWithCard({ 'launcher.enabled': false, 'ai.enabled': true });
     const label = (key: string) => DEFS.find((d) => d.key === key)!.label;
@@ -514,7 +514,7 @@ describe('the first-run card, "Turn on what you use"', () => {
   });
 
   // The orchestrator's ruling (int-note-5): the card names what Dibs keeps and where, so under
-  // its Ask switch it names the conversations Ask keeps by default — and drops the line once the
+  // its Ask switch it names the conversations Ask keeps by default, and drops the line once the
   // setting is off, rather than claim a keeping that no longer happens.
   it('under Ask AI, the card says Ask keeps its conversations, until that is turned off', () => {
     const keep = DEFS.find((d) => d.key === 'ai.keepConversationHistory')!;

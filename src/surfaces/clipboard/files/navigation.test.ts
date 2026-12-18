@@ -56,7 +56,7 @@ describe('moving through folders in the field', () => {
     expect(goForward(EMPTY_HISTORY, '~')).toBeNull();
   });
 
-  it('starts a Move to… in the folder the row is in — never inside a folder being moved', () => {
+  it('starts a Move to… in the folder the row is in, never inside a folder being moved', () => {
     expect(folderOf(file)).toBe('~/src/dibs/');
     expect(browseFrom(file)).toBe('~/src/dibs/');
     expect(browseFrom(folder)).toBe('~/Library/CloudStorage/');

@@ -1,5 +1,5 @@
 /**
- * The `dev:web` harness (`src/ipc/mock.ts`) answers the 0.3.0 Ask commands as Rust does — and,
+ * The `dev:web` harness (`src/ipc/mock.ts`) answers the 0.3.0 Ask commands as Rust does, and,
  * above all, refuses what Rust refuses (AGENTS.md §1.5's corollary): a double that rewrote a hidden
  * clip would let tier 1 pass against the one verb the product refuses.
  */
@@ -36,7 +36,7 @@ describe('ask_on_device_status', () => {
     });
   });
 
-  it('turns Ask on, with Apple chosen, when the model becomes available — and the notice goes once', async () => {
+  it('turns Ask on, with Apple chosen, when the model becomes available, and the notice goes once', async () => {
     const heard: unknown[] = [];
     const off = await onDibsEvent('ai:on-device-changed', (payload) => heard.push(payload));
     try {
@@ -59,8 +59,8 @@ describe('ask_on_device_status', () => {
   });
 
   it('leaves a user who chose another provider as they are, and never touches the model', async () => {
-    // Rust turns Ask on by itself only where Apple will answer — no provider ever chosen, or Apple
-    // — and leaves `ai.defaultModel` alone. A hosted provider switched on under "nothing leaves
+    // Rust turns Ask on by itself only where Apple will answer, no provider ever chosen, or Apple,
+    // and leaves `ai.defaultModel` alone. A hosted provider switched on under "nothing leaves
     // this Mac" was the review's finding; a double that did it would make that look right.
     await mockInvoke('set_setting', { key: 'ai.defaultProvider', value: 'openai' });
     await mockInvoke('set_setting', { key: 'ai.defaultModel', value: 'gpt-5' });

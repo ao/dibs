@@ -1,11 +1,11 @@
 /**
- * Snippets in the field, as scenarios (design §4, §9) — the real panel over the harness's snippets
+ * Snippets in the field, as scenarios (design §4, §9), the real panel over the harness's snippets
  * (`src/ipc/mockSnippets.ts`, seeded `;sig`, `;greet {input:Name}`, `;today {date}` and a hidden
  * `;pw`).
  *
- * What Rust decides — the grammar, the filling-in, the hidden flag's reads — is asserted in
+ * What Rust decides, the grammar, the filling-in, the hidden flag's reads, is asserted in
  * `src-tauri/src/snippets/` and `store/snippets.rs`. These hold what the field does: which keys make
- * the chip, which rows a text draws, and what ↵ sends — an id and the answers, never the text.
+ * the chip, which rows a text draws, and what ↵ sends, an id and the answers, never the text.
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -58,7 +58,7 @@ describe('Scenario: `;` alone lists the snippets, and ↵ pastes one', () => {
     expect(titles.at(-1)).toContain('New snippet…');
   });
 
-  it('When I type "sig" in the chip and press ↵, Then Rust is asked to paste ;sig with no answers — the text never crosses', async () => {
+  it('When I type "sig" in the chip and press ↵, Then Rust is asked to paste ;sig with no answers, the text never crosses', async () => {
     const user = await renderHub();
     await snippetsChip(user, 'sig');
     await waitFor(() => expect(rowTitles()[0]).toContain('sig'));
@@ -225,9 +225,9 @@ describe('Scenario: an edit made just before hiding a snippet is kept', () => {
     const body = (await screen.findByLabelText('Snippet text')) as HTMLTextAreaElement;
     await waitFor(() => expect(body.value).toBe('Best,\nSam'));
 
-    // The write of the body lands late — as an IPC call does when the other is quicker.
+    // The write of the body lands late, as an IPC call does when the other is quicker.
     const release = holdCommand('snippet_update');
-    await user.type(body, ' — edited');
+    await user.type(body, ' \u2014 edited');
     await user.keyboard('{Alt>}s{/Alt}');
     // Hiding waits for the edit: a hidden snippet's body cannot be written from an editor that
     // never has it, so a hide that went first dropped the edit without a word.
@@ -239,12 +239,12 @@ describe('Scenario: an edit made just before hiding a snippet is kept', () => {
     await user.click(screen.getByLabelText('Snippet name'));
     await user.keyboard('{Alt>}s{/Alt}');
     const shown = (await screen.findByLabelText('Snippet text')) as HTMLTextAreaElement;
-    await waitFor(() => expect(shown.value).toBe('Best,\nSam — edited'));
+    await waitFor(() => expect(shown.value).toBe('Best,\nSam \u2014 edited'));
   });
 });
 
 describe('Scenario: the footer says what the keys do on a snippet', () => {
-  it('On ;sig it says ↵ paste, → edit, ⌥⌫ delete — and not → actions, which a snippet has none of', async () => {
+  it('On ;sig it says ↵ paste, → edit, ⌥⌫ delete, and not → actions, which a snippet has none of', async () => {
     const user = await renderHub();
     await snippetsChip(user, 'sig');
     await waitFor(() => expect(rowTitles()[0]).toContain('sig'));
@@ -280,7 +280,7 @@ describe('Scenario: while the field holds `name text`, ⌥⌫ and → are the fi
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('Given hidden ;pw, When I press ⌥⌫ on it, Then it asks first — Cancel erases nothing, Erase erases it', async () => {
+  it('Given hidden ;pw, When I press ⌥⌫ on it, Then it asks first: Cancel erases nothing, Erase erases it', async () => {
     const user = await renderHub();
     await snippetsChip(user, 'pw');
     await waitFor(() => expect(rowTitles()[0]).toContain('pw'));
@@ -317,7 +317,7 @@ describe('Scenario: under `;`, what is typed is searched nowhere else (#8)', () 
   });
 });
 
-describe('Scenario: a paste refused after the copy says "Copied — press ⌘V" (#10)', () => {
+describe('Scenario: a paste refused after the copy says "Copied, press ⌘V" (#10)', () => {
   it('Given no Accessibility grant, When I paste ;sig, Then the toast says it is copied, not a red failure, and the sheet closes', async () => {
     fake.failures.set('snippet_paste', 'accessibility permission not granted');
     const user = await renderHub();
@@ -396,7 +396,7 @@ describe('Scenario: "New snippet from clip…" opens `;` with a fresh field (#15
 });
 
 describe('Scenario: a new snippet’s text is never thrown away without a word (#9)', () => {
-  it('When I type a body with no name and press ⎋, Then the editor stays and says why — and a second ⎋ closes it', async () => {
+  it('When I type a body with no name and press ⎋, Then the editor stays and says why, and a second ⎋ closes it', async () => {
     const user = await renderHub();
     await snippetsChip(user);
     // "New snippet…" is the last row.
@@ -444,18 +444,18 @@ describe('Scenario: a new snippet’s text is never thrown away without a word (
     await user.clear(name);
     await user.type(name, 'signoff');
     await user.keyboard('{Enter}');
-    await user.type(body, ' — typed while the name was saving');
+    await user.type(body, ' \u2014 typed while the name was saving');
     release();
     await waitFor(() => expect(callsTo('snippet_update').some((c) => c.args.name === 'signoff')).toBe(true));
     await settle();
-    expect(body.value).toBe('Best,\nSam — typed while the name was saving');
+    expect(body.value).toBe('Best,\nSam \u2014 typed while the name was saving');
   });
 });
 
 // ── Re-check of bug hunt 040's fixes ───────────────────────────────────────────────────────
 
 describe('Scenario: ⌘Z under `;` reaches a snippet deleted in an earlier opening of the panel (final #5)', () => {
-  it('Given ;sig deleted, When the panel is hidden and opened again, Then ⌘Z under `;` still brings it back — the window holds it, and the Storage tooltip promises ⌘Z until then', async () => {
+  it('Given ;sig deleted, When the panel is hidden and opened again, Then ⌘Z under `;` still brings it back, the window holds it, and the Storage tooltip promises ⌘Z until then', async () => {
     const user = await renderHub();
     await snippetsChip(user, 'sig');
     await waitFor(() => expect(rowTitles()[0]).toContain('sig'));
@@ -491,7 +491,7 @@ describe('Scenario (re-check): ⌘Z under `;` with nothing of its own to put bac
 describe('Scenario: an erase reaches the `;` list on screen (final #7)', () => {
   it('Given `;` open on its snippets, When everything is erased, Then no snippet is listed and ⌘Z brings none back', async () => {
     // Final hunt 040 #7: `;` read its snippets only when the chip came on, so after Erase
-    // everything — which takes the snippets (owner ruling 3) — the list went on showing them, and
+    // everything, which takes the snippets (owner ruling 3), the list went on showing them, and
     // ⌘Z, counting this session's deletes, still offered to put one back.
     const user = await renderHub();
     await snippetsChip(user, 'gre');
@@ -515,7 +515,7 @@ describe('Scenario: ⌘K on a snippet says what does work (final hunt nit)', () 
   it('When I press ⌘K on ;sig, Then a toast says a snippet has no ⌘K verbs, and what ↵ and ⌘E do', async () => {
     // A key that silently does nothing is AGENTS.md §1.1's dead control: ⌘K opens the verbs on a
     // clip, an app and a file, and on a snippet it did nothing at all. (`CmdOrCtrl+K` is ⌃K under
-    // jsdom, which reports no Mac — AGENTS.md §2.)
+    // jsdom, which reports no Mac: AGENTS.md §2.)
     const user = await renderHub();
     await snippetsChip(user, 'sig');
     await waitFor(() => expect(rowTitles()[0]).toContain('sig'));
@@ -525,7 +525,7 @@ describe('Scenario: ⌘K on a snippet says what does work (final hunt nit)', () 
     expect(toast()).toContain('⌘E edits it');
   });
 
-  it('When I press ⌘K on "New snippet ;zz", Then nothing says ↵ pastes it or ⌘E edits it — there is nothing to paste yet', async () => {
+  it('When I press ⌘K on "New snippet ;zz", Then nothing says ↵ pastes it or ⌘E edits it, there is nothing to paste yet', async () => {
     // The toast above is a snippet's. On the row that makes one it was false: ↵ there opens the
     // editor for a new snippet, and ⌘E does nothing (recheck of ff1).
     const user = await renderHub();

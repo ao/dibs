@@ -3,17 +3,17 @@
  *
  * The answers below have no generated TypeScript type: `src/surfaces/ask/types.ts` declares
  * them by hand, and each double in this repo answers them by hand too. Nothing compared any of
- * it with Rust, so the three could agree with each other and not with the binary — and did,
+ * it with Rust, so the three could agree with each other and not with the binary, and did,
  * twice. `get_conversation` answers `{ conversation, messages }` while the type and every double
  * but one said a flat `Conversation`, so a resumed thread's `id` was `undefined` in the app and
  * its next question forked a new conversation; a selection command answered a bare string while
  * they said an object, so the first real selection blanked the window. Every test passed.
  *
- * `src/fixtures/wire-shapes.json` is what Rust's answers *look like* — every object's keys,
- * every array's element, every scalar's type — written by `export_wire_shapes_fixture` in
+ * `src/fixtures/wire-shapes.json` is what Rust's answers *look like*, every object's keys,
+ * every array's element, every scalar's type, written by `export_wire_shapes_fixture` in
  * `ipc/commands.rs` through the commands' own code paths. This holds each double to it: a
  * missing or extra key, a nesting difference or a string where Rust sends an object fails here,
- * by name. A `null` on either side passes, because an `Option` is allowed to be absent — which is
+ * by name. A `null` on either side passes, because an `Option` is allowed to be absent, which is
  * why each double is set up so that no command answers `null`, and one that does fails as
  * "nothing was checked" rather than passing.
  *
@@ -73,7 +73,7 @@ function isObject(shape: Shape): shape is { [key: string]: Shape } {
   return typeof shape === 'object' && !Array.isArray(shape);
 }
 
-/** Where `actual` differs from `expected`, as readable paths — empty when it conforms. */
+/** Where `actual` differs from `expected`, as readable paths, empty when it conforms. */
 function differences(actual: Shape, expected: Shape, path: string): string[] {
   if (expected === 'null' || actual === 'null') return [];
   if (Array.isArray(expected)) {
@@ -158,7 +158,7 @@ const DOUBLES: Record<string, () => Promise<Record<Command, unknown>>> = {
   },
   /**
    * What `dev:web` answers: the Ask dev backend for the commands `askIpc` routes to it
-   * (`ASK_DEV_COMMANDS`), and `src/ipc/mock.ts` for the rest — the same split the app makes, so a
+   * (`ASK_DEV_COMMANDS`), and `src/ipc/mock.ts` for the rest, the same split the app makes, so a
    * command moved to the dev backend without an answer of the right shape fails here.
    */
   'dev:web (the Ask dev backend, and the mock behind it)': async () => {

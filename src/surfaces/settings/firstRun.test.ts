@@ -21,7 +21,7 @@ describe('the first-run choices', () => {
   });
 
   // Catches a card drawn in schema order (Ask before Launch applications, say) rather than the
-  // order the table names — the table is the one place that order lives.
+  // order the table names, the table is the one place that order lives.
   it('the order is the one the card draws', () => {
     expect(firstRunDefs(DEFS).map((d) => d.key)).toEqual([...FIRST_RUN_KEYS]);
   });
@@ -32,7 +32,7 @@ describe('the first-run choices', () => {
     expect(firstRunDefs(without).map((d) => d.key)).toEqual(FIRST_RUN_KEYS.filter((k) => k !== 'ai.enabled'));
   });
 
-  // Review M3: the card shows each tooltip outright, and on the card "below" is the next switch —
+  // Review M3: the card shows each tooltip outright, and on the card "below" is the next switch:
   // Ask AI's said "only if you turn on look-ups below", which is true only in Settings › Ask.
   it('no first-run tooltip points at a place on the page it is not on', () => {
     for (const def of firstRunDefs(DEFS)) expect(def.tooltip ?? '', def.key).not.toMatch(/\bbelow\b/i);
@@ -56,17 +56,17 @@ describe('the clipboard line', () => {
     const unlimited = clipboardLine({ [CAP_KEY]: 0 }, DEFS);
     expect(unlimited).toContain('no size limit');
     expect(unlimited).not.toMatch(/GiB|MiB/);
-    // Unset reads the schema's own default — whatever figure Rust ships, not one written here.
+    // Unset reads the schema's own default, whatever figure Rust ships, not one written here.
     const cap = DEFS.find((d) => d.key === CAP_KEY) as SettingDef;
     expect(clipboardLine({}, DEFS)).toContain(humanBytes(cap.default as number));
   });
 
   // Review M1: before the schema answers (the Tour paints while Settings loads), or when it cannot
-  // be read, the cap is not known — and "with no size limit" would be a claim about it. No line.
+  // be read, the cap is not known, and "with no size limit" would be a claim about it. No line.
   it('says nothing about the cap until it is known', () => {
     expect(clipboardLine({}, [])).toBeNull();
     expect(clipboardLine({ [CAP_KEY]: 'not a number' }, [])).toBeNull();
-    // A stored value is known without the schema — here with the password managers' switch stored
+    // A stored value is known without the schema, here with the password managers' switch stored
     // off, so the line has no switch to name (the caveat below).
     expect(clipboardLine({ [CAP_KEY]: 1073741824, [PM_KEY]: false }, [])).toContain('1 GiB');
     expect(clipboardLine({ [CAP_KEY]: 0, [PM_KEY]: false }, [])).toContain('no size limit');

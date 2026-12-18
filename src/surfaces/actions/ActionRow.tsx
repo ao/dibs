@@ -1,14 +1,14 @@
 /**
  * One row of the ⌘K list.
  *
- * Single line, like every other row in Dibs — density is the feature (§15.4).
+ * Single line, like every other row in Dibs, density is the feature (§15.4).
  * What a row must make obvious, in order of importance:
  *
  * 1. **Which action it is**, with the part you typed marked.
  * 2. **Whether it is the one for this clip.** A `kind: 'clip'` action that names
  *    the clip's kind is the contextual answer; a global or query action is not.
  * 3. **What it will reach.** `needs` is rendered as `net:duckduckgo.com` rather
- *    than a padlock, because the host is the information — a clipboard manager
+ *    than a padlock, because the host is the information, a clipboard manager
  *    that phones somewhere should say where before you press ↵, not after.
  */
 import { Fragment } from 'react';

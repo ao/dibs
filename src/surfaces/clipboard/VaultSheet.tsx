@@ -1,12 +1,12 @@
 /**
  * What the `obsidian.*` verbs open (`actions/obsidian.rs` names the view; this draws it).
  *
- * - **`vault-append-today`** — no questions: it adds the clip to today's note at once and says
+ * - **`vault-append-today`**: no questions: it adds the clip to today's note at once and says
  *   "Adding…" meanwhile, because a daily note made from a Templater template is created by
  *   Obsidian and Dibs waits for it (up to fifteen seconds).
- * - **`vault-append`** — pick a note (the field searches the index; empty lists the most
+ * - **`vault-append`**: pick a note (the field searches the index; empty lists the most
  *   recently edited), then append at its end.
- * - **`vault-new-note`** — a title (the clip's first line to start with) and a template.
+ * - **`vault-new-note`**: a title (the clip's first line to start with) and a template.
  *
  * Every write goes by clip id; Rust reads the clip and refuses a hidden one. The result comes
  * back to the host as a `VaultWrite`, which it turns into a toast with **Open**.

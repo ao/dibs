@@ -1,10 +1,10 @@
 /**
- * The answer to what you just typed, when it means something — a sum, a conversion, a time
+ * The answer to what you just typed, when it means something, a sum, a conversion, a time
  * somewhere else, a date, a rate, the weather.
  *
  * ## Why Rust decides
  *
- * `src-tauri/src/answers/` is a router of grammars with NEVER and ALWAYS corpora — hundreds of
+ * `src-tauri/src/answers/` is a router of grammars with NEVER and ALWAYS corpora, hundreds of
  * strings that must not answer (`PST file`, `weather app`, a phone number) beside the ones that
  * must. A second copy here would be a second set of corpora to keep in agreement. This hook asks
  * `answer_query` and draws what comes back; `null` is the ordinary case.
@@ -13,12 +13,12 @@
  *
  * Currency and weather may need a fetch. Rust never waits for one: it answers at once with a
  * `pending` row and fetches in the background, then emits `answers:ready`, and this hook asks
- * again — a cache hit — so the row that was already drawn fills in and the list under it does
+ * again, a cache hit, so the row that was already drawn fills in and the list under it does
  * not move.
  *
  * ## A forecast waits for the query to be still
  *
- * Each keystroke of `weather in san francisco` used to be a request — for `san`, a city in Mali,
+ * Each keystroke of `weather in san francisco` used to be a request, for `san`, a city in Mali,
  * among others (the re-check, 2026-10-27). So asks while typing say `typing`, and Rust fetches no
  * forecast for them; once the query has been still for `SETTLE_MS` the hook asks once more with
  * `settled`, and Rust fetches unless the city could be the start of a longer name. ↵ on such a
@@ -43,7 +43,7 @@ const DEBOUNCE_MS = 60;
 
 /**
  * How long the answer row's slot is held, empty and inert, after the query stops having an
- * answer — the debounce before a new one, or a keystroke that stops the grammar matching
+ * answer, the debounce before a new one, or a keystroke that stops the grammar matching
  * (`2+2` → `2+2a` → `2+2`). Dropping the row at once moved every row under it by a row and a
  * half (the re-check, 2026-10-27); holding it longer would be an empty row that means nothing.
  */
@@ -56,7 +56,7 @@ const SETTLE_MS = 500;
 type FetchMode = 'typing' | 'settled' | 'now';
 
 export interface UseAnswer {
-  /** The answer, or `null` — which is the ordinary case. */
+  /** The answer, or `null`, which is the ordinary case. */
   readonly answer: Answer | null;
   /** ↵ on a row that fetches (`fetchOnEnter`): ask Rust to fetch it now. */
   readonly fetchNow: () => void;
@@ -98,8 +98,8 @@ export function useAnswer(query: string, enabled: boolean, live: boolean): UseAn
         setAnswer(next ?? null);
       })
       .catch((err: unknown) => {
-        // Debug, not a toast. `answer_query` cannot fail for a reason the user can act on — a
-        // fetch that fails is an answer row saying so — so the only way here is a backend
+        // Debug, not a toast. `answer_query` cannot fail for a reason the user can act on, a
+        // fetch that fails is an answer row saying so, so the only way here is a backend
         // without the command, and then the honest behaviour is no answer row and a list that
         // works.
         if (seq !== latest.current) return;
@@ -118,7 +118,7 @@ export function useAnswer(query: string, enabled: boolean, live: boolean): UseAn
       return;
     }
     const timer = setTimeout(() => ask(trimmed, 'typing'), DEBOUNCE_MS);
-    // Still for `SETTLE_MS`: ask once more, allowing a fetch — only when the reply was a row
+    // Still for `SETTLE_MS`: ask once more, allowing a fetch, only when the reply was a row
     // Rust reserved while typing.
     const settle = setTimeout(() => {
       const reply = latestAnswer.current;
@@ -132,7 +132,7 @@ export function useAnswer(query: string, enabled: boolean, live: boolean): UseAn
     };
   }, [ask, enabled, query, live]);
 
-  // `answers:ready`: a fetch ended, so ask again for what is typed now — not a keystroke, so it
+  // `answers:ready`: a fetch ended, so ask again for what is typed now, not a keystroke, so it
   // may fetch, though it is a cache hit.
   const queryNow = useRef(query);
   queryNow.current = query;
@@ -160,7 +160,7 @@ export function useAnswer(query: string, enabled: boolean, live: boolean): UseAn
   }, [ask, enabled, query]);
 
   // Only an answer to the query in the field now. A reply to `2+2` that is still in state after
-  // a `0` was typed is not drawn under `2+20` — and so cannot be pasted there (the re-check).
+  // a `0` was typed is not drawn under `2+20`, and so cannot be pasted there (the re-check).
   const current = query.trim();
   const fresh = enabled && answer !== null && answer.query === current ? answer : null;
 

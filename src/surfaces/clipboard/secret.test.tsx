@@ -4,8 +4,8 @@
  * "there is still no feature to be able to set a named text clip to a secret or change it
  * back from a secret."
  *
- * The store-side guarantees — that `previewText` becomes the *name*, that the contents stop
- * matching a search, that the flavour is untouched so it still pastes — are asserted in
+ * The store-side guarantees, that `previewText` becomes the *name*, that the contents stop
+ * matching a search, that the flavour is untouched so it still pastes, are asserted in
  * `src-tauri/src/store/clips.rs`. This file asserts the half only the assembled surface can
  * show: that the chord reaches the row the user is looking at, that the row says it is
  * hidden in more than one way, and that the label follows the state rather than being a
@@ -144,7 +144,7 @@ describe('a hidden row', () => {
     ]);
 
     // Scoped to the row: the preview pane says "Hidden." too, which is a *second* correct
-    // occurrence rather than a duplicate — the pane's whole job is to say why it is empty.
+    // occurrence rather than a duplicate, the pane's whole job is to say why it is empty.
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(within(rows()[0]!).getByText(/^Hidden /)).toBeInTheDocument();
   });
@@ -161,7 +161,7 @@ describe('a hidden row', () => {
 describe('the footer', () => {
   it('offers to hide an ordinary clip and to show a hidden one', async () => {
     // A toggle whose label never changes is a toggle you have to press to find out what it
-    // does — which, for this one, means pressing it to discover it revealed something.
+    // does, which, for this one, means pressing it to discover it revealed something.
     await renderWith([NAMED]);
     expect(await screen.findByText('hide')).toBeInTheDocument();
     expect(screen.queryByText('show')).not.toBeInTheDocument();

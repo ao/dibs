@@ -1,9 +1,9 @@
 /**
- * The pinned section, named "Kept" — what All calls the same clips, so the two views of one set
+ * The pinned section, named "Kept", what All calls the same clips, so the two views of one set
  * never read as two sets.
  *
- * Pins are the most-complained-about subsystem in Maccy's tracker — six issues,
- * 30+ 👍 combined (§15.1) — and #307 is specifically that they eat the list.
+ * Pins are the most-complained-about subsystem in Maccy's tracker, six issues,
+ * 30+ 👍 combined (§15.1), and #307 is specifically that they eat the list.
  * So this has its own height budget (`appearance.pinnedSectionMaxRows`) and its
  * own scroll area, and it collapses: the pinned set can grow without ever
  * costing the history more than a fixed number of rows.
@@ -26,7 +26,7 @@ export interface PinnedSectionProps {
   renderRow: (clip: Clip, index: number) => ReactNode;
   onSelect: (index: number) => void;
   onActivate: (index: number) => void;
-  /** Pointer travel over a row — a preview cursor, never the selection. See
+  /** Pointer travel over a row, a preview cursor, never the selection. See
    * `useHoverPreview` and the note on `VirtualListProps.onHover`. */
   onHover?: (index: number, clientX: number, clientY: number) => void;
   onHoverEnd?: () => void;
@@ -61,7 +61,7 @@ export function PinnedSection({
   return (
     <section className="dibs-hub-pins" aria-label="Kept">
       {/* A real <button>, so Space and ↵ press it without the panel having to
-          invent another global chord — and keeping both from the panel's keymap,
+          invent another global chord, and keeping both from the panel's keymap,
           which would paste the selected row instead (`paneHeader.ts`). */}
       <button
         type="button"

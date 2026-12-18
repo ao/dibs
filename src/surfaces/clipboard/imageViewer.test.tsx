@@ -2,11 +2,11 @@
  * The full-size image viewer, and the two routes into it.
  *
  * "we should have an ACTION for the Clip type of Image, which will show the Image in
- * Fullscreen" — and the reason it matters: "the current small previews are too small in
+ * Fullscreen", and the reason it matters: "the current small previews are too small in
  * most cases."
  *
  * The claims worth testing are the ones a screenshot cannot show. That the verb only
- * appears on an image. That ⎋ closes the *viewer* and not the window — the one-key-two-
+ * appears on an image. That ⎋ closes the *viewer* and not the window, the one-key-two-
  * effects failure that has already bitten the Settings pane. That a clip deleted underneath
  * it takes the viewer with it rather than leaving a picture of something gone. And that it
  * fetches the real image rather than blowing up a 48px thumbnail.
@@ -26,7 +26,7 @@ import { ClipboardSurface } from './ClipboardSurface';
 import { clipByteSize, formatBytes } from './format';
 import { callsTo, defaultFakeSettings, emitMock, fake, makeClip, resetFake } from './testing';
 
-/** A 1×1 transparent GIF — the smallest thing the row thumbnail will accept. */
+/** A 1×1 transparent GIF: the smallest thing the row thumbnail will accept. */
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 const FULL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGMAAgAABQABDQottAAAAABJRU5ErkJggg==';
 
@@ -59,7 +59,7 @@ function viewer(): HTMLElement | null {
   return screen.queryByRole('dialog', { name: 'Image, full size' });
 }
 
-// The stylesheet, read as text — see the note on the alignment test below. The dynamic
+// The stylesheet, read as text, see the note on the alignment test below. The dynamic
 // specifier and the locally declared `process` are TKT-051's workaround: `node:fs` and
 // `process` are unresolved names under this tsconfig, so a plain import runs and fails
 // `typecheck`. The clean fix is that ticket, not this.
@@ -75,7 +75,7 @@ const CSS_SOURCE: string = readFileSync(
 describe('opening it', () => {
   it('opens on the preview chord when the clip is an image', async () => {
     // The same chord that toggles the sidebar for text. For a picture, a 400pt sidebar is
-    // not a smaller version of the right answer — it is the wrong answer.
+    // not a smaller version of the right answer, it is the wrong answer.
     const user = await renderSurface([SHOT]);
     await user.keyboard('{Meta>}[KeyY]{/Meta}');
 
@@ -96,7 +96,7 @@ describe('opening it', () => {
     // names `"image"` and the host is what knows what that looks like.
     //
     // Which *kinds* the verb is offered on is Rust's claim, asserted by
-    // `the_view_verbs_are_offered_on_exactly_the_kinds_they_are_for` — a fake catalogue
+    // `the_view_verbs_are_offered_on_exactly_the_kinds_they_are_for`: a fake catalogue
     // here could only re-state whatever it was told.
     fake.actionResult = { type: 'reveal', view: 'image' };
     const user = await renderSurface([SHOT]);
@@ -168,7 +168,7 @@ describe('closing it', () => {
     // A click anywhere is right for a screen with one state. Once there is a zoom it is a trap:
     // the stage is a scroll container holding something the user is reading, a click on a
     // magnified image is the most natural pointer gesture there is, and the zoom is gone on
-    // reopen (`setScale(null)` on open, deliberately — fit is the honest first paint). So one
+    // reopen (`setScale(null)` on open, deliberately, fit is the honest first paint). So one
     // stray click destroyed four `+` presses and the screen with them.
     const user = await renderSurface([SHOT]);
     await user.keyboard('{Meta>}[KeyY]{/Meta}');
@@ -181,7 +181,7 @@ describe('closing it', () => {
     expect(viewer()).not.toBeNull();
     expect(screen.getByAltText('Screenshot.png')).toHaveAttribute('data-zoom', 'scaled');
     // `clipboard.css` puts `cursor: zoom-out` on this surface, which was a loose synonym for
-    // "back" while the app had no zoom. It has one now — `−` and `0` — so the pointer must stop
+    // "back" while the app had no zoom. It has one now, `−` and `0`, so the pointer must stop
     // naming an operation it does not perform. Overridden inline because that stylesheet is not
     // this change's to edit; the rule itself should go.
     expect(dialog.style.getPropertyValue('cursor')).toBe('default');
@@ -196,7 +196,7 @@ describe('closing it', () => {
     // Evicted, or deleted in another surface. Showing a picture of something that no longer
     // exists is worse than closing.
     //
-    // This used to press ⎋ after taking the clip away, and ⎋ closes the viewer by itself — so it
+    // This used to press ⎋ after taking the clip away, and ⎋ closes the viewer by itself, so it
     // passed whatever the deletion did. It is `clip:removed` that says a clip is gone (Rust sends it
     // for a delete, an eviction and a trim), and it is the only thing pressed here.
     const user = await renderSurface([SHOT, TEXT]);
@@ -227,7 +227,7 @@ describe('closing it', () => {
     // without it.
     //
     // This used to assert straight after typing, inside `useClips`' debounce, before the search
-    // had even been sent — so it passed against a viewer that closed 60 ms later. Here the clock
+    // had even been sent, so it passed against a viewer that closed 60 ms later. Here the clock
     // is run past the debounce and the answer has landed before anything is asserted.
     const user = await renderSurface([SHOT, TEXT]);
     await user.keyboard('{Meta>}[KeyY]{/Meta}');
@@ -247,7 +247,7 @@ describe('closing it', () => {
       vi.useRealTimers();
     }
 
-    // The search went to Rust, and the list on screen is its answer — which has no image in it.
+    // The search went to Rust, and the list on screen is its answer, which has no image in it.
     expect(callsTo('list_clips').at(-1)!.args.query).toBe('zzzz');
     expect(document.querySelector('[role="option"]')).toBeNull();
     expect(viewer()).not.toBeNull();
@@ -265,7 +265,7 @@ describe('when there is nothing to show', () => {
 
   it('reports the backend’s own words when the read fails', async () => {
     // "No image" and "the blob is missing from disk" are different problems, and only one of
-    // them is the user's. Design §10's table has no row for a missing blob — the standard is
+    // them is the user's. Design §10's table has no row for a missing blob, the standard is
     // the one it states for the rows it has: "Never a silent no-op", "Never swallow".
     fake.failures.set('get_clip_image', 'blob io failed: No such file');
     const user = await renderSurface([SHOT]);
@@ -316,14 +316,14 @@ describe('making it bigger', () => {
    *
    * Stubbed because jsdom lays nothing out: every box is 0×0, so the component's own overflow
    * test (`scrollWidth > clientWidth`) is `0 > 0` and the arrows are never claimed. These are
-   * the *only* measurements faked anywhere in this file, and nothing below asserts them back —
+   * the *only* measurements faked anywhere in this file, and nothing below asserts them back,
    * they are the precondition, and what is asserted is what the component does with it.
    */
   /**
    * Whether a key reached anything below this viewer, observed rather than inferred.
    *
    * The viewer's listener is capture-phase on `document` and calls `stopPropagation`, which
-   * ends the dispatch there — so a *bubble*-phase listener on the same document is the exact
+   * ends the dispatch there, so a *bubble*-phase listener on the same document is the exact
    * observable for "claimed or passed through". It is also why the surface underneath keeps its
    * own arrows when this screen has nothing to do with them.
    */
@@ -353,7 +353,7 @@ describe('making it bigger', () => {
     // No explicit size at fit, and no released cap: the stylesheet's `max-*` is in charge,
     // which is what makes a window resize keep fitting rather than freeze at whatever fitted
     // once. Asserted property by property rather than as `style === null`, because React
-    // leaves an empty `style=""` behind once it has ever written one — see the `0` case.
+    // leaves an empty `style=""` behind once it has ever written one, see the `0` case.
     expect(img.style.getPropertyValue('inline-size')).toBe('');
     expect(img.style.getPropertyValue('max-inline-size')).toBe('');
     expect(bar().textContent).toContain('· Fit');
@@ -367,7 +367,7 @@ describe('making it bigger', () => {
     const img = screen.getByAltText('Screenshot.png');
     expect(img).toHaveAttribute('data-zoom', 'scaled');
     // 1.5, and *not* 1.5 × the fitted scale, because the fitted scale is measured off a
-    // laid-out element and nothing here is laid out — the component falls back to 1. The
+    // laid-out element and nothing here is laid out, the component falls back to 1. The
     // assertable claim is that a scale was set and the cap lifted, not what the number comes
     // to in a browser.
     expect(img).toHaveAttribute('data-scale', '1.5');
@@ -377,7 +377,7 @@ describe('making it bigger', () => {
     expect(img.style.getPropertyValue('max-inline-size')).toBe('none');
     expect(img.style.getPropertyValue('max-block-size')).toBe('none');
     // 6016 × 1.5. The size is computed from `meta.width`/`meta.height` because jsdom fires no
-    // `load` on an `<img>` — which is also the real-browser case of an image whose `load`
+    // `load` on an `<img>`, which is also the real-browser case of an image whose `load`
     // arrived before React attached the handler.
     expect(img.style.getPropertyValue('inline-size')).toBe('9024px');
     expect(bar().textContent).toContain('· 150%');
@@ -403,7 +403,7 @@ describe('making it bigger', () => {
     // The cap is *back on*, which is the assertion that matters: a `0` that cleared the size
     // but left `max-inline-size: none` would look like fit and behave like an uncapped image
     // the moment the window narrowed. React leaves an empty `style=""` attribute behind here
-    // rather than removing it, so the attribute's absence is not the claim — the properties are.
+    // rather than removing it, so the attribute's absence is not the claim, the properties are.
     expect(img.style.getPropertyValue('inline-size')).toBe('');
     expect(img.style.getPropertyValue('max-inline-size')).toBe('');
     expect(img.style.getPropertyValue('max-block-size')).toBe('');
@@ -464,7 +464,7 @@ describe('making it bigger', () => {
    * below `scrollLeft: 0`, where neither an arrow key nor a scrollbar can go. A 6016×3384
    * screenshot magnified in that viewer shows its bottom-right corner and nothing else, ever.
    *
-   * jsdom cannot see it — which is exactly why 33 green tests did not — so what is asserted
+   * jsdom cannot see it, which is exactly why 33 green tests did not, so what is asserted
    * here is the *mechanism*, one layer down from the pixels: the declaration that releases the
    * centring for an overflowing child, and the key route that moves the scroll. What only a
    * browser tier can confirm is listed in the last `it` of this block.
@@ -472,7 +472,7 @@ describe('making it bigger', () => {
   describe('reaching all of it', () => {
     /*
      * The stage's alignment is what makes an overflowing image reachable, and it lives in the
-     * stylesheet — so this reads `clipboard.css` AS TEXT. That is deliberate on two counts.
+     * stylesheet, so this reads `clipboard.css` AS TEXT. That is deliberate on two counts.
      * jsdom applies no author stylesheet, so a computed-style assertion here would read the
      * inline style and nothing else; and a source-text assertion is only sound when it reads a
      * file it is not written in, which a .tsx test reading a .css file satisfies by construction.
@@ -481,7 +481,7 @@ describe('making it bigger', () => {
      * `margin: auto` on the image and asserted it, on the reasoning that auto margins "resolve
      * to zero when the free space is negative" and therefore push the overflow to the end side.
      * Resolving to zero simply leaves `justify-content: center` applying, so the overflow stayed
-     * on both sides and the left 1074px of a magnified 6016×3384 screenshot were unreachable —
+     * on both sides and the left 1074px of a magnified 6016×3384 screenshot were unreachable,
      * measured in Chromium 154 *after* that fix, which is why this test is text about a keyword
      * rather than a number about a margin.
      */
@@ -530,7 +530,7 @@ describe('making it bigger', () => {
       await user.keyboard('{ArrowDown}');
       watch.stop();
 
-      // One line per press, from an origin which — because of the test above — is the image's
+      // One line per press, from an origin which, because of the test above, is the image's
       // own top-left corner rather than the middle of it.
       expect(stage().scrollLeft).toBe(80);
       expect(stage().scrollTop).toBe(80);
@@ -549,7 +549,7 @@ describe('making it bigger', () => {
     });
 
     it('leaves the arrows to the list while the image fits', async () => {
-      // Not stubbed, so the stage reports no overflow — the fitted case. The list keeps its
+      // Not stubbed, so the stage reports no overflow, the fitted case. The list keeps its
       // arrows, which is what stops a fitted image from freezing the surface behind it.
       const user = await openOn(SHOT);
       await user.keyboard('+');
@@ -582,7 +582,7 @@ describe('making it bigger', () => {
       // No `meta.width`/`meta.height`, and jsdom fires no `load`, so the pixel dimensions are
       // unknown and no explicit size can be computed. `+` is then a request that has not taken
       // effect: the stylesheet's cap is still on and the image has not moved. Reporting `150%`
-      // and opening a scroll container there would describe a state that is not true — the
+      // and opening a scroll container there would describe a state that is not true, the
       // same class of defect as a cursor naming an operation it does not perform.
       const user = await openOn(
         makeClip({ id: 'shot', kind: 'image', previewText: 'Screenshot.png', meta: {} }),
@@ -604,12 +604,12 @@ describe('making it bigger', () => {
       // 6016×3384 clip, zoomed with four `+` presses, should assert:
       //
       //   1. `stage.scrollLeft === 0 && stage.scrollTop === 0` on entry to the zoom, and that
-      //      the image's `getBoundingClientRect().left/top` are then >= the stage's — i.e. the
+      //      the image's `getBoundingClientRect().left/top` are then >= the stage's, i.e. the
       //      top-left of the picture is on screen, not above and left of it.
       //   2. `stage.scrollWidth - stage.clientWidth > 0` and the same for the block axis, and
       //      that ⇽/⇾/⇡/⇣ walk `scrollLeft`/`scrollTop` from 0 to that maximum and stop there.
-      //   3. A screenshot at `scrollTop: 0` and one at the maximum differ, and neither is blank
-      //      — the actual "I can see the whole thing" claim.
+      //   3. A screenshot at `scrollTop: 0` and one at the maximum differ, and neither is blank,
+      // the actual "I can see the whole thing" claim.
       //   4. That `0` restores a state in which `scrollWidth === clientWidth`.
       //   5. That the pointer over a zoomed image is not a `zoom-out` cursor, and that clicking
       //      the image at that point leaves the viewer open with its scroll position intact.
@@ -623,11 +623,11 @@ describe('making it bigger', () => {
    * The viewer's keys are bare keys, and so are the ones an input method spends.
    *
    * The search field keeps DOM focus with the viewer up, so a user who opened it with ⌘Y
-   * mid-composition — a chord is the app's even then — still has a candidate window open
+   * mid-composition, a chord is the app's even then, still has a candidate window open
    * underneath. The viewer's listener is capture-phase on `document`: it used to close on the
    * ↵ that accepts a candidate and the ⎋ that dismisses one, zoom on a `+` or digit being
    * composed, and pan on the arrows that walk the candidates, stopping each one so the input
-   * method's own key went nowhere. Each key is sent in both shapes it arrives in —
+   * method's own key went nowhere. Each key is sent in both shapes it arrives in,
    * mid-composition, and WebKit's, after `compositionend` with only `keyCode` 229 left.
    */
   it('leaves the keys an input method is using to it, and swallows none of them', async () => {
@@ -655,8 +655,8 @@ describe('making it bigger', () => {
   });
 
   it('offers no zoom keys when there is no image, and swallows none', async () => {
-    // Over `This clip has no stored image.` the keys would do nothing, so they are not claimed
-    // — a modal that eats a keystroke to produce no effect is worse than one that lets it
+    // Over `This clip has no stored image.` the keys would do nothing, so they are not claimed,
+    // a modal that eats a keystroke to produce no effect is worse than one that lets it
     // through. The search field underneath is the observable.
     fake.clipImages = {};
     const user = await renderSurface([SHOT]);
@@ -674,13 +674,13 @@ describe('making it bigger', () => {
  * A hidden image clip, which this screen used to describe as a missing one.
  *
  * `TKT-073`. The store refuses a secret's pixels with `Ok(None)`, and `Ok(None)` is also the
- * command's word for "this clip has no image flavour" — so the viewer printed *"This clip has
+ * command's word for "this clip has no image flavour", so the viewer printed *"This clip has
  * no stored image."* about an image that is stored, with that image's byte count in the bar
  * underneath. Nothing leaked; the sentence was the defect, because of where it sends the user.
  *
  * Every `Hidden image` query below is scoped to the dialog on purpose. The **row** renders
- * exactly that string for the same clip, which is the point — the viewer is joining a
- * vocabulary rather than inventing one — and it is also why an unscoped `getByText` finds two.
+ * exactly that string for the same clip, which is the point, the viewer is joining a
+ * vocabulary rather than inventing one, and it is also why an unscoped `getByText` finds two.
  */
 describe('a hidden image clip', () => {
   const HIDDEN = makeClip({
@@ -710,7 +710,7 @@ describe('a hidden image clip', () => {
     // The strong form, and the reason it is worth a test the backend already covers: the fake
     // IPC has no gate, so this asserts the *renderer* refuses rather than that Rust does. A
     // viewer that is only safe because of a gate two processes away is one relaxed gate from a
-    // leak — and this one can now magnify whatever it draws.
+    // leak, and this one can now magnify whatever it draws.
     fake.clipImages = { shot: FULL };
     const { dialog } = await openHidden();
     await within(dialog).findByText(/Hidden image/);
@@ -729,7 +729,7 @@ describe('a hidden image clip', () => {
 
   it('announces it rather than only drawing it', async () => {
     // Without this a screen-reader user presses ⌘Y, hears "Loading…", and then hears nothing at
-    // all — the stage swaps in after an await, inside a dialog whose name is the static string
+    // all, the stage swaps in after an await, inside a dialog whose name is the static string
     // "Image, full size". A message whose whole job is to correct the user's model is the last
     // one to leave unannounced.
     const { dialog } = await openHidden();

@@ -7,9 +7,9 @@
  *
  * This goes through `./client`'s `onEvent`/`emitMock`, never
  * `@tauri-apps/api` directly, so it works unmodified in the browser dev
- * harness — the same reason `./client.ts` exists at all.
+ * harness, the same reason `./client.ts` exists at all.
  *
- * Payload types are GENERATED from Rust — see `src-tauri/src/ipc/events.rs`.
+ * Payload types are GENERATED from Rust, see `src-tauri/src/ipc/events.rs`.
  * Never hand-write one here: a payload defined in two places drifts silently,
  * and the drift only shows up as a runtime `undefined` in whichever surface
  * happened to read the field that moved.
@@ -59,7 +59,7 @@ export type {
  */
 export interface AiDonePayload {
   conversationId: string;
-  /** The turn it ends, as `ask_send` was told — see `AiDeltaPayload.turnId`. */
+  /** The turn it ends, as `ask_send` was told, see `AiDeltaPayload.turnId`. */
   turnId?: string;
 }
 
@@ -110,7 +110,7 @@ export interface DibsEvents {
   'tray:clear-requested': null;
   /**
    * A live answer's fetch ended (`DibsEvent::ANSWERS_READY`): ask `answer_query` again for what is
-   * typed now. No payload — nothing about the query was fetched, so nothing about it returns.
+   * typed now. No payload, nothing about the query was fetched, so nothing about it returns.
    */
   'answers:ready': null;
   /** The Obsidian vault's status moved: indexed, switched, erased (`vault/commands.rs`). */
@@ -126,7 +126,7 @@ export interface DibsEvents {
   'transfer:progress': TransferProgress;
   /**
    * "Erase everything now" erased Ask's kept conversations (`DibsEvent::CONVERSATIONS_ERASED`):
-   * drop the thread held in memory. Never sent by a Clear, which keeps them — `history:cleared` is.
+   * drop the thread held in memory. Never sent by a Clear, which keeps them: `history:cleared` is.
    */
   'conversations:erased': null;
   /** "Erase everything now" erased commands.db. Plain Clear never sends this event. */

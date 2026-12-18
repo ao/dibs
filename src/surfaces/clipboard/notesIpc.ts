@@ -2,14 +2,14 @@
  * Notes mode's calls into the core.
  *
  * Thin on purpose: every one of these is one `store::notes` function, and the
- * only judgement in the file is `noteTitle` — which is a *display* rule and
+ * only judgement in the file is `noteTitle`, which is a *display* rule and
  * therefore belongs on this side of the wire.
  *
  * ## Why the list is matched in Rust and the clip list is not
  *
  * A clip's searchable text is `preview_text`, which the UI already holds, so
  * `results.ts` can rank clips locally and never ask again while you type. A note's
- * searchable text is its **body**, which the list rows deliberately do not carry —
+ * searchable text is its **body**, which the list rows deliberately do not carry,
  * so matching has to happen where the bodies are. That is the whole reason
  * `list_notes` takes a query at all.
  */
@@ -21,7 +21,7 @@ import { commandQueue } from './inTurn';
  * Every note command, in turn (`inTurn.ts`; final hunt 040 #1). `update_note`, `delete_note` and
  * `set_note_pinned` run off the main thread since 0.4.0, where two in flight finish in either
  * order: an autosave still with Rust when the next one is sent could land last and keep the older
- * text — the last words lost under "Saved" — and a delete and the editor's unmount flush could
+ * text, the last words lost under "Saved", and a delete and the editor's unmount flush could
  * reach sync as "removed" then "saved". Each waits for the one before it to answer; the reads go
  * in turn too, so a note opened after a save is the saved note.
  */
@@ -38,8 +38,8 @@ export function onNotesAnsweredLate(listener: () => void): () => void {
 /**
  * What an untitled note is called on screen.
  *
- * A note is usable the moment you start typing — that is the friction QuickNotes
- * exists to remove — so most notes have no title for their first few seconds and
+ * A note is usable the moment you start typing, that is the friction QuickNotes
+ * exists to remove, so most notes have no title for their first few seconds and
  * some never get one. Falling back to the first line means the list reads as the
  * user's own words rather than as a column of “Untitled”.
  *
@@ -70,7 +70,7 @@ export function listNotes(query: string): Promise<NoteSummary[]> {
   return inTurn(() => invoke<NoteSummary[]>('list_notes', { query })).then((rows) => rows ?? []);
 }
 
-/** One note with its body — what opening the editor costs. */
+/** One note with its body, what opening the editor costs. */
 export function getNote(id: string): Promise<Note | null> {
   return inTurn(() => invoke<Note | null>('get_note', { id })).then((note) => note ?? null);
 }
@@ -91,7 +91,7 @@ type SaveAnswer =
   | { readonly outcome: 'changed'; readonly note: Note };
 
 /**
- * A save refused because the note was written somewhere else after the editor's copy — the main
+ * A save refused because the note was written somewhere else after the editor's copy, the main
  * notes view, a sticky, Ask, or another Mac through sync (`store::notes::update_if_unchanged`).
  * Nothing was written; `current` is the note as it is now. A rejection rather than a value, so a
  * caller that does not handle it passes it on instead of mistaking it for a save.
@@ -107,10 +107,10 @@ export class NoteChangedElsewhere extends Error {
 }
 
 /**
- * Save a note — only over the copy the editor started from, when it says which (`base`, that
+ * Save a note, only over the copy the editor started from, when it says which (`base`, that
  * copy's `updatedAt`).
  *
- * Resolves to `null` when the note is gone — deleted in another surface while this
+ * Resolves to `null` when the note is gone, deleted in another surface while this
  * editor still had it open. That is a race, not a failure, so it is a value the
  * caller can act on rather than a rejection it would have to pattern-match on a
  * message to recognise. Rejects with [`NoteChangedElsewhere`] when someone else wrote it after
@@ -145,7 +145,7 @@ export interface MadeFromClip {
 
 /**
  * "Make a note" / "Make a sticky" (`stickies::from_clip`): Rust reads the clip's text by id,
- * refuses a hidden one, and makes the note in one write — with `sticky`, its sticky opens too.
+ * refuses a hidden one, and makes the note in one write, with `sticky`, its sticky opens too.
  * In the notes family's turn: it is a note being made.
  */
 export function noteFromClip(clipId: string, sticky: boolean): Promise<MadeFromClip> {
@@ -153,14 +153,14 @@ export function noteFromClip(clipId: string, sticky: boolean): Promise<MadeFromC
 }
 
 /**
- * Undo of "Make a note" / "Make a sticky": the note goes, and its sticky — unless it was written
+ * Undo of "Make a note" / "Make a sticky": the note goes, and its sticky, unless it was written
  * since `made` (its `updatedAt` as made), which Rust refuses, naming it. Whether it was deleted.
  */
 export function undoNoteFromClip(noteId: string, made: string): Promise<boolean> {
   return inTurn(() => invoke<boolean>('note_from_clip_undo', { noteId, made }));
 }
 
-/** Pin or unpin — ordering only. Notes are never evicted. */
+/** Pin or unpin: ordering only. Notes are never evicted. */
 export function setNotePinned(id: string, pinned: boolean): Promise<Note | null> {
   return inTurn(() => invoke<Note | null>('set_note_pinned', { id, pinned })).then((note) => note ?? null);
 }

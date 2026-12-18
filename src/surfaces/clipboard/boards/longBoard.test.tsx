@@ -1,6 +1,6 @@
 /**
  * A board of 1,000 clips in the field's list (bug hunt 040 #7). `UnifiedList` drew every row of a
- * section, which All's capped lists can afford and a board — or `;` with 1,000 snippets — cannot:
+ * section, which All's capped lists can afford and a board, or `;` with 1,000 snippets, cannot:
  * a thousand mounted rows, every one re-rendered on each ↓. Past `WINDOW_FROM` rows it draws what is
  * on screen and what is around the cursor, and stands one empty block in for each run of the rest.
  *
@@ -48,7 +48,7 @@ describe('Scenario: a board of 1,000 clips is windowed (#7)', () => {
     expect(stoodIn + options(container).length * ROW).toBe(1000 * ROW);
   });
 
-  it('draws every row of a list shorter than the window — All’s capped lists keep their headers by normal flow', () => {
+  it('draws every row of a list shorter than the window: All’s capped lists keep their headers by normal flow', () => {
     const { container } = list(CLIPS.slice(0, WINDOW_FROM - 1), 0);
     expect(options(container)).toHaveLength(WINDOW_FROM - 1);
     expect(container.querySelector('.dibs-hub-standin')).toBeNull();

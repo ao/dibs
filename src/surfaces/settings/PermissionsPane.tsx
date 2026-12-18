@@ -6,14 +6,14 @@
  * **Accessibility** is observable and decisive: without it `CGEvent` posts a ⌘V that
  * the OS silently drops, so paste-back appears to work and does nothing. Dibs
  * already degrades to copy-only when it notices, but a banner cannot say *which
- * switch*, and the System Settings route ends at a `+` button and a file picker —
+ * switch*, and the System Settings route ends at a `+` button and a file picker,
  * the step most people abandon. So the primary action is the system **prompt**, which
  * adds Dibs to the list already selected.
  *
  * **Pasteboard access** (macOS 15.4+) is not observable. `NSPasteboard` exposes
  * `accessBehavior` as a request, not as a report, so there is no API that says whether
  * the user allowed it. This pane therefore describes the gate rather than claiming a
- * state — a green tick over something unknowable would be worse than the honest
+ * state, a green tick over something unknowable would be worse than the honest
  * paragraph, because the user would stop looking there.
  *
  * ## And one row that is not a permission at all
@@ -22,17 +22,17 @@
  * of them is a grant: the other is a keyboard layout with no `v` on any key, so there
  * is no ⌘V to send and **no permission that would change that**. A screen whose stated
  * job is *"what Dibs is allowed to do on your machine"* and which answers `Granted`
- * to a user who cannot paste is §1.1 in report shape — the same argument the section
+ * to a user who cannot paste is §1.1 in report shape, the same argument the section
  * above makes against a green tick over something unknowable, pointed at a sentence
  * instead of at a tick. So the layout gets its own row, and the Accessibility row stops
  * promising a thing the layout can veto.
  *
  * Its source is `paste_readiness`, which carries both facts and collapses neither, and
- * its verdict comes from `pasteStateFrom` — **the same function the clipboard panel's
+ * its verdict comes from `pasteStateFrom`: **the same function the clipboard panel's
  * banner reads**. That shared call is the point rather than a convenience: two screens
  * deriving one verdict from two copies of the precedence is two screens that can come
  * to disagree, and this pane and that banner are two windows apart describing the same
- * machine. `PermissionsReport` is deliberately *not* widened to carry the layout — the
+ * machine. `PermissionsReport` is deliberately *not* widened to carry the layout, the
  * two answers stay two round trips, because which sentence helps is a front-end
  * judgement and collapsing it in Rust would decide it in the core.
  *
@@ -67,8 +67,8 @@ export const POLL_MS = 2000;
  * is six seconds at {@link POLL_MS} (TKT-075 clause 2's PROPOSED number, taken here).
  *
  * `Checking…` and "Still asking" are the words for a request in flight. One rejection is not
- * enough to take them back — a check can fail once and answer on the next poll, and the first
- * read's word is `T-03.8` criterion 5's — but a row that has failed three times running is not
+ * enough to take them back, a check can fail once and answer on the next poll, and the first
+ * read's word is `T-03.8` criterion 5's, but a row that has failed three times running is not
  * asking any more, and saying so is the pane's own rule (describe the gate, do not claim a state)
  * applied to time. Only a **rejection** counts: a check that is slow to settle is still in flight.
  */
@@ -80,7 +80,7 @@ export type UnansweredRow = 'accessibility' | 'pasteBack' | 'agenda';
 /**
  * What each row says once its check has failed {@link NOT_CHECKED_AFTER} times running.
  *
- * None accuses anyone — no "not granted", no "denied" — because we could not ask, which is not
+ * None accuses anyone, no "not granted", no "denied", because we could not ask, which is not
  * the same as the answer being no. Paste-back's points at the half the user *can* check, and
  * Accessibility's at the alert above it, which carries the backend's own words.
  */
@@ -94,11 +94,11 @@ const NOT_CHECKED_NOTES: Record<UnansweredRow, string> = {
 
 /**
  * The word and note a row shows, given its state and how many of its checks in a row have been
- * rejected — `null` for "the row's own". Pure, so the bound is assertable without a timer.
+ * rejected: `null` for "the row's own". Pure, so the bound is assertable without a timer.
  *
  * Only a row with **no answer** changes: an answer the pane once read stands through a failed
  * re-read (`agenda_access`'s "the last answer stands"), and `data-state` keeps its value, so there
- * is no sixth `RowState` (`PASTE_ROW_STATE`'s reason) — the word is overridden, not the state.
+ * is no sixth `RowState` (`PASTE_ROW_STATE`'s reason), the word is overridden, not the state.
  */
 export function unansweredView(
   row: UnansweredRow,
@@ -131,7 +131,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
   /** What macOS says about Calendars and Reminders (`agenda_access`, which never asks). */
   const [agenda, setAgenda] = useState<AgendaAccessReport | null>(null);
   /**
-   * How many times in a row each check has been rejected — reset by an answer. What turns a
+   * How many times in a row each check has been rejected, reset by an answer. What turns a
    * `Checking…` that has stopped being true into `Not checked` (`unansweredView`).
    */
   const [reportRejections, setReportRejections] = useState(0);
@@ -157,9 +157,9 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
     // A second round trip rather than a wider struct, and its failure is **not** the
     // pane's `error`. The two commands answer two different questions, so one of them
     // being unavailable is not a reason to tell the user the permission state could
-    // not be read — and `role="alert"` for a layout we merely failed to ask about
+    // not be read, and `role="alert"` for a layout we merely failed to ask about
     // would be the false alarm this row exists to prevent. It stays `unknown`, and
-    // `unknown` has a word — the first read's word, until `NOT_CHECKED_AFTER` failures
+    // `unknown` has a word, the first read's word, until `NOT_CHECKED_AFTER` failures
     // in a row make it false (TKT-075). The reason goes to the log, once per streak and
     // in the clipboard panel's shape (`usePasteReadiness.ts`), never to the document:
     // it must be recordable without being rendered on the first failure.
@@ -174,7 +174,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
         setPasteRejections(rejected);
         if (!pasteFailing.current) {
           pasteFailing.current = true;
-          console.warn('[settings] paste_readiness unavailable — paste-back status unknown.', err);
+          console.warn('[settings] paste_readiness unavailable: paste-back status unknown.', err);
         }
       });
 
@@ -204,8 +204,8 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
   const prompt = useCallback(() => {
     setAsked(true);
     void invoke<boolean>('request_accessibility')
-      // The answer is almost always `false` — the prompt is asynchronous and nobody
-      // has clicked yet — so it is deliberately not used. The poll above is what
+      // The answer is almost always `false`, the prompt is asynchronous and nobody
+      // has clicked yet, so it is deliberately not used. The poll above is what
       // notices.
       .then(refresh)
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
@@ -231,7 +231,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
         <PermissionRow
           title="Accessibility"
           state={accessibilityState}
-          // TKT-075 clause 8: the same bound as Paste-back. Its two buttons stay — they open
+          // TKT-075 clause 8: the same bound as Paste-back. Its two buttons stay, they open
           // System Settings, which is also where a broken check is most often fixed.
           stateWord={accessibilityView.word ?? undefined}
           // The grant is real and the promise is not, whenever the layout vetoes it.
@@ -288,7 +288,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
          * a button is a separate open question and is not answered here.
          *
          * Both notes are the same string because this row's note is a function of
-         * `paste` rather than of granted-versus-missing — `PermissionRow` picks one of
+         * `paste` rather than of granted-versus-missing: `PermissionRow` picks one of
          * the two, and for this row either choice must say the same true thing. That
          * includes `unknown`, which renders `missingNote` and must not read as a
          * denial.
@@ -346,7 +346,7 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
           </div>
         </PermissionRow>
 
-        {/* Asked for the first time they are used, not before — so after the four above, which
+        {/* Asked for the first time they are used, not before, so after the four above, which
             are about pasting at all. Never a prompt from here: macOS asks when ↵ asks it to. */}
         <AgendaRow
           title="Calendars"
@@ -366,11 +366,11 @@ export function PermissionsPane({ onShowTour }: PermissionsPaneProps) {
 
       {/* A privacy statement, so each clause is what the code does (final hunt 040, upgrade #8):
           the prompts are `Info.plist`'s usage strings, each asked the first time its feature
-          runs — setting sync up asks for the Keychain and whichever folder was chosen, iCloud
+          runs, setting sync up asks for the Keychain and whichever folder was chosen, iCloud
           Drive or another provider's (FX-P; the final hunt's copy); sync publishes only once a
           second Mac joins or `sync.backup` is on (owner ruling 1); the requests are the update
           check (`updates`) and live answers (`answers::live`). It said "Nothing you copy leaves
-          this Mac unless you turn on Ask AI" and "No disk access beyond its own database" — false
+          this Mac unless you turn on Ask AI" and "No disk access beyond its own database", false
           since sync, Files and the vault. */}
       <p className="dibs-set-status">
         Dibs asks macOS for anything else the first time you use what needs it: Calendars and
@@ -400,8 +400,8 @@ export type RowState = 'granted' | 'missing' | 'unknown' | 'unknowable' | 'optio
 
 /**
  * Calendars or Reminders, in the five row states and no sixth (`PASTE_ROW_STATE`'s reason):
- * never asked is `optional` — the feature works without it until it is used, and the first ↵
- * asks — and anything that stops a read is `missing`, with the reason in the note.
+ * never asked is `optional`, the feature works without it until it is used, and the first ↵
+ * asks, and anything that stops a read is `missing`, with the reason in the note.
  */
 function agendaRowState(access: AgendaAccess | null): RowState {
   switch (access) {
@@ -521,7 +521,7 @@ const STATE_LABELS: Record<RowState, string> = {
  *
  * A layout with no `v` is not a permission, so it would be tempting to give it a word
  * of its own. It gets `Not granted` instead, because the question this row answers is
- * *"can Dibs paste for you"* and the answer there is plainly no — the *reason*, and
+ * *"can Dibs paste for you"* and the answer there is plainly no, the *reason*, and
  * the fact that no grant will fix it, is the note's job, where there is room to say it.
  * A fourth label here would also break the one thing `DIBS-407` criterion 2 pins: the
  * state is text as well as colour for all five values of `RowState`, and five is the
@@ -540,7 +540,7 @@ const PASTE_ROW_STATE: Record<PasteState['kind'], RowState> = {
  * `layoutHasNoV` **names the layout**, because naming it is the message: a user told
  * "paste-back is off" goes hunting for a grant, and a user told which keyboard it is
  * reaches for ⌘Space. `accessibilityDenied` points one row up rather than repeating its
- * two buttons. `unknown` is not an accusation — we could not ask, which is not the same
+ * two buttons. `unknown` is not an accusation, we could not ask, which is not the same
  * as the answer being no.
  *
  * `unknown`'s sentence is the **first read's** only: "Still asking" is true while a check is

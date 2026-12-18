@@ -99,7 +99,7 @@
     {
       "in": "नमस्ते",
       "valid": false,
-      "why": "a virama is not Alphabetic, so today's rule refuses the word: a gap in the rule, not a wish — widen both sides together"
+      "why": "a virama is not Alphabetic, so today's rule refuses the word: a gap in the rule, not a wish, widen both sides together"
     },
     {
       "in": "café",

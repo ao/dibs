@@ -1,5 +1,5 @@
 /**
- * What ⌘↵ does on the row under the cursor — attach it, or send the question — as claims without
+ * What ⌘↵ does on the row under the cursor, attach it, or send the question, as claims without
  * a DOM. The rule is `askOrAttach.ts`'s module comment; these tables are its corpus.
  *
  * The two tables are the two halves of the owner's rule ("nothing is sent until ↵"): the
@@ -73,7 +73,7 @@ const SAFARI = app('Safari');
 const VSCODE = app('Visual Studio Code', 'Code');
 const CHROME = app('Google Chrome');
 
-/** The rows that are not things — a computed answer, a verb, a command — which carry nothing. */
+/** The rows that are not things, a computed answer, a verb, a command, which carry nothing. */
 const NOT_A_THING: Row[] = [
   { type: 'ask', id: 'ask', ask: { question: 'q', enabled: true, forced: false } },
   { type: 'calc', id: '2+2', calc: { query: '2+2', kind: 'calculation', expression: '2+2', text: '4', valueToPaste: '4', subtitle: 'Arithmetic', needsLive: false, pending: false, fetchOnEnter: false } },
@@ -87,7 +87,7 @@ const NOT_A_THING: Row[] = [
 
 describe('the ALWAYS-attach corpus: the field holds only that row’s own search', () => {
   // Each of these is a user who found the thing and pressed ⌘↵ to take it along. Sending here
-  // would put the search box's contents — "saf", a path — in front of a model as a question.
+  // would put the search box's contents, "saf", a path, in front of a model as a question.
   const ALWAYS_ATTACH: readonly (readonly [string, Row | AttachSubject, string])[] = [
     ['', clip('slack webhook url https://hooks.example/abc'), 'an empty field on a clip'],
     ['   ', clip('slack webhook url'), 'a field of spaces on a clip'],
@@ -130,7 +130,7 @@ describe('the ALWAYS-attach corpus: the field holds only that row’s own search
     });
   }
 
-  it('keeps what was typed, to be the question — except a path, which is where the file was found', () => {
+  it('keeps what was typed, to be the question, except a path, which is where the file was found', () => {
     // The integration hunt's I1: the field was emptied on every attach, and a request typed before
     // ⌘↵ ("convert to json") was thrown away. What was typed stays, selected, so typing replaces it.
     expect(askOrAttach('webhook', subjectOf(clip('slack webhook url')))).toEqual({ action: 'attach', keep: true });
@@ -146,15 +146,15 @@ describe('the ALWAYS-attach corpus: the field holds only that row’s own search
 
 describe('the NEVER-send corpus: what is not clearly a question never goes on ⌘↵ alone', () => {
   // The owner's ruling for 0.3.0 (the bug hunt's #13 and I1): ⌘↵ asks the typed text only when
-  // it ends with a question mark or starts with a question word. Everything else is kept — on a
+  // it ends with a question mark or starts with a question word. Everything else is kept, on a
   // row that can ride along, as the question of a card with the row attached; on one that cannot,
-  // in the field, with a sentence saying how to ask it — and nothing is sent until ↵.
+  // in the field, with a sentence saying how to ask it, and nothing is sent until ↵.
   const NEVER_SEND: readonly (readonly [string, string])[] = [
     ['may invoice', 'a month'],
     ['will smith contract', 'a name'],
     ['list of hosts', 'a list'],
     ['do not disturb', 'a phrase'],
-    ['can opener', 'a thing — "can" alone opens nothing'],
+    ['can opener', 'a thing: "can" alone opens nothing'],
     ['can of beans recipe', 'a thing'],
     ['which python', 'a shell command'],
     ['make install', 'another'],
@@ -267,7 +267,7 @@ describe('rows that cannot ride along', () => {
     });
   });
 
-  it('never attaches a clip Rust will not send — a password manager’s, or one marked private — nor hints that it would', () => {
+  it('never attaches a clip Rust will not send, a password manager’s, or one marked private, nor hints that it would', () => {
     // Re-review (AGENTS §1.1): ⌘↵ attached such a row, and the chip then failed in Rust. The hub
     // now knows it as Rust does (`clipUncertain`), and the footer names no ⌘↵ there.
     knowPasswordManagers(['com.1password.1password']);
@@ -307,7 +307,7 @@ describe('isQuestion', () => {
     expect(isQuestion('how to')).toBe(true);
   });
 
-  it('counts only question words and the verbs’ own names as openers — none that opens a search', () => {
+  it('counts only question words and the verbs’ own names as openers, none that opens a search', () => {
     // The bug hunt's #13: `may`, `will`, `list`, `do` opened questions, so ⌘↵ on "may invoice"
     // sent a search to a model.
     for (const word of ['what', 'why', 'how', 'when', 'where', 'who', 'is', 'are', 'does', 'did', 'could', 'should', 'would']) {
@@ -339,7 +339,7 @@ describe('isQuestion', () => {
     expect(isQuestion('a?b')).toBe(false);
   });
 
-  it('is never a question for its length alone — only by its first word or its last mark', () => {
+  it('is never a question for its length alone, only by its first word or its last mark', () => {
     // "invoice from acme corp" is how a clip is searched for; an earlier rule called four words
     // a question and sent it.
     expect(isQuestion('slack webhook url')).toBe(false);
@@ -405,7 +405,7 @@ describe('the invariants, over many generated rows and texts', () => {
   });
 });
 
-describe('cmdEnterHint — what the footer says ⌘↵ will do', () => {
+describe('cmdEnterHint: what the footer says ⌘↵ will do', () => {
   // §1.1: a hint that names what a key does not do is worse than none. The footer said "⌘↵ ask
   // AI" on an empty field over a clip, where ⌘↵ attaches the clip and sends nothing.
   it('says attach where ⌘↵ attaches, and ask where it sends', () => {

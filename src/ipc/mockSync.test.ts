@@ -1,5 +1,5 @@
 /**
- * The harness's sync folder checks refuse what Rust refuses (the providers re-check's #1) — so a
+ * The harness's sync folder checks refuse what Rust refuses (the providers re-check's #1), so a
  * picker that passes in `dev:web` cannot be one the binary rejects. Each refusal's Rust twin is
  * named beside it.
  */

@@ -26,7 +26,7 @@ const board = (id: string, name: string): BoardSummary => ({ id, name, clipCount
 const IME = { keyCode: 229, isComposing: false } as const;
 
 describe('Scenario: an input method’s ↵ and ⎋ belong to it, in every board sheet (#4)', () => {
-  it('"Add to board…": the ↵ that accepts a conversion makes no board, the ⎋ that closes the candidates keeps the sheet — and a real ↵ does make it', async () => {
+  it('"Add to board…": the ↵ that accepts a conversion makes no board, the ⎋ that closes the candidates keeps the sheet, and a real ↵ does make it', async () => {
     const onCreate = vi.fn(async () => null);
     const onDismiss = vi.fn();
     render(<BoardPicker mode="add" clipIds={['c0']} boards={[]} onCreate={onCreate} onDone={() => {}} onError={() => {}} onDismiss={onDismiss} />);
@@ -80,7 +80,7 @@ describe('Scenario: the picker keeps its selection in sight (#16)', () => {
 describe('Scenario: a board’s name is cut as Rust cuts it (nit)', () => {
   const family = '\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}'; // five characters, one grapheme
 
-  it('cuts at 64 characters, between graphemes — not at 64 UTF-16 units, which is 32 emoji', () => {
+  it('cuts at 64 characters, between graphemes, not at 64 UTF-16 units, which is 32 emoji', () => {
     expect(capBoardName('a'.repeat(70))).toBe('a'.repeat(64));
     const cut = capBoardName(family.repeat(20));
     expect([...cut].length).toBeLessThanOrEqual(64);
@@ -96,7 +96,7 @@ describe('Scenario: a board’s name is cut as Rust cuts it (nit)', () => {
   });
 });
 
-// The stylesheet, read as text — `FooterActions.test.tsx` says why it is read this way.
+// The stylesheet, read as text: `FooterActions.test.tsx` says why it is read this way.
 declare const process: { cwd(): string };
 const NODE_FS: string = 'node:fs';
 const { readFileSync } = (await import(NODE_FS)) as { readFileSync(path: string, encoding: string): string };

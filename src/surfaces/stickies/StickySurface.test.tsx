@@ -3,8 +3,8 @@
  * land in, a deleted note taking its sticky with it, and the checklist's IME and ⌘Z rules.
  *
  * Against a fake of `ipc/client` of its own rather than the hub's (`clipboard/testing.ts`),
- * because the claims that matter most here are about **order** — a save held open while the next
- * is asked for, a close that must wait for a save — and that needs every answer on the test's word.
+ * because the claims that matter most here are about **order**, a save held open while the next
+ * is asked for, a close that must wait for a save, and that needs every answer on the test's word.
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -171,7 +171,7 @@ describe('the header', () => {
   /**
    * By Tauri's own walk (`clipboard/tauriDrag.testing.ts`, drag.js at 2.11.5): the header and its
    * title move the sticky, and every switch in it stays a button. Since fx-drag the note's own
-   * title row is a deep drag region too — around its field and its pin — and the text never is.
+   * title row is a deep drag region too, around its field and its pin, and the text never is.
    * The fold is the sticky's own `mouseup` handler, not Tauri's double-click, which the window's
    * capability does not allow.
    */
@@ -197,7 +197,7 @@ describe('the header', () => {
   });
 
   /**
-   * With what every window really has — Tauri's drag script (`installDragScript`) and the page's
+   * With what every window really has: Tauri's drag script (`installDragScript`) and the page's
    * guards (`ui/dragRegion.ts`), which cancel a second press in a drag region and stop the
    * double-click's mouse-up before the script asks for the zoom: the fold is this mouse-up's, and
    * React has it before the guard does (re-check of fx-drag, #10 and #23).
@@ -434,7 +434,7 @@ describe('a deleted note', () => {
     const remove = screen.getByRole('button', { name: 'Delete' });
     fireEvent.click(remove);
     fireEvent.click(remove);
-    // Sent in turn behind any save (`notesIpc.ts`), so a moment later — and still once.
+    // Sent in turn behind any save (`notesIpc.ts`), so a moment later, and still once.
     await waitFor(() => expect(callsTo('delete_note')).toHaveLength(1));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -442,7 +442,7 @@ describe('a deleted note', () => {
     expect(callsTo('delete_note')).toEqual([{ cmd: 'delete_note', args: { id: ID } }]);
   });
 
-  it('says, naming the note, when the delete it confirmed failed — and the sticky stays', async () => {
+  it('says, naming the note, when the delete it confirmed failed, and the sticky stays', async () => {
     const user = await mount(aNote({ body: '' }));
     ipc.handlers.set('delete_note', () => {
       throw new Error('the disk is full');
@@ -595,7 +595,7 @@ describe('a note another Mac changed', () => {
     expect(callsTo('get_note')).toHaveLength(0);
   });
 
-  /** Typing here that the other Mac's edit overtook is refused and said — never replaced, never written over theirs. */
+  /** Typing here that the other Mac's edit overtook is refused and said, never replaced, never written over theirs. */
   it('with typing still to save, says the save lost the race and keeps the typing', async () => {
     const user = await mount(aNote({ body: '' }));
     ipc.handlers.set('update_note', () => ({ outcome: 'changed', note: aNote({ body: 'bread', updatedAt: OTHER }) }));
@@ -668,7 +668,7 @@ describe('a refused save when the sticky comes back to the front', () => {
 
   it('does not reopen over a save still on its way, when sync says the note changed and the save is refused', async () => {
     // The sync path writes what is pending first; a save already sent is not pending. Its read of
-    // the note waits in the notes queue behind that save — which the other Mac's change refuses —
+    // the note waits in the notes queue behind that save, which the other Mac's change refuses,
     // and must not then reopen the editor over the refused typing and its bar.
     const user = await mount(aNote({ body: '' }));
     const held = deferred<unknown>();

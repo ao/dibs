@@ -1,6 +1,6 @@
 /**
- * A paste that was refused after the copy — what `paste_clip` and `paste_structure` both reject
- * with when the text is on the clipboard and no ⌘V was pressed — told apart from a failure.
+ * A paste that was refused after the copy, what `paste_clip` and `paste_structure` both reject
+ * with when the text is on the clipboard and no ⌘V was pressed, told apart from a failure.
  *
  * Moved out of `ClipboardSurface.tsx` unchanged, so the "Paste table as…" preview
  * (`actions/StructurePreview.tsx`) says the same true thing as the list: both commands end in
@@ -41,12 +41,12 @@ export function copyOnlyMessage(layout: string): string {
  *
  * Design §10's first row prescribes *"visible banner + degraded copy-only mode"* for
  * the first of those. A red "Paste failed" is neither, and it is **false** about the
- * copy — which is what the user reported.
+ * copy, which is what the user reported.
  *
  * ## Matching on the message is a wire contract, and it is the wrong one
  *
  * `paste_clip` returns `Result<(), String>`, so the renderer has a sentence and no
- * code. The honest fix is in Rust — a `PasteOutcome { pasted: bool, refusal:
+ * code. The honest fix is in Rust, a `PasteOutcome { pasted: bool, refusal:
  * Option<Refusal> }` so that "the clip is on the board but no key was sent" is a
  * *success with a caveat* rather than an error, which is what it actually is. That
  * is `src-tauri/` and `contracts.rs`, both outside this lease, so it is reported
@@ -64,7 +64,7 @@ export function refusedPasteBack(
   readonly message: string;
   /**
    * Which toast variant carries it: `info` for all three. The grant and layout refusals
-   * have a `DegradedBanner` explaining them on screen; the third has none, but "Copied —
+   * have a `DegradedBanner` explaining them on screen; the third has none, but "Copied,
    * press ⌘V" is all of it, and `error` is red. A refusal that needed more words than a
    * toast holds would want `error`, which persists until dismissed.
    */
@@ -78,7 +78,7 @@ export function refusedPasteBack(
   }
 
   // The layout's *localised* name comes back inside the message, and it is the only
-  // part the user can act on — so it is read from the error rather than from
+  // part the user can act on, so it is read from the error rather than from
   // readiness. Readiness would usually agree, but it is read on a different schedule
   // and a layout switched since the last read would make the toast name the old one.
   const layout = /no key on the (.+?) keyboard layout types/.exec(text);
@@ -90,8 +90,8 @@ export function refusedPasteBack(
     return { message: TARGET_CHANGED_AFTER_COPY, variant: 'info' };
   }
 
-  // Every other refusal that left the clip on the clipboard — Dibs's own panel still had the
-  // keyboard when ⌘V was due — ends with this sentence, verbatim from `commands.rs`
+  // Every other refusal that left the clip on the clipboard, Dibs's own panel still had the
+  // keyboard when ⌘V was due, ends with this sentence, verbatim from `commands.rs`
   // (`COPIED_NOT_PRESSED`). No banner explains it, and "Copied. Press ⌘V" says all of it.
   if (text.includes('the clip is on the clipboard; press ⌘V')) {
     return { message: COPIED_PRESS_IT_YOURSELF, variant: 'info' };

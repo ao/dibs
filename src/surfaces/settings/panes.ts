@@ -1,7 +1,7 @@
 /**
  * The two screens in Settings that are not lists of preferences.
  *
- * Everything else in this surface is a loop over `get_settings_schema` — appending a
+ * Everything else in this surface is a loop over `get_settings_schema`, appending a
  * preference in `schema.rs` makes it appear here with no edit to any component. Tour
  * and Permissions cannot be that, because neither is a *value*: one is a sequence of
  * things to try, and the other is a live report about the operating system with two
@@ -27,7 +27,7 @@ export type ExtraPane = (typeof EXTRA_PANES)[number];
  * The `pane` value Rust sends in `surface:shown`, lowercased.
  *
  * Rust says `"tour"`; the sidebar says `"Tour"`. One mapping, here, rather than a
- * `toLowerCase()` at each call site — the section names are user-visible copy and are
+ * `toLowerCase()` at each call site, the section names are user-visible copy and are
  * allowed to change without breaking the wire.
  */
 export function paneFromRequest(pane: string | null | undefined): ExtraPane | null {

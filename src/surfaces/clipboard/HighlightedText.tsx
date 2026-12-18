@@ -17,7 +17,7 @@ export interface HighlightedTextProps {
   spans: readonly Span[];
   /** Empty disables marking entirely (`appearance.highlightMatches` off). */
   styles: readonly HighlightStyle[];
-  /** `appearance.showSpecialSymbols` — render ⏎ and ⇥ instead of collapsing. */
+  /** `appearance.showSpecialSymbols`: render ⏎ and ⇥ instead of collapsing. */
   showSpecialSymbols: boolean;
 }
 

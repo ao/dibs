@@ -1,5 +1,5 @@
 /**
- * The Ask row: "Ask AI: ‘<query>’", or — with Ask AI off — the offer to turn it on.
+ * The Ask row: "Ask AI: ‘<query>’", or, with Ask AI off, the offer to turn it on.
  *
  * Its own file so `UnifiedList` gains one `case`, and so the copy lives beside the reason for
  * it. The row is placed by `fieldIntent.arrangeField`; what ↵ does on it is `useFieldAsk`'s.
@@ -8,7 +8,7 @@
  *
  * The same promise as `AskOff`: while the switch is off nothing is sent anywhere, and a row in a
  * list never turns the switch on. ↵ or a click opens the Ask tab's own card with the question
- * waiting — exactly what ⌘5 does — and the switch is that card's button.
+ * waiting, exactly what ⌘5 does, and the switch is that card's button.
  */
 import type { Row } from './rows';
 import './fieldAsk.css';

@@ -1,6 +1,6 @@
 /**
  * *What leaves this Mac*, at the end of Settings › Privacy: every network call Rust lists
- * (`privacy::network`), where it goes, what it sends, when, and its switch's state — read from the
+ * (`privacy::network`), where it goes, what it sends, when, and its switch's state, read from the
  * settings the pane holds, so switching one on below says On at once.
  */
 import type { NetworkCallView } from '@dibs/api';

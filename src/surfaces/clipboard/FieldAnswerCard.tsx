@@ -5,19 +5,19 @@
  *
  * The card takes its full height the moment it opens and the answer scrolls inside it, pinned to
  * the newest line until the user scrolls up (`useStickyScroll`, Ask's own). A card that grew with
- * every token would push the list down under the user's eyes once per word — the reshuffle the
+ * every token would push the list down under the user's eyes once per word, the reshuffle the
  * whole cursor discipline in `cursor.ts` exists to prevent, at a much higher rate.
  *
  * ## Everything that will be sent is on it
  *
- * The question, and the chip for what rides along with it — counted as sent, "truncated" when
- * it is — before anything leaves. A row that was *not* attached (a hidden clip, an image) says so,
+ * The question, and the chip for what rides along with it, counted as sent, "truncated" when
+ * it is, before anything leaves. A row that was *not* attached (a hidden clip, an image) says so,
  * because a user who pressed ⌘↵ on it expects it to have gone and deserves to know it did not.
  *
  * ## Composing: attached, and nothing asked yet
  *
  * ⌘↵ on a row whose own search was in the field attaches it (`askOrAttach.ts`): the card opens
- * with the row as a chip and no question — "Type a question — ↵ asks about it". Each chip says
+ * with the row as a chip and no question, "Type a question, ↵ asks about it". Each chip says
  * what it is and how much of it would go, has a ✕, and says so when Rust would not read it (a
  * file before files can be attached). The ✕ keeps the keyboard in the search field: the field
  * owns focus for the panel's lifetime, and a click that moved it would leave the next keystroke
@@ -26,11 +26,11 @@
  * ## A verb's card
  *
  * ⌘⇧R / ⌘⇧S / ⌘⇧T: the header names what Rust made and from what ("Summary · Deploy runbook") and
- * who made it, "on this Mac" when it was. A refusal with a door — translation languages not
- * downloaded — carries the button that opens System Settings there.
+ * who made it, "on this Mac" when it was. A refusal with a door, translation languages not
+ * downloaded, carries the button that opens System Settings there.
  *
  * The keys are the card's, not the list's, while it is up (`useFieldAsk.onKeyDown`), and the line
- * at the bottom names them — the panel footer's hints switch to the same set.
+ * at the bottom names them, the panel footer's hints switch to the same set.
  */
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { AnswerLinks, Markdown, type AnswerLinkHandlers } from '../ask/Markdown';
@@ -60,11 +60,11 @@ export interface FieldAnswerCardProps {
   /** A blocked card's door: System Settings, at the pane that fixes it (`useFieldAsk.openDoor`). */
   readonly onOpenDoor?: () => void;
   /**
-   * A blocked card's offer: the model it names makes the translation this Mac cannot — the
+   * A blocked card's offer: the model it names makes the translation this Mac cannot, the
    * explicit yes, after which the text is sent (`useFieldAsk.acceptOffer`).
    */
   readonly onAcceptOffer?: () => void;
-  /** What ⌘↵ does now and whether the field is empty — for a composing card's hints (`FieldKeys`). */
+  /** What ⌘↵ does now and whether the field is empty, for a composing card's hints (`FieldKeys`). */
   readonly field?: FieldKeys;
 }
 
@@ -141,7 +141,7 @@ function Chips({ card, onRemove }: { readonly card: FieldCard; readonly onRemove
 }
 
 /**
- * Whether the answer runs past the card, and whether the user is at its end — so the card can say
+ * Whether the answer runs past the card, and whether the user is at its end, so the card can say
  * there is more than it shows before ↵ pastes all of it.
  */
 function useOverflow(bodyRef: React.RefObject<HTMLDivElement | null>, watch: unknown) {
@@ -204,7 +204,7 @@ export function FieldAnswerCard({
           <q>{card.question}</q>
         )}
         {/* Who answers, named before anything is sent: the provider saved for Ask, never a
-            fallback the user did not choose — and "on this Mac" when nothing left it. */}
+            fallback the user did not choose, and "on this Mac" when nothing left it. */}
         {card.via !== null && (
           <span className="dibs-hub-fieldcard-via">
             {card.via}
@@ -238,7 +238,7 @@ export function FieldAnswerCard({
         </div>
       )}
       {card.withheld !== null && <p className="dibs-hub-fieldcard-withheld">{card.withheld}</p>}
-      {/* Rust worked on only the start — Apple's model takes about 4,096 tokens — and ↵ replaces
+      {/* Rust worked on only the start, Apple's model takes about 4,096 tokens, and ↵ replaces
           the user's whole selection with the result, so it is said before ↵ can be pressed. */}
       {card.verb?.truncated && card.verb.chars !== null && (
         <p className="dibs-hub-fieldcard-withheld" role="note">
@@ -253,7 +253,7 @@ export function FieldAnswerCard({
       )}
 
       <div className="dibs-hub-fieldcard-body" ref={bodyRef}>
-        {/* What the model looked up, and what it sent — as Ask's own thread shows it — and an
+        {/* What the model looked up, and what it sent, as Ask's own thread shows it, and an
             ask-first write's Allow/Don't, which nothing else on screen could answer. */}
         {answer.tools.length > 0 && (
           <ToolCards
@@ -379,14 +379,14 @@ function FieldCardHintList({
   );
 }
 
-/** What each key does to the card right now — a hint is never shown for a key that would not. */
+/** What each key does to the card right now, a hint is never shown for a key that would not. */
 export function cardHints(
   card: FieldCard,
   answer: FieldAnswer,
   field: FieldKeys = COMPOSING_DEFAULT,
 ): ReadonlyArray<readonly [string, string]> {
   if (card.stage === 'composing') {
-    // ⌘↵ attaches only on a row's own search, and ⌫ takes a chip off only in an empty field —
+    // ⌘↵ attaches only on a row's own search, and ⌫ takes a chip off only in an empty field,
     // with a question typed, ⌘↵ asks (as ↵ does) and ⌫ is the field's.
     return [
       ['↵', 'ask'],
@@ -395,7 +395,7 @@ export function cardHints(
       ['esc', 'drop them'],
     ];
   }
-  // A verb's card has no ⌘J — Rust built its prompt, so there is no question to follow up on.
+  // A verb's card has no ⌘J: Rust built its prompt, so there is no question to follow up on.
   const handOff = card.verb === null ? ([['⌘J', 'open in Ask']] as const) : [];
   if (card.stage === 'blocked' && card.door !== null) {
     return [
@@ -456,8 +456,8 @@ export function fieldKeys(fieldText: string, row: Row | undefined, aiEnabled: bo
 
 /**
  * The footer's Ask hint in All, from the same judgement as the key (`cmdEnterHint`, §1.1): "⌘↵
- * ask AI" where ⌘↵ asks, "⌘↵ attach" where it attaches the row and sends nothing — with the tab's
- * chord beside it, which still asks — and the tab's chord alone where ⌘↵ does nothing to name.
+ * ask AI" where ⌘↵ asks, "⌘↵ attach" where it attaches the row and sends nothing, with the tab's
+ * chord beside it, which still asks, and the tab's chord alone where ⌘↵ does nothing to name.
  */
 export function FieldAskHint({
   fieldText,

@@ -20,7 +20,7 @@ function key(code: string, mods: Partial<Omit<KeyEventLike, 'code'>> = {}): KeyE
  * The shipped defaults are written `CmdOrCtrl+…` so one accelerator string can
  * drive both a Tauri global shortcut and this in-panel matcher.
  * `parseAccelerator` resolves it from `navigator`, and jsdom reports neither a
- * platform nor a Mac-shaped user agent — so under vitest it resolves to Control
+ * platform nor a Mac-shaped user agent, so under vitest it resolves to Control
  * while on the desktop it resolves to Command. Asking the parser which one it
  * picked keeps these assertions about *the binding* rather than about the test
  * environment, and they stay true on both.
@@ -50,7 +50,7 @@ describe('← goes back', () => {
 
   // ⌥← / ⌘← / ⇧← are word-, line- and selection-wise motions. §15.3 exists
   // because Maccy could not offer them at all, so this panel must not take them
-  // back — not even in the state where plain ← is claimed.
+  // back, not even in the state where plain ← is claimed.
   it('never claims a modified ←', () => {
     for (const mods of [{ altKey: true }, { shiftKey: true }, primary()]) {
       expect(intentFor(key('ArrowLeft', mods), chords, true)).toBeNull();
@@ -82,7 +82,7 @@ describe('the shipped bindings', () => {
   it('does NOT claim ⌘V', () => {
     // The load-bearing assertion of the whole feature (spec §9). Intercepting the
     // system paste key app-wide is invasive and fails in ways users blame on the
-    // OS — one extra modifier buys never being the reason someone's ⌘V feels
+    // OS, one extra modifier buys never being the reason someone's ⌘V feels
     // broken. If this test ever fails, read §9 before changing it.
     expect(intentFor(key('KeyV', primary()), chords)).toBeNull();
   });
@@ -115,7 +115,7 @@ describe('what the keymap deliberately lets through', () => {
 
   it('claims none of the text-editing chords', () => {
     // ⌘A, ⌥←/→ and ⌘←/→ work in the search field precisely because nothing
-    // intercepts them — six of Maccy's `wontfix` issues, free (§15.3).
+    // intercepts them, six of Maccy's `wontfix` issues, free (§15.3).
     expect(intentFor(key('KeyA', primary()), chords)).toBeNull();
     expect(intentFor(key('ArrowLeft', { altKey: true }), chords)).toBeNull();
     expect(intentFor(key('ArrowRight', primary()), chords)).toBeNull();

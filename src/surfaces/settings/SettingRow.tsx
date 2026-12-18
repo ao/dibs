@@ -3,15 +3,15 @@
  *
  * Three kinds of secondary text, deliberately not the same thing:
  *
- * - **hint** — derived, always visible, never authored. `= 2 GiB` under a byte
+ * - **hint**: derived, always visible, never authored. `= 2 GiB` under a byte
  *   count. It exists because the schema keeps that value an int.
- * - **tooltip** — the schema's own explanation. Hidden behind an ⓘ disclosure by
+ * - **tooltip**: the schema's own explanation. Hidden behind an ⓘ disclosure by
  *   default so the rows do not read as a wall of prose, *except* where the
  *   tooltip is a warning or where it defines the control's semantics (an int
  *   whose `0` means unlimited). Those are shown outright, because a warning
- *   behind a hover is a warning nobody read — spec §15.5.5 requires the
+ *   behind a hover is a warning nobody read, spec §15.5.5 requires the
  *   concealed-type exception list to "state the risk plainly".
- * - **error** — the backend validator's own message, verbatim, inline, and
+ * - **error**: the backend validator's own message, verbatim, inline, and
  *   sticky. Never a toast: a toast about `clipboard.historySize` shows up
  *   nowhere near `clipboard.historySize`.
  *
@@ -35,7 +35,7 @@ export interface SettingRowProps {
   /** The whole schema, for a control that names other settings (`SettingControl`'s `defs`). */
   defs?: readonly SettingDef[] | undefined;
   /**
-   * The tooltip shown outright rather than behind ⓘ — where the row is a decision being made, as on
+   * The tooltip shown outright rather than behind ⓘ, where the row is a decision being made, as on
    * the Tour's first-run card (`FirstRunChoices`): what off means is the thing being decided.
    */
   explain?: boolean;
@@ -53,7 +53,7 @@ export function SettingRow({
   onChange,
 }: SettingRowProps) {
   const [tipOpen, setTipOpen] = useState(false);
-  // What the *control* has to say about the value just entered — a chord another
+  // What the *control* has to say about the value just entered, a chord another
   // Dibs hotkey owns, a chord that cannot be bound at all. Transient and owned
   // here rather than in the store, because nothing was written: the value on
   // disk is still the old one, so this is not a validation error about state.

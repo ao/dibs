@@ -4,8 +4,8 @@
  * ## Why a table
  *
  * These used to be a run of `if`s inside `onMixedKeyDown` (`ClipboardSurface.tsx`), one block per
- * row kind. That shape had three costs, and the next features — files with a dozen keys of their
- * own (→ into a folder, ⌘↑ up, ⌘Y Quick Look, ⌘T Terminal), ask-or-attach on every row — would
+ * row kind. That shape had three costs, and the next features, files with a dozen keys of their
+ * own (→ into a folder, ⌘↑ up, ⌘Y Quick Look, ⌘T Terminal), ask-or-attach on every row, would
  * have paid all three again:
  *
  * 1. **A chord could mean two things on one row and nothing said so.** Two `if`s that match the
@@ -20,21 +20,21 @@
  *
  * ## What is here and what is not
  *
- * The keys whose meaning depends on the row under the cursor — and only those. ⌘Z (undo a delete),
+ * The keys whose meaning depends on the row under the cursor, and only those. ⌘Z (undo a delete),
  * ⌘↵ (ask, from any row), ⌘6–⌘9 (paste the nth clip), the arrows, ↵, ⇥ and ⎋ mean the same thing
  * on every row and stay in `onMixedKeyDown`, in the order they always ran: undo first, then this
- * table, then the ask — so a user who bound a clip verb to ⌘↵ keeps it, as before.
+ * table, then the ask, so a user who bound a clip verb to ⌘↵ keeps it, as before.
  *
  * **Order within a row kind is precedence**, and it is the order the `if`s ran in. The one place it
  * is load-bearing is ⌥<letter>: a clip's name (`pinAlias`) is reached by ⌥ and its letter, but
- * only after every configured ⌥ chord has been checked — so `hotkey.pin` (⌥P) costs P as an alias
+ * only after every configured ⌥ chord has been checked, so `hotkey.pin` (⌥P) costs P as an alias
  * and rebinding pin gives P back (`settings/schema.rs`'s `hotkey.rename` note). That is why the
  * alias entry is the last ⌥ entry on a clip row, and the test that holds it says so.
  *
  * ## The split
  *
  * The table says *which key on which row*; the surface says *what the verb does* ([`RowChordEnv`]),
- * because the verbs hold the surface's state — the selection, the preview, the toast. Each `run`
+ * because the verbs hold the surface's state, the selection, the preview, the toast. Each `run`
  * is the statement the old `if` ran, moved and not rewritten: the existing suite is the proof
  * that nothing a user can press changed.
  */
@@ -63,7 +63,7 @@ export type RowKind = Row['type'];
 export type RowOf<K extends RowKind> = Extract<Row, { readonly type: K }>;
 
 /**
- * The chords a clip's verbs are bound to — the `hotkey.*` settings, as stored (`Alt+P`).
+ * The chords a clip's verbs are bound to, the `hotkey.*` settings, as stored (`Alt+P`).
  *
  * Strings, because they are what the Help sheet prints (`formatAccelerator`) and what
  * `rowChords.test.ts` reads the shipped defaults as; [`parseRowChords`] makes the matchers.
@@ -83,12 +83,12 @@ export interface RowAccelerators {
   readonly pasteAs: string;
   /** `hotkey.delete` */
   readonly remove: string;
-  /** `hotkey.actions` — ⌘K, the second key to a row's verbs beside → */
+  /** `hotkey.actions`: ⌘K, the second key to a row's verbs beside → */
   readonly actions: string;
 }
 
 /**
- * [`RowAccelerators`] and the boards' one, `hotkey.addToBoard` — "Add to board…" on a clip,
+ * [`RowAccelerators`] and the boards' one, `hotkey.addToBoard`: "Add to board…" on a clip,
  * unbound as shipped. Optional, so a surface with no boards (and every caller that names the
  * clip verbs by key) is unchanged: absent is unbound.
  */
@@ -129,10 +129,10 @@ export interface RowChordEnv {
   readonly removeClip: (clip: Clip) => void;
   /**
    * Paste the clip named `alias`, from anywhere in the list, putting the cursor on it. Whether
-   * there was one — when not, the key is still spent but nothing is prevented, as before.
+   * there was one, when not, the key is still spent but nothing is prevented, as before.
    */
   readonly pasteAliased: (alias: string) => boolean;
-  /** → or ⌘K — the verbs for this clip or application (`ActionsPanel`). */
+  /** → or ⌘K: the verbs for this clip or application (`ActionsPanel`). */
   readonly openActions: (row: RowOf<'clip'> | RowOf<'app'>) => void;
   /** ⌘C on the answer row: its value, copied, and said. */
   readonly copyAnswer: (answer: Answer) => void;
@@ -142,10 +142,10 @@ export interface RowChordEnv {
   readonly revealFile: (file: FileHit) => void;
   /** ⌘C on a file row: its path, copied, and said. */
   readonly copyFilePath: (file: FileHit) => void;
-  /** Whether the search field holds a selection — which ⌘C copies, not a file row's path. */
+  /** Whether the search field holds a selection, which ⌘C copies, not a file row's path. */
   readonly fieldSelecting: () => boolean;
   /**
-   * A file row's other keys — into a folder, up, back and forward, Quick Look, a terminal, paste
+   * A file row's other keys, into a folder, up, back and forward, Quick Look, a terminal, paste
    * as… (`files/fileChords.ts`). Absent, those keys are answered and do nothing.
    */
   readonly files?: FileChordEnv;
@@ -165,18 +165,18 @@ export interface RowChordEnv {
 }
 
 /**
- * How a chord is written down — for the Help sheet and for the test that no row kind has one
+ * How a chord is written down, for the Help sheet and for the test that no row kind has one
  * chord twice. The matcher is beside it in [`RowChord`]; `rowChords.test.ts` holds the two to
  * each other, so the sheet cannot name a key the row does not answer to.
  */
 export type ChordSpec =
   /** An accelerator string: a setting's value, or a fixed one (`CmdOrCtrl+C`, `Right`). */
   | { readonly kind: 'accelerator'; readonly accel: string }
-  /** ⌥ and any letter no chord above it on the row claims — a clip's name. */
+  /** ⌥ and any letter no chord above it on the row claims, a clip's name. */
   | { readonly kind: 'aliasLetters' };
 
 export interface RowChord<K extends RowKind> {
-  /** `clip.pin` — stable, for tests and for React keys on the Help sheet. */
+  /** `clip.pin`: stable, for tests and for React keys on the Help sheet. */
   readonly id: string;
   /** What the Help sheet says it does, after the key: "pin". */
   readonly label: string;
@@ -186,7 +186,7 @@ export interface RowChord<K extends RowKind> {
   readonly matches: (event: KeyboardEvent, row: RowOf<K>, env: RowChordEnv) => boolean;
   /**
    * For a chord matched by the character its key types rather than by the key's position (bug
-   * class 4): that matcher, with no row to ask — what Settings judges a keystroke by
+   * class 4): that matcher, with no row to ask, what Settings judges a keystroke by
    * (`fixedChords.ts`). Absent, the chord is its key, as its spec says.
    */
   readonly typed?: (event: KeyboardEvent) => boolean;
@@ -218,7 +218,7 @@ export interface HelpOffers {
   readonly stickies?: boolean;
 }
 
-/** The ⌘C an answer row answers to. `CmdOrCtrl`, as it always was — ⌃C where there is no ⌘. */
+/** The ⌘C an answer row answers to. `CmdOrCtrl`, as it always was: ⌃C where there is no ⌘. */
 const ANSWER_COPY = 'CmdOrCtrl+C';
 const ANSWER_COPY_CHORD = parseAccelerator(ANSWER_COPY);
 
@@ -244,7 +244,7 @@ function clipVerb(
 }
 
 /**
- * → — "the applications show in the list, when i hover over them i am not able to press right
+ * →: "the applications show in the list, when i hover over them i am not able to press right
  * key to get to their actions... the hotkey is shown however." Verb-object, on a clip and on an
  * application. Not on a note: there is no `ActionKind::Note`, so → there would open a panel
  * reading "no actions apply" and teach the gesture not to work. `event.key`, as it always was.
@@ -264,7 +264,7 @@ function actionsChord<K extends 'clip' | 'app'>(kind: K): RowChord<K> {
 }
 
 /**
- * `hotkey.actions` (⌘K) — the same verbs as →, on the same two kinds of row.
+ * `hotkey.actions` (⌘K), the same verbs as →, on the same two kinds of row.
  *
  * Only the Clips keymap read this chord, so once All became the view people live in (0.2.0) ⌘K
  * did nothing there. It is a row's key and not every row's, as → is: a note or a command has no
@@ -291,7 +291,7 @@ function actionsHotkey<K extends 'clip' | 'app'>(kind: K): RowChord<K> {
  */
 export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = {
   /**
-   * A clip is a clip wherever it appears — "in that 'all' view, not all the hotkeys are there, for
+   * A clip is a clip wherever it appears: "in that 'all' view, not all the hotkeys are there, for
    * example the 'name' something or 'pin' something." All is the view people live in, so
    * withholding a clip's verbs there withheld them in practice.
    */
@@ -306,7 +306,7 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
     clipVerb('clip.pasteAs', 'paste as…', 'pasteAs', (env, clip) => env.openPasteAs(clip)),
     // Inside a board, before "delete": ⌥⌫ there takes the clip off the board (`boards/boardChords.ts`).
     ...CLIP_IN_BOARD_CHORDS,
-    // The clip this row carries — never a number. The mixed cursor's index is a position in a
+    // The clip this row carries, never a number. The mixed cursor's index is a position in a
     // mixed sequence, and `flat` drops the pins while ⌘2 has them collapsed (`allClips`).
     clipVerb('clip.remove', 'delete', 'remove', (env, clip) => env.removeClip(clip)),
     // Before the alias letters, like every configured chord: bound to an ⌥ letter, it costs it.
@@ -314,7 +314,7 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
     // Before the alias letters, like every configured chord: bound to ⌥K, it costs K as a name.
     actionsHotkey('clip'),
     {
-      // ⌥<letter> jumps to the clip you named that letter — from anywhere in the mixed list,
+      // ⌥<letter> jumps to the clip you named that letter, from anywhere in the mixed list,
       // because an alias is a promise that the letter reaches the thing. Last of the ⌥ chords:
       // see the module header.
       id: 'clip.alias',
@@ -329,7 +329,7 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
     actionsChord('clip'),
   ],
   app: [actionsHotkey('app'), actionsChord('app')],
-  /** The answer row: ⌘C copies its value and leaves the panel open — unless the field has a selection. */
+  /** The answer row: ⌘C copies its value and leaves the panel open, unless the field has a selection. */
   calc: [
     {
       id: 'calc.copy',
@@ -342,7 +342,7 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
       },
     },
   ],
-  /** A vault row: ⌘C copies its `[[link]]` — unless the field has a selection. */
+  /** A vault row: ⌘C copies its `[[link]]`, unless the field has a selection. */
   vault: [
     {
       id: 'vault.copyLink',
@@ -356,8 +356,8 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
   ],
   /**
    * A file row (`/…`, `~…`): ⌘R reveals it, ⌘C copies its path, → goes into a folder, ⌘↑ up, ⌘[ ⌘]
-   * back and forward, ⌘Y Quick Look, ⌘T a terminal, ⌥↵ paste as… — `files/fileChords.ts`, beside
-   * the verbs — and ⌘K its verbs, last, as the surface checked it after them. ⌘↵ stays the ask it
+   * back and forward, ⌘Y Quick Look, ⌘T a terminal, ⌥↵ paste as…, `files/fileChords.ts`, beside
+   * the verbs, and ⌘K its verbs, last, as the surface checked it after them. ⌘↵ stays the ask it
    * is on every row.
    */
   file: [...FILE_CHORDS, fileActionsHotkey()],
@@ -368,8 +368,8 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
   /** A System Settings row: → a pane's pages, ⌥↵ a page's pane, ⌘C its link. */
   settingsPane: SETTINGS_PANE_CHORDS,
   /**
-   * A Dibs note: ⌥⌘S keeps it on screen as a sticky (`stickies/`). Its only key of its own — ↵
-   * opens it and the AI verbs are every row's — and the reason ⌘K is not one: there is no
+   * A Dibs note: ⌥⌘S keeps it on screen as a sticky (`stickies/`). Its only key of its own, ↵
+   * opens it and the AI verbs are every row's, and the reason ⌘K is not one: there is no
    * `ActionKind::Note`, so a note has no verb list to open.
    */
   note: [
@@ -390,7 +390,7 @@ export const ROW_CHORDS: { readonly [K in RowKind]?: readonly RowChord<K>[] } = 
 
 /**
  * `hotkey.actions` (⌘K) on a file row: its verbs (`actions::fileverbs`), as → opens them on a file.
- * It was the surface's own `if`, after this table — so the Help sheet, which reads only the table,
+ * It was the surface's own `if`, after this table, so the Help sheet, which reads only the table,
  * never listed it (bug hunt 030, I9). Last in the file list, where that `if` ran.
  */
 function fileActionsHotkey(): RowChord<'file'> {
@@ -435,7 +435,7 @@ function dispatchFor<K extends RowKind>(event: KeyboardEvent, row: RowOf<K>, env
  * A spec as the Help sheet prints it: `⌥P`, `⌘C`, `→`, `⌥ letter`. Empty for a key that is unbound.
  *
  * `⌥ letter`, not `⌥A–Z`: the letters a configured chord holds (⌥P, ⌥R, ⌥S as shipped) are not
- * names, and ⌥E ⌥I ⌥U ⌥N and ⌥backtick are dead keys that leave an accent in the field (AGENTS.md §2) —
+ * names, and ⌥E ⌥I ⌥U ⌥N and ⌥backtick are dead keys that leave an accent in the field (AGENTS.md §2),
  * a range would name chords that do something else, or nothing.
  */
 export function chordLabel(spec: ChordSpec): string {
@@ -445,7 +445,7 @@ export function chordLabel(spec: ChordSpec): string {
 /** One row kind's keys, for the Help sheet. */
 export interface HelpKeyGroup {
   readonly kind: RowKind;
-  /** "Clip", "File" — `rowTypeLabel`, the words the footer's count already uses. */
+  /** "Clip", "File": `rowTypeLabel`, the words the footer's count already uses. */
   readonly title: string;
   readonly keys: readonly { readonly id: string; readonly keys: string; readonly label: string }[];
 }
@@ -453,7 +453,7 @@ export interface HelpKeyGroup {
 /** The order the Help sheet lists the row kinds in: the commonest row first. */
 const HELP_ORDER: readonly RowKind[] = ['clip', 'app', 'note', 'file', 'calc', 'vault', 'board', 'snippet'];
 
-/** What the Help sheet says a chord does — with where, for one that answers only in one place. */
+/** What the Help sheet says a chord does, with where, for one that answers only in one place. */
 function helpLabel(chord: { readonly label: string; readonly within?: 'board'; readonly helpWhere?: string }): string {
   if (chord.within === 'board') return `in a board: ${chord.label}`;
   return chord.helpWhere !== undefined ? `${chord.helpWhere}: ${chord.label}` : chord.label;

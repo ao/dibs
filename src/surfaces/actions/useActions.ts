@@ -22,12 +22,12 @@ import type { ActionDescriptor, ActionUsage, ClipKind } from './types';
 export interface Registry {
   readonly actions: readonly ActionDescriptor[];
   /**
-   * The ids of the clip verbs Rust's `applies_to` accepts for the clip in hand — or, for a file,
-   * the file verbs `applies_to_file` accepts — or `null` when there is no noun or Rust could not
+   * The ids of the clip verbs Rust's `applies_to` accepts for the clip in hand, or, for a file,
+   * the file verbs `applies_to_file` accepts, or `null` when there is no noun or Rust could not
    * say, and then the declared kinds are all there is to go on (`ranking.applies`).
    */
   readonly applicable: ReadonlySet<string> | null;
-  /** Keyed by `usageKey` — ready for `rankActions`. */
+  /** Keyed by `usageKey`: ready for `rankActions`. */
   readonly usage: ReadonlyMap<string, ActionUsage>;
   readonly loading: boolean;
   /** The backend's real message, or `null`. Never a generic string (§10). */
@@ -41,7 +41,7 @@ export interface Registry {
 }
 
 /**
- * The registry, ranked by the panel as the user types — and, for a clip, which of its verbs
+ * The registry, ranked by the panel as the user types, and, for a clip, which of its verbs
  * apply to that clip, asked of Rust once alongside it (`listActionsFor`).
  */
 export function useActionRegistry(clipId: string | null = null, filePath: string | null = null): Registry {
@@ -64,7 +64,7 @@ export function useActionRegistry(clipId: string | null = null, filePath: string
     // The clip's own verdict rides along, and is tolerant like the usage table: without it the
     // panel narrows by declared kinds, which is worse but is what it did before Rust was asked.
     // A file's verdict the same way: `list_actions` with the path, ranked against
-    // `applies_to_file` — *Eject* for a volume, *Copy text from PDF* for a PDF.
+    // `applies_to_file`: *Eject* for a volume, *Copy text from PDF* for a PDF.
     const asked = clipId !== null ? listActionsFor(clipId) : filePath !== null ? listActionsForFile(filePath) : null;
     const verdict =
       asked === null

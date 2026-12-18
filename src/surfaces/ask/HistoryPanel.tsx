@@ -22,7 +22,7 @@ export interface HistoryPanelProps {
   onResume: (id: string) => void;
   /**
    * The user's delete chord as the setting holds it (`hotkey.delete`, `Alt+Backspace` as shipped),
-   * or `null` for none — then no hint is drawn and nothing is deleted (AGENTS.md §1.1).
+   * or `null` for none, then no hint is drawn and nothing is deleted (AGENTS.md §1.1).
    */
   deleteAccel: string | null;
   /** Delete a row for good. Resolves whether it is gone now; the caller says what happened. */
@@ -42,7 +42,7 @@ function plural(n: number, one: string): string {
 }
 
 /**
- * ⌘Y — the searchable, resumable conversation archive (spec §8.2).
+ * ⌘Y, the searchable, resumable conversation archive (spec §8.2).
  *
  * Search runs on the backend rather than over `initial`: the archive outgrows
  * whatever the empty state preloaded within a week of daily use, and a filter
@@ -52,7 +52,7 @@ function plural(n: number, one: string): string {
  * The delete chord on a row, with the field empty, asks first in the footer, and ↵ deletes
  * (AGENTS.md §1.2: a delete that cannot be undone asks, and says so). The yes is ↵ and not a
  * second press of the chord, because ⌥⌫ is the field's own word-delete and two of them are an edit
- * (REVIEW I2) — which is also why the chord is the field's whenever the field holds text, and
+ * (REVIEW I2), which is also why the chord is the field's whenever the field holds text, and
  * asks only if the field was already empty at the key before it (REREVIEW N2). ⎋, any
  * other key, typing or moving the selection takes the question back; a held key's auto-repeat is
  * not a yes, and nothing more is done while a delete is in flight.
@@ -70,7 +70,7 @@ export function HistoryPanel({ initial, onResume, deleteAccel, onDelete }: Histo
   const confirmation = useDestructiveConfirmation(armed);
   const deleting = useRef(false);
   /**
-   * The field was empty at the last key pressed in it — as it is when the sheet opens. A ref for the
+   * The field was empty at the last key pressed in it, as it is when the sheet opens. A ref for the
    * handler (two keys can land in one render) and state for the hint, which names the chord only
    * where its next press asks (REREVIEW2 N11).
    */
@@ -152,7 +152,7 @@ export function HistoryPanel({ initial, onResume, deleteAccel, onDelete }: Histo
       return;
     }
     if (asked && event.key === 'Escape') {
-      // The no — and only that: the panel's own ⎋ would close the sheet as well.
+      // The no, and only that: the panel's own ⎋ would close the sheet as well.
       event.preventDefault();
       event.stopPropagation();
       setArmed(null);

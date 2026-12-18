@@ -7,8 +7,8 @@
  * resumed question would be a wall of quoted text. So `resume` shows the words, the context chip and
  * the @-chips from this, and replays the stored text as the turn's `sent`.
  *
- * This is the inverse of `composeAttachments(composeUserContent(…))` — the layouts in `context.ts`
- * and `attachments.ts` — read from the end: zero or more attachment blocks, before them at most one
+ * This is the inverse of `composeAttachments(composeUserContent(…))`, the layouts in `context.ts`
+ * and `attachments.ts`, read from the end: zero or more attachment blocks, before them at most one
  * context block or one quoted-clip line, and before that the question. A block is
  * `\n\n<head>:\n"""\n<body>\n"""`, and `unfence` guarantees no body holds a `"""`, so a block's
  * opening fence is the last one before its closing fence. A change to either composer's layout is a
@@ -54,9 +54,9 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** `Attached clip “Invoice” (dibs://clip/x, Safari) — cut short:`, as `composeAttachments` writes it. */
+/** `Attached clip “Invoice” (dibs://clip/x, Safari), cut short:`, as `composeAttachments` writes it. */
 const ATTACHED = new RegExp(
-  `^Attached (?:${[...new Set(Object.values(NOUN))].map(escaped).join('|')}) “(.*)”(?: \\((.*)\\))?( — cut short)?:$`,
+  `^Attached (?:${[...new Set(Object.values(NOUN))].map(escaped).join('|')}) “(.*)”(?: \\((.*)\\))?( \u2014 cut short)?:$`,
 );
 
 /** `Context from Safari (dibs://clip/x):`, as `composeUserContent` writes it. */

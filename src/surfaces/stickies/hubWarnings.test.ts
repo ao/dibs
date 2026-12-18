@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 describe('a sticky made with a warning', () => {
-  it('is said, with the hub left up, from Make a sticky — and a clean one puts the hub away', async () => {
+  it('is said, with the hub left up, from Make a sticky, and a clean one puts the hub away', async () => {
     const host = { flush: null, closeEditor: vi.fn(), hide: vi.fn(), notify: vi.fn() };
     vi.mocked(stickyMake).mockResolvedValueOnce(WARNING);
     makeStickyFromHub('n1', 'Groceries', host);

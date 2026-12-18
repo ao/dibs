@@ -1,21 +1,21 @@
 /**
  * The file rows for `/…` and `~…` (`src-tauri/src/files/`): the path completed at once, then
- * Spotlight's answers by name a moment later — a second call, so a slow index adds rows rather
+ * Spotlight's answers by name a moment later, a second call, so a slow index adds rows rather
  * than holding back the ones a `read_dir` already has.
  *
- * **Both answers kept.** Spotlight's includes the completions, so it is shown in their place — with
+ * **Both answers kept.** Spotlight's includes the completions, so it is shown in their place, with
  * any row the first had and it lacks kept, first: "where you just were" is asked of Finder by one
  * search at a time (`Files::here`), and the other goes on without it rather than wait.
  *
- * **Read again after a verb.** The rows are a folder's listing, and a verb can change the folder
- * — New folder, Duplicate, Compress, the Trash, a move, an eject — so [`refreshFiles`] reads the
+ * **Read again after a verb.** The rows are a folder's listing, and a verb can change the folder,
+ * New folder, Duplicate, Compress, the Trash, a move, an eject, so [`refreshFiles`] reads the
  * rows on show again; the ⌘K panel calls it on its way out, and the file mode after its own ops.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FileHit } from '@dibs/api';
 import { invoke } from '../../ipc/client';
 
-/** How many times the rows have been asked to be read again — the effect's key beside the path. */
+/** How many times the rows have been asked to be read again, the effect's key beside the path. */
 let generation = 0;
 const listeners = new Set<() => void>();
 
@@ -51,7 +51,7 @@ interface Found {
 }
 
 export function useFiles(path: string | null): readonly FileHit[] {
-  // Keyed by the path they answer, so rows for `~/src` are never offered under `~/sr` — ↵ on a
+  // Keyed by the path they answer, so rows for `~/src` are never offered under `~/sr`: ↵ on a
   // stale row would open a file the user is no longer looking for.
   const [found, setFound] = useState<Found | null>(null);
   const reads = useSyncExternalStore(subscribe, currentGeneration);
@@ -87,7 +87,7 @@ export function useFiles(path: string | null): readonly FileHit[] {
 const NO_HITS: readonly FileHit[] = [];
 
 /**
- * ↵ opens, ⌘R reveals. Resolves to whether it was revealed — on ↵ too, for anything that would run
+ * ↵ opens, ⌘R reveals. Resolves to whether it was revealed, on ↵ too, for anything that would run
  * code when opened (an app, a script, an installer, a Finder alias), which Rust only ever shows in
  * Finder.
  */

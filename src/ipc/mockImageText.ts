@@ -1,7 +1,7 @@
 /**
  * What Rust decides about a picture's text and about a clip sync keeps on this Mac
  * (`recall::image_text`, `stickies::from_clip`), for the two doubles: `mock.ts`, the browser
- * harness, and `surfaces/clipboard/testing.ts`, the tests' — and the snippets' (`mockSnippets.ts`).
+ * harness, and `surfaces/clipboard/testing.ts`, the tests', and the snippets' (`mockSnippets.ts`).
  * One copy, so the doubles cannot refuse differently from each other, and each refusal is Rust's,
  * in its words and in its order (AGENTS.md §1.5: a fake must not accept what production refuses).
  *
@@ -53,20 +53,20 @@ function imageRefusal(why: Exclude<KeptHere, null>): string {
     : `This image came from ${why.app}, which you keep out of sync, and notes go to your other Macs when sync is on, so its text cannot become a note.`;
 }
 
-/** The picture `clip_image_bytes` hands out — the first it shows — if `clip` has one. */
+/** The picture `clip_image_bytes` hands out, the first it shows, if `clip` has one. */
 function shownPicture(clip: Clip) {
   return clip.kind === 'image' ? clip.flavors.find((flavour) => SHOWN.includes(flavour.uti)) : undefined;
 }
 
-/** `image_text::readable_picture`: a picture the text verbs are offered on — one shown, within the bound. */
+/** `image_text::readable_picture`: a picture the text verbs are offered on, one shown, within the bound. */
 export function readablePicture(clip: Clip): boolean {
   const picture = shownPicture(clip);
   return picture !== undefined && Number(picture.byteSize) <= IMAGE_MAX_BYTES;
 }
 
 /**
- * The text Rust reads in picture `clipId` — for `copy_image_text`, or, `forNote`, for
- * `note_from_image`, which asks `from_clip::image_may_become_note` first — or `''` for none.
+ * The text Rust reads in picture `clipId`, for `copy_image_text`, or, `forNote`, for
+ * `note_from_image`, which asks `from_clip::image_may_become_note` first, or `''` for none.
  * Throws Rust's refusal.
  */
 export function mockImageText(clips: readonly Clip[], clipId: string, excluded: readonly string[], forNote: boolean): string {

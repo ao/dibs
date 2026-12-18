@@ -24,7 +24,7 @@ export function hold(cmd: string): () => void {
 
 /**
  * Forget every hold: between tests, so one a failed test left does not hold the next test's
- * commands. What it held stays unanswered — never answered into the next test's mock state.
+ * commands. What it held stays unanswered, never answered into the next test's mock state.
  */
 export function forgetHolds(): void {
   held.clear();

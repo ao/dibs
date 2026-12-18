@@ -34,7 +34,7 @@ export function useHotkeyConflicts(): UseHotkeyConflicts {
 
     // `onEvent` resolves the unsubscribe, so it cannot be returned from the effect
     // directly. Held in a local and applied in the cleanup, with a `cancelled` flag for
-    // the case where the effect is torn down before the subscription lands — otherwise a
+    // the case where the effect is torn down before the subscription lands, otherwise a
     // fast unmount leaks a listener that outlives the component.
     let cancelled = false;
     let unlisten: (() => void) | null = null;

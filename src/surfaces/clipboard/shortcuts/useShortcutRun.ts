@@ -3,24 +3,24 @@
  *
  * ## The card's keys, while it is up
  *
- * **The card never takes ↵ or ⎋ from the panel while its run is going** — a run has no deadline,
+ * **The card never takes ↵ or ⎋ from the panel while its run is going**: a run has no deadline,
  * and a card that held ↵ ("Still running") and ⎋ (stop) for as long as it ran trapped both keys
  * for minutes:
  *
- * - **⌘.** — the Mac's own cancel key — **stops** a run that is still going (⌃C to its process
+ * - **⌘.**: the Mac's own cancel key: **stops** a run that is still going (⌃C to its process
  *   group, `shell::run`), from any tab (`ClipboardSurface`'s hub keys, [`UseShortcutRun.stop`]).
  *   Pressed before Rust has answered with the run's id, the stop is sent the moment it does. The
  *   card says "⌘. stop" while it runs.
  * - **↵ and ⎋ keep their meaning** while it runs: ↵ is the row's under the cursor, ⎋ the text's,
  *   the chip's, the window's ([`isStopChord`] is the only key a running card answers).
- * - **Once it has ended**, ↵ pastes the output where the user was typing — by run id, so Rust pastes
- *   what it kept and the webview never sends text back — and ⌘C copies it, unless text is selected
+ * - **Once it has ended**, ↵ pastes the output where the user was typing, by run id, so Rust pastes
+ *   what it kept and the webview never sends text back, and ⌘C copies it, unless text is selected
  *   in the field or on the card; ⎋ closes the card.
  *
  * **A live run's card stays, with its Stop**, through typing and through a hide, and the panel shown
  * again shows it: dropped, it left a run with no deadline and nothing on screen to stop it (bug hunt
- * 030, mini #2). Kept that way it is **detached**: when it ends, ↵ and ⌘C are still the list's — a
- * fresh open's ↵ pastes the top clip, as every fresh open's does — until the user **selects the card,
+ * 030, mini #2). Kept that way it is **detached**: when it ends, ↵ and ⌘C are still the list's, a
+ * fresh open's ↵ pastes the top clip, as every fresh open's does, until the user **selects the card,
  * with ↑ from the top row** ([`UseShortcutRun.select`]); then ↵ pastes its output and ↓ goes back
  * to the list. A second row is not started while one runs: its card would replace the live one.
  *
@@ -44,11 +44,11 @@ export interface ShortcutCard {
   /** `starting` until Rust says it is running; `running` until it ends; then `ended`. */
   readonly stage: 'starting' | 'running' | 'ended';
   readonly name: string;
-  /** The text handed over, if any — shown, so the user sees what the shortcut was given. */
+  /** The text handed over, if any, shown, so the user sees what the shortcut was given. */
   readonly input: string | null;
   readonly runId: string | null;
   readonly outcome: ShortcutOutcome | null;
-  /** Why it did not start — Rust's own sentence. */
+  /** Why it did not start: Rust's own sentence. */
   readonly refused: string | null;
   /** The stop was asked for and is on its way. */
   readonly stopping: boolean;
@@ -58,13 +58,13 @@ export interface ShortcutCard {
   readonly selected: boolean;
 }
 
-/** ⌘. — the Mac's cancel key — the stop for a running shortcut. Free in every chord table (`rowChords.test.ts`). */
+/** ⌘. the Mac's cancel key, the stop for a running shortcut. Free in every chord table (`rowChords.test.ts`). */
 export const STOP_KEYS = '⌘.';
 const STOP_CHORD = parseAccelerator('Cmd+Period');
 
 /**
- * Whether `event` is ⌘.: by the character — the Mac's cancel key is ⌘ and whatever key types a full
- * stop, which on some layouts needs ⇧ — and by `code`, as the chords here are, **only when that key
+ * Whether `event` is ⌘.: by the character, the Mac's cancel key is ⌘ and whatever key types a full
+ * stop, which on some layouts needs ⇧, and by `code`, as the chords here are, **only when that key
  * types no other character**. The US full stop's key is V on Dvorak and : on AZERTY: by code alone,
  * the field's ⌘V was taken from it and cancelled. A layout whose letters are not Latin (Cyrillic,
  * Greek) keeps ⌘ on the US keys, and its letter there is not ASCII, so that key is still ⌘..
@@ -76,7 +76,7 @@ export function isStopChord(event: KeyEventLike & { readonly key?: string }): bo
   return !another && matchesChord(event, STOP_CHORD);
 }
 
-/** Whether the card has ↵ and ⌘C: ended, and not detached — or detached and selected. */
+/** Whether the card has ↵ and ⌘C: ended, and not detached, or detached and selected. */
 export function holdsKeys(card: ShortcutCard | null): boolean {
   return card !== null && card.stage === 'ended' && (!card.detached || card.selected);
 }
@@ -92,7 +92,7 @@ export interface UseShortcutRun {
   readonly start: (row: ShortcutRow) => void;
   /** The card's keys; `true` when the key was the card's. */
   readonly onKeyDown: (event: KeyboardEvent) => boolean;
-  /** The text changed or the panel hid: close the card — unless its run is going, whose card stays, detached. */
+  /** The text changed or the panel hid: close the card, unless its run is going, whose card stays, detached. */
   readonly dismiss: () => void;
   /** ⌘.: stop the run that is going. `false` when none is. */
   readonly stop: () => boolean;
@@ -117,7 +117,7 @@ export function useShortcutRun({ notify }: UseShortcutRunOptions): UseShortcutRu
   const generation = useRef(0);
   /** The start whose stop was asked for before Rust named its run: cancelled once it does. */
   const stopOnStart = useRef<number | null>(null);
-  /** The start whose run is still going, and its name — set at once, so a second start in the same tick sees it. */
+  /** The start whose run is still going, and its name, set at once, so a second start in the same tick sees it. */
   const live = useRef<{ readonly start: number; readonly name: string } | null>(null);
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
@@ -128,7 +128,7 @@ export function useShortcutRun({ notify }: UseShortcutRunOptions): UseShortcutRu
   }, []);
 
   const dismiss = useCallback(() => {
-    // A live run keeps its card, and so its Stop, until it ends — detached, so ↵ is the list's.
+    // A live run keeps its card, and so its Stop, until it ends, detached, so ↵ is the list's.
     if (live.current !== null) {
       setCard((was) => (was === null || was.detached ? was : { ...was, detached: true, selected: false }));
       return;

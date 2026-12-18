@@ -3,15 +3,15 @@
  *
  * ## Why the editor cannot use the textarea's own undo stack
  *
- * A `<textarea>` has a native undo stack, and it is unusable here — for two reasons that
+ * A `<textarea>` has a native undo stack, and it is unusable here, for two reasons that
  * both follow from this editor being a *controlled* React field that autosaves:
  *
  * 1. Assigning `value` from script resets the element's undo stack. Every keystroke in a
  *    controlled field is such an assignment, so the stack is cleared on the way in and ⌘Z
  *    either does nothing or takes back a whole phrase at once, depending on how the engine
  *    happened to batch.
- * 2. Every edit the editor makes *for* the user — a task toggle, a continued list, a ⌘B
- *    wrap — is also an assignment from script, so even a well-behaved native stack would
+ * 2. Every edit the editor makes *for* the user, a task toggle, a continued list, a ⌘B
+ *    wrap, is also an assignment from script, so even a well-behaved native stack would
  *    not contain them.
  *
  * The history is therefore explicit. Tinycast ships its floating notes with no undo at all
@@ -21,19 +21,19 @@
  * ## Why snapshots, and why they are bounded
  *
  * Whole snapshots rather than a diff/patch log: a note is a few kilobytes, and a patch log
- * is a second text model that has to stay correct — its failure mode (a patch that no
+ * is a second text model that has to stay correct, its failure mode (a patch that no
  * longer applies, so ⌘Z silently corrupts the note) is far worse than the memory it saves.
  *
  * But snapshots of a long note are exactly where "keep everything" becomes a leak: 100
  * entries of a 100 KB note is 20 MB of UTF-16 held for as long as the panel lives, and the
- * panel lives until quit. So there are **two** ceilings — an entry count *and* a character
- * budget — and the oldest entries are dropped when either is passed. One ceiling would not
+ * panel lives until quit. So there are **two** ceilings, an entry count *and* a character
+ * budget, and the oldest entries are dropped when either is passed. One ceiling would not
  * do: an entry count alone is unbounded in bytes, and a byte budget alone would let a short
  * note accumulate entries forever.
  *
  * ## Why coalescing, and where the seams are
  *
- * One entry per keystroke makes ⌘Z useless — taking back a sentence would be forty presses.
+ * One entry per keystroke makes ⌘Z useless, taking back a sentence would be forty presses.
  * One entry per save makes it useless from the other end. The seams that matter are the
  * ones a person would call "a thing I did": a pause, a newline, a paste, a change of
  * direction (typing, then deleting), a jump to a different place in the text, and a move
@@ -63,7 +63,7 @@ export interface NoteSnapshot {
 
 /**
  * The direction of the run `entries[index]` is currently absorbing, or `null` for
- * "closed" — which is what an undo, a redo, or a programmatic edit leaves behind.
+ * "closed", which is what an undo, a redo, or a programmatic edit leaves behind.
  */
 type Run = 'insert' | 'delete' | null;
 
@@ -80,7 +80,7 @@ export interface NoteHistory {
 export const HISTORY_ENTRY_LIMIT = 100;
 
 /**
- * The other ceiling, in UTF-16 code units across every entry — about 800 KB of memory.
+ * The other ceiling, in UTF-16 code units across every entry, about 800 KB of memory.
  * A note long enough to hit this gets a shorter history rather than a growing heap.
  */
 export const HISTORY_CHAR_BUDGET = 400_000;
@@ -96,7 +96,7 @@ export const COALESCE_MS = 700;
 
 /**
  * The largest single change that can join a run. Anything bigger is a paste, a drag, or a
- * cut — one gesture the user will expect one ⌘Z to reverse whole.
+ * cut, one gesture the user will expect one ⌘Z to reverse whole.
  */
 export const COALESCE_MAX_EDIT = 24;
 
@@ -137,7 +137,7 @@ export function recordEdit(history: NoteHistory, next: NoteSnapshot, at: number)
 }
 
 /**
- * Record an edit the *editor* made — a task toggle, a continued list, a ⌘B wrap.
+ * Record an edit the *editor* made, a task toggle, a continued list, a ⌘B wrap.
  *
  * Always its own entry, and it closes the run: these are discrete actions, and one ⌘Z has
  * to undo exactly one of them. Folding a toggle into the typing around it would make ⌘Z
@@ -154,12 +154,12 @@ export interface HistoryMove {
   readonly snapshot: NoteSnapshot;
 }
 
-/** One step back, or `null` at the oldest entry — which is the note as it was opened. */
+/** One step back, or `null` at the oldest entry, which is the note as it was opened. */
 export function undo(history: NoteHistory): HistoryMove | null {
   if (!canUndo(history)) return null;
   const index = history.index - 1;
   // `run: null`, so the next keystroke starts a fresh entry rather than overwriting the
-  // state just restored — otherwise typing after an undo would eat the undo.
+  // state just restored, otherwise typing after an undo would eat the undo.
   return { history: { ...history, index, run: null }, snapshot: history.entries[index]! };
 }
 
@@ -186,7 +186,7 @@ function runOf(change: Change | null): Run {
  * What changed between two snapshots of the *same* field, as one contiguous region.
  *
  * A common-prefix / common-suffix comparison, which is exact for the single-region edits a
- * keystroke or a paste produces — and that is all this is asked about. `null` means "not
+ * keystroke or a paste produces, and that is all this is asked about. `null` means "not
  * describable as one region of one field", which every caller treats as a seam.
  */
 function describeChange(before: NoteSnapshot, after: NoteSnapshot): Change | null {
@@ -231,8 +231,8 @@ function absorbs(
   // Contiguity: the run has to continue where it left off, or a click elsewhere followed by
   // typing would let one ⌘Z take back two edits in two places at once.
   //
-  // Both arms hold for deletion because ⌫ and ⌦ leave the caret in different places — ⌫
-  // moves it back over what it removed, ⌦ does not move it at all — and a run of either is
+  // Both arms hold for deletion because ⌫ and ⌦ leave the caret in different places, ⌫
+  // moves it back over what it removed, ⌦ does not move it at all, and a run of either is
   // still one gesture.
   return change.at === top.start || change.at + change.removed === top.start;
 }

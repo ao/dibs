@@ -1,11 +1,11 @@
 /**
- * Fix round 3, ruling 6: `npm run dev:web`'s Ask backend refuses what Rust's `ask_send` refuses —
- * a question that hands over a hidden clip, or one Ask never reads — so the harness cannot send
+ * Fix round 3, ruling 6: `npm run dev:web`'s Ask backend refuses what Rust's `ask_send` refuses,
+ * a question that hands over a hidden clip, or one Ask never reads, so the harness cannot send
  * what the app will not (AGENTS.md §1.5).
  *
  * And `npm run dev:web`'s Ask backend, where ⌘Y reads its threads (`ASK_DEV_COMMANDS`), holds them
  * apart from the shared mock that hides a clip. A hide there left every dev thread that used the
- * clip untouched and its toast silent about Ask (REREVIEW N5) — the harness split STATUS.md entry
+ * clip untouched and its toast silent about Ask (REREVIEW N5), the harness split STATUS.md entry
  * 16 records as how the original bug hid.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +112,7 @@ describe('the dev backend and a hidden clip', () => {
 
 describe('a follow-up from an open panel after a hide (the 0.5.0 bug hunt’s release blocker)', () => {
   // The panel resends its thread from memory, and a hide scrubs only the kept archive: both doubles
-  // send what Rust's `resendable` sends — the archive's sentences in place of what the hide took out.
+  // send what Rust's `resendable` sends, the archive's sentences in place of what the hide took out.
   const held = (id: string) => [
     { role: 'user' as const, content: attaching(id) },
     { role: 'assistant' as const, content: `It is an AWS key: [this clip](${CLIP_LINK}${id}).` },

@@ -4,7 +4,7 @@
  * The user rebuilt twice and said *"i dont see the new version running"*. The panel was
  * working the whole time; the number it showed was `0.1.0`, the Tauri package version,
  * which has been byte-identical in every build ever made. So this file is not about a
- * missing feature — it is about a line that was true and useless.
+ * missing feature, it is about a line that was true and useless.
  *
  * ## What it asserts, and why each one is here
  *
@@ -27,7 +27,7 @@
  * between an expression and the text after it** while collapsing one between two text
  * segments into a space. `{info.buildLabel}` on one source line and `· built` on the
  * next renders `uncommitted· built`. This app has already shipped `press ⌘Vyourself`
- * from that exact mechanism, the user found it, and nothing lints it — so the assertion
+ * from that exact mechanism, the user found it, and nothing lints it, so the assertion
  * is on the whole string including every space, not on the parts.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -89,8 +89,8 @@ describe('the build identity in the About panel', () => {
   });
 
   it('shows what the backend composed and does not reformat it', async () => {
-    // A label in a shape this file did not choose — no padding, no dirty marker, a
-    // different separator — survives untouched. If the renderer were parsing or
+    // A label in a shape this file did not choose, no padding, no dirty marker, a
+    // different separator, survives untouched. If the renderer were parsing or
     // re-assembling the identity, this is where it would show.
     fake.appInfo = { ...fake.appInfo, buildLabel: 'build 1 (deadbee) RELEASE', builtAt: '' };
     const dialog = await openAbout();
@@ -109,8 +109,8 @@ describe('the build identity in the About panel', () => {
   });
 
   it('says a build has no identity in words, not by drawing nothing', async () => {
-    // `src/ipc/mock.ts` is this state today — the `dev:web` backend answers `app_info`
-    // without the two new fields — so it is the harness's normal case, not a hypothetical.
+    // `src/ipc/mock.ts` is this state today, the `dev:web` backend answers `app_info`
+    // without the two new fields, so it is the harness's normal case, not a hypothetical.
     fake.appInfo = { ...fake.appInfo, buildLabel: '', builtAt: '' };
     const dialog = await openAbout();
 
@@ -142,7 +142,7 @@ describe('the build identity in the About panel', () => {
  *
  * The log exists so a bug report can carry it, and a file under `~/Library/Logs` that the
  * reporter cannot find might as well not exist. So the panel names the path and offers a
- * Finder reveal — and **draws neither in a session with no log file**, because a Reveal that
+ * Finder reveal, and **draws neither in a session with no log file**, because a Reveal that
  * reveals nothing is AGENTS.md §1.1's first rule, broken in the panel whose job is support.
  */
 describe('the log file in the About panel', () => {
@@ -208,7 +208,7 @@ describe('the legal notices', () => {
   // GPLv3 §5(d): every interactive interface shows "Appropriate Legal Notices", which §0 defines
   // as a copyright notice, that there is no warranty, that licensees may convey the work under the
   // licence, and how to view it. About is Dibs's. The first notice said "open source, under the
-  // GNU GPL" — a licence's name, not what it lets the user do — and so lacked the third (review m-2).
+  // GNU GPL", a licence's name, not what it lets the user do, and so lacked the third (review m-2).
   it('About shows the copyright, that you may share and change Dibs under the GPL, and that there is no warranty', async () => {
     render(<AboutPanel onDismiss={() => {}} />);
     const note = await screen.findByText(/Copyright ©/);
@@ -277,7 +277,7 @@ describe('buildIdentity', () => {
 
   it('says there is no identity rather than returning an empty string', () => {
     // An empty return would render an empty paragraph, which on screen is
-    // indistinguishable from the panel not having asked — the one outcome the panel's
+    // indistinguishable from the panel not having asked, the one outcome the panel's
     // comment rules out.
     expect(buildIdentity({ buildLabel: '', builtAt: '2026-10-06 14:23' })).toBe(
       'This build carries no build identity.',

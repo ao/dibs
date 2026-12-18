@@ -2,8 +2,8 @@
  * The `!` scope's calls into the core (`src-tauri/src/shell/`, `ipc/commands.rs`'s `shell_*`).
  *
  * Through `src/ipc/client`'s `invoke` and `src/ipc/channel`'s `openChannel`, never
- * `@tauri-apps/api` (`tests/architecture.rs`). Every refusal — the shell off, a second ↵ owed,
- * four commands already running — comes back as Rust's own sentence, which the panel shows.
+ * `@tauri-apps/api` (`tests/architecture.rs`). Every refusal, the shell off, a second ↵ owed,
+ * four commands already running, comes back as Rust's own sentence, which the panel shows.
  */
 import type {
   ShellArmed,
@@ -31,13 +31,13 @@ export function classifyCommand(command: string, provenance: ShellProvenance): P
 
 /**
  * The first ↵: the verdict for where the command really came from, what it would run that the field
- * does not show, and — when one ↵ is not enough — the token the second ↵ must carry.
+ * does not show, and, when one ↵ is not enough, the token the second ↵ must carry.
  */
 export function armCommand(request: ShellArmRequest): Promise<ShellArmed> {
   return invoke<ShellArmed>('shell_arm', { request });
 }
 
-/** Turn shell commands on — macOS asks first, in a dialog of its own. `false` when the user said no. */
+/** Turn shell commands on: macOS asks first, in a dialog of its own. `false` when the user said no. */
 export function enableShell(): Promise<boolean> {
   return invoke<boolean>('shell_enable');
 }
@@ -68,7 +68,7 @@ export function lastCommand(): Promise<string | null> {
   return invoke<string | null>('shell_last');
 }
 
-/** Pin, with where the command came from — a pinned paste is still a paste. */
+/** Pin, with where the command came from, a pinned paste is still a paste. */
 export function pinCommand(command: string, pinned: boolean, provenance: ShellProvenance): Promise<void> {
   return invoke<void>('shell_pin', { command, pinned, provenance });
 }
@@ -123,7 +123,7 @@ export interface RunsGivenClip {
 }
 
 /**
- * The runs attributable to this clip — given it on stdin, in `{clipboard}`, or through a `|`.
+ * The runs attributable to this clip, given it on stdin, in `{clipboard}`, or through a `|`.
  * The hide toast uses `newlyMasked`; shell cards use every `runId` after the hide.
  */
 export async function runsGivenClip(clipId: string): Promise<RunsGivenClip> {

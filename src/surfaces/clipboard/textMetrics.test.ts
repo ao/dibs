@@ -50,7 +50,7 @@ describe('the text size dial', () => {
 
 describe('the command field', () => {
   it('lands on 20px at the shipped default', () => {
-    // The size every launcher worth copying uses for this field — Tinycast sets 20pt as
+    // The size every launcher worth copying uses for this field: Tinycast sets 20pt as
     // one of only two hand-set sizes in its entire design system.
     expect(textMetrics(DEFAULT_TEXT_SIZE).field).toBe(20);
   });
@@ -86,7 +86,7 @@ describe('the command field', () => {
  *
  * A custom property's `var()` is resolved where the property is **declared** and inherited as
  * a length. `tokens.css` declares `--dibs-icon: calc(var(--dibs-text) * 1.6)` on `:root`, where
- * `--dibs-text` is the 13px fallback, so every row's slot was 20.8px at every setting of the dial —
+ * `--dibs-text` is the 13px fallback, so every row's slot was 20.8px at every setting of the dial:
  * `--dibs-text` set inline on the panel root never re-resolved it. Three comments and a Rust
  * assertion agreed that it tracked the dial, and no rendered test can see a size (jsdom applies
  * no stylesheet), so the claim is held against the stylesheet as text.
@@ -129,7 +129,7 @@ describe('the tokens derived from the text size', () => {
 
   it('every :root token computed from the text size is re-emitted by the dial', () => {
     // TKT-080 Done-when 4: a token added to `:root` later, computed from `--dibs-text` and
-    // forgotten here, is frozen at 13px on the panel — the defect, again — and fails this.
+    // forgotten here, is frozen at 13px on the panel, the defect, again, and fails this.
     const derived = [...ROOT].filter(([, value]) => value.includes('var(--dibs-text')).map(([name]) => name);
     // A positive control: the three that exist today. A parser that found none would pass below.
     expect(derived).toEqual(expect.arrayContaining(['--dibs-text-lg', '--dibs-icon', '--dibs-icon-glyph']));

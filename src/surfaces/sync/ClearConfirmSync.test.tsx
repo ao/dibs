@@ -1,7 +1,7 @@
 /**
  * The Clear and Erase sheets, as sync makes them speak (the ruling of 2026-10-29): with sync on they
- * say what the other Macs do and what an erase does not reach — the encrypted copies in the sync
- * folder, and iCloud's Recently Deleted — and point to "Erase synced data"; with sync off here they
+ * say what the other Macs do and what an erase does not reach, the encrypted copies in the sync
+ * folder, and iCloud's Recently Deleted, and point to "Erase synced data"; with sync off here they
  * say nothing about other Macs, because the erase is then this Mac's alone.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';

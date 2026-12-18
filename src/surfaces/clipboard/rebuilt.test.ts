@@ -58,7 +58,7 @@ describe('a type a clip pastes and does not store', () => {
 
   it('says a stale TIFF is not pasted, and does not list it', () => {
     // §1.1: a paste found the rebuild drawing another picture and left it out, so an app that
-    // reads only TIFF got nothing — said where the user looks, not only in a toast that fades.
+    // reads only TIFF got nothing, said where the user looks, not only in a toast that fades.
     const stale = { rebuiltFlavors: [{ ...REBUILT.rebuiltFlavors[0], stale: true }] };
     const clip = makeClip({ kind: 'image', flavors: [{ uti: 'public.png', byteSize: 1 as unknown as bigint, inline: false }], meta: stale });
     expect(pastedTypes(clip)).toEqual(['public.png']);

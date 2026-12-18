@@ -1,7 +1,7 @@
 /**
  * Settings › Sync's two lists, as a person uses them: which settings sync, chosen by their labels,
- * and which apps' clips stay here, chosen by name. Both store what they always stored — setting
- * keys, bundle ids — and are drawn through `SettingControl`, the dispatch Settings uses.
+ * and which apps' clips stay here, chosen by name. Both store what they always stored, setting
+ * keys, bundle ids, and are drawn through `SettingControl`, the dispatch Settings uses.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

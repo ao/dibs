@@ -4,7 +4,7 @@
  * ## There is no new storage format
  *
  * A note is a string in `Note.body` and that does not change. A task is the six characters
- * `- [ ] `, a heading is a `#`, bold is a pair of asterisks — so a note written here opens
+ * `- [ ] `, a heading is a `#`, bold is a pair of asterisks, so a note written here opens
  * correctly in every other Markdown editor, and one pasted in from anywhere already works.
  * Checking a box is a **text edit**: it rewrites one line of the body, which is why undo
  * takes it back and autosave carries it out with no new IPC command and no schema change.
@@ -19,7 +19,7 @@
  * every operation in this file needs exactly that: clicking a checkbox has to know *which
  * line* of the body to rewrite, and ↵ has to know what the line under the caret is. A parser
  * that loses the source offsets cannot answer either question, and recovering them by
- * matching text back is a guess. So the read view is a line model — which is also all a note
+ * matching text back is a guess. So the read view is a line model, which is also all a note
  * needs, because the block structure of a note people actually write is lines.
  *
  * Pure, so the offset arithmetic is asserted directly. Every one of these functions returns
@@ -89,7 +89,7 @@ interface LineEdit {
  *
  * Deliberately a toggle of the *box* rather than of the marker: once a line is a task,
  * pressing the chord again ticks it rather than removing the checkbox. Two presses therefore
- * return the line to how it was, which is what a toggle has to do — and taking the marker
+ * return the line to how it was, which is what a toggle has to do, and taking the marker
  * away again is ⌘Z, which now exists.
  */
 function toggleTaskLine(line: string): LineEdit {
@@ -100,7 +100,7 @@ function toggleTaskLine(line: string): LineEdit {
     return { line: line.slice(0, box) + flipped + line.slice(box + 1), at: box, shift: 0 };
   }
 
-  // An existing list item keeps its own marker — a checked ordered item is `1. [x] …`, which
+  // An existing list item keeps its own marker, a checked ordered item is `1. [x] …`, which
   // GitHub-flavoured Markdown renders as a task, so switching it to a dash would be
   // rewriting the user's list style to say something the text already says.
   const bullet = BULLET.exec(line);
@@ -169,7 +169,7 @@ function listMarker(line: string): Marker | null {
  * What ↵ should do when the caret is in a list, or `null` to let the textarea insert its own
  * newline.
  *
- * Two behaviours, both of them what every Markdown editor does — and the second is the one
+ * Two behaviours, both of them what every Markdown editor does, and the second is the one
  * that matters: pressing ↵ on an *empty* item ends the list instead of adding another empty
  * one. Without it the only way out of a list is to delete a marker by hand, which is the
  * thing that makes auto-continuation feel like a trap rather than a help.
@@ -207,7 +207,7 @@ export interface WrapEdit {
  * ⌘B / ⌘I over a selection: wrap it, or unwrap it if it is already wrapped.
  *
  * Toggling rather than always wrapping, because a chord that only ever adds asterisks turns
- * a second press into `****text****` — and the second press is how a user checks what the
+ * a second press into `****text****`, and the second press is how a user checks what the
  * first one did.
  */
 export function wrapSelection(text: string, start: number, end: number, marker: string): WrapEdit {
@@ -224,7 +224,7 @@ export function wrapSelection(text: string, start: number, end: number, marker: 
 
   if (from === to) {
     // Nothing selected: leave the caret between a fresh pair, so ⌘B and then typing produces
-    // bold text — which is what the chord means in every editor that has it.
+    // bold text, which is what the chord means in every editor that has it.
     return {
       text: text.slice(0, lo) + marker + marker + text.slice(lo),
       start: lo + len,
@@ -252,7 +252,7 @@ function isWrapped(text: string, from: number, to: number, marker: string): bool
   if (from < len || to + len > text.length) return false;
   if (text.slice(from - len, from) !== marker || text.slice(to, to + len) !== marker) return false;
   // The single `*` inside `**bold**` is not italics. Unwrapping it there would silently
-  // demote bold to italic — a chord that damages the text it was asked to describe.
+  // demote bold to italic, a chord that damages the text it was asked to describe.
   if (len === 1 && (text.charAt(from - 2) === marker || text.charAt(to + 1) === marker)) {
     return false;
   }
@@ -322,7 +322,7 @@ export interface InlineSpan {
  *
  * Flat rather than nested, and that is a deliberate ceiling: bold-inside-italic is rare in a
  * note and a nested tokeniser is a parser. What this has to get right is the common case and
- * the *harmful* case — `snake_case_name` must not become two emphases, which is why `_`
+ * the *harmful* case: `snake_case_name` must not become two emphases, which is why `_`
  * cannot open or close inside a word (CommonMark's own rule, and the reason it has it).
  */
 export function inlineSpans(text: string): readonly InlineSpan[] {
@@ -379,7 +379,7 @@ const WORD = /\w/;
 
 function canOpen(text: string, at: number, marker: string): boolean {
   if (/\s/.test(text.charAt(at + 1)) || text.charAt(at + 1) === '') return false;
-  // Intraword `_` is not emphasis — `snake_case_name`.
+  // Intraword `_` is not emphasis: `snake_case_name`.
   return !(marker === '_' && WORD.test(text.charAt(at - 1)));
 }
 

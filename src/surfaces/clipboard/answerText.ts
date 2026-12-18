@@ -1,5 +1,5 @@
 /**
- * An answer as plain text, the way the card drew it — what ↵ pastes and ⌘C copies.
+ * An answer as plain text, the way the card drew it, what ↵ pastes and ⌘C copies.
  *
  * ## Why not the model's source
  *
@@ -12,7 +12,7 @@
  * ## Links: `text (url)`
  *
  * The card shows a link's text and keeps its target in the tooltip. Pasting only the text would
- * silently drop where it points — "the docs" with nowhere to go — so a link is pasted as
+ * silently drop where it points, "the docs" with nowhere to go, so a link is pasted as
  * `text (url)`, or as the URL alone when that is its text. A link the card refused to make (an
  * unsafe or relative target) is pasted as its text, which is all the card showed. An image is
  * drawn as a labelled link, never loaded, and is pasted the same way: `label (url)`.

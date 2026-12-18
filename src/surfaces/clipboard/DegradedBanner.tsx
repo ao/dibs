@@ -3,25 +3,25 @@
  *
  * Spec §10, first row of the table: "Accessibility not granted → visible banner
  * + degraded copy-only mode. Never a silent no-op." Without Accessibility,
- * Dibs can still put a clip on the pasteboard — it just cannot press ⌘V for
+ * Dibs can still put a clip on the pasteboard, it just cannot press ⌘V for
  * you. That is a usable product with one missing step, and the user has to be
  * told which step, or they conclude the app is broken.
  *
  * Two sentences, because there are two reasons and only one of them is a
- * permission. A layout with no `v` — `com.apple.keylayout.Turkmen` ships with
- * macOS and the Turkmen alphabet has none — has no ⌘V to send, so the message
+ * permission. A layout with no `v`, `com.apple.keylayout.Turkmen` ships with
+ * macOS and the Turkmen alphabet has none, has no ⌘V to send, so the message
  * **names the layout** and offers the two things that would help. Sending that
  * user to Privacy & Security would be the §1.1 defect in a new costume:
  * instructions that cannot work, for a grant they already have.
  *
  * The permission sentence also covers the grant that is there and does not apply.
  * macOS grants Accessibility per *code signature*, so a development build, or a copy
- * signed differently, can sit switched on in the list while this copy is refused —
+ * signed differently, can sit switched on in the list while this copy is refused,
  * and "enable Dibs" reads as nonsense to a user looking at Dibs, enabled. Removing
  * that entry with − and adding this copy with + is the step that fixes it.
  *
  * Non-modal on purpose: it sits above the search field, steals no focus, and
- * blocks nothing. `role="status"` rather than `alert` for the same reason — the
+ * blocks nothing. `role="status"` rather than `alert` for the same reason, the
  * panel is still fully usable.
  */
 import type { PasteState } from './usePasteReadiness';
@@ -29,7 +29,7 @@ import type { PasteState } from './usePasteReadiness';
 export interface DegradedBannerProps {
   /**
    * Drawn for the two failure modes only. `unknown` is not an accusation, and
-   * `ready` has nothing to say — a banner is a claim about the machine, so it stays
+   * `ready` has nothing to say, a banner is a claim about the machine, so it stays
    * off until the machine has answered.
    */
   readonly state: PasteState;
@@ -47,7 +47,7 @@ export function DegradedBanner({ state }: DegradedBannerProps) {
         <span>
           {/*
             `{' '}` is load-bearing, not formatting. JSX collapses a newline between two TEXT
-            segments into a space, but STRIPS one between an element and the text after it — so
+            segments into a space, but STRIPS one between an element and the text after it, so
             `</kbd>` ending this line and `yourself` starting the next shipped as `⌘Vyourself`,
             and a user reported it from the running app. The layout branch below is unaffected
             only because every element/text boundary in it happens to sit on one line, which is

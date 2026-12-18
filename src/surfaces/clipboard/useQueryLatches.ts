@@ -1,7 +1,7 @@
 /**
  * What this query has meant before.
  *
- * The learned half of the ordering — Alfred calls it Top Result Keyword Latching, Raycast
+ * The learned half of the ordering: Alfred calls it Top Result Keyword Latching, Raycast
  * keys its frecency to the query string, Tuna "remembers the query you used". All three bind
  * the preference to the **exact string typed** rather than to the item globally, and all three
  * retrain in two or three picks. That, not fuzzy matching, is why the right thing is first.
@@ -9,7 +9,7 @@
  * ## What this hook deliberately does not do
  *
  * It does not score. `LatchedTarget` carries an ordinal `rank` and no magnitude, and this hook
- * passes it through untouched. The reason is a bug open in three competitors — one of them for
+ * passes it through untouched. The reason is a bug open in three competitors, one of them for
  * nine years: Sol #315 and Cerebro #313 both compare "has this ever been chosen" *before*
  * comparing match quality, so a single historical pick outranks every exact prefix match
  * forever. Typing `cal` surfaces an app called "Cap". Kunkun #131 is the same class.
@@ -24,7 +24,7 @@ import { invoke } from '../../ipc/client';
 /**
  * Longer than the 60ms the lists use.
  *
- * A latch lookup is not what the user is waiting for — the rows are already on screen and
+ * A latch lookup is not what the user is waiting for, the rows are already on screen and
  * correctly ordered without it, and reordering them *late* is worse than reordering them
  * never. 120ms lands after the burst of a typed word rather than inside it.
  */
@@ -35,7 +35,7 @@ export interface UseQueryLatches {
   /**
    * Remember that this query resolved to this thing.
    *
-   * Called on *commit* — ↵ or a click — and never on selection, because moving the cursor over
+   * Called on *commit*, ↵ or a click, and never on selection, because moving the cursor over
    * a row is not a statement that it was the right one. Alfred learns from what you actioned,
    * and one arrow-key press through a list would otherwise train every row it passed.
    */
@@ -61,7 +61,7 @@ export function useQueryLatches(query: string, enabled: boolean): UseQueryLatche
 
     const trimmed = query.trim();
     if (trimmed === '') {
-      // An empty query is unlatchable by design — it is a prefix of everything, so one stray ↵
+      // An empty query is unlatchable by design, it is a prefix of everything, so one stray ↵
       // on an empty field would pin that row forever. `store::latch` refuses it too; not asking
       // is just not paying for the round trip.
       latest.current += 1;

@@ -1,5 +1,5 @@
 /**
- * The single list, in the window — ⌘1, the default.
+ * The single list, in the window: ⌘1, the default.
  *
  * `rows.test.ts` asserts the grouping rules without a DOM. This file asserts the things only
  * the assembled surface can show: that the default really is one mixed list, that one cursor
@@ -69,7 +69,7 @@ describe('the default surface', () => {
     expect(document.querySelector('.dibs-hub-unified')).not.toBeNull();
   });
 
-  it('opens showing what you kept — which no competitor does', async () => {
+  it('opens showing what you kept, which no competitor does', async () => {
     // Spotlight, Alfred and Raycast all show nothing until you type. Durable memory is
     // Dibs's claim, so the empty state is the strategy made visible.
     fake.notes = [
@@ -86,7 +86,7 @@ describe('the default surface', () => {
     await renderAll();
 
     // Kept's header is the button that folds it (`Section.pane`): the disclosure, the title, and
-    // how many are kept — so the count is on screen even with Kept folded away.
+    // how many are kept, so the count is on screen even with Kept folded away.
     await waitFor(() => expect(groupTitles()).toEqual(['▾Kept2', 'Recent']));
     // A pinned clip and a pinned note under one header: the user pinned them for one reason.
     // The section's group, first; the scrolling pane inside it is a group of its own.
@@ -95,8 +95,8 @@ describe('the default surface', () => {
   });
 
   it('says what it is for when there is nothing at all', async () => {
-    // The one place the window gets to explain itself, and it explains the *model* — things,
-    // and what you can do with them — rather than listing features.
+    // The one place the window gets to explain itself, and it explains the *model*, things,
+    // and what you can do with them, rather than listing features.
     await renderAll([]);
     expect(await screen.findByText('Dibs keeps what you copy')).toBeInTheDocument();
     expect(screen.getByText(/to see what you can do with it/)).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('typing', () => {
 
     await user.type(searchField(), 'sla');
 
-    // `sla` is a prefix of "Slack", so this is a *launch* query and Applications lead — see
+    // `sla` is a prefix of "Slack", so this is a *launch* query and Applications lead, see
     // `looksLikeALaunch`. Ordering follows intent rather than a fixed rule, because
     // clips-always-first buries the app you were reaching for.
     await waitFor(() => expect(groupTitles()).toEqual(['Applications', 'Clips', 'Notes']));
@@ -132,14 +132,14 @@ describe('typing', () => {
    * The fuzzy fallback belongs to ⌘3 and must not reach this list.
    *
    * `useLauncher` is shared: ⌘1 and ⌘3 both draw application rows, so both hold the same
-   * catalogue. Its fallback — show Rust's fuzzy answer when the six local tiers find
-   * nothing — is sound in ⌘3, where applications *are* the list and the only thing a
+   * catalogue. Its fallback, show Rust's fuzzy answer when the six local tiers find
+   * nothing, is sound in ⌘3, where applications *are* the list and the only thing a
    * fallback can replace is an empty one. It is not sound here. Here the empty slot it
    * fills is a whole **section** inside a list the user was reading for a clip, so a
    * clipboard search that happens to match no application by name would grow an
    * Applications section out of nowhere; and when the query matches no clip either, that
    * section is the only one, the cursor resets to row 0 (`setMixedSelected(0)` on every
-   * query), and ↵ launches an application nobody named — and `latching.record` then
+   * query), and ↵ launches an application nobody named, and `latching.record` then
    * teaches the list to prefer it for that query next time.
    *
    * Not a hypothetical. Measured over this machine's real 139-bundle catalogue, 17,363 of
@@ -156,7 +156,7 @@ describe('typing', () => {
     const user = await renderAll();
     await user.type(searchField(), 'ps');
 
-    // The ranked call is the commands' call and still happens — the fallback rides it, so
+    // The ranked call is the commands' call and still happens, the fallback rides it, so
     // the claim is about what is *shown*, never about what is asked. This is the positive
     // control: the reply carrying Safari has arrived.
     await waitFor(() => expect(callsTo('list_actions').length).toBeGreaterThan(0));
@@ -187,7 +187,7 @@ describe('one cursor across the sections', () => {
 
     expect(selectedRow()).toHaveTextContent('slack webhook url');
 
-    // And with a launch query the order flips, so ↵ hits the app with no arrowing — which is
+    // And with a launch query the order flips, so ↵ hits the app with no arrowing, which is
     // the whole point: "i type 'out' to open Outlook ... i have to move quite far down".
     await user.clear(searchField());
     await user.type(searchField(), 'sla');
@@ -204,8 +204,8 @@ describe('one cursor across the sections', () => {
 
 describe('rank stability', () => {
   it('keeps the cursor on the row it was on when the list is rebuilt above it', async () => {
-    // The sources land at different times — clips are in memory, notes and applications arrive
-    // after a debounce and a round trip, a copy lands as `clip:added` — so the list is rebuilt
+    // The sources land at different times, clips are in memory, notes and applications arrive
+    // after a debounce and a round trip, a copy lands as `clip:added`, so the list is rebuilt
     // while the user is looking at it, and a row inserted above the cursor moves whatever was
     // under it. Press ↵ in that window and you act on something you never chose.
     //
@@ -213,7 +213,7 @@ describe('rank stability', () => {
     //
     // This test used to force its rebuild by retyping the last letter, and passed for the wrong
     // reason: the follow effect read a ref written *during render*, so it always re-found the row
-    // already under the cursor — the cursor kept its row number — and the note it waited for was
+    // already under the cursor, the cursor kept its row number, and the note it waited for was
     // added *below* the clip, at a number that did not change. A rebuild that inserts above the
     // row is the case the effect exists for, and a new query now starts at the top as it says.
     const user = await renderAll([RECENT]);
@@ -227,7 +227,7 @@ describe('rank stability', () => {
      * `waitFor` resolves from the MutationObserver that saw the commit, and `List`
      * re-binds its `document` keydown handler in a `useEffect` whose deps include
      * `items.length` (`src/ui/List.tsx:56-64`). So there is a window in which the
-     * headers say two sections and the listener still closes over the one-row list —
+     * headers say two sections and the listener still closes over the one-row list,
      * and `{ArrowDown}` in that window clamps to 0 and then reads as "the cursor did
      * not move", which is precisely what this test is about and would be a false
      * positive. It failed that way once the suite's worker schedule shifted.
@@ -246,7 +246,7 @@ describe('rank stability', () => {
       expect(rows().some((row) => row.textContent?.includes('slack bot token'))).toBe(true),
     );
 
-    // Still on the clip — the cursor followed the row, not the row number.
+    // Still on the clip: the cursor followed the row, not the row number.
     expect(selectedRow().textContent).toContain('slack webhook url');
     await user.keyboard('{Enter}');
     await waitFor(() => expect(callsTo('paste_clip')).toHaveLength(1));
@@ -312,7 +312,7 @@ describe('↵ means whatever the row means', () => {
   });
 
   it('launches an application', async () => {
-    // Per type, because "the obvious thing" genuinely differs — and pretending otherwise
+    // Per type, because "the obvious thing" genuinely differs, and pretending otherwise
     // would be the incoherence this whole redesign removes.
     const user = await renderAll([]);
     await user.type(searchField(), 'saf');
@@ -346,9 +346,9 @@ describe('↵ means whatever the row means', () => {
 
 describe('Ask', () => {
   it('is the fifth tab, after the four scopes over one list', async () => {
-    // A tab again, at ⌘5 — "as right now it seems very disconnected from the rest of Dibs".
+    // A tab again, at ⌘5: "as right now it seems very disconnected from the rest of Dibs".
     // Still not a scope: the four before it filter one list, and Ask does not. The strip is
-    // behind `ui.showTabs` now (design G8) — the chip in the field says the same thing.
+    // behind `ui.showTabs` now (design G8), the chip in the field says the same thing.
     fake.settings['ui.showTabs'] = true;
     await renderAll();
     expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/⌘\d/, ''))).toEqual([
@@ -380,7 +380,7 @@ describe('the actions gesture, on an application', () => {
    *
    * The hint was the tell: the footer advertised `→` on every row and the handler took
    * clips only. These tests are at the surface because that is the only level where the
-   * gesture, the row type and the panel meet — `rows.test.ts` cannot see a keystroke and
+   * gesture, the row type and the panel meet: `rows.test.ts` cannot see a keystroke and
    * `ActionsPanel.test.tsx` cannot see which row the cursor was on.
    */
   async function selectSlack(user: UserEvent): Promise<void> {
@@ -397,7 +397,7 @@ describe('the actions gesture, on an application', () => {
     await user.keyboard('{ArrowRight}');
 
     // Scoped to the panel: the row behind it is also labelled "Application", and a
-    // document-wide query would pass on the row alone — which is the state before this
+    // document-wide query would pass on the row alone, which is the state before this
     // change.
     await waitFor(() => expect(document.querySelector('.dibs-actions-root')).not.toBeNull());
     const panel = document.querySelector('.dibs-actions-root') as HTMLElement;
@@ -438,7 +438,7 @@ describe('the actions gesture, on an application', () => {
 
   it('leaves a note row alone, and says so by not advertising the gesture', async () => {
     // There is no `ActionKind::Note` yet. Rather than opening a panel reading "no actions
-    // apply", `→` does nothing on a note — and the footer hides the hint, because the
+    // apply", `→` does nothing on a note, and the footer hides the hint, because the
     // complaint above was caused by a hint that was not true.
     fake.notes = [
       {
@@ -465,7 +465,7 @@ describe('the actions gesture, on an application', () => {
 
 describe('pins collapsed in ⌘2', () => {
   /**
-   * Folding Kept took the pins out of `flat` — the list every clip verb looked its row up in. The
+   * Folding Kept took the pins out of `flat`, the list every clip verb looked its row up in. The
    * fold is one setting now (`appearance.keptCollapsed`), so All's empty view folds them too; but a
    * query in All still searches every clip, pins among the rest, and on a pinned row found that way
    * ↵, ⌥⌫ and the pin's own ⌥<letter> did nothing, and ⌥R's field closed the moment it opened (the
@@ -536,7 +536,7 @@ describe('getting back to a conversation', () => {
    * back to the standard [Dibs] window by pressing cmd+1.. but how do i ever get back to
    * that specific Ask AI?"
    *
-   * The archive at ⌘Y could always resume one — from inside Ask, which is the surface you
+   * The archive at ⌘Y could always resume one, from inside Ask, which is the surface you
    * have just left. So a conversation is now a row in the one list, findable by typing a
    * word from the question.
    */
@@ -565,7 +565,7 @@ describe('getting back to a conversation', () => {
     await user.type(searchField(), 'drain');
 
     // Past the hook's debounce, with margin: asserting before it could fire would pass
-    // whether or not the switch is honoured — which is what this test first did.
+    // whether or not the switch is honoured, which is what this test first did.
     await act(() => new Promise((resolve) => setTimeout(resolve, CONVERSATION_DEBOUNCE_MS * 4)));
     expect(searchField().value).toBe('drain');
     expect(groupTitles()).not.toContain('Conversations');
@@ -639,7 +639,7 @@ describe('getting back to a conversation', () => {
 
   it('puts conversations last, because a query is rarely aiming at one', async () => {
     // Ordering is a claim about intent. `drain` is far more likely to be a clip search
-    // than a request for a chat transcript — and the latch is what overrides that once
+    // than a request for a chat transcript, and the latch is what overrides that once
     // the user has chosen otherwise for this query.
     const user = await renderAll([makeClip({ id: 'c9', previewText: 'kubectl drain node-7' })]);
     await user.type(searchField(), 'drain');
@@ -664,7 +664,7 @@ describe('getting back to a conversation', () => {
     await user.type(searchField(), 'drain');
     await waitFor(() => expect(groupTitles()).toContain('Conversations'));
 
-    // Walk to the conversation row — it is last — and open it.
+    // Walk to the conversation row, it is last, and open it.
     const chatRow = rows().findIndex((row) => row.textContent?.includes('Kubernetes'));
     expect(chatRow).toBeGreaterThanOrEqual(0);
     for (let i = 0; i < chatRow; i += 1) await user.keyboard('{ArrowDown}');
@@ -732,7 +732,7 @@ describe('machine commands, from the primary window', () => {
    * globals on every target, so they showed up under Safari. They are named in the main field
    * now, which is both where the user looked and where a launcher puts them.
    *
-   * `list_actions` has always returned them — `appsOnly` threw them away — so this is keeping
+   * `list_actions` has always returned them, `appsOnly` threw them away, so this is keeping
    * what was already on the wire rather than a new fetch.
    */
   beforeEach(() => {
@@ -807,7 +807,7 @@ describe('machine commands, from the primary window', () => {
   });
 
   it('sits beside Applications, not among the clips', async () => {
-    // `resta` and `outl` are the same kind of intent — naming a thing to run — so commands
+    // `resta` and `outl` are the same kind of intent, naming a thing to run, so commands
     // belong on the same side of the list as applications.
     const user = await renderAll([makeClip({ id: 'c1', previewText: 'restart the deploy' })]);
     await user.type(searchField(), 'restart');
@@ -823,12 +823,12 @@ describe('the list scrolls with the selection', () => {
    * "if i press up or down to move to the next or last item in the list, then when i get to the
    * bottom/or_top, then the list should scroll with it, otherwise i can't see the next items."
    *
-   * `UnifiedList` had **no** scroll-following at all — `ui/List` and `VirtualList` both do it,
+   * `UnifiedList` had **no** scroll-following at all: `ui/List` and `VirtualList` both do it,
    * and the mixed list was the one that never got it, which is why it only showed up in All.
    * The cursor walked off the visible area and kept going, so ↵ acted on a row nobody could
    * see.
    *
-   * jsdom does not implement `scrollIntoView`, so these assert the *call* — which is the whole
+   * jsdom does not implement `scrollIntoView`, so these assert the *call*, which is the whole
    * of the behaviour, since the browser does the scrolling. Asserting a pixel offset instead
    * would be asserting jsdom's layout, which has none.
    */
@@ -889,10 +889,10 @@ describe('the list scrolls with the selection', () => {
 });
 
 /**
- * The panel is **hidden, not unmounted** — `close` calls `hide_surface` and nothing else
+ * The panel is **hidden, not unmounted**: `close` calls `hide_surface` and nothing else
  * (`ClipboardSurface.tsx`), so every piece of React state survives a hide. Three effects reset the
- * three cursors, and all three key on the *query* changing. Reopening with the same query — which
- * is what the empty field always is — therefore restored wherever the cursor was left.
+ * three cursors, and all three key on the *query* changing. Reopening with the same query, which
+ * is what the empty field always is, therefore restored wherever the cursor was left.
  *
  * Reported on the first signed run: *"on a new/fresh search, the selected item should be the first
  * in the list, at the moment the index stays where it was the last time."* DIBS-048 enumerates three
@@ -964,7 +964,7 @@ describe('reopening the panel', () => {
 
   /**
    * *"everytime we reopen the [Dibs] popup, it should be fresh without showing anything we typed
-   * in last time"* (2026-10-26) — DIBS-048's open row, the query across a hide, answered. Emptied
+   * in last time"* (2026-10-26): DIBS-048's open row, the query across a hide, answered. Emptied
    * on `surface:hidden`, which Rust sends from every route that hides the panel.
    */
   it('empties the query when the panel is hidden, and keeps the mode', async () => {
@@ -987,7 +987,7 @@ describe('reopening the panel', () => {
   });
 
   /**
-   * `surface:shown` also reaches a panel that never went away — Settings… in the menu bar sends
+   * `surface:shown` also reaches a panel that never went away: Settings… in the menu bar sends
    * it to an open hub. A reset there emptied the field mid-typing; the review that found it is
    * why the reset is on the hide.
    */

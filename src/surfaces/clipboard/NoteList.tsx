@@ -1,14 +1,14 @@
 /**
  * Notes mode's list.
  *
- * Single-line 44px rows, the hub's own (`VirtualList`, `dibs-row`) — not a
+ * Single-line 44px rows, the hub's own (`VirtualList`, `dibs-row`), not a
  * two-line note card. Density is the feature (§15.4), and a title with its first
  * words trailing after it is the same shape `AppRow` already uses for a bundle and
  * its alias, so a note row reads as another row of this window rather than as a
  * widget from somewhere else. The full body is one ↵ away in the editor, which is
  * the right place to spend vertical space.
  *
- * Ordering is Rust's — pinned first, then most recently edited. Nothing here
+ * Ordering is Rust's: pinned first, then most recently edited. Nothing here
  * reorders what arrives.
  */
 import type { NoteSummary } from '@dibs/api';
@@ -26,7 +26,7 @@ export interface NoteListProps {
   readonly onSelect: (index: number) => void;
   readonly onActivate: (index: number) => void;
   readonly onTogglePin: (note: NoteSummary) => void;
-  /** ⌘N, also offered as a button — see `NotesEmpty`. */
+  /** ⌘N, also offered as a button, see `NotesEmpty`. */
   readonly onCreate: () => void;
   /** In the hub: drop the Notes chip and search everything for the query (`AppList`'s twin). */
   readonly onWiden?: () => void;
@@ -71,7 +71,7 @@ export function NoteList({
  *
  * Exported for `UnifiedList`, which draws notes inside the mixed ⌘1 list. The star is left
  * out there deliberately: in a list of three different kinds of thing, a control that only
- * some rows have reads as an inconsistency rather than as an affordance — and pinning a note
+ * some rows have reads as an inconsistency rather than as an affordance, and pinning a note
  * from the mixed list is `→` away like every other verb.
  */
 export function NoteRowBody({ note }: { readonly note: NoteSummary }) {
@@ -114,7 +114,7 @@ function NoteRow({
     <div className="dibs-hub-noterow">
       {/* A page with a folded corner. Inline SVG for the same reason `AppRow`'s
           glyph is: it has to paint before anything loads, and `currentColor` keeps
-          it right in both themes. `dibs-row-kind` is the shared leading slot — see
+          it right in both themes. `dibs-row-kind` is the shared leading slot, see
           `--dibs-icon`. */}
       <span className="dibs-row-kind" aria-hidden>
         <svg viewBox="0 0 16 16">
@@ -131,7 +131,7 @@ function NoteRow({
       <span className="dibs-hub-notetitle">{noteTitle(note)}</span>
       {subtitle !== null && <span className="dibs-hub-notepreview">{subtitle}</span>}
       {/*
-        The pin control, on the row rather than only on the selection — the same
+        The pin control, on the row rather than only on the selection, the same
         rule `ClipRow` follows: the pointer is over *this* row, and a mouse
         affordance that acted on the keyboard's selection would pin the wrong thing.
 
@@ -164,7 +164,7 @@ interface NotesEmptyProps {
 }
 
 /**
- * Every reason the list can be empty, told apart — the discipline the clip and app
+ * Every reason the list can be empty, told apart, the discipline the clip and app
  * lists already use, because "you have written nothing" and "this build has no
  * notes commands" look identical otherwise.
  *

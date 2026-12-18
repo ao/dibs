@@ -4,8 +4,8 @@
  *
  * Written because it did not. `devBackend.ts` used to answer `list_actions` from a
  * roster typed in by hand, and the website's screenshot of the panel offered *Save to
- * file…*, *Append to Obsidian*, *Paste without formatting* and *Explain this* — none of
- * which any build of the app has offered — while leaving out *Open link*, which every
+ * file…*, *Append to Obsidian*, *Paste without formatting* and *Explain this*, none of
+ * which any build of the app has offered, while leaving out *Open link*, which every
  * build has. Nothing failed, because nothing compared the two lists. These tests are
  * the comparison: against `src/fixtures/actions.json`, which
  * `cargo test export_action_catalog_fixture` writes from the shipped registry.
@@ -30,7 +30,7 @@ import type { ActionResult, Clip } from './types';
 
 const ids = (rows: readonly { id: string }[]) => rows.map((row) => row.id);
 
-/** `ai::is_ai_verb` — what the palette withholds while Ask AI is off, which it ships as. */
+/** `ai::is_ai_verb`: what the palette withholds while Ask AI is off, which it ships as. */
 const isAiVerb = (id: string) => id.startsWith('ai.');
 
 async function clipOfKind(kind: string): Promise<Clip> {
@@ -75,7 +75,7 @@ describe('the ⌘K list in the browser demo', () => {
   it('is the whole catalogue once Ask AI and the shell are on', async () => {
     await mockInvoke('set_setting', { key: 'ai.enabled', value: true });
     expect(ids(await listActions())).toEqual(ids(catalogFixture).filter((id) => !isShellVerb(id)));
-    // The shell goes on only through its dialog (`shell_enable`), never `set_setting` — answered yes.
+    // The shell goes on only through its dialog (`shell_enable`), never `set_setting`, answered yes.
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     expect(await mockInvoke('shell_enable', {})).toBe(true);
     confirm.mockRestore();
@@ -113,7 +113,7 @@ describe('running a verb in the browser demo', () => {
     const json = await clipOfKind('json');
     const result = await runIn('json.minify', json);
     expect(result.type).toBe('newClip');
-    // Token-level, so key order and spelling survive — `userId` stays first.
+    // Token-level, so key order and spelling survive: `userId` stays first.
     expect(result).toEqual({ type: 'newClip', text: JSON.stringify(JSON.parse(json.previewText)) });
 
     // In the history, where the pasteboard write puts it in the app. Not asserted as row 0:

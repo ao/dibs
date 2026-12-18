@@ -51,7 +51,7 @@ it('gives a thread to the Ask tab once per ⌘J, however often the tab asks', as
   await waitFor(() => expect(hook.result.current.card?.stage).toBe('asked'));
   expect(callsTo('ask_send')).toHaveLength(1);
 
-  // ⌘J, and the host shows the Ask tab in the same pass — as `switchMode('ask')` does.
+  // ⌘J, and the host shows the Ask tab in the same pass, as `switchMode('ask')` does.
   act(() => {
     hook.result.current.onKeyDown(new KeyboardEvent('keydown', COMMAND_J));
     hook.rerender(options({ openThread: (take) => takes.push(take), onAskTab: true, fieldText: '' }));

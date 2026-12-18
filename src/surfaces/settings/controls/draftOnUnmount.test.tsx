@@ -1,7 +1,7 @@
 /**
  * A Settings field still holding an edit when it goes away commits it, as a blur would.
  *
- * ⎋ closes Settings without a blur, and so does a press on the pane's title row — its drag
+ * ⎋ closes Settings without a blur, and so does a press on the pane's title row, its drag
  * handle, which cancels the press and so leaves the focus where it was (`ui/dragRegion.ts`).
  * Either dropped what was typed into a one-line text, a number or a hex colour (re-check of
  * fx-drag, 2026-10-30, #24). The long-text field already committed on unmount; these are the

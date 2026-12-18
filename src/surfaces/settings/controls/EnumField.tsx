@@ -1,5 +1,5 @@
 /**
- * `enum` — a segmented control for a handful of variants, a select for more.
+ * `enum`: a segmented control for a handful of variants, a select for more.
  *
  * The cutoff is width, not taste: five segments (`appearance.popupAt`) no longer
  * fit the control column at the panel's width without truncating labels, and a

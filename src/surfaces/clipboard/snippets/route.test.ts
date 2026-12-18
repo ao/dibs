@@ -1,6 +1,6 @@
 /**
  * The `;` grammar's corpora (design §4.2, §9): what makes the Snippets chip and what never does,
- * through `prefix.ts`'s own functions — and, inside the chip, which snippets the text names.
+ * through `prefix.ts`'s own functions, and, inside the chip, which snippets the text names.
  */
 import { describe, expect, it } from 'vitest';
 import { chipFromTyping, chipPrefix, prefixHelp, REGISTERED_SCOPES, routeField, type FieldChipScope } from '../prefix';
@@ -39,7 +39,7 @@ describe('`;` ALWAYS makes the Snippets chip', () => {
     expect(chipPrefix('snippets', '；')).toBe('；');
   });
 
-  it('and the Help sheet says so, last — after every row 0.3.0 had, which keep their places — and ↵ there types it', () => {
+  it('and the Help sheet says so, last, after every row 0.3.0 had, which keep their places, and ↵ there types it', () => {
     const rows = prefixHelp({ ai: false });
     expect(rows.at(-1)).toMatchObject({ prefix: ';', insert: ';' });
     expect(chipFromTyping({ prev: '', next: rows.at(-1)!.insert, pasted: false })?.scope).toBe('snippets');
@@ -85,7 +85,7 @@ describe('a name', () => {
   it.each(['', 'my sig', '-sig', ';sig', '{date}', 's'.repeat(33)])('may not be %j', (name) => expect(isValidName(name)).toBe(false));
 
   // One corpus with Rust (`snippets::names::tests::what_a_name_is_is_the_corpus_in_rust_as_in_the_field`).
-  // Rust's rule is `char::is_alphanumeric` — Unicode's Alphabetic, wider than the letter categories —
+  // Rust's rule is `char::is_alphanumeric`, Unicode's Alphabetic, wider than the letter categories,
   // so a Thai name like `;สวัสดี`, whose vowel signs are marks, was stored by Rust and refused here:
   // no "New snippet ;สวัสดี", and an editor that would not write the name.
   it.each((namesCorpus as { readonly cases: readonly NameCase[] }).cases.map((c) => [c.why, c] as const))(
@@ -117,7 +117,7 @@ describe('inside the chip, the text names snippets', () => {
     expect(routeSnippets(SNIPPETS, 'sig').offer).toBeNull();
   });
 
-  it('a word no snippet is called offers to make it — when it can be a name', () => {
+  it('a word no snippet is called offers to make it, when it can be a name', () => {
     expect(routeSnippets(SNIPPETS, 'si').offer).toBe('si');
     expect(routeSnippets(SNIPPETS, 'addr').offer).toBe('addr');
     expect(routeSnippets(SNIPPETS, ';').offer).toBeNull();
@@ -147,7 +147,7 @@ describe('inside the chip, the text names snippets', () => {
   });
 });
 
-describe('`;name text` splits at any space — the ideographic one too (bug hunt 040 #14)', () => {
+describe('`;name text` splits at any space, the ideographic one too (bug hunt 040 #14)', () => {
   it('reads U+3000, which a Japanese or Chinese input method types for the space bar, as the end of the name', () => {
     expect(readSnippetQuery('greet　さくら')).toEqual({ word: 'greet', rest: 'さくら' });
     expect(readSnippetQuery('greet　')).toEqual({ word: 'greet', rest: '' });

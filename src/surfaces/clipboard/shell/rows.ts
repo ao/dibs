@@ -1,12 +1,12 @@
 /**
- * The `!` scope's list — pure, so its order and what each row offers are tests.
+ * The `!` scope's list, pure, so its order and what each row offers are tests.
  *
  * In order:
  *
- * 1. **The action**: what ↵ does with the text — run it (with its risk badge), move the folder
+ * 1. **The action**: what ↵ does with the text, run it (with its risk badge), move the folder
  *    (`cd`), use a command Ask wrote, or, with the shell off, turn it on.
- * 2. **This session's runs**, newest first — blocks with their live output.
- * 3. **Pinned commands**, then **recent ones**, from `commands.db` — less any whose last run is
+ * 2. **This session's runs**, newest first, blocks with their live output.
+ * 3. **Pinned commands**, then **recent ones**, from `commands.db`, less any whose last run is
  *    already a block above, so a command is never listed twice for one run.
  * 4. **From your terminal history** (opt-in), less what is already listed.
  */
@@ -53,7 +53,7 @@ export interface ShellRowsInput {
   readonly useCommand: string | null;
   /** The command being named (⌘K › Name it…), while the field holds its name. */
   readonly naming?: string | null;
-  /** What the field holds — the name, while naming. */
+  /** What the field holds: the name, while naming. */
   readonly text?: string;
   readonly runs: Runs;
   readonly history: readonly ShellHistoryEntry[];
@@ -149,7 +149,7 @@ export function rowCommand(row: ShellRow): string | null {
   }
 }
 
-/** The finished run a row shows the output of, if any — what ↵ pastes and `|` pipes on. */
+/** The finished run a row shows the output of, if any, what ↵ pastes and `|` pipes on. */
 export function rowRunId(row: ShellRow): string | null {
   if (row.kind === 'live') return row.run.exit !== null ? row.run.runId : null;
   if (row.kind === 'history') return row.entry.lastRun?.id ?? null;
@@ -158,7 +158,7 @@ export function rowRunId(row: ShellRow): string | null {
 
 /**
  * Whether the run a row shows was given something Ask never reads, so ⌘↵ "Ask AI about it" is not
- * offered on it — Rust would refuse it (`Shell::ask_context`). A live run is told when it starts; a
+ * offered on it: Rust would refuse it (`Shell::ask_context`). A live run is told when it starts; a
  * history row by its last run's `stdinKind`.
  */
 export function rowKeptFromAi(row: ShellRow): boolean {

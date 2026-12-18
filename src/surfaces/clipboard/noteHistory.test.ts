@@ -89,7 +89,7 @@ describe('a run of typing', () => {
   });
 
   it('keeps a run of deletions together', () => {
-    // ⌫ held down is one gesture, so it is one entry — and the caret moving backwards over
+    // ⌫ held down is one gesture, so it is one entry, and the caret moving backwards over
     // what it removed is what the contiguity check has to allow.
     let history = newHistory(snap('abcdef'));
     history = recordEdit(history, snap('abcde'), 20);
@@ -136,7 +136,7 @@ describe('undo and redo', () => {
 
   it('stops at the note as it was opened rather than past it', () => {
     // The oldest entry is the note on arrival, so ⌘Z can always get there and never
-    // further — an editor that undoes into someone else's text is worse than one that stops.
+    // further, an editor that undoes into someone else's text is worse than one that stops.
     const history = typeOut(newHistory(snap('kept')), '!');
     const back = undo(history)!;
     expect(back.snapshot.body).toBe('kept');

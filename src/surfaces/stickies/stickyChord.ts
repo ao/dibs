@@ -1,5 +1,5 @@
 /**
- * ⌥⌘S — make the note a sticky. On a note row in All and in Notes, and in the note editor.
+ * ⌥⌘S, make the note a sticky. On a note row in All and in Notes, and in the note editor.
  *
  * Free in every keymap it is read in, checked against each: ⌘⇧S is *summarise* on every row
  * (`aiVerbs.ts`) and differs by ⇧; ⌥S alone is `hotkey.secret`'s default, and differs by ⌘;
@@ -9,11 +9,11 @@
  *
  * **Matched as this keyboard types it** (bug class 4; the re-check of st040 #20), the rule
  * `isUndoChord` and ff2-ipc's chords follow, with what ⌥ adds: ⌥ composes the character, so the
- * key's own letter is read back from what it composed where that can be told — `s` itself, or `ß`,
+ * key's own letter is read back from what it composed where that can be told: `s` itself, or `ß`,
  * which is ⌥S on the US layout and every layout whose ⌥ follows the letters (Dvorak, Colemak,
  * British); a character that is ⌥ of another letter there (`ø` is Dvorak's S position, ⌥O) is not
- * ⌥⌘S. Only where the character tells nothing — a layout whose ⌥ composes differently, or one with
- * no Latin letters — is the key's position the S key's.
+ * ⌥⌘S. Only where the character tells nothing, a layout whose ⌥ composes differently, or one with
+ * no Latin letters, is the key's position the S key's.
  *
  * **Not ⇧⌘Y**, Apple's own "Make New Sticky Note": that is a system Service, and inside Dibs it
  * would reach Apple's Stickies app rather than this.
@@ -26,7 +26,7 @@ export const MAKE_STICKY_ACCELERATOR = 'Alt+Cmd+S';
 export const MAKE_STICKY_KEYS = formatAccelerator(MAKE_STICKY_ACCELERATOR);
 
 /**
- * What ⌥ composes from each letter on the US layout — and on every layout whose ⌥ follows the
+ * What ⌥ composes from each letter on the US layout, and on every layout whose ⌥ follows the
  * letters it types. The dead keys (⌥E, ⌥I, ⌥N, ⌥U, ⌥`) compose nothing with ⌘ held, and are left out.
  */
 const OPTION_LETTERS: Readonly<Record<string, string>> = {

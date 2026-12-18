@@ -2,7 +2,7 @@
  * The browser harness's import and export (`src-tauri/src/import/commands.rs`,
  * `src-tauri/src/export/commands.rs`): canned answers in the commands' own shapes, so Settings ›
  * Storage's Import and Export rows can be worked in `npm run dev:web` with no Mac. Nothing is
- * imported into the fixture history — the import's work is Rust's, and it is tested there.
+ * imported into the fixture history, the import's work is Rust's, and it is tested there.
  */
 import type { ExportReport, FoundSource, ImportOutcome, ImportReport, UndoneImport } from '@dibs/api';
 import { emitMock } from './events';

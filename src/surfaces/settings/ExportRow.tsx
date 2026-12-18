@@ -1,15 +1,15 @@
 /**
- * Settings › Storage: "Export your history" — every clip, note and snippet to a folder of ordinary
+ * Settings › Storage: "Export your history", every clip, note and snippet to a folder of ordinary
  * files (`export::commands::export_history`), hidden ones left out and said so before it runs.
  *
  * The folder is chosen in the system's chooser, which Rust opens; cancelling it leaves the row as
- * it was. A failure says why, in the row, and that nothing was left behind — a failed export removes
- * the folder it made (`export::export_with`) — or, when it could not, where that folder is: Rust
+ * it was. A failure says why, in the row, and that nothing was left behind, a failed export removes
+ * the folder it made (`export::export_with`), or, when it could not, where that folder is: Rust
  * then answers with a report whose `failed` says why (finding F3-9).
  *
  * The export is kept outside the row (`kept`, below) and read with `useSyncExternalStore`, as
  * `ImportRow`'s import is: Settings draws only the chosen section, so leaving Storage unmounts the
- * row, and an export that ended after that — a failure the user can act on included — reached no
+ * row, and an export that ended after that, a failure the user can act on included, reached no
  * row, while the one drawn on return looked idle and its Export… answered "busy" (finding F3-4).
  */
 import { useLayoutEffect, useSyncExternalStore } from 'react';

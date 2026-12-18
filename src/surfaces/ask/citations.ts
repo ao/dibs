@@ -2,14 +2,14 @@
  * Citations in an answer: the links the system prompt asks a model to write when it uses
  * something from the user's own library (`ai/system_prompt.rs`).
  *
- * - `[label](dibs://clip/<id>)` — a clip; opens it in Dibs.
- * - `[title](dibs://note/<id>)` — a Dibs note.
- * - `[[Note name#Heading]]` — an Obsidian vault note; the vault stream opens it.
+ * - `[label](dibs://clip/<id>)`: a clip; opens it in Dibs.
+ * - `[title](dibs://note/<id>)`: a Dibs note.
+ * - `[[Note name#Heading]]`: an Obsidian vault note; the vault stream opens it.
  *
  * `dibs:` is not a scheme `open_url` will hand to the OS, and these never reach it: the
  * renderer turns them into citation chips that call the surface (`AnswerLinkHandlers.cite`).
  * An id that is not shaped like one Dibs writes is not a citation, so a model cannot smuggle
- * a path or a script through one — it renders as the blocked link any unknown scheme does.
+ * a path or a script through one, it renders as the blocked link any unknown scheme does.
  * Only the prefixes in `links.ts` are read: a link in 0.5.0's scheme inside a clip's copied text
  * stays text, because the clip is what the user copied (migration 13 rewrote the ones Dibs kept).
  */

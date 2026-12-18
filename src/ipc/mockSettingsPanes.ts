@@ -1,5 +1,5 @@
 /**
- * System Settings for `npm run dev:web` and the tests — a few panes in memory, answering the way
+ * System Settings for `npm run dev:web` and the tests, a few panes in memory, answering the way
  * `src-tauri/src/settings_panes/` does.
  *
  * Mirrors what the UI can see of the Rust side, and refuses what it refuses:
@@ -91,7 +91,7 @@ function words(text: string): string[] {
     .filter((w) => w !== '');
 }
 
-/** `settings_panes::matching::singular`: `es` only after s, x, z, ch or sh — `notes` is `note`. */
+/** `settings_panes::matching::singular`: `es` only after s, x, z, ch or sh: `notes` is `note`. */
 function singular(w: string): string {
   if (w.length > 4 && w.endsWith('es') && /(s|x|z|ch|sh)$/u.test(w.slice(0, -2))) return w.slice(0, -2);
   if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);

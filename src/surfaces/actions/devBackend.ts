@@ -1,5 +1,5 @@
 /**
- * Browser-only runs for the ⌘K verbs a browser tab can genuinely perform — and nothing else.
+ * Browser-only runs for the ⌘K verbs a browser tab can genuinely perform, and nothing else.
  *
  * **This file never ships.** `actionsIpc.ts` only imports it when
  * `import.meta.env.DEV && !TEST && !isTauri`, and `import.meta.env.DEV` is
@@ -12,14 +12,14 @@
  * hand-written from spec §9, and it outlived the registry it was standing in for: the
  * website's screenshot of the ⌘K panel showed *Save to file…*, *Append to Obsidian*
  * and *Paste without formatting*, which the app parks in `builtin::DEFERRED` and has
- * never offered, and *Explain this*, which it has never had — over a list that left out
+ * never offered, and *Explain this*, which it has never had, over a list that left out
  * *Open link*, *SHA-512* and *Reverse line order*, which it does have. The titles had
  * drifted too ("Base64-encode" where Rust says "Base64 encode"), and its subtitles were
  * words no build of the app has drawn.
  *
  * So the list is no longer here at all. `list_actions` goes to the mock, which
- * serves `src/fixtures/actions.json` — generated from the shipped registry by
- * `cargo test export_action_catalog_fixture` — and `devBackend.test.ts` fails if this
+ * serves `src/fixtures/actions.json`, generated from the shipped registry by
+ * `cargo test export_action_catalog_fixture`, and `devBackend.test.ts` fails if this
  * file can run a verb that fixture does not have. The stack, `get_clip` and the
  * frecency table went with it: the mock answers the first two, and the third does
  * not exist in the app (`ipc::commands` says why), so a demo with "believable"
@@ -38,7 +38,7 @@
  * verb that did not run should reach, and it is also the path that does not count the
  * run towards the verb's ranking.
  *
- * The refusals — an unknown id, Ask AI off, a missing noun, a clip of the wrong kind —
+ * The refusals, an unknown id, Ask AI off, a missing noun, a clip of the wrong kind,
  * are the mock's, asked first, so there is one copy of them in the harness rather than
  * two that can disagree. What the mock cannot know is the part of Rust's `applies_to`
  * that is narrower than `appliesToKinds` (which serialises `preferred_kinds`, not the
@@ -59,7 +59,7 @@ interface BrowserRun {
    * The rest of Rust's `applies_to`, after the mock has applied `appliesToKinds`.
    *
    * Not decoration. The panel narrows on `appliesToKinds` alone, so it offers *Sort
-   * lines* on a single-line clip and *Base64 encode* on a picture in the app as well —
+   * lines* on a single-line clip and *Base64 encode* on a picture in the app as well,
    * and Rust then refuses the run. A harness that ran them anyway would show a verb
    * working that the app refuses.
    */
@@ -75,7 +75,7 @@ function isSecret(clip: Clip): boolean {
   return (clip.meta as Record<string, unknown> | null)?.secret === true;
 }
 
-/** `any_text` — `carries_text`: everything but an image or a file. */
+/** `any_text`: `carries_text`: everything but an image or a file. */
 function anyText(clip: Clip): boolean {
   return clip.kind !== 'image' && clip.kind !== 'file';
 }
@@ -92,7 +92,7 @@ function jsonOnly(clip: Clip): boolean {
 
 /**
  * `multiline_text`: text whose `meta.lineCount` is not 1. A clip with no count is
- * included, as in Rust — and none of the fixture clips carry one.
+ * included, as in Rust, and none of the fixture clips carry one.
  */
 function multilineText(clip: Clip): boolean {
   return anyText(clip) && (clip.meta as Record<string, unknown> | null)?.lineCount !== 1;
@@ -105,7 +105,7 @@ function forTheVault(clip: Clip): boolean {
 
 /**
  * The table verbs' predicate, narrowed to what a browser can be sure of: not hidden, and two
- * or more lines that all hold a tab — a spreadsheet range. Rust's readers
+ * or more lines that all hold a tab, a spreadsheet range. Rust's readers
  * (`actions::structure::detect`) find far more (CSV, Markdown, terminal columns, HTML), and
  * narrower is the right way for this to be wrong: a harness that offered a verb the app
  * refuses is the drift this file exists to prevent.
@@ -266,8 +266,8 @@ async function digest(algorithm: 'SHA-256' | 'SHA-512', text: string): Promise<s
 /**
  * The verbs a browser tab can run, keyed by registry id.
  *
- * Only ids the shipped registry has — `devBackend.test.ts` holds every key to
- * `src/fixtures/actions.json` — and only ports that give Rust's answer. The decoders,
+ * Only ids the shipped registry has, `devBackend.test.ts` holds every key to
+ * `src/fixtures/actions.json`, and only ports that give Rust's answer. The decoders,
  * the colour conversions, *Strip tracking parameters* and *Count lines, words and
  * characters* are missing on purpose: each has edge cases (a URL-safe alphabet, a
  * malformed escape, forty host-scoped parameters, a message's exact wording) where a
@@ -292,11 +292,11 @@ export const IN_A_BROWSER: Readonly<Record<string, BrowserRun>> = {
     run: (t) => newClip(relines(t, (l) => [...new Set(l)])),
   },
   // The two verbs that open a view rather than rewrite the clip. `Reveal` names the view
-  // and the host opens it — the same answer Rust gives, so the browser really can run them.
+  // and the host opens it, the same answer Rust gives, so the browser really can run them.
   'image.fullscreen': { applies: imageOnly, run: () => ({ type: 'reveal', view: 'image' }) },
   'ai.ask': { applies: anyText, run: () => ({ type: 'reveal', view: 'ask' }) },
-  // Paste as structure. The paste verbs name the preview — `structure`, or
-  // `structure:<format>` to open on one — exactly as `actions::structure::verbs` does, and
+  // Paste as structure. The paste verbs name the preview, `structure`, or
+  // `structure:<format>` to open on one, exactly as `actions::structure::verbs` does, and
   // the preview itself is the mock's `structure_preview`.
   'structure.pasteAs': { applies: tabular, run: () => ({ type: 'reveal', view: 'structure' }) },
   'structure.pasteMarkdown': { applies: tabular, run: () => ({ type: 'reveal', view: 'structure:markdown' }) },
@@ -310,7 +310,7 @@ export const IN_A_BROWSER: Readonly<Record<string, BrowserRun>> = {
   'obsidian.append': { applies: forTheVault, run: () => ({ type: 'reveal', view: 'vault-append-today' }) },
   'obsidian.appendTo': { applies: forTheVault, run: () => ({ type: 'reveal', view: 'vault-append' }) },
   'obsidian.newNote': { applies: forTheVault, run: () => ({ type: 'reveal', view: 'vault-new-note' }) },
-  // "Pipe into command…" (`shell/`): the `!` scope with the clip as stdin — a view, like these two.
+  // "Pipe into command…" (`shell/`): the `!` scope with the clip as stdin, a view, like these two.
   'shell.pipe': { applies: anyText, run: () => ({ type: 'reveal', view: 'shell' }) },
   // "Make a note" / "Make a sticky" (`stickies/from_clip.rs`): a view each; the note is the mock's
   // `note_from_clip`.
@@ -333,11 +333,11 @@ async function run(args: Record<string, unknown>): Promise<ActionResult> {
   const id = String(args.id ?? '');
   // The mock first, for every refusal Rust makes before a verb runs. Its answer for a
   // verb it accepts is a toast saying the work is Rust's, which is what this file
-  // replaces below — so only its rejection is kept.
+  // replaces below, so only its rejection is kept.
   const answered = await invoke<ActionResult>('run_action', args);
   // A file verb is the exception: the harness has a file system of its own
-  // (`src/ipc/mockFiles.ts`), which answers it as Rust's `fileverbs` would — a view to open,
-  // a placeholder to ask about, a refusal — so that answer is the one to show.
+  // (`src/ipc/mockFiles.ts`), which answers it as Rust's `fileverbs` would, a view to open,
+  // a placeholder to ask about, a refusal, so that answer is the one to show.
   if (args.filePath !== undefined && args.filePath !== null) return answered;
 
   const browser = IN_A_BROWSER[id];
@@ -355,7 +355,7 @@ async function run(args: Record<string, unknown>): Promise<ActionResult> {
     throw new Error(`action '${id}' does not apply to a ${clip.kind} clip`);
   }
 
-  // `previewText` is the whole of a fixture clip — the harness stores nothing else. In
+  // `previewText` is the whole of a fixture clip, the harness stores nothing else. In
   // the app it is a truncation and Rust reads the full text instead, which is why a hash
   // of it would be wrong there and is right here.
   const result = await browser.run(clip.previewText);

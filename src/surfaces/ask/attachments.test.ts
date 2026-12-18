@@ -52,7 +52,7 @@ describe('@-mentions in the composer', () => {
     expect(mentionAt('@recent please', 7)?.exact).toBe('recent');
   });
 
-  it('reads the field’s scope words as the same nouns — `@notes` attaches a note, `@clips` a clip', () => {
+  it('reads the field’s scope words as the same nouns: `@notes` attaches a note, `@clips` a clip', () => {
     // One word, one thing (`clipboard/prefix.ts`, G8): where `@notes` narrows the hub's field to
     // notes, here it picks one to attach. Singular or plural, in both places.
     expect(mentionAt('@notes', 6)).toMatchObject({ matches: ['note'], exact: 'note' });

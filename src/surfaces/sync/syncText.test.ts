@@ -108,7 +108,7 @@ describe('a problem', () => {
       expect(sentence.length, p.kind).toBeGreaterThan(10);
       expect(remedy.length, p.kind).toBeGreaterThan(10);
       // DIBS-M71 criterion 4. The one exception: two copies writing as one Mac are fixed only by one
-      // of them stopping — on the OTHER copy, never this Mac's own sync (the final hunt's item 6).
+      // of them stopping, on the OTHER copy, never this Mac's own sync (the final hunt's item 6).
       const twoWriters = p.kind === 'identityConflict' || (p.kind === 'conflictCopies' && p.segments > 0);
       if (!twoWriters) expect(remedy.toLowerCase(), p.kind).not.toMatch(/turn (sync )?off|disable/);
     }
@@ -330,7 +330,7 @@ describe('what stayed on this Mac', () => {
 });
 
 describe('ready, before another Mac joins (the owner\'s ruling 1)', () => {
-  it('says ready either way round — this Mac joining another, or another joining it — and with the copy kept alone', () => {
+  it('says ready either way round, this Mac joining another, or another joining it, and with the copy kept alone', () => {
     // "Until another of your Macs joins it" contradicted ADD_A_MAC's advice beside it, which has
     // this Mac type another's code under Join (the re-check's #21).
     const ready = status({ state: 'off', devices: [], noticeKind: 'ready', notice: 'Sync is ready.', hasKey: false });
@@ -343,7 +343,7 @@ describe('ready, before another Mac joins (the owner\'s ruling 1)', () => {
   const lone = (over: Partial<SyncStatusView> = {}) =>
     status({ devices: [{ deviceId: 'a', name: 'Studio', appVersion: '0.4.0', lastReadAt: '', thisMac: true }], ...over });
 
-  it('says Sync ready, never Synced, and that nothing leaves this Mac — with no key yet, and alone with one', () => {
+  it('says Sync ready, never Synced, and that nothing leaves this Mac, with no key yet, and alone with one', () => {
     for (const s of [status({ state: 'off', devices: [], noticeKind: 'ready', notice: 'Sync is ready.', hasKey: false }), lone()]) {
       expect(footerWord(s)).toBe('Sync ready');
       expect(footerDetail(s)).toContain('Nothing from your history leaves this Mac until it syncs with another of your Macs, or you keep a copy in the sync folder.');
@@ -582,7 +582,7 @@ describe('the final round (ff2-life)', () => {
 
   it('L9: says about how much a join sends, in the units the providers count', () => {
     expect(joinSizeText(1_234_000_000)).toContain('encrypted (about 1.2 GB), and');
-    // Either way round — another Mac joining this one, or this one joining another — in one sentence.
+    // Either way round, another Mac joining this one, or this one joining another, in one sentence.
     expect(joinSizeText(42_000_000)).toBe(
       'Whichever Mac joins the other, this Mac sends its history to the sync folder, encrypted (about 42 MB), and your other Mac sends its own there too: check that the folder’s storage has room for both.',
     );

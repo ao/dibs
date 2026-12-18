@@ -3,13 +3,13 @@
  *
  * ## What each moment does
  *
- * - **Typing** asks `agenda_preview` — the grammar and the clock, no EventKit — for the row and the
+ * - **Typing** asks `agenda_preview`, the grammar and the clock, no EventKit, for the row and the
  *   moment it resolved to. A reply is drawn only while its text is the field's (`useAnswer`'s rule),
- *   so a row read from `remind me at 5 to call` is never drawn — or ↵'d — under `…call Sam`.
+ *   so a row read from `remind me at 5 to call` is never drawn, or ↵'d, under `…call Sam`.
  * - **Typing, with `agenda.readAsYouType` on**, also asks `agenda_peek` once the text has been still
  *   for a moment: a read, which Rust answers only once access was granted, and never with a
  *   question or a write.
- * - **↵** sends the text and the row's stamp — never the row's fields — and Rust reads the text
+ * - **↵** sends the text and the row's stamp, never the row's fields, and Rust reads the text
  *   again as the row read it (at the stamp's instant, so ↵ acts on the moment the row showed), asks
  *   macOS the first time, and reads or writes ([`UseAgenda.run`]).
  * - **⌘Z** on a reminder just added takes it back while the window lasts; Rust keeps the clock.
@@ -17,24 +17,24 @@
  * ## The card's keys
  *
  * ⎋ closes it; ↵ on "Dibs may not use Calendars" opens System Settings there; ⌘Z undoes a new
- * reminder while the window lasts — and after it, says it is too late rather than passing the key
+ * reminder while the window lasts, and after it, says it is too late rather than passing the key
  * to the list, whose ⌘Z would put back a deleted clip. Everything else is the field's, and the
- * surface drops the card when the text changes — except a card read as you type, which follows
+ * surface drops the card when the text changes, except a card read as you type, which follows
  * the text.
  *
  * **↵ is the card's** once ↵ made it, whatever it says (`fieldAsk.css`: the list behind the card
- * is no longer where the keys go) — and **⌘Z is the card's while it is still asking**. Passed on,
+ * is no longer where the keys go), and **⌘Z is the card's while it is still asking**. Passed on,
  * a second ↵ reached the row behind the card and added a second reminder, the first with no ⌘Z;
  * and ⌘Z reached the list's undo and put back a deleted clip (bug hunt 030, mini #1).
  *
  * ## One ↵, one reminder
  *
- * **A run in flight blocks another for the same text**, whoever asks — a second ↵, a double click
- * on the row, the row clicked under the card — and **an "Added" card is never replaced by a second
+ * **A run in flight blocks another for the same text**, whoever asks, a second ↵, a double click
+ * on the row, the row clicked under the card, and **an "Added" card is never replaced by a second
  * write**: the reminder is in Reminders, and ⌘Z on this card is the only way back from it.
  *
  * **A reminder still being written keeps its card** through typing and a hide, as a running
- * shortcut's does, and the card says "Added" with its ⌘Z when the answer lands — dropped, the
+ * shortcut's does, and the card says "Added" with its ⌘Z when the answer lands, dropped, the
  * reminder was written with no card and no ⌘Z, and the same text ↵'d again wrote a second. Kept
  * that way the card is *detached*: ↵ is the list's again, ⌘Z still the reminder's. And **while a
  * reminder's undo window is open, ↵ on its text writes nothing**, card or no card: the card comes
@@ -49,12 +49,12 @@ const DEBOUNCE_MS = 60;
 const SETTLE_MS = 400;
 
 export interface AgendaCard {
-  /** `asking` while ↵'s answer is on its way — macOS's question may be up. */
+  /** `asking` while ↵'s answer is on its way, macOS's question may be up. */
   readonly stage: 'asking' | 'answered';
   /** The text it answers. */
   readonly query: string;
   readonly answer: AgendaAnswer | null;
-  /** Why there is no answer — Rust's own sentence. */
+  /** Why there is no answer: Rust's own sentence. */
   readonly error: string | null;
   /** Read as the user typed, not asked for with ↵. */
   readonly peeked: boolean;
@@ -62,7 +62,7 @@ export interface AgendaCard {
   readonly undone: boolean;
   /** Until when, on this page's clock, ⌘Z is offered. Rust holds the real window. */
   readonly undoUntil: number | null;
-  /** ↵ asked it to write — a reminder. */
+  /** ↵ asked it to write, a reminder. */
   readonly writes: boolean;
   /** The text changed, or the panel hid, while it was being written: it stayed, and ↵ is the list's. */
   readonly detached: boolean;
@@ -81,12 +81,12 @@ export interface UseAgenda {
   /** ↵ on the row. */
   readonly run: (preview: AgendaPreview) => void;
   readonly onKeyDown: (event: KeyboardEvent) => boolean;
-  /** The text changed or the panel hid: the card goes — except a reminder still being written, kept detached. */
+  /** The text changed or the panel hid: the card goes, except a reminder still being written, kept detached. */
   readonly dismiss: () => void;
 }
 
 /**
- * The row for the field's text, or `null` — the ordinary case. Its own hook, apart from the card's,
+ * The row for the field's text, or `null`, the ordinary case. Its own hook, apart from the card's,
  * because All's sections are built from it before anything a card needs exists.
  */
 export function useAgendaPreview(query: string, enabled: boolean): AgendaPreview | null {
@@ -115,7 +115,7 @@ export function useAgendaPreview(query: string, enabled: boolean): AgendaPreview
 }
 
 /**
- * What a second ↵ on an "Added" card says: that the reminder is in already — and ⌘Z only while ⌘Z
+ * What a second ↵ on an "Added" card says: that the reminder is in already, and ⌘Z only while ⌘Z
  * can still take it back. Past the window ⌘Z says it is too late, so naming it then sends the user
  * to a key that refuses them (AGENTS.md §1.1).
  */
@@ -124,16 +124,16 @@ function alreadyAdded(title: string, undoUntil: number | null, at: number): stri
   return undoable ? `“${title}” is already in Reminders. ⌘Z takes it back.` : `“${title}” is already in Reminders. Remove it there if it should not be.`;
 }
 
-/** The card ↵ fills — and, with `agenda.readAsYouType` on, the read as the user types. */
+/** The card ↵ fills, and, with `agenda.readAsYouType` on, the read as the user types. */
 export function useAgenda(query: string, enabled: boolean, options: UseAgendaOptions): UseAgenda {
   const [card, setCard] = useState<AgendaCard | null>(null);
   const cardRef = useRef<AgendaCard | null>(null);
   cardRef.current = card;
   const latest = useRef(0);
   const asked = useRef(0);
-  /** The text whose ↵ is still being answered — set at once, so a second ↵ in the same tick sees it. */
+  /** The text whose ↵ is still being answered, set at once, so a second ↵ in the same tick sees it. */
   const flying = useRef<string | null>(null);
-  /** Reminders added this session, by their text, until their undo window ends — card or no card. */
+  /** Reminders added this session, by their text, until their undo window ends, card or no card. */
   const added = useRef(new Map<string, { readonly answer: Extract<AgendaAnswer, { type: 'added' }>; readonly undoUntil: number }>());
   const opts = useRef(options);
   opts.current = options;
@@ -162,7 +162,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
     };
   }, [enabled, query]);
 
-  /** The text changed or the panel hid: the card goes — unless a reminder is still being written. */
+  /** The text changed or the panel hid: the card goes, unless a reminder is still being written. */
   const dismiss = useCallback(() => {
     const shown = cardRef.current;
     if (shown !== null && shown.stage === 'asking' && shown.writes) {
@@ -180,7 +180,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
   }, []);
 
   // The window's end, as a render. The ⌘Z hint is drawn from the card with the page's clock at
-  // render (`agendaCardHints`), and nothing else draws the card again when the 30 seconds are up —
+  // render (`agendaCardHints`), and nothing else draws the card again when the 30 seconds are up,
   // so without this the hint went on promising an undo that ⌘Z no longer did.
   useEffect(() => {
     const until = card?.undoUntil ?? null;
@@ -204,7 +204,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
         return;
       }
       const shown = cardRef.current;
-      // A reminder still being written keeps its card, and so its ⌘Z, until its answer lands —
+      // A reminder still being written keeps its card, and so its ⌘Z, until its answer lands,
       // through another row's ↵ as through typing and a hide. Replaced, it landed with no card;
       // or the second row took the EventKit thread and the reminder was refused with nothing to
       // say so. (⎋ closes it, and then another row may ask.)
@@ -216,7 +216,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
         opts.current.notify(alreadyAdded(shown.answer.title, shown.undoUntil, now()));
         return;
       }
-      // Added already, and still undoable, with its card gone: no second write — the card comes
+      // Added already, and still undoable, with its card gone: no second write, the card comes
       // back, so its ⌘Z is at hand again.
       const kept = added.current.get(preview.query);
       if (kept !== undefined && now() <= kept.undoUntil) {
@@ -255,7 +255,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
           });
         })
         .finally(() => {
-          // Whatever happened to the card meanwhile — a dismissed card's run was still in flight.
+          // Whatever happened to the card meanwhile, a dismissed card's run was still in flight.
           if (flying.current === preview.query) flying.current = null;
         });
     },
@@ -276,7 +276,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
       const answer = current.answer;
       if ((event.key === 'Enter' || event.code === 'NumpadEnter') && plain) {
         // A card the text or a hide moved on from is not ↵'s, whatever it answered: ↵ is the
-        // list's, for what is typed now — a fresh open's ↵ pastes the top clip, as the footer says.
+        // list's, for what is typed now, a fresh open's ↵ pastes the top clip, as the footer says.
         if (current.detached) return false;
         if (answer?.type === 'needsAccess' && !answer.restricted) {
           event.preventDefault();
@@ -285,7 +285,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
         }
         // A card read as you type is not ↵'s either: ↵ on the row asks for real.
         if (current.peeked) return false;
-        // ↵ made this card, so ↵ is the card's — never the row's behind it.
+        // ↵ made this card, so ↵ is the card's, never the row's behind it.
         event.preventDefault();
         if (current.stage === 'asking') opts.current.notify('Still asking your calendar. The answer lands here.');
         else if (answer?.type === 'added' && !current.undone) opts.current.notify(alreadyAdded(answer.title, current.undoUntil, now()));
@@ -302,7 +302,7 @@ export function useAgenda(query: string, enabled: boolean, options: UseAgendaOpt
       }
       // ⌘Z on a card that says "Added to Reminders" is about that reminder, whenever it is pressed.
       // Not claimed, it reaches the list's own ⌘Z, which puts back the last *deleted clip*
-      // (`undoDelete`) while the card goes on saying the reminder was added — so past the window,
+      // (`undoDelete`) while the card goes on saying the reminder was added, so past the window,
       // or after it was taken back, the card keeps the key and says why it did nothing (§1.1).
       if (undoChord && answer?.type === 'added') {
         event.preventDefault();
@@ -340,7 +340,7 @@ export const AGENDA_SUGGESTIONS = ['agenda', 'tomorrow', 'next meeting'] as cons
 
 /**
  * `@calendar` with nothing typed: the rows for [`AGENDA_SUGGESTIONS`], read the way any typed text
- * is — so each says its own date — and only while `on`. Nothing is read from the calendar here.
+ * is, so each says its own date, and only while `on`. Nothing is read from the calendar here.
  */
 export function useAgendaSuggestions(on: boolean): readonly AgendaPreview[] {
   const [rows, setRows] = useState<readonly AgendaPreview[]>(NO_SUGGESTIONS);

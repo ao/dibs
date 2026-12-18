@@ -1,5 +1,5 @@
 /**
- * Where "Ask AI" goes in the one field, and what counts as plainly what a query is about — as
+ * Where "Ask AI" goes in the one field, and what counts as plainly what a query is about, as
  * claims without a DOM.
  *
  * The rules are `fieldIntent.ts`'s module comment. The NEVER lists are inputs a looser rule
@@ -110,7 +110,7 @@ describe('the intent of the field', () => {
   });
 
   it.each([
-    // Text that merely starts with `?` is a search like any other — a pasted query string above all.
+    // Text that merely starts with `?` is a search like any other, a pasted query string above all.
     '?utm_source=newsletter&utm_medium=email',
     '?kubernetes',
     '?',
@@ -239,7 +239,7 @@ describe('plainly what the query is about', () => {
   it('is a phrase of three words or more found in a clip or a note', () => {
     expect(PHRASE_MIN_WORDS).toBe(3);
     expect(isStrongRow(clipRow(ranked('c', 'notes: what is my AWS account id? 1234')), question)).toBe(true);
-    expect(isStrongRow(noteRow(note('n', 'Accounts', 'what is my aws  account id — 1234')), question)).toBe(true);
+    expect(isStrongRow(noteRow(note('n', 'Accounts', 'what is my aws  account id \u2014 1234')), question)).toBe(true);
     expect(isStrongRow(clipRow(ranked('c', 'what is my aws account id: 1234')), `${question}?`)).toBe(true);
   });
 
@@ -286,7 +286,7 @@ describe('plainly what the query is about', () => {
     expect(isStrongRow(clipRow(long), question)).toBe(false);
   });
 
-  it('counts a hidden clip by its name, which is all it shows — ranking it sends nothing', () => {
+  it('counts a hidden clip by its name, which is all it shows, ranking it sends nothing', () => {
     const hidden = ranked('c', 'GitHub token', { label: 'GitHub token', secret: true });
     expect(isStrongRow(clipRow(hidden), 'what is my github token again')).toBe(true);
   });

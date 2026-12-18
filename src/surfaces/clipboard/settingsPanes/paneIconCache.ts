@@ -2,11 +2,11 @@
  * The System Settings icons this process has already been handed, by pane.
  *
  * A module of its own **with no imports**, for `appIconCache.ts`' reason: `testing.ts` must empty
- * it between tests, and `testing.ts` is what `ipc/client` is mocked to — so importing it from
+ * it between tests, and `testing.ts` is what `ipc/client` is mocked to, so importing it from
  * `settingsPanesIpc.ts`, which imports `ipc/client`, is a cycle that hangs vitest before the first
  * test reports. Nothing may be imported here.
  *
- * `undefined` — never asked; `null` — asked, and Rust had nothing; a string — the icon.
+ * `undefined`: never asked; `null`, asked, and Rust had nothing; a string, the icon.
  */
 const held = new Map<string, string | null>();
 

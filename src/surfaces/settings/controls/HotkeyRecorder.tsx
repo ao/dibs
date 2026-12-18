@@ -1,12 +1,12 @@
 /**
- * `hotkey` — click, press the chord, it is recorded.
+ * `hotkey`: click, press the chord, it is recorded.
  *
  * The user never sees `CmdOrCtrl+Shift+C`; they see ⌘⇧C. Recording listens on
  * the window in the capture phase and swallows the keystroke, because the point
  * of the field is to intercept chords the browser and the app would otherwise
  * act on.
  *
- * Escape cancels and leaves the old binding. ⌫ unbinds — the macOS convention
+ * Escape cancels and leaves the old binding. ⌫ unbinds, the macOS convention
  * for a shortcut field, and the schema already ships one unbound hotkey
  * (`hotkey.surface.settings`), so "no shortcut" has to be reachable.
  *
@@ -14,7 +14,7 @@
  * a chord already used by another Dibs hotkey, or one the panel keeps for itself,
  * is caught here before the write (nothing is saved, so the recorder stays open for
  * a second try), and a chord another *application* owns is rejected by the backend
- * when it registers — `PlatformError::HotkeyTaken`, surfaced by the row as an inline
+ * when it registers: `PlatformError::HotkeyTaken`, surfaced by the row as an inline
  * error.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -27,8 +27,8 @@ export interface HotkeyRecorderProps {
   accelerator: string;
   invalid?: boolean;
   /**
-   * Why this chord cannot be recorded, as the sentence the row shows — another Dibs hotkey owns
-   * it, or the panel keeps it for itself — or `null`. Handed the keystroke too, for what it types.
+   * Why this chord cannot be recorded, as the sentence the row shows, another Dibs hotkey owns
+   * it, or the panel keeps it for itself, or `null`. Handed the keystroke too, for what it types.
    */
   conflictFor?: ChordConflict | undefined;
   /**
@@ -60,7 +60,7 @@ export function HotkeyRecorder({
 
   // Latest-value refs so the window listener is installed once per recording
   // session rather than re-installed on every parent render. All three callbacks
-  // are fresh closures each render — they close over the whole settings map.
+  // are fresh closures each render, they close over the whole settings map.
   const conflictRef = useRef(conflictFor);
   conflictRef.current = conflictFor;
   const changeRef = useRef(onChange);

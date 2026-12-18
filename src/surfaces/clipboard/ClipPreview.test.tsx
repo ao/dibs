@@ -4,16 +4,16 @@
  * The pane had no test file of its own until now: every assertion about it went through
  * `ClipboardSurface.test.tsx`, which is why the one thing this file opens with went
  * nineteen days unnoticed. **A hidden image clip's pane painted a picture of the hidden
- * image.** Not the full-resolution original — the Rust gate inside `clip_image_data_url`
- * refuses `get_clip_image` for a secret — but the ~48px `meta.thumbnail`, which rides along
+ * image.** Not the full-resolution original, the Rust gate inside `clip_image_data_url`
+ * refuses `get_clip_image` for a secret, but the ~48px `meta.thumbnail`, which rides along
  * inside `meta_json` on every row of every `list_clips` and which marking deliberately does
  * not touch (`DIBS-111` criterion 9: *"the other metadata is unchanged"*, which is how the
  * row keeps its name).
  *
  * So the gate Rust owns cannot reach this one. The thumbnail is already in the renderer's
  * hands before any command is called, and the only place it can be withheld is the render
- * site. The row already does this — `ClipRow.tsx` returns its lock branch ahead of the
- * thumbnail — and the pane was the surface that had not caught up.
+ * site. The row already does this, `ClipRow.tsx` returns its lock branch ahead of the
+ * thumbnail, and the pane was the surface that had not caught up.
  *
  * jsdom does not lay out, so nothing here asserts a rendered pixel. What it asserts is what
  * is real in a DOM: whether an `<img>` exists at all, whether a command was sent, and what
@@ -28,7 +28,7 @@ vi.mock('../../ipc/client', () => import('./testing'));
 import { ClipPreview } from './ClipPreview';
 import { callsTo, fake, makeClip, resetFake } from './testing';
 
-/** A 1×1 transparent GIF — a real `data:image/` URL, which is what `thumbnailSrc` demands. */
+/** A 1×1 transparent GIF: a real `data:image/` URL, which is what `thumbnailSrc` demands. */
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 
 function imageClip(extra: Record<string, unknown> = {}, partial: Partial<Clip> = {}): Clip {
@@ -57,7 +57,7 @@ describe('a hidden image clip', () => {
   });
 
   it('does not ask the store for the image either', async () => {
-    // Not because the store would hand it over — it refuses — but because a request certain
+    // Not because the store would hand it over, it refuses, but because a request certain
     // to be refused is a round trip bought to display nothing, and the refusal is `Ok(None)`,
     // which this component cannot distinguish from "no image flavour".
     render(<ClipPreview clip={imageClip({ secret: true })} width={400} fromHover={false} />);
@@ -127,7 +127,7 @@ describe('a screenshot whose TIFF is rebuilt rather than stored', () => {
 
   it("lists the TIFF among its types, and says why its size is the PNG's", () => {
     // `clip.flavors` is what is stored. Read alone, the types row disappeared for a screenshot
-    // stored as its PNG — a clip that pastes a TIFF, saying it has one type.
+    // stored as its PNG, a clip that pastes a TIFF, saying it has one type.
     render(<ClipPreview clip={imageClip({ ...REBUILT }, pngOnly)} width={400} fromHover={false} />);
 
     expect(screen.getByText('public.tiff, public.png')).toBeInTheDocument();
@@ -145,8 +145,8 @@ describe('a screenshot whose TIFF is rebuilt rather than stored', () => {
 
 describe('the "more is stored" note', () => {
   it('is about the plain text, so an image whose first type is a 17 MB TIFF does not get one', () => {
-    // `previewText` truncates the plain text. Measured against `flavors[0]`, a screenshot — its
-    // TIFF first now that flavours are listed in the copy's order — read "16.9 MB more is stored
+    // `previewText` truncates the plain text. Measured against `flavors[0]`, a screenshot, its
+    // TIFF first now that flavours are listed in the copy's order, read "16.9 MB more is stored
     // than the preview index holds", of a preview that truncates nothing.
     const tiffFirst = {
       flavors: [
@@ -167,7 +167,7 @@ describe('a clipboard type the size ceiling shed', () => {
 
   it('is named in the pane, with its size, so a trimmed clip does not pass for a whole one', () => {
     // `capture/limits.rs` sheds an encoding larger than `clipboard.maxFlavorBytes` and keeps
-    // the rest. The clip is in the list and pastes — so the only place the user can learn it
+    // the rest. The clip is in the list and pastes, so the only place the user can learn it
     // came without its TIFF is here, beside the types it did keep.
     render(<ClipPreview clip={imageClip(TIFF_DROPPED)} width={400} fromHover={false} />);
 

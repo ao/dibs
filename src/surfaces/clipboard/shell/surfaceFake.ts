@@ -1,12 +1,12 @@
 /**
- * The clipboard surface's test double (`../testing.ts`) with the `shell_*` commands added — so a
+ * The clipboard surface's test double (`../testing.ts`) with the `shell_*` commands added, so a
  * test can type `!` into the real field and drive a run's events by hand.
  *
  * Everything but `invoke` is `testing.ts`'s own (a local export shadows the star re-export).
  * The classifier is the browser harness's (`src/ipc/mockShell.ts`'s `mockClassify`), which refuses
  * what Rust refuses for the cases these tests use; `shell_run` refuses a run that owed a second ↵
  * unless it carries the token `shell_arm` issued for exactly that command, folder, stdin and
- * arguments — as `Shell::start` does — so a test cannot pass by the UI skipping it.
+ * arguments, as `Shell::start` does, so a test cannot pass by the UI skipping it.
  */
 import type {
   FileHit,
@@ -83,7 +83,7 @@ export function resetShellFake(): void {
 
 /**
  * `Shell::start`'s `private_input`, for what this fake can know: a clip piped in that is gone,
- * hidden, or one Ask never reads (`uncertainInMock`), or a run that was given one — so a test of the
+ * hidden, or one Ask never reads (`uncertainInMock`), or a run that was given one, so a test of the
  * run menu sees what Rust would tell the panel (AGENTS.md §1.5).
  */
 function keptFromAi(stdin: ShellStdin): boolean {
@@ -130,7 +130,7 @@ const OFF = 'Shell commands are off. Turn them on in Settings › Shell.';
 
 const FOREIGN: readonly ShellProvenance[] = ['paste', 'clip', 'ai'];
 
-/** Tokens issued — counted apart from runs, so run ids stay `run-1`, `run-2`… */
+/** Tokens issued: counted apart from runs, so run ids stay `run-1`, `run-2`… */
 let tokens = 0;
 
 function stdinKey(stdin: ShellStdin): string {
@@ -163,7 +163,7 @@ function arm(request: ShellArmRequest): ShellArmed {
   const unseen: ShellUnseen[] = [];
   const piped = request.stdin.kind !== 'none';
   if (piped && /^(sh|bash|zsh|python3?|xargs)\b/.test(request.command.trim())) {
-    // Read by a shell: the text is code the field does not show — and not interactive.
+    // Read by a shell: the text is code the field does not show, and not interactive.
     unseen.push({ source: request.stdin.kind === 'run' ? 'run' : 'clip', label: 'stdin', text: shellFake.stdinText, bytes: shellFake.stdinText.length, lines: 1 });
     verdict = { ...verdict, interactive: null, risk: 'opaque', needsConfirmation: true, reasons: ['runs the text piped into it as code, shown in full above', ...verdict.reasons] };
   }
@@ -283,7 +283,7 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {})
     case 'shell_expand': {
       // As Rust does: each placeholder becomes a reference to an argument, never the text itself.
       const command = String(args.command);
-      // No app is in front here, so nothing is selected — what Rust says then.
+      // No app is in front here, so nothing is selected, what Rust says then.
       if (command.includes('{selection}')) throw new Error('Nothing is selected in the app behind Dibs.');
       const takes = command.includes('{query}');
       const values = takes ? [String(args.query ?? '')] : [];

@@ -6,11 +6,11 @@
  * `init`). It listens on `document` for a left press, walks the press's composed path, and asks
  * Rust to `start_dragging` when the walk says "drag region". So whether the panel can be moved
  * from a place is a property of the DOM *and of that walk*, and a test that only looked for the
- * attribute would pass for a footer whose every pixel is a `<span>` — which is what shipped
+ * attribute would pass for a footer whose every pixel is a `<span>`, which is what shipped
  * (FX-DRAG, 2026-10-30: "it stays where it has opened and it can be resized only").
  *
- * The walk itself — `isClickableElement` and `isDragRegion`, copied from that file at **Tauri
- * 2.11.5** — has one home, `src/ui/dragRegion.ts`, which the page's own guards use too; it is
+ * The walk itself, `isClickableElement` and `isDragRegion`, copied from that file at **Tauri
+ * 2.11.5**, has one home, `src/ui/dragRegion.ts`, which the page's own guards use too; it is
  * re-exported here. What this file adds is the script's two listeners, recording what they would
  * invoke, so a test can press the DOM and see whether the window would move.
  *
@@ -24,7 +24,7 @@ export { isClickableElement, isDragRegion } from '../../ui/dragRegion';
 /**
  * The composed path a press on `el` would have: the element, its ancestors, the document and the
  * window. The panel draws no shadow roots, so this is exactly what `Event.composedPath()` returns
- * during the dispatch — without dispatching, which would run the rows' own `mousedown` handlers.
+ * during the dispatch, without dispatching, which would run the rows' own `mousedown` handlers.
  */
 export function pressPath(el: Element): EventTarget[] {
   const path: EventTarget[] = [];
@@ -40,8 +40,8 @@ export function dragsByPath(el: Element): boolean {
 
 /**
  * The two commands the script invokes, as `plugin:window|<name>`: Tauri's window plugin's, not
- * Dibs's. Named once here, and by these names in the tests, so `tests/ipc_contract.rs` — which
- * reads a quoted name passed to a call as a command the front end invokes — does not count a test
+ * Dibs's. Named once here, and by these names in the tests, so `tests/ipc_contract.rs`, which
+ * reads a quoted name passed to a call as a command the front end invokes, does not count a test
  * double's record of Tauri's own calls, or an assertion about one, as an unregistered Dibs
  * command.
  */
@@ -103,7 +103,7 @@ export function installDragScript(doc: Document = document): DragScript {
 }
 
 /**
- * Press `el` with the left button, once, through the real DOM — React's handlers included — and
+ * Press `el` with the left button, once, through the real DOM, React's handlers included, and
  * say whether the installed script started a window drag.
  */
 export function pressStartsDrag(script: DragScript, el: Element): boolean {
@@ -115,7 +115,7 @@ export function pressStartsDrag(script: DragScript, el: Element): boolean {
 }
 
 /**
- * The React handlers on `el` that wait for a click — `onClick`, `onDoubleClick` — read from the
+ * The React handlers on `el` that wait for a click, `onClick`, `onDoubleClick`, read from the
  * props React keeps on the node. A press that moves the window never becomes a click (the drag
  * takes the mouse-up), so one of these inside a drag region, on anything that is not a control
  * Tauri's walk stops at, is a control that silently does nothing (AGENTS.md §1.1; re-check of
@@ -129,8 +129,8 @@ export function clickHandlersOn(el: Element): string[] {
 }
 
 /**
- * Whether the press `dispatch` makes is cancelled once every listener has had it — Tauri's
- * script, the page's guards and React's — read on `window` in the bubble phase, the last place it
+ * Whether the press `dispatch` makes is cancelled once every listener has had it, Tauri's
+ * script, the page's guards and React's, read on `window` in the bubble phase, the last place it
  * reaches. A cancelled press is one the browser does nothing with: no focus move, no selection.
  */
 export function watchPresses(win: Window = window): { readonly presses: { detail: number; cancelled: boolean }[]; readonly remove: () => void } {

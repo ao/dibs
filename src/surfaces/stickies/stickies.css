@@ -17,7 +17,7 @@ html[data-surface='sticky'] #root {
 /* ── Colours ──────────────────────────────────────────────────────────────
  *
  * Paper and a darker band for the header, per colour; dark ink in light mode, and in dark mode a
- * deep tint with light ink — the pastel paper under light text would be unreadable.
+ * deep tint with light ink, the pastel paper under light text would be unreadable.
  */
 .stk-root {
   --stk-paper: rgb(255 244 168);
@@ -69,7 +69,7 @@ html[data-surface='sticky'] #root {
   transition: opacity 160ms ease;
 }
 
-/* See-through while another window has the keyboard — and solid again under the pointer, so it
+/* See-through while another window has the keyboard, and solid again under the pointer, so it
  * can be read without clicking into it. */
 .stk-root[data-seethrough] {
   opacity: 0.45;

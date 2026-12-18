@@ -1,6 +1,6 @@
 /**
  * Rust's fold tables, copied: `WIDTH` and `COMPOSE` from `src-tauri/src/store/normalize.rs`, which
- * `nameFold.ts` runs exactly as Rust does. Not edited by hand — regenerated from that file, and
+ * `nameFold.ts` runs exactly as Rust does. Not edited by hand, regenerated from that file, and
  * `snippets::names::tests::the_fields_fold_tables_are_rusts` fails the build when the two differ.
  */
 

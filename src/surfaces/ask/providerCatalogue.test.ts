@@ -80,7 +80,7 @@ describe('loadProviderCatalogue', () => {
     expect(listProviders).toHaveBeenCalledTimes(2);
   });
 
-  it('refetches on force, even while fresh — what ⌘M’s Refresh is for', async () => {
+  it('refetches on force, even while fresh, what ⌘M’s Refresh is for', async () => {
     await loadProviderCatalogue();
     await loadProviderCatalogue({ force: true });
     expect(listProviders).toHaveBeenCalledTimes(2);
@@ -135,7 +135,7 @@ describe('deleteKeyAndReload', () => {
 
 describe('reloadAfterProvidersChanged', () => {
   it('joins the reload of a change made here rather than asking every provider again', async () => {
-    // Rust announces the change this webview just made, before the command's own reply —
+    // Rust announces the change this webview just made, before the command's own reply,
     // so the listener hears it while `set_ai_key` is still in flight.
     let heard: Promise<AiProviderInfo[]> | null = null;
     vi.mocked(setAiKey).mockImplementationOnce(async () => {
@@ -192,7 +192,7 @@ describe('openProviderSettings', () => {
 
     const close = openProviderSettings();
     try {
-      // The cached catalogue says nothing of the profile, so Settings reads its own — once.
+      // The cached catalogue says nothing of the profile, so Settings reads its own, once.
       await loadProviderCatalogue();
       await loadProviderCatalogue();
       expect(listProviders).toHaveBeenCalledTimes(2);

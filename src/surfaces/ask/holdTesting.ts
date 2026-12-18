@@ -1,17 +1,17 @@
 /**
- * The test of `OnDeviceHold`'s one claim — every control on a held screen is drawn where it stays —
+ * The test of `OnDeviceHold`'s one claim, every control on a held screen is drawn where it stays,
  * for the three screens held on Apple's model's state: Ask's off card, the Tour, Settings › Ask.
  *
  * jsdom has no layout, so "where it stays" is read as what is drawn above a control: the text from
  * the top of the screen to the control, in document order. In these block layouts that is what
- * moves a control down when it changes, and it is exactly the jump after-0.5.1 item 8 is about —
+ * moves a control down when it changes, and it is exactly the jump after-0.5.1 item 8 is about,
  * about 120 px of the model's state put in above "Turn on Ask AI" after the switch was drawn.
  *
  * Not a `*.test.ts` file, so vitest does not collect it.
  */
 import { within } from '@testing-library/react';
 
-/** The text `root` draws above `control` — what moves the control down when it changes. */
+/** The text `root` draws above `control`, what moves the control down when it changes. */
 export function textAbove(root: Node, control: Node): string {
   const range = document.createRange();
   range.setStart(root, 0);

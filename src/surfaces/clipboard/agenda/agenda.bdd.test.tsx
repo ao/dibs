@@ -1,10 +1,10 @@
 /**
- * Calendar & Reminders in the field, as scenarios — over the browser harness's backend
+ * Calendar & Reminders in the field, as scenarios, over the browser harness's backend
  * (`src/ipc/mockAgenda.ts`, a clock stopped at Tuesday 27 October 2026, 10:00) through the real
  * hook and card.
  *
- * What Rust decides — the grammar's corpora, the permission flow, the one EventKit thread, the
- * revocations and hangs — is asserted in `src-tauri/src/agenda/` and `tests/chaos_eventkit.rs`.
+ * What Rust decides, the grammar's corpora, the permission flow, the one EventKit thread, the
+ * revocations and hangs, is asserted in `src-tauri/src/agenda/` and `tests/chaos_eventkit.rs`.
  * These hold what the field does: that typing never reads, asks or writes; that ↵ sends the text
  * and nothing else; and that each key on the card does what its hint says, and only while it can.
  */
@@ -87,7 +87,7 @@ function Harness({ query }: { readonly query: string }) {
 }
 const agenda = () => (globalThis as unknown as { __agenda: ReturnType<typeof useAgenda> }).__agenda;
 
-describe('Scenario: the row says what ↵ will do, and when — and typing touches nothing', () => {
+describe('Scenario: the row says what ↵ will do, and when, and typing touches nothing', () => {
   it('When I type "remind me at 5 to call Sam", Then the row says the moment it read and that ↵ adds a reminder, and nothing was read, asked or written', async () => {
     render(<Harness query="remind me at 5 to call Sam" />);
     await screen.findByText('Remind me: call Sam');
@@ -108,7 +108,7 @@ describe('Scenario: the row says what ↵ will do, and when — and typing touch
     expect(screen.getByText('Wed 28 Oct')).toBeTruthy();
   });
 
-  it('When I type "meeting notes", "calendar app" or "remind me", Then there is no calendar row — they are searches', async () => {
+  it('When I type "meeting notes", "calendar app" or "remind me", Then there is no calendar row, they are searches', async () => {
     for (const query of ['meeting notes', 'calendar app', 'remind me']) {
       const { unmount } = render(<Harness query={query} />);
       await settle();
@@ -127,7 +127,7 @@ describe('Scenario: ↵ asks macOS once, then reads or writes what the text says
     expect(mockAgendaState().prompts).toBe(1);
   });
 
-  it('When I press ↵ on a reminder, Then only the field’s text and its row’s own stamp are sent — never a title or a time of the page’s', async () => {
+  it('When I press ↵ on a reminder, Then only the field’s text and its row’s own stamp are sent, never a title or a time of the page’s', async () => {
     render(<Harness query="remind me at 5 to call Sam" />);
     await press(await screen.findByRole('button'));
     await screen.findByText(/Added to Reminders/);
@@ -157,7 +157,7 @@ describe('Scenario: ↵ asks macOS once, then reads or writes what the text says
     await screen.findByText(/Added to Reminders/);
     clock += 31_000;
     // Claimed, not passed on: the card is still up and still about the reminder, and an unclaimed
-    // ⌘Z reaches the list's own — which puts back the last *deleted clip* (`undoDelete`) while the
+    // ⌘Z reaches the list's own, which puts back the last *deleted clip* (`undoDelete`) while the
     // card goes on saying "Added to Reminders". So the card says why nothing was undone.
     expect(agenda().onKeyDown(key({ key: 'z', code: 'KeyZ', metaKey: true }))).toBe(true);
     expect(callsTo('agenda_undo')).toHaveLength(0);
@@ -165,7 +165,7 @@ describe('Scenario: ↵ asks macOS once, then reads or writes what the text says
     expect(mockAgendaState().reminders).toEqual([{ title: 'call Sam', when: 'No date' }]);
   });
 
-  it('When the 30 seconds pass with the card up, Then its ⌘Z hint goes — nothing has to be pressed for it to stop promising', async () => {
+  it('When the 30 seconds pass with the card up, Then its ⌘Z hint goes, nothing has to be pressed for it to stop promising', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       // The surface draws the hints with the page's clock at render (`AgendaCardHints … now={Date.now()}`),
@@ -207,7 +207,7 @@ describe('Scenario: ↵ asks macOS once, then reads or writes what the text says
 describe('Scenario: one ↵ is one reminder', () => {
   const preview = () => (globalThis as unknown as { __preview: NonNullable<ReturnType<typeof useAgendaPreview>> }).__preview;
 
-  it('When ↵ is pressed twice on a reminder, Then one is added — and once the card says it was added, another ↵ adds nothing', async () => {
+  it('When ↵ is pressed twice on a reminder, Then one is added, and once the card says it was added, another ↵ adds nothing', async () => {
     render(<Harness query="remind me at 5 to call Sam" />);
     await screen.findByRole('button');
     const row = preview();
@@ -222,9 +222,9 @@ describe('Scenario: one ↵ is one reminder', () => {
     expect(callsTo('agenda_run')).toHaveLength(1);
   });
 
-  it('While a reminder is still being written, ↵ on another calendar row waits — the reminder’s card, and its ⌘Z, are not replaced', async () => {
+  it('While a reminder is still being written, ↵ on another calendar row waits, the reminder’s card, and its ⌘Z, are not replaced', async () => {
     // ↵ on a second row replaced the card of a reminder still being written: the reminder landed
-    // with no card and no ⌘Z — or, the EventKit thread taken by the second row, was refused with
+    // with no card and no ⌘Z, or, the EventKit thread taken by the second row, was refused with
     // nothing on screen to say so.
     setMockAgendaAccess('events', 'fullAccess');
     let release: () => void = () => {};
@@ -259,7 +259,7 @@ describe('Scenario: one ↵ is one reminder', () => {
     expect(callsTo('agenda_undo')).toHaveLength(0);
   });
 
-  it('When ↵ is pressed on a card that has nothing for ↵ — today’s events — Then it says what to press instead, and asks nothing again', async () => {
+  it('When ↵ is pressed on a card that has nothing for ↵, today’s events, Then it says what to press instead, and asks nothing again', async () => {
     // ↵ is the card's once ↵ made it, so it never reaches a row behind the card. A key the card
     // takes and does nothing with must still say so (AGENTS.md §1.1): the cursor may be on a clip
     // the user means to paste, and a silent ↵ reads as a broken panel.
@@ -274,7 +274,7 @@ describe('Scenario: one ↵ is one reminder', () => {
     expect(callsTo('agenda_run')).toHaveLength(1);
   });
 
-  it('Once the 30 seconds to undo have passed, ↵ on the "Added" card still adds nothing — and no longer promises that ⌘Z takes it back', async () => {
+  it('Once the 30 seconds to undo have passed, ↵ on the "Added" card still adds nothing, and no longer promises that ⌘Z takes it back', async () => {
     // ⌘Z past the window says it is too late; a sentence that still names ⌘Z sends the user to a
     // key that will refuse them (AGENTS.md §1.1: a hint naming a chord that cannot work).
     clock = 1_000_000;
@@ -314,7 +314,7 @@ describe('Scenario: reading as you type, when it is switched on', () => {
     expect(mockAgendaState().prompts).toBe(0);
   });
 
-  it('Given the setting is on and access was granted, When I type "agenda" and wait, Then today’s events show without ↵ — and a reminder is still only a row', async () => {
+  it('Given the setting is on and access was granted, When I type "agenda" and wait, Then today’s events show without ↵, and a reminder is still only a row', async () => {
     settings.asYouType = true;
     setMockAgendaAccess('events', 'fullAccess');
     setMockAgendaAccess('reminders', 'fullAccess');

@@ -4,7 +4,7 @@
  * ## Why a derivation and not four settings
  *
  * "the font overall should probably be bigger, and customizable as well." The obvious
- * shape — a font-size setting — is a trap on its own, because a bigger font in a fixed
+ * shape, a font-size setting, is a trap on its own, because a bigger font in a fixed
  * 44px row is a cramped row, and a row height setting beside it is two numbers a user can
  * put into contradiction. So there is one setting and everything else is computed here.
  *
@@ -14,7 +14,7 @@
  * an index by a pixel height, and a CSS variable is not readable from that arithmetic
  * without a layout round trip. The row height and the CSS token therefore cannot be
  * allowed to disagree, and the only way to guarantee that is to have one of them produce
- * the other — so this module returns both the number and the custom properties, from the
+ * the other, so this module returns both the number and the custom properties, from the
  * same expression. That is the rule the old `const ROW_HEIGHT = 44` comment stated and
  * could not enforce, because it was a constant beside a token rather than a derivation.
  */
@@ -41,14 +41,14 @@ export interface TextMetrics {
   readonly text: number;
   /** Hints, badges, counts. */
   readonly small: number;
-  /** A single list row, in px — the number `VirtualList` multiplies. */
+  /** A single list row, in px, the number `VirtualList` multiplies. */
   readonly rowHeight: number;
   /**
    * The command field, in px.
    *
    * Deliberately much larger than body text. The field is the one element the user is
-   * always looking at and always typing into, and at body size it reads as a *form* — a
-   * thing you fill in — rather than as a command line. Spotlight, Alfred, Raycast and
+   * always looking at and always typing into, and at body size it reads as a *form*, a
+   * thing you fill in, rather than as a command line. Spotlight, Alfred, Raycast and
    * Tinycast all set it far above their row text (Tinycast: 20 pt against a 13 pt row,
    * and it is one of only two hand-set sizes in its whole design system).
    *
@@ -56,11 +56,11 @@ export interface TextMetrics {
    * preference and a field that ignored it would be the one thing on screen that did.
    */
   readonly field: number;
-  /** The leading slot, in px — `--dibs-icon`, `text × ICON_RATIO`. */
+  /** The leading slot, in px: `--dibs-icon`, `text × ICON_RATIO`. */
   readonly icon: number;
-  /** A line glyph's drawn size in the slot, in px — `--dibs-icon-glyph`, `text × GLYPH_RATIO`. */
+  /** A line glyph's drawn size in the slot, in px: `--dibs-icon-glyph`, `text × GLYPH_RATIO`. */
   readonly glyph: number;
-  /** One step above body: a sheet's or a note's title, in px — `--dibs-text-lg`. */
+  /** One step above body: a sheet's or a note's title, in px: `--dibs-text-lg`. */
   readonly large: number;
 }
 
@@ -68,7 +68,7 @@ export interface TextMetrics {
  * Everything that follows from one text size.
  *
  * The row height is `text × 2.4`, rounded, floored at 36. The ratio comes from the
- * shipped pair: 13px text in a 44px row is 3.38, which is *loose* — that row was sized
+ * shipped pair: 13px text in a 44px row is 3.38, which is *loose*, that row was sized
  * for a two-line layout it never got. 2.4 keeps a comfortable 15px row at 36px and lets a
  * user who wants maximum density drop to 11px and get 36 rather than 26, which would be
  * too tight to click. The floor matters more than the ratio: a row under about 36px is
@@ -79,12 +79,12 @@ export function textMetrics(size: number): TextMetrics {
   return {
     text,
     // Two px down, not a ratio: at 11px a ratio would give 9px, which is below the size
-    // at which Inter's hinting keeps ⌘ and ⌥ legible — and those glyphs are most of what
+    // at which Inter's hinting keeps ⌘ and ⌥ legible, and those glyphs are most of what
     // the small text is *for*.
     small: Math.max(10, text - 2),
     rowHeight: Math.max(36, Math.round(text * 2.4)),
-    // ×1.35, so the shipped 15px default lands on 20px — the size every launcher worth
-    // copying uses for this field — and a user who raises the text size gets a field that
+    // ×1.35, so the shipped 15px default lands on 20px, the size every launcher worth
+    // copying uses for this field, and a user who raises the text size gets a field that
     // grows with it. Capped, because past about 28px the field starts to crowd the first
     // row on a 475px-tall panel, and the list is what the field is *for*.
     field: Math.min(28, Math.round(text * 1.35)),
@@ -112,7 +112,7 @@ export function clampTextSize(size: number): number {
  * cannot see it. Everything else in the CSS keeps reading `--dibs-text`, so no rule needs to
  * know this setting exists.
  *
- * **Every token `tokens.css` computes from `--dibs-text` is emitted here too** — the slot, its
+ * **Every token `tokens.css` computes from `--dibs-text` is emitted here too**: the slot, its
  * glyph and the title size (TKT-080). A custom property's `var()` is resolved where the
  * property is *declared* and inherited as a length, so `:root`'s
  * `--dibs-icon: calc(var(--dibs-text) * 1.6)` was resolved once against the 13px fallback, and

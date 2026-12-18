@@ -30,7 +30,7 @@ export interface SettingsStore {
   readonly errors: Readonly<Record<string, string>>;
   /**
    * Every value, schema defaults merged under the stored overrides. Exposed as
-   * data as well as through `value()` so callers can memoize on it — a lookup
+   * data as well as through `value()` so callers can memoize on it, a lookup
    * function alone has a stable identity and would silently go stale.
    */
   readonly values: Readonly<Record<string, unknown>>;
@@ -45,7 +45,7 @@ export interface SettingsStore {
  * Whatever a rejected `invoke` threw, as text worth showing a user.
  *
  * Tauri rejects a `Result<_, String>` command with the bare string, so in
- * practice this is the `thiserror` `Display` output — e.g.
+ * practice this is the `thiserror` `Display` output, e.g.
  * `clipboard.historySize: 5000000 is outside the allowed range 0..=1000000`.
  */
 export function errorMessage(err: unknown): string {
@@ -142,7 +142,7 @@ export function useSettingsStore(): SettingsStore {
     });
 
     // In turn with every other write of this webview (`settingsIpc.ts`): off the main thread, two
-    // writes in flight could land in either order — Ask AI on then off as off-then-on.
+    // writes in flight could land in either order: Ask AI on then off as off-then-on.
     void writeSettingInTurn(key, next).catch((err: unknown) => {
       setErrors((prev) => ({ ...prev, [key]: errorMessage(err) }));
     });

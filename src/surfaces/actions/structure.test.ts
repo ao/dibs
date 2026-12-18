@@ -25,7 +25,7 @@ describe('the views the paste verbs name', () => {
 
 describe('the formats', () => {
   it('are Rust’s six wire names, in Rust’s order', () => {
-    // `actions::structure::Format::ALL` and `as_str` — the preview sends these back.
+    // `actions::structure::Format::ALL` and `as_str`: the preview sends these back.
     expect(STRUCTURE_FORMATS.map((f) => f.format)).toEqual(['markdown', 'csv', 'tsv', 'json', 'jsonStrings', 'aligned']);
   });
 

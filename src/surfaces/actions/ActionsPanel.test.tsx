@@ -11,7 +11,7 @@ import type { ActionDescriptor, ActionResult, ActionTarget, Clip, StackApplied, 
 /**
  * Only `invoke` is stubbed. `onEvent` and `emitMock` come through from the real
  * module, so the panel subscribes to the same listener registry the browser
- * harness drives — the same arrangement the Ask surface's tests use.
+ * harness drives, the same arrangement the Ask surface's tests use.
  */
 vi.mock('../../ipc/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../ipc/client')>();
@@ -28,7 +28,7 @@ const ACTIONS: ActionDescriptor[] = [
 ];
 
 /**
- * Which modifier `CmdOrCtrl` resolves to in this environment — Command on the
+ * Which modifier `CmdOrCtrl` resolves to in this environment: Command on the
  * desktop, Control under jsdom, which reports no platform. Asked of the parser so
  * the assertions stay about the binding rather than about the test runner.
  */
@@ -65,7 +65,7 @@ interface Backend {
   clips: Clip[];
   /**
    * Verbs Rust's `applies_to` refuses for every clip here although their declared kinds accept
-   * it — the stricter predicate a descriptor cannot carry ("Sort lines" on a one-line clip).
+   * it, the stricter predicate a descriptor cannot carry ("Sort lines" on a one-line clip).
    */
   refuses: Set<string>;
   /** The format `structure_preview` answers with, when it is not the one asked for. */
@@ -104,7 +104,7 @@ beforeEach(() => {
       case 'get_settings':
         return { ...backend.settings } as never;
       case 'list_actions': {
-        // With a clip, the ranked path: only what applies to it, as `applies_to` decides — here
+        // With a clip, the ranked path: only what applies to it, as `applies_to` decides, here
         // the declared kinds, less whatever `refuses` says Rust would also turn down.
         if (args.clipId === undefined) return backend.actions as never;
         const refused = backend.failures.get('list_actions with a clip');
@@ -169,7 +169,7 @@ async function rows(): Promise<HTMLElement[]> {
   // No act() flush before the caller presses a key. One stood here because `List` and the panel
   // bound their `document` keydown listeners in `useEffect`, which React runs a task after the
   // commit `findBy*` resolves on, so a ↵ pressed straight after could find no listener and was
-  // dropped — under load, "sends the clip and the query" and "closes only when the action says
+  // dropped, under load, "sends the clip and the query" and "closes only when the action says
   // to" failed that way. Both bind in the commit now (`src/ui/List.tsx`, `ActionsPanel.tsx`), and
   // the MutationObserver tests here and in `List.test.tsx` hold it; a flush here would only hide
   // the race again if it came back.
@@ -209,7 +209,7 @@ describe('what the panel offers', () => {
   it('offers only what Rust says applies to this clip, not all its kinds would allow', async () => {
     // A descriptor carries the kinds a verb *prefers*, and `applies_to` is arbitrary Rust that
     // can be stricter. Narrowed by the kinds alone, the panel offered verbs Rust then refused
-    // when they were chosen — "Sort lines" on a one-line clip, "Base64 encode" on an image.
+    // when they were chosen: "Sort lines" on a one-line clip, "Base64 encode" on an image.
     backend.refuses.add('json.pretty');
     renderPanel();
     const options = await rows();
@@ -238,7 +238,7 @@ describe('what the panel offers', () => {
     await user.type(screen.getByRole('textbox', { name: 'Search actions' }), 'pretty');
 
     const options = await rows();
-    // Two: the match, and Ask AI — which a query cannot filter out, because the
+    // Two: the match, and Ask AI, which a query cannot filter out, because the
     // query is its argument. SHA-256 is gone, having matched nothing.
     expect(options).toHaveLength(2);
     expect(options[0]).toHaveTextContent('Pretty-print JSON');
@@ -277,7 +277,7 @@ describe('what the panel offers', () => {
 });
 
 describe('a shortcut running on the clip', () => {
-  it('says it is running and that ⌘. stops it — and ⌘. does', async () => {
+  it('says it is running and that ⌘. stops it, and ⌘. does', async () => {
     // A run on a clip has no card of its own, and can take two minutes: its Stop is ⌘., here.
     backend.actions = [makeAction({ id: 'shortcut.6BD27B46-3F85-4A42-B8B1-04781446C6A7', title: 'Run “Translate” on this clip', kind: 'clip' })];
     let finish: () => void = () => {};
@@ -296,7 +296,7 @@ describe('a shortcut running on the clip', () => {
     await waitFor(() => expect(running()).toBeNull());
   });
 
-  it('refused because four already run on clips, the refusal names ⌘. — and ⌘. here stops them and says which', async () => {
+  it('refused because four already run on clips, the refusal names ⌘. and ⌘. here stops them and says which', async () => {
     // Rust's TooMany says "or ⌘. stops them", and the toast is drawn here. The panel's ⌘. waited
     // on a run of its own, which a refused run never was, and the window's keys are off under the
     // overlay: ⌘. did nothing where the sentence told the user to press it.
@@ -375,8 +375,8 @@ describe('running an action', () => {
     const user = userEvent.setup();
     backend.result = { type: 'toast', message: 'Asked.', variant: 'info' };
     renderPanel({ type: 'none' });
-    // No clip and nothing typed means no candidates at all — this fixture has no
-    // global actions — so wait for the noun chip rather than for a list.
+    // No clip and nothing typed means no candidates at all, this fixture has no
+    // global actions, so wait for the noun chip rather than for a list.
     await screen.findByText('No clip');
 
     await user.type(screen.getByRole('textbox', { name: 'Search actions' }), 'why is the sky blue');
@@ -563,7 +563,7 @@ describe('Escape', () => {
  *
  * The panel used to get this wrong in both directions at once: `List` claimed ↑ ↓ ↵ with
  * no test at all, and the panel's own keymap began `if (event.isComposing) return`, which
- * is the blanket guard `isImeKeystroke` exists to replace — so mid-composition it dropped
+ * is the blanket guard `isImeKeystroke` exists to replace, so mid-composition it dropped
  * ⌘⇧V, ⌥⌘V and ⌘K, and a chord rebound to a ⌥ dead key typed its glyph into the filter.
  * The rule has three faces, and they are kept in one block because they are one rule.
  */
@@ -611,7 +611,7 @@ describe('a composition in the filter field', () => {
     // Its own keyCode (86, V), not 229: the input method is not handed a ⌘ chord, so WebKit
     // leaves the code alone while still reporting the open composition. It matters here
     // because jsdom makes `primary` ⌃ (AGENTS.md §2), and a ⌃ chord stamped 229 is one the
-    // input method took — so `COMPOSING` would make this a test about the runner.
+    // input method took, so `COMPOSING` would make this a test about the runner.
     press({ code: 'KeyV', ...primary({ shiftKey: true }), isComposing: true, keyCode: 86 });
 
     await waitFor(() => expect(callsTo('stack_drain_next')).toHaveLength(1));
@@ -640,7 +640,7 @@ describe('a composition in the filter field', () => {
     await waitFor(() => expect(callsTo('stack_mark')).toEqual([{ clipId: 'c-json' }]));
     // `false` is `preventDefault`: the key is the binding's and nothing else acts on it.
     // That is all it claims. It does NOT keep the `˜` out of the filter in WKWebView, which
-    // hands the key to the input method before dispatching this keydown — the accent is
+    // hands the key to the input method before dispatching this keydown, the accent is
     // already marked text when the binding runs, and WebKit's own comment is *"preventing
     // default handling of keydown and keypress events has no effect on IM input"*. The
     // glyph left behind is a documented gap (`isImeKeystroke`), not something this holds.
@@ -649,7 +649,7 @@ describe('a composition in the filter field', () => {
 
   it('cancels the composition on a bare ⎋, and closes the panel on a modified one', async () => {
     // The precedence `TKT-063` #4 asks to be stated: bare ⎋ (and ⇧⎋, since ⇧ is part of
-    // composing) dismisses the candidate window — a composition that cannot be cancelled
+    // composing) dismisses the candidate window, a composition that cannot be cancelled
     // is the worse outcome, and the panel is one more ⎋ away. ⌥⎋ and ⌘⎋ are always the
     // app's (⌃⎋ too, unless the input method claims it), so a panel is never impossible to
     // close.
@@ -782,7 +782,7 @@ describe('an application as the noun', () => {
   });
 
   it('names the application it is about', async () => {
-    // Verb-object needs the object visible — the more so when one of the verbs is
+    // Verb-object needs the object visible, the more so when one of the verbs is
     // "Move to Trash".
     renderPanel(SAFARI);
     expect(await screen.findByText('Application')).toBeInTheDocument();
@@ -846,7 +846,7 @@ describe('an application as the noun', () => {
 
   it('disarms when the cursor moves to another verb', async () => {
     // An armed confirmation that survived a change of selection would apply to whatever
-    // row the cursor landed on — the one failure a confirmation exists to prevent.
+    // row the cursor landed on, the one failure a confirmation exists to prevent.
     renderPanel(SAFARI);
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: 'Search actions' }), 'a');
@@ -868,7 +868,7 @@ describe('an application as the noun', () => {
   /**
    * `TKT-063` #5: two ↵ that belong to an input method cannot arm *and* answer the
    * confirmation. Both presses of the confirmation are ↵, and ↵ is what accepts a
-   * candidate — so a user filtering the verbs in their own language who accepted two
+   * candidate, so a user filtering the verbs in their own language who accepted two
    * candidates in a row used to move an application to the Trash.
    *
    * Asserted on `run_action`, not on the keymap, so it holds whichever guard is what
@@ -879,7 +879,7 @@ describe('an application as the noun', () => {
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: 'Search actions' }), 'trash');
 
-    // Both shapes the accepting ↵ arrives in: mid-composition, and WebKit's — after
+    // Both shapes the accepting ↵ arrives in: mid-composition, and WebKit's, after
     // `compositionend`, with only `keyCode` 229 to say the input method took it.
     press({ key: 'Enter', isComposing: true, keyCode: 229 });
     press({ key: 'Enter', isComposing: false, keyCode: 229 });
@@ -928,7 +928,7 @@ describe('a verb that sends you somewhere else', () => {
   it('closes the window, not just the overlay', async () => {
     // Reported as "Reveal in Finder... did nothing". Two bugs met: Finder was asked to
     // select the bundle without being activated, *and* `close` only unmounted this
-    // overlay — leaving an always-on-top panel over the Finder window that had just
+    // overlay, leaving an always-on-top panel over the Finder window that had just
     // opened behind it. `onClose` alone is not what `ActionResult::Close` means.
     const onClose = vi.fn();
     const onHide = vi.fn();
@@ -958,7 +958,7 @@ describe('a verb that sends you somewhere else', () => {
   });
 
   it('does not hide the window for a verb that produced a toast', async () => {
-    // `app.info` reports a size and stays put — hiding the window would take the answer
+    // `app.info` reports a size and stays put, hiding the window would take the answer
     // away with it.
     backend.actions = [
       ...ACTIONS,
@@ -1008,7 +1008,7 @@ describe('paste table as…', () => {
     expect(onReveal).not.toHaveBeenCalled();
   });
 
-  it('pastes the format on screen with ↵ — by clip id, never by text — and closes', async () => {
+  it('pastes the format on screen with ↵, by clip id, never by text, and closes', async () => {
     const { onClose } = renderPanel(SHEET);
     await openPreview();
 
@@ -1026,7 +1026,7 @@ describe('paste table as…', () => {
     // arrive, which is where `findByText` looks too. React yields after every commit (to let the
     // page paint) and runs that commit's passive effects in a later task, so a keydown listener
     // re-bound in `useEffect` is still the "Converting…" render's when the table is already on
-    // screen — `shown === null`, and the ↵ is dropped without a word. That is the flake the test
+    // screen: `shown === null`, and the ↵ is dropped without a word. That is the flake the test
     // above showed under load, where the ↵ that followed `findByText` sometimes beat the effect.
     const { onClose } = renderPanel(SHEET);
     await openPreview();

@@ -1,5 +1,5 @@
 /**
- * ⌘↵ — ask the field's question, from any row (`useFieldAsk`, `ClipboardSurface`'s mixed keymap).
+ * ⌘↵, ask the field's question, from any row (`useFieldAsk`, `ClipboardSurface`'s mixed keymap).
  *
  * Its own module, so Settings can refuse a hotkey recorded onto it with the matcher the panel uses
  * (`fixedChords.ts`) without importing the field's whole Ask machinery.

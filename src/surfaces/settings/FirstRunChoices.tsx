@@ -1,18 +1,18 @@
 /**
- * "Turn on what you use" — the card at the top of the Tour (spec 0.5.0 §6 item 5): the clipboard,
+ * "Turn on what you use", the card at the top of the Tour (spec 0.5.0 §6 item 5): the clipboard,
  * which is always on, then one switch for each thing a first run is offered (`firstRun.ts`).
  *
- * Each switch is the schema's own row (`SettingRow`) — its label, its tooltip shown outright, and
- * the backend's refusal on the row it is about — so the card and Settings › General cannot say
+ * Each switch is the schema's own row (`SettingRow`), its label, its tooltip shown outright, and
+ * the backend's refusal on the row it is about, so the card and Settings › General cannot say
  * different things. Every value is read from `values` during render, and the card has no effect
  * and no listener: it writes only when a switch is pressed, through `onChoose`, whose key is a
- * [`FirstRunKey`] — the Tour still cannot be handed its own flag (`TourPane.tsx`'s NOTE).
+ * [`FirstRunKey`], the Tour still cannot be handed its own flag (`TourPane.tsx`'s NOTE).
  *
  * Under Ask AI, how Apple's on-device model stands on this Mac (`OnDeviceReadView`): Dibs
  * turns Ask on by itself where that model answers (`ai::on_device`, the owner's decision of
  * 2026-10-28), so the switch can read on before anyone pressed it, and the panel says why. Then
- * what Ask keeps — its conversations, on this Mac, unless `ai.keepConversationHistory` is off
- * (`askKeepsLine`) — since the card names what Dibs keeps.
+ * what Ask keeps, its conversations, on this Mac, unless `ai.keepConversationHistory` is off
+ * (`askKeepsLine`), since the card names what Dibs keeps.
  *
  * The state is the Tour's read, not one of the card's own (`onDevice`): the Tour holds the card,
  * and everything under it, until that read has answered (`OnDeviceHold`, after-0.5.1 item 8), so
@@ -41,7 +41,7 @@ export function FirstRunChoices({
   onChoose,
   onDevice,
 }: FirstRunChoicesProps & {
-  /** How Apple's on-device model stands, as the Tour read it — drawn under Ask AI's switch. */
+  /** How Apple's on-device model stands, as the Tour read it, drawn under Ask AI's switch. */
   readonly onDevice: OnDeviceRead;
 }) {
   const clipboard = clipboardLine(values, defs);

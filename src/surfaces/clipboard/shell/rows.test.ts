@@ -63,7 +63,7 @@ describe('buildShellSections', () => {
   });
 
   it('expands an alias followed by arguments, found by the first word alone', () => {
-    // The history is searched by the whole text — `gs -s` — which no alias matches.
+    // The history is searched by the whole text, `gs -s`, which no alias matches.
     const sections = buildShellSections({
       ...base,
       input: parseShellInput('gs -s'),
@@ -73,7 +73,7 @@ describe('buildShellSections', () => {
     expect(flattenShell(sections)[0]).toMatchObject({ kind: 'run', command: 'git status -s', alias: 'gs' });
   });
 
-  it('lists a run of this session once — as its block, not again from the history', () => {
+  it('lists a run of this session once, as its block, not again from the history', () => {
     const runs = applyEvent(
       [],
       {
@@ -92,8 +92,8 @@ describe('buildShellSections', () => {
   });
 
   // S-PRIV fix round 4, ruling 3 (AGENTS.md §1.1): Rust refuses ⌘↵ on a run given a clip Ask never
-  // reads, so the panel must know which rows those are — a live run from what `ShellStarted` says,
-  // a history row from its last run's `stdinKind` — and nothing else is one.
+  // reads, so the panel must know which rows those are, a live run from what `ShellStarted` says,
+  // a history row from its last run's `stdinKind`, and nothing else is one.
   it('knows a run Rust never asks about, live or from the history, and no other', () => {
     const verdict: ShellVerdict = { risk: 'normal', reasons: [], interactive: null, multiline: false, hiddenChars: 0, needsConfirmation: false };
     const live = (keptFromAi: boolean) =>

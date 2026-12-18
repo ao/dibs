@@ -1,6 +1,6 @@
 /**
- * How a snippet row looks: `;name`, then its first line — none for a hidden one, whose text never
- * reaches the webview (census row S1) — and, for `;name text`, what fills its question.
+ * How a snippet row looks: `;name`, then its first line, none for a hidden one, whose text never
+ * reaches the webview (census row S1), and, for `;name text`, what fills its question.
  */
 import type { SnippetRowData } from './sections';
 import './snippets.css';

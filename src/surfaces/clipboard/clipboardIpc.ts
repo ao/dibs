@@ -2,14 +2,14 @@
  * The clipboard panel's clip-scoped calls into the core.
  *
  * Same shape and the same reasons as `actions/actionsIpc.ts`: everything goes
- * through `src/ipc/client`'s `invoke` (never `@tauri-apps/api` — enforced by
+ * through `src/ipc/client`'s `invoke` (never `@tauri-apps/api`, enforced by
  * `cargo test --test architecture`), and a command the running binary has never
  * heard of degrades to a message a human can read rather than to a crash.
  *
  * ## Why this file exists at all
  *
  * `toggle_pin` and `delete_clip` were called by this surface from day one, and
- * neither was in `lib.rs`'s `generate_handler!` — so on the native app every pin
+ * neither was in `lib.rs`'s `generate_handler!`, so on the native app every pin
  * rejected with Tauri's "not found", which is exactly the user's "i can't
  * favourite items". Both are real in `src/ipc/mock.ts`, the `dev:web` harness,
  * which is why it was invisible during development. Having one module own the
@@ -21,7 +21,7 @@
  * `clip_id` parameter is `clipId` on the wire. The landed commands
  * (`src-tauri/src/ipc/commands.rs`) take `clip_id`; `src/ipc/mock.ts` still reads
  * `args.id`; and `paste_clip` genuinely takes `id`. Rather than pick one and
- * break the other, `clipRef` sends both keys — serde ignores the field a command
+ * break the other, `clipRef` sends both keys, serde ignores the field a command
  * does not declare, so one payload satisfies every one of them. It is two
  * characters of redundancy that keeps the browser harness and the native app on
  * the same code path; see the stream report for the one-line `mock.ts` change
@@ -36,11 +36,11 @@ import type { ClipSort, SearchMode } from './search';
 export { errorMessage };
 
 /**
- * The edits to a clip row — pin, name, hide — in turn (`inTurn.ts`; final hunt 040 #3).
+ * The edits to a clip row, pin, name, hide, in turn (`inTurn.ts`; final hunt 040 #3).
  *
  * The three run off the main thread since 0.4.0, where two in flight finish in either order. They
  * are one family, not three, because they are not independent: naming pins and hiding pins
- * (`store::clips::set_label`, `set_secret`), so ⌥P then a name could land as name-then-unpin — a
+ * (`store::clips::set_label`, `set_secret`), so ⌥P then a name could land as name-then-unpin, a
  * named clip the next copies evict. Each waits for the one before it to answer, answered or
  * refused; the toggle itself is one statement in Rust (`clips::toggle_pinned`).
  */
@@ -51,12 +51,12 @@ const clipEdits = commandQueue();
  *
  * **The mode is an argument, and a required one.** `list_clips` used to take only
  * `query` and `limit` and read `clipboard.searchMode` off the settings store on the
- * Rust side, so the request did not describe itself — and the two sides could
+ * Rust side, so the request did not describe itself, and the two sides could
  * disagree about which mode a query had been run in. That is not theoretical: the
  * in-panel mode chip writes the setting through `useSettings.setSetting`, which is
  * optimistic and fire-and-forget. Local state flips immediately, `useClips`
  * refetches 60 ms later, and if the write had not committed the backend answered in
- * the **old** mode — after which Rust's `settings:changed` carried a value the
+ * the **old** mode, after which Rust's `settings:changed` carried a value the
  * renderer already held, so no state changed and nothing refetched again. The user
  * was left on stale results with no further event coming.
  *
@@ -92,7 +92,7 @@ function clipRef(id: string): Record<string, unknown> {
  * second, differently-shaped write, so the patterns are deliberately narrow:
  * Tauri's own wording for an unregistered command, the capability denial, and the
  * `unhandled command '…'` that both `src/ipc/mock.ts` and `clipboard/testing.ts`
- * throw. A bare "not found" is *not* enough — a store may legitimately report
+ * throw. A bare "not found" is *not* enough, a store may legitimately report
  * that a row was not found, and that must not trigger a retry.
  */
 const MISSING_COMMAND = [
@@ -108,7 +108,7 @@ export function isMissingCommand(err: unknown): boolean {
 }
 
 /**
- * The pin each clip's pin edits still with Rust ask for — so a second ⌥P while the first is in
+ * The pin each clip's pin edits still with Rust ask for, so a second ⌥P while the first is in
  * flight asks for the other state, as a toggle does, rather than for the opposite of a ★ the row
  * has not redrawn yet.
  */
@@ -120,11 +120,11 @@ const pinWanted = new Map<string, boolean>();
  * Sends the state meant (`toggle_pin`'s `pinned`; `clips::pin_to`), worked out here: the other
  * one from the last pin edit still in flight for this clip, else from the clip as drawn. Not a
  * flip, since the UI re-check (#9): a press repeated because the first "may still finish"
- * (`inTurn.ts`) is the same request again, which lands as one pin — a flip sent twice was a pin
+ * (`inTurn.ts`) is the same request again, which lands as one pin, a flip sent twice was a pin
  * and an unpin. Two quick presses are still a pin and an unpin. The returned clip is the one Rust
  * left, so the row, the ★ and the toast show what happened rather than what was asked for.
  *
- * Rejects with the backend's real message when the write itself failed — spec
+ * Rejects with the backend's real message when the write itself failed, spec
  * §10: a clipboard manager that fails quietly is indistinguishable from one that
  * is not running, and this is the failure the user actually hit.
  */
@@ -168,7 +168,7 @@ export function setClipLabel(id: string, label: string | null): Promise<Clip> {
  * same bug as a lost pin arriving through a new door. The resolved clip carries it.
  *
  * The boolean is explicit rather than a toggle, so a list one event behind cannot flip a
- * clip the wrong way — the caller can see which state the row is in and says so.
+ * clip the wrong way, the caller can see which state the row is in and says so.
  */
 export function setClipSecret(id: string, secret: boolean): Promise<Clip> {
   return clipEdits(() => invoke<Clip>('set_clip_secret', { ...clipRef(id), secret }));
@@ -177,8 +177,8 @@ export function setClipSecret(id: string, secret: boolean): Promise<Clip> {
 /**
  * Put text on the system clipboard.
  *
- * What ↵ does on the calculator's answer row: there is no clip to paste — the result has
- * never been on the pasteboard — so "copy" is the only honest verb.
+ * What ↵ does on the calculator's answer row: there is no clip to paste, the result has
+ * never been on the pasteboard, so "copy" is the only honest verb.
  *
  * Its own wrapper rather than a call into `ask/askIpc`'s `copyToClipboard`, which routes
  * through Ask's dev backend and carries a `navigator.clipboard` fallback for the browser
@@ -190,7 +190,7 @@ export function copyText(text: string): Promise<void> {
 }
 
 /**
- * Delete one clip — ⌥⌫.
+ * Delete one clip: ⌥⌫.
  *
  * Resolves to what the store did, because what the toast may promise depends on it: an
  * ordinary clip is held for `keepDays` and ⌘Z puts it back, a hidden one is erased at once
@@ -211,7 +211,7 @@ export function deleteClip(id: string, hiddenConfirmed = false): Promise<DeleteO
 }
 
 /**
- * Put back the most recent delete or clear — ⌘Z — as far as the history's limits have room.
+ * Put back the most recent delete or clear, ⌘Z, as far as the history's limits have room.
  *
  * Resolves to the restored clips (empty when there is nothing in the window), so the panel can
  * put the rows back in place without refetching, and to how many of that batch stayed deleted
@@ -226,16 +226,16 @@ export function undoDelete(): Promise<UndoOutcome> {
 let sharedRead: Promise<DeletedItems> | null = null;
 
 /**
- * How much the delete window holds — for the footer's ⌘Z hint, and for what ⌘Z in `@boards` and
+ * How much the delete window holds, for the footer's ⌘Z hint, and for what ⌘Z in `@boards` and
  * `;` reaches.
  *
  * **Reads asked in the same task share one.** Each sums the cost of every clip the window holds
  * under the store's lock (`trash::held`; `cost` is the clips row's last column, so each held row
  * is read to its end), and after a Clear of a long history that is all of it. A show asked three
- * times at once — the footer, the boards and the snippets each hear `surface:shown`, and Tauri
+ * times at once, the footer, the boards and the snippets each hear `surface:shown`, and Tauri
  * calls a webview's listeners of one event in one script. The read is sent a microtask later, once
- * the code that asked has run, and the share ends there: a read asked after that — after a delete
- * or a ⌘Z has answered — is a read of its own.
+ * the code that asked has run, and the share ends there: a read asked after that, after a delete
+ * or a ⌘Z has answered, is a read of its own.
  */
 export function deletedItems(): Promise<DeletedItems> {
   if (sharedRead !== null) return sharedRead;

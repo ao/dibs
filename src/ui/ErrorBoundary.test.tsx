@@ -6,7 +6,7 @@ import { Crashed, ErrorBoundary, WindowFallback } from './ErrorBoundary';
 
 vi.mock('../ipc/client', () => ({ invoke: vi.fn(async () => undefined) }));
 
-/** Throws while `broken.now` is set — the shape of a part that hits a bad value and then recovers. */
+/** Throws while `broken.now` is set, the shape of a part that hits a bad value and then recovers. */
 const broken = { now: false };
 function Fragile({ label = 'drawn' }: { label?: string }) {
   if (broken.now) throw new Error('cannot read properties of undefined');
@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe('ErrorBoundary', () => {
-  it('draws the fallback, with the error’s own words, where the part failed — and nothing else goes', () => {
+  it('draws the fallback, with the error’s own words, where the part failed, and nothing else goes', () => {
     broken.now = true;
     render(
       <main>
@@ -57,7 +57,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('drawn')).toBeInTheDocument();
   });
 
-  it('tries again by itself when its reset key moves — an answer that tripped it half-streamed', () => {
+  it('tries again by itself when its reset key moves, an answer that tripped it half-streamed', () => {
     function Streaming() {
       const [text, setText] = useState('half');
       return (
@@ -88,7 +88,7 @@ describe('ErrorBoundary', () => {
 
 describe('WindowFallback', () => {
   /**
-   * Without a root boundary, any render error unmounted the whole window — a blank
+   * Without a root boundary, any render error unmounted the whole window, a blank
    * always-on-top panel, deaf to ⎋. What is left when every inner boundary missed has to say
    * so, offer a reload, and still hide on ⎋.
    */

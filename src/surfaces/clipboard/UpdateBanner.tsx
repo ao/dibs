@@ -1,12 +1,12 @@
 /**
- * "Dibs 0.2.0 is available — Restart to update."
+ * "Dibs 0.2.0 is available: Restart to update."
  *
  * Non-modal and in the user's hands: it sits in the hub's banner stack, under the ones that
  * describe something already broken, and it never moves focus or blocks a keystroke. "Later"
  * hides it for this version until the next launch.
  *
- * What it will **not** do is appear for a failed automatic check. Today every check fails —
- * the releases repository does not exist yet, so the server answers 404 — and a banner for
+ * What it will **not** do is appear for a failed automatic check. Today every check fails,
+ * the releases repository does not exist yet, so the server answers 404, and a banner for
  * that would greet every tester on every launch with an error they cannot fix. That is the
  * error storm this feature was asked not to produce; `bannerFor` returns `null` for it, and
  * the failure is one line in About instead.
@@ -40,7 +40,7 @@ export function UpdateBanner() {
           // with no gap is the defect class AboutPanel's tests were written against.
           <span key={action}>
             {' '}
-            {/* Disabled, not hidden, while a check runs — the text says why — so the button
+            {/* Disabled, not hidden, while a check runs, the text says why, so the button
                 neither does nothing when pressed nor jumps away (`BannerModel.disabled`). */}
             <button
               type="button"

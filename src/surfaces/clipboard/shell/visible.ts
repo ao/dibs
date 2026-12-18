@@ -1,5 +1,5 @@
 /**
- * A command drawn so that every character in it can be seen — safety rule 1, "nothing runs
+ * A command drawn so that every character in it can be seen, safety rule 1, "nothing runs
  * without ↵ on a fully visible command".
  *
  * A one-line field hides a second line, and a pasted line can carry characters that change what
@@ -9,7 +9,7 @@
  * each of those is a mark the user can see, named in its tooltip.
  *
  * The set is the one Rust counts (`shell::classify::is_hidden`), so the number the preview says
- * and the marks it draws agree — `visible.test.ts` holds them to the same examples.
+ * and the marks it draws agree: `visible.test.ts` holds them to the same examples.
  *
  * **Padding shows too.** Forty spaces push the rest of a line past the edge of a field; a run of
  * [`BLANK_RUN`] or more blanks after the first word is drawn as one mark saying how many
@@ -142,7 +142,7 @@ export function visibleSegments(command: string): VisibleSegment[] {
   return out;
 }
 
-/** How long the command is and how many lines it has — said beside it, so nothing hides past its end. */
+/** How long the command is and how many lines it has, said beside it, so nothing hides past its end. */
 export function commandFacts(command: string): { readonly characters: number; readonly lines: number; readonly text: string } {
   const characters = [...command].length;
   const lines = command === '' ? 1 : command.replace(/\n$/, '').split('\n').length;
@@ -150,14 +150,14 @@ export function commandFacts(command: string): { readonly characters: number; re
   return { characters, lines, text };
 }
 
-/** How many characters in `command` would not show — the same count as `ShellVerdict.hiddenChars`. */
+/** How many characters in `command` would not show, the same count as `ShellVerdict.hiddenChars`. */
 export function hiddenCount(command: string): number {
   let n = 0;
   for (const ch of command) if (isHidden(ch.codePointAt(0) ?? 0)) n += 1;
   return n;
 }
 
-/** The command on one line, every hidden character spelled — for a row title or a tooltip. */
+/** The command on one line, every hidden character spelled, for a row title or a tooltip. */
 export function visibleOneLine(command: string): string {
   return visibleSegments(command)
     .map((s) => {

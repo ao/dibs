@@ -3,7 +3,7 @@
  *
  * Under Tauri this forwards to the real IPC; in a plain browser (`npm run
  * dev:web`) it forwards to the mock in `./mock`. Components must never import
- * `@tauri-apps/api` directly — that is what makes the dev harness possible,
+ * `@tauri-apps/api` directly, that is what makes the dev harness possible,
  * and it is what lets every UI stream work before any native code exists, no
  * Rust build, no macOS permissions, no native code at all.
  */
@@ -14,7 +14,7 @@
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 /**
- * The mock — and therefore the 999 fixture clips it imports — must never reach
+ * The mock, and therefore the 999 fixture clips it imports, must never reach
  * a production bundle.
  *
  * `import.meta.env.DEV` is statically replaced at build time, so this whole
@@ -66,7 +66,7 @@ export async function onEvent(name: string, handler: Handler): Promise<() => voi
 /**
  * Dev/test escape hatch: fire an event at the mock listeners, so dev tooling
  * and tests can simulate backend pushes (`clip:added`, `settings:changed`,
- * ...) without a real backend. A no-op under Tauri — real events only ever
+ * ...) without a real backend. A no-op under Tauri, real events only ever
  * come from the backend there, and there is no mock listener set to drive.
  */
 export function emitMock(name: string, payload: unknown): void {

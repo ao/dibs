@@ -1,5 +1,5 @@
 /**
- * The one-key verbs — ⌘⇧R rewrite, ⌘⇧S summarise, ⌘⇧T translate — as claims without a DOM: which
+ * The one-key verbs, ⌘⇧R rewrite, ⌘⇧S summarise, ⌘⇧T translate, as claims without a DOM: which
  * keystroke is which verb, and what each works on. The rules are `aiVerbs.ts`'s module comment.
  */
 import { describe, expect, it } from 'vitest';
@@ -85,7 +85,7 @@ describe('verbChord', () => {
   });
 });
 
-describe('verbTarget — what the verb works on', () => {
+describe('verbTarget: what the verb works on', () => {
   it('takes the row under the cursor when it has text', () => {
     expect(verbTarget('rewrite', clip('a paragraph'), '')).toEqual({
       source: { kind: 'clip', id: 'c1' },

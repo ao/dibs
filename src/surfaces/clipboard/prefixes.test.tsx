@@ -1,6 +1,6 @@
 /**
  * The one field without tabs (design G8): the scope chip, the hint line, ⌘1–⌘5 as toggles, the
- * prefixes, the escapes, and the empty scope — as the panel draws them.
+ * prefixes, the escapes, and the empty scope, as the panel draws them.
  *
  * `prefix.test.ts` holds the router's corpora; this file holds what the surface does with them:
  * which chip is on, what the list shows, and what each key does to the chip.
@@ -164,7 +164,7 @@ describe('⌘1–⌘5', () => {
 });
 
 describe('`@word`', () => {
-  it('makes the chip ⌘4 makes — the same state', async () => {
+  it('makes the chip ⌘4 makes, the same state', async () => {
     const user = await renderHub();
     await user.type(field(), '@notes ');
     expect(chip()).toBe('Notes');
@@ -202,7 +202,7 @@ describe('`@word`', () => {
     expect(chip()).toBe('Dibs');
   });
 
-  it('is never made by a paste — `@notes ` pasted is a search', async () => {
+  it('is never made by a paste: `@notes ` pasted is a search', async () => {
     await renderHub();
     paste('@notes ');
     expect(chip()).toBeNull();
@@ -227,7 +227,7 @@ describe('`>`', () => {
     await waitFor(() => expect(rowTitles()[0]).toContain('Quit Dibs'));
   });
 
-  it('falls through to the normal results when no command matches — never a dead end', async () => {
+  it('falls through to the normal results when no command matches, never a dead end', async () => {
     const user = await renderHub();
     await user.type(field(), '>zebras');
     await waitFor(() => expect(screen.getByText(/Nothing in Dibs for 'zebras'/)).toBeInTheDocument());
@@ -267,7 +267,7 @@ describe('`?`', () => {
   it('keeps the row a ↓ reached when the list is rebuilt in the same render', async () => {
     // The test above, made certain. It failed now and then under load with the field '' after
     // ↓↓↵: the second ↓ put the cursor on `=`, and a source landing in the same render (here, a
-    // clip changed elsewhere) rebuilt the rows — so the follow (`cursor.ts`) read the mark of
+    // clip changed elsewhere) rebuilt the rows, so the follow (`cursor.ts`) read the mark of
     // the commit before the ↓, followed the row the cursor had left, and ↵ opened "Run a
     // command" instead. A trace on EC2 showed every key reach the current keymap; the cursor was
     // moved back one row by a commit no key made.
@@ -303,9 +303,9 @@ describe('`?`', () => {
     expect(screen.queryByRole('region', { name: 'Keys on a row' })).toBeNull();
   });
 
-  it('names the keys of a board and of `;` — back, the board before or after, ⇥ — and which board keys work only under @boards (final #14)', async () => {
+  it('names the keys of a board and of `;`, back, the board before or after, ⇥, and which board keys work only under @boards (final #14)', async () => {
     // Final hunt 040 #14: the sheet listed a board row's ⌥R ⌥⌫ ⌥⌘↑ ⌥⌘↓ as if they worked wherever a
-    // board row is — they answer only under the @boards chip — and named none of the keys every row
+    // board row is, they answer only under the @boards chip, and named none of the keys every row
     // of an open board shares, nor `;`'s ⇥.
     const user = await renderHub();
     await user.type(field(), '?');
@@ -366,7 +366,7 @@ describe('`=`, `/` and `~`', () => {
     expect(screen.getAllByText(/↵ shows it in Finder/)).toHaveLength(2);
   });
 
-  it('reveals what would run, on ↵ — never opens it — and ⌘R reveals anything', async () => {
+  it('reveals what would run, on ↵, never opens it, and ⌘R reveals anything', async () => {
     fake.files.hits = FILES;
     const user = await renderHub();
     await user.type(field(), '~/');
@@ -435,7 +435,7 @@ describe('the chip’s keys', () => {
 });
 
 describe('an empty scope', () => {
-  it('says what was not found and how to search everything — and ↵ does it', async () => {
+  it('says what was not found and how to search everything, and ↵ does it', async () => {
     const user = await renderHub();
     await user.keyboard('{Meta>}4{/Meta}');
     await user.type(field(), 'zebras');

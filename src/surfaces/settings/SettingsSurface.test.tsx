@@ -2,7 +2,7 @@
  * The surface, driven by the real schema fixture and a stubbed IPC boundary.
  *
  * The stub is the boundary (`src/ipc/client`), not the mock backend, so a test
- * can make `set_setting` reject exactly the way the Rust validator does — which
+ * can make `set_setting` reject exactly the way the Rust validator does, which
  * is the only way to prove the error lands next to the control instead of in a
  * toast, or nowhere.
  */
@@ -97,7 +97,7 @@ beforeEach(() => {
       // Ask's provider list reads the catalogue once Ask AI is on (`AiProviders`).
       case 'list_ai_providers':
         return Promise.resolve(PROVIDERS);
-      // How Apple's on-device model stands — read with Ask off too, and never refused by Rust.
+      // How Apple's on-device model stands, read with Ask off too, and never refused by Rust.
       case 'ask_on_device_status':
         return onDeviceAnswer();
       // The apps on this Mac, for the two lists of bundle ids (`AppListEditor`), and their icons.
@@ -114,7 +114,7 @@ beforeEach(() => {
 /**
  * Render, wait for the schema, and land on a section of preferences.
  *
- * The sidebar now leads with Tour and Permissions — neither is a list of settings, and
+ * The sidebar now leads with Tour and Permissions, neither is a list of settings, and
  * on a first run they matter more than any preference does. So the tests below, which
  * are about *preferences*, ask for `General` explicitly rather than relying on whatever
  * happens to be first. `initialPane` is the same door Rust uses.
@@ -146,7 +146,7 @@ describe('sections', () => {
 
     // Tour and Permissions lead, and neither comes from the schema: one is a sequence of
     // things to try and the other is a live report about the OS. On a first run they
-    // matter more than any preference — see `panes.ts`.
+    // matter more than any preference, see `panes.ts`.
     expect(names.slice(0, 2)).toEqual(['Tour', 'Permissions']);
 
     const schemaTabs = names.slice(2);
@@ -218,7 +218,7 @@ describe('the first-run card in the Tour', () => {
 
 /**
  * Hold Apple's model's state back until the returned release, as a first read that answers after
- * the screen is up does — the moment after-0.5.1 item 8 is about.
+ * the screen is up does, the moment after-0.5.1 item 8 is about.
  */
 function holdOnDevice(): () => Promise<void> {
   let release = () => {};
@@ -246,8 +246,8 @@ async function settingsAnswered() {
 }
 
 describe('Apple’s model’s state arrives without moving a control (after-0.5.1 item 8)', () => {
-  // Item 8 was Ask's off card: drawn when the settings answered, with the model's state — about
-  // 120 px of it — put in above "Turn on Ask AI" when `ask_on_device_status` answered a moment
+  // Item 8 was Ask's off card: drawn when the settings answered, with the model's state, about
+  // 120 px of it, put in above "Turn on Ask AI" when `ask_on_device_status` answered a moment
   // later, so the switch moved under a pointer on its way to it. Its fix named two more screens
   // with the same jump, which these hold to the same claim: every control is drawn with what will
   // be above it already there, so the text above it is the same in every frame that draws it.
@@ -275,7 +275,7 @@ describe('Apple’s model’s state arrives without moving a control (after-0.5.
     });
 
     const places = placesOf(frames);
-    // Every control was drawn, once the state was in — none is missing from the claim.
+    // Every control was drawn, once the state was in, none is missing from the claim.
     expect([...places.keys()]).toHaveLength(controls.length);
     for (const [control, above] of places) expect(above, `${control} moved`).toHaveLength(1);
     // And the state is above the switches after Ask AI from the first frame that draws them.
@@ -294,7 +294,7 @@ describe('Apple’s model’s state arrives without moving a control (after-0.5.
   });
 
   it('Settings › Ask with Ask off: "Turn on Ask AI" is drawn under the state, never before it', async () => {
-    // Here the state is drawn first, above the switch — the off card's jump exactly.
+    // Here the state is drawn first, above the switch, the off card's jump exactly.
     const release = holdOnDevice();
     render(<SettingsSurface initialPane="Ask" />);
     await settingsAnswered();
@@ -317,7 +317,7 @@ describe('Apple’s model’s state arrives without moving a control (after-0.5.
 
   it('Settings › Ask with Ask on: the provider rows are drawn under the state, never before it', async () => {
     // With the switch on, the state heads the provider list, under the switch and above every
-    // provider's key buttons — which the catalogue, kept for two minutes, could draw first.
+    // provider's key buttons, which the catalogue, kept for two minutes, could draw first.
     stored = { 'ai.enabled': true };
     const release = holdOnDevice();
     render(<SettingsSurface initialPane="Ask" />);
@@ -353,7 +353,7 @@ describe('search', () => {
 
     expect(screen.getByText('Number of items to keep')).toBeInTheDocument();
     expect(screen.queryByText('Launch at login')).not.toBeInTheDocument();
-    // The section a result came from stays visible — a bare row is unplaceable.
+    // The section a result came from stays visible, a bare row is unplaceable.
     expect(screen.getByRole('heading', { name: 'Storage' })).toBeInTheDocument();
   });
 
@@ -420,7 +420,7 @@ describe('Ask AI, while it is off and once it is on', () => {
     // Ask AI off, and an Ask chord stored (Ask ships with none since 0.1.5, so this is a
     // user who once gave it ⌥Space): no Ask row is drawn and Rust registers nothing for
     // Ask. "⌥Space is already used by Ask AI" named a row the user could not see, for a
-    // chord nothing held. A collision that appears once AI is turned on is reported then —
+    // chord nothing held. A collision that appears once AI is turned on is reported then,
     // by the hotkey banner for a global chord
     // (`turning_ai_on_over_a_chord_the_clipboard_took_reaches_the_banner`) and on the row
     // itself for an in-window one (below).
@@ -491,10 +491,10 @@ describe('Ask AI, while it is off and once it is on', () => {
     }
   });
 
-  it('says how Apple’s model stands in Ask with the switch off — the first-run case', async () => {
+  it('says how Apple’s model stands in Ask with the switch off, the first-run case', async () => {
     // The owner's requirement: "the first-run tour's AI step and Settings › Ask show the real
-    // state". On a Mac with Apple Intelligence off Ask stays off, and the provider list — which
-    // drew the state — is behind the switch, so Settings › Ask said nothing about it at all.
+    // state". On a Mac with Apple Intelligence off Ask stays off, and the provider list, which
+    // drew the state, is behind the switch, so Settings › Ask said nothing about it at all.
     await openSection('Ask');
     const states = await screen.findAllByRole('region', { name: 'Apple on-device model' });
     expect(states).toHaveLength(1);
@@ -701,9 +701,9 @@ describe('hotkeys', () => {
     expect(setSettingCalls()).toEqual([]);
   });
 
-  it("refuses a chord that types a full stop on this layout, as the stop key reads it — ⇧ and the US comma's key on French AZERTY", async () => {
+  it("refuses a chord that types a full stop on this layout, as the stop key reads it: ⇧ and the US comma's key on French AZERTY", async () => {
     // Bug class 4: ⌘. is the Mac's cancel key whichever key types "." (`isStopChord`). By key
-    // alone this was ⇧⌘, — no chord of the panel's — and stored, it never fired.
+    // alone this was ⇧⌘, no chord of the panel's, and stored, it never fired.
     const user = await openHotkeys();
     await user.click(screen.getByRole('button', { name: 'Pin item' }));
     fireEvent.keyDown(window, { code: 'Comma', key: '.', metaKey: true, shiftKey: true });
@@ -713,7 +713,7 @@ describe('hotkeys', () => {
     await waitFor(() => expect(setSettingCalls()).toEqual([['hotkey.pin', 'CmdOrCtrl+Shift+Comma']]));
   });
 
-  it("takes ⌘ and the US full stop's key where it types `:` — French AZERTY's ⌘:, which is no key of the panel's (the UI re-check, #19)", async () => {
+  it("takes ⌘ and the US full stop's key where it types `:`: French AZERTY's ⌘:, which is no key of the panel's (the UI re-check, #19)", async () => {
     // Judged by key, this was refused as ⌘.: the stop key is ⌘ and whatever types a full stop,
     // and here that key types a colon. A keystroke is judged by the panel's own matchers alone.
     const user = await openHotkeys();
@@ -725,7 +725,7 @@ describe('hotkeys', () => {
 
   it('says on the row when a hotkey of the panel\'s already sits on one of its own chords', async () => {
     // From before the rule, or a settings.json edited by hand: ⌘↵ for Pin pins, and the row never
-    // asks — said where the user can fix it (AGENTS.md §1.1).
+    // asks, said where the user can fix it (AGENTS.md §1.1).
     stored = { 'hotkey.pin': 'CmdOrCtrl+Enter' };
     await openHotkeys();
     const pin = screen.getByRole('button', { name: 'Pin item' }).closest('.dibs-set-row');
@@ -777,7 +777,7 @@ describe('tooltips', () => {
 
     // Scoped to this one control on purpose. The epic's criterion counts every
     // control in the Privacy section whose description contains "sharing" and
-    // requires 0, which would also fail a *correct* future setting — "pause
+    // requires 0, which would also fail a *correct* future setting: "pause
     // capture while screen sharing" is honest copy for a different control. What
     // must never contain the word is the control whose mechanism cannot keep it.
     const control = screen.getByRole('switch', {
@@ -795,7 +795,7 @@ describe('tooltips', () => {
     const description = textOf('aria-describedby');
 
     // Both have to be non-empty, or the prohibition below passes by describing
-    // nothing — which is how this control reads today: `tooltip: None`, so
+    // nothing, which is how this control reads today: `tooltip: None`, so
     // `aria-describedby` is absent and a test for "no 'sharing' in the
     // description" would be green while the label still promised it.
     expect(name).not.toBe('');
@@ -850,7 +850,7 @@ describe('the delete window (DIBS-M55)', () => {
 
   it('never draws the word for unlimited, even over a hand-edited zero', async () => {
     // `zeroMeansUnlimited` is structural (`min === 0`), so the number field would draw "No
-    // limit" over a window that never empties — DL-07 rebuilt on purpose.
+    // limit" over a window that never empties: DL-07 rebuilt on purpose.
     stored = { 'clipboard.keepDeletedForDays': 0 };
     const user = await open();
     await user.click(screen.getByRole('tab', { name: 'Storage' }));

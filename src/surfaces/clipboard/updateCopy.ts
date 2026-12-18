@@ -9,8 +9,8 @@
  * ## The two registers
  *
  * - **About** gets one quiet line about the last check. Nobody asked for an automatic check,
- *   so its failure — and today *every* check fails, with a 404, because the hosting
- *   repository does not exist yet — must never be louder than this line. That is the whole
+ *   so its failure, and today *every* check fails, with a 404, because the hosting
+ *   repository does not exist yet, must never be louder than this line. That is the whole
  *   "no error storm" rule, and it is enforced by `bannerFor` returning `null` for every
  *   status whose only news is a failed check.
  * - **The banner** appears only for an update the user can act on, or an install the user
@@ -19,7 +19,7 @@
  * ## "Nothing was changed" is a claim, so it is checked
  *
  * The failed-install sentence says the old version is still installed only when Rust reports
- * `intact` — the bundle is still on disk. The swap is two renames, the first undone if the
+ * `intact`: the bundle is still on disk. The swap is two renames, the first undone if the
  * second fails (`updates::swap_in`), and even the undo can fail in principle; a banner that said
  * "nothing changed" over a missing app would be the reassuring lie this project keeps finding in
  * its own copy.
@@ -36,7 +36,7 @@ export function checkFailureText(failure: CheckFailure): string {
     case 'unreachable':
       return "couldn't reach the update server";
     case 'noRelease':
-      // Every non-2xx answer, 404 included — which is what every check gets until the
+      // Every non-2xx answer, 404 included, which is what every check gets until the
       // releases repository exists. "Answered" is the true and useful half: the network is fine.
       return 'the update server answered, but had no release to offer';
     case 'badResponse':
@@ -70,12 +70,12 @@ export function installFailureText(failure: InstallFailure): string {
       return 'Dibs is already restarting into another build';
     case 'wrongVersion':
       // `updates::check_unpacked_version`: the signature proves who published the download, not
-      // which release it is, so the app inside is asked — and was another version, or not newer.
+      // which release it is, so the app inside is asked, and was another version, or not newer.
       return "the download isn't the version that was offered, or isn't newer than this one, so it was not used";
   }
 }
 
-/** `running` is the version this copy is — named where the advice is to reinstall it. */
+/** `running` is the version this copy is, named where the advice is to reinstall it. */
 export function blockerText(blocker: InstallBlocker, running: string): string {
   switch (blocker) {
     case 'developmentBuild':
@@ -95,7 +95,7 @@ export function blockerText(blocker: InstallBlocker, running: string): string {
       // the update that did not start. `DIBS_VERSION` is install.sh's documented setting.
       return `This is the previous version, running from a temporary copy because the update did not start. Reinstall Dibs ${running} (the install command in its README, with DIBS_VERSION=${running}) to put a working copy in Applications, or wait for a release that fixes the update.`;
     case 'otherVolume':
-      // Not "can't write here" — it can — but the swap goes through the startup disk's
+      // Not "can't write here", it can, but the swap goes through the startup disk's
       // temporary folder (`updates::swap_in`), and a rename cannot cross disks.
       return 'This copy is on a different disk from the one macOS runs from, and Dibs can only replace itself on that one. Move Dibs to Applications to update.';
     case 'notWritable':
@@ -133,7 +133,7 @@ export function statusLine(status: UpdateStatus, now: Date): string {
   const last = status.lastCheck;
   if (last === null) {
     // A development build never checks on its own (`Updates::schedules_checks`), whatever the
-    // switch says — so promising the schedule here would be the line lying.
+    // switch says, so promising the schedule here would be the line lying.
     if (status.installBlocker === 'developmentBuild') {
       return "Development builds don't check for updates on their own.";
     }
@@ -179,7 +179,7 @@ function waitingOnCheck(status: UpdateStatus, actions: readonly BannerAction[]):
 /**
  * The hub's banner, or `null` when there is nothing the user can act on.
  *
- * `null` for every status whose only news is a failed *check* — see the header. And `null`
+ * `null` for every status whose only news is a failed *check*, see the header. And `null`
  * once the user has said "Later" to this version, unless an install is under way (they
  * cannot have dismissed something they then clicked).
  */
@@ -205,7 +205,7 @@ export function bannerFor(status: UpdateStatus): BannerModel | null {
     case 'restarting':
       return { text: `Restarting into Dibs ${version}…`, actions: [], disabled: [], tone: 'info' };
     case 'failed': {
-      // Later on a failure banner hides it (§1.1 — it used to be drawn before this was asked).
+      // Later on a failure banner hides it (§1.1, it used to be drawn before this was asked).
       // Pressing Restart again clears `dismissed` in Rust, so a retry's failure still shows.
       if (status.dismissed) return null;
       if (install.failure === 'relaunch') {
@@ -253,7 +253,7 @@ export function bannerFor(status: UpdateStatus): BannerModel | null {
 }
 
 /**
- * About's "Restart to update": drawn only when pressing it can work, and disabled — not hidden —
+ * About's "Restart to update": drawn only when pressing it can work, and disabled, not hidden,
  * while a check runs, so it does not jump about. Hidden after a relaunch failure: that update is
  * already on disk, and the button would download it a second time (`installedLine` says what to
  * do instead).
@@ -268,7 +268,7 @@ export function restartAction(status: UpdateStatus): 'enabled' | 'disabled' | 'h
 
 /**
  * About's line for an update that is installed but not yet running, or `null`. Names
- * `installed` — what is on disk — and never the offer, which a later check can replace.
+ * `installed`: what is on disk, and never the offer, which a later check can replace.
  */
 export function installedLine(status: UpdateStatus): string | null {
   const install = status.install;

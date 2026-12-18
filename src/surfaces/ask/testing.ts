@@ -2,7 +2,7 @@
  * Ask's test fixtures, as Rust sends them.
  *
  * Not a `*.test.ts` file, so vitest does not collect it. Out of `AskSurface.test.tsx` so that
- * `src/ipc/wireShapes.test.ts` can hold them to the shapes Rust actually serialises — which is
+ * `src/ipc/wireShapes.test.ts` can hold them to the shapes Rust actually serialises, which is
  * how `ARCHIVED` stopped being a flat `Conversation`. It was one, every Ask test passed against
  * it, and the real `get_conversation` answers `{ conversation, messages }`: the resume they
  * asserted had never worked in the app.
@@ -27,7 +27,7 @@ export const PROMPTS: SavedPrompt[] = [
     model: null,
   },
   {
-    // Pinned to a provider that has no key — the realistic way the pre-flight gate
+    // Pinned to a provider that has no key, the realistic way the pre-flight gate
     // gets hit, since a keyless provider offers no models to pick in the first place.
     id: 'sp-g',
     keyword: 'g',

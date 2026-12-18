@@ -14,7 +14,7 @@ export interface StructurePreviewData {
   /** The start of the converted table; all of it unless `truncated`. */
   readonly text: string;
   readonly truncated: boolean;
-  /** Data rows — the header is not counted. */
+  /** Data rows: the header is not counted. */
   readonly rows: number;
   readonly columns: number;
   readonly header: boolean;

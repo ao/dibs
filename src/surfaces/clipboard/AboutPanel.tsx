@@ -3,8 +3,8 @@
  *
  * ## Literal, like the rest
  *
- * Everywhere in this app the vocabulary is deliberately literal — "pin", "history",
- * "search", "Preferences", "Clear", "Quit" — because a Maccy migrant has to recognise
+ * Everywhere in this app the vocabulary is deliberately literal, "pin", "history",
+ * "search", "Preferences", "Clear", "Quit", because a Maccy migrant has to recognise
  * every control on sight, and someone searching for "pin" must not have to learn a
  * metaphor first. Until 0.5.0 About was the one exception: "N clips collected", and a
  * line about the bird the app was then named after. Both lines went with that name (the R-2
@@ -20,7 +20,7 @@
  *
  * `Version 0.1.0` is the release. It is also **identical in every build ever made**,
  * which is why the user could rebuild twice and say *"i dont see the new version
- * running"* — the panel was working and the number was useless. So `buildLabel` sits
+ * running"*, the panel was working and the number was useless. So `buildLabel` sits
  * under it, carrying the three facts that do move (a build number, the commit, and
  * whether that commit was the whole truth), and `builtAt` under that, because the time
  * is the one a human compares without having to decode anything.
@@ -37,7 +37,7 @@
  * ## Why the log file is named here
  *
  * A bug report needs `~/Library/Logs/Dibs/dibs.log`, and a file nobody can find might as
- * well not exist. So the panel shows the path and offers *Reveal log in Finder* — only when
+ * well not exist. So the panel shows the path and offers *Reveal log in Finder*, only when
  * `logPath` is non-empty, because a session with no file log has nothing to reveal and a
  * control that cannot work must not be drawn (AGENTS.md §1.1). The webview never sends a path:
  * `reveal_log` reveals the file Rust is writing.
@@ -45,8 +45,8 @@
  * ## Why the count comes from the backend
  *
  * `app_info` counts rows in the store. The panel's own `clips` array is a *page*
- * of the history — capped by `clipboard.historySize` and, in exact mode, already
- * filtered by whatever is in the search field — so a number taken from it would
+ * of the history, capped by `clipboard.historySize` and, in exact mode, already
+ * filtered by whatever is in the search field, so a number taken from it would
  * quietly become "clips matching your current search", which is not what "clips
  * kept" says.
  */
@@ -108,7 +108,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
          * element's text content run the two together with no separator at all.
          * And the whole string is built by `buildIdentity` rather than by JSX
          * interpolation because JSX **strips** a newline between an expression and
-         * the text after it — `{info.buildLabel}` on one line and `· built` on the
+         * the text after it: `{info.buildLabel}` on one line and `· built` on the
          * next renders as `uncommitted· built`, a visible defect the user has
          * already found once here and that nothing lints.
          */
@@ -130,7 +130,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
 
       {/*
         * Updates: the one quiet line a failed check is allowed (`updateCopy.ts`'s header), and
-        * the disclosure that makes "no server of ours" still true — the update check goes to
+        * the disclosure that makes "no server of ours" still true, the update check goes to
         * GitHub, carries nothing about the user, and has a switch. (Live answers, off as shipped,
         * are the only other requests Dibs makes on its own; the credits below name them, and
         * their switch's tooltip says what each is sent.)
@@ -155,7 +155,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
 
       {/*
        * Credits for data Dibs ships or asks for. CC BY 4.0 asks for the source, the licence
-       * named and linked, changes indicated and the disclaimer kept — the whole of
+       * named and linked, changes indicated and the disclaimer kept, the whole of
        * `src-tauri/src/answers/data/NOTICE`, said here because the bundle carries no file a user
        * would find. The two live-answer services are named so the About box says where an
        * answer's numbers come from. Strings, not JSX text across lines: JSX strips a newline
@@ -233,7 +233,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
         )}
         {updates.status !== null && restartAction(updates.status) !== 'hidden' && (
           // Disabled while a check runs (Rust refuses an install then); hidden whenever pressing
-          // it could not work — including after a relaunch failure, when the update is already
+          // it could not work, including after a relaunch failure, when the update is already
           // installed and the line above says how to finish (`restartAction`).
           <button
             type="button"
@@ -268,7 +268,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
  * The build identity line, assembled from what the backend gave and nothing else.
  *
  * Exported so the footer's own test and this one assert against the same function
- * rather than against two transcriptions of the same format — and so there is one
+ * rather than against two transcriptions of the same format, and so there is one
  * place to look when a support call reads a line back.
  *
  * It **reformats neither value.** `buildLabel` is composed in
@@ -285,7 +285,7 @@ export function AboutPanel({ onDismiss }: AboutPanelProps) {
  * has to stay distinguishable from *"this app has no version"*, so a build that
  * genuinely has no identity says so in a sentence, while a failed read is the
  * `dibs-hub-error` paragraph below and carries the backend's message. A build with no
- * identity is not hypothetical — `src/ipc/mock.ts` is the `dev:web` backend and does
+ * identity is not hypothetical: `src/ipc/mock.ts` is the `dev:web` backend and does
  * not answer with these fields yet.
  */
 export function buildIdentity(info: Pick<AppInfo, 'buildLabel' | 'builtAt'>): string {
@@ -299,7 +299,7 @@ export function buildIdentity(info: Pick<AppInfo, 'buildLabel' | 'builtAt'>): st
  * The count, as a sentence.
  *
  * The empty case borrows the empty list's own wording ("Copy something and it
- * appears here") rather than inventing a second way of saying it — two different
+ * appears here") rather than inventing a second way of saying it, two different
  * sentences for one state is how an app starts sounding like several apps.
  */
 function kept(count: number): string {

@@ -13,18 +13,18 @@
  *
  * ## `kind: 'query'` is not a special case, and that is the whole point
  *
- * The typed string does double duty — it filters the list *and* it is the noun a
+ * The typed string does double duty, it filters the list *and* it is the noun a
  * query action operates on (§5.2, §15.2). So a query action is a candidate
  * whenever the query is non-empty, and **a textual miss does not eliminate it**;
  * it scores at a floor instead. "Explain this to me like I'm five" matches no
- * action title, and *Ask AI* still has to be reachable with ↵ — that is the
+ * action title, and *Ask AI* still has to be reachable with ↵, that is the
  * generalisation that makes "Ask AI" an ordinary action rather than a hardcoded
  * row.
  *
  * ## Why the fuzzy score is normalised before multiplying
  *
  * `clipboard/search.ts` documents its score as "comparable only within one
- * matcher", and it is signed — a scattered subsequence in a long string scores
+ * matcher", and it is signed, a scattered subsequence in a long string scores
  * negative. Multiplying a negative fuzzy score by a frecency boost *reverses*
  * the boost, so a favourite action would sink the more you used it. Min–maxing
  * the scores into a positive band first makes the product monotone in every
@@ -42,11 +42,11 @@ export interface RankedAction {
   /**
    * Why this row is in the list.
    *
-   * - `title` — the query matched the title.
-   * - `keyword` — it matched a keyword, so there is nothing in the title to mark.
-   * - `noun` — a `kind: 'query'` action that did not match at all, kept because
+   * - `title`: the query matched the title.
+   * - `keyword`: it matched a keyword, so there is nothing in the title to mark.
+   * - `noun`: a `kind: 'query'` action that did not match at all, kept because
    *   the query is its argument.
-   * - `context` — no query; it is here because it applies to the clip.
+   * - `context`: no query; it is here because it applies to the clip.
    */
   readonly reason: 'title' | 'keyword' | 'noun' | 'context';
 }
@@ -56,7 +56,7 @@ export interface RankedAction {
  * this is the row the panel exists to put first.
  */
 const AFFINITY_EXACT_KIND = 1;
-/** A clip action that applies to anything — *Copy*, *Delete*, *Save to file*. */
+/** A clip action that applies to anything: *Copy*, *Delete*, *Save to file*. */
 const AFFINITY_ANY_CLIP = 0.7;
 /** A global action: valid, but it is not about the thing you selected. */
 const AFFINITY_GLOBAL = 0.6;
@@ -74,7 +74,7 @@ const MATCH_FLOOR = 0.35;
 /**
  * The weight a `kind: 'query'` action gets when the query does not match its
  * title. Below `MATCH_FLOOR`, so anything the user actually typed the name of
- * comes first — but non-zero, so ↵ can always reach it.
+ * comes first, but non-zero, so ↵ can always reach it.
  */
 const NOUN_WEIGHT = 0.3;
 
@@ -82,7 +82,7 @@ export interface RankInput {
   readonly actions: readonly ActionDescriptor[];
   readonly query: string;
   readonly target: ActionTarget;
-  /** Keyed by `usageKey` — see `frecency.ts`. */
+  /** Keyed by `usageKey`: see `frecency.ts`. */
   readonly usage: ReadonlyMap<string, ActionUsage>;
   /** Rust's verdict on which clip verbs apply to the clip in hand, when it has one. */
   readonly applicable?: ReadonlySet<string> | null;
@@ -107,12 +107,12 @@ export function applies(
       if (target.type !== 'clip') return false;
       // Rust's own answer for this clip, when the panel has it (`useActionRegistry`). The kinds
       // below are only what a verb *prefers*: `applies_to` is arbitrary Rust and can be
-      // stricter — "Sort lines" prefers text and refuses a one-line clip, "Base64 encode"
-      // prefers nothing and refuses an image — and a verb offered and then refused is worse
+      // stricter, "Sort lines" prefers text and refuses a one-line clip, "Base64 encode"
+      // prefers nothing and refuses an image, and a verb offered and then refused is worse
       // than one never offered.
       if (applicable !== null) return applicable.has(action.id);
       const kinds = action.appliesToKinds;
-      // Absent or empty means "any clip" — the majority of actions.
+      // Absent or empty means "any clip", the majority of actions.
       if (!kinds || kinds.length === 0) return true;
       return kinds.includes(target.clip.kind);
     }
@@ -126,7 +126,7 @@ export function applies(
       return target.type === 'app';
     case 'file':
       // The same rule one noun along: a file verb needs a file, and Rust has already said the
-      // path is one it will act on (`FileNoun::from_wire`) — and, when the panel has it, which
+      // path is one it will act on (`FileNoun::from_wire`), and, when the panel has it, which
       // file verbs are for *this* file (`applies_to_file`): no *Eject* on a PDF.
       if (target.type !== 'file') return false;
       return applicable === null || applicable.has(action.id);
@@ -137,12 +137,12 @@ export function applies(
       // alongside a noun's own verbs on the reasoning that `clips.diff` is global but
       // interesting while you are looking at the history. Twenty-eight machine verbs later
       // that reasoning collapsed: pressing `→` on Safari listed *Restart*, *Shut Down* and
-      // *Screenshot Region* among its actions, which is what the report was about — "the
+      // *Screenshot Region* among its actions, which is what the report was about: "the
       // actions for the Application type are for the System as a whole… should these not be
       // from the primary window rather?"
       //
       // They should. A verb about the whole Mac is not one of Safari's verbs, and it is
-      // reachable by naming it in the main field (`commandsOnly` in `launcherIpc`) — which is
+      // reachable by naming it in the main field (`commandsOnly` in `launcherIpc`), which is
       // both more discoverable and where the user looked for it.
       return target.type === 'none';
   }
@@ -191,7 +191,7 @@ interface Scored {
  * Rank the registry for the current query and target.
  *
  * The panel calls this on every keystroke over the whole registry, which is tens
- * of entries — cheap enough that memoising the *result* (as the surface does) is
+ * of entries, cheap enough that memoising the *result* (as the surface does) is
  * about avoiding React re-renders, not about the cost of this function.
  */
 export function rankActions(input: RankInput): RankedAction[] {
@@ -202,7 +202,7 @@ export function rankActions(input: RankInput): RankedAction[] {
   // place you write a regular expression. `clipboard.searchMode` governs the
   // clip list, deliberately not this one.
   const compiled = createMatcher('fuzzy', trimmed);
-  // Only the regex mode can fail to compile, and this is never regex — but
+  // Only the regex mode can fail to compile, and this is never regex, but
   // handling it keeps the panel from having a crash path at all.
   const matcher: Matcher = compiled.ok ? compiled.matcher : () => ({ spans: [], score: 0 });
   const hasQuery = trimmed !== '';
@@ -225,7 +225,7 @@ export function rankActions(input: RankInput): RankedAction[] {
     }
 
     // The title missed. Keywords are matched next so `minify` can find
-    // *Compact JSON* — but there is nothing in the title to mark, so the row
+    // *Compact JSON*, but there is nothing in the title to mark, so the row
     // renders unhighlighted rather than lying about where the match was.
     const keywordMatch = bestKeywordMatch(matcher, action.keywords);
     if (keywordMatch !== null) {
@@ -250,7 +250,7 @@ export function rankActions(input: RankInput): RankedAction[] {
   });
 
   // Ties break on registry order, so the list does not reshuffle between two
-  // keystrokes that score identically — the same stability rule the clip list
+  // keystrokes that score identically, the same stability rule the clip list
   // follows.
   ranked.sort((a, b) => b.score - a.score || a.index - b.index);
 
@@ -281,7 +281,7 @@ function matchBand(scored: readonly Scored[]): (raw: number) => number {
 
   const min = Math.min(...real);
   const max = Math.max(...real);
-  // Every candidate scored the same — an empty query, or one that matched
+  // Every candidate scored the same, an empty query, or one that matched
   // everything equally. Give them all full weight and let affinity and frecency
   // decide, which is exactly what "contextual, ranked" means with nothing typed.
   if (max === min) return () => 1;

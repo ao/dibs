@@ -1,7 +1,7 @@
 /**
  * The banner that says a history could not be read.
  *
- * `store::recovery`'s 16 tests assert the Rust half — which causes quarantine, which do not, and
+ * `store::recovery`'s 16 tests assert the Rust half, which causes quarantine, which do not, and
  * that a healthy database is never touched. This file asserts the only thing that makes any of
  * it worth having: that the user is **told**, and told the path.
  *

@@ -5,7 +5,7 @@
  *
  * In SQL, for all four modes. `store::search` implements exact, fuzzy, regex and
  * mixed over the clip's full text, and the mode this hook is in is sent with the
- * query — so **the backend filters and this surface draws what comes back**.
+ * query, so **the backend filters and this surface draws what comes back**.
  * `results.ts` ranks and highlights; it no longer decides membership, because a
  * clip can match 5 KB into a document that the 4 KB `previewText` this renderer
  * holds does not reach.
@@ -25,7 +25,7 @@
  *
  * ## The search mode is an argument of the request
  *
- * `list_clips` takes `query`, `mode`, `sort` and `limit` — see `clipboardIpc.listClips`.
+ * `list_clips` takes `query`, `mode`, `sort` and `limit`, see `clipboardIpc.listClips`.
  * It used to take only the query and read the mode off the settings store on the
  * Rust side, which made it invisible in the call and easy to forget: this effect
  * was keyed on the *query string* it sends, so switching mode changed nothing on
@@ -48,10 +48,10 @@ import { placementOf, reinsert, type Placement } from './undoDelete';
 import * as measure from './measure';
 
 /**
- * How many rows the panel is willing to hold in memory at once — the most a scroll
+ * How many rows the panel is willing to hold in memory at once, the most a scroll
  * can page in, never what a keystroke asks for (that is [`PAGE`]).
  *
- * The virtualized list does not care — it draws a screenful either way. It bounds
+ * The virtualized list does not care, it draws a screenful either way. It bounds
  * the IPC payload, and now that the filtering happens in SQL that is *all* it
  * bounds: it truncates the answer rather than the matcher's input, so a query
  * with 6,000 hits over a 1,000,000-row history (§15.5.1) costs one page instead
@@ -65,7 +65,7 @@ export const MAX_FETCH = 5000;
  * Every keystroke used to ask for `MAX_FETCH`: with `clipboard.historySize`
  * unlimited by default that was 5,000 rows built, serialised and shipped per
  * keystroke, and the store's newest-first walk could only settle on a query that
- * matched a quarter of the history — the verifier measured a 3-character search at
+ * matched a quarter of the history, the verifier measured a 3-character search at
  * 1.2 s and an empty list at 42 ms over a million clips (debug). At this page they are
  * 8.0 ms and 1.5 ms (`examples/depth_probe.rs`). Two hundred rows is nine screens of the 800px panel: more
  * than any glance, little enough that a keystroke costs what the screen needs. The
@@ -84,19 +84,19 @@ const DEBOUNCE_MS = 60;
 export interface UseClips {
   readonly clips: readonly Clip[];
   /**
-   * How many clips the history held when it was last asked for unfiltered — the
+   * How many clips the history held when it was last asked for unfiltered, the
    * *M* in the footer's "N items of M".
    *
    * It has to be carried here because `clips` can no longer answer it: the backend
    * filters now, so a searching panel holds the matches and nothing else, and
    * `results.matchedCount === clips.length` by construction. The only page that is
-   * also a census is an unfiltered one, so that is the page this is counted from —
+   * also a census is an unfiltered one, so that is the page this is counted from,
    * which is the panel's first fetch, and every later one where the field is empty.
    *
    * **Until the page comes back full.** A page shorter than the limit holds the
    * whole history, so it is a census. A full one is not: the history may hold more,
    * and since `clipboard.historySize` defaults to unlimited the limit is `MAX_FETCH`,
-   * so a history past 5,000 clips read as "5,000 items" — and every search over it
+   * so a history past 5,000 clips read as "5,000 items", and every search over it
    * as "N items of 5,000", though the search ran over all of it in SQL. Then the
    * count is `app_info`'s `SELECT COUNT(*)`. (This used to argue against the store's
    * count: when the renderer filtered the page, matches were drawn from the page and
@@ -108,11 +108,11 @@ export interface UseClips {
    */
   readonly historyCount: number;
   /**
-   * About what the history occupies on disk — the sum of its clips' costs
+   * About what the history occupies on disk, the sum of its clips' costs
    * (`store::cost`), from `app_info` after each unfiltered page: the number
    * `clipboard.maxTotalBytes` is enforced against, so the size the title row shows is
    * the size the budget acts on. `null` until it is known, or if the
-   * read failed — and then no size is drawn, rather than a page's flavours passed off
+   * read failed, and then no size is drawn, rather than a page's flavours passed off
    * as the history's.
    */
   readonly historyBytes: number | null;
@@ -138,7 +138,7 @@ export interface UseClips {
   readonly replaceLocal: (clip: Clip) => void;
   /**
    * Put clips ⌘Z restored back where they were removed from, without refetching the list
-   * (`DIBS-M55` criterion 11) — or refetch, when one of them was not removed from the list now
+   * (`DIBS-M55` criterion 11), or refetch, when one of them was not removed from the list now
    * on screen (a different search, or a clear that emptied it), or when `count` says more came
    * back than the reply carries: a ⌘Z of more than a page answers with the count alone
    * (`store::trash::UNDO_PAGE`). See `undoDelete.reinsert`.
@@ -157,7 +157,7 @@ export function queryForBackend(_mode: SearchMode, query: string): string {
   // Every mode, now that Rust implements every mode.
   //
   // This returned `''` for everything but `exact` because the backend only understood a
-  // substring `LIKE` — so fuzzy, regex and mixed fetched **5,000 unfiltered rows** and narrowed
+  // substring `LIKE`, so fuzzy, regex and mixed fetched **5,000 unfiltered rows** and narrowed
   // them in the renderer, over the 4 KB preview. `store::search` now honours all four
   // (`clipboard.searchMode` was declared and read by nothing at all until then), matches up to
   // 128 KiB, and reports a malformed regex as an error rather than as zero results.
@@ -166,7 +166,7 @@ export function queryForBackend(_mode: SearchMode, query: string): string {
   // this line the whole search rewrite is invisible in the app.
   //
   // `_mode` is kept in the signature rather than deleted, and it is not vestigial: this function
-  // is named in this module's own docs as *the* boundary — "one function to change" — and the
+  // is named in this module's own docs as *the* boundary, "one function to change", and the
   // next mode that should not be sent to SQL (a future "search my notes too", say) has exactly
   // one place to say so. Removing the parameter would move that decision back out to the caller.
   return query;
@@ -186,7 +186,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
   const [paging, setPaging] = useState({ key, pages: 1 });
   const pages = paging.key === key ? paging.pages : 1;
   /**
-   * Copies that landed while this search was on screen — one row each added to what it asks for,
+   * Copies that landed while this search was on screen, one row each added to what it asks for,
    * past the cap too.
    *
    * A copy goes on top of the list and pushes the last row it holds past `limit`, so the reload
@@ -213,7 +213,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
   const latest = useRef(0);
 
   /**
-   * The search the list on screen answers, as `mode` + query — the `view` a placement is
+   * The search the list on screen answers, as `mode` + query, the `view` a placement is
    * recorded under. Set when a page lands rather than when the field changes, because the
    * debounce means the two differ for 60 ms and the list is what a placement describes.
    */
@@ -251,7 +251,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
         .then((result) => {
           if (seq !== latest.current) return;
           listView.current = `${mode}\u0000${sort}\u0000${backendQuery}`;
-          // A clip on a page that landed is live — copied again inside its window
+          // A clip on a page that landed is live, copied again inside its window
           // (`trash::revive` brings back the same id), or put back by another route. Its
           // remembered removal is over, and keeping it would make the clip's next delete
           // look like a second report of the first: the row would go and the count would not.
@@ -288,7 +288,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
   }, [limit, mode, query, reloadToken, sort]);
 
   // Measurement mode's paint marks (`measure.ts`): a layout effect, so the frame after it is this
-  // commit's. On `settled` alone — a page landing — and not on `clips`, which a delete or an arrival
+  // commit's. On `settled` alone, a page landing, and not on `clips`, which a delete or an arrival
   // also changes without answering a query. Nothing unless the launch is being measured.
   useLayoutEffect(() => {
     if (settled) measure.listCommitted(settled.key, clips.length);
@@ -304,7 +304,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
   const removeLocal = useCallback((id: string) => {
     // **Once per removal, not once per report of it.** ⌥⌫ removes the row when
     // `delete_clip` answers, and Rust also emits `clip:removed` for the same id, so this
-    // runs twice for one delete — and decremented the count twice, leaving the footer's
+    // runs twice for one delete, and decremented the count twice, leaving the footer's
     // "of M" one low per delete. The second report is now recognised and only filters.
     const seen = placements.current.has(id);
     if (!seen) {
@@ -320,7 +320,7 @@ export function useClips(query: string, mode: SearchMode, sort: ClipSort, histor
     }
     setClips((prev) => prev.filter((c) => c.id !== id));
     // A deleted clip is one fewer in the history whether or not the current filter
-    // was showing it, so this is unconditional — and floored, because the count can
+    // was showing it, so this is unconditional, and floored, because the count can
     // be from a page that was truncated at `limit`.
     if (!seen) setHistoryCount((n) => Math.max(0, n - 1));
   }, []);

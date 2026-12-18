@@ -8,12 +8,12 @@
  *
  * WebKit on macOS runs the input method before it dispatches the DOM `keydown`
  * (`EventHandler::internalKeyEvent`), so the ↵ that accepts 日本 and the ⎋ that dismisses
- * the candidate window reach the page *after* `compositionend` — `isComposing` is already
+ * the candidate window reach the page *after* `compositionend`: `isComposing` is already
  * false, and `keyCode` 229 is the only sign that the input method took the key. Every
  * keymap that read only `isComposing` pasted the selected clip on the first and hid the
  * window on the second. See `isImeKeystroke` for the sources.
  *
- * Each test ends on the control — the user's own key, which must still work — because a
+ * Each test ends on the control, the user's own key, which must still work, because a
  * "nothing happened" assertion is also satisfied by a panel that has stopped listening.
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -98,7 +98,7 @@ describe('the search field, as a composition ends', () => {
 
 /**
  * A name is the one string in a clip the user wrote themselves, so it is the string most
- * likely to be in their own language. The rename field's ↵ saves and its ⎋ cancels — and
+ * likely to be in their own language. The rename field's ↵ saves and its ⎋ cancels, and
  * those are the two keys a composition ends on, so the first candidate a Japanese user
  * accepted saved a half-typed name, and the first one they dismissed threw the whole name
  * away.

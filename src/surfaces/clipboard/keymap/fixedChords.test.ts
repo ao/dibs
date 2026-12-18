@@ -1,6 +1,6 @@
 /**
  * The chords Settings keeps the panel's hotkeys off (`fixedChords.ts`) are every one the panel
- * answers without a setting, judged as the panel judges them — and only the panel's hotkeys are
+ * answers without a setting, judged as the panel judges them, and only the panel's hotkeys are
  * held to them (the UI re-check, #19).
  */
 import { describe, expect, it } from 'vitest';
@@ -51,7 +51,7 @@ describe('the chords the panel keeps for itself', () => {
 
   it('leave the shipped hotkeys their own chords, pressed', () => {
     // ⌥P pin, ⌥⌫ delete, ⌘⇧A Ask in the window, ⌘K actions, ⌘Y preview, ⌥↵ paste as: settings, not
-    // fixed — ⌥↵ is a settings pane's own key too, on a row "Paste a table as…" is never answered on.
+    // fixed: ⌥↵ is a settings pane's own key too, on a row "Paste a table as…" is never answered on.
     const ownerFor = (key: string, init: KeyboardEventInit) => fixedChordsFor(key).find((chord) => chord.matches(press(init)))?.label ?? null;
     expect(ownerFor('hotkey.pin', { altKey: true, key: 'π', code: 'KeyP' })).toBeNull();
     expect(ownerFor('hotkey.delete', { altKey: true, key: 'Backspace', code: 'Backspace' })).toBeNull();
@@ -71,7 +71,7 @@ describe('which hotkeys the rule is about', () => {
 
   it('holds a row’s own key against only the hotkeys that row answers', () => {
     const labels = (key: string) => fixedChordsFor(key).map((chord) => chord.label);
-    // ⌘E edits a snippet, and a snippet is named with `hotkey.rename` — but never pinned.
+    // ⌘E edits a snippet, and a snippet is named with `hotkey.rename`, but never pinned.
     expect(labels('hotkey.rename')).toContain('Edit, on a snippet');
     expect(labels('hotkey.pin')).not.toContain('Edit, on a snippet');
     // `hotkey.ask` is read by the panel before any row, so every row's keys are in its way.
@@ -81,7 +81,7 @@ describe('which hotkeys the rule is about', () => {
 
   it('leaves every shipped hotkey of the panel’s off them', () => {
     // A rule the defaults broke would greet a new install with "only one of them can work". The
-    // shipped "Paste a table as…" is ⌥↵, a settings pane's own key — on another kind of row.
+    // shipped "Paste a table as…" is ⌥↵, a settings pane's own key, on another kind of row.
     for (const def of defs) {
       const accel = typeof def.default === 'string' ? def.default : '';
       if (accel === '') continue;

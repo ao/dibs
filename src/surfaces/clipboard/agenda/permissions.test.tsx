@@ -1,6 +1,6 @@
 /**
  * Calendars and Reminders on the Permissions pane: what macOS says, in the pane's five words and
- * no sixth, and System Settings offered only where it is the way — after a no.
+ * no sixth, and System Settings offered only where it is the way, after a no.
  *
  * The pane asks `agenda_access`, which never prompts (`agenda::Agenda::access`); the prompt is the
  * first ↵ on a calendar row's, and only that.

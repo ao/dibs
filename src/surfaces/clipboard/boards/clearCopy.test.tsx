@@ -1,7 +1,7 @@
 /**
  * What the Clear sheet says about boards and snippets (design §3.4): Clear unpinned keeps the clips
  * on boards, and Erase everything empties the boards and keeps their names, the notes and the
- * snippets — hidden ones included, which is why the sheet has to say it. The sentences are
+ * snippets, hidden ones included, which is why the sheet has to say it. The sentences are
  * `eraseCopy.ts`'s, which a Rust test holds to the constant that decides the erase.
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -31,7 +31,7 @@ describe('Scenario: the Clear sheet says what happens to boards and snippets', (
 });
 
 describe('Scenario: the button that clears pins says it clears boards’ clips too (final hunt nit)', () => {
-  it('Given the Clear sheet, Then the pins-included button names the clips on boards — which it takes, and Clear unpinned keeps', () => {
+  it('Given the Clear sheet, Then the pins-included button names the clips on boards, which it takes, and Clear unpinned keeps', () => {
     // `trash::clear_list`: "Keep pinned" keeps the clips on boards; the other choice takes them,
     // and its label said only "pins included".
     render(<ClearConfirm onConfirm={() => {}} onErase={() => {}} onCancel={() => {}} keepDays={7} />);

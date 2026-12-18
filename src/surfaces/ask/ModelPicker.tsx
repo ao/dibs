@@ -19,13 +19,13 @@ export interface ModelPickerProps {
 const isProviderHeader = (entry: PickerEntry): boolean => entry.kind === 'provider';
 
 /**
- * ⌘M — provider and model in one list (spec §8.2).
+ * ⌘M, provider and model in one list (spec §8.2).
  *
  * One flat list rather than two dependent selects: picking "Anthropic" and then
  * "Sonnet" is two decisions to express one intent, and it makes the fast path
  * (type three letters of the model name, ↵) impossible.
  *
- * Locally-served models are badged. That badge is the feature, not decoration —
+ * Locally-served models are badged. That badge is the feature, not decoration,
  * it is the only place in the product where "this prompt does not leave the
  * machine" is legible, and it is the difference between pasting a paragraph of
  * someone else's contract in and thinking twice.
@@ -33,12 +33,12 @@ const isProviderHeader = (entry: PickerEntry): boolean => entry.kind === 'provid
  * ## Every provider has a header, and the header says how it stands
  *
  * "i can't toggle to other providers and see what is configured or not." A model list comes
- * from the provider itself, so a provider with no key contributes no rows — it used to appear
+ * from the provider itself, so a provider with no key contributes no rows, it used to appear
  * only as a line above the list, while a configured one appeared as bare rows with nothing to
  * say a key was saved, and nothing to replace one with. Now each provider heads its own group
  * with its status (`providerStatus`) and its key verb (`keyAction`): Add key where one is
- * missing, Replace key where one is stored. The headers are not choices — ↑ ↓ step over them
- * and ↵ never lands on one — and their buttons are reached with ⇥.
+ * missing, Replace key where one is stored. The headers are not choices, ↑ ↓ step over them
+ * and ↵ never lands on one, and their buttons are reached with ⇥.
  *
  * Refresh is here rather than automatic on open because the catalogue is cached
  * (see `providerCatalogue.ts`) and "I just started Ollama" needs an answer sooner

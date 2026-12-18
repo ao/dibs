@@ -1,14 +1,14 @@
 /**
  * The ⌘K panel's calls into the core.
  *
- * Everything goes through `src/ipc/client`'s `invoke`, never `@tauri-apps/api`
- * — enforced by `cargo test --test architecture`, and the reason this surface can
+ * Everything goes through `src/ipc/client`'s `invoke`, never `@tauri-apps/api`,
+ * enforced by `cargo test --test architecture`, and the reason this surface can
  * be developed in a browser tab at all.
  *
  * ## The one command `npm run dev:web` answers differently
  *
- * Every command below is real — `list_actions`, `run_action`, `get_clip` and the five
- * `stack_*` in `src-tauri/src/ipc/commands.rs` — and in a browser tab every one of them
+ * Every command below is real, `list_actions`, `run_action`, `get_clip` and the five
+ * `stack_*` in `src-tauri/src/ipc/commands.rs`, and in a browser tab every one of them
  * is answered by the shared mock (`src/ipc/mock.ts`), the same as for every other
  * surface. In particular the list the panel shows is the mock's
  * `src/fixtures/actions.json`, which is generated from the shipped registry, so the
@@ -23,8 +23,8 @@
  * says that it runs in Rust. Never under Tauri, never in a production bundle, never in
  * tests.
  *
- * `list_action_usage` and `record_action_use` are not commands at all — frecency is
- * read and written inside `list_actions` and `run_action` (`ipc::commands` says why) —
+ * `list_action_usage` and `record_action_use` are not commands at all, frecency is
+ * read and written inside `list_actions` and `run_action` (`ipc::commands` says why),
  * so both reject in the app and in the browser alike, and both callers below treat
  * that as an empty table.
  */
@@ -43,7 +43,7 @@ export const ACTION_DEV_COMMANDS: ReadonlySet<string> = new Set(['run_action']);
 
 /**
  * `import.meta.env.DEV` is statically replaced, so the dynamic import below is
- * dead-code-eliminated from `vite build` — the browser's verbs can never reach a
+ * dead-code-eliminated from `vite build`, the browser's verbs can never reach a
  * shipped bundle. `TEST` keeps it out of the test run too: a test that stubs
  * `invoke` must see its stub, not a fallback that quietly answers for it.
  */
@@ -61,7 +61,7 @@ async function call<T>(cmd: string, args: Record<string, unknown> = {}): Promise
  * Turn a rejection into a message worth showing a human.
  *
  * Tauri rejects with a plain string, `Error`s carry `.message`, and a thrown
- * object carries neither — all three happen, and `[object Object]` in the UI is
+ * object carries neither, all three happen, and `[object Object]` in the UI is
  * exactly the generic failure spec §10 forbids.
  */
 export function errorMessage(err: unknown): string {
@@ -77,20 +77,20 @@ export async function listActions(): Promise<ActionDescriptor[]> {
 }
 
 /**
- * The verbs that apply to one clip, as Rust's own `applies_to` decides — `list_actions` asked
+ * The verbs that apply to one clip, as Rust's own `applies_to` decides: `list_actions` asked
  * with the clip and no filter, which ranks the registry against the real predicate.
  *
  * The catalogue above cannot say this: `applies_to` is arbitrary Rust, and a descriptor carries
  * only the kinds a verb *prefers*, which is a hint. Narrowed by those alone, the panel offered
  * "Base64 encode" on an image (it prefers no kind, so it "might apply") and "Sort lines" on a
- * one-line clip — and Rust refused each when it was chosen.
+ * one-line clip, and Rust refused each when it was chosen.
  */
 export async function listActionsFor(clipId: string): Promise<ActionDescriptor[]> {
   return (await call<ActionDescriptor[]>('list_actions', { clipId })) ?? [];
 }
 
 /**
- * The verbs that apply to one file or folder — `list_actions` with `filePath`, which Rust checks
+ * The verbs that apply to one file or folder: `list_actions` with `filePath`, which Rust checks
  * (`FileNoun::from_wire`) and ranks against each verb's `applies_to_file`. Off the main thread
  * in Rust, because the check walks the folders above the path.
  */
@@ -133,7 +133,7 @@ export async function recordActionUse(actionId: string, clipKind: ClipKind | nul
   }
 }
 
-/** One clip by id — spec §9.1's `get_clip`. Used to resolve the noun. */
+/** One clip by id: spec §9.1's `get_clip`. Used to resolve the noun. */
 export function getClip(id: string): Promise<Clip> {
   return call<Clip>('get_clip', { id });
 }
@@ -148,7 +148,7 @@ export function getClip(id: string): Promise<Clip> {
 export async function newestClip(): Promise<Clip | null> {
   try {
     const sort = settingsView(await readSettings()).sortBy();
-    // `mode` is a required argument of `list_clips` — a request describes itself, and
+    // `mode` is a required argument of `list_clips`, a request describes itself, and
     // omitting it is a rejected command rather than a guessed mode. An empty query lists
     // everything, so which mode is named cannot change this answer; it still has to be named.
     const clips = await invoke<Clip[]>('list_clips', { query: '', mode: 'exact', sort, limit: 1 });
@@ -174,17 +174,17 @@ export async function stackState(): Promise<StackState> {
   }
 }
 
-/** `⇥` — toggle a clip's mark. */
+/** `⇥`: toggle a clip's mark. */
 export function stackMark(clipId: string): Promise<StackApplied> {
   return call<StackApplied>('stack_mark', { clipId });
 }
 
-/** `⌘⇧V` — paste the next item. */
+/** `⌘⇧V`: paste the next item. */
 export function stackDrainNext(): Promise<StackApplied> {
   return call<StackApplied>('stack_drain_next');
 }
 
-/** `⌥⌘V` — join the pending items with `separator` and paste the result. */
+/** `⌥⌘V`: join the pending items with `separator` and paste the result. */
 export function stackJoin(separator: string): Promise<StackApplied> {
   return call<StackApplied>('stack_join', { separator });
 }

@@ -26,8 +26,8 @@ function were(n: number): string {
 export const TITLE = 'Bring your history from another clipboard manager';
 /**
  * Not "nothing is brought twice": an import finds a clip by what is in Dibs now, so one deleted
- * here comes back once it has left Deleted items, and a hidden one deleted here — erased at once,
- * leaving no trace — comes back at the next import, and not hidden (findings F6-3, F3-2; review M4).
+ * here comes back once it has left Deleted items, and a hidden one deleted here, erased at once,
+ * leaving no trace, comes back at the next import, and not hidden (findings F6-3, F3-2; review M4).
  */
 export const LEDE =
   "Dibs copies what Maccy, Clipy or Flycut kept on this Mac. Nothing in them is changed, and a clip already in Dibs isn't brought again.";
@@ -164,7 +164,7 @@ function comesBack(clips: number, snippets: number): string {
 
 /**
  * The question Undo asks (`AGENTS.md` §1.2): what goes, what stays, and how it comes back. The days
- * are `clipboard.keepDeletedForDays`, as Rust read it — never a number written here (§1.7).
+ * are `clipboard.keepDeletedForDays`, as Rust read it, never a number written here (§1.7).
  */
 export function undoQuestion(r: ImportReport, keepDays: number): string {
   const what = [
@@ -190,7 +190,7 @@ export function undoneSummary(u: UndoneImport): string {
 
 /**
  * Undo's failure. Not "nothing was removed": the clips are held in chunks and the snippets after
- * them, so an error part-way leaves some in the delete window — which is where it says to look.
+ * them, so an error part-way leaves some in the delete window, which is where it says to look.
  */
 export function undoFailure(kind: string): string {
   return kind === 'busy' ? BUSY : "The import couldn't be undone. Anything it removed is in Deleted items, above.";

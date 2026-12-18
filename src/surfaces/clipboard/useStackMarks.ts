@@ -5,10 +5,10 @@
  *
  * Stream G's `useStack` is the right shape for a component that owns the stack
  * for its whole lifetime. This surface does not. The ⌘K overlay mounts its
- * *own* `useStack`, marks and clears through it, and then unmounts — so the
+ * *own* `useStack`, marks and clears through it, and then unmounts, so the
  * moment the overlay closes, the host's copy of the state describes a moment
  * that has passed, and the badges on the rows are a lie. `UseStack` exposes no
- * way to re-read (`state`, `mark`, `drainNext`, `join`, `clear` — no
+ * way to re-read (`state`, `mark`, `drainNext`, `join`, `clear`, no
  * `refresh`), so the host reads the state itself and re-reads on the way out of
  * the overlay.
  *
@@ -18,7 +18,7 @@
  * Everything except the React glue is still Stream G's: the commands come from
  * `actions/actionsIpc`, the badge arithmetic from `actions/stackView`, and the
  * state machine itself lives in `src-tauri/src/stacks.rs`. Nothing here decides
- * a transition — if you want to, the rule belongs in Rust, where it is tested.
+ * a transition, if you want to, the rule belongs in Rust, where it is tested.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onDibsEvent } from '../../ipc/events';
@@ -30,7 +30,7 @@ export interface UseStackMarks {
   readonly state: StackState;
   /** The 1-based badge a row draws, or `null`. Stream G's arithmetic. */
   readonly badge: (clipId: string) => number | null;
-  /** `⇥` — toggle a clip's mark. Rejects with the backend's real message. */
+  /** `⇥`: toggle a clip's mark. Rejects with the backend's real message. */
   readonly mark: (clipId: string) => Promise<StackApplied>;
   /** Re-read what Rust holds. Cheap, and the only way back from staleness. */
   readonly refresh: () => void;
@@ -46,7 +46,7 @@ export function useStackMarks(): UseStackMarks {
     let live = true;
     // `stackState` resolves to idle rather than rejecting when the command is
     // missing, which it is until the stack commands land in Rust. With no
-    // backend the correct thing for a row to draw is no badge — not an error
+    // backend the correct thing for a row to draw is no badge, not an error
     // the user cannot act on and did not ask for.
     void stackState().then((loaded) => {
       if (live) setState(loaded);

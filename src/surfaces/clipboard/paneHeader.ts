@@ -1,6 +1,6 @@
 /**
- * Kept's header, a button inside the list — in All (`UnifiedList`'s pane) and in the Clips scope
- * (`PinnedSection`) — and the panel's one keyboard rule: the search field holds the keyboard, and
+ * Kept's header, a button inside the list, in All (`UnifiedList`'s pane) and in the Clips scope
+ * (`PinnedSection`), and the panel's one keyboard rule: the search field holds the keyboard, and
  * ↵ acts on the row drawn as selected (`FooterActions` says why at length).
  *
  * A button there breaks the rule two ways, and the first two handlers below are the two halves of
@@ -19,7 +19,7 @@ export function keepTheFieldFocused(event: MouseEvent): void {
 }
 
 /**
- * ↵ and Space on a header that does have focus press it — and go no further. The panel's keymap
+ * ↵ and Space on a header that does have focus press it, and go no further. The panel's keymap
  * listens on `document`, so a press it saw pasted the selected row and cancelled the button's own
  * activation: ↵ on "Kept" pasted a clip and folded nothing. Stopping it here, below `document`, is
  * the mechanism `FooterActions` and `RenameField` rely on; the browser then presses the button.

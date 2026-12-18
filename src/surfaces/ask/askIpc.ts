@@ -1,7 +1,7 @@
 /**
  * Ask's calls into the core.
  *
- * Everything goes through `src/ipc/client`'s `invoke` — never
+ * Everything goes through `src/ipc/client`'s `invoke`, never
  * `@tauri-apps/api` (enforced by `cargo test --test architecture`).
  *
  * ## What is real and what is not
@@ -10,7 +10,7 @@
  * `set_ai_key`, `delete_ai_key`, `ask_send`, `ask_cancel`. Those talk to a real
  * provider with the user's own key. The archive (`list_conversations`,
  * `get_conversation`), saved prompts, the selection capture and `push_clip` /
- * `copy_text` / `open_url` are **not** registered, so under Tauri they reject —
+ * `copy_text` / `open_url` are **not** registered, so under Tauri they reject,
  * which is why every one of them below has a documented fallback. A surface whose
  * history list is empty is usable; a surface that throws on mount is not.
  *
@@ -18,12 +18,12 @@
  * bundle, never tests) serves those same commands from `./devBackend`, which
  * drives real `ai:delta` / `ai:done` / `ai:error` events through `emitMock`. What
  * you see in a browser tab is therefore the production code path with a different
- * source of tokens — that is what keeps the no-Rust workflow honest.
+ * source of tokens, that is what keeps the no-Rust workflow honest.
  *
  * ## Keys
  *
  * A key goes one way only. `set_ai_key` writes it to the Keychain and there is no
- * command that returns one — `ApiKey` is not `Serialize` on the Rust side, so a
+ * command that returns one: `ApiKey` is not `Serialize` on the Rust side, so a
  * command that tried would not compile (AGENTS.md rule 6). The UI can therefore
  * only ever show *that* a key is stored (`keyStored`), never its value, and
  * nothing here should ever be given a way to read one back.
@@ -70,7 +70,7 @@ export const ASK_DEV_COMMANDS: ReadonlySet<string> = new Set([
 
 /**
  * `import.meta.env.DEV` is statically replaced, so the dynamic import below is
- * dead-code-eliminated from `vite build` — the dev backend and its canned
+ * dead-code-eliminated from `vite build`, the dev backend and its canned
  * responses can never reach a shipped bundle. `TEST` keeps it out of the test
  * run too: a test that stubs `invoke` should see its stub, not a fallback.
  */
@@ -88,7 +88,7 @@ async function call<T>(cmd: string, args: Record<string, unknown> = {}): Promise
  * Turn a rejection into a message worth showing a human.
  *
  * Tauri rejects commands with a plain string, `Error`s carry `.message`, and a
- * thrown object carries neither — all three happen, and "[object Object]" in
+ * thrown object carries neither, all three happen, and "[object Object]" in
  * the UI is exactly the generic failure spec §10 forbids.
  */
 export function errorMessage(err: unknown): string {
@@ -101,7 +101,7 @@ export function errorMessage(err: unknown): string {
 /**
  * Start a turn.
  *
- * Resolves as soon as the request is in flight — the answer arrives as
+ * Resolves as soon as the request is in flight, the answer arrives as
  * `ai:delta` / `ai:done` / `ai:error` tagged with the `conversationId` we sent.
  *
  * It rejects **only** on a pre-flight failure: no key, an unknown model, a
@@ -116,7 +116,7 @@ export function askSend(args: AskSendArgs): Promise<void> {
 /**
  * Abort a streaming answer. `null` means "every turn this window started".
  *
- * Resolves `false` when there was nothing streaming — cancelling a turn that just
+ * Resolves `false` when there was nothing streaming, cancelling a turn that just
  * finished is a no-op, not an error. A cancelled turn ends with an `ai:done`
  * carrying whatever partial text arrived, never an `ai:error`.
  */
@@ -162,7 +162,7 @@ export async function tolerant<T>(pending: Promise<T>, fallback: T, what: string
  *
  * **One network round trip per configured provider, every call, no caching on
  * either side.** Call `loadProviderCatalogue` in `./providerCatalogue` instead of
- * this — it is the cache, and it is the only thing that should call this
+ * this, it is the cache, and it is the only thing that should call this
  * directly.
  *
  * `forSettings` is Settings › Ask on screen: Amazon Bedrock's row there says whether its AWS
@@ -187,7 +187,7 @@ export async function listConversations(
 }
 
 /**
- * How many kept Ask conversations cite a clip — what hiding it will take out of them, asked just
+ * How many kept Ask conversations cite a clip, what hiding it will take out of them, asked just
  * before the hide (`store::conversations::citing_clip`).
  */
 export async function conversationsCitingClip(clipId: string): Promise<number> {
@@ -200,7 +200,7 @@ export async function deleteConversation(id: string): Promise<boolean> {
 }
 
 /**
- * One conversation with its messages, for resuming — unwrapped from the nested
+ * One conversation with its messages, for resuming, unwrapped from the nested
  * `LoadedConversation` Rust sends (see that type for what reading it flat cost).
  *
  * Rejects for a thread that is gone (`null`): the caller's toast is the right answer to a resume
@@ -224,13 +224,13 @@ export async function listSavedPrompts(): Promise<SavedPrompt[]> {
 }
 
 /**
- * What was selected in the frontmost app, or `null` when there is nothing to offer —
+ * What was selected in the frontmost app, or `null` when there is nothing to offer:
  * `ask_selection`.
  *
  * Rust reads it once per opening of the panel, behind the gates (Ask on, not an ignored app, not
  * a secure field, no credential pattern, at most 32 KiB), only while the panel is on screen, and
- * drops it on hide. **`fresh: true` starts the opening's read** — the hub's, on `surface:shown`
- * (`useSelection`) — and every other caller in the same opening (Ask's chip, a verb) asks without
+ * drops it on hide. **`fresh: true` starts the opening's read**, the hub's, on `surface:shown`
+ * (`useSelection`), and every other caller in the same opening (Ask's chip, a verb) asks without
  * it and gets that same capture. So the Selection row and Ask's chip are two readings of one
  * capture, never two reads of another application. It replaced `get_selected_text`, which sent
  * the text alone: no application name for the chip, and none of those gates.
@@ -250,27 +250,27 @@ export async function askSelection(options: { readonly fresh?: boolean } = {}): 
 }
 
 /**
- * Where Apple's on-device model stands on this Mac — `ask_on_device_status`. Never refused, Ask
+ * Where Apple's on-device model stands on this Mac: `ask_on_device_status`. Never refused, Ask
  * off included: it reads availability and sends nothing.
  *
- * `takeNotice` asks for the one-time "Ask is on now" sentence, which Rust hands over once ever —
+ * `takeNotice` asks for the one-time "Ask is on now" sentence, which Rust hands over once ever,
  * so only the hub passes `true`; the tour and Settings read the state alone.
  */
 export function askOnDeviceStatus(takeNotice: boolean): Promise<OnDeviceStatus> {
   return call<OnDeviceStatus>('ask_on_device_status', { takeNotice });
 }
 
-/** Open System Settings at a pane — `ask_open_settings_pane`. Rejects with a sentence if macOS would not. */
+/** Open System Settings at a pane: `ask_open_settings_pane`. Rejects with a sentence if macOS would not. */
 export function askOpenSettingsPane(pane: SystemSettingsPane): Promise<void> {
   return call<void>('ask_open_settings_pane', { pane });
 }
 
 /**
- * Start a one-key verb — `ask_verb` — streamed like `ask_send` and tagged with the same two ids.
+ * Start a one-key verb, `ask_verb`, streamed like `ask_send` and tagged with the same two ids.
  *
  * Rejects (a sentence) before anything streams: a hidden clip, nothing to work on, Ask off for a
- * rewrite or a summary, no model. Resolves `started: false` for a refusal that has a door — the
- * translation languages not downloaded — with the pane that fixes it.
+ * rewrite or a summary, no model. Resolves `started: false` for a refusal that has a door, the
+ * translation languages not downloaded, with the pane that fixes it.
  */
 export function askVerb(args: AskVerbArgs): Promise<AskVerbResult> {
   return call<AskVerbResult>('ask_verb', args as unknown as Record<string, unknown>);
@@ -279,7 +279,7 @@ export function askVerb(args: AskVerbArgs): Promise<AskVerbResult> {
 /**
  * Put text on the system clipboard (⌘C).
  *
- * Rust owns the pasteboard — the webview has no business writing UTIs, and
+ * Rust owns the pasteboard: the webview has no business writing UTIs, and
  * `Clipboard::write` is the trait that already does it (spec §5.4). The
  * `navigator.clipboard` branch is a fallback, not the design: it exists so the
  * button still works in a browser tab and before `copy_text` lands.
@@ -324,8 +324,8 @@ export async function openExternal(url: string): Promise<string | null> {
     await call<void>('open_url', { url });
     return null;
   } catch (err) {
-    // Only the browser harness, which has no shell to delegate to. Inside the app a refusal
-    // — `open_url`'s scheme allowlist, or Launch Services failing — must not become a window
+    // Only the browser harness, which has no shell to delegate to. Inside the app a refusal,
+    // `open_url`'s scheme allowlist, or Launch Services failing, must not become a window
     // opened on the model's URL from this webview.
     if (isTauri) return errorMessage(err);
     window.open(url, '_blank', 'noreferrer');
@@ -348,7 +348,7 @@ export async function hideAsk(): Promise<void> {
  *
  * Preferences are backend settings, never component state (AGENTS.md rule 7),
  * so "remembers the last choice" is `get_settings` + `set_setting` rather than
- * `localStorage` — which would also be invisible to the settings UI and lost on
+ * `localStorage`, which would also be invisible to the settings UI and lost on
  * a sync (spec §16).
  */
 export async function readSettings(): Promise<Record<string, unknown>> {
@@ -361,7 +361,7 @@ export async function readSettings(): Promise<Record<string, unknown>> {
 }
 
 /**
- * Persist one setting. Silent on failure — losing a preference is not fatal. In turn with every
+ * Persist one setting. Silent on failure, losing a preference is not fatal. In turn with every
  * other write of this window (`settings/settingsIpc.ts`), so the provider and the model chosen
  * one after the other land in that order.
  */
@@ -376,11 +376,11 @@ export async function writeSetting(key: string, value: unknown): Promise<void> {
 // ─── Tools and @-chips ───────────────────────────────────────────────────────
 
 /**
- * The user's ✓ (`approved`) or ✗ on an ask-first tool call — `ask_tool_decision`.
+ * The user's ✓ (`approved`) or ✗ on an ask-first tool call: `ask_tool_decision`.
  *
  * Resolves `false` when nothing was waiting on that id any more (answered, timed out, or its
- * turn stopped); that is a late click, not an error. A rejection is the command being absent —
- * an older binary — and is reported as `false` too, since nothing will run either way.
+ * turn stopped); that is a late click, not an error. A rejection is the command being absent,
+ * an older binary, and is reported as `false` too, since nothing will run either way.
  */
 export async function askToolDecision(approvalId: string, approved: boolean): Promise<boolean> {
   try {
@@ -392,7 +392,7 @@ export async function askToolDecision(approvalId: string, approved: boolean): Pr
 }
 
 /**
- * What an @-chip attaches, read by Rust — `ask_attachment`. Rejects for a hidden clip, which
+ * What an @-chip attaches, read by Rust: `ask_attachment`. Rejects for a hidden clip, which
  * Rust never sends, and for one that is gone; the surface says so beside the composer.
  *
  * `file` (`id` is the path) is the field's ⌘↵ on a file row. Another stream adds that kind; until
@@ -419,7 +419,7 @@ export async function askAttachment(
 }
 
 /**
- * Clips for the `@clip` picker, in the user's clipboard sort and with the best matches first —
+ * Clips for the `@clip` picker, in the user's clipboard sort and with the best matches first,
  * hidden ones left out, and those Rust never sends to a model (`clipUncertain`): a picker row
  * that `ask_attachment` then refuses is a control that cannot work (AGENTS.md §1.1).
  */
@@ -435,7 +435,7 @@ export async function pickerNotes(query: string): Promise<NoteSummary[]> {
 
 /**
  * One vault search result, as `vault_search` answers it: the note, the heading the match is
- * under, and a line of it. What `@vault` attaches is not this — Rust reads the note itself
+ * under, and a line of it. What `@vault` attaches is not this: Rust reads the note itself
  * (`ask_attachment` with `kind: 'vault'`), leaving out a private note and any passage that looks
  * like a credential, which the field's own search does not.
  */
@@ -448,7 +448,7 @@ export interface VaultHit {
 }
 
 /**
- * Vault notes for the `@vault` picker — `vault_search`. Rejects without a vault, which the picker
+ * Vault notes for the `@vault` picker: `vault_search`. Rejects without a vault, which the picker
  * says in words rather than as an empty list.
  */
 export async function searchVault(query: string): Promise<VaultHit[]> {

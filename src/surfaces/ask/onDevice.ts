@@ -1,5 +1,5 @@
 /**
- * What the on-device status draws besides Rust's own words — the decisions, without a DOM.
+ * What the on-device status draws besides Rust's own words, the decisions, without a DOM.
  *
  * The headline and the sentence under it are Rust's (`OnDeviceStatus.title`, `.detail`), drawn as
  * sent, so the tour, Settings › Ask and Ask's off card cannot drift into three versions of one
@@ -9,7 +9,7 @@
  *
  * ## The ways out
  *
- * The plan for 0.3.0 (owner, 2026-10-28): on a Mac where the model cannot run — Intel, macOS 13–25 —
+ * The plan for 0.3.0 (owner, 2026-10-28): on a Mac where the model cannot run, Intel, macOS 13–25,
  * or while it is still downloading, Ask offers the other ways to an answer: your own API key, a
  * model of your own on this Mac (Ollama), or nothing at all. They are drawn as where to go, not as
  * buttons: none of the three screens that show this can open Settings › Ask from inside itself
@@ -33,13 +33,13 @@ const WAYS_OUT: readonly WayOut[] = [
   { id: 'skip', title: 'Or skip it', where: 'Everything else in Dibs works without Ask.' },
 ];
 
-/** The ways out to draw under the status — see the module comment. */
+/** The ways out to draw under the status, see the module comment. */
 export function waysOut(status: OnDeviceStatus): readonly WayOut[] {
   return status.state === 'unsupported' || status.state === 'downloading' ? WAYS_OUT : [];
 }
 
 /**
- * The headline when `ask_on_device_status` could not be read — the one sentence about the model
+ * The headline when `ask_on_device_status` could not be read, the one sentence about the model
  * that is the webview's rather than Rust's, because it is said exactly when Rust's words did not
  * arrive. Under it, the failure as it came. It claims no state: not "off", not "unavailable",
  * neither of which Dibs knows (after-0.5.1 item 8).
@@ -56,7 +56,7 @@ const MS_PER_WORD = 350;
 /**
  * How long the one-time "Ask is on now…" notice stays on screen. Rust hands it over once, ever,
  * so a toast that left on a confirmation's 2.5 s took three sentences away before most people had
- * read them — with no second chance. A floor, and a little more for each word over it.
+ * read them, with no second chance. A floor, and a little more for each word over it.
  */
 export function noticeDurationMs(message: string): number {
   const words = message.trim() === '' ? 0 : message.trim().split(/\s+/).length;

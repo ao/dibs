@@ -24,18 +24,18 @@ export type AskPhase = 'idle' | 'streaming';
  *
  * Three times Rust's own bound on a silent stream (`READ_TIMEOUT`, 60 s, `ai/transport.rs`),
  * which ends a provider that stops talking with an `ai:error`. So this never cuts a live answer
- * short — Rust would have ended it first — and fires only when the end itself was lost: a
+ * short, Rust would have ended it first, and fires only when the end itself was lost: a
  * panicked task, an event this webview never received. Without it the turn said "Thinking…" and
  * refused every follow-up for good.
  *
  * "A single event" includes the `ai:delta` with no text that Rust sends, at most once a second,
- * while the provider is talking without text — a reasoning model's thinking — or the ask is being
+ * while the provider is talking without text, a reasoning model's thinking, or the ask is being
  * sent again (`StreamEvent::Alive`, `ai/provider.rs`). Only text re-armed this once, and a model
  * that thought for three minutes had its live answer cancelled under it.
  */
 export const STALLED_AFTER_MS = 180_000;
 
-/** The sentence a stalled turn ends with — said, because a turn that just stops is §1.1's bug. */
+/** The sentence a stalled turn ends with, said, because a turn that just stops is §1.1's bug. */
 export const STALLED_MESSAGE = 'No word from the provider in three minutes, so Dibs stopped waiting.';
 
 /** How much context rode along with a turn, kept so the thread stays auditable. */
@@ -51,7 +51,7 @@ export interface ThreadTurn {
   /** What is shown. For a user turn, the question without the attachment. */
   content: string;
   /**
-   * What was actually sent for this turn, when it differed from `content` —
+   * What was actually sent for this turn, when it differed from `content`,
    * i.e. a question with an attachment folded into it.
    *
    * Kept because `ask_send` reads no history: every follow-up re-sends the ordinary text
@@ -95,7 +95,7 @@ export interface ThreadTurn {
    */
   verbClipId?: string;
   /**
-   * An assistant turn's wire name — the `turnId` its `ai:*` events carry, and what `paste_text`
+   * An assistant turn's wire name, the `turnId` its `ai:*` events carry, and what `paste_text`
    * names to paste its answer: Rust pastes only text drawn from a finished turn it streamed
    * (`ai::answered`).
    */
@@ -115,10 +115,10 @@ export interface SendOptions extends ModelChoice {
   /**
    * A one-key verb instead of a question (⌘⇧R / ⌘⇧S / ⌘⇧T): the turn goes to `ask_verb`, which
    * reads its source itself and builds the prompt, rather than to `ask_send` with a thread. The
-   * same turn, the same `ai:*` events, the same watchdog and cancel — which is why it is an option
+   * same turn, the same `ai:*` events, the same watchdog and cancel, which is why it is an option
    * here rather than a second hook. `prompt` is then only what the user turn shows ("Summarise:
    * …"); `context` and `attachments` are not read. An empty `provider` or `model` sends `null`,
-   * which leaves the choice to Rust — a translation that may happen on this Mac with no model.
+   * which leaves the choice to Rust, a translation that may happen on this Mac with no model.
    *
    * `onResult` hears `ask_verb`'s answer: what Rust titled it and who answers, or a refusal with
    * a door (`started: false`), for which nothing streams and the turn leaves the thread.
@@ -134,12 +134,12 @@ export interface SendOptions extends ModelChoice {
 }
 
 /**
- * A thread passed from one `useAsk` to another — the field's inline card to the Ask tab (⌘J) —
+ * A thread passed from one `useAsk` to another, the field's inline card to the Ask tab (⌘J),
  * with its turn still streaming if it is.
  *
  * Handed over whole rather than re-sent or re-read: `ask_send` sends what it is handed, and a
- * turn is kept for ⌘Y only once it ends (`ai::kept`), so the thread in the card — its streaming
- * turn above all — *is* the conversation. `open` names the streaming turn twice, as the thread knows it and as its events
+ * turn is kept for ⌘Y only once it ends (`ai::kept`), so the thread in the card, its streaming
+ * turn above all, *is* the conversation. `open` names the streaming turn twice, as the thread knows it and as its events
  * do (`turnId`), so the instance that adopts it goes on taking the same answer.
  */
 export interface ThreadHandoff {
@@ -154,11 +154,11 @@ export interface UseAsk {
   conversationId: string | null;
   /**
    * Whether this instance's `ai:*` subscriptions have landed. They resolve asynchronously, and an
-   * event that arrives first is not heard — so a streaming turn is adopted only once this is
+   * event that arrives first is not heard, so a streaming turn is adopted only once this is
    * true (`adopt`).
    */
   listening: boolean;
-  /** Most recent assistant text with content in it — what ⌘C and ⌘⇧C act on. */
+  /** Most recent assistant text with content in it, what ⌘C and ⌘⇧C act on. */
   lastAnswer: string | null;
   /** The Rust turn id that produced `lastAnswer`, so a copy retains its clip provenance. */
   lastAnswerTurnId: string | null;
@@ -167,7 +167,7 @@ export interface UseAsk {
    * pre-flight failure it just rendered on the thread.
    *
    * The error is returned as well as rendered so the caller can offer a remedy
-   * beside it — spec §10's inline key prompt — without this hook having to know
+   * beside it, spec §10's inline key prompt, without this hook having to know
    * what the remedies are. `ask_send` rejects only before anything streams, and
    * emits no event when it does, so a returned error can never be a duplicate of
    * an `ai:error` that is also on its way.
@@ -181,8 +181,8 @@ export interface UseAsk {
   /** True when there was a stream to abort. */
   cancel: () => boolean;
   /**
-   * The user's ✓ or ✗ on an ask-first tool call. The card moves at once — to running, or to
-   * declined — and Rust's own card follows.
+   * The user's ✓ or ✗ on an ask-first tool call. The card moves at once, to running, or to
+   * declined, and Rust's own card follows.
    */
   decide: (approvalId: string, approved: boolean) => void;
   reset: () => void;
@@ -216,7 +216,7 @@ export function newConversationId(): string {
   return `conv-${uniqueSuffix()}`;
 }
 
-/** A turn's wire name, minted for the same reason as the conversation's — see `send`. */
+/** A turn's wire name, minted for the same reason as the conversation's, see `send`. */
 function newTurnId(): string {
   return `turn-${uniqueSuffix()}`;
 }
@@ -268,7 +268,7 @@ export function composeMessages(
  *
  * ## Why the refs
  *
- * The three event subscriptions are made once, on mount — resubscribing per
+ * The three event subscriptions are made once, on mount, resubscribing per
  * render would drop deltas in the gap. Their handlers therefore cannot close
  * over render-time state, so the values they need (current phase, current
  * conversation, which turn is being written into, and the thread itself) are
@@ -278,7 +278,7 @@ export function composeMessages(
  * ## How a cancellation is told apart from a failure
  *
  * They arrive as different events, and neither is inferred from a message. A
- * cancelled turn ends with `ai:done` carrying whatever partial text arrived —
+ * cancelled turn ends with `ai:done` carrying whatever partial text arrived,
  * because the user asked for it, and an error banner is for things that went
  * wrong. `cancel()` marks the turn `cancelled` locally the moment the key is
  * pressed (the Thread renders "Stopped"), and clears the open turn so the
@@ -289,7 +289,7 @@ export function composeMessages(
  *
  * "Lands on nothing" held only until the next question. A follow-up shares the
  * conversation id, and the stopped turn's `ai:done` can arrive after it has been
- * sent — matched on the conversation alone, it closed the *new* turn, and every
+ * sent, matched on the conversation alone, it closed the *new* turn, and every
  * word of that answer after it was dropped; a stopped turn's last deltas could
  * land in it too. So each send names its turn (`turnId`, minted here), Rust
  * echoes it on every event of that turn, and only the open turn's events count.
@@ -316,7 +316,7 @@ export function useAsk(): UseAsk {
 
   /**
    * Update the thread. The updater is applied to the ref exactly once and the
-   * result handed to React as a value — passing the updater to `setTurns` would
+   * result handed to React as a value, passing the updater to `setTurns` would
    * run it twice under StrictMode and append every turn twice.
    */
   const commitTurns = useCallback((update: (prev: ThreadTurn[]) => ThreadTurn[]) => {
@@ -325,7 +325,7 @@ export function useAsk(): UseAsk {
     setTurns(next);
   }, []);
 
-  /** The stall watchdog (`STALLED_AFTER_MS`): armed by a send and by each delta — an empty one too — disarmed by an end. */
+  /** The stall watchdog (`STALLED_AFTER_MS`): armed by a send and by each delta, an empty one too, disarmed by an end. */
   const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const disarmStall = useCallback(() => {
     if (stallTimer.current !== null) clearTimeout(stallTimer.current);
@@ -365,7 +365,7 @@ export function useAsk(): UseAsk {
     };
 
     /**
-     * True when an event belongs to the turn currently open — its conversation *and* its turn.
+     * True when an event belongs to the turn currently open, its conversation *and* its turn.
      *
      * An event with no `turnId` at all is a Rust older than the tag, and is matched on the
      * conversation as it always was: refusing it made such a binary's every answer stream
@@ -441,7 +441,7 @@ export function useAsk(): UseAsk {
 
     // A clip hidden while its thread is open (the bug hunt): Rust scrubs the kept archive and never
     // sends it again (`resendable`); the thread on screen loses it too, by the same rule, and an
-    // answer streaming from it is stopped — `keep_turn` keeps such an answer without its text.
+    // answer streaming from it is stopped: `keep_turn` keeps such an answer without its text.
     track(
       onDibsEvent('clip:updated', (clip) => {
         if ((clip.meta as { secret?: unknown } | null | undefined)?.secret !== true) return;
@@ -461,7 +461,7 @@ export function useAsk(): UseAsk {
 
     // Erase everything (the owner's decision, 2026-11-05): Rust has stopped every turn and erased
     // every kept conversation, this thread's too (`erase_history`). The thread held here goes with
-    // it — nothing of it is drawn, copied or resent — and the next question is a new conversation.
+    // it, nothing of it is drawn, copied or resent, and the next question is a new conversation.
     // Not on `history:cleared`, which a Clear sends too, and a Clear keeps them.
     track(
       onDibsEvent('conversations:erased', () => {
@@ -585,11 +585,11 @@ export function useAsk(): UseAsk {
             ...(verb.viaModel === true ? { viaModel: true } : {}),
           });
           if (openTurnRef.current !== assistantTurnId) {
-            // The turn is no longer the one being written into. Either it was dismissed — reset or
-            // cancelled — while the round trip was in flight, and its `ask_cancel` reached Rust
+            // The turn is no longer the one being written into. Either it was dismissed, reset or
+            // cancelled, while the round trip was in flight, and its `ask_cancel` reached Rust
             // before the verb's turn began there, finding nothing (the bug hunt's #7): so it is
-            // stopped now, or it streams to nobody. Or it already finished — a short answer can
-            // stream and end inside the round trip — and its caller still wants Rust's title and
+            // stopped now, or it streams to nobody. Or it already finished, a short answer can
+            // stream and end inside the round trip, and its caller still wants Rust's title and
             // how much was worked on (#14).
             const turn = turnsRef.current.find((t) => t.id === assistantTurnId);
             const dismissed = turn === undefined || turn.cancelled === true;
@@ -771,7 +771,7 @@ export function useAsk(): UseAsk {
   const resume = useCallback(
     (conversation: Conversation) => {
       // A turn still streaming belongs to the thread being replaced. It was dropped without a
-      // word to Rust, so the answer went on streaming — at the user's expense, at the provider —
+      // word to Rust, so the answer went on streaming, at the user's expense, at the provider,
       // into a turn nobody could see any more.
       if (phaseRef.current === 'streaming') {
         void askCancel(conversationIdRef.current).catch((err) => {
@@ -829,7 +829,7 @@ export function useAsk(): UseAsk {
   const adopt = useCallback(
     (handoff: ThreadHandoff) => {
       // A turn of this thread still streaming is dropped for the adopted one, so it is stopped
-      // at Rust — the rule `resume` follows, for the same reason.
+      // at Rust, the rule `resume` follows, for the same reason.
       if (phaseRef.current === 'streaming') {
         void askCancel(conversationIdRef.current).catch((err) => {
           console.debug('ask_cancel failed', errorMessage(err));
@@ -876,7 +876,7 @@ export function useAsk(): UseAsk {
   };
 }
 
-/** `cards` with `card` in its place — the latest word on that call — or added at the end. */
+/** `cards` with `card` in its place, the latest word on that call, or added at the end. */
 export function upsertCard(cards: ToolCard[] | undefined, card: ToolCard): ToolCard[] {
   const list = cards ?? [];
   const at = list.findIndex((c) => c.callId === card.callId);
@@ -887,7 +887,7 @@ export function upsertCard(cards: ToolCard[] | undefined, card: ToolCard): ToolC
 /**
  * A turn's cards once it has ended without them. A call still waiting for the user will never
  * be answered, so it says it was not run rather than offering buttons that do nothing. One
- * that was running may have finished — a note write is not undone by a stop — so it says
+ * that was running may have finished, a note write is not undone by a stop, so it says
  * exactly that much and no more.
  */
 export function settleCards(cards: ToolCard[] | undefined): ToolCard[] | undefined {

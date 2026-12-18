@@ -6,12 +6,12 @@
  * window plugin). On `document`, it walks a left press's composed path, and a press in a
  * `data-tauri-drag-region` asks Rust to `start_dragging`. `isClickableElement` and `isDragRegion`
  * below are that walk, copied at **Tauri 2.11.5** (`src-tauri/Cargo.lock`) and changed only into
- * TypeScript — re-copy them when Tauri moves. The values the attribute takes:
+ * TypeScript, re-copy them when Tauri moves. The values the attribute takes:
  *
  * | value | means |
  * |---|---|
  * | bare, or `"true"` | only a press on this very element drags |
- * | `"deep"` | a press anywhere in the subtree drags — except on a control, which blocks it |
+ * | `"deep"` | a press anywhere in the subtree drags, except on a control, which blocks it |
  * | `"false"` | nothing here, or under it, drags |
  *
  * ## What the script leaves undone, and `installDragRegionGuards` does
@@ -19,15 +19,15 @@
  * **A second press.** The script cancels the first press of a click (it becomes the drag), but on
  * macOS it returns from the second without cancelling it, and it ignores a third. The browser then
  * does what a press on text does: it moves the focus out of the field and selects a word. So a
- * double-click on the footer left the search field without the keyboard — the next keys typed
- * nowhere and ↵ pasted the top row — and the note body and Ask's composer the same (re-check of
+ * double-click on the footer left the search field without the keyboard, the next keys typed
+ * nowhere and ↵ pasted the top row, and the note body and Ask's composer the same (re-check of
  * fx-drag, 2026-10-30, #10). Every press after the first in a drag region is cancelled here.
  *
  * **The double-click's mouse-up.** On it the script invokes `internal_toggle_maximize`, which every
  * capability denies (`tests/architecture.rs`, `a_double_click_on_the_chrome_cannot_resize_a_window`
  * says why), so each double-click on the chrome left an unhandled rejection. That mouse-up stops
- * here, on `<html>`: after React, whose listeners are on the root below it — a sticky folds on this
- * very mouse-up (`StickySurface`) — and before the script, on `document` above it.
+ * here, on `<html>`: after React, whose listeners are on the root below it, a sticky folds on this
+ * very mouse-up (`StickySurface`), and before the script, on `document` above it.
  */
 
 const TAURI_DRAG_REGION_ATTR = 'data-tauri-drag-region';
@@ -66,9 +66,9 @@ export function isDragRegion(composedPath: readonly EventTarget[]): boolean {
     if (attr === null) continue;
     // explicitly disabled
     if (attr === 'false') return false;
-    // subtree drag — any descendant triggers
+    // subtree drag: any descendant triggers
     if (attr === 'deep') return true;
-    // bare or "true" attr — only direct clicks on this element
+    // bare or "true" attr, only direct clicks on this element
     if (attr === '' || attr === 'true') return el === composedPath[0];
   }
 

@@ -22,7 +22,7 @@ const KIND: Record<Attachment['kind'], string> = {
 
 /**
  * The @-chips over the composer: what is attached to the next question, how much of it, and a
- * way to see exactly the text and to take it off — the same contract `ContextChip` keeps for a
+ * way to see exactly the text and to take it off, the same contract `ContextChip` keeps for a
  * selection (spec §8.4). The count is the *sent* count.
  */
 export function AttachmentChips({ attachments, onRemove }: AttachmentChipsProps) {

@@ -17,7 +17,7 @@ export function argumentAfterKeyword(input: string, keyword: string): string {
  * Saved prompts matching what has been typed so far.
  *
  * Prefix-matches while the first word is still being typed, so `t` surfaces `tr`
- * before you have finished it — a keyword you have to remember exactly is a
+ * before you have finished it, a keyword you have to remember exactly is a
  * keyword you stop using. Once a space is typed the keyword is complete, and only
  * an exact match counts: `tr the docs` must not also offer `translate`.
  */

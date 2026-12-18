@@ -1,5 +1,5 @@
 /**
- * ⌥↵ — "Paste table as…" from the list (`hotkey.pasteAs`).
+ * ⌥↵: "Paste table as…" from the list (`hotkey.pasteAs`).
  *
  * ↵ pastes the clip, ⌘⇧↵ pastes it without formatting, and ⌥↵ pastes it as something else:
  * the actions overlay opens straight onto the converted table, ↵ there pastes it, and ⎋ closes

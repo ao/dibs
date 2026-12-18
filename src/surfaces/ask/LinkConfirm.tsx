@@ -8,7 +8,7 @@ export interface LinkConfirmProps {
   onCancel: () => void;
 }
 
-/** `url` in three parts — what comes before the host, the host, and the rest — for display. */
+/** `url` in three parts, what comes before the host, the host, and the rest, for display. */
 export function splitUrl(url: string): { before: string; host: string; after: string } {
   try {
     const parsed = new URL(url);
@@ -27,8 +27,8 @@ export function splitUrl(url: string): { before: string; host: string; after: st
 /**
  * The step between a click on a link in an answer and the browser opening it.
  *
- * A model writes its links, and an address can carry anything the model saw — a tracking number
- * from a clip, a line from a note — to the site it names, the moment it is opened. So the whole
+ * A model writes its links, and an address can carry anything the model saw, a tracking number
+ * from a clip, a line from a note, to the site it names, the moment it is opened. So the whole
  * address is shown, the host picked out, before anything leaves: Open, Copy or Cancel. Focus goes
  * to the dialog, not to Open, so the ↵ that follows a click cannot open it unread.
  */

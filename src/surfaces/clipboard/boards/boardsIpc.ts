@@ -1,7 +1,7 @@
 /**
  * Boards' calls into the core (`src-tauri/src/boards/commands.rs`), through `src/ipc/client`'s
- * `invoke` and never `@tauri-apps/api` (`tests/architecture.rs`). Every refusal — a name another
- * board holds, the 65th board, a full board — is Rust's own sentence, which the panel shows.
+ * `invoke` and never `@tauri-apps/api` (`tests/architecture.rs`). Every refusal, a name another
+ * board holds, the 65th board, a full board, is Rust's own sentence, which the panel shows.
  */
 import type { Clip } from '@dibs/api';
 import type { BoardAddOutcome } from '@dibs/api/generated/BoardAddOutcome';
@@ -17,7 +17,7 @@ export type { BoardAddOutcome, BoardRef, BoardSummary, DeletedBoard, Direction, 
 
 /**
  * Every board command, in turn (`inTurn.ts`): they run off the main thread, where two in flight
- * could finish in either order — a move and the one after it, a read and the write before it.
+ * could finish in either order, a move and the one after it, a read and the write before it.
  */
 const inTurn = commandQueue();
 

@@ -1,9 +1,9 @@
 /**
- * The `?` Help sheet's line for the one-key verbs: ⌘⇧R, ⌘⇧S, ⌘⇧T, which work from every row —
+ * The `?` Help sheet's line for the one-key verbs: ⌘⇧R, ⌘⇧S, ⌘⇧T, which work from every row,
  * on the row's own text where it has some, on what is typed where it has none (`aiVerbs.ts`).
  *
  * Beside the per-row keys (`keymap/HelpKeys`) rather than in their table: those are keys whose
- * meaning depends on the row, and the table refuses a key twice on one row kind — these mean the
+ * meaning depends on the row, and the table refuses a key twice on one row kind, these mean the
  * same thing everywhere, as ⌘↵ does. Read from `VERB_KEYS`, the list `verbChord` matches, so the
  * sheet cannot name a chord the keymap does not answer. Not rows, for `HelpKeys`' reason: nothing
  * here is chosen with ↵.

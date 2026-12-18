@@ -9,7 +9,7 @@ import type { OnDeviceStatus } from './types';
 const NOTICE =
   "Ask is on now, answered on this Mac by Apple's on-device model. Nothing you ask leaves this Mac. Settings › Ask turns it off.";
 
-describe('noticeDurationMs — the one-time notice stays long enough to be read', () => {
+describe('noticeDurationMs: the one-time notice stays long enough to be read', () => {
   // It is said once, ever (Rust hands it over once): a 2.5 s confirmation's timer would take a
   // three-sentence notice away before most people finish it, and there is no second chance.
   it('outlasts an ordinary confirmation by enough to read the notice', () => {

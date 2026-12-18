@@ -1,12 +1,12 @@
 /**
  * The one field's prefixes: what the first character of an unscoped field means, read from the
- * text alone — and the two that make a chip.
+ * text alone, and the two that make a chip.
  *
  * ## The set
  *
  * | Typed                  | Means                                                            |
  * |------------------------|------------------------------------------------------------------|
- * | (nothing)              | All — clips, notes, the vault, apps, everything                  |
+ * | (nothing)              | All: clips, notes, the vault, apps, everything                  |
  * | `?` alone              | The Help sheet: one row per prefix; ↵ puts it in the field       |
  * | `? ` and a word        | Ask first (`fieldIntent.askIntent`); the search still runs       |
  * | `=`                    | The answer first, worked out from what follows; results below    |
@@ -14,13 +14,13 @@
  * | `>` (typed)            | The **Dibs** chip: Dibs's own commands, then the Mac's |
  * | `!` (typed)            | The **Shell** chip: run a command, or find one run before (G7)   |
  * | `;` (typed)            | The **Snippets** chip: `;name` pastes one, `;name text` fills it  |
- * | `@clips` `@apps` `@notes` `@vault` `@cmd` `@boards` `@settings`, then a space | The chip ⌘2, ⌘3, ⌘4 give — or Vault, Dibs, Boards, System Settings |
+ * | `@clips` `@apps` `@notes` `@vault` `@cmd` `@boards` `@settings`, then a space | The chip ⌘2, ⌘3, ⌘4 give, or Vault, Dibs, Boards, System Settings |
  * | `@` or `@no`           | The scope words it could be, as rows                             |
- * | `#` `:`                | Reserved — today they search, as they always have                |
+ * | `#` `:`                | Reserved: today they search, as they always have                |
  *
  * ## Why these rules, and the corpora that hold them
  *
- * **A prefix that steals a search is worse than no prefix** — the rule `actions/calc.rs` set for
+ * **A prefix that steals a search is worse than no prefix**: the rule `actions/calc.rs` set for
  * answers. So each sigil claims as little as it can:
  *
  * - **Only at the very start, and only in All.** Inside a chip every character is the search.
@@ -29,12 +29,12 @@
  * - `=`, `/` and `~` add a section **above** the results rather than replacing them: a copied
  *   `/api/v1/users` or `=SUM(A1:A3)` still finds the clip, under the files or the answer. They
  *   get a section header, never a chip, because they do not change what the field searches.
- * - `>`, `!` and `@word` change what the list *is*, so they are chips — and **only typed ones**
+ * - `>`, `!` and `@word` change what the list *is*, so they are chips, and **only typed ones**
  *   ([`chipFromTyping`], [`opensShellChip`]). A paste never makes one: a quoted mail's
  *   `> On Mon … wrote:`, a pasted `!important` and a CSS `@media` rule are searches. Backspace
  *   in the empty field gives the typed prefix back ([`chipPrefix`]), so the user who meant a
- *   literal `>` or `!` can carry on typing it. `!` is the one that changes what ↵ *does* — it
- *   runs something — so it is also the one the shell's own rules guard further (`shell/`).
+ *   literal `>` or `!` can carry on typing it. `!` is the one that changes what ↵ *does*, it
+ *   runs something, so it is also the one the shell's own rules guard further (`shell/`).
  * - `@` makes a chip only when a whole scope word and then a space were typed; until then the
  *   words it could be are offered as rows. `@media` and `@acme.com` name no scope and offer
  *   none.
@@ -44,15 +44,15 @@
  *   All untouched: `#ff0000` and `:wq` are searches people make.
  * - No bare-word keywords: `notes` is a search for "notes".
  *
- * **Full-width and Arabic forms count as the plain ones** — `？`, `؟`, `＞`, `＝`, `／`, `～`, `＠`
- * and full-width letters — because an input method that types them is the user typing the sigil
+ * **Full-width and Arabic forms count as the plain ones**: `？`, `؟`, `＞`, `＝`, `／`, `～`, `＠`
+ * and full-width letters, because an input method that types them is the user typing the sigil
  * ([`plainSigils`]).
  *
  * ## One word, one thing
  *
  * The scope words are the nouns Ask's `@` mentions use, singular or plural: `@note` and `@notes`
  * both mean Dibs's notes, `@clip` and `@clips` the history, `@vault` the Obsidian vault. Where
- * the word is typed decides only the verb — this field narrows to it, Ask's composer attaches
+ * the word is typed decides only the verb, this field narrows to it, Ask's composer attaches
  * one of it (`ask/attachments.ts`, which reads the plural forms too).
  *
  * A word is offered only once its feature exists: [`SCOPE_WORDS`] is every word Dibs knows,
@@ -64,7 +64,7 @@ import { askIntent } from './fieldIntent';
 
 /**
  * What a chip can say. Clips, Apps, Notes and Ask are the ⌘2–⌘5 tabs; Vault, Dibs and Shell
- * are All's own: `@vault`, `>` or `@cmd`, and `!` — whose view and keys are the shell's
+ * are All's own: `@vault`, `>` or `@cmd`, and `!`, whose view and keys are the shell's
  * (`shell/useShell.ts`).
  */
 export type ChipScope =
@@ -114,7 +114,7 @@ export interface ScopeWord {
 }
 
 /**
- * Every scope word Dibs knows, in the order the suggestions list them — whether or not its
+ * Every scope word Dibs knows, in the order the suggestions list them, whether or not its
  * feature is in this build. Which of them are *offered* is [`REGISTERED_SCOPES`]' decision.
  */
 export const SCOPE_WORDS: readonly ScopeWord[] = [
@@ -124,7 +124,7 @@ export const SCOPE_WORDS: readonly ScopeWord[] = [
   { word: 'vault', scope: 'vault', hint: 'Your Obsidian vault only', aliases: [] },
   // `dibs` is the app's name, so `@dibs` reaches its commands as `@cmd` does.
   { word: 'cmd', scope: 'dibs', hint: "Dibs's own commands, and the Mac's", aliases: ['dibs', 'dibs'] },
-  // Apple's Shortcuts app's word — which is why the `?` sheet is "Help" (`FieldRoute`'s `help`).
+  // Apple's Shortcuts app's word, which is why the `?` sheet is "Help" (`FieldRoute`'s `help`).
   { word: 'shortcuts', scope: 'shortcuts', hint: 'Your Apple Shortcuts (↵ runs one)', aliases: ['shortcut'] },
   { word: 'calendar', scope: 'calendar', hint: 'Your agenda, and reminders to add', aliases: ['reminders'] },
   // Snippets have no word: `;` is their one door (design §4.2), so `@snippets` stays a search.
@@ -134,12 +134,12 @@ export const SCOPE_WORDS: readonly ScopeWord[] = [
 ];
 
 /**
- * The scopes whose features this build has — and so the only scope words it offers.
+ * The scopes whose features this build has, and so the only scope words it offers.
  *
  * A word with no feature behind it would make a chip that shows nothing, which is AGENTS.md
  * §1.1's control that silently does nothing. So the next scopes (`@scripts`, `@boards`) can be
- * written into `SCOPE_WORDS` and the corpora ahead of their features, and stay plain searches —
- * no suggestion, no chip, no mention on the Help sheet — until the feature registers its scope
+ * written into `SCOPE_WORDS` and the corpora ahead of their features, and stay plain searches,
+ * no suggestion, no chip, no mention on the Help sheet, until the feature registers its scope
  * here, as `@shortcuts` and `@calendar` now have.
  *
  * Every function below takes the set as a last, optional argument, so a test can be a build
@@ -172,7 +172,7 @@ export const RESERVED_SIGILS = ['#', ':'] as const;
 
 /**
  * The text with full-width ASCII (`！`–`～`), the ideographic space and the Arabic question mark
- * made plain — for *reading* a prefix only. What is searched is always what was typed.
+ * made plain, for *reading* a prefix only. What is searched is always what was typed.
  */
 export function plainSigils(text: string): string {
   let out = '';
@@ -190,11 +190,11 @@ export type FieldRoute =
   /** No prefix, a reserved one, a leading space, or a sigil that is not one here. */
   | { readonly kind: 'all' }
   /**
-   * `?` alone: the Help sheet. "Help" and not "Shortcuts", which is Apple's Shortcuts app — the
+   * `?` alone: the Help sheet. "Help" and not "Shortcuts", which is Apple's Shortcuts app, the
    * word `@shortcuts` searches (`src-tauri/src/shortcuts/`).
    */
   | { readonly kind: 'help' }
-  /** `? …` — `fieldIntent.ts` puts "Ask AI" first; the search still runs on the whole text. */
+  /** `? …`: `fieldIntent.ts` puts "Ask AI" first; the search still runs on the whole text. */
   | { readonly kind: 'ask'; readonly question: string }
   /** `=…`: the answer to `expression` first; the results of the whole text below it. */
   | { readonly kind: 'answer'; readonly expression: string }
@@ -222,14 +222,14 @@ export interface RouteInput {
  * surface asks only while no chip is on.
  */
 export function routeField({ text, pasted, scopes, files }: RouteInput): FieldRoute {
-  // A leading space — or nothing — is literal. Read before anything is trimmed.
+  // A leading space, or nothing, is literal. Read before anything is trimmed.
   if (text === '' || /^\s/u.test(text)) return ALL;
   const plain = plainSigils(text);
   const sigil = plain.charAt(0);
 
   if (sigil === '?') {
     if (/^\?\s*$/u.test(plain)) return HELP;
-    // `? ` and a word — the one rule that puts Ask first. `?utm_source=…` is a search.
+    // `? ` and a word: the one rule that puts Ask first. `?utm_source=…` is a search.
     const asked = askIntent(plain);
     return asked.forced ? { kind: 'ask', question: asked.question } : ALL;
   }
@@ -255,14 +255,14 @@ const HELP: FieldRoute = { kind: 'help' };
 
 /**
  * `/` starts a path when what follows looks like one: `/`, `/Users`, `/usr/lo`, `/.ssh`. Not `//`
- * (a comment someone copied), not `/*`, and not `/ ` — a slash then a space is prose.
+ * (a comment someone copied), not `/*`, and not `/ `, a slash then a space is prose.
  */
 function isPathStart(plain: string): boolean {
   if (/^\/\s*$/u.test(plain)) return true;
   return /[\p{L}\p{N}._~-]/u.test(plain.charAt(1));
 }
 
-/** The scope words `partial` could be the start of — by the word or by one of its aliases. */
+/** The scope words `partial` could be the start of, by the word or by one of its aliases. */
 export function scopeMatches(partial: string, scopes?: ReadonlySet<FieldChipScope>): readonly ScopeWord[] {
   const typed = partial.toLowerCase();
   return offeredScopeWords(scopes).filter(
@@ -281,7 +281,7 @@ export interface TypedChange {
   readonly prev: string;
   /** The field after it. */
   readonly next: string;
-  /** Pasted or dropped in since the field was last empty — then nothing here makes a chip. */
+  /** Pasted or dropped in since the field was last empty, then nothing here makes a chip. */
   readonly pasted: boolean;
   /** The scopes this build has (`REGISTERED_SCOPES`, the default). */
   readonly scopes?: ReadonlySet<FieldChipScope>;
@@ -289,14 +289,14 @@ export interface TypedChange {
 
 export interface ChipMade {
   readonly scope: FieldChipScope;
-  /** What was typed for it, without the space — what Backspace gives back. */
+  /** What was typed for it, without the space, what Backspace gives back. */
   readonly origin: string;
 }
 
 /**
  * Whether this change to an unscoped field makes a chip: `>` or `!` typed as the first
  * character, or a whole scope word after `@` and then a space. The field is emptied for the chip
- * by the caller. (A `!` key is usually taken before it is a change — [`opensShellChip`]; this is
+ * by the caller. (A `!` key is usually taken before it is a change: [`opensShellChip`]; this is
  * the way in for an input method that types `！`.)
  */
 export function chipFromTyping({ prev, next, pasted, scopes }: TypedChange): ChipMade | null {
@@ -304,7 +304,7 @@ export function chipFromTyping({ prev, next, pasted, scopes }: TypedChange): Chi
   const plain = plainSigils(next);
   if (prev === '' && plain === '>') return { scope: 'dibs', origin: next };
   if (prev === '' && plain === '!') return { scope: 'shell', origin: next };
-  // `;` typed first: the Snippets chip (design §4.2). Only typed, as `>` — a pasted `;sig` is a search.
+  // `;` typed first: the Snippets chip (design §4.2). Only typed, as `>`, a pasted `;sig` is a search.
   if (prev === '' && plain === ';' && (scopes ?? REGISTERED_SCOPES).has('snippets')) return { scope: 'snippets', origin: next };
   const word = /^@([A-Za-z]+) $/u.exec(plain)?.[1];
   // The space has to be the keystroke that ended it, so `@notes` typed and then edited into
@@ -315,8 +315,8 @@ export function chipFromTyping({ prev, next, pasted, scopes }: TypedChange): Chi
 }
 
 /**
- * What Backspace in the chip's empty field puts back: the prefix typed for it, or — for a chip
- * a ⌘ digit made — the word that would have made it, so `@notes` and ⌘4 are one state.
+ * What Backspace in the chip's empty field puts back: the prefix typed for it, or, for a chip
+ * a ⌘ digit made, the word that would have made it, so `@notes` and ⌘4 are one state.
  */
 export function chipPrefix(scope: FieldChipScope, origin: string | null): string {
   if (origin !== null) return origin;
@@ -336,10 +336,10 @@ export interface ChipKey {
 }
 
 /**
- * Whether this keystroke makes the `!` chip: `!` typed — not pasted — as the first key in an
+ * Whether this keystroke makes the `!` chip: `!` typed, not pasted, as the first key in an
  * empty, unscoped field. ⇧ is how `!` is typed on most layouts and is allowed; ⌘, ⌃ and ⌥ are
- * chords. The shell takes it on `keydown` (`useShell.onFieldKeyDown`), so the `!` is never text
- * — and a leading space, which makes the field literal, is not an empty field.
+ * chords. The shell takes it on `keydown` (`useShell.onFieldKeyDown`), so the `!` is never text,
+ * and a leading space, which makes the field literal, is not an empty field.
  */
 export function opensShellChip(fieldText: string, event: ChipKey): boolean {
   return (
@@ -357,7 +357,7 @@ export interface PrefixHelp {
   readonly prefix: string;
   readonly title: string;
   readonly detail: string;
-  /** What ↵ on the row types — through the same rules as typing it, so `>` makes its chip. */
+  /** What ↵ on the row types, through the same rules as typing it, so `>` makes its chip. */
   readonly insert: string;
 }
 
@@ -413,7 +413,7 @@ export function allPlaceholder({ apps }: { readonly apps: boolean }): string {
 }
 
 /**
- * "Nothing in Notes for 'x' — search everything (⌘1)", and without a query, "Nothing in Vault".
+ * "Nothing in Notes for 'x', search everything (⌘1)", and without a query, "Nothing in Vault".
  *
  * `note`, when the scope knows better than "nothing": the feature is switched off, or its source
  * could not be read (`shortcuts/sections.ts`'s `shortcutsScopeNote`). "Nothing in Shortcuts" for a

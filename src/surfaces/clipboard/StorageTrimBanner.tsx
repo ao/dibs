@@ -4,13 +4,13 @@
  * ## Why a banner and not a log line
  *
  * `clipboard.maxTotalBytes` ships on, at 2 GiB, and with the item count unlimited by default it
- * is the one budget that removes clips in ordinary use — the one a user never set. A removal
+ * is the one budget that removes clips in ordinary use, the one a user never set. A removal
  * nobody asked for that nothing on screen mentions is how "keeps everything" quietly becomes
  * "deletes the oldest": the user would discover it months later as a clip that is simply gone
  * (AGENTS.md §1.1). The eviction counts used to reach `tracing::debug!` and nowhere else.
  *
  * So it shows the notice `store::clips::TrimLedger` keeps: how many went since the user last
- * dismissed it, against what limit, and whether the history is still over it — with the setting
+ * dismissed it, against what limit, and whether the history is still over it, with the setting
  * that would stop it. It stays until dismissed (a 2.5-second toast is too easy to miss for
  * something that cannot be undone), it is read from Rust when the panel mounts (a trim made while
  * no window was open would otherwise never be shown), and every `history:trimmed` replaces it,
@@ -61,7 +61,7 @@ export function StorageTrimBanner({ onOpenStorage }: StorageTrimBannerProps) {
     notice.removed === 1 ? 'the oldest clip' : `the ${notice.removed.toLocaleString()} oldest clips`;
 
   return (
-    // `status`, not `alert`: nothing is broken and nothing needs doing this second — but it is
+    // `status`, not `alert`: nothing is broken and nothing needs doing this second, but it is
     // a fact about the user's data, so it is announced and it stays.
     <div className="dibs-hub-banner" role="status">
       <span className="dibs-hub-banner-mark" aria-hidden>

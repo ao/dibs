@@ -3,7 +3,7 @@
  *
  * Hiding scrubs Ask's kept archive in Rust (`store::conversations::redact_clip_on`), and `ask_send`
  * sends a follow-up what the archive now says (`ipc::commands::resendable`). The panel's own memory
- * of the thread was left as it was, so the clip's text stayed on screen under a hide — bug class 7,
+ * of the thread was left as it was, so the clip's text stayed on screen under a hide, bug class 7,
  * "hidden never shows". The same rule here, so the open thread, the resumed one and what is sent
  * cannot disagree: a question citing the clip becomes {@link HIDDEN_QUESTION}, and every answer from
  * the first message citing it on becomes {@link HIDDEN_ANSWER}.
@@ -16,7 +16,7 @@ export const HIDDEN_QUESTION = 'This question used a clip you have since hidden,
 /** `store::conversations::HIDDEN_ANSWER`, word for word. */
 export const HIDDEN_ANSWER = 'This answer used a clip you have since hidden, so Dibs no longer keeps its text.';
 
-/** Whether `text` cites the clip `id` — that id exactly, as `store::conversations::cites` reads a link. */
+/** Whether `text` cites the clip `id`, that id exactly, as `store::conversations::cites` reads a link. */
 export function citesClip(text: string, id: string): boolean {
   const link = `${CLIP_LINK}${id}`;
   for (let at = text.indexOf(link); at >= 0; at = text.indexOf(link, at + 1)) {

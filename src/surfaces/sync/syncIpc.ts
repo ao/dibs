@@ -20,7 +20,7 @@ export function syncSetEnabled(enabled: boolean): Promise<SyncStatusView> {
 
 /** The system's folder chooser; `null` when cancelled. */
 export function syncChooseFolder(start?: string): Promise<string | null> {
-  // `start`: the folder the window opens on — a cloud service's own, whose choosing is how macOS
+  // `start`: the folder the window opens on, a cloud service's own, whose choosing is how macOS
   // lets Dibs use it (providers.md R35).
   return invoke<string | null>('sync_choose_folder', start === undefined ? {} : { start });
 }
@@ -30,7 +30,7 @@ export function syncFolderChoices(): Promise<SyncFolderChoice[]> {
   return invoke<SyncFolderChoice[]>('sync_folder_choices');
 }
 
-/** What syncing through `path` would do — or a rejection saying why it cannot. Makes nothing. */
+/** What syncing through `path` would do, or a rejection saying why it cannot. Makes nothing. */
 export function syncCheckFolder(path: string): Promise<SyncFolderCheck> {
   return invoke<SyncFolderCheck>('sync_check_folder', { path });
 }
@@ -45,7 +45,7 @@ export function syncSetFolder(path: string | null, confirmed = false): Promise<S
 
 /**
  * The recovery code, to show to the user who asked for it. On a Mac with no key yet this sets sync
- * up (the key is made only when asked for — the owner's ruling 1).
+ * up (the key is made only when asked for, the owner's ruling 1).
  */
 export function syncRecoveryCode(): Promise<string> {
   return invoke<string>('sync_recovery_code');
@@ -80,7 +80,7 @@ export function syncStartHere(): Promise<SyncStatusView> {
 }
 
 /**
- * Join the Nest another Mac made, with its recovery code. Rejects with the reason a code is wrong —
+ * Join the Nest another Mac made, with its recovery code. Rejects with the reason a code is wrong,
  * including a code that opens nothing in the folder, before this Mac leaves its own sync.
  */
 export function syncJoin(code: string, through = false, folder?: string): Promise<SyncStatusView> {

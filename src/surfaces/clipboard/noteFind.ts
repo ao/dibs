@@ -11,7 +11,7 @@
  * Every offset here becomes either a `<mark>` in the highlight mirror or a
  * `setSelectionRange` on the textarea, so an offset that is off by one paints the wrong
  * characters. A handful of code points lowercase to a *different length* (`İ` → `i̇`), which
- * desynchronises every index after them — so this uses `foldPreservingLength` from
+ * desynchronises every index after them, so this uses `foldPreservingLength` from
  * `search.ts`, the same function the clip matcher uses, for the same reason. Those code
  * points then simply fail to match case-insensitively, which is a much smaller bug than a
  * highlight over the wrong word.
@@ -22,7 +22,7 @@
  * DOM node in the mirror. Nothing on screen needs more than a count and the current hit, so
  * the list stops at `FIND_MATCH_CAP` and says so in the count.
  *
- * Pure — the component holds the query and the index and does nothing else — so the
+ * Pure, the component holds the query and the index and does nothing else, so the
  * wrapping, the counting and the scroll arithmetic are all assertable without a DOM.
  */
 import { expandToWholeCodePoints, foldPreservingLength, type Span } from './search';
@@ -42,7 +42,7 @@ const NOTHING: FindResult = { matches: [], truncated: false };
 /**
  * Every literal occurrence of `query` in `text`, case-insensitively.
  *
- * Literal, not fuzzy and not regex, unlike the clip search — which is deliberate. ⌘F in a
+ * Literal, not fuzzy and not regex, unlike the clip search, which is deliberate. ⌘F in a
  * note is "take me to the word I can see in my head", and a fuzzy find bar answers a
  * different question by matching things the user did not type. The query is used exactly as
  * given, including trailing spaces: in prose `the ` and `the` are different searches.
@@ -100,7 +100,7 @@ export function firstIndexFrom(matches: readonly Span[], caret: number): number 
  * What the find bar says: `3 of 12`, `1 of 1000+`, `No matches`, or nothing at all.
  *
  * A string rather than a component, so the exact words are pinned by a test. The count is
- * the whole feedback loop of a find bar — Tinycast's absent ⌘F is one thing, but a ⌘F with
+ * the whole feedback loop of a find bar: Tinycast's absent ⌘F is one thing, but a ⌘F with
  * no count is a key that appears not to have worked when the match is off screen.
  */
 export function findStatus(result: FindResult, current: number, query: string): string {
@@ -125,7 +125,7 @@ export function lineIndexAt(text: string, offset: number): number {
 const SCROLL_MARGIN_LINES = 1;
 
 /**
- * Where to scroll the body so the match's line is on screen — or `scrollTop` unchanged when
+ * Where to scroll the body so the match's line is on screen, or `scrollTop` unchanged when
  * it already is.
  *
  * Arithmetic, in a pure function, for the reason `textMetrics` gives: a scroll position is a

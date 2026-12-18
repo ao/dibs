@@ -1,5 +1,5 @@
 /**
- * Shortcuts and the calendar in the assembled window — what only the whole surface can show: that
+ * Shortcuts and the calendar in the assembled window, what only the whole surface can show: that
  * the rows land in All where `placeMiniApps` says, that the `@shortcuts` and `@calendar` chips are
  * real scopes, that ↵ on each row does its own thing and the cards hold the keys, and that the
  * footer names what ↵ will do.
@@ -59,7 +59,7 @@ describe('Shortcuts in the window', () => {
     await user.type(searchField(), 'trans');
     const group = await screen.findByRole('group', { name: 'Shortcuts' });
     expect(within(group).getByRole('option')).toHaveTextContent('Translate');
-    // Asked by its status once on mount — never by a keystroke.
+    // Asked by its status once on mount, never by a keystroke.
     expect(callsTo('shortcuts_status')).toHaveLength(1);
     await waitFor(() => expect(selectedRow().getAttribute('data-type')).toBe('shortcut'));
     expect(screen.getByText('run')).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('Shortcuts in the window', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Shortcut: Translate' })).toBeNull());
   });
 
-  it('a running shortcut’s card stays, with its Stop, when the text changes or the panel hides — and ⌘. stops it', async () => {
+  it('a running shortcut’s card stays, with its Stop, when the text changes or the panel hides, and ⌘. stops it', async () => {
     // A shortcut can wait on its own question for as long as the user takes. Dropping its card
     // left a run with no deadline and nothing on screen to stop it; four of those and no shortcut
     // could run until Dibs quit.
@@ -112,8 +112,8 @@ describe('Shortcuts in the window', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Shortcut: Translate' })).toBeNull());
   });
 
-  it('while a shortcut runs, ↵ and ⎋ keep their meaning — ⌘. is its stop, and the card says so', async () => {
-    // ↵ said "Still running" and ⎋ stopped the run, for as long as it ran — and a run has no
+  it('while a shortcut runs, ↵ and ⎋ keep their meaning: ⌘. is its stop, and the card says so', async () => {
+    // ↵ said "Still running" and ⎋ stopped the run, for as long as it ran, and a run has no
     // deadline. So neither is the card's while it runs; ⌘., the Mac's own cancel key, is.
     fake.miniApps.shortcuts = [TRANSLATE];
     fake.miniApps.hold = true;
@@ -140,7 +140,7 @@ describe('Shortcuts in the window', () => {
     expect(callsTo('shortcuts_run')).toHaveLength(1);
   });
 
-  it('with no run on a card, ⌘. stops the shortcuts running on clips, and says which — or that nothing is running', async () => {
+  it('with no run on a card, ⌘. stops the shortcuts running on clips, and says which, or that nothing is running', async () => {
     fake.miniApps.verbsRunning = ['Translate'];
     const user = await renderHub();
     await user.keyboard('{Meta>}.{/Meta}');
@@ -150,7 +150,7 @@ describe('Shortcuts in the window', () => {
     await screen.findByText('No shortcut is running.');
   });
 
-  it('⌘V on a Dvorak keyboard — whose V is on the key a US full stop is — stays the field’s paste; Dvorak’s own ⌘. stops', async () => {
+  it('⌘V on a Dvorak keyboard, whose V is on the key a US full stop is, stays the field’s paste; Dvorak’s own ⌘. stops', async () => {
     // ⌘. was matched by its key's code alone. On Dvorak that key types "v", so the field's ⌘V was
     // taken by the panel, cancelled before WebKit could paste, and answered "No shortcut is running."
     fake.miniApps.verbsRunning = ['Translate'];
@@ -199,7 +199,7 @@ describe('Shortcuts in the window', () => {
     expect(callsTo('paste_clip')).toHaveLength(0);
   });
 
-  it('a card chosen with ↑ is the one thing drawn as chosen — the top row is not, while ↵ is the card’s', async () => {
+  it('a card chosen with ↑ is the one thing drawn as chosen, the top row is not, while ↵ is the card’s', async () => {
     // The list went on drawing its top row as chosen beside the chosen card, and ↵ pasted the
     // card's output: two things drawn as chosen, and ↵ acting on the one the user may not mean.
     const user = await endedAcrossAReopen();
@@ -213,7 +213,7 @@ describe('Shortcuts in the window', () => {
     await waitFor(() => expect(selectedRow().getAttribute('data-type')).toBe('clip'));
   });
 
-  it('a selected card gives ↵ back once the list’s cursor moves — ⇟ there, and ↵ pastes the row it moved to', async () => {
+  it('a selected card gives ↵ back once the list’s cursor moves: ⇟ there, and ↵ pastes the row it moved to', async () => {
     // Chosen with ↑, the card kept ↵ however the list's cursor moved after: ⇟ put the cursor on a
     // clip, drawn as chosen, and ↵ pasted the shortcut's output instead.
     const user = await endedAcrossAReopen([
@@ -243,7 +243,7 @@ describe('Shortcuts in the window', () => {
     expect(callsTo('shortcuts_run')).toHaveLength(1);
   });
 
-  it('a double-click as WebKit sends it — the second click on whatever slid under it — activates nothing more', async () => {
+  it('a double-click as WebKit sends it, the second click on whatever slid under it, activates nothing more', async () => {
     fake.miniApps.shortcuts = [TRANSLATE];
     fake.miniApps.hold = true;
     fake.clips = [makeClip({ id: 'c-trans', previewText: 'transfer notes' })];
@@ -272,7 +272,7 @@ describe('Shortcuts in the window', () => {
     expect(callsTo('shortcuts_search').at(-1)!.args).toMatchObject({ query: '', scoped: true });
   });
 
-  it('with Shortcuts switched off, `@shortcuts` says they are off — never that the library is empty', async () => {
+  it('with Shortcuts switched off, `@shortcuts` says they are off, never that the library is empty', async () => {
     // §1.1: the chip is still offered, so what it shows has to be the truth about why it is empty.
     fake.miniApps.shortcuts = [TRANSLATE];
     fake.settings = { ...defaultFakeSettings(), 'shortcuts.enabled': false };
@@ -317,7 +317,7 @@ describe('the calendar in the window', () => {
       type: 'day',
       query: 'agenda',
       title: 'Today, Tue 27 Oct',
-      events: [{ title: 'Standup', time: '11:00 AM – 11:15 AM', calendar: 'Work', location: null, now: false }],
+      events: [{ title: 'Standup', time: '11:00 AM \u2013 11:15 AM', calendar: 'Work', location: null, now: false }],
       more: 0,
     };
     const user = await renderHub();
@@ -327,7 +327,7 @@ describe('the calendar in the window', () => {
     await waitFor(() => expect(selectedRow().getAttribute('data-type')).toBe('agenda'));
     expect(screen.getByText('read')).toBeInTheDocument();
     await user.keyboard('{Enter}');
-    // The text, and the row's own stamp handed back untouched — so Rust reads it as the row did.
+    // The text, and the row's own stamp handed back untouched, so Rust reads it as the row did.
     expect(Object.keys(callsTo('agenda_run').at(-1)!.args).sort()).toEqual(['hour12', 'locale', 'stamp', 'text']);
     expect(callsTo('agenda_run').at(-1)!.args.stamp).toEqual({ asOf: '2026-10-27T06:00:00Z', check: 'fake' });
     const card = await screen.findByRole('region', { name: 'Calendar' });
@@ -348,7 +348,7 @@ describe('the calendar in the window', () => {
     expect(callsTo('agenda_run')).toHaveLength(1);
   });
 
-  it('↵ and ⌘Z while the card is still asking are the card’s — no second reminder, no clip put back', async () => {
+  it('↵ and ⌘Z while the card is still asking are the card’s, no second reminder, no clip put back', async () => {
     fake.miniApps.agenda = REMIND_ROW;
     fake.miniApps.answer = { type: 'added', query: REMIND_ROW.query, title: 'call Sam', when: 'Today, 5:00 PM', undoToken: 'tok-1', undoSeconds: 30 };
     const release = holdCommand('agenda_run');
@@ -389,7 +389,7 @@ describe('the calendar in the window', () => {
 
   it('a reminder answered "needs access" across a hide leaves ↵ to the list, as the footer says', async () => {
     // A card kept through a hide is detached: ↵ is the list's, and the footer shows the list's ↵.
-    // But a needs-access answer took ↵ for System Settings before the card looked at that — so on
+    // But a needs-access answer took ↵ for System Settings before the card looked at that, so on
     // the fresh open ↵ opened System Settings instead of pasting the top clip.
     fake.clips = [makeClip({ id: 'c-move', previewText: 'the move on Friday' })];
     fake.miniApps.agenda = REMIND_ROW;
@@ -417,7 +417,7 @@ describe('the calendar in the window', () => {
     expect(callsTo('open_privacy_pane'), '↵ on a fresh open went to System Settings').toHaveLength(0);
   });
 
-  it('while its undo window is open, ↵ on the same text adds no second reminder — even once its card is gone — and brings the card back', async () => {
+  it('while its undo window is open, ↵ on the same text adds no second reminder, even once its card is gone, and brings the card back', async () => {
     fake.miniApps.agenda = REMIND_ROW;
     fake.miniApps.answer = { type: 'added', query: REMIND_ROW.query, title: 'call Sam', when: 'Today, 5:00 PM', undoToken: 'tok-1', undoSeconds: 30 };
     const user = await renderHub();
@@ -435,7 +435,7 @@ describe('the calendar in the window', () => {
     expect(callsTo('agenda_run'), 'the same text ↵\'d again wrote a second reminder').toHaveLength(1);
   });
 
-  it('a bare "tomorrow" that a clip matches pastes the clip on ↵ — the calendar row sits above it without the cursor', async () => {
+  it('a bare "tomorrow" that a clip matches pastes the clip on ↵, the calendar row sits above it without the cursor', async () => {
     // "See you tomorrow" was copied; typing `tomorrow` and ↵ is a paste, and must never be the
     // calendar's first-time permission prompt instead.
     fake.clips = [makeClip({ id: 'c-tomorrow', previewText: 'See you tomorrow' })];
@@ -459,7 +459,7 @@ describe('the calendar in the window', () => {
     await waitFor(() => expect(selectedRow().getAttribute('data-type')).toBe('agenda'));
   });
 
-  it('with Calendar & Reminders switched off, `@calendar` says they are off — never that the calendar is empty', async () => {
+  it('with Calendar & Reminders switched off, `@calendar` says they are off, never that the calendar is empty', async () => {
     fake.settings = { ...defaultFakeSettings(), 'agenda.enabled': false };
     const user = await renderHub();
     await user.type(searchField(), '@calendar ');

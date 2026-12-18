@@ -1,11 +1,11 @@
 /**
- * `color` — a swatch you can click and a hex field you can type.
+ * `color`: a swatch you can click and a hex field you can type.
  *
  * Both, not either: the swatch is how you pick a highlight colour, and the hex
  * field is how you match one you already have (Maccy's parity row is a "hex
  * colour swatch", and people paste hex codes from their terminal theme).
  *
- * The picker is the swatch — `input[type=color]` styled to be exactly the
+ * The picker is the swatch: `input[type=color]` styled to be exactly the
  * colour it holds, so there is no second element to drift out of sync.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,7 +18,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
  *
  * The native picker reports every intermediate colour as an `input` event, and
  * React's `onChange` is that event. Each save is a `set_setting`, which flushes
- * `settings.json` to stable storage — two `F_FULLFSYNC`s, ~6 ms, and sixty in a
+ * `settings.json` to stable storage, two `F_FULLFSYNC`s, ~6 ms, and sixty in a
  * row measured half a second (`private_files::Flush::ToStableStorage` in Rust has
  * the numbers). Off the main thread since 0.4.0, but in turn (`settingsIpc.ts`):
  * every write after a drag's sixty would wait behind them. So a drag
@@ -84,8 +84,8 @@ export function ColorField({
   useEffect(() => saveDrag, [saveDrag]);
 
   // And a hex code typed and not yet committed: ⎋ closes Settings without a blur, and so does a
-  // press on the pane's title row (`TextField` says more). Only one the user typed — a drag puts
-  // its colour in the field too, and the cleanup above has saved that — and only a valid one,
+  // press on the pane's title row (`TextField` says more). Only one the user typed, a drag puts
+  // its colour in the field too, and the cleanup above has saved that, and only a valid one,
   // since there is nowhere left to say why another was refused.
   const typed = useRef<{ entry: string; value: string } | null>(null);
   typed.current = typedHex === null ? null : { entry: typedHex, value };
@@ -176,7 +176,7 @@ export function ColorField({
         }}
         onBlur={commitHex}
         onKeyDown={(e) => {
-          // Not on the ↵ that accepts a candidate — that would commit, or reject with an
+          // Not on the ↵ that accepts a candidate, that would commit, or reject with an
           // error, a hex code the user is still typing. See `isImeKeystroke`.
           if (e.key === 'Enter' && !isImeKeystroke(e.nativeEvent)) {
             e.preventDefault();

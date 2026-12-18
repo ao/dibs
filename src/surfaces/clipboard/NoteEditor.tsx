@@ -1,14 +1,14 @@
 /**
- * The note editor — the one place in Dibs where the user types something long.
+ * The note editor, the one place in Dibs where the user types something long.
  *
  * ## It saves itself
  *
  * There is no Save button and no ⌘S. A note is a scratchpad you reach for mid-task,
  * and a scratchpad that can lose what you typed because a panel was dismissed by
  * clicking away is not a scratchpad. So: debounced autosave while typing, plus a
- * **flush on unmount** — which is what makes ⎋, ⌘1 and a mode switch safe, without
- * any of them knowing that a note is open. The two exits that are not an unmount —
- * a quit, and the window being hidden — call the host's `flushRef` instead.
+ * **flush on unmount**, which is what makes ⎋, ⌘1 and a mode switch safe, without
+ * any of them knowing that a note is open. The two exits that are not an unmount,
+ * a quit, and the window being hidden, call the host's `flushRef` instead.
  *
  * The flush reads the text out of a ref rather than from props or state, because an
  * unmount cleanup closes over the values from the render that installed it. Saving
@@ -18,7 +18,7 @@
  *
  * A local `onKeyDown` rather than a `document` listener. The hub unsubscribes the
  * Notes keymap while this is mounted (the same discipline `RenameField` and the ⌘K
- * overlay get), so nothing above needs to know which keys this claims — and the
+ * overlay get), so nothing above needs to know which keys this claims, and the
  * hub's own chords stay live in the capture phase, which is deliberate: ⌘1 should
  * always get you out, and getting out saves.
  *
@@ -29,7 +29,7 @@
  * ## Undo, find, and tasks are three pure modules and a thin shell
  *
  * `noteHistory`, `noteFind` and `noteMarkdown` hold every decision worth arguing
- * about — how much one ⌘Z takes back, where ⌘G wraps, what ↵ does inside a list —
+ * about, how much one ⌘Z takes back, where ⌘G wraps, what ↵ does inside a list,
  * and each is asserted without a DOM. What is left here is state, refs, and the two
  * things only a component can do: put the caret somewhere, and scroll.
  *
@@ -103,7 +103,7 @@ export interface NoteEditorProps {
   readonly note: Note;
   /**
    * Resolves `null` when the note was deleted from under this editor, and rejects with
-   * `NoteChangedElsewhere` when someone else wrote it after `base` — the `updatedAt` of the copy
+   * `NoteChangedElsewhere` when someone else wrote it after `base`, the `updatedAt` of the copy
    * this draft started from, which the host hands to `update_note` so the write is a
    * compare-and-set (`notesIpc.updateNote`).
    */
@@ -112,7 +112,7 @@ export interface NoteEditorProps {
   readonly onClose: () => void;
   /**
    * ⌘⌫. `name` is the note as the draft calls it, for what the host says. A host that answers
-   * whether the delete happened (a promise — the hub's) keeps the draft until it has: refused, the
+   * whether the delete happened (a promise, the hub's) keeps the draft until it has: refused, the
    * words typed since the last autosave are still here and are saved; done, nothing is written
    * after it. A host that answers nothing deletes at once.
    */
@@ -136,11 +136,11 @@ export interface NoteEditorProps {
    * it. A quit ends the process with the 400 ms autosave still waiting, so a ⌘Q a moment after
    * typing took the last words with it; and a hide can be followed by a quit from the menu bar
    * inside the same 400 ms. The host calls this before both. It resolves `null` once the note is
-   * saved (or nothing was pending), or the reason it was not — which has also been reported.
+   * saved (or nothing was pending), or the reason it was not, which has also been reported.
    */
   readonly flushRef?: React.RefObject<(() => Promise<string | null>) | null>;
   /**
-   * Make this note a sticky (⌥⌘S, and a button beside the pin) — the hub's editor passes it; a
+   * Make this note a sticky (⌥⌘S, and a button beside the pin), the hub's editor passes it; a
    * sticky's own editor does not, being one already (`stickies/`). Absent, neither is drawn.
    */
   readonly onMakeSticky?: () => void;
@@ -157,7 +157,7 @@ export interface NoteEditorProps {
    */
   readonly deleteAsksFirst?: boolean;
   /**
-   * The host's question: does this editor hold words not yet written — typing the autosave has not
+   * The host's question: does this editor hold words not yet written, typing the autosave has not
    * sent, a save still with Rust, or a refused save on screen? A host that reads the note again
    * (a sticky brought to the front, a sync from another Mac) must not reopen the editor over them.
    */
@@ -169,21 +169,21 @@ export interface NoteEditorProps {
    */
   readonly onCopyChanged?: (note: Note) => void;
   /**
-   * The editor holds words it could not write (a refused save, a failed one) — the reason — or no
+   * The editor holds words it could not write (a refused save, a failed one), the reason, or no
    * longer does (`null`). Only on a change, never per keystroke. A sticky tells Rust, so a quit
    * that cannot ask the sticky still says next time what was lost (`stickies::commands`).
    */
   readonly onHeld?: (reason: string | null) => void;
   /**
-   * The editor went away holding words it could not write — a refused save left unresolved, a save
+   * The editor went away holding words it could not write, a refused save left unresolved, a save
    * that failed again on the way out. What they were, and why, for a host that can keep them (the
    * hub's toast offers to copy them). Absent, the reason is said through `onError`.
    */
   readonly onLeftUnsaved?: (lost: { readonly title: string; readonly body: string; readonly reason: string }) => void;
-  /** The host's read of the draft as typed — what a sticky keeps as a new note when its own goes. */
+  /** The host's read of the draft as typed, what a sticky keeps as a new note when its own goes. */
   readonly draftRef?: React.RefObject<(() => { readonly title: string; readonly body: string }) | null>;
   /**
-   * The host's way to put text in where the caret is, as an edit of the editor's own — one undo
+   * The host's way to put text in where the caret is, as an edit of the editor's own, one undo
    * step, saved like typing. A clip pasted from the hub into a sticky (`stickies::commands::
    * paste_into_sticky`).
    */
@@ -256,7 +256,7 @@ export function NoteEditor({
    * The latest text, and whether it differs from what is stored.
    *
    * In refs because the unmount flush needs *now*, not the render that installed
-   * the cleanup — and because a save that fires with no changes is a write and a
+   * the cleanup, and because a save that fires with no changes is a write and a
    * list reload for nothing.
    */
   const draft = useRef({ title: note.title, body: note.body });
@@ -267,17 +267,17 @@ export function NoteEditor({
    */
   const base = useRef(note.updatedAt);
   /**
-   * Someone else wrote the note after `base` — a sticky or the notes view, Ask, another Mac — and
+   * Someone else wrote the note after `base`, a sticky or the notes view, Ask, another Mac, and
    * this draft's save was refused. The note as it is now, until the user chooses: their text
    * stays on screen and is not saved again from the same copy, which would be refused again.
    */
   const [conflict, setConflict] = useState<Note | null>(null);
   const conflictRef = useRef<Note | null>(null);
-  /** Whether the banner can still be shown — a refusal that arrives after the editor closed is said by the host. */
+  /** Whether the banner can still be shown, a refusal that arrives after the editor closed is said by the host. */
   const mounted = useRef(true);
   /**
-   * ⌘⌫'s delete is with the host and has not answered: nothing is written meanwhile — a save that
-   * landed after the delete is what final hunt 040 #1 fixed — and the draft is kept, in case it
+   * ⌘⌫'s delete is with the host and has not answered: nothing is written meanwhile, a save that
+   * landed after the delete is what final hunt 040 #1 fixed, and the draft is kept, in case it
    * is refused.
    */
   const deleting = useRef(false);
@@ -311,7 +311,7 @@ export function NoteEditor({
    * The undo ring.
    *
    * A ref, not state: nothing on screen is derived from it, and putting it in state
-   * would re-render the editor on every keystroke twice — once for the text and once
+   * would re-render the editor on every keystroke twice, once for the text and once
    * for a history nobody is looking at. It is seeded from the note as opened, so the
    * oldest ⌘Z always lands on "how it was when I got here".
    */
@@ -332,7 +332,7 @@ export function NoteEditor({
   /**
    * Write the draft out, if there is anything to write.
    *
-   * Stable — it reads everything through refs — so the autosave effect below
+   * Stable, it reads everything through refs, so the autosave effect below
    * re-runs on keystrokes rather than on identity churn, and the unmount flush is
    * installed once.
    */
@@ -347,7 +347,7 @@ export function NoteEditor({
     return saveRef.current(id, t, b, base.current)
       .then((saved) => {
         if (saved === null) {
-          // Deleted elsewhere while this editor had it open. Not an error — but
+          // Deleted elsewhere while this editor had it open. Not an error, but
           // silence here would look like a successful save of a note that no
           // longer exists.
           const message = 'That note was deleted, so the change was not saved.';
@@ -362,7 +362,7 @@ export function NoteEditor({
         return null;
       })
       .catch((err: unknown) => {
-        // Mark it dirty again so the next keystroke — or the unmount — tries
+        // Mark it dirty again so the next keystroke, or the unmount, tries
         // once more. A failed autosave that quietly gives up is how a note is
         // lost while the editor looks fine.
         dirty.current = true;
@@ -397,7 +397,7 @@ export function NoteEditor({
     };
   }, []);
 
-  // The host's handle — see `flushRef`. Withdrawn on the way out, when the unmount flush is
+  // The host's handle: see `flushRef`. Withdrawn on the way out, when the unmount flush is
   // the one that runs.
   useEffect(() => {
     if (!flushRef) return;
@@ -409,7 +409,7 @@ export function NoteEditor({
   }, [flush, flushRef, note.id]);
 
   // Debounced autosave. `title` and `body` are the dependencies rather than a
-  // dirty flag, so a keystroke restarts the timer — which is what makes a burst of
+  // dirty flag, so a keystroke restarts the timer, which is what makes a burst of
   // typing one write.
   useEffect(() => {
     if (!dirty.current) return;
@@ -418,10 +418,10 @@ export function NoteEditor({
   }, [body, flush, note.id, title]);
 
   // The flush that makes every exit safe. Its own effect, keyed only on the id, so
-  // it is installed once per note and not torn down and re-run on every keystroke
-  // — a cleanup that ran on each character would save on each character. A refused save left
-  // unresolved is not written over the other change on the way out — that is the user's choice to
-  // make — but it is said, never dropped without a word (the re-check of st040, PROBE-3).
+  // it is installed once per note and not torn down and re-run on every keystroke,
+  // a cleanup that ran on each character would save on each character. A refused save left
+  // unresolved is not written over the other change on the way out, that is the user's choice to
+  // make, but it is said, never dropped without a word (the re-check of st040, PROBE-3).
   useEffect(
     () => () => {
       const unresolved = conflictRef.current;
@@ -434,7 +434,7 @@ export function NoteEditor({
     [flush, lost, note.id],
   );
 
-  // The host's read of the draft — see `draftRef`.
+  // The host's read of the draft, see `draftRef`.
   useLayoutEffect(() => {
     if (!draftRef) return;
     const handle = () => ({ ...draft.current });
@@ -444,7 +444,7 @@ export function NoteEditor({
     };
   }, [draftRef]);
 
-  // The host's question — see `pendingRef`.
+  // The host's question: see `pendingRef`.
   useLayoutEffect(() => {
     if (!pendingRef) return;
     const handle = () => dirty.current || inFlight.current > 0 || conflictRef.current !== null;
@@ -474,8 +474,8 @@ export function NoteEditor({
    * Install a caret the last commit asked for.
    *
    * `useLayoutEffect`, and with no dependency array on purpose: every one of these
-   * comes from a *programmatic* text change — undo, a task toggle, a continued list,
-   * a ⌘B wrap — where React has just replaced the field's value and the browser has
+   * comes from a *programmatic* text change, undo, a task toggle, a continued list,
+   * a ⌘B wrap, where React has just replaced the field's value and the browser has
    * put the caret at the end of it. Restoring in a layout effect means the user never
    * sees the wrong caret, which they would with a passive effect.
    */
@@ -494,7 +494,7 @@ export function NoteEditor({
    *
    * This editor's keymap is a local `onKeyDown` (see the header), so it only sees keystrokes
    * that originate inside it and bubble up. Switching to the read view unmounts the textarea,
-   * which drops focus to `<body>` — and from there ⌘E, ⎋ and ⌘Z would all be delivered
+   * which drops focus to `<body>`, and from there ⌘E, ⎋ and ⌘Z would all be delivered
    * *outside* the editor and reach nothing at all, leaving a read view with no way out.
    *
    * `tabIndex={-1}`, so it is a focus target without becoming a tab stop; the arrow keys
@@ -539,7 +539,7 @@ export function NoteEditor({
     [],
   );
 
-  /** A snapshot of the draft with one field replaced — the shape every edit produces. */
+  /** A snapshot of the draft with one field replaced, the shape every edit produces. */
   const snapshotOf = useCallback(
     (field: NoteField, value: string, start: number, end: number): NoteSnapshot => ({
       title: field === 'title' ? value : draft.current.title,
@@ -573,7 +573,7 @@ export function NoteEditor({
   );
 
   /**
-   * The banner's "Keep mine": write this draft over the other change, from the copy now stored —
+   * The banner's "Keep mine": write this draft over the other change, from the copy now stored,
    * and put the other change in the undo ring first, so it is not gone: ⌘Z brings it back (and
    * saving it then is the user's choice). The bar has shown it, on asking (`ConflictBar`).
    */
@@ -613,7 +613,7 @@ export function NoteEditor({
     copyChangedRef.current?.(theirs);
   }, [commit, setHeld]);
 
-  // The host's insert — see `insertRef`. In the write view at the caret; from the read view, at the
+  // The host's insert: see `insertRef`. In the write view at the caret; from the read view, at the
   // end of the text, and the write view shows where it went.
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -642,7 +642,7 @@ export function NoteEditor({
   /**
    * The current hit, clamped rather than corrected in an effect.
    *
-   * The body can change under an open find bar — the user can type in it — and the
+   * The body can change under an open find bar, the user can type in it, and the
    * match list shrinks with it. Clamping at the point of use means there is no window
    * in which `current` points past the end of the list.
    */
@@ -688,7 +688,7 @@ export function NoteEditor({
     const origin = field?.selectionStart ?? 0;
     setFind((open) => {
       // A selection seeds the query. macOS spells that gesture ⌘E ("use selection for
-      // find"), and ⌘E is the view toggle here — so it is folded into ⌘F instead, which is
+      // find"), and ⌘E is the view toggle here, so it is folded into ⌘F instead, which is
       // where a user reaches anyway. A multi-line selection is not a find term.
       const query = selected !== '' && !selected.includes('\n') ? selected : open?.query ?? '';
       const found = findInNote(draft.current.body, query);
@@ -702,7 +702,7 @@ export function NoteEditor({
   const closeFind = useCallback(() => {
     setFind(null);
     // Focus back to the body with the hit still selected. ⎋ out of a find bar means "I
-    // found it", so landing on the match is the point — and this is the layer that must
+    // found it", so landing on the match is the point, and this is the layer that must
     // not reach `onClose`, because ⎋ closing the whole note out from under a find was
     // exactly the bug this app has already had once.
     bodyRef.current?.focus();
@@ -771,15 +771,15 @@ export function NoteEditor({
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      // A composition owns the bare keys — ⎋ cancels it, ↵ commits it — but not ⌥N,
+      // A composition owns the bare keys, ⎋ cancels it, ↵ commits it, but not ⌥N,
       // which is the tilde dead key and also this editor's "name it" chord. See
       // `isImeKeystroke`.
       // `nativeEvent`, because React's synthetic keyboard event does not carry
-      // `isComposing` — it is only on the DOM event underneath.
+      // `isComposing`: it is only on the DOM event underneath.
       if (isImeKeystroke(event.nativeEvent)) return;
 
       const plain = !event.metaKey && !event.altKey && !event.ctrlKey;
-      /** ⌘ alone or with ⇧ — the shape every chord below this editor's ⌥N uses. */
+      /** ⌘ alone or with ⇧, the shape every chord below this editor's ⌥N uses. */
       const cmd = event.metaKey && !event.altKey && !event.ctrlKey;
       const inFind = document.activeElement === findRef.current;
       const inBody = document.activeElement === bodyRef.current;
@@ -831,7 +831,7 @@ export function NoteEditor({
       if (event.key === 'Escape') {
         event.preventDefault();
         // **Layered, innermost first.** ⎋ in this app closes one thing at a time, and
-        // getting the order wrong here takes the whole window down — which has happened
+        // getting the order wrong here takes the whole window down, which has happened
         // before, from Settings. A find bar and a read view are both *inside* the note, so
         // both come before leaving it.
         if (find !== null) {
@@ -854,7 +854,7 @@ export function NoteEditor({
         return;
       }
 
-      // ⌘↵ — done. The same "commit and leave" chord the composer in Ask uses, and
+      // ⌘↵: done. The same "commit and leave" chord the composer in Ask uses, and
       // the reason plain ↵ can stay a newline, which is what a note needs it to be.
       if (event.key === 'Enter' && event.metaKey && !event.altKey && !event.ctrlKey) {
         event.preventDefault();
@@ -881,7 +881,7 @@ export function NoteEditor({
         }
       }
 
-      // ⌘⌫ — delete this note. Cmd rather than the mode's `hotkey.delete`, because
+      // ⌘⌫: delete this note. Cmd rather than the mode's `hotkey.delete`, because
       // ⌥⌫ is delete-previous-word and inside a textarea that is a key the user
       // needs far more often than they need to destroy the note.
       //
@@ -900,9 +900,9 @@ export function NoteEditor({
           onDelete(note.id, name);
           return;
         }
-        // Otherwise nothing is written while the delete is asked — a save after it answered "That
+        // Otherwise nothing is written while the delete is asked, a save after it answered "That
         // note was deleted, so the change was not saved." to the user who deleted it, and sync
-        // could hear "saved" after "removed" (final hunt 040 #1) — but the draft is kept until the
+        // could hear "saved" after "removed" (final hunt 040 #1), but the draft is kept until the
         // delete has happened: a refused one must not cost the words typed since the last save.
         const asked = onDelete(note.id, name);
         if (asked === undefined) {
@@ -924,7 +924,7 @@ export function NoteEditor({
         return;
       }
 
-      // ⌥⌘S — make it a sticky, where the host offers it (`stickies/stickyChord.ts` says why
+      // ⌥⌘S: make it a sticky, where the host offers it (`stickies/stickyChord.ts` says why
       // this chord is free here).
       if (onMakeSticky !== undefined && isMakeStickyChord(event)) {
         event.preventDefault();
@@ -932,9 +932,9 @@ export function NoteEditor({
         return;
       }
 
-      // ⌥N — name it. Kept as ⌥N because `isImeKeystroke` is what makes it arrive at all
+      // ⌥N: name it. Kept as ⌥N because `isImeKeystroke` is what makes it arrive at all
       // (it is the tilde dead key); the schema's `hotkey.rename` default has since moved to
-      // ⌥R, which is a drift worth closing by threading the setting in — see the stream
+      // ⌥R, which is a drift worth closing by threading the setting in, see the stream
       // report rather than a second hardcoded letter here.
       if (event.altKey && event.code === 'KeyN' && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
@@ -944,7 +944,7 @@ export function NoteEditor({
       }
 
       if (event.key === 'Tab' && plain) {
-        // Cycle, never leave — see the header.
+        // Cycle, never leave, see the header.
         event.preventDefault();
         if (inFind || document.activeElement === titleRef.current) bodyRef.current?.focus();
         else titleRef.current?.focus();
@@ -977,7 +977,7 @@ export function NoteEditor({
     // something behind it to go back to.
     <div className="dibs-hub-noteeditor" onKeyDown={onKeyDown}>
       {/* With a note open there is no field above it, so its title row is the top of the panel
-          and moves the window — around the title field and the pin, which take their own
+          and moves the window, around the title field and the pin, which take their own
           presses (`ClipboardSurface`'s field row says how). The body is never a handle. */}
       <div className="dibs-hub-notehead" data-tauri-drag-region="deep">
         <input
@@ -1047,7 +1047,7 @@ export function NoteEditor({
           {/*
             The highlight mirror: the same text, behind the textarea, with the hits
             marked. A textarea cannot style a range of its own value, and the only other
-            way to show a match is the field's selection — which macOS paints in a muted
+            way to show a match is the field's selection, which macOS paints in a muted
             grey while the find field has focus, i.e. exactly when the user is looking for
             it. The mirror is `aria-hidden` because the text it repeats is already in the
             field, and rendered only while finding, so it costs nothing the rest of the
@@ -1096,7 +1096,7 @@ export function NoteEditor({
             <kbd>⌘F</kbd> find
           </span>
           {/* Only in the write view: ⌘L acts on the line under the caret, and the read view
-              has no caret — a hint for a key that does nothing is worse than no hint. There
+              has no caret, a hint for a key that does nothing is worse than no hint. There
               the checkbox itself is the affordance. */}
           {view === 'write' && (
             <span className="dibs-hub-hint" data-optional>
@@ -1122,7 +1122,7 @@ export function NoteEditor({
 
 /**
  * A save of this draft was refused because the note was written somewhere else after this editor's
- * copy (`update_note`'s compare-and-set). Says so, names the note, and offers both ways out —
+ * copy (`update_note`'s compare-and-set). Says so, names the note, and offers both ways out,
  * neither edit is dropped without the user choosing. Not a dialog: the draft stays editable.
  */
 function ConflictBar({
@@ -1189,7 +1189,7 @@ interface FindBarProps {
  *
  * The count is the load-bearing part rather than decoration. A match can be off screen,
  * and without a total the user cannot tell "there are no more" from "the key stopped
- * working" — which is the complaint filed against every find bar that omits it.
+ * working", which is the complaint filed against every find bar that omits it.
  */
 function FindBar({ inputRef, query, status, onQuery, onStep, onClose }: FindBarProps) {
   return (
@@ -1206,7 +1206,7 @@ function FindBar({ inputRef, query, status, onQuery, onStep, onClose }: FindBarP
         onChange={(event) => onQuery(event.target.value)}
       />
       {/* Polite, so stepping through hits does not interrupt what a screen reader is
-          already reading — but announced, because the count is the answer. */}
+          already reading, but announced, because the count is the answer. */}
       <span className="dibs-hub-notefindcount" aria-live="polite">
         {status}
       </span>
@@ -1251,7 +1251,7 @@ function Marks({
   readonly current: number;
 }) {
   // `segmentize` is the list's own interleaver, reused: the spans are non-overlapping and
-  // ascending here too, so the nth matched segment is the nth span — which is how the
+  // ascending here too, so the nth matched segment is the nth span, which is how the
   // current hit is told apart from the rest without a second pass over the text.
   let seen = -1;
   return (
@@ -1281,7 +1281,7 @@ interface ReadViewProps {
 }
 
 /**
- * The note, rendered — which exists for one reason: a checkbox has to be a real control
+ * The note, rendered, which exists for one reason: a checkbox has to be a real control
  * to be clickable, and a `<textarea>` holds text and nothing else.
  *
  * Every block carries `data-at`, the offset of the line it came from. That is what makes

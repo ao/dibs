@@ -1,8 +1,8 @@
 /**
  * Settings › Storage › Deleted items (`DIBS-M55`): the window made visible, and escapable.
  *
- * The verifier's case: a user who deleted something so that it would be *gone* — a credential,
- * a Mac about to change hands — had no way to erase it before the window ran out. This row is
+ * The verifier's case: a user who deleted something so that it would be *gone*, a credential,
+ * a Mac about to change hands, had no way to erase it before the window ran out. This row is
  * that way, and it is also the only place the disk a delete has not given back is shown.
  */
 import { render, screen } from '@testing-library/react';

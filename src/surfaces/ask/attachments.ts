@@ -20,8 +20,8 @@ export type { VaultRef };
 export type MentionKind = 'clip' | 'note' | 'recent' | 'vault';
 
 /**
- * What a chip can hold: the four mentions, and the rows the field's ⌘↵ attaches that no `@` names
- * — a file, an application and the frontmost app's selection (`clipboard/useFieldAsk`).
+ * What a chip can hold: the four mentions, and the rows the field's ⌘↵ attaches that no `@` names,
+ * a file, an application and the frontmost app's selection (`clipboard/useFieldAsk`).
  * One union rather than a second chip type, so both composers fit and compose their chips with
  * the same two functions below and the request carries what the chips said.
  */
@@ -77,7 +77,7 @@ export interface Attachment {
 export interface MentionAtCaret {
   /** Where the `@` is. */
   start: number;
-  /** Where the typed word ends — the caret. */
+  /** Where the typed word ends, the caret. */
   end: number;
   /** Every mention the typed letters could be. */
   matches: MentionKind[];
@@ -87,12 +87,12 @@ export interface MentionAtCaret {
 
 /**
  * Other spellings of a kind: the plural the hub's field uses for the same noun, so one word means
- * one thing in both places — `@notes` narrows the field to notes, and here attaches one
+ * one thing in both places: `@notes` narrows the field to notes, and here attaches one
  * (`clipboard/prefix.ts`, design G8). `@vault` is already the same word in both.
  */
 const SPELLINGS: Readonly<Record<string, MentionKind>> = { clips: 'clip', notes: 'note' };
 
-/** Whether `word`, as typed so far, could be `kind` — by its name or another spelling. */
+/** Whether `word`, as typed so far, could be `kind`, by its name or another spelling. */
 function couldBe(kind: MentionKind, word: string): boolean {
   return kind.startsWith(word) || Object.entries(SPELLINGS).some(([spelling, of]) => of === kind && spelling.startsWith(word));
 }
@@ -100,7 +100,7 @@ function couldBe(kind: MentionKind, word: string): boolean {
 /**
  * The mention the caret is in, if any: an `@` at the start of the text or after whitespace,
  * followed by letters that begin one of the four kinds (or their plurals). An email address
- * (`a@b`) is not one, and nor is `@clipboard` — a word longer than any kind.
+ * (`a@b`) is not one, and nor is `@clipboard`, a word longer than any kind.
  */
 export function mentionAt(input: string, caret: number): MentionAtCaret | null {
   const before = input.slice(0, caret);
@@ -172,7 +172,7 @@ function cutAt(text: string, limit: number): string {
   return text.slice(0, last >= 0xd800 && last <= 0xdbff ? limit - 1 : limit);
 }
 
-/** What each kind is called in its block's head — read back by `unfold.ts`, so one table serves both. */
+/** What each kind is called in its block's head, read back by `unfold.ts`, so one table serves both. */
 export const NOUN: Record<AttachmentKind, string> = {
   clip: 'clip',
   recent: 'clip',
@@ -190,7 +190,7 @@ export const NOUN: Record<AttachmentKind, string> = {
 function renderTextAttachment(attachment: Attachment, item: TextAttachedItem): string {
   const where = [item.cite, item.detail].filter(Boolean).join(', ');
   // An application or a selection has nothing to cite it by, and `()` would read as a gap.
-  const head = `Attached ${NOUN[attachment.kind]} “${item.label}”${where === '' ? '' : ` (${where})`}${item.truncated ? ' — cut short' : ''}:`;
+  const head = `Attached ${NOUN[attachment.kind]} “${item.label}”${where === '' ? '' : ` (${where})`}${item.truncated ? ' \u2014 cut short' : ''}:`;
   // A fence in the text cannot close the block (`unfence`).
   return `${head}\n"""\n${unfence(item.text)}\n"""`;
 }

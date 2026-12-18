@@ -3,7 +3,7 @@
  *
  * `update_note` runs off the main thread since 0.4.0, where two saves in flight can finish in
  * either order: an autosave of "deploy at" still with Rust when the next one, "deploy at four",
- * is sent could land last, and the note kept "deploy at" — the last words lost, with "Saved" on
+ * is sent could land last, and the note kept "deploy at", the last words lost, with "Saved" on
  * screen. And a delete followed by the editor's unmount flush could reach sync as "saved" after
  * "removed". So each waits for the one before it to answer.
  */

@@ -1,10 +1,10 @@
 /**
  * Wire shapes for the Ask surface's backend commands.
  *
- * These are NOT frozen contracts (spec §5) — `contracts.rs` owns those and
+ * These are NOT frozen contracts (spec §5): `contracts.rs` owns those and
  * generates `@dibs/api`. Ask's own commands live in P2 stream D
- * (`src-tauri/src/ai/**`), and the five that matter — `list_ai_providers`,
- * `set_ai_key`, `delete_ai_key`, `ask_send`, `ask_cancel` — have landed and are
+ * (`src-tauri/src/ai/**`), and the five that matter, `list_ai_providers`,
+ * `set_ai_key`, `delete_ai_key`, `ask_send`, `ask_cancel`, have landed and are
  * registered in `lib.rs`. Every interface below now mirrors the real DTO in
  * `src-tauri/src/ipc/commands.rs`, field for field. camelCase throughout,
  * because `#[serde(rename_all = "camelCase")]` is what the IPC layer emits.
@@ -35,7 +35,7 @@ export interface AskMessage {
 }
 
 /**
- * One model a provider can serve — `AiModelDto`.
+ * One model a provider can serve: `AiModelDto`.
  *
  * `label` and `displayName` are the same string: the backend serves both
  * spellings so neither side has to rename a field. This file reads `label`.
@@ -55,7 +55,7 @@ export interface AiModelInfo {
    */
   local: boolean;
   /**
-   * Optional because `list_ai_providers` does not carry it — no provider's
+   * Optional because `list_ai_providers` does not carry it, no provider's
    * `/models` endpoint reports it consistently. Fixtures that know it may still
    * set it.
    */
@@ -63,7 +63,7 @@ export interface AiModelInfo {
 }
 
 /**
- * A provider and the models it offers — `AiProviderDto` flattened over
+ * A provider and the models it offers: `AiProviderDto` flattened over
  * `ProviderStatus`.
  *
  * `configured` and `keyStored` are deliberately different: `compatible` (a local
@@ -76,21 +76,21 @@ export interface AiProviderInfo {
   name: string;
   /** Whether this provider can be used right now. */
   configured: boolean;
-  /** Whether a key is in the Keychain. Never the key itself — see `askIpc`. */
+  /** Whether a key is in the Keychain. Never the key itself, see `askIpc`. */
   keyStored: boolean;
   /** False for `compatible`, which a local server serves without one. */
   requiresKey: boolean;
   /** True when inference happens on this machine. Only ever `compatible`. */
   local: boolean;
   /**
-   * Why this provider's endpoint is unusable, if it is — an empty, schemeless,
+   * Why this provider's endpoint is unusable, if it is, an empty, schemeless,
    * or plaintext-to-a-remote-host `compatible` base URL. Shown beside the
    * provider, because otherwise the user's next question is the thing that
    * explains it.
    */
   endpointObjection: string | null;
   /**
-   * How the provider signs in when it is not with a key of its own — `SignIn` in
+   * How the provider signs in when it is not with a key of its own: `SignIn` in
    * `ai/service.rs`, today only Amazon Bedrock's AWS profile. Rust sends `null` for every other
    * provider; optional here only so a fixture for one of those need not spell it out.
    */
@@ -103,7 +103,7 @@ export interface AiProviderInfo {
   error: string | null;
 }
 
-/** A provider's sign-in that is not a stored key — `SignIn` in `ai/service.rs`. */
+/** A provider's sign-in that is not a stored key: `SignIn` in `ai/service.rs`. */
 export interface AiSignIn {
   /** What it signs in with, as the status line names it: "AWS profile example1". */
   via: string;
@@ -116,7 +116,7 @@ export interface AiSignIn {
    *
    * Also true when what it needs is in `~/.aws` and that was not read: a catalogue not read for
    * Settings (`openProviderSettings`) reads nothing there for a Bedrock nobody chose, so
-   * `problem` is null because nobody looked — not because the profile was found.
+   * `problem` is null because nobody looked, not because the profile was found.
    */
   waitsForChoice: boolean;
 }
@@ -135,7 +135,7 @@ export interface ConversationSummary {
 }
 
 /**
- * `get_conversation`'s answer on the wire — `store::conversations::LoadedConversation`: the
+ * `get_conversation`'s answer on the wire: `store::conversations::LoadedConversation`: the
  * thread and its turns, **nested**, or `null` for a thread that is gone.
  *
  * Not `Conversation`, which is what the surface works with. This was typed as the flat shape,
@@ -149,7 +149,7 @@ export interface LoadedConversation {
   messages: StoredMessage[];
 }
 
-/** One turn as stored — `store::conversations::StoredMessage`. */
+/** One turn as stored: `store::conversations::StoredMessage`. */
 export interface StoredMessage {
   id: string;
   conversationId: string;
@@ -191,7 +191,7 @@ export interface SavedPrompt {
  * fills the same fields in for a clip it hands over ("Ask AI about this"), whose preview can be
  * shorter than the clip. (`get_selected_text`, which sent the text alone with none of the gates,
  * is gone from Rust.)
- * `truncated` means the text is not all of the thing it came from. The UI shows it either way —
+ * `truncated` means the text is not all of the thing it came from. The UI shows it either way,
  * spec §8.4: what will be sent is always visible before it is sent.
  */
 export interface SelectionCapture {
@@ -202,7 +202,7 @@ export interface SelectionCapture {
 }
 
 /**
- * One message on the way to a provider — the backend's `AskMessage`.
+ * One message on the way to a provider, the backend's `AskMessage`.
  *
  * Anything the backend does not recognise in `role` is treated as the user's own
  * words, so the union is a promise this side keeps rather than a validation the
@@ -220,7 +220,7 @@ export interface AskWireMessage {
 /**
  * Arguments for `ask_send`.
  *
- * `conversationId` is required and is *minted by this surface* — `ask_send`
+ * `conversationId` is required and is *minted by this surface*: `ask_send`
  * returns immediately and never tells us an id, and the `ai:*` events are tagged
  * with the one we sent. `messages` is the whole thread: the backend sends exactly
  * what it is handed and reads no history from the store.
@@ -237,12 +237,12 @@ export interface AskSendArgs {
   /**
    * This turn's own name, minted here like the conversation id and echoed on every `ai:*`
    * event of it. A conversation's turns share its id, and a stopped turn still ends with
-   * `ai:done` — so without this, that late end closed the next turn of the same conversation.
+   * `ai:done`, so without this, that late end closed the next turn of the same conversation.
    */
   turnId?: string;
 }
 
-/** A provider failure, rendered verbatim (spec §10 — never swallowed). */
+/** A provider failure, rendered verbatim (spec §10, never swallowed). */
 export interface AskError {
   /** HTTP status when there was one, null for transport/local failures. */
   status: number | null;
@@ -260,7 +260,7 @@ export interface ModelChoice {
 // Hand-written like everything above, for the same reason: Ask's commands are not frozen
 // contracts. Each mirrors the DTO the Rust side of stream A serialises, camelCase on the wire.
 
-/** The provider id of Apple's on-device model — the `ai.defaultProvider` variant appended in 0.3.0. */
+/** The provider id of Apple's on-device model, the `ai.defaultProvider` variant appended in 0.3.0. */
 export const APPLE_PROVIDER_ID = 'apple';
 
 /** Where Apple's on-device model stands on this Mac (`ask_on_device_status`). */
@@ -278,7 +278,7 @@ export type OnDeviceReason =
 /**
  * `ask_on_device_status`'s answer, and the `ai:on-device-changed` payload (with `notice: null`).
  *
- * Never refused — it reads availability and sends nothing, so it answers with Ask off too. The
+ * Never refused: it reads availability and sends nothing, so it answers with Ask off too. The
  * words are Rust's: `title` and `detail` are drawn as sent, never rewritten here, so the tour,
  * Settings › Ask and Ask's off card say one thing in one voice.
  */
@@ -308,7 +308,7 @@ export type SystemSettingsPane = 'appleIntelligence' | 'translationLanguages';
 
 /**
  * `ask_selection`'s answer: the frontmost application's selection, read once per panel show and
- * dropped on hide, or `null` for nothing to offer. Rust has already applied the gates — Ask on,
+ * dropped on hide, or `null` for nothing to offer. Rust has already applied the gates: Ask on,
  * not an ignored app, not a secure field, no credential pattern, at most 32 KiB.
  */
 export interface AskSelection {
@@ -332,8 +332,8 @@ export type AskVerbSource =
   | { kind: 'text'; text: string; label?: string | null };
 
 /**
- * `ask_verb`'s arguments, flat on the wire as `ask_send`'s are. Streamed like `ask_send` —
- * `ai:delta` / `ai:done` / `ai:error` with `{ conversationId, turnId }` — and a finished verb
+ * `ask_verb`'s arguments, flat on the wire as `ask_send`'s are. Streamed like `ask_send`,
+ * `ai:delta` / `ai:done` / `ai:error` with `{ conversationId, turnId }`, and a finished verb
  * answer is one `paste_text` accepts, exactly like an ask.
  */
 export interface AskVerbArgs {
@@ -347,15 +347,15 @@ export interface AskVerbArgs {
   /** Translate only; `null` is the user's own language. */
   target?: string | null;
   /**
-   * Translate only: the user said yes to a model making a translation this Mac cannot — the card's
+   * Translate only: the user said yes to a model making a translation this Mac cannot, the card's
    * offer. Without it Rust answers `started: false` with `offer` rather than send the text.
    */
   viaModel?: boolean;
 }
 
 /**
- * What `ask_verb` answered. `started: false` is a refusal with a door — translation languages not
- * downloaded, say — and nothing streams; every other refusal rejects with a sentence instead.
+ * What `ask_verb` answered. `started: false` is a refusal with a door, translation languages not
+ * downloaded, say, and nothing streams; every other refusal rejects with a sentence instead.
  */
 export type AskVerbResult =
   | {
@@ -375,6 +375,6 @@ export type AskVerbResult =
       started: false;
       message: string;
       settingsPane: SystemSettingsPane | null;
-      /** Who would make it instead — "Claude Opus 5 · Anthropic" — when ↵ may ask them (`viaModel`). */
+      /** Who would make it instead, "Claude Opus 5 · Anthropic", when ↵ may ask them (`viaModel`). */
       offer?: string | null;
     };

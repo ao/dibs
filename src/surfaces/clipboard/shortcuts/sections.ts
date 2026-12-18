@@ -1,9 +1,9 @@
 /**
- * Where Shortcuts and the calendar go in All's list — pure, so the order is a test.
+ * Where Shortcuts and the calendar go in All's list, pure, so the order is a test.
  *
  * `rows.ts` builds All's sections from what the searches found and `scopes.ts` arranges them for
  * the field's prefix and chip; these two features add their sections to *that* answer rather than
- * to `buildSections`, so the order every other section keeps — and its tests — stay as they are.
+ * to `buildSections`, so the order every other section keeps, and its tests, stay as they are.
  *
  * - **The calendar row goes under the answer**, or first when there is none. It is a statement
  *   of what the text means (`remind me at 5 to call Sam` *is* a reminder), like the answer, and a
@@ -11,7 +11,7 @@
  *   **It does not always take the cursor** ([`agendaTakesTheCursor`]): first in the list is where
  *   it is seen, not where ↵ goes.
  * - **Shortcuts go beside the Mac's commands**: after the commands or System Settings (whichever
- *   comes last) when there are some, else after the applications, else just before the Ask row —
+ *   comes last) when there are some, else after the applications, else just before the Ask row,
  *   which stays last, as everywhere in All.
  * - **Never on the Help sheet** (`?`), which lists prefixes and nothing else.
  */
@@ -62,7 +62,7 @@ export function agendaSection(preview: AgendaPreview | null) {
 }
 
 /**
- * Why `@shortcuts` shows no rows, when it is not that nothing matched — or `null` for the plain
+ * Why `@shortcuts` shows no rows, when it is not that nothing matched, or `null` for the plain
  * "Nothing in Shortcuts". The chip is offered whatever the state (`prefix.ts`'s
  * `REGISTERED_SCOPES`), so what it shows has to be the truth about it (§1.1):
  *
@@ -99,7 +99,7 @@ export function placeMiniApps<S extends Placeable>(sections: readonly S[], calen
     // After the commands or System Settings, whichever comes last (`settingsPanes/`).
     const commands = Math.max(after('commands'), after('sysPanes'));
     const apps = after('apps');
-    // Before the Ask row only when it is last — not when `? ` forced it first (`fieldIntent.ts`).
+    // Before the Ask row only when it is last, not when `? ` forced it first (`fieldIntent.ts`).
     const askLast = out.length > 0 && out[out.length - 1]!.id === 'ask';
     const at = commands >= 0 ? commands + 1 : apps >= 0 ? apps + 1 : askLast ? out.length - 1 : out.length;
     out.splice(at, 0, shortcuts);
@@ -108,13 +108,13 @@ export function placeMiniApps<S extends Placeable>(sections: readonly S[], calen
 }
 
 /**
- * Whether the calendar's row, first in the list, is where a cursor nobody moved starts — or whether
+ * Whether the calendar's row, first in the list, is where a cursor nobody moved starts, or whether
  * that is the first clip below it, as the answer row gives way (`answerTakesTheCursor`).
  *
  * Copied "See you tomorrow", typed `tomorrow` and pressed ↵: that is a paste, and it read the
- * calendar instead — on a first use, behind macOS's permission prompt (bug hunt 030, I3). So the
+ * calendar instead, on a first use, behind macOS's permission prompt (bug hunt 030, I3). So the
  * row leads only for **a calendar command nobody types as a search**: `remind me …`, the next
- * meeting, `what's on …`, `add … to my calendar` — or anything under the `@calendar` chip, where
+ * meeting, `what's on …`, `add … to my calendar`, or anything under the `@calendar` chip, where
  * the user said which they meant. A bare `tomorrow` or `agenda` leads only when no clip matches.
  */
 export function agendaTakesTheCursor(preview: AgendaPreview, underCalendarChip: boolean): boolean {

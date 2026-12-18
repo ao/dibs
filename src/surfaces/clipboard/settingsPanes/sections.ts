@@ -1,27 +1,27 @@
 /**
- * Where System Settings' rows go in All's list, and what the field's launch group does with them —
+ * Where System Settings' rows go in All's list, and what the field's launch group does with them,
  * pure, so the order is a test (design §1.2).
  *
  * - **A section of its own**, "System Settings", because scores from different sources are not
  *   comparable (`rows.ts`). Rust caps it in All: five rows, two from one pane.
  * - **Launch intent** (`looksLikeALaunch`): a pane's exact name, or a page's whole title of more than
- *   one word, at any length (`displays`, `display settings`, `full disk access`) — an exact name is a
+ *   one word, at any length (`displays`, `display settings`, `full disk access`), an exact name is a
  *   statement of intent. Never the start of a name or one word of a page: those are the words people
  *   search their clips for (`panesLookLikeALaunch`).
  * - **The launch group's order** is Applications, Commands, System Settings, reordered only when
- *   one section's first row is a strictly better *name* match — exact, then the start of the name,
+ *   one section's first row is a strictly better *name* match, exact, then the start of the name,
  *   then the start of a word, then a keyword. So `display` puts **Displays** (its exact name) on the
  *   cursor, never **Sleep Displays** (the start of a word), whose ↵ would blank the screens of
- *   someone who asked for settings. Ties keep the order — `lock screen` still runs the command —
+ *   someone who asked for settings. Ties keep the order, `lock screen` still runs the command,
  *   except a tie where neither row is named by the text: then the setting, which only opens a
- *   window, goes before the command, which acts. And a Finder window of a pane's very name — Finder's
- *   Network beside the Network pane — goes after the pane (`windowTier`).
+ *   window, goes before the command, which acts. And a Finder window of a pane's very name, Finder's
+ *   Network beside the Network pane, goes after the pane (`windowTier`).
  * - **↵ waits for this section** while its reply for the text is still to come
  *   (`useSettingsPanes.pending`, `ClipboardSurface`'s `heldEnter`): the rows it brings can outrank
  *   the row under the cursor, and ↵ acts on the list the text settles to (re-check UI #2).
  * - Without launch intent the section sits beside Commands (`[clips, notes, vault, meaning, apps,
- *   commands, sysPanes, chats]`), and the same tie rule orders the two: `monitor` — a keyword of
- *   both Sleep Displays and Display Settings — puts the setting first.
+ *   commands, sysPanes, chats]`), and the same tie rule orders the two: `monitor`, a keyword of
+ *   both Sleep Displays and Display Settings, puts the setting first.
  */
 import type { SettingsPaneRow, SettingsPanesStatus } from './settingsPanesIpc';
 
@@ -59,7 +59,7 @@ export function paneNameTier(row: SettingsPaneRow): number {
 }
 
 /**
- * An application's or a command's title on the same scale — `launcherIpc`'s tiers 0–2, and
+ * An application's or a command's title on the same scale: `launcherIpc`'s tiers 0–2, and
  * anything else that put the row in the list (initials, the middle of a word, a keyword) as a
  * keyword.
  */
@@ -74,16 +74,16 @@ export function titleNameTier(title: string, query: string): number {
 }
 
 /**
- * Whether the text **names** a pane or a page — the launch-intent half System Settings adds: a
+ * Whether the text **names** a pane or a page, the launch-intent half System Settings adds: a
  * pane's name exactly (`displays`, `bluetooth`, `network`, `login items`), or the whole title of a
  * page of more than one word (`display settings`, `screen recording`).
  *
  * Nothing less. About 750 page titles and 45 pane names start with, or hold, the ordinary words
- * people search their clips for — `address`, `account`, `date`, `link`, `login`, `share`, `user`,
- * `report`, `number` — and a one-word page is often one of them ("Name"). Counting those put System
+ * people search their clips for, `address`, `account`, `date`, `link`, `login`, `share`, `user`,
+ * `report`, `number`, and a one-word page is often one of them ("Name"). Counting those put System
  * Settings above Clips, so ↵ opened a pane for a search that was a paste (re-check UI #5,
- * `sections.test.ts`' corpus, measured on macOS 26.7.1). Where a name's start is meant — `disp`,
- * `blue` — a command already says so (Sleep Displays, Toggle Bluetooth), and the tier order then
+ * `sections.test.ts`' corpus, measured on macOS 26.7.1). Where a name's start is meant, `disp`,
+ * `blue`, a command already says so (Sleep Displays, Toggle Bluetooth), and the tier order then
  * puts the pane first.
  */
 export function panesLookLikeALaunch(query: string, panes: readonly SettingsPaneRow[]): boolean {
@@ -95,8 +95,8 @@ export function panesLookLikeALaunch(query: string, panes: readonly SettingsPane
 
 /**
  * An application's tier, a half below its name's when it is a window another application keeps
- * (`actions/apps.rs`'s `WINDOW_ICON`): it then follows a pane its equal — Finder's Network window
- * after the Network pane — and still leads one it beats (Finder's AirDrop before "AirDrop &
+ * (`actions/apps.rs`'s `WINDOW_ICON`): it then follows a pane its equal, Finder's Network window
+ * after the Network pane, and still leads one it beats (Finder's AirDrop before "AirDrop &
  * Continuity"). An application proper keeps its place: Passwords, Siri, Time Machine.
  */
 export function windowTier(tier: number, window: boolean): number {
@@ -110,8 +110,8 @@ export interface LaunchSection<R> {
 }
 
 /**
- * Applications, Commands and System Settings, each placed by its first row's name tier — stable,
- * so a tie keeps the order given — with one exception: at the keyword tier, where the text names
+ * Applications, Commands and System Settings, each placed by its first row's name tier, stable,
+ * so a tie keeps the order given, with one exception: at the keyword tier, where the text names
  * neither row, a setting goes before a command.
  */
 export function orderLaunchGroup<S extends LaunchSection<R>, R>(sections: readonly S[], tierOf: (section: S) => number): S[] {
@@ -127,7 +127,7 @@ export function orderLaunchGroup<S extends LaunchSection<R>, R>(sections: readon
 
 /**
  * Why `@settings` shows no rows, or what its empty line says beside "search everything": switched
- * off, still being read, or nothing matched — with Dibs's own settings pointed to, since `>` is
+ * off, still being read, or nothing matched, with Dibs's own settings pointed to, since `>` is
  * where those are.
  */
 export function settingsScopeNote(

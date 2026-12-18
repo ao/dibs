@@ -3,7 +3,7 @@
  *
  * Reads once via `get_settings`, then follows `settings:changed`, so a
  * preference edited in the Settings surface (or by another window) reaches this
- * panel while it is open — no reopen, no polling. That is the point of the
+ * panel while it is open, no reopen, no polling. That is the point of the
  * event existing.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -22,7 +22,7 @@ export interface UseSettings {
   /** Persist a preference. Optimistic: the panel reflects it immediately. */
   readonly setSetting: (key: ClipboardSettingKey, value: unknown) => void;
   /**
-   * Whether `get_settings` has answered — or failed, after which the fallbacks are all there
+   * Whether `get_settings` has answered, or failed, after which the fallbacks are all there
    * will be. Until then every value is a fallback, and `ai.enabled` reads off for every
    * install, so a surface that would draw something different for "off" waits for this.
    */

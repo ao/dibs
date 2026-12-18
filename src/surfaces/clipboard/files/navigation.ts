@@ -1,9 +1,9 @@
 /**
- * Moving through folders in the field — pure, so every rule is a unit test.
+ * Moving through folders in the field, pure, so every rule is a unit test.
  *
  * **The field is always a real path.** → into a folder writes the folder's path with its `/`
  * (`~/Library/CloudStorage/OneDrive-contoso.com/`), ⌘↑ (or ← at the end of a field ending in `/`)
- * goes to the folder above, and ⌘[ ⌘] go back and forward through the folders visited — the
+ * goes to the folder above, and ⌘[ ⌘] go back and forward through the folders visited, the
  * same `~`-relative text Rust completes, never the friendly name a row shows.
  *
  * Back and forward are a browser's: going somewhere new after going back drops what was ahead.
@@ -17,7 +17,7 @@ export function intoFolder(hit: FileHit): string {
 }
 
 /**
- * Whether the field names a folder — a path ending in `/`, `~/` and `/` included — which ↵ in
+ * Whether the field names a folder, a path ending in `/`, `~/` and `/` included, which ↵ in
  * *Move to…* / *Copy to…* puts the file in, whatever row is under the cursor (→ goes into a folder
  * to name it). Rust reads the text as the field does (`files::field_path`).
  */
@@ -25,7 +25,7 @@ export function namesFolder(field: string): boolean {
   return /^[~/]/u.test(field) && field.endsWith('/');
 }
 
-/** Whether the field is a folder path — ends in `/` — which ← walks up from. */
+/** Whether the field is a folder path, ends in `/`, which ← walks up from. */
 export function endsInFolder(field: string): boolean {
   return /^[~/]/u.test(field) && field.endsWith('/') && field !== '/' && field !== '~/';
 }
@@ -54,7 +54,7 @@ export interface History {
 
 export const EMPTY_HISTORY: History = { back: [], forward: [] };
 
-/** How many folders back remembers — a session's worth. */
+/** How many folders back remembers, a session's worth. */
 const MAX_BACK = 50;
 
 /** The field went from `from` to somewhere new: `from` goes on the back list, forward is dropped. */
@@ -63,7 +63,7 @@ export function went(history: History, from: string): History {
   return { back: [...history.back, from].slice(-MAX_BACK), forward: [] };
 }
 
-/** ⌘[: where to go, and the history after — `null` when there is nothing behind. */
+/** ⌘[: where to go, and the history after: `null` when there is nothing behind. */
 export function goBack(history: History, current: string): { readonly to: string; readonly history: History } | null {
   const to = history.back[history.back.length - 1];
   if (to === undefined) return null;
@@ -78,7 +78,7 @@ export function goForward(history: History, current: string): { readonly to: str
 }
 
 /**
- * Where *Move to…* / *Copy to…* starts browsing: the folder the row is **in** — for a folder, the
+ * Where *Move to…* / *Copy to…* starts browsing: the folder the row is **in**, for a folder, the
  * one above it, so the field never starts inside what is being moved (a copy of a folder into
  * itself is refused in Rust, and offering it first would be offering the refusal).
  */
@@ -87,7 +87,7 @@ export function browseFrom(hit: FileHit): string {
   return upOne(intoFolder(hit)) ?? intoFolder(hit);
 }
 
-/** The folder a file row is in, as the field writes it — a folder row's own path. */
+/** The folder a file row is in, as the field writes it, a folder row's own path. */
 export function folderOf(hit: FileHit): string {
   if (hit.isDir) return intoFolder(hit);
   const field = hit.field ?? hit.path;

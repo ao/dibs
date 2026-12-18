@@ -223,7 +223,7 @@ describe('the fallbacks', () => {
  * Its rows came only from a `semantic_search` reply, and nothing told it when one of them was
  * deleted, hidden, renamed or cleared: the panel's other clip sources all hear `clip:*` events,
  * and this one was added later and did not. So a clip hidden while it was shown there kept its
- * text on screen until the query changed — `meaningRows`' secret filter read the stale snapshot.
+ * text on screen until the query changed: `meaningRows`' secret filter read the stale snapshot.
  */
 describe('the by-meaning group follows its clips', () => {
   const A = makeClip({ id: 'a', previewText: 'automobile cover' });
@@ -245,16 +245,16 @@ describe('the by-meaning group follows its clips', () => {
 
   it('a clip hidden while it is shown leaves the group', () => {
     // A privacy rule (AGENTS.md §1.4): a hidden clip's text never stays on screen. Removed from the
-    // results rather than left for `meaningRows` to filter, so nothing that reads them later — the
-    // surface's `clipById`, the image viewer — can find it either.
+    // results rather than left for `meaningRows` to filter, so nothing that reads them later, the
+    // surface's `clipById`, the image viewer, can find it either.
     const hidden = { ...A, meta: { ...A.meta, secret: true } };
     const next = patchMeaning(results([A, B]), { type: 'updated', clip: hidden });
     expect(next?.matches.map((m) => m.clip.id)).toEqual(['b']);
   });
 
   it('clearing the history drops the group\'s clips and keeps its vault notes', () => {
-    // Review M3. A note is not history, so a Clear leaves it. Which clips survived — the pinned
-    // ones, after a Clear that keeps them — the event does not say, and "Erase everything now"
+    // Review M3. A note is not history, so a Clear leaves it. Which clips survived, the pinned
+    // ones, after a Clear that keeps them, the event does not say, and "Erase everything now"
     // takes those too, so none stays here: the hook asks Rust again (`useMeaning`).
     const vault = [note('Projects/Cover.md', 'the policy renews in March')];
     const next = patchMeaning({ ...results([{ ...A, pinned: true }, B]), vault }, { type: 'cleared' });

@@ -1,21 +1,21 @@
 /**
- * "Copy text from image", "Make a note from image text" and "Make a sticky from image text" — the
+ * "Copy text from image", "Make a note from image text" and "Make a sticky from image text", the
  * hub's half (`src-tauri/src/recall/image_text.rs` has the verbs and the reading).
  *
  * Each verb names a view; this says "Reading the text…" and asks Rust by the image's id. Rust reads
- * the picture with the Mac's own Vision, as written — no language correction, so a code stays the
- * code — and refuses a hidden image. Then it reports whether the text was copied and kept, only
+ * the picture with the Mac's own Vision, as written, no language correction, so a code stays the
+ * code, and refuses a hidden image. Then it reports whether the text was copied and kept, only
  * copied, only kept, or neither, naming the lines when it copied them. A note is made through the same path as "Make a note" and "Make a
  * sticky" (`../stickies/fromClip.ts`), with the toast that names it and offers Undo. A picture with
  * no text says so, and nothing is made.
  *
- * **A read can take a second, and the hub does not wait.** A note made after the user has moved on —
- * typed in the field, changed mode, opened another note (`FromClipHost.hubAsIs`) — is not pulled up
+ * **A read can take a second, and the hub does not wait.** A note made after the user has moved on,
+ * typed in the field, changed mode, opened another note (`FromClipHost.hubAsIs`), is not pulled up
  * over what they are doing: the toast names it and offers "Open" instead.
  *
  * **Once per ↵, and never dropped.** A second ↵ or click of the same verb on an image Rust is
  * still reading asks nothing more, and says "Reading the text…" again. A different verb on that
- * image waits its turn behind the read in flight, and then runs — each says what it did, in the order
+ * image waits its turn behind the read in flight, and then runs, each says what it did, in the order
  * they were pressed. Neither Undo nor anything else here is bound to ⌘Z (bug class 3).
  *
  * The two calls are not in the notes' queue (`notesIpc.ts`): reading a large screenshot can take a
@@ -58,7 +58,7 @@ function copyImageText(clipId: string): Promise<ImageCopyOutcome> {
   return invoke<ImageCopyOutcome>('copy_image_text', { clipId });
 }
 
-/** `note_from_image`: the note made — with `sticky`, its sticky open — or `null` for a picture with no text. */
+/** `note_from_image`: the note made, with `sticky`, its sticky open, or `null` for a picture with no text. */
 function noteFromImage(clipId: string, sticky: boolean): Promise<MadeFromClip | null> {
   return invoke<MadeFromClip | null>('note_from_image', { clipId, sticky }).then((made) => made ?? null);
 }
@@ -103,7 +103,7 @@ export function readImageText(view: string, clipId: string, host: FromClipHost):
   turns.set(clipId, turn);
 }
 
-/** Rust's answer to one verb, said — never a rejection, so the turn behind it runs whatever this came to. */
+/** Rust's answer to one verb, said, never a rejection, so the turn behind it runs whatever this came to. */
 function answer(view: string, clipId: string, host: FromClipHost, asIs: string | undefined): Promise<void> {
   if (view === COPY_IMAGE_TEXT_VIEW) {
     return copyImageText(clipId)

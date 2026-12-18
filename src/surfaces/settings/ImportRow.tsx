@@ -1,5 +1,5 @@
 /**
- * Settings › Storage: "Bring your history from another clipboard manager" — Import from Maccy,
+ * Settings › Storage: "Bring your history from another clipboard manager": Import from Maccy,
  * Clipy or Flycut (`import::commands`), what came and what didn't, and Undo this import.
  *
  * Not a schema entry, for `DeletedItemsRow`'s reason: nothing to store, only sources to read and a
@@ -10,7 +10,7 @@
  *
  * The transfer is kept outside the row (`kept`, below) and read with `useSyncExternalStore`, so
  * nothing is copied from props into state, and one click is one import: the buttons are disabled
- * while one runs, and a second press before the re-render is refused by `inFlight` (bug class 5) —
+ * while one runs, and a second press before the re-render is refused by `inFlight` (bug class 5):
  * Rust refuses a second transfer too (`Transfers`).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -65,7 +65,7 @@ const NONE: Transfer = { running: null, result: null };
 /**
  * The last transfer, kept beyond the row: Settings draws only the chosen section, so leaving
  * Storage unmounts the row, and the row's own state took Undo this import with it (review M6).
- * Module state, so it lasts as long as the page — the hub's, which lives until Dibs quits.
+ * Module state, so it lasts as long as the page, the hub's, which lives until Dibs quits.
  *
  * Written where a transfer starts and where its promise settles, never by a row's render: an
  * import or undo that settles after its row has gone still lands here, and is drawn by whichever

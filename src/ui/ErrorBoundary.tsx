@@ -3,8 +3,8 @@
  *
  * React unmounts a whole root on an uncaught render error, and each Dibs window is one root
  * (`main.tsx`). So one answer the Markdown renderer choked on, one clip the preview could not
- * draw, one answer from Rust in a shape the surface did not expect — two of those have shipped,
- * `get_selected_text` and `get_conversation` — and the panel went blank: nothing to read,
+ * draw, one answer from Rust in a shape the surface did not expect, two of those have shipped,
+ * `get_selected_text` and `get_conversation`, and the panel went blank: nothing to read,
  * nothing to press, nothing to say why. A boundary keeps the failure to its own part, which says
  * what failed in the error's own words and offers the way out (§1.1), while the rest of the
  * window keeps working.
@@ -21,7 +21,7 @@ export interface ErrorBoundaryProps {
   /** What to draw instead. `reset` mounts the children afresh. */
   readonly fallback: (props: { readonly error: Error; readonly reset: () => void }) => ReactNode;
   /**
-   * A value whose change resets the boundary — an answer's text, while it streams in, so a
+   * A value whose change resets the boundary, an answer's text, while it streams in, so a
    * render that failed on half an answer is tried again on the next token.
    */
   readonly resetKey?: unknown;
@@ -66,7 +66,7 @@ export interface CrashedProps {
   /** Leave the part. Absent where there is nothing to leave. */
   readonly onClose?: () => void;
   /**
-   * Whether ⎋ closes it too — for a part that held the keyboard while it was up (an overlay, a
+   * Whether ⎋ closes it too, for a part that held the keyboard while it was up (an overlay, a
    * viewer), so the panel's own keymap is suspended and nothing else would answer the key.
    */
   readonly escapeCloses?: boolean;
@@ -117,7 +117,7 @@ export interface WindowFallbackProps {
 
 /**
  * The last boundary, around a whole window: it cannot hand anything back, so it offers a reload,
- * and ⎋ still hides the panel — a blank always-on-top panel that ignored ⎋ was the failure.
+ * and ⎋ still hides the panel, a blank always-on-top panel that ignored ⎋ was the failure.
  */
 export function WindowFallback({ surface, error, reload = () => window.location.reload() }: WindowFallbackProps) {
   useEffect(() => {

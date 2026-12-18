@@ -2,7 +2,7 @@
  * The cached provider catalogue.
  *
  * `list_ai_providers` asks every configured provider for its model list over the
- * network, on every call, and caches nothing — the backend says so explicitly and
+ * network, on every call, and caches nothing, the backend says so explicitly and
  * leaves caching to the caller. So this is the caller, and it is the only module
  * that calls `listProviders`.
  *
@@ -10,7 +10,7 @@
  *
  * The Ask window is created at startup and kept warm (spec §8.1): it is shown and
  * hidden, not mounted and unmounted. A cache in `useState` would therefore look
- * like it worked — one fetch per mount, and there is only ever one mount — while
+ * like it worked, one fetch per mount, and there is only ever one mount, while
  * actually being a cache with no eviction and no way for `set_ai_key` to
  * invalidate it. At module scope the lifetime is explicit, `invalidate()` is a
  * function call rather than a re-render, and a second consumer (the ⌘M picker, a
@@ -24,7 +24,7 @@
  * 2. **A mutation invalidates.** Adding or deleting a key changes both
  *    `keyStored` and the model list, so `setKeyAndReload` and `deleteKeyAndReload`
  *    exist rather than leaving that to each caller's memory. Rust announces the same
- *    change as `ai:providers-changed`, and a listener here hears its own change too —
+ *    change as `ai:providers-changed`, and a listener here hears its own change too:
  *    `reloadAfterProvidersChanged` joins the reload already under way rather than
  *    asking every provider a second time.
  * 3. **Freshness has a ceiling, not a floor.** A local model server started after
@@ -32,7 +32,7 @@
  *    panel opened four times in ten seconds must not send four rounds of provider
  *    traffic, so they expire on a timer rather than per open.
  * 4. **Read for Settings only while Settings › Ask is on screen** (`openProviderSettings`).
- *    That is Amazon Bedrock's settings, whose row says whether its AWS profile exists — so
+ *    That is Amazon Bedrock's settings, whose row says whether its AWS profile exists, so
  *    Rust may read `~/.aws` for it then, and otherwise only once Bedrock is the provider in use.
  *    Ask is on by default where Apple's model answers, and the Ask tab reads this at launch.
  */
@@ -44,7 +44,7 @@ import type { AiProviderInfo } from './types';
  *
  * Two minutes: long enough that opening and closing the panel repeatedly costs
  * nothing, short enough that "I just started Ollama" is fixed by waiting rather
- * than by restarting Dibs — and ⌘M's own refresh covers the impatient case.
+ * than by restarting Dibs, and ⌘M's own refresh covers the impatient case.
  */
 export const CATALOGUE_TTL_MS = 120_000;
 
@@ -89,7 +89,7 @@ function now(): number {
 /**
  * The catalogue, from cache when it is fresh.
  *
- * `force` bypasses the TTL — what a mutation and an explicit "refresh" use. A
+ * `force` bypasses the TTL: what a mutation and an explicit "refresh" use. A
  * rejection is never cached: the next caller retries rather than inheriting a
  * failure for two minutes.
  */
@@ -115,7 +115,7 @@ export function invalidateProviderCatalogue(): void {
   entry = null;
 }
 
-/** True when the cache is empty or past its TTL — what Ask checks each time it is shown. */
+/** True when the cache is empty or past its TTL, what Ask checks each time it is shown. */
 export function catalogueIsStale(): boolean {
   return entry === null || now() - entry.startedAt >= CATALOGUE_TTL_MS;
 }
@@ -125,7 +125,7 @@ export function catalogueIsStale(): boolean {
  *
  * `set_ai_key` announces `ai:providers-changed`, and the announcement reaches this webview as
  * well as every other: Settings › Ask and the Ask tab share one, and both listen. Without this
- * the one change cost two rounds of provider traffic — the caller's own reload, and the
+ * the one change cost two rounds of provider traffic, the caller's own reload, and the
  * listener's.
  */
 let keyChange: Promise<AiProviderInfo[]> | null = null;
@@ -133,7 +133,7 @@ let keyChange: Promise<AiProviderInfo[]> | null = null;
 /**
  * Run a key change, then reload the catalogue it produces.
  *
- * `keyChange` is set *before* the change runs — it runs a microtask from now — because Rust's
+ * `keyChange` is set *before* the change runs, it runs a microtask from now, because Rust's
  * announcement can arrive before the command's own reply does.
  */
 function changeKey(change: () => Promise<void>): Promise<AiProviderInfo[]> {
@@ -164,7 +164,7 @@ export function setKeyAndReload(provider: string, key: string): Promise<AiProvid
   return changeKey(() => setAiKey(provider, key));
 }
 
-/** Forget a key and return the catalogue that leaves — `setKeyAndReload`'s other half. */
+/** Forget a key and return the catalogue that leaves: `setKeyAndReload`'s other half. */
 export function deleteKeyAndReload(provider: string): Promise<AiProviderInfo[]> {
   return changeKey(() => deleteAiKey(provider));
 }
@@ -173,7 +173,7 @@ export function deleteKeyAndReload(provider: string): Promise<AiProviderInfo[]> 
  * The catalogue after `ai:providers-changed`.
  *
  * A change this webview made is already being reloaded by the call that made it, so that
- * reload is the answer. One made anywhere else — another window, a future CLI — invalidates
+ * reload is the answer. One made anywhere else, another window, a future CLI, invalidates
  * and refetches.
  */
 export function reloadAfterProvidersChanged(): Promise<AiProviderInfo[]> {
@@ -186,7 +186,7 @@ export function reloadAfterProvidersChanged(): Promise<AiProviderInfo[]> {
 let settingChange: { change: string; pending: Promise<AiProviderInfo[]> } | null = null;
 
 /**
- * The catalogue after `key` — one of `CATALOGUE_SETTINGS` — moved to `value`.
+ * The catalogue after `key`, one of `CATALOGUE_SETTINGS`, moved to `value`.
  *
  * A provider's models, and whether Dibs will call it at all (`endpointObjection`), depend on
  * these: the OpenAI-compatible URL, Bedrock's profile and Region. A cached catalogue then

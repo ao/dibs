@@ -1,5 +1,5 @@
 /**
- * Where the Selection row sits, and that a fresh panel's cursor is never on it — as claims
+ * Where the Selection row sits, and that a fresh panel's cursor is never on it, as claims
  * without a DOM. The rules are `selection.ts`'s module comment.
  *
  * The one this file exists for is the second: ↵ on a panel just opened pastes the newest clip,
@@ -60,8 +60,8 @@ describe('withSelection', () => {
   });
 
   it('leads even an answer, which otherwise leads everything', () => {
-    // It is not a result of the query — it is what the user was looking at when they opened the
-    // panel — so nothing the query finds outranks its place.
+    // It is not a result of the query, it is what the user was looking at when they opened the
+    // panel, so nothing the query finds outranks its place.
     expect(withSelection([CALC, RECENT], SAFARI).map((s) => s.id)).toEqual(['selection', 'calc', 'clips']);
   });
 
@@ -86,7 +86,7 @@ describe('withSelection', () => {
   });
 });
 
-describe('startAfterSelection — where a cursor nobody moved starts', () => {
+describe('startAfterSelection, where a cursor nobody moved starts', () => {
   const topOfRest = () => 0;
 
   it('skips the selection, so ↵ on a fresh panel still pastes the newest clip', () => {

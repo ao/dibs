@@ -9,7 +9,7 @@
  *
  * This lives in the surface rather than in the design system because the design
  * system is orchestrator-owned. It is deliberately shaped as a drop-in
- * replacement for `List` and should be promoted into `src/ui/List.tsx` — see the
+ * replacement for `List` and should be promoted into `src/ui/List.tsx`, see the
  * stream report.
  *
  * Keyboard handling is *not* here. The clipboard panel owns one document-level
@@ -39,21 +39,21 @@ export interface VirtualListProps {
    * when the list scrolls under a stationary pointer.
    */
   onHover?: (index: number, clientX: number, clientY: number) => void;
-  /** The pointer left the list entirely — on the container, not per row, so
+  /** The pointer left the list entirely, on the container, not per row, so
    * moving between two rows does not blink the hover off and on. */
   onHoverEnd?: () => void;
   /** Rows drawn beyond each edge, so a fast scroll never shows blank space. */
   overscan?: number;
   /**
    * Added to `aria-posinset`, and `aria-setsize` for the whole navigable
-   * sequence — the pinned section and this list read as one list to assistive
+   * sequence, the pinned section and this list read as one list to assistive
    * technology even though they are two scroll areas.
    */
   posinsetOffset?: number;
   setSize?: number;
   /**
    * The rendered window has come within [`REACH_END_ROWS`] of the last row, or the
-   * list is empty — the moment a paged list asks for its next page, early enough
+   * list is empty, the moment a paged list asks for its next page, early enough
    * that a scroll does not meet the end first. Called again as the window moves; the
    * caller decides whether a page is due.
    */
@@ -64,14 +64,14 @@ export interface VirtualListProps {
    * sequence (so it survives the window scrolling past it).
    *
    * It exists for `aria-activedescendant`, which is the only way a combobox can
-   * say which row is live without moving DOM focus into the list — and it *has*
+   * say which row is live without moving DOM focus into the list, and it *has*
    * to be an id, because that attribute takes an IDREF and nothing else.
    *
    * Optional, and deliberately not auto-generated. A caller that does not wire
    * a combobox has nothing to point at these ids, and an id nobody references is
    * machinery with no consumer (`AGENTS.md` §1.8). Today's one caller is the
    * clip history list in `ClipboardSurface`; `AppList` and `NoteList` pass none,
-   * so Apps and Notes announce no live row — see the stream report for T-05.4.
+   * so Apps and Notes announce no live row, see the stream report for T-05.4.
    */
   id?: string;
 }
@@ -83,7 +83,7 @@ export function optionId(listId: string, index: number): string {
 }
 
 /**
- * Viewport height assumed before the container has been measured — and under
+ * Viewport height assumed before the container has been measured, and under
  * jsdom, where `clientHeight` is always 0 and `ResizeObserver` does not exist.
  * Twenty 44px rows: roughly a real panel, so tests exercise a real window
  * rather than an empty one.
@@ -132,7 +132,7 @@ export function VirtualList({
    *
    * The scroll offset is computed rather than delegated to `scrollIntoView`:
    * the render window is derived from `scrollTop`, so it has to be a value this
-   * component knows, and `scrollIntoView` is unimplemented in jsdom — which
+   * component knows, and `scrollIntoView` is unimplemented in jsdom, which
    * would make every keyboard-navigation test a false pass.
    */
   useLayoutEffect(() => {
@@ -152,7 +152,7 @@ export function VirtualList({
     const el = ref.current;
     if (el) setScrollTop(el.scrollTop);
     // The rows moved under the pointer, so the row it was hovering is no longer the one under
-    // it — and the `mousemove` the browser re-dispatches at the same coordinates is deliberately
+    // it, and the `mousemove` the browser re-dispatches at the same coordinates is deliberately
     // not travel (`useHoverPreview`), so nothing else would say so. Left alone, ⌥P pinned a clip
     // that had scrolled out from under the pointer.
     onHoverEnd?.();
@@ -162,8 +162,8 @@ export function VirtualList({
   const last = Math.min(count - 1, Math.ceil((scrollTop + viewport) / rowHeight) + overscan);
 
   // Including an EMPTY list, which is at its end before it starts. The history list
-  // is empty whenever a page came back all pins — a page's worth of pins, or a search
-  // matching that many — and a `count > 0` guard here meant it never asked for the
+  // is empty whenever a page came back all pins, a page's worth of pins, or a search
+  // matching that many, and a `count > 0` guard here meant it never asked for the
   // page that holds the history (the verifier, round 3). The caller's `loadMore` asks
   // only after a full page, so an empty list that really is empty asks for nothing.
   const nearEnd = last >= count - 1 - REACH_END_ROWS;

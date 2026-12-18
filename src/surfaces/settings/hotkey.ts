@@ -8,7 +8,7 @@
  *
  * ## Why `event.code`
  *
- * On macOS ⌥P does not produce `key === 'p'` — Option is a dead key, so it
+ * On macOS ⌥P does not produce `key === 'p'`: Option is a dead key, so it
  * produces `'π'`. Recording from `key` would write `Alt+π`, which can never be
  * registered. `code` is the physical key and is unaffected. This matches the
  * reasoning in `src/surfaces/clipboard/accelerator.ts`, which parses these same
@@ -72,7 +72,7 @@ const TOKEN_TO_CODE = new Map(NAMED.map(([token, code]) => [token.toLowerCase(),
 const CODE_TO_TOKEN = new Map(NAMED.map(([token, code]) => [code, token]));
 
 /**
- * Key glyphs. Modifiers print in Apple's canonical order — ⌃⌥⇧⌘ — so
+ * Key glyphs. Modifiers print in Apple's canonical order, ⌃⌥⇧⌘, so
  * `CmdOrCtrl+Shift+C` reads `⇧⌘C`, exactly as the system prints it in a menu,
  * and exactly as `src/surfaces/clipboard/accelerator.ts` prints it in the
  * panel footer.
@@ -190,7 +190,7 @@ export function formatChord(chord: Chord): string {
   return formatModifiers(chord) + codeGlyph(chord.code);
 }
 
-/** Just the held modifiers — the live preview while a chord is half-pressed. */
+/** Just the held modifiers: the live preview while a chord is half-pressed. */
 export function formatModifiers(mods: Omit<Chord, 'code'>): string {
   return (
     (mods.ctrl ? '⌃' : '') + (mods.alt ? '⌥' : '') + (mods.shift ? '⇧' : '') + (mods.meta ? '⌘' : '')
@@ -224,7 +224,7 @@ export function acceleratorFor(chord: Chord): string | null {
 }
 
 export type CaptureResult =
-  /** Only modifiers so far — keep recording and show `preview`. */
+  /** Only modifiers so far: keep recording and show `preview`. */
   | { readonly status: 'pending'; readonly preview: string }
   /** A complete chord. */
   | { readonly status: 'captured'; readonly accelerator: string }
@@ -239,7 +239,7 @@ export type CaptureResult =
  * Interpret one keydown inside the recorder.
  *
  * Function keys are allowed bare; everything else needs a modifier, because a
- * bare global shortcut fires while you type in *other* applications — which is
+ * bare global shortcut fires while you type in *other* applications, which is
  * exactly the collision `behavior.numericShortcutsEnabled` exists to escape
  * (Maccy #1392, spec §15.5.9).
  */

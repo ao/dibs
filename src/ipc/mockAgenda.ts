@@ -1,8 +1,8 @@
 /**
  * Calendar and Reminders for `npm run dev:web` and the tests (`src-tauri/src/agenda/`).
  *
- * A day in memory, on a clock stopped at **Tuesday 27 October 2026, 10:00** with a 12-hour clock —
- * the day the Rust corpora are written for — and a macOS that has never been asked. What the UI
+ * A day in memory, on a clock stopped at **Tuesday 27 October 2026, 10:00** with a 12-hour clock,
+ * the day the Rust corpora are written for, and a macOS that has never been asked. What the UI
  * can see of the Rust side, and what it refuses:
  *
  * - **The row is drawn from the text alone** (`agenda_preview`), and says the moment it resolved
@@ -102,7 +102,7 @@ const NEXT = ['next meeting', 'my next meeting', 'next event', 'next appointment
 const TODAY_PHRASES = ['agenda', 'my agenda', 'todays agenda', 'agenda today', 'agenda for today', 'whats on today', 'todays schedule'];
 const TOMORROW_PHRASES = ['tomorrow', 'tomorrows agenda', 'agenda tomorrow', 'agenda for tomorrow', 'whats on tomorrow', 'tomorrows schedule'];
 
-/** The daytime reading of a bare hour on a 12-hour clock — the grammar's for a named day ahead. */
+/** The daytime reading of a bare hour on a 12-hour clock, the grammar's for a named day ahead. */
 function hour24(hour: number, half: string | undefined): number | null {
   if (half === 'am') return hour >= 1 && hour <= 12 ? hour % 12 : null;
   if (half === 'pm') return hour >= 1 && hour <= 12 ? (hour % 12) + 12 : null;
@@ -134,7 +134,7 @@ function within(text: string): number | null {
   return minutes !== null && minutes >= 1 && minutes <= 7 * 24 * 60 ? minutes : null;
 }
 
-/** When, as the row says it — the subset of `agenda::grammar` the harness's scenarios type. A day
+/** When, as the row says it, the subset of `agenda::grammar` the harness's scenarios type. A day
  * after today is its date, never "Tomorrow" (`agenda::on_day`). */
 function when(text: string): string | null {
   const relative = within(text);
@@ -210,7 +210,7 @@ function preview(text: string): AgendaPreview | null {
 function row(event: MockEvent): AgendaEventRow {
   return {
     title: event.title,
-    time: `${clock(event.start)} – ${clock(event.end)}`,
+    time: `${clock(event.start)} \u2013 ${clock(event.end)}`,
     calendar: event.calendar,
     location: null,
     now: event.day === 'today' && event.start <= NOW && event.end > NOW,

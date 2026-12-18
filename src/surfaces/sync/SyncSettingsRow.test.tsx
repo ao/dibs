@@ -1,6 +1,6 @@
 /**
- * Settings › Sync: the folder, the Macs, the recovery code shown only when asked — never
- * selectable, copied only as Dibs's own concealed write — joining with a code, ready before a
+ * Settings › Sync: the folder, the Macs, the recovery code shown only when asked, never
+ * selectable, copied only as Dibs's own concealed write, joining with a code, ready before a
  * second Mac joins, and the two verbs that end a synced copy, which ask first, say what they do on
  * every Mac, and are offered whenever this Mac holds a key.
  */

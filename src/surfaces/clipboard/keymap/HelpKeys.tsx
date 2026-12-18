@@ -1,10 +1,10 @@
 /**
  * The Help sheet's key list: what each kind of row answers to, read from the chord table
- * (`rowChords.ts`) at the user's own chords — so rebinding pin to ⌥K changes this line, and a key
+ * (`rowChords.ts`) at the user's own chords, so rebinding pin to ⌥K changes this line, and a key
  * added to the table appears here without anyone remembering to.
  *
  * **Not rows.** The prefix rows above it are chosen with ↵; nothing here is, so nothing here is
- * in the listbox — a row the cursor can land on and ↵ cannot act on is AGENTS.md §1.1's dead
+ * in the listbox, a row the cursor can land on and ↵ cannot act on is AGENTS.md §1.1's dead
  * control. A description list under the rows, read by a screen reader as one.
  */
 import { useEffect, useState } from 'react';
@@ -37,8 +37,8 @@ export function HelpKeys({ groups }: { readonly groups: readonly HelpKeyGroup[] 
 }
 
 /**
- * The keys every row answers the same way (`everyRow.ts`): ⌘↵, ⌘Z, ⌘6–⌘9, and the one-key AI verbs
- * — on two lines, the second only where it does something.
+ * The keys every row answers the same way (`everyRow.ts`): ⌘↵, ⌘Z, ⌘6–⌘9, and the one-key AI verbs,
+ * on two lines, the second only where it does something.
  */
 export function EveryRowHelpKeys({ keys }: { readonly keys: readonly EveryRowKey[] }) {
   const lines = [
@@ -68,7 +68,7 @@ export function EveryRowHelpKeys({ keys }: { readonly keys: readonly EveryRowKey
 }
 
 /**
- * The keys every row of a level shares — an open board's, and `;`'s (`levelKeys.ts`) — from the
+ * The keys every row of a level shares, an open board's, and `;`'s (`levelKeys.ts`), from the
  * matchers the hooks answer them with.
  */
 export function LevelHelpKeys({ keys = LEVEL_KEYS }: { readonly keys?: readonly LevelKey[] }) {
@@ -101,7 +101,7 @@ export function LevelHelpKeys({ keys = LEVEL_KEYS }: { readonly keys?: readonly 
 /**
  * Whether ⌘⇧T does anything on this Mac, for the Help sheet: with Ask on a model translates; with
  * it off, only macOS 26's on-device translation does (`translate::route`). Asked of Rust only while
- * the sheet is up and Ask is off — the one case the answer is not already known.
+ * the sheet is up and Ask is off, the one case the answer is not already known.
  */
 export function useTranslates(sheetUp: boolean, askOn: boolean): boolean {
   const [onDevice, setOnDevice] = useState<boolean | null>(null);

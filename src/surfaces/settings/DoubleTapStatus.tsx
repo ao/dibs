@@ -5,7 +5,7 @@
  * The setting alone could not say, and the first person to turn it on found out the hard way:
  * it was on, the taps did nothing, and the only clue was a line in the log. The taps are watched
  * only once Accessibility is granted (`platform/macos/double_tap.rs` says why), and while any
- * app has secure keyboard entry on — a password field, a terminal's "Secure Keyboard Entry" —
+ * app has secure keyboard entry on, a password field, a terminal's "Secure Keyboard Entry",
  * macOS hides key presses from every observer. Each of those has its own sentence and its own
  * remedy, so Rust reports the facts and this picks the sentence (`commands::double_tap_status`).
  *

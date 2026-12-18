@@ -99,7 +99,7 @@ interface PreparedTurn {
   detachAfter: boolean;
   /** The @-chips, as they will be sent. */
   attachments: Attachment[];
-  /** The clip `context` is — a seeded one (`seededContext.clipId`) — to read again at send. */
+  /** The clip `context` is, a seeded one (`seededContext.clipId`), to read again at send. */
   contextClipId: string | null;
   /**
    * A saved prompt quoted the attached text in `prompt` itself (`{{selection}}`), so `context` is
@@ -117,7 +117,7 @@ interface PreparedTurn {
 
 /**
  * Each clip the chips hold, read again from Rust at send: a clip hidden since its chip was made is
- * refused there (`ask_attachment`), and its item is left out — the chip too, when it held nothing
+ * refused there (`ask_attachment`), and its item is left out, the chip too, when it held nothing
  * else. The text sent is what was attached and fitted; only the refusal is new.
  */
 async function readClipsAgain(attachments: Attachment[]): Promise<{ kept: Attachment[]; leftOut: string[] }> {
@@ -143,7 +143,7 @@ interface KeyPromptState {
   /** The question that is waiting on the key, if the prompt interrupted one. */
   pending: PreparedTurn | null;
   /**
-   * Opened by ↵ with nothing yet to send to — a first run — so the question the composer holds is
+   * Opened by ↵ with nothing yet to send to, a first run, so the question the composer holds is
    * the one the user asked, and goes once the key is saved. Opened from ⌘M, the empty state or an
    * error, the composer holds a draft nobody sent, and saving a key sends nothing (the bug hunt's
    * #11).
@@ -160,7 +160,7 @@ interface KeyPromptState {
 }
 
 /**
- * The Ask surface — ⌥Space anywhere on the machine, then type straight to your
+ * The Ask surface: ⌥Space anywhere on the machine, then type straight to your
  * own AI (spec §8).
  *
  * ## Shape
@@ -179,8 +179,8 @@ interface KeyPromptState {
  * trip would spend the entire budget before the user's first keystroke.
  */
 /**
- * Something the host asks Ask for — a question to put in the composer, a conversation to reopen
- * — numbered, so that asking for the same value twice is two requests.
+ * Something the host asks Ask for, a question to put in the composer, a conversation to reopen,
+ * numbered, so that asking for the same value twice is two requests.
  *
  * Ask stays mounted across visits, so these arrive as prop changes, and its effects run when one
  * changes. They used to be bare strings, never reset after use: asking "hi" a second time was
@@ -199,7 +199,7 @@ export interface AskSurfaceProps {
    * selection capture.
    *
    * This is what makes **"Ask AI about this"** actually ask about the thing. The verb ran on
-   * a clip, so the noun is settled before Ask is on screen — and `ask_selection` would
+   * a clip, so the noun is settled before Ask is on screen, and `ask_selection` would
    * answer with whatever happens to be selected in the frontmost application, which is not
    * it. Reported as: "that action doesn't seem to actually send the info to that action".
    *
@@ -209,11 +209,11 @@ export interface AskSurfaceProps {
   readonly seededContext?: {
     readonly text: string;
     readonly source: string;
-    /** The text is less than the thing it came from — a clip's capped preview. */
+    /** The text is less than the thing it came from, a clip's capped preview. */
     readonly truncated?: boolean;
     /**
      * The clip it is, read again at ↵ (`ask_attachment`): hidden since it was handed over, it is
-     * left out of the question and said to be — as the @-chips are (`readClipsAgain`).
+     * left out of the question and said to be, as the @-chips are (`readClipsAgain`).
      */
     readonly clipId?: string | null;
   } | null;
@@ -221,7 +221,7 @@ export interface AskSurfaceProps {
    * A saved conversation to reopen, replacing whatever thread is on screen.
    *
    * This is the other half of "how do i ever get back to that specific Ask AI?". The
-   * archive at ⌘Y could always resume one, but only from inside Ask — so the host now
+   * archive at ⌘Y could always resume one, but only from inside Ask, so the host now
    * offers conversations as rows in the main list and hands the chosen id here.
    *
    * An **id**, so the fetch, its failure toast and the composer focus stay in the one
@@ -244,7 +244,7 @@ export interface AskSurfaceProps {
    */
   readonly initialInput?: AskRequest | null;
   /**
-   * A thread to take over from the host — ⌘J on the field's inline answer — still streaming if
+   * A thread to take over from the host, ⌘J on the field's inline answer, still streaming if
    * it is, replacing whatever thread is on screen (as `resumeId` does).
    *
    * A `take` rather than the thread itself, called only once this surface's own `ai:*`
@@ -255,7 +255,7 @@ export interface AskSurfaceProps {
   readonly takeThread?: { readonly seq: number; readonly take: () => ThreadHandoff | null } | null;
   /**
    * Whether Ask is the tab on screen. The hub keeps Ask mounted behind its other tabs, so
-   * entering the tab is not a mount. Absent means on screen — the standalone dev route.
+   * entering the tab is not a mount. Absent means on screen, the standalone dev route.
    */
   readonly visible?: boolean;
   /**
@@ -265,19 +265,19 @@ export interface AskSurfaceProps {
   readonly shows?: number;
   /**
    * What was selected in the frontmost app for this opening of the panel, as the host read it
-   * (`ask_selection` with `fresh: true`, the hub's `useSelection`) — or `undefined` when there is
+   * (`ask_selection` with `fresh: true`, the hub's `useSelection`), or `undefined` when there is
    * no host to read it, and Ask reads it itself (the standalone route).
    *
    * In the hub, Rust's capture has one reader. Ask reading too could reach Rust before the hub's
    * fresh read in the same opening and find nothing, or read twice; and behind another tab it
-   * has no reason to read at all. So the host hands its capture down, and a change of it —
-   * the fresh read landing after Ask is on screen, a hide dropping it — is an arrival like any.
+   * has no reason to read at all. So the host hands its capture down, and a change of it,
+   * the fresh read landing after Ask is on screen, a hide dropping it, is an arrival like any.
    */
   readonly selection?: AskSelection | null;
   /**
-   * Whether Ask is the frontmost thing — the tab on screen with nothing drawn over it. Its
+   * Whether Ask is the frontmost thing, the tab on screen with nothing drawn over it. Its
    * document keymap is subscribed only while this is true, and its overlays close when it is
-   * not. Absent means frontmost — the standalone dev route.
+   * not. Absent means frontmost, the standalone dev route.
    *
    * The hub used to stand a hidden Ask down by marking its chords handled in the capture phase,
    * because this keymap was not the hub's to unsubscribe. That worked only by claiming those
@@ -286,17 +286,17 @@ export interface AskSurfaceProps {
    */
   readonly active?: boolean;
   /**
-   * Open a citation from an answer or a tool card — a clip or note in Dibs, a note in the
+   * Open a citation from an answer or a tool card, a clip or note in Dibs, a note in the
    * vault. Return `true` when the host took it; otherwise Ask shows it itself (a peek with Copy).
    * The hub opens a vault note in Obsidian (`vault_open_link`) and leaves clips and notes to Ask.
    */
   /**
-   * Drawn at the composer's left, inside its row — the hub's Ask chip (`ScopeChip`). Absent in
+   * Drawn at the composer's left, inside its row, the hub's Ask chip (`ScopeChip`). Absent in
    * the separate Ask window, which is not a scope of anything.
    */
   readonly leading?: React.ReactNode;
   /**
-   * ⎋ with nothing left to peel — no overlay, no stream, an empty composer. The hub drops the Ask
+   * ⎋ with nothing left to peel, no overlay, no stream, an empty composer. The hub drops the Ask
    * chip here (back to All); without it, Ask hides, as the separate window always has.
    */
   readonly onEscapeEmpty?: () => void;
@@ -357,7 +357,7 @@ export function AskSurface({
   const [refreshing, setRefreshing] = useState(false);
   const [keyPrompt, setKeyPromptState] = useState<KeyPromptState | null>(null);
   const keyPromptOpenings = useRef(0);
-  /** Open the key prompt — always as a new field — or close it with `null`. */
+  /** Open the key prompt, always as a new field, or close it with `null`. */
   const setKeyPrompt = useCallback((next: Omit<KeyPromptState, 'opening'> | null) => {
     if (next === null) {
       setKeyPromptState(null);
@@ -375,7 +375,7 @@ export function AskSurface({
   const composerRef = useRef<HTMLTextAreaElement>(null);
   /**
    * The settings read on mount, kept so the model choice can be re-derived when
-   * the catalogue changes under it — a key added, a local server started — without
+   * the catalogue changes under it, a key added, a local server started, without
    * a second `get_settings` round trip. Kept current by `settings:changed` (below).
    */
   const settingsRef = useRef<Record<string, unknown>>({});
@@ -393,8 +393,8 @@ export function AskSurface({
    */
   const [settingsSeen, setSettingsSeen] = useState(0);
   /**
-   * The newest catalogue read, by number. Reads overlap — a slow endpoint asked about after
-   * the URL moved, then a key added — and adopting whichever *finished* last put the older
+   * The newest catalogue read, by number. Reads overlap, a slow endpoint asked about after
+   * the URL moved, then a key added, and adopting whichever *finished* last put the older
    * catalogue back over the newer one: a provider said "Key saved", then "No key" again.
    */
   const catalogueReads = useRef(0);
@@ -478,7 +478,7 @@ export function AskSurface({
     composerRef.current?.focus();
   }, []);
 
-  /** The resumed conversation, while it is the one on screen — not once ⌘N, a hand-over or another resume replaced it. */
+  /** The resumed conversation, while it is the one on screen, not once ⌘N, a hand-over or another resume replaced it. */
   const thread = resumed !== null && resumed.conversationId === ask.conversationId ? resumed : null;
   /** Where its next question would go (`resumedRoute`): the footer names that, not the global choice. */
   const threadRoute = useMemo(() => (thread ? resumedRoute(providers, thread, choice) : null), [providers, thread, choice]);
@@ -569,7 +569,7 @@ export function AskSurface({
    * the first clip of the session to every question after it.
    *
    * `truncated` is the host's word, not a constant. This said `false` "because the host handed
-   * over the clip's full text" — it never did: the webview holds a clip's 4 KiB preview and
+   * over the clip's full text", it never did: the webview holds a clip's 4 KiB preview and
    * nothing longer, so a 50 KB log went out as its first 4 KiB under a chip promising the whole
    * thing. `contextToSend` still applies `ai.contextCharLimit` on the way out.
    */
@@ -580,7 +580,7 @@ export function AskSurface({
     seededClip.current = seededContext && seededContext.text.trim() !== '' ? (seededContext.clipId ?? null) : null;
     if (!seededContext || seededContext.text.trim() === '') {
       // The host took the subject back (a hide, a handover, another verb). It used to stay
-      // attached here regardless — this effect returned early on `null` — so a clip handed over
+      // attached here regardless, this effect returned early on `null`, so a clip handed over
       // hours ago went out with the next question unless an arrival happened to replace it.
       if (seeded.current) {
         setSelection(null);
@@ -600,7 +600,7 @@ export function AskSurface({
   }, [seededContext]);
 
   /**
-   * The selection the user has already dealt with — detached (⌘⇧↵), or sent with a question.
+   * The selection the user has already dealt with, detached (⌘⇧↵), or sent with a question.
    *
    * Every arrival re-reads the selection and attaches it by default, so without this a chip the
    * user had detached came straight back on the next ⌘5, attached, and the next ↵ sent it: the
@@ -616,7 +616,7 @@ export function AskSurface({
     // Never over a subject the host has already settled: the verb ran on a *clip*, and
     // whatever is selected in the frontmost application is not what the question is about.
     if (seededContext) return;
-    // `ask_selection`'s capture — once per opening, behind Ask's gates, with the app's name for
+    // `ask_selection`'s capture: once per opening, behind Ask's gates, with the app's name for
     // the chip: the host's when there is a host (see `selection`), read here only when there is
     // none. Never `get_selected_text`, which sent the text alone and applied none of the gates.
     const read = hostSelectionRef.current !== undefined ? hostSelectionRef.current : await askSelection();
@@ -624,11 +624,11 @@ export function AskSurface({
       read === null ? null : { text: read.text, appName: read.appName, bundleId: read.bundleId, truncated: read.truncated };
     setSelection(captured);
     // Attached by default, and immediately visible. Spec §8.4 requires that it
-    // be *shown*, not that it be opt-in — offering it pre-attached but obvious
+    // be *shown*, not that it be opt-in, offering it pre-attached but obvious
     // is what makes "explain this" a one-keystroke action.
     //
     // **Unless the user turned that off.** `ai.attachSelectionAutomatically` shipped in the
-    // schema, promising "offer the current selection as context", and nothing read it — so
+    // schema, promising "offer the current selection as context", and nothing read it, so
     // switching it off changed nothing at all. Found by `tests/settings_coverage.rs`.
     //
     // It governs the *default*, not the capability: the chip is still there to attach, and
@@ -659,7 +659,7 @@ export function AskSurface({
   }, []);
 
   /**
-   * Adopt a reload when it lands — unless a newer read began meanwhile (`startRead`). A
+   * Adopt a reload when it lands, unless a newer read began meanwhile (`startRead`). A
    * failure keeps what the picker had, as `refreshProviders` does: an empty list would be a lie.
    */
   const adoptNewest = useCallback(
@@ -730,7 +730,7 @@ export function AskSurface({
   /**
    * Re-ask every provider for its models.
    *
-   * `force` bypasses the cache — what ⌘M's Refresh does. Without it this only
+   * `force` bypasses the cache: what ⌘M's Refresh does. Without it this only
    * refetches a catalogue that has aged past its TTL, which is what reopening the
    * panel should cost: nothing, four times in a row, and a fresh list eventually.
    */
@@ -756,7 +756,7 @@ export function AskSurface({
    * Every arrival on screen re-reads what can have changed while Ask was away.
    *
    * Ask is kept warm (spec §8.1): mounted once, then hidden behind the hub's other tabs, in a
-   * window that is itself hidden rather than unmounted — so neither entering the tab nor
+   * window that is itself hidden rather than unmounted, so neither entering the tab nor
    * reopening the window is a mount. This listened for `surface:shown` with `surface === 'ask'`,
    * which nothing has sent since Ask became a tab: Rust says `'clipboard'` on every show. So the
    * chip read at the first mount stayed attached for hours and went out with an unrelated
@@ -785,7 +785,7 @@ export function AskSurface({
     void refreshSelection();
     void refreshRecents();
     // Not on the mount, which has just read the catalogue; after that only once it has aged
-    // out — every provider is asked for its models over the network, and showing the window is
+    // out, every provider is asked for its models over the network, and showing the window is
     // not a reason to do that again.
     if (arrived.current && catalogueIsStale()) void refreshProviders();
     arrived.current = true;
@@ -795,8 +795,8 @@ export function AskSurface({
   }, [refreshProviders, refreshRecents, refreshSelection, shows, visible]);
 
   /**
-   * The host's capture changing while Ask is on screen — its fresh read landing after a show onto
-   * this tab, or a hide taking it away — is read as an arrival reads it. Behind another tab it
+   * The host's capture changing while Ask is on screen, its fresh read landing after a show onto
+   * this tab, or a hide taking it away, is read as an arrival reads it. Behind another tab it
    * waits for the next arrival.
    */
   const hostSeen = useRef(hostSelection);
@@ -810,7 +810,7 @@ export function AskSurface({
   }, [hostSelection]);
 
   /**
-   * A key stored or removed — in Settings › Ask, in another window, or by this tab's own
+   * A key stored or removed, in Settings › Ask, in another window, or by this tab's own
    * prompt. Without it this tab kept saying "No key" beside a key Settings had just saved, or
    * offered a provider whose key was gone, until the cache aged out.
    */
@@ -958,13 +958,13 @@ export function AskSurface({
     (next: ModelChoice) => {
       setChoice(next);
       // Picked for the conversation on screen as well, when it was resumed: its next question goes
-      // there — asked about first if the conversation stayed on this Mac (`resumedRoute`).
+      // there, asked about first if the conversation stayed on this Mac (`resumedRoute`).
       const live = resumedRef.current;
       if (live !== null && live.conversationId === ask.conversationId) setResumed({ ...live, choice: next });
       setOverlay(null);
       focusComposer();
-      // Ahead of the writes, so their own `settings:changed` echoes — provider first, model
-      // second — re-derive this choice rather than a mix of the new provider and the old model.
+      // Ahead of the writes, so their own `settings:changed` echoes, provider first, model
+      // second, re-derive this choice rather than a mix of the new provider and the old model.
       settingsRef.current = {
         ...settingsRef.current,
         [ASK_SETTINGS.provider]: next.provider,
@@ -984,7 +984,7 @@ export function AskSurface({
         const conversation = await getConversation(id);
         ask.resume(conversation);
         // Its questions go to the provider it was had with (`resumedRoute`), not to whatever is
-        // chosen now — and one that stayed on this Mac is never sent off it without asking.
+        // chosen now, and one that stayed on this Mac is never sent off it without asking.
         setResumeHold(null);
         setResumed({
           conversationId: conversation.id,
@@ -1003,7 +1003,7 @@ export function AskSurface({
   /**
    * ⌘Y's delete, after it has asked (`HistoryPanel`). For good, and said so: there is no undo for
    * a conversation, and the panel's question already said it could not be undone. Deleting the
-   * open thread starts a new one — a follow-up under the deleted id would be kept again as a
+   * open thread starts a new one, a follow-up under the deleted id would be kept again as a
    * thread with half its history missing.
    */
   const deleteConversationRow = useCallback(
@@ -1034,12 +1034,12 @@ export function AskSurface({
    * Reopen the conversation the host asked for.
    *
    * Keyed on the request, not on the id it carries, so it runs once per request: a re-render
-   * does not refetch — this surface stays mounted across visits, and leaving Ask and coming back
-   * (which makes no request) must not discard a reply typed since — while choosing the same
+   * does not refetch, this surface stays mounted across visits, and leaving Ask and coming back
+   * (which makes no request) must not discard a reply typed since, while choosing the same
    * conversation again, after ⌘N for instance, does reopen it (`AskRequest`).
    *
    * `resumeConversation` is deliberately not a dependency. It is rebuilt whenever `ask`
-   * changes — which is every streamed token — and including it would reload the thread
+   * changes, which is every streamed token, and including it would reload the thread
    * from the database mid-answer, replacing the streaming text with the saved version.
    */
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1049,7 +1049,7 @@ export function AskSurface({
   }, [resumeId]);
 
   /**
-   * Take the thread the host is handing over (`takeThread`) — once per request, and only once
+   * Take the thread the host is handing over (`takeThread`), once per request, and only once
    * this surface can hear its turn. `take` answers `null` for a thread already taken, which is
    * what makes a second run of this effect (StrictMode, a re-render) harmless.
    */
@@ -1064,7 +1064,7 @@ export function AskSurface({
     const { turns, draft } = replacing.current;
     adopt(handoff);
     setOverlay(null);
-    // Said rather than done silently: where the replaced thread went — to ⌘Y, where its finished
+    // Said rather than done silently: where the replaced thread went, to ⌘Y, where its finished
     // turns are kept while history is on (`ai::kept`), or nowhere. A draft stays in the composer,
     // where it would become a follow-up to the new one.
     if (turns > 0 || draft !== '') {
@@ -1089,9 +1089,9 @@ export function AskSurface({
   /**
    * Adopt a question the host collected, and put the cursor after it.
    *
-   * Keyed on the request, so a re-render does not overwrite what has been typed since — this
+   * Keyed on the request, so a re-render does not overwrite what has been typed since, this
    * surface stays mounted across visits, and clobbering a half-written follow-up would be the
-   * worst kind of helpfulness — while the same question asked again is a new request and lands.
+   * worst kind of helpfulness, while the same question asked again is a new request and lands.
    */
   useEffect(() => {
     const seeded = initialInput?.value.trim() ?? '';
@@ -1123,7 +1123,7 @@ export function AskSurface({
   /**
    * Everything the composer's current contents mean, resolved once.
    *
-   * Separated from the send itself because the send can be *deferred* — a missing
+   * Separated from the send itself because the send can be *deferred*, a missing
    * key interrupts it, and what comes back after the key is stored has to be the
    * question as it was understood then, not a re-expansion against a composer the
    * user has since typed into.
@@ -1144,7 +1144,7 @@ export function AskSurface({
       const chosen = route ? route.choice : choice ?? override;
       if (!chosen) {
         // Nothing to send to. On a first run that is because no key exists yet,
-        // and spec §10 wants a field rather than a dead end — so offer one for the
+        // and spec §10 wants a field rather than a dead end, so offer one for the
         // provider `ai.defaultProvider` names, which is the one Dibs would have
         // used. Never a guess: if that provider is not the problem, say what is.
         const preferred = stringSetting(settingsRef.current, ASK_SETTINGS.provider);
@@ -1169,7 +1169,7 @@ export function AskSurface({
           input: argumentAfterKeyword(raw, match.prompt.keyword),
           selection: contextPayload?.text ?? null,
         });
-        // A saved prompt may pin its own model — "translate" against a local model
+        // A saved prompt may pin its own model: "translate" against a local model
         // is a different privacy decision from "translate" against a hosted one.
         if (match.prompt.provider) {
           target = { provider: match.prompt.provider, model: match.prompt.model ?? chosen.model };
@@ -1177,8 +1177,8 @@ export function AskSurface({
       }
 
       // What the card asks before a resumed conversation goes where the user has not said it may:
-      // the route's own question, or — a saved prompt pinned to a provider off this Mac, in a
-      // conversation that stayed on it — the same question about that provider.
+      // the route's own question, or, a saved prompt pinned to a provider off this Mac, in a
+      // conversation that stayed on it, the same question about that provider.
       const routed =
         route?.kind === 'ask' && route.choice.provider === target.provider && route.choice.model === target.model
           ? route.why
@@ -1195,7 +1195,7 @@ export function AskSurface({
         prompt,
         target,
         // When the template already inlined the selection, sending it again as
-        // context would duplicate it in the request — and bill for it twice.
+        // context would duplicate it in the request, and bill for it twice.
         context: templateInlinesSelection ? null : contextPayload?.text ?? null,
         contextSource: selection?.appName ?? null,
         contextTruncated: contextPayload?.truncated ?? false,
@@ -1214,8 +1214,8 @@ export function AskSurface({
   /**
    * Send a prepared turn, and offer a key if the backend says one is missing.
    *
-   * A rejection means the catalogue this surface was working from is wrong — the
-   * pre-flight gate already cleared everything the catalogue knew about — so the
+   * A rejection means the catalogue this surface was working from is wrong, the
+   * pre-flight gate already cleared everything the catalogue knew about, so the
    * catalogue is re-read before deciding what the remedy is. That is one extra
    * round trip, on a failure only, and it repairs the staleness that caused it: a
    * key revoked in another window, a local server that stopped.
@@ -1272,7 +1272,7 @@ export function AskSurface({
         context,
         contextSource: context === null ? null : turn.contextSource,
         contextTruncated: context === null ? false : turn.contextTruncated,
-        // Cited when it went — fenced as context, or quoted by a saved prompt.
+        // Cited when it went: fenced as context, or quoted by a saved prompt.
         contextClipId: context === null && !turn.inlinesContext ? null : turn.contextClipId,
         attachments: kept,
       });
@@ -1314,14 +1314,14 @@ export function AskSurface({
     const gate = sendGate(providers, turn.target);
     if (!gate.ok) {
       if (gate.reason === 'missing-key') {
-        // The composer keeps the question — it is about to be sent, and a field
+        // The composer keeps the question, it is about to be sent, and a field
         // that empties itself while you go and find an API key is a field that
         // loses the thing you were asking.
         setKeyPrompt({ providerId: gate.providerId, providerName: gate.providerName, pending: turn, replacing: false, fromSend: true });
         return;
       }
       // An endpoint Dibs refuses to call. The backend's own sentence, which says
-      // what is wrong with the URL — never a generic "could not send".
+      // what is wrong with the URL, never a generic "could not send".
       notify(`${gate.providerName}: ${gate.message}`, 'error');
       return;
     }
@@ -1338,9 +1338,9 @@ export function AskSurface({
   }, [ask.phase, dispatch, notify, prepare, providers]);
 
   /**
-   * The user's answer to `resumeHold`. Yes: the conversation may go there from here on — its
+   * The user's answer to `resumeHold`. Yes: the conversation may go there from here on, its
    * provider is the one agreed to, and it no longer counts as kept on this Mac once its messages
-   * have left — and the question is asked as the composer holds it now. No: nothing is sent, and
+   * have left, and the question is asked as the composer holds it now. No: nothing is sent, and
    * the question stays in the composer.
    */
   const answerResumeHold = useCallback(
@@ -1368,8 +1368,8 @@ export function AskSurface({
   }, [ask.conversationId]);
 
   /**
-   * The user's answer to `LookupOffer`. Either way the question goes — with look-ups switched
-   * on first, or as it is — and the card does not come back: `ai.tools` on, or
+   * The user's answer to `LookupOffer`. Either way the question goes, with look-ups switched
+   * on first, or as it is, and the card does not come back: `ai.tools` on, or
    * `ai.offerLookups` off. Written before the send, so Rust reads the new value for it.
    */
   const answerLookupOffer = useCallback(
@@ -1386,7 +1386,7 @@ export function AskSurface({
   );
 
   /**
-   * The key prompt for a provider, from ⌘M, the empty state or a refused key's error — to add
+   * The key prompt for a provider, from ⌘M, the empty state or a refused key's error, to add
    * its key, or to replace the stored one. It used to be reachable only while a key was
    * missing, so a key that had stopped working could not be swapped from Ask at all.
    */
@@ -1425,8 +1425,8 @@ export function AskSurface({
       notify(`${target.providerName} key ${target.replacing ? 'replaced' : 'saved'}`);
 
       // The question that was interrupted goes out now. On a first run there was
-      // no model to interrupt it *with* — the catalogue was empty of usable
-      // providers — so the target is resolved from the catalogue this key just
+      // no model to interrupt it *with*, the catalogue was empty of usable
+      // providers, so the target is resolved from the catalogue this key just
       // produced, and the question the composer is still holding is sent with it.
       // Only a question the user sent: a prompt opened from ⌘M sends no draft.
       const waiting = target.pending ?? (target.fromSend ? prepare(resolveChoice(loaded, settingsRef.current)) : null);
@@ -1466,8 +1466,8 @@ export function AskSurface({
       // marks them handled. Respecting that is what keeps ↵ from both activating
       // a row and sending the composer's text.
       if (e.defaultPrevented) return;
-      // The ⎋ that dismisses a candidate window is the input method's. Every layer below
-      // — close an overlay, stop a stream, clear the composer, hide — would otherwise take
+      // The ⎋ that dismisses a candidate window is the input method's. Every layer below,
+      // close an overlay, stop a stream, clear the composer, hide, would otherwise take
       // a keystroke the user spent on their own language. ⌘ chords stay ours.
       if (isImeKeystroke(e)) return;
 
@@ -1635,7 +1635,7 @@ export function AskSurface({
       {leading === undefined ? (
         composer
       ) : (
-        // A handle around the chip and the composer, which take their own presses — as every row
+        // A handle around the chip and the composer, which take their own presses, as every row
         // of chrome in the hub is (`ClipboardSurface`'s field row says how Tauri's walk goes).
         <div className="ask-fieldrow" data-tauri-drag-region="deep">
           {leading}
@@ -1767,7 +1767,7 @@ export function AskSurface({
       )}
 
       {/* A handle, as the hub's footers are, around the model button. Alone in the `ask` window
-          it is the only one — and an undecorated window with none cannot be moved at all. */}
+          it is the only one, and an undecorated window with none cannot be moved at all. */}
       <div className="dibs-footer ask-footer" data-tauri-drag-region="deep">
         <button
           type="button"

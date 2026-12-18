@@ -2,19 +2,19 @@
  * Settings › Storage: screenshots stored twice, and "Reclaim up to X".
  *
  * Every screenshot used to be kept as a PNG and as a TIFF of the same picture, and the TIFF was
- * nearly all of what it cost — 1,636 of 1,712 MiB of images, measured on the user's own history.
+ * nearly all of what it cost: 1,636 of 1,712 MiB of images, measured on the user's own history.
  * A new copy now stores the PNG alone where AppKit rebuilds the TIFF from it exactly
  * (`capture::rebuild`); this row offers the same to the clips stored before. In Settings and never
  * automatic: the user's decision of 2026-10-15.
  *
  * Not a schema entry, for `DeletedItemsRow`'s reason: there is nothing to store, only a count to
  * read and a verb to run. It asks first and says what happens and what does not (`AGENTS.md`
- * §1.2) — a TIFF goes only where Dibs rebuilds it identically, so pasting is unchanged, and its
+ * §1.2), a TIFF goes only where Dibs rebuilds it identically, so pasting is unchanged, and its
  * file cannot be put back. "Up to", because the check decides clip by clip. With nothing to
  * reclaim it draws a sentence and no button (§1.1).
  *
  * **What it says is what is stored.** Screenshots the check kept both of are still stored twice,
- * and are named as such — a row that said "No screenshot is stored twice" beside 95 that were
+ * and are named as such, a row that said "No screenshot is stored twice" beside 95 that were
  * would be false about the one thing it is for. **Hidden clips are counted and never sized**
  * (`store::reclaim::StoredTwice`): a size is a fact about the content.
  */
@@ -44,7 +44,7 @@ function offered(twice: StoredTwice): boolean {
   return twice.clips + twice.hidden > 0;
 }
 
-/** What the history holds twice, as it stands — every sentence true whatever a reclaim did. */
+/** What the history holds twice, as it stands, every sentence true whatever a reclaim did. */
 export function storedTwiceSummary(twice: StoredTwice): string {
   const parts: string[] = [];
   if (twice.clips > 0) {

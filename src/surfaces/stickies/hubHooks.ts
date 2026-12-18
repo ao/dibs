@@ -1,5 +1,5 @@
 /**
- * What the hub does about stickies — kept here so the hub's own file (`ClipboardSurface.tsx`, the
+ * What the hub does about stickies, kept here so the hub's own file (`ClipboardSurface.tsx`, the
  * one every stream collides on) holds a call per hook and no logic.
  *
  * ## One note, one editor
@@ -17,7 +17,7 @@ function message(err: unknown): string {
 }
 
 /**
- * Open note `id` in the hub's editor (`open`) — unless it is a sticky, which is brought up instead
+ * Open note `id` in the hub's editor (`open`), unless it is a sticky, which is brought up instead
  * and the hub hidden (`hide`). A question that fails is not a reason to refuse to open the note.
  */
 export function openUnlessSticky(id: string, open: () => void, hide: () => void): void {
@@ -27,7 +27,7 @@ export function openUnlessSticky(id: string, open: () => void, hide: () => void)
 }
 
 export interface MakeStickyHost {
-  /** The hub editor's pending save, written now, when the editor is open — `null` once saved. */
+  /** The hub editor's pending save, written now, when the editor is open: `null` once saved. */
   readonly flush: (() => Promise<string | null>) | null;
   /** Close the hub's editor if it has `id` open. */
   readonly closeEditor: (id: string) => void;

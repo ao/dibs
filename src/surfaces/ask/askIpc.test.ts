@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// Inside the app, with the OS refusing the URL — the one case the browser harness's fallback
+// Inside the app, with the OS refusing the URL, the one case the browser harness's fallback
 // must not reach.
 vi.mock('../../ipc/client', () => ({
   isTauri: true,
@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe('openExternal', () => {
   it('never opens a window on the URL from inside the app when the OS refuses it', async () => {
-    // `window.open` is the browser harness's way out, and it ran on any rejection — so inside
+    // `window.open` is the browser harness's way out, and it ran on any rejection, so inside
     // the app a refused link became a window opened from this webview on the model's URL.
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
 

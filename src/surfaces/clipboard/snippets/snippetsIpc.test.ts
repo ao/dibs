@@ -16,7 +16,7 @@ const tick = () => new Promise((done) => setTimeout(done, 30));
 afterEach(() => resetFake());
 
 describe('Scenario: snippet commands are sent in turn', () => {
-  it('When an edit is still with Rust, Then the next command waits for its answer — and a failed one does not hold the rest up', async () => {
+  it('When an edit is still with Rust, Then the next command waits for its answer, and a failed one does not hold the rest up', async () => {
     resetFake();
     const made = await createSnippet('turns', 'Best');
     const release = holdCommand('snippet_update');

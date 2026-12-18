@@ -9,7 +9,7 @@ function textOf(spans: Span[], kind: SpanKind): string[] {
   return spans.filter((s) => s.kind === kind).map((s) => s.text);
 }
 
-describe('highlight — fence tags', () => {
+describe('highlight: fence tags', () => {
   it('maps common aliases to a grammar', () => {
     expect(grammarFor('ts')).toBe('typescript');
     expect(grammarFor('TSX')).toBe('typescript');
@@ -30,7 +30,7 @@ describe('highlight — fence tags', () => {
   });
 });
 
-describe('highlight — fidelity', () => {
+describe('highlight: fidelity', () => {
   it('never alters the code it is given', () => {
     const code = 'const x = "a\\"b"; // trailing\n\tif (x) {}\n';
     expect(join(highlight(code, 'ts'))).toBe(code);
@@ -46,7 +46,7 @@ describe('highlight — fidelity', () => {
   });
 });
 
-describe('highlight — classification', () => {
+describe('highlight: classification', () => {
   it('separates keywords, strings, numbers and comments in TypeScript', () => {
     const spans = highlight('const n = 42; // note\nreturn "hi";', 'ts');
     expect(textOf(spans, 'keyword')).toEqual(['const', 'return']);
@@ -93,7 +93,7 @@ describe('highlight — classification', () => {
   });
 });
 
-describe('highlight — mid-stream input', () => {
+describe('highlight: mid-stream input', () => {
   // Answers stream, so at any instant the fence content is truncated. Resyncing
   // wrongly here is what makes a code block flicker as tokens land.
   it('runs an unterminated string to the end instead of failing', () => {

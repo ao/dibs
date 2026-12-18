@@ -26,7 +26,7 @@ export interface FileModeHost {
   /** The search field, for the caret ← reads. */
   readonly input: () => HTMLInputElement | null;
   readonly notify: (message: string, variant?: 'info' | 'error') => void;
-  /** Hide the panel — the user has been sent to a terminal or an app. */
+  /** Hide the panel: the user has been sent to a terminal or an app. */
   readonly close: () => void;
   /** The ⌘K overlay on a file (→ on a file, ⌘K). */
   readonly openActions: (file: FileHit) => void;
@@ -38,7 +38,7 @@ export interface FileModeHost {
   readonly attachToAsk: (file: FileHit) => void;
   /** ↵ outside a destination: the surface's own open, which reveals anything that would run. */
   readonly openFile: (file: FileHit) => void;
-  /** The file row under the cursor, or `null` — what Quick Look follows. */
+  /** The file row under the cursor, or `null`, what Quick Look follows. */
   readonly current: FileHit | null;
 }
 
@@ -53,7 +53,7 @@ export type FileSheetState =
   | { readonly kind: 'pasteAs'; readonly file: FileHit }
   | { readonly kind: 'rename'; readonly file: FileHit }
   | { readonly kind: 'openWith'; readonly file: FileHit }
-  /** "It is in OneDrive, not on this Mac: download it?" — then `verb` runs on it. */
+  /** "It is in OneDrive, not on this Mac: download it?", then `verb` runs on it. */
   | { readonly kind: 'download'; readonly file: FileHit; readonly verb: string };
 
 export interface FileMode {
@@ -160,7 +160,7 @@ export function useFileMode(host: FileModeHost): FileMode {
 
   /**
    * Send a Quick Look request after every one before it. `needsDownload` is what follows when Rust
-   * answers that showing it would download it — a package in the cloud, which its row cannot say
+   * answers that showing it would download it, a package in the cloud, which its row cannot say
    * (`files_op`'s Quick Look answers with ⌘K's download sheet).
    */
   const look = useCallback((path: string | null, needsDownload?: () => void) => {
@@ -276,8 +276,8 @@ export function useFileMode(host: FileModeHost): FileMode {
         return;
       }
       // The field naming a folder that is there (`~/Documents/`) is the folder: ↵ puts it there,
-      // whatever row is under the cursor. One that names none — still being guessed at,
-      // `~/s/di/` — goes into the folder row under the cursor, so that goes too; with none,
+      // whatever row is under the cursor. One that names none, still being guessed at,
+      // `~/s/di/`, goes into the folder row under the cursor, so that goes too; with none,
       // Rust says what is wrong. Rust decides, reading the text as the field does
       // (`commands::destination`). A field that is no folder path: the folder row, or the folder
       // a file row is in.

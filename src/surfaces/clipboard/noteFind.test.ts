@@ -2,7 +2,7 @@
  * ⌘F in a note, as offsets and a count.
  *
  * Every number here becomes either a `<mark>` behind the textarea or a `setSelectionRange`
- * on it, so an offset that is off by one paints a highlight over the wrong word — a bug that
+ * on it, so an offset that is off by one paints a highlight over the wrong word, a bug that
  * is invisible in code review and obvious the first time someone searches a note with an
  * accented character in it. That is why the folding claim below is asserted against what a
  * naive `toLowerCase()` would have returned.
@@ -134,7 +134,7 @@ describe('scrolling the body to a hit', () => {
 
   it('does nothing when the line height cannot be read', () => {
     // `getComputedStyle` returns no line height under a test runner, and `NaN` arithmetic
-    // would set `scrollTop` to `NaN` — which silently scrolls the field to the top.
+    // would set `scrollTop` to `NaN`, which silently scrolls the field to the top.
     expect(scrollTopFor(20, Number.NaN, 200, 55)).toBe(55);
     expect(scrollTopFor(20, 20, 0, 55)).toBe(55);
   });

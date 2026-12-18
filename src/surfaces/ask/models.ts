@@ -16,26 +16,26 @@ export function findModel(providers: AiProviderInfo[], choice: ModelChoice | nul
 
 /**
  * The model Dibs picks for a provider when the user has not named one, or `null` when the
- * provider lists nothing — or, for OpenAI, nothing of GPT-5 or later.
+ * provider lists nothing, or, for OpenAI, nothing of GPT-5 or later.
  *
  * `ai.defaultModel` ships empty and means "Dibs picks". It used to ship as `claude-opus-5`, a
- * guess about one provider's catalogue that was a 404 everywhere else — so a user who switched
+ * guess about one provider's catalogue that was a 404 everywhere else, so a user who switched
  * to Gemini was sent to a model Gemini has never heard of. The pick is made from the list the
  * provider itself returned, so it can only ever name something on offer:
  *
  * - **Gemini**: its own `gemini-flash-latest` alias, else the first flash that answers in text.
- *   Most of the catalogue says "flash" — lite, image, TTS, live, native-audio and embedding
- *   models among them — and a default that landed on one of those fails the first send.
+ *   Most of the catalogue says "flash", lite, image, TTS, live, native-audio and embedding
+ *   models among them, and a default that landed on one of those fails the first send.
  * - **Anthropic**: the first Sonnet, the vendor's own everyday model.
  * - **OpenAI**: the newest numbered full model of GPT-5 or later (`gpt-5.1` over `gpt-5`,
  *   never `-mini`, `-nano`, `-pro`, `-codex` or `-chat-latest`), then the newest GPT-5-or-later
- *   mini, and **never a GPT-4** — with none of those, nothing is picked and the user chooses with
+ *   mini, and **never a GPT-4**, with none of those, nothing is picked and the user chooses with
  *   ⌘M. Rust sends no `reasoning_effort` unless Think harder is on (`openai_stages`), and GPT-5.1
  *   and later default to none, so the full model starts as soon as the mini did; it costs
  *   several times as much per token. Newest by version rather than first listed: `/v1/models`
  *   promises no order, and no id is hardcoded, so a model OpenAI retires is never the pick.
- * - **Amazon Bedrock**: the newest Claude Sonnet through an inference profile — current Claude
- *   models answer only through one — and, between two profiles of one model, the one named for
+ * - **Amazon Bedrock**: the newest Claude Sonnet through an inference profile, current Claude
+ *   models answer only through one, and, between two profiles of one model, the one named for
  *   a geography (`us.`) over `global.`, which may route the question to any Region in the
  *   world. Then any Claude, the first listed being a profile (`bedrock.rs` lists those first).
  * - **Anything else**, or no match: the first model listed, which is what this did for every
@@ -68,7 +68,7 @@ export function recommendedModel(provider: AiProviderInfo): AiModelInfo | null {
 
 /**
  * The model whose id carries the highest version in `pattern`'s first group, compared as dotted
- * numbers part by part — `10` above `9.5`, `5.1` above `5` — or `undefined` when none matches.
+ * numbers part by part, `10` above `9.5`, `5.1` above `5`, or `undefined` when none matches.
  */
 function newestByVersion(listed: AiModelInfo[], pattern: RegExp, atLeast = 0): AiModelInfo | undefined {
   let best: { model: AiModelInfo; version: number[] } | undefined;
@@ -91,7 +91,7 @@ function compareVersions(a: number[], b: number[]): number {
 /**
  * What ⌘M says beside an OpenAI full model when its mini is listed too: Dibs recommends the
  * full model (`recommendedModel`), and it costs several times as much per token, which is the
- * user's to weigh. `null` for every other row. No price is quoted — prices change, and a stale
+ * user's to weigh. `null` for every other row. No price is quoted, prices change, and a stale
  * one would be wrong in the one place it is read.
  */
 export function costNote(provider: AiProviderInfo, model: AiModelInfo): string | null {
@@ -105,8 +105,8 @@ const SONNET_PROFILE = /^([a-z-]+)\.anthropic\.(claude-[a-z0-9-]*sonnet[a-z0-9-]
 
 /**
  * Bedrock's newest Claude Sonnet profile. The version is the model name's small numbers, read
- * in order once its date and its `-v1:0` revision are dropped — `claude-sonnet-5` is [5],
- * `claude-sonnet-4-5-20250929-v1:0` [4, 5], `claude-3-7-sonnet-20250219-v1:0` [3, 7] — because
+ * in order once its date and its `-v1:0` revision are dropped, `claude-sonnet-5` is [5],
+ * `claude-sonnet-4-5-20250929-v1:0` [4, 5], `claude-3-7-sonnet-20250219-v1:0` [3, 7], because
  * Anthropic moved the family name from after the number to before it at Claude 4.
  */
 function newestSonnetProfile(listed: AiModelInfo[]): AiModelInfo | undefined {
@@ -125,12 +125,12 @@ function newestSonnetProfile(listed: AiModelInfo[]): AiModelInfo | undefined {
   return best?.model;
 }
 
-/** The Gemini flashes that are not chat models — see `recommendedModel`. */
+/** The Gemini flashes that are not chat models, see `recommendedModel`. */
 const NOT_A_CHAT_FLASH = /lite|image|tts|live|audio|embedding/;
 
 /**
- * Whether a saved provider answers on this Mac: Apple's on-device model — by its id, so a binary
- * that does not list it still counts — or any provider the catalogue calls local (Ollama, LM Studio).
+ * Whether a saved provider answers on this Mac: Apple's on-device model, by its id, so a binary
+ * that does not list it still counts, or any provider the catalogue calls local (Ollama, LM Studio).
  */
 export function staysOnTheMac(providers: readonly AiProviderInfo[], providerId: string | null): boolean {
   if (providerId === null) return false;
@@ -144,17 +144,17 @@ export function staysOnTheMac(providers: readonly AiProviderInfo[], providerId: 
  * Order: the remembered provider, with the remembered model if it still lists it and its
  * recommended model if not; then the first provider that has a key; then the first provider at
  * all. The remembered choice is validated against what is currently offered rather than
- * trusted — a model gets retired, or a key gets removed, and a panel that silently keeps
+ * trusted, a model gets retired, or a key gets removed, and a panel that silently keeps
  * sending to a dead model id would present a 404 from the provider as if the user had done
  * something wrong.
  *
- * When the saved provider cannot answer, a provider the user set up — a local server, then a hosted
- * one with a key or a sign-in — is chosen before Apple's model, and Apple's before any other (see
+ * When the saved provider cannot answer, a provider the user set up, a local server, then a hosted
+ * one with a key or a sign-in, is chosen before Apple's model, and Apple's before any other (see
  * the fallback below).
  *
  * **Except from a provider that answers on this Mac**, which is never swapped for one that does
  * not: with nothing to answer, the choice is `null` and Ask says why (`setupNeed`'s `held`). The
- * owner's rule for 0.3.0, in their words — "adding a key never moves questions off the Mac unless
+ * owner's rule for 0.3.0, in their words: "adding a key never moves questions off the Mac unless
  * the user picks that provider". Someone who chose Apple's model or Ollama chose not to send their
  * questions to a company, and the day the model was still downloading or the server was stopped,
  * the fallback sent the next ↵ to whichever cloud had a key in the Keychain.
@@ -175,14 +175,14 @@ export function resolveChoice(
   if (staysOnTheMac(providers, savedProvider)) return null;
   if (withModels.length === 0) return null;
 
-  // The saved provider can answer nothing — no key yet, or its server is down — so the next
+  // The saved provider can answer nothing, no key yet, or its server is down, so the next
   // send goes to one that can, with *that* provider's recommendation: a model id saved for
   // another provider means nothing here. In this order:
   //
   // 1. **A local server the user set up** (Ollama answering): on this Mac, and theirs.
-  // 2. **A hosted provider the user set up** — a key stored, or Bedrock's sign-in: the provider in
+  // 2. **A hosted provider the user set up**: a key stored, or Bedrock's sign-in: the provider in
   //    use. 0.2.1 asked the shipped `anthropic` and fell back here to whichever provider had a
-  //    key, never writing it down, so an OpenAI-only user reads exactly like this — and putting
+  //    key, never writing it down, so an OpenAI-only user reads exactly like this, and putting
   //    Apple's model first moved them onto it (the bug hunt's #5). A user whose questions Apple's
   //    model answers has `apple` saved instead: Rust writes it when it turns Ask on or chooses
   //    Apple, and leaves the provider alone when a key is stored (`ai::on_device`).
@@ -206,18 +206,18 @@ export interface ResumedThread {
   readonly conversationId: string;
   /** Where its questions go: the provider it was had with, until the user picks or agrees to another. */
   readonly choice: ModelChoice;
-  /** Its messages have stayed on this Mac — Apple's model, or a local server — so far. */
+  /** Its messages have stayed on this Mac, Apple's model, or a local server, so far. */
   readonly onTheMac: boolean;
 }
 
 /**
- * Where the next question in a resumed conversation goes — **the owner's ruling**: the provider
+ * Where the next question in a resumed conversation goes: **the owner's ruling**: the provider
  * that conversation was had with, not whatever is chosen now; and if that one cannot answer, or
  * the conversation stayed on this Mac and the question would take it off, the user is asked
  * first. The whole thread goes with every question (`ask_send` reads no history), so a provider
  * swapped in silently would be sent every earlier message too.
  *
- * - `go`: send to `choice` — the thread's own provider, with its model, or that provider's
+ * - `go`: send to `choice`, the thread's own provider, with its model, or that provider's
  *   recommended one when the model is no longer listed (the same company either way).
  * - `ask`: nothing is sent until the user says yes to `choice`, for the reason in `why`.
  * - `none`: the thread's provider cannot answer and nothing else is chosen.
@@ -288,7 +288,7 @@ export interface ProviderStatusLine {
 
 /**
  * A key the provider refused, in Rust's own words for it: `AiError::Provider` displays as
- * `"{provider} returned {status}: {message}"`. A 401 or 403 by that format — and a 400 that
+ * `"{provider} returned {status}: {message}"`. A 401 or 403 by that format, and a 400 that
  * says "API key", because Google answers a bad key with 400 `INVALID_ARGUMENT` ("API key not
  * valid", `gemini.rs`'s `a_400_surfaces_googles_own_message`), and Gemini is the provider the
  * report was about. Any other 400 is about the request, not the key.
@@ -303,13 +303,13 @@ const KEY_REFUSED = / returned 40[13]:| returned 400: .*\bapi[ _]?key/i;
  * along and drawn nowhere except as an "Add key" badge on rows a keyless provider never has.
  *
  * "Key rejected" only for a 401 or 403. A stored key beside a dropped connection is a key that
- * may be fine, and calling it rejected would send someone to replace it — being wrong about a
+ * may be fine, and calling it rejected would send someone to replace it, being wrong about a
  * remedy is worse than offering none (`errorHint` learned that from a 503). The provider's own
  * sentence follows either way, so nothing is lost by declining to guess.
  */
 export function providerStatus(provider: AiProviderInfo): ProviderStatusLine {
   if (provider.endpointObjection) return { text: provider.endpointObjection, tone: 'failed' };
-  // A provider that signs in another way — Bedrock's AWS profile — says which way, unless a key
+  // A provider that signs in another way, Bedrock's AWS profile, says which way, unless a key
   // is stored, which is used instead and is said to be.
   const signIn = provider.signIn ?? null;
   if (signIn !== null && !provider.keyStored) {
@@ -354,7 +354,7 @@ export type KeyAction = 'add' | 'replace';
 /**
  * Add a key, replace the stored one, or nothing.
  *
- * A stored key can always be replaced — `openKeyPrompt` used to be reachable only when a key
+ * A stored key can always be replaced: `openKeyPrompt` used to be reachable only when a key
  * was missing, so a key that had stopped working could never be swapped from Ask at all.
  * Nothing is offered where a key cannot help: a local endpoint that takes none, or a URL
  * Dibs refuses to call, which no key fixes. A *hosted* OpenAI-compatible endpoint (Groq,
@@ -380,7 +380,7 @@ export type PickerEntry =
 /**
  * ⌘M's list: every provider's header, each followed by its models, filtered.
  *
- * Every provider gets a header — including one with nothing to list, which is the point. A
+ * Every provider gets a header, including one with nothing to list, which is the point. A
  * model list comes from the provider itself, so a keyless provider has no rows, and a picker
  * built from rows alone made it vanish from the one place that could fix it.
  *
@@ -404,8 +404,8 @@ export function pickerEntries(providers: AiProviderInfo[], query: string): Picke
  * Whether a send can even be attempted, decided from the catalogue rather than
  * from a failure message.
  *
- * `ask_send` rejects with a plain string, so `AiError::MissingKey` — the one error
- * with an inline remedy — arrives flattened. Recognising it by matching that
+ * `ask_send` rejects with a plain string, so `AiError::MissingKey`, the one error
+ * with an inline remedy, arrives flattened. Recognising it by matching that
  * string would break the first time the wording changed. The catalogue already
  * carries the same facts structurally (`requiresKey`, `keyStored`,
  * `endpointObjection`), so the check happens here, before the round trip, and the
@@ -449,7 +449,7 @@ export function sendGate(providers: AiProviderInfo[], choice: ModelChoice): Send
  * Whether the remedy for a *rejected* send is "add a key".
  *
  * Same structural check as `sendGate`, for the case where the rejection came back
- * anyway — a key deleted in another window, or a catalogue this surface had not
+ * anyway, a key deleted in another window, or a catalogue this surface had not
  * refreshed. Still no string-matching on the message; the message itself is
  * rendered untouched beside the prompt.
  */
@@ -477,8 +477,8 @@ export function filterModelRows(rows: ModelRow[], query: string): ModelRow[] {
 export type SetupNeed =
   | { readonly kind: 'key'; readonly providerId: string; readonly providerName: string }
   /**
-   * The provider the user chose answers on this Mac and has nothing to answer with yet — Apple's
-   * model downloading, Ollama stopped — and Ask will not send elsewhere instead (`resolveChoice`).
+   * The provider the user chose answers on this Mac and has nothing to answer with yet, Apple's
+   * model downloading, Ollama stopped, and Ask will not send elsewhere instead (`resolveChoice`).
    * `reason` is the provider's own sentence when it gave one.
    */
   | { readonly kind: 'held'; readonly providerId: string; readonly providerName: string; readonly reason: string | null }
@@ -489,7 +489,7 @@ export type SetupNeed =
  * answer now.
  *
  * "if nothing is configured for the AI provider, then it asks you to configure the AI thing."
- * A missing key is the common case — every hosted provider needs one and none ship with one —
+ * A missing key is the common case, every hosted provider needs one and none ship with one,
  * so it is asked for by name: the provider the user chose, or else the first one still
  * waiting for a key. Anything else (a key-less endpoint that is down, a provider with no
  * models) is a choice only the model picker can offer.

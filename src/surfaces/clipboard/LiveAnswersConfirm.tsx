@@ -2,10 +2,10 @@
  * The confirmation in front of `answers.live`.
  *
  * Live answers ship off: nothing leaves the Mac without the user's say. The offer row (`100 USD
- * to AED` with them off) used to turn them on with a plain ↵ — the key that pastes a clip — so a
+ * to AED` with them off) used to turn them on with a plain ↵, the key that pastes a clip, so a
  * press meant for something else could start two hosts being contacted (the re-check,
- * 2026-10-27). Now ↵ on the offer opens this, inline above the list, and only an explicit yes —
- * the "Turn on" button, or ⌘↵ — turns them on; ⎋ or "Not now" leaves them off. A plain ↵ while
+ * 2026-10-27). Now ↵ on the offer opens this, inline above the list, and only an explicit yes,
+ * the "Turn on" button, or ⌘↵, turns them on; ⎋ or "Not now" leaves them off. A plain ↵ while
  * it is open does nothing.
  *
  * What is fetched is said in Rust's words (`answers::WHAT_LIVE_ANSWERS_FETCH`), carried here as

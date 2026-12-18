@@ -1,6 +1,6 @@
 /**
- * Apple's on-device model's state, wherever it is drawn — the tour, Settings › Ask, Ask's off card
- * — and the hub's one-time notice.
+ * Apple's on-device model's state, wherever it is drawn, the tour, Settings › Ask, Ask's off card,
+ * and the hub's one-time notice.
  *
  * The claims: the words are Rust's and drawn as sent; the one button appears only when Rust says
  * it helps, opens System Settings there, and says so when it could not; the ways out are offered
@@ -26,7 +26,7 @@ import type { OnDeviceStatus } from './types';
 import { useOnDeviceNotice, useOnDeviceStatus } from './useOnDeviceStatus';
 import { invalidateProviderCatalogue, loadProviderCatalogue } from './providerCatalogue';
 
-/** The contract's own copy, state by state — what Rust writes. */
+/** The contract's own copy, state by state, what Rust writes. */
 const AVAILABLE: OnDeviceStatus = {
   state: 'available',
   reason: null,
@@ -37,7 +37,7 @@ const AVAILABLE: OnDeviceStatus = {
   canOpenSettings: false,
   notice: null,
 };
-/** Apple Intelligence off — the fixture `wireShapes.test.ts` holds to Rust's shape. */
+/** Apple Intelligence off: the fixture `wireShapes.test.ts` holds to Rust's shape. */
 const AI_OFF: OnDeviceStatus = ON_DEVICE_AI_OFF;
 const DOWNLOADING: OnDeviceStatus = {
   ...AI_OFF,
@@ -94,7 +94,7 @@ describe('OnDeviceStatusView', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('System Settings did not open: Launch Services refused the URL');
   });
 
-  it('lists the ways out while the model cannot answer — and not when it can, or when the button is the way', () => {
+  it('lists the ways out while the model cannot answer, and not when it can, or when the button is the way', () => {
     for (const status of [DOWNLOADING, INTEL]) {
       const view = render(<OnDeviceStatusView status={status} variant="askOff" />);
       const ways = screen.getByRole('list', { name: 'Other ways to an answer' });
@@ -134,7 +134,7 @@ describe('the state as it stands now, read and drawn', () => {
     expect(callsTo('ask_on_device_status')).toHaveLength(1);
   });
 
-  it('reads it again when the panel is shown — Apple Intelligence is switched on out of Dibs’s sight', async () => {
+  it('reads it again when the panel is shown: Apple Intelligence is switched on out of Dibs’s sight', async () => {
     fake.onDevice = AI_OFF;
     render(<Panel variant="settings" />);
     expect(await screen.findByText('Apple Intelligence is off')).toBeInTheDocument();
@@ -158,8 +158,8 @@ describe('the state as it stands now, read and drawn', () => {
   });
 
   it('says it could not read the state when the read fails, rather than drawing nothing for good', async () => {
-    // The premise this replaces — "a binary without the command draws nothing rather than a guess"
-    // — was about an older binary, which a pre-release app does not have (AGENTS.md §0). What is
+    // The premise this replaces, "a binary without the command draws nothing rather than a guess",
+    // was about an older binary, which a pre-release app does not have (AGENTS.md §0). What is
     // left is a read that fails, and nothing was the wrong answer to it: `null` meant "not yet"
     // too, so Ask's off card could not tell a failure from a wait, and holding the card for the
     // state would have held it forever (after-0.5.1 item 8). The failure is said, not guessed past.
@@ -176,7 +176,7 @@ describe('the state as it stands now, read and drawn', () => {
 
   it('draws the state when a later read answers, after one that could not', async () => {
     // "For good", the old hook's word for a failed read, would leave the failure up after the
-    // command answers — on a show, Apple Intelligence switched on meanwhile, and still "could not".
+    // command answers, on a show, Apple Intelligence switched on meanwhile, and still "could not".
     fake.failures.set('ask_on_device_status', 'the bridge to Rust is gone');
     render(<Panel variant="settings" />);
     expect(await screen.findByText(UNREADABLE_TITLE)).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe('the state as it stands now, read and drawn', () => {
 
   it('keeps the state it knows when a later read fails', async () => {
     // A read on a show that fails says nothing new about the model, so it must not take away the
-    // state a screen already drew — nor swap it for a failure the user can do nothing with.
+    // state a screen already drew, nor swap it for a failure the user can do nothing with.
     fake.onDevice = AI_OFF;
     render(<Panel variant="settings" />);
     expect(await screen.findByText('Apple Intelligence is off')).toBeInTheDocument();
@@ -213,12 +213,12 @@ describe('the state as it stands now, read and drawn', () => {
   });
 });
 
-describe('AskOff — the switch is drawn where it stays (after-0.5.1 item 8)', () => {
+describe('AskOff: the switch is drawn where it stays (after-0.5.1 item 8)', () => {
   const turnOn = () => screen.queryByRole('button', { name: 'Turn on Ask AI' });
 
   it('is held until the model’s state is known, so nothing is ever inserted above the switch', async () => {
     // Item 8: the card was drawn as soon as `get_settings` answered, and `ask_on_device_status`'s
-    // answer then put Apple's model's state — about 120 px of it — above "Turn on Ask AI". The
+    // answer then put Apple's model's state, about 120 px of it, above "Turn on Ask AI". The
     // release gate's screenshot suite lost a click to it: the pointerdown on the button, the
     // mouseup on the panel drawn under it, and Ask stayed off. So: every frame that draws the
     // switch draws the same thing above it, and the model's state is in it from the first.
@@ -282,13 +282,13 @@ describe('AskOff — the switch is drawn where it stays (after-0.5.1 item 8)', (
   });
 });
 
-describe('useOnDeviceNotice — the hub’s one-time notice', () => {
+describe('useOnDeviceNotice: the hub’s one-time notice', () => {
   function Hub({ notify, covered = false }: { notify: (message: string) => void; covered?: boolean }) {
     useOnDeviceNotice(notify, covered);
     return null;
   }
 
-  it('is not taken while a pane covers the hub, and is taken — and said — once the pane is closed (#6b)', async () => {
+  it('is not taken while a pane covers the hub, and is taken, and said, once the pane is closed (#6b)', async () => {
     // The bug hunt's #6b: the toast is drawn under Settings or the Tour (`.dibs-hub-settingspane` sits
     // above it), so a notice taken then was marked shown at Rust and seen by nobody.
     fake.onDevice = AVAILABLE;

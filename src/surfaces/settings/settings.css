@@ -19,7 +19,7 @@
  * Written as a compound selector on purpose. `tokens.css` sets
  * `.dibs-root { flex-direction: column }` at the same specificity, and
  * `src/main.tsx` imports this surface *before* it imports `tokens.css`, so
- * source order puts tokens last and a bare `.dibs-settings` loses — the sidebar
+ * source order puts tokens last and a bare `.dibs-settings` loses, the sidebar
  * stacks full-width above the content and the window clips it. The extra class
  * makes the layout independent of import order. */
 .dibs-root.dibs-settings {
@@ -31,7 +31,7 @@
 
 .dibs-set-sidebar {
   /* Fixed: the nav never reflows as the window resizes. Not the scroll container: the
-   * sections are (`.dibs-set-nav`), so the title row — the pane's drag handle — never scrolls
+   * sections are (`.dibs-set-nav`), so the title row, the pane's drag handle, never scrolls
    * away, and no scrollbar sits in a drag region, where a press on it moved the window
    * instead (re-check of fx-drag, #12: sixteen sections overflow at the 400px minimum). */
   flex: 0 0 180px;
@@ -122,7 +122,7 @@
 }
 
 /* Hairline separators between rows, whether or not a row is wrapped in a
- * reveal — matching on the child rather than on `.dibs-set-row` keeps both
+ * reveal, matching on the child rather than on `.dibs-set-row` keeps both
  * shapes aligned. */
 .dibs-settings-card > * + * {
   border-top: var(--dibs-hairline) solid var(--dibs-border);
@@ -207,7 +207,7 @@
   border-left: var(--dibs-space-xxs) solid color-mix(in srgb, var(--dibs-accent) 40%, transparent);
 }
 
-/* Messages that live inside the control column follow it to the right edge —
+/* Messages that live inside the control column follow it to the right edge,
  * except in a list row, where the column is the full width of the row and its
  * text belongs under the label like any other prose. */
 .dibs-set-row:not([data-kind='stringList']) .dibs-set-controlcell .dibs-set-error,
@@ -331,7 +331,7 @@
 }
 
 /*
- * Focus on a field reads as a soft ring, the way macOS does it — a saturated 2px
+ * Focus on a field reads as a soft ring, the way macOS does it, a saturated 2px
  * border around a text field is a web form tell. The border shift carries the signal
  * even where the translucent wash is subtle.
  *
@@ -360,7 +360,7 @@
 }
 
 /* The switch needs no rule of its own: it is smaller than its own ring, so it wants
- * the ring *outside* the pill — which is the floor's default offset. Said here
+ * the ring *outside* the pill, which is the floor's default offset. Said here
  * because "no rule" and "a rule that happens to agree" look the same in a diff. */
 
 .dibs-input[aria-invalid='true'] {
@@ -433,7 +433,7 @@
  *
  * The track height is the scale's `xxl`; the width, the knob and the knob's travel
  * are derived from it, so a change to one cannot leave the knob overhanging the
- * track — which is what four independent literals (34 / 20 / 16 / 14) invited.
+ * track, which is what four independent literals (34 / 20 / 16 / 14) invited.
  */
 .dibs-switch {
   --dibs-switch-track: var(--dibs-space-xxl);
@@ -560,7 +560,7 @@
   font-size: var(--dibs-text-sm);
 }
 
-/* An application in a list of bundle ids (`AppListEditor`): its name, not monospaced — the id it
+/* An application in a list of bundle ids (`AppListEditor`): its name, not monospaced, the id it
  * stands for is the chip's tooltip. */
 .dibs-chip-name {
   font-size: var(--dibs-text-sm);
@@ -830,7 +830,7 @@
 }
 
 .dibs-tour-group-title {
-  /* Sentence case, normal weight-plus-a-bit. Not a tracked-out all-caps eyebrow —
+  /* Sentence case, normal weight-plus-a-bit. Not a tracked-out all-caps eyebrow,
    * that treatment appears above every heading in generated layouts and says nothing
    * the words do not. */
   margin: 0 0 var(--dibs-pad-xs) 0;
@@ -841,7 +841,7 @@
 
 /*
  * A chord, a line about it, and a tick. The chord is the left column because the chord
- * is the subject — the tour is a keyboard, read top to bottom.
+ * is the subject, the tour is a keyboard, read top to bottom.
  */
 .dibs-tour-step {
   display: grid;
@@ -863,7 +863,7 @@
   border-radius: var(--dibs-radius-sm);
   background: var(--dibs-surface);
   /* Not monospace: the glyphs are ⌘ ⌥ ⇧ ⌃ and Inter has them. A mono face for keycaps
-   * is a Dribbble habit — the real ones in macOS are set in the UI face. */
+   * is a Dribbble habit, the real ones in macOS are set in the UI face. */
   font: inherit;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -971,7 +971,7 @@
 
 /* ── Ask › the provider list (`AiProviders`) ───────────────────────────────
  * One row per provider: its name with its status beneath, the key verbs and "Use this" on the
- * right, and under it whatever the row is in the middle of — a key field, a confirmation, the
+ * right, and under it whatever the row is in the middle of, a key field, a confirmation, the
  * model. The status is a word first and a colour second ("No key" reads without the red), the
  * way `.dibs-perm-state` is. */
 .dibs-set-providers > * + *,
@@ -1008,7 +1008,7 @@
   align-items: center;
 }
 
-/* "Use this" is a radio drawn as a button: outlined until it is the one in use, then filled —
+/* "Use this" is a radio drawn as a button: outlined until it is the one in use, then filled,
  * the one row a glance has to find. */
 .dibs-set-use {
   font: inherit;
@@ -1052,7 +1052,7 @@
   color: var(--dibs-fg-muted);
 }
 
-/* A provider's own setting — Bedrock's AWS profile and Region — labelled like the model, with the
+/* A provider's own setting, Bedrock's AWS profile and Region, labelled like the model, with the
  * schema's tooltip under it, because the profile's says what Dibs reads from ~/.aws. */
 .dibs-set-ai-field {
   display: grid;

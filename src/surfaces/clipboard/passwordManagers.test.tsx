@@ -1,6 +1,6 @@
 /**
  * The hub learns the password managers from Rust once (`passwordManagers.ts`), so `clipUncertain`
- * withholds Ask from a password manager's row as Rust does (re-review, AGENTS §1.1) — and ⌘↵ is
+ * withholds Ask from a password manager's row as Rust does (re-review, AGENTS §1.1), and ⌘↵ is
  * not offered on one.
  */
 import { render, waitFor } from '@testing-library/react';

@@ -2,7 +2,7 @@
  * The Obsidian vault in the window: rows in All and in Notes, ↵ opens in Obsidian, ⌘C copies
  * the `[[link]]`, the conflicts badge, and the three `obsidian.*` verbs' sheets.
  *
- * What Rust decides — which notes match, which files are conflict copies, how a write lands —
+ * What Rust decides, which notes match, which files are conflict copies, how a write lands,
  * is asserted in `src-tauri/src/vault/`. This file asserts what only the assembled surface can
  * show: that the rows appear where they should, that each key does the vault thing on a vault
  * row and nothing new anywhere else, and that a write ends in a toast that can open the note.

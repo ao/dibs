@@ -1,13 +1,13 @@
 /**
- * The types a clip pastes and does not store — `meta.rebuiltFlavors`, from
+ * The types a clip pastes and does not store: `meta.rebuiltFlavors`, from
  * `src-tauri/src/capture/rebuild.rs`.
  *
  * A screenshot comes as a PNG and an uncompressed TIFF of the same picture, and where AppKit
- * rebuilds the TIFF from the PNG exactly — same pixels, colour profile and size — Dibs stores
+ * rebuilds the TIFF from the PNG exactly, same pixels, colour profile and size, Dibs stores
  * the PNG alone and rebuilds the TIFF when it pastes. So `clip.flavors`, which lists what is
  * *stored*, no longer lists everything the clip *pastes*, and the preview pane's types row read
  * from it alone would say a screenshot is a PNG and nothing else. This is what keeps that row
- * true, and the sentence beside it says why the size is a PNG's — and, when a macOS update has
+ * true, and the sentence beside it says why the size is a PNG's, and, when a macOS update has
  * made the rebuild stop matching, that the clip now pastes its PNG alone.
  *
  * Pure, so both are tested without a surface.

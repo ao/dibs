@@ -5,7 +5,7 @@
  * `hotkey.pin`, `hotkey.delete` and `hotkey.togglePreview` already exist in
  * `src-tauri/src/settings/schema.rs` with the user's real Maccy bindings
  * (`Alt+P`, `Alt+Backspace`, `Ctrl+Space`). This module is what lets the panel
- * honour them instead of hardcoding a keymap — which is the parity matrix's
+ * honour them instead of hardcoding a keymap, which is the parity matrix's
  * "configurable modifiers (delete/pin/open/preview)" row, and the reason
  * rebinding one costs nothing here.
  *
@@ -14,7 +14,7 @@
  *
  * ## Why `event.code` and not `event.key`
  *
- * On macOS, ⌥P does not produce `key === 'p'` — it produces `'π'`, because
+ * On macOS, ⌥P does not produce `key === 'p'`, it produces `'π'`, because
  * Option is a dead-key modifier that composes. Matching on `key` would make
  * every ⌥ binding in the parity matrix (pin, delete, and the ⌥<alias> pin
  * jumps) silently fail on the one platform we ship. `code` is the physical
@@ -30,7 +30,7 @@ export interface Chord {
   readonly shift: boolean;
 }
 
-/** Just the fields we match on — so tests can pass a literal. */
+/** Just the fields we match on, so tests can pass a literal. */
 export interface KeyEventLike {
   readonly code: string;
   readonly metaKey: boolean;
@@ -40,7 +40,7 @@ export interface KeyEventLike {
 }
 
 /**
- * Whether a keystroke belongs to an input method rather than to this app — the
+ * Whether a keystroke belongs to an input method rather than to this app, the
  * composition rule, and the reason ⌥ dead-key chords reach the keymaps at all.
  *
  * Its home is `src/ui/ime.ts`, because the design system's `List` needs it too and a
@@ -74,7 +74,7 @@ const NAMED_CODES: Record<string, string> = {
   comma: 'Comma',
   period: 'Period',
   slash: 'Slash',
-  // A file row's ⌘[ and ⌘] — back and forward through the folders visited (`files/fileChords.ts`).
+  // A file row's ⌘[ and ⌘], back and forward through the folders visited (`files/fileChords.ts`).
   bracketleft: 'BracketLeft',
   bracketright: 'BracketRight',
 };

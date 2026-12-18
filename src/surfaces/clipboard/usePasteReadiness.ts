@@ -12,12 +12,12 @@
  * describe one of them. The other is a keyboard layout with no `v` on any key:
  * `com.apple.keylayout.Turkmen` ships with macOS and the Turkmen alphabet has no
  * `v`, so there is no ⌘V to send and **no permission that would change that**.
- * `paste_readiness` carries both facts, and the banner has a sentence for each —
+ * `paste_readiness` carries both facts, and the banner has a sentence for each:
  * "paste failed" would send a Turkmen user hunting for a grant they already have
  * (§1.1).
  *
  * Four states, not two. `unknown` exists because "we could not ask" is not the
- * same as "the answer is no" — claiming paste is broken when the command merely
+ * same as "the answer is no", claiming paste is broken when the command merely
  * failed would be its own false alarm.
  *
  * ## When it re-reads
@@ -47,7 +47,7 @@ export type PasteState =
  * **The layout wins, and this is a judgement rather than an ordering accident.** A
  * layout with no `v` is the failure that granting Accessibility will not fix, so
  * leading with the permission would send the user to System Settings and leave
- * paste-back exactly as broken when they came back — §1.1's defect in a new
+ * paste-back exactly as broken when they came back: §1.1's defect in a new
  * costume, a control that cannot work behind instructions that do not help. The
  * grant is still reported honestly, by the Permissions pane, which is the screen
  * whose subject it is.
@@ -95,7 +95,7 @@ export function usePasteReadiness(): PasteState {
         // Deliberately stays `unknown`: the panel must not accuse the user of a
         // missing permission because an IPC call failed.
         if (live) setState({ kind: 'unknown' });
-        console.warn('[clipboard] paste_readiness unavailable — paste-back status unknown.', err);
+        console.warn('[clipboard] paste_readiness unavailable: paste-back status unknown.', err);
       });
 
     return () => {
@@ -120,7 +120,7 @@ export function usePasteReadiness(): PasteState {
         // Merged, not re-read. The payload is authoritative about the grant and silent
         // about the layout, so a round trip prompted by the event could come back
         // disagreeing with it. A layout refusal already on screen therefore survives a
-        // grant landing, which is correct — the ⌘V it cannot send is still unsendable.
+        // grant landing, which is correct, the ⌘V it cannot send is still unsendable.
         if (prev.kind === 'layoutHasNoV') return prev;
         return granted ? { kind: 'ready' } : { kind: 'accessibilityDenied' };
       });
@@ -137,7 +137,7 @@ export function usePasteReadiness(): PasteState {
 
   // Re-read as the panel comes back, because the layout can have changed while it was
   // hidden and there is no event for that. Two framework calls on a path that runs at
-  // human speed — `LayoutCache` is built to be asked (`platform/macos/keylayout.rs`).
+  // human speed: `LayoutCache` is built to be asked (`platform/macos/keylayout.rs`).
   useEffect(() => {
     if (devOverride() !== null) return;
     let disposed = false;

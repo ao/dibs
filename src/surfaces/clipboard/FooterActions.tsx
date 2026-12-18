@@ -1,5 +1,5 @@
 /**
- * The footer action bar — Preferences, About, Clear, Quit.
+ * The footer action bar: Preferences, About, Clear, Quit.
  *
  * "there should be some menu items at the bottom of the main pane... like how we
  * have with Maccy". Maccy puts these at the foot of its `NSMenu`; Dibs has no
@@ -11,7 +11,7 @@
  *
  * A Maccy migrant has to recognise every control here on sight, so nothing in this
  * bar is renamed for the sake of theme. The character lives one click away, in
- * `AboutPanel` — a brand surface has room for it and a control does not.
+ * `AboutPanel`: a brand surface has room for it and a control does not.
  *
  * ## How it avoids the panel's keymap
  *
@@ -22,7 +22,7 @@
  *
  * - **Every keystroke this bar sees stops propagating.** React attaches its
  *   listeners at the root container, below `document`, so a `stopPropagation`
- *   here means the host keymap never sees the key at all — the mechanism
+ *   here means the host keymap never sees the key at all, the mechanism
  *   `RenameField` already relies on. While a button has focus, ↵ and Space
  *   activate it, ← and → move along the bar, and ⎋ hands focus back to the
  *   search field.
@@ -43,7 +43,7 @@
  *
  * *"i dont see the new version running"* is a question asked at a glance, and an
  * answer behind a button is not an answer to it. So the bar carries the build
- * identity — `build 00042 · 9f3c1ab · uncommitted` — where it is visible without
+ * identity, `build 00042 · 9f3c1ab · uncommitted`, where it is visible without
  * opening anything, and About carries the same line plus the build time for a bug
  * report. One string, composed once in `ipc::commands::build_label`; this bar does
  * not format a version and must not start.
@@ -51,7 +51,7 @@
  * **It is a `<span>`, not a fifth control, and that is load-bearing twice.** `step()`
  * navigates with `querySelectorAll('button')`, so a non-button is invisible to the
  * arrow keys and ⇥ by construction rather than by an exclusion somebody has to
- * maintain — and `ClipboardSurface`'s *"exactly four controls"* assertion stays a
+ * maintain, and `ClipboardSurface`'s *"exactly four controls"* assertion stays a
  * statement about controls.
  *
  * **It shrinks; the buttons do not.** `.dibs-hub-fabtn` is `flex: 0 0 auto`, the stamp is
@@ -65,7 +65,7 @@
  * ## Why it fetches rather than taking a prop
  *
  * A prop would be tidier and is the shape to move to. It needs `ClipboardSurface` to
- * pass it, and that file is outside this lease — reported rather than edited. The
+ * pass it, and that file is outside this lease, reported rather than edited. The
  * fetch is a single `app_info` on mount, the same command About already calls.
  */
 import { useEffect, useState, useCallback, type KeyboardEvent, type Ref } from 'react';
@@ -82,7 +82,7 @@ export interface FooterActionsProps {
   readonly onQuit: () => void;
   /** Hand keyboard focus back to the panel's search field. */
   readonly onLeave: () => void;
-  /** `⌘,` — formatted by the host, so a rebinding shows through. */
+  /** `⌘,`: formatted by the host, so a rebinding shows through. */
   readonly preferencesAcceleratorLabel: string;
   /** `⌘Q`. */
   readonly quitAcceleratorLabel: string;
@@ -92,7 +92,7 @@ export interface FooterActionsProps {
 
 /** What the bar can say about the running build, and the three states it has. */
 interface BuildStamp {
-  /** The bar's text. Never empty — each state has its own words. */
+  /** The bar's text. Never empty, each state has its own words. */
   readonly text: string;
   /** The `title`, always a longer truth than `text`. */
   readonly detail: string;
@@ -106,7 +106,7 @@ interface BuildStamp {
  *
  * | outcome | text | title |
  * |---|---|---|
- * | still loading | `` (nothing drawn) | — |
+ * | still loading | `` (nothing drawn) | - |
  * | the build has an identity | `build 00042 · 9f3c1ab` | that, plus the build time |
  * | the build has none | `no build id` | why that is possible |
  * | the call failed | `build unreadable` | the backend's own message |
@@ -169,7 +169,7 @@ export function FooterActions({
   /**
    * Navigation queries the DOM rather than tracking an index in state.
    *
-   * The buttons are in two groups (Quit is deliberately separated from Clear —
+   * The buttons are in two groups (Quit is deliberately separated from Clear,
    * see below), so an index kept here could disagree with reading order the next
    * time the markup changes. `querySelectorAll` cannot.
    */
@@ -191,7 +191,7 @@ export function FooterActions({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      // Nothing here reaches the host keymap. See the header — ↵ would paste a
+      // Nothing here reaches the host keymap. See the header: ↵ would paste a
       // clip rather than press the focused button.
       event.stopPropagation();
 
@@ -229,7 +229,7 @@ export function FooterActions({
         case ' ':
           /**
            * Space presses the focused button, so it is not "the user started
-           * typing" — and with a modifier it presses nothing at all.
+           * typing", and with a modifier it presses nothing at all.
            *
            * The browser activates a focused button on Space whether or not a
            * modifier is held, and Space is the key in `hotkey.togglePreview`
@@ -242,7 +242,7 @@ export function FooterActions({
           return;
         default:
           // A printable key means the user has started typing a search. Give the
-          // field its focus back and let the character through to it —
+          // field its focus back and let the character through to it,
           // deliberately no `preventDefault`.
           if (bare && event.key.length === 1) onLeave();
           return;
@@ -279,7 +279,7 @@ export function FooterActions({
         {/* "Settings", not "Preferences". macOS renamed the concept in Ventura,
             and everything else here already says settings: the window's own title,
             the `open_settings` command, and the `hotkey.surface.settings` key. One
-            word for one thing — two spellings for one window is how a search for
+            word for one thing, two spellings for one window is how a search for
             either finds nothing. */}
         Settings
       </button>
@@ -294,9 +294,9 @@ export function FooterActions({
       {/* The answer to "is the new version running", before anything is clicked.
           `margin-left: auto` on both this and Quit splits the free space either side
           of it, so the stamp reads as its own thing rather than as part of the
-          Clear group — and Quit stays flush at the far end, since nothing follows it
+          Clear group, and Quit stays flush at the far end, since nothing follows it
           to absorb the second auto. */}
-      {/* Synced, Syncing…, Sync paused, Sync problem — a span, so the walk above and the
+      {/* Synced, Syncing…, Sync paused, Sync problem, a span, so the walk above and the
           four-button budget below are untouched (`SyncIndicator`). Nothing while sync is off. */}
       <SyncIndicator />
       {build !== null && (

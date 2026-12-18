@@ -1,6 +1,6 @@
 /**
  * A snippet's questions, asked before it is pasted (design §4.5): one field per question, in the
- * order the body asks them, the first filled from `;name text` or each from its default — and what
+ * order the body asks them, the first filled from `;name text` or each from its default, and what
  * ↵ will paste, drawn below as it is typed. Nothing is drawn for a hidden snippet: Rust sends no
  * expansion for one (census row S3).
  *

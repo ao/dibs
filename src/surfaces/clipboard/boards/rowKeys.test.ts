@@ -1,6 +1,6 @@
 /**
  * A board's and a snippet's keys are rows of the chord table (`keymap/rowChords.ts`), so the Help
- * sheet lists them from the keys themselves — and inside a board ⌥⌫ is what it does there, "remove
+ * sheet lists them from the keys themselves, and inside a board ⌥⌫ is what it does there, "remove
  * from board", never the clip's "delete".
  */
 import { describe, expect, it } from 'vitest';

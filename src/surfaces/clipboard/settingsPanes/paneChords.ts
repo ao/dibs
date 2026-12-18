@@ -4,7 +4,7 @@
  *
  * | Key | On a pane | On a page |
  * |---|---|---|
- * | → | its pages (General: its panes), under `@settings` | — |
+ * | → | its pages (General: its panes), under `@settings` | - |
  * | ⌥↵ | itself, as ↵ (so the key means one thing on every row) | its pane, from the top |
  * | ⌘C | its `x-apple.systempreferences:` link, written by Rust | the same |
  *
@@ -16,7 +16,7 @@ import type { ChordSpec, RowChord } from '../keymap/rowChords';
 import { fieldHasSelection, isCopyChord } from '../VaultRow';
 import type { SettingsPaneRowItem } from './sections';
 
-/** What the keys reach — `useSettingsPanes`' verbs, with the surface's toast and hide. */
+/** What the keys reach: `useSettingsPanes`' verbs, with the surface's toast and hide. */
 export interface SettingsPaneChordEnv {
   readonly pages: (row: SettingsPaneRowItem) => void;
   readonly openPane: (row: SettingsPaneRowItem) => void;
@@ -45,7 +45,7 @@ export const SETTINGS_PANE_CHORDS: readonly RowChord<'settingsPane'>[] = [
     id: 'settingsPane.openPane',
     label: 'open its pane',
     spec: () => accel('Alt+Enter'),
-    // On a page, its pane from the top; on a pane — which ↵ already opens there — the same.
+    // On a page, its pane from the top; on a pane, which ↵ already opens there, the same.
     matches: (event) => matchesChord(event, OPEN_PANE),
     run: (event, row, env) => {
       event.preventDefault();

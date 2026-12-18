@@ -15,7 +15,7 @@ export const NOUN_PREVIEW_MAX = 120;
 /**
  * Collapse a clip's text to a single line.
  *
- * Whitespace runs — including newlines and tabs — collapse to one space, so a
+ * Whitespace runs, including newlines and tabs, collapse to one space, so a
  * 400-line JSON blob and a one-word clip occupy the same one row. Truncation
  * appends an ellipsis so a clipped preview is visibly clipped; §15.5.7 forbids
  * ellipsising in the *detail* pane, which is a different surface and a different
@@ -54,7 +54,7 @@ export function permissionLabel(permission: Permission): string {
  * `appearance.highlightColor` as an inline custom property.
  *
  * A user preference is the one colour value that legitimately comes from data,
- * and it is validated before reaching the style attribute — an arbitrary string
+ * and it is validated before reaching the style attribute, an arbitrary string
  * in a CSS property is an injection surface, and an invalid one would silently
  * disable the highlight. Anything unrecognised falls back to `--dibs-accent`, so
  * the mark stays legible in both themes rather than being pinned to one.

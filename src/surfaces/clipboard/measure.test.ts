@@ -2,7 +2,7 @@
  * The page's half of measurement mode (`measure.ts`), as a specification. What each test defends:
  *
  * - a user's copy of Dibs, never measured, listens to nothing and sends nothing;
- * - each mark is the paint it names — the first list once, a summon's next frame, and a keystroke
+ * - each mark is the paint it names, the first list once, a summon's next frame, and a keystroke
  *   only when the list *for its own query* reaches the screen (the debounce coalesces, so a commit
  *   can answer an older query);
  * - no mark carries what was typed.
@@ -110,7 +110,7 @@ afterEach(() => {
 });
 
 describe('measurement mode in the page', () => {
-  // Every user's launch: Rust says no, and from then on the page does nothing at all — no key is
+  // Every user's launch: Rust says no, and from then on the page does nothing at all, no key is
   // listened to, no event subscribed, no mark sent.
   it('with measurement off nothing is listened to or sent', async () => {
     ipc.answer = false;
@@ -161,7 +161,7 @@ describe('measurement mode in the page', () => {
 
   // Typed "pan" quickly: the list for "pa" lands while the field already says "pan". That paint
   // never showed the third keystroke's result, so it closes nothing; the list for "pan" closes the
-  // third, and the first two — coalesced by the debounce — are never paired with anything.
+  // third, and the first two, coalesced by the debounce, are never paired with anything.
   it('a commit for an older query closes no keystroke', async () => {
     await launched();
     const input = field();
@@ -230,7 +230,7 @@ describe('measurement mode in the page', () => {
     for (const piece of ['zebra', 'zeb', 'ebr', 'bra']) expect(wire).not.toContain(piece);
   });
 
-  // "Summon to paint": the frame after the clipboard panel was shown — and only that panel's.
+  // "Summon to paint": the frame after the clipboard panel was shown, and only that panel's.
   it('a summon is marked at the next paint', async () => {
     await launched();
     await settle();

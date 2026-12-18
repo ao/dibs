@@ -30,7 +30,7 @@ const GREET: SnippetSummary = {
 };
 
 describe('Scenario: an input method’s ↵ and ⎋ belong to it, in every snippet sheet (#4)', () => {
-  it('The questions: the conversion’s ↵ pastes nothing, the candidates’ ⎋ keeps the sheet — and a real ↵ pastes', () => {
+  it('The questions: the conversion’s ↵ pastes nothing, the candidates’ ⎋ keeps the sheet, and a real ↵ pastes', () => {
     const onPaste = vi.fn();
     const onDismiss = vi.fn();
     render(<SnippetInputs summary={GREET} first={null} onPaste={onPaste} onCopy={() => {}} onDismiss={onDismiss} />);
@@ -44,7 +44,7 @@ describe('Scenario: an input method’s ↵ and ⎋ belong to it, in every snipp
     expect(onPaste).toHaveBeenCalledWith([{ label: 'Name', value: 'さく' }]);
   });
 
-  it('The editor: the conversion’s ↵ commits no name, the candidates’ ⎋ closes nothing — and a real ⎋ does close it', async () => {
+  it('The editor: the conversion’s ↵ commits no name, the candidates’ ⎋ closes nothing, and a real ⎋ does close it', async () => {
     const onClose = vi.fn();
     render(<SnippetEditor id={null} initialName="" focus="name" onClose={onClose} notify={() => {}} />);
     const name = screen.getByLabelText('Snippet name');

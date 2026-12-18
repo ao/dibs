@@ -3,7 +3,7 @@
  *
  * The card streams model output through `Markdown`, which is the one renderer in the window fed
  * text nobody here wrote. Its boundary says what failed and keeps the results on screen; the
- * card's keymap still holds the keys, so ⎋ leaves — but ↵ pastes nothing it could not show.
+ * card's keymap still holds the keys, so ⎋ leaves, but ↵ pastes nothing it could not show.
  */
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

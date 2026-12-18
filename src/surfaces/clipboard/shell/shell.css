@@ -216,7 +216,7 @@
   color: var(--dibs-fg-muted);
 }
 
-/* Text it would run that is not in the field — above the command, in full. */
+/* Text it would run that is not in the field, above the command, in full. */
 .dibs-hub-shellunseen section {
   margin: 0 0 var(--dibs-space-md);
   padding: var(--dibs-space-md);

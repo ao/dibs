@@ -1,5 +1,5 @@
 /**
- * Settings › Obsidian: which vault, what is indexed, and the verbs that are not preferences —
+ * Settings › Obsidian: which vault, what is indexed, and the verbs that are not preferences,
  * choose the folder, rebuild or erase the index, copy Dibs's notes into the vault.
  *
  * Not a schema entry, for `ReclaimRow`'s reason: a status to read and verbs to run. The
@@ -128,7 +128,7 @@ export function VaultSettingsRow({ values, onSet }: VaultSettingsRowProps) {
     };
   }, []);
 
-  // `vault.path` and `vault.enabled` change which vault there is; ask again — once the write that
+  // `vault.path` and `vault.enabled` change which vault there is; ask again, once the write that
   // changed them has landed (`settingsIpc.ts`). The value on screen is optimistic and the write runs
   // off the main thread, so asking at once was answered for the old path (final hunt 040 #9).
   const path = values['vault.path'];

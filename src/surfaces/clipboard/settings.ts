@@ -4,7 +4,7 @@
  *
  * Nothing here is a *product* default: every value below mirrors an entry in
  * `src-tauri/src/settings/schema.rs`, which is the single source of truth
- * (AGENTS rule 7 — "adding a preference means appending to schema.rs, never
+ * (AGENTS rule 7: "adding a preference means appending to schema.rs, never
  * hardcoding a value in a component"). The map exists because `get_settings`
  * is async and because a key the running backend has never heard of must
  * degrade to something sane rather than to `undefined` halfway down a render.
@@ -21,7 +21,7 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
   // ✔ declared in schema.rs
   'clipboard.searchMode': 'fuzzy',
   'clipboard.sortBy': 'firstCopiedAt',
-  /** Unlimited, matching `schema.rs` — `useClips` reads 0 as "fetch `MAX_FETCH`". */
+  /** Unlimited, matching `schema.rs`: `useClips` reads 0 as "fetch `MAX_FETCH`". */
   'clipboard.historySize': 0,
   'appearance.previewWidth': 400,
   /** One dial for text size; the row height follows it. See `textMetrics`. */
@@ -35,7 +35,7 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
   'hotkey.pin': 'Alt+P',
   'hotkey.delete': 'Alt+Backspace',
   // ⌘Y, matching `schema.rs`. It was ⌃Space, which macOS claims for switching input
-  // sources — so the panel never saw the key and the preview looked like a missing feature.
+  // sources, so the panel never saw the key and the preview looked like a missing feature.
   'hotkey.togglePreview': 'CmdOrCtrl+Y',
   /** DIBS-M55: how long ⌘Z can put a deleted clip back. The Clear sheet states it. */
   'clipboard.keepDeletedForDays': 7,
@@ -48,7 +48,7 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
   /** How long a command may run before it is stopped; the running row counts down to it. */
   'shell.timeoutSecs': 120,
 
-  // ✗ not in schema.rs yet — §7.4 names all four as shipped defaults.
+  // ✗ not in schema.rs yet: §7.4 names all four as shipped defaults.
   /** "Show search field": always / during search in Maccy; a bool here. */
   'appearance.showSearch': true,
   /** "Show title before search field". */
@@ -57,7 +57,7 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
   'appearance.highlightStyle': 'bold',
   /** Parity: show special symbols (⏎ ⇥) in list rows. */
   'appearance.showSpecialSymbols': true,
-  /** Maccy #307 — Kept's own height budget, in rows, in All and the Clips scope alike. */
+  /** Maccy #307: Kept's own height budget, in rows, in All and the Clips scope alike. */
   'appearance.pinnedSectionMaxRows': 6,
   /** Whether Kept is folded to its header, in All and the Clips scope; open by default, as in `schema.rs`. */
   'appearance.keptCollapsed': false,
@@ -80,12 +80,12 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
    * A sibling of `hotkey.pin`, and bound in the same ⌥<letter> space for the
    * same reason: pin and name are the two things you do *to* a clip rather than
    * with it. It costs ⌥N as a pin alias exactly as `hotkey.pin` costs ⌥P, and
-   * rebinding it gets the alias back — the panel checks configured chords before
+   * rebinding it gets the alias back, the panel checks configured chords before
    * the alias scan, so whichever letter this holds is the one that is spent.
    */
   // ⌥R, not ⌥N. ⌥N is the tilde **dead key** on the US macOS layout: the input method
   // takes the press to await the character it will combine with, and the webview may never
-  // receive a `keydown` at all — so the shortcut simply did nothing. ⌥P (π) is not a dead
+  // receive a `keydown` at all, so the shortcut simply did nothing. ⌥P (π) is not a dead
   // key, which is why pinning worked beside it and the difference looked arbitrary.
   'hotkey.rename': 'Alt+R',
   /**
@@ -96,7 +96,7 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
    *
    * ⌥S rather than ⌥H: H is a likelier alias letter, and ⌥H is macOS's own
    * Hide-Application chord in enough apps to be a surprise. S is also not one of the five
-   * dead keys (⌥E ⌥I ⌥U ⌥N ⌥`) — it produces ß, which the panel never sees because it
+   * dead keys (⌥E ⌥I ⌥U ⌥N ⌥`), it produces ß, which the panel never sees because it
    * matches on `event.code`.
    */
   'hotkey.secret': 'Alt+S',
@@ -113,36 +113,36 @@ export const CLIPBOARD_SETTING_FALLBACKS = {
    */
   'hotkey.ask': 'CmdOrCtrl+Shift+A',
   /**
-   * ✔ declared in schema.rs — ⌥↵ opens "Paste table as…" on the selected clip: ↵ pastes, ⌘⇧↵
+   * ✔ declared in schema.rs: ⌥↵ opens "Paste table as…" on the selected clip: ↵ pastes, ⌘⇧↵
    * pastes plain, ⌥↵ pastes as something else.
    */
   'hotkey.pasteAs': 'Alt+Enter',
   /**
-   * ✔ declared in schema.rs — the Ask AI master switch, **off**. The fallback matters more
+   * ✔ declared in schema.rs, the Ask AI master switch, **off**. The fallback matters more
    * here than anywhere else in this table: it is what the panel believes before
    * `get_settings` answers, and a `true` would draw "⌘⇧A ask AI" for a frame on an install
    * that never turned AI on. `settingsFallbacks.test.ts` pins it to the schema's default.
    */
   'ai.enabled': false,
-  /** ✔ declared in schema.rs — the "by meaning" group in All (`useMeaning`). On, as shipped. */
+  /** ✔ declared in schema.rs: the "by meaning" group in All (`useMeaning`). On, as shipped. */
   'recall.semantic': true,
-  /** ✔ declared in schema.rs — ⌘O, *Open where I copied this* (`recall/back.rs`). */
+  /** ✔ declared in schema.rs: ⌘O, *Open where I copied this* (`recall/back.rs`). */
   'hotkey.openSource': 'CmdOrCtrl+O',
-  /** ✔ declared in schema.rs — Apple Shortcuts in the field (`shortcuts/`). On, as shipped. */
+  /** ✔ declared in schema.rs: Apple Shortcuts in the field (`shortcuts/`). On, as shipped. */
   'shortcuts.enabled': true,
-  /** ✔ declared in schema.rs — the calendar's rows (`agenda/`). On, as shipped: nothing is read until ↵. */
+  /** ✔ declared in schema.rs: the calendar's rows (`agenda/`). On, as shipped: nothing is read until ↵. */
   'agenda.enabled': true,
-  /** ✔ declared in schema.rs — read the calendar as you type, once allowed. Off, as shipped. */
+  /** ✔ declared in schema.rs: read the calendar as you type, once allowed. Off, as shipped. */
   'agenda.readAsYouType': false,
-  /** ✔ declared in schema.rs — a clip's "Add to board…" without → or ⌘K (`boards/`). Unbound, as shipped. */
+  /** ✔ declared in schema.rs: a clip's "Add to board…" without → or ⌘K (`boards/`). Unbound, as shipped. */
   'hotkey.addToBoard': '',
-  /** ✔ declared in schema.rs — System Settings' panes in the field (`settingsPanes/`). On, as shipped. */
+  /** ✔ declared in schema.rs: System Settings' panes in the field (`settingsPanes/`). On, as shipped. */
   'launcher.systemSettings': true,
-  /** ✔ declared in schema.rs — apps in All, ⌘3 and ⌘K, and in the field's placeholder. On, as shipped. */
+  /** ✔ declared in schema.rs: apps in All, ⌘3 and ⌘K, and in the field's placeholder. On, as shipped. */
   'launcher.enabled': true,
-  /** ✔ declared in schema.rs — `/` and `~` find files (`prefix.ts`'s `routeField`). On, as shipped. */
+  /** ✔ declared in schema.rs: `/` and `~` find files (`prefix.ts`'s `routeField`). On, as shipped. */
   'files.enabled': true,
-  /** ✔ declared in schema.rs — every door that makes a sticky (`stickies/`). On, as shipped. */
+  /** ✔ declared in schema.rs: every door that makes a sticky (`stickies/`). On, as shipped. */
   'stickies.enabled': true,
 } as const satisfies Record<string, string | number | boolean>;
 
@@ -154,9 +154,9 @@ export interface SettingsView {
   bool(key: ClipboardSettingKey): boolean;
   int(key: ClipboardSettingKey): number;
   str(key: ClipboardSettingKey): string;
-  /** `clipboard.searchMode`, validated — an unknown mode falls back to fuzzy. */
+  /** `clipboard.searchMode`, validated, an unknown mode falls back to fuzzy. */
   searchMode(): SearchMode;
-  /** `clipboard.sortBy`, validated — an unknown value falls back to the schema default. */
+  /** `clipboard.sortBy`, validated, an unknown value falls back to the schema default. */
   sortBy(): ClipSort;
   /** Which text styles mark a match, from `appearance.highlightStyle`. */
   highlightStyles(): HighlightStyle[];
@@ -175,8 +175,8 @@ function fallback(key: ClipboardSettingKey): string | number | boolean {
  *
  * Coercion is deliberate rather than a cast: the map is JSON, and a reader must
  * not blank the panel over a value of the wrong shape. Rust's `get_settings` no
- * longer sends one for a bool — `Settings::effective` reports a bool override
- * that is not a bool as its default, because that is what Rust honours — so the
+ * longer sends one for a bool, `Settings::effective` reports a bool override
+ * that is not a bool as its default, because that is what Rust honours, so the
  * string branches below matter only to a double that passes values through.
  */
 export function settingsView(raw: Readonly<Record<string, unknown>>): SettingsView {

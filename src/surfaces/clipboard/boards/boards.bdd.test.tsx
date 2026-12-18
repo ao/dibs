@@ -1,5 +1,5 @@
 /**
- * Boards in the field, as scenarios (design §3, §9) — the real panel over the harness's boards
+ * Boards in the field, as scenarios (design §3, §9), the real panel over the harness's boards
  * (`src/ipc/mockBoards.ts`), which keeps what Rust keeps: clips by hash, nothing deleted with a
  * board, a deleted board waiting for ⌘Z.
  *
@@ -81,7 +81,7 @@ describe('Scenario: a board is made from the Boards chip', () => {
 });
 
 describe('Scenario: "Add to board…" puts a clip on a board, making it if need be', () => {
-  it('When I press the add-to-board key on a clip and name a new board "Rec", Then the clip is added to Rec — by its id', async () => {
+  it('When I press the add-to-board key on a clip and name a new board "Rec", Then the clip is added to Rec, by its id', async () => {
     const user = await renderHub();
     await addToNewBoard(user, 'Rec');
     const add = callsTo('board_add')[0]!.args;
@@ -222,7 +222,7 @@ function history(n: number, text = (i: number) => `history ${i}`): Clip[] {
   return Array.from({ length: n }, (_, i) => makeClip({ id: `c${i}`, hash: `h${i}`, previewText: text(i) }));
 }
 
-/** A board made in the harness before the panel opens, holding `clipIds` — the first on top. */
+/** A board made in the harness before the panel opens, holding `clipIds`, the first on top. */
 function seedBoard(name: string, clipIds: readonly string[]): BoardSummary {
   const deps = { clips: () => fake.clips };
   const board = mockBoards('board_create', { name }, deps) as BoardSummary;
@@ -230,7 +230,7 @@ function seedBoard(name: string, clipIds: readonly string[]): BoardSummary {
   return board;
 }
 
-/** `@boards`, and ↵ on the board named `name` — the only board, or the first. */
+/** `@boards`, and ↵ on the board named `name`, the only board, or the first. */
 async function openBoard(user: UserEvent, name: string, firstRow: string): Promise<void> {
   await boardsChip(user);
   await waitFor(() => expect(rowTitles()[0]).toContain(name));
@@ -289,7 +289,7 @@ describe('Scenario: ⌘6–⌘9 inside a board count the board’s clips, and pa
     expect(callsTo('paste_clip')).toHaveLength(0);
   });
 
-  it('Given a board of seven in its own order, When I press ⌘6 in it, Then its sixth clip is pasted — not the history’s', async () => {
+  it('Given a board of seven in its own order, When I press ⌘6 in it, Then its sixth clip is pasted, not the history’s', async () => {
     fake.clips = history(8);
     seedBoard('Seven', ['c7', 'c6', 'c5', 'c4', 'c3', 'c2', 'c1']);
     const user = await renderHub(fake.clips);
@@ -387,7 +387,7 @@ describe('Scenario: "Delete from history" on a board’s clip, with its ⌘Z (#1
 describe('Scenario: ⌘Z under @boards follows the field, and reaches every board the window holds (#12, final #5)', () => {
   it('Given a board deleted before the panel opened, When I delete another and press ⌘Z three times, Then the one I deleted comes back, then the older one, and the third ⌘Z is the panel’s', async () => {
     // Final hunt 040 #5: ⌘Z reached only the boards deleted since the panel opened, so a board
-    // deleted in an earlier opening could not be put back for the rest of its window — while the
+    // deleted in an earlier opening could not be put back for the rest of its window, while the
     // Storage tooltip promised ⌘Z until then. Now ⌘Z in the list walks back through every board the
     // window holds, newest first, as the panel's ⌘Z does through clips; with none left it is the
     // panel's.
@@ -411,7 +411,7 @@ describe('Scenario: ⌘Z under @boards follows the field, and reaches every boar
     expect(callsTo('board_undo_delete')).toHaveLength(2);
   });
 
-  it('When I delete a board and type, Then ⌘Z is the field’s own — and on a layout with no Latin z, ⌘Z by position still puts the board back', async () => {
+  it('When I delete a board and type, Then ⌘Z is the field’s own, and on a layout with no Latin z, ⌘Z by position still puts the board back', async () => {
     fake.clips = history(1);
     seedBoard('Rec', []);
     const user = await renderHub(fake.clips);
@@ -442,7 +442,7 @@ describe('Scenario: marks and "Add to board…" work together (#18)', () => {
     expect(callsTo('stack_mark')[0]!.args.clipId).toBe('c1');
   });
 
-  it('In Clips (⌘2), the add-to-board key adds the one marked clip — not the clip under the cursor', async () => {
+  it('In Clips (⌘2), the add-to-board key adds the one marked clip, not the clip under the cursor', async () => {
     fake.clips = history(3);
     const user = await renderHub(fake.clips);
     await user.keyboard('{Meta>}2{/Meta}');
@@ -540,7 +540,7 @@ describe('Scenario: a board’s filter is not All’s search (nit)', () => {
 // ── Re-check of bug hunt 040's fixes ───────────────────────────────────────────────────────
 
 describe('Scenario (re-check): a hidden clip deleted from the history inside a board leaves ⌘Z to what can come back (#11, #12)', () => {
-  it('Given Rec holds two clips, When I take one off and delete the other — hidden, so erased — from the history, Then ⌘Z puts the first back on Rec', async () => {
+  it('Given Rec holds two clips, When I take one off and delete the other, hidden, so erased, from the history, Then ⌘Z puts the first back on Rec', async () => {
     fake.actions = [...fake.actions, { id: 'board.deleteFromHistory', title: 'Delete from history', kind: 'clip' }];
     fake.actionResult = { type: 'reveal', view: 'boards:deleteFromHistory' };
     fake.clips = [
@@ -562,7 +562,7 @@ describe('Scenario (re-check): a hidden clip deleted from the history inside a b
     expect(callsTo('delete_clip')[1]!.args).toMatchObject({ hiddenConfirmed: true });
     await waitFor(() => expect(toast()).toContain('Deleted for good'));
     await user.keyboard('{Meta>}z{/Meta}');
-    // The erase offered no ⌘Z, so ⌘Z is the removal's: "history 0" goes back on Rec — the delete
+    // The erase offered no ⌘Z, so ⌘Z is the removal's: "history 0" goes back on Rec, the delete
     // window, which holds nothing of this board's, is not asked.
     await waitFor(() => expect(callsTo('board_restore_member')).toHaveLength(1));
     expect(callsTo('undo_delete')).toHaveLength(0);
@@ -570,7 +570,7 @@ describe('Scenario (re-check): a hidden clip deleted from the history inside a b
 });
 
 describe('Scenario: ⌘Z in @boards reaches a board deleted in an earlier opening of the panel (final #5)', () => {
-  it('Given a board deleted, When the panel is hidden and opened again, Then ⌘Z in @boards still brings it back — the window holds it', async () => {
+  it('Given a board deleted, When the panel is hidden and opened again, Then ⌘Z in @boards still brings it back, the window holds it', async () => {
     fake.clips = history(1);
     seedBoard('Rec', []);
     seedBoard('Keep', []);
@@ -629,14 +629,14 @@ describe('Scenario (re-check): board commands go to Rust one at a time, in the o
 });
 
 describe('Scenario: a Clear or an erase reaches the boards on screen (final #7)', () => {
-  it('Given Rec open with its clip, When the history is cleared, pins included, Then Rec is drawn empty — not with the clip that went', async () => {
+  it('Given Rec open with its clip, When the history is cleared, pins included, Then Rec is drawn empty, not with the clip that went', async () => {
     // Final hunt 040 #7: the boards hook did not listen for `history:cleared`, so an open board,
     // the @boards list and their counts went on showing what the Clear had taken.
     fake.clips = history(2);
     seedBoard('Rec', ['c0']);
     const user = await renderHub(fake.clips);
     await openBoard(user, 'Rec', 'history 0');
-    // Rust clears — "pins included" takes the clips on boards too — and says so once.
+    // Rust clears, "pins included" takes the clips on boards too, and says so once.
     await act(async () => {
       await invokeFake('clear_history', { keepPinned: false });
     });
@@ -666,7 +666,7 @@ describe('Scenario: a Clear or an erase reaches the boards on screen (final #7)'
 });
 
 describe('Scenario: a burst of evictions reads an open board a bounded number of times (final #12)', () => {
-  it('Given Rec open, When fifty clips are removed at once, Then Rec and the list are read again at most twice each — not fifty times', async () => {
+  it('Given Rec open, When fifty clips are removed at once, Then Rec and the list are read again at most twice each, not fifty times', async () => {
     // Final hunt 040 #12: each `clip:removed` re-read the whole open board (up to a thousand clips)
     // and the board list, so a big eviction drain was thousands of full reads.
     fake.clips = history(60);
@@ -699,7 +699,7 @@ describe('Scenario: ⌘K on a board says what does work (final hunt nit)', () =>
     expect(toast()).toContain('opens it');
   });
 
-  it('When I press ⌘K on "New board…", Then nothing says ↵ or → opens it — it is no board yet', async () => {
+  it('When I press ⌘K on "New board…", Then nothing says ↵ or → opens it, it is no board yet', async () => {
     // The toast above is a board's. On the row that makes one, "↵ or → opens it" was false: ↵
     // there starts a new board (recheck of ff1).
     fake.clips = history(1);
@@ -712,7 +712,7 @@ describe('Scenario: ⌘K on a board says what does work (final hunt nit)', () =>
 });
 
 describe('Scenario: ⌘Z in @boards follows an erase made in Settings (final #5)', () => {
-  it('Given a board deleted, When Settings › Storage erases the deleted items and the pane closes, Then ⌘Z in @boards brings no board back — it is the panel’s', async () => {
+  it('Given a board deleted, When Settings › Storage erases the deleted items and the pane closes, Then ⌘Z in @boards brings no board back, it is the panel’s', async () => {
     // "Erase deleted items now" takes the deleted boards too, and nothing tells the panel; what
     // ⌘Z reaches is read again as Settings closes, or ⌘Z would offer a board the erase took.
     fake.clips = history(1);
@@ -739,7 +739,7 @@ describe('Scenario: ⌘Z in @boards follows an erase made in Settings (final #5)
 });
 
 describe('Scenario: a show reads the delete window once (recheck of ff1)', () => {
-  it('When the panel is shown, Then Rust is asked what the delete window holds once — not once each by the footer, @boards and `;`', async () => {
+  it('When the panel is shown, Then Rust is asked what the delete window holds once, not once each by the footer, @boards and `;`', async () => {
     // Each read sums the cost of every clip the window holds, under the store's lock
     // (`trash::held`): `cost` is the clips row's last column, so every held row is read to its
     // end, and after a Clear of a long history that is all of it. The footer's ⌘Z hint asked on

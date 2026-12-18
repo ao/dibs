@@ -229,7 +229,7 @@ describe('resolveChoice', () => {
   });
 
   it('uses the recommended model when none is saved', () => {
-    // `ai.defaultModel` ships empty, which means "Dibs picks" — and what it picks is a
+    // `ai.defaultModel` ships empty, which means "Dibs picks", and what it picks is a
     // model this provider actually lists, never a literal that is a 404 elsewhere.
     const choice = resolveChoice(PROVIDERS, {
       [ASK_SETTINGS.provider]: 'anthropic',
@@ -263,7 +263,7 @@ describe('resolveChoice', () => {
 
   it('ignores a remembered provider that now offers nothing, for one that has a key', () => {
     // A key removed: the panel must not keep sending to a model that is no longer on offer
-    // and present the 404 as the user's fault. A *hosted* provider only — a local or
+    // and present the 404 as the user's fault. A *hosted* provider only, a local or
     // on-device one that stops answering is the exception, and the block below says why.
     const choice = resolveChoice(HOSTED, {
       [ASK_SETTINGS.provider]: 'gemini',
@@ -323,7 +323,7 @@ describe('sendGate', () => {
 });
 
 /**
- * What a provider's row says about it — the user's report, word for word: "once i have setup a
+ * What a provider's row says about it, the user's report, word for word: "once i have setup a
  * model, say gemini for example, i can't see that i have an api key setup or not".
  */
 describe('providerStatus', () => {
@@ -346,7 +346,7 @@ describe('providerStatus', () => {
 
   it('calls Google’s answer to a bad key what it is, though it comes as a 400', () => {
     // Gemini refuses an invalid key with 400 INVALID_ARGUMENT, not 401 (`gemini.rs`,
-    // `a_400_surfaces_googles_own_message`) — and Gemini is the provider the report named.
+    // `a_400_surfaces_googles_own_message`), and Gemini is the provider the report named.
     const gemini = provider({
       id: 'gemini',
       name: 'Google Gemini',
@@ -362,7 +362,7 @@ describe('providerStatus', () => {
 
   it('does not blame the key for a failure that is not about it', () => {
     // "Key rejected" over a dropped connection would send someone to replace a key that
-    // was fine — being wrong about a remedy is worse than offering none (`errorHint`).
+    // was fine, being wrong about a remedy is worse than offering none (`errorHint`).
     const offline = provider({
       id: 'openai',
       name: 'OpenAI',
@@ -433,7 +433,7 @@ describe('providerStatus', () => {
   });
 
   it('says a stored Bedrock key whose Region is the profile’s lists its models once Bedrock is chosen', () => {
-    // Listed for Ask, nothing under `~/.aws` is read for a Bedrock nobody chose — so a key with no
+    // Listed for Ask, nothing under `~/.aws` is read for a Bedrock nobody chose, so a key with no
     // Region typed, whose Region is the profile's, waits for the choice like the profile does.
     const waiting = viaProfile({ keyStored: true, signIn: { via: 'AWS profile example1', problem: null, waitsForChoice: true } });
     expect(providerStatus(waiting)).toEqual({ text: 'Key saved; models listed once chosen in Settings › Ask', tone: 'ready' });
@@ -612,7 +612,7 @@ describe('a saved local or on-device provider is never swapped for one that send
    * unless the user picks that provider." `resolveChoice` falls back from a saved provider with
    * no models to the first one with a key, which is right for a hosted provider whose key went
    * and wrong for this one: someone who chose Apple's on-device model, or Ollama, chose *not* to
-   * send their questions to a company — and the day the model is downloading or the server is
+   * send their questions to a company, and the day the model is downloading or the server is
    * stopped, the next ↵ went to Anthropic because a key happened to be in the Keychain.
    */
   const APPLE_DOWNLOADING = provider({
@@ -689,7 +689,7 @@ describe('a saved local or on-device provider is never swapped for one that send
 describe('a saved provider that cannot answer: one on this Mac answers before any cloud', () => {
   /**
    * The review's blocker. The fallback walked the catalogue in `ProviderId` order, where Apple is
-   * last, and took the first provider with a key — so a user who never chose a provider (the
+   * last, and took the first provider with a key, so a user who never chose a provider (the
    * shipped `anthropic`, with no key), whose questions Apple's model had been answering, was moved
    * to OpenAI the moment they added an OpenAI key. "Adding a key never moves questions off the Mac
    * unless the user picks that provider": while something on this Mac can answer, nothing hosted is
@@ -715,8 +715,8 @@ describe('a saved provider that cannot answer: one on this Mac answers before an
   });
 
   it('keeps a cloud the user set up with a key, the saved provider being the keyless default (#5, I2)', () => {
-    // The bug hunt's #5: an OpenAI-only user of 0.2.1 — the shipped `anthropic` saved, never keyed,
-    // OpenAI answering through this very fallback — was moved onto Apple's model by it. The case
+    // The bug hunt's #5: an OpenAI-only user of 0.2.1, the shipped `anthropic` saved, never keyed,
+    // OpenAI answering through this very fallback, was moved onto Apple's model by it. The case
     // the earlier rule was for, a user whose questions Apple's model answered, now has `apple`
     // saved: Rust writes it when it turns Ask on or chooses Apple (`ai::on_device`), and leaves the
     // provider alone when a key is stored. So a key here is a provider in use, and it is kept.

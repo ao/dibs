@@ -1,5 +1,5 @@
 /**
- * The file rows' calls into Rust — `files_op` (`src-tauri/src/files/commands.rs`), one command
+ * The file rows' calls into Rust: `files_op` (`src-tauri/src/files/commands.rs`), one command
  * with a tagged request, and the file kind of `ask_attachment`.
  *
  * Every path sent is checked again in Rust (`FileNoun::from_wire`, `files::guard`), so nothing
@@ -39,7 +39,7 @@ export const openWithApps = (path: string) => fileOp({ op: 'openWithApps', path 
 export const openWith = (path: string, app: string) => fileOp({ op: 'openWith', path, app });
 export const runDownloading = (path: string, verb: string) => fileOp({ op: 'runDownloading', path, verb });
 
-/** What a file attaches to a question — `ask_attachment` kind `file` (`files::attach`). */
+/** What a file attaches to a question: `ask_attachment` kind `file` (`files::attach`). */
 export interface FileAttachment {
   readonly cite: string;
   readonly label: string;

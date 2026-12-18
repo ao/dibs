@@ -32,7 +32,7 @@ export function vaultOpen(path: string): Promise<void> {
   return invoke<void>('vault_open', { path });
 }
 
-/** Open the note an Ask citation names — `[[Folder/Note#Heading]]` or a bare title. */
+/** Open the note an Ask citation names: `[[Folder/Note#Heading]]` or a bare title. */
 export function vaultOpenLink(link: string): Promise<void> {
   return invoke<void>('vault_open_link', { link });
 }

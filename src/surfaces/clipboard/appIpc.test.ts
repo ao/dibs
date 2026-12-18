@@ -14,7 +14,7 @@ beforeEach(() => {
  * `keepPinned`, spelled the way the wire spells it.
  *
  * `commands.rs` declares `keep_pinned: bool`, and Tauri presents command
- * arguments to JavaScript in camelCase — so the payload key is `keepPinned`. It is
+ * arguments to JavaScript in camelCase, so the payload key is `keepPinned`. It is
  * also **required**: no `Option`, no `#[serde(default)]`. Getting either wrong
  * means a Clear that rejects against the real binary, and the failure mode of
  * "guess a default" is destroying a user's named credentials, so this is pinned
@@ -31,7 +31,7 @@ describe('clearHistory', () => {
 
   it('resolves to what the store removed and how much of it ⌘Z can put back', async () => {
     // A bare count used to be the whole answer. With DIBS-M55 a clear is held for the
-    // user's window, and only the store knows how much of it — hidden clips are not.
+    // user's window, and only the store knows how much of it, hidden clips are not.
     fake.clips = [
       makeClip({ id: 'a' }),
       makeClip({ id: 'b' }),
@@ -72,7 +72,7 @@ describe('appInfo', () => {
   it('reports the build and what the store holds', async () => {
     fake.clips = [makeClip(), makeClip()];
     // Seven fields, and `toEqual` rather than a field-by-field check so that an eighth
-    // added to `AppInfo` in Rust fails here until this side knows about it — which is how
+    // added to `AppInfo` in Rust fails here until this side knows about it, which is how
     // `logPath` and `totalBytes` arrived. `version` names the release and is the same in every
     // build; `buildLabel` and `builtAt` are what tell two builds of `0.1.0` apart
     // (`ipc::commands::build_label`); `logPath` is the file a bug report needs. `totalBytes`
@@ -99,7 +99,7 @@ describe('appInfo', () => {
  *
  * `clipImage` can return `null` on a build without `get_clip_image`, because the
  * caller draws the same placeholder either way. A Preferences button that does
- * nothing has no such equivalent — and an unreachable Settings window is the exact
+ * nothing has no such equivalent, and an unreachable Settings window is the exact
  * failure that ⌘, and this bar exist to prevent, so it is the last thing that
  * should fail silently.
  */

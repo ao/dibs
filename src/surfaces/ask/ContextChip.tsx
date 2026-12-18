@@ -14,7 +14,7 @@ export interface ContextChipProps {
  * This is the whole privacy contract made visible: text from another app is
  * about to be handed to a third party, so it is shown, counted, and removable
  * with one key before that happens. It renders unconditionally whenever a
- * selection is attached — there is no compact mode and no auto-hide, because
+ * selection is attached, there is no compact mode and no auto-hide, because
  * every such affordance is a way for context to travel unnoticed.
  *
  * The count is the *sent* count, and expanding shows the *sent* text, so a

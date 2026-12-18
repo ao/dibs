@@ -1,5 +1,5 @@
 /**
- * Settings › Ask's provider list — the user's report, verbatim: "once i have setup a model,
+ * Settings › Ask's provider list, the user's report, verbatim: "once i have setup a model,
  * say gemini for example, i can't see that i have an api key setup or not, also i can't toggle
  * to other providers and see what is configured or not".
  *
@@ -41,7 +41,7 @@ const MODELS: Record<string, AiModelInfo[]> = {
 };
 
 /**
- * Amazon Bedrock as `ai/service.rs` would report it, or `null` to leave it out — the tests
+ * Amazon Bedrock as `ai/service.rs` would report it, or `null` to leave it out, the tests
  * written before it existed list four providers, and their arrow-key walks end at the fourth.
  */
 let bedrock: { profile: string; found: boolean; chosen: boolean } | null;
@@ -85,7 +85,7 @@ let keys: Set<string>;
 let geminiError: string | null;
 let listFails: string | null;
 let calls: { cmd: string; args: Record<string, unknown> }[];
-/** While set, a command answers only on `release(cmd)` — a slow endpoint, a slow Keychain. */
+/** While set, a command answers only on `release(cmd)`, a slow endpoint, a slow Keychain. */
 let holding: Set<string>;
 let held: Map<string, (() => void)[]>;
 function hold<T>(cmd: string, answer: () => T): Promise<T> {
@@ -214,10 +214,10 @@ function row(name: string): HTMLElement {
   return found;
 }
 
-describe('Settings › Ask — what each provider has', () => {
+describe('Settings › Ask: what each provider has', () => {
   it('lists the providers for Settings while it is on screen, and for Ask again once it is not', async () => {
     // Settings › Ask is Bedrock's settings: its row says whether the AWS profile exists, so Rust
-    // may read `~/.aws` for it here — and only here, while Bedrock is not the provider in use.
+    // may read `~/.aws` for it here, and only here, while Bedrock is not the provider in use.
     const { unmount } = render(<Harness initial={{ 'ai.defaultProvider': 'anthropic', 'ai.defaultModel': '' }} onChange={vi.fn()} />);
     await screen.findByText('Anthropic');
     expect(called('list_ai_providers').map((c) => c.args)).toEqual([{ forSettings: true }]);
@@ -227,10 +227,10 @@ describe('Settings › Ask — what each provider has', () => {
     expect(called('list_ai_providers').at(-1)?.args).toEqual({ forSettings: false });
   });
 
-  it('reads for Settings only while the pane is on screen — not after the panel hides with it mounted (#8)', async () => {
+  it('reads for Settings only while the pane is on screen, not after the panel hides with it mounted (#8)', async () => {
     // The bug hunt's #8: the pane stays mounted across a hide (a permission request hides every
-    // panel and promises the pane is still there), and its count of "Settings open" stayed raised
-    // — so a key change heard while hidden re-read Bedrock's `~/.aws` for nobody.
+    // panel and promises the pane is still there), and its count of "Settings open" stayed raised,
+    // so a key change heard while hidden re-read Bedrock's `~/.aws` for nobody.
     render(<Harness initial={{ 'ai.defaultProvider': 'anthropic', 'ai.defaultModel': '' }} onChange={vi.fn()} />);
     await screen.findByText('Anthropic');
 
@@ -306,7 +306,7 @@ describe('Settings › Ask — what each provider has', () => {
 
   it('keeps a saved key when a slower, older reload lands after it', async () => {
     // The review's repro: the URL moved to a host that never answers promptly, then an OpenAI
-    // key was added. The row said "Key saved" — and then the endpoint's reload, asked before
+    // key was added. The row said "Key saved", and then the endpoint's reload, asked before
     // the key existed, landed and put "No key" back.
     const { user } = await renderList();
     holding.add('list_ai_providers');
@@ -335,7 +335,7 @@ describe('Settings › Ask — what each provider has', () => {
   });
 });
 
-describe('Settings › Ask — choosing the provider', () => {
+describe('Settings › Ask: choosing the provider', () => {
   it('marks the provider in use as the checked one of a radio group', async () => {
     await renderList();
     const group = screen.getByRole('radiogroup', { name: 'Provider Ask uses' });
@@ -372,7 +372,7 @@ describe('Settings › Ask — choosing the provider', () => {
   it('says what Ask uses while the chosen provider has no key', async () => {
     // `resolveChoice` falls back to a provider that can answer, and a row saying "In use"
     // over a provider Ask is not using would be the control that lies. From 0.3.0 the fallback
-    // is the provider on this Mac — the local OpenAI-compatible server here — before Anthropic,
+    // is the provider on this Mac, the local OpenAI-compatible server here, before Anthropic,
     // which has a key: adding a key never moves questions off the Mac (`resolveChoice`).
     await renderList({ 'ai.defaultProvider': 'openai' });
     expect(row('OpenAI')).toHaveTextContent('Add a key to use OpenAI. Until then Ask uses OpenAI-compatible.');
@@ -389,7 +389,7 @@ describe('Settings › Ask — choosing the provider', () => {
   });
 });
 
-describe('Settings › Ask — the model', () => {
+describe('Settings › Ask: the model', () => {
   it('offers the chosen provider’s own models, and Dibs’s pick first', async () => {
     const { user, onChange } = await renderList();
     const select = within(row('Anthropic')).getByRole('combobox', { name: 'Model' });
@@ -416,7 +416,7 @@ describe('Settings › Ask — the model', () => {
   });
 });
 
-describe('Settings › Ask — keys', () => {
+describe('Settings › Ask: keys', () => {
   it('adds a key inline, never showing it, and says it is saved', async () => {
     const { user } = await renderList();
     await user.click(screen.getByRole('button', { name: 'Add key for OpenAI' }));
@@ -487,8 +487,8 @@ describe('Settings › Ask — keys', () => {
 
   it('never lets the press that asked also answer: the confirmation mounts fresh, on Cancel', async () => {
     // The review's repro: React reused the focused "Remove key" button as the confirmation's
-    // "Remove", so focus sat on the destructive button and ↵ ↵ — or a double click, or a held
-    // key's auto-repeat — removed the key without anyone having read the question.
+    // "Remove", so focus sat on the destructive button and ↵ ↵, or a double click, or a held
+    // key's auto-repeat, removed the key without anyone having read the question.
     const { user } = await renderList();
     const removeKey = screen.getByRole('button', { name: 'Remove key for Anthropic' });
     removeKey.focus();
@@ -533,7 +533,7 @@ describe('Settings › Ask — keys', () => {
   });
 });
 
-describe('Settings › Ask — Amazon Bedrock', () => {
+describe('Settings › Ask: Amazon Bedrock', () => {
   // The user's request: "can we use AWS Bedrock for the 'ask'? and use keys or local profiles".
   const settings = { 'ai.bedrockProfile': 'example1', 'ai.bedrockRegion': '' };
 
@@ -585,7 +585,7 @@ describe('Settings › Ask — Amazon Bedrock', () => {
     // time: from a MutationObserver that sees the field arrive with the providers, which is
     // where `findByText` looks too. React yields after every commit (to let the page paint) and
     // runs that commit's passive effects in a later task, so a field that set its draft from the
-    // stored value in `useEffect` had that effect still to run when it was already on screen —
+    // stored value in `useEffect` had that effect still to run when it was already on screen,
     // and the clear made in that task was put back to `default` by it. The typing that followed
     // landed after `default`, and `defaultexample1` was saved. That is the flake the test above
     // showed under load, where the clear after `findByText` sometimes beat the effect.

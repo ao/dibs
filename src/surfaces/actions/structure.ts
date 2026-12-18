@@ -1,10 +1,10 @@
 /**
- * "Paste table as…" — the formats, and the views that name them.
+ * "Paste table as…", the formats, and the views that name them.
  *
  * Rust owns everything that decides: whether a clip is a table (`actions::structure::detect`),
  * what it converts to, and the paste itself (`ipc::commands::paste_structure`, which converts
  * again from the clip rather than taking text from here). This module is only the vocabulary
- * the panel needs to draw the choice — and it is pure, so the choice is a table of assertions.
+ * the panel needs to draw the choice, and it is pure, so the choice is a table of assertions.
  *
  * ## The views
  *
@@ -20,14 +20,14 @@ export interface StructureFormatInfo {
   readonly format: StructureFormat;
   /** The tab's label. Short: six of them share one row. */
   readonly label: string;
-  /** The verb that copies the table in this format as a new clip — `structure.copy*`. */
+  /** The verb that copies the table in this format as a new clip: `structure.copy*`. */
   readonly copyVerb: string;
 }
 
 const MARKDOWN: StructureFormatInfo = { format: 'markdown', label: 'Markdown', copyVerb: 'structure.copyMarkdown' };
 
 /**
- * The verb whose `applies_to` decides whether a clip is a table — what ⌥↵ asks Rust before it
+ * The verb whose `applies_to` decides whether a clip is a table, what ⌥↵ asks Rust before it
  * opens the preview, so the chord respects the same judgement the → panel does.
  */
 export const PASTE_AS_VERB = 'structure.pasteAs';
@@ -44,7 +44,7 @@ export const STRUCTURE_FORMATS: readonly StructureFormatInfo[] = [
 
 /**
  * The format a view opens on: `'markdown'` for `structure:markdown`, `null` for plain
- * `structure` (the caller's choice — the last one used), and `undefined` for a view that is
+ * `structure` (the caller's choice, the last one used), and `undefined` for a view that is
  * not this module's, which the panel hands on to its host.
  *
  * An unknown suffix is `null` rather than `undefined`: a backend one version ahead may name a
@@ -58,7 +58,7 @@ export function structureView(view: string): StructureFormat | null | undefined 
   return STRUCTURE_FORMATS.find((f) => f.format === name)?.format ?? null;
 }
 
-/** The format `delta` steps from `format`, wrapping — what ← and → do. */
+/** The format `delta` steps from `format`, wrapping, what ← and → do. */
 export function stepFormat(format: StructureFormat, delta: number): StructureFormat {
   const at = STRUCTURE_FORMATS.findIndex((f) => f.format === format);
   const n = STRUCTURE_FORMATS.length;
@@ -82,7 +82,7 @@ const SOURCES: Readonly<Record<string, string>> = {
   image: 'an image',
 };
 
-/** "12 rows × 3 columns, from CSV" — the shape line over the preview. */
+/** "12 rows × 3 columns, from CSV", the shape line over the preview. */
 export function describeShape(rows: number, columns: number, source: string): string {
   const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
   const from = SOURCES[source];
@@ -91,7 +91,7 @@ export function describeShape(rows: number, columns: number, source: string): st
 
 /**
  * The format the plain `structure` view opens on: the one last pasted in this session, so a
- * user who pastes CSV every time is not walked past Markdown every time. Not persisted —
+ * user who pastes CSV every time is not walked past Markdown every time. Not persisted,
  * a preference would need a schema entry, and a session's habit is enough to save the step.
  */
 let lastPasted: StructureFormat = 'markdown';

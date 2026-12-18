@@ -1,6 +1,6 @@
 /**
  * ⌘Y's delete: the user's own delete chord (`hotkey.delete`, ⌥⌫ as shipped) on a row, with the
- * search field empty, asks in the footer, and ↵ deletes — for good, which the footer says
+ * search field empty, asks in the footer, and ↵ deletes, for good, which the footer says
  * (AGENTS.md §1.2). Not a second ⌥⌫: that is the field's own word-delete, and two of them in a
  * row is an edit, not a yes (REVIEW I2). Each test names a way a delete could happen that the user
  * did not mean.
@@ -90,7 +90,7 @@ describe('⌘Y’s delete', () => {
   it('a ⌥⌫ that just emptied the field is followed by one that asks nothing', () => {
     // REREVIEW N2: type "nspanel", ⌥⌫ deletes the word, a second ⌥⌫ from habit armed the top row,
     // and the ↵ meant to open it deleted it. The chord asks only if the field was already empty at
-    // the key before it — and the ⌥ pressed again for it is not a key that counts.
+    // the key before it, and the ⌥ pressed again for it is not a key that counts.
     const { field, press, enter, onDelete, onResume } = renderPanel();
     fireEvent.change(field, { target: { value: 'nspanel' } });
     expect(press()).toBe(true);

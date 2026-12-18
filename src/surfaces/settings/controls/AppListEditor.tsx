@@ -1,5 +1,5 @@
 /**
- * A list of applications — `clipboard.ignoredApps` and `sync.excludeApps` — by name and icon.
+ * A list of applications, `clipboard.ignoredApps` and `sync.excludeApps`, by name and icon.
  *
  * Both settings store bundle ids (`com.apple.Terminal`), which capture and sync compare, and a
  * person knows an application by its name. So the list shows each stored id as the application
@@ -7,8 +7,8 @@
  * few letters and choose one, or ↵ for the one that matches. What is stored is still the id, so
  * nothing about the setting changed.
  *
- * An id no application here declares — an app on another Mac, one since removed, one typed by
- * hand — is shown as the id itself, and can still be typed: anything without a space and with a
+ * An id no application here declares, an app on another Mac, one since removed, one typed by
+ * hand, is shown as the id itself, and can still be typed: anything without a space and with a
  * dot in it is taken as a bundle id when no application here matches.
  *
  * - **↵ is the user's, not the input method's** (`isImeKeystroke`), and a held ↵ adds once.

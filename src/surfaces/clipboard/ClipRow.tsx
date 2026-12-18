@@ -1,8 +1,8 @@
 /**
  * One clipboard row, one line tall.
  *
- * Not "44px" as this said: the height is `textMetrics(appearance.textSize).rowHeight` — 36px
- * at the shipped default — and a literal here is a second source of truth for a number that
+ * Not "44px" as this said: the height is `textMetrics(appearance.textSize).rowHeight`, 36px
+ * at the shipped default, and a literal here is a second source of truth for a number that
  * `textMetrics` exists to own (§2, "one number, one home").
  *
  * Density is the feature (§15.4): the row is a single line, and every affordance
@@ -16,12 +16,12 @@
  *
  * - **The ★ toggle** is the mouse half of `hotkey.pin`. It is the last thing on
  *   the row, so it is in the same place on every row, and it is only *visible*
- *   on the hovered or selected row unless the clip is already pinned — a star on
+ *   on the hovered or selected row unless the clip is already pinned, a star on
  *   all twenty rows at once is noise, and a star that only appears on hover is
  *   how every list of this shape works.
  * - **The name**, when the clip has one, is the row's headline and the raw text
  *   drops to a muted secondary. That is the whole point of naming: "Prod deploy
- *   token" instead of forty characters of base64. It is *not* `pinAlias` — see
+ *   token" instead of forty characters of base64. It is *not* `pinAlias`, see
  *   `clipLabel` in `format.ts` for why that field cannot carry a name.
  */
 import type { MouseEvent } from 'react';
@@ -61,7 +61,7 @@ export interface ClipRowProps {
   /** `⌥N`-style label for the rename control's tooltip. */
   renameAcceleratorLabel: string;
   /**
-   * This clip's 1-based place in the stack, or `null` when it is not marked —
+   * This clip's 1-based place in the stack, or `null` when it is not marked:
    * `stackBadge` in `actions/stackView.ts`.
    */
   stackPosition: number | null;
@@ -109,7 +109,7 @@ export function ClipRow({
         />
       </span>
 
-      {/* The page it came from — nothing for a clip with none, or a hidden one (`recall.ts`). */}
+      {/* The page it came from, nothing for a clip with none, or a hidden one (`recall.ts`). */}
       <SourceHost clip={clip} />
 
       <Trailing
@@ -145,7 +145,7 @@ function Leading({ clip }: { clip: Clip }) {
       return (
         // Inside `dibs-row-kind`, the one leading slot (`--dibs-icon`), so a colour clip
         // starts its title in the same column a text clip does. The swatch itself is
-        // the one colour in the surface that is data rather than a token — it *is*
+        // the one colour in the surface that is data rather than a token, it *is*
         // the clip's content. Validated against an allowlist in `parseCssColor`
         // before it reaches the style attribute.
         <span className="dibs-row-kind">
@@ -183,7 +183,7 @@ function Body({ clip, spans, labelSpans, styles, showSpecialSymbols }: BodyProps
   // A secret shows its name and a mask, and never `Content`.
   //
   // Rust has already replaced `previewText` with the name, so `Content` would render the
-  // name a second time — but the reason this branch exists rather than relying on that is
+  // name a second time, but the reason this branch exists rather than relying on that is
   // that it must not be possible to *fix* the duplication by putting the text back. The
   // mask is the visible promise; the empty preview is what keeps the promise true.
   if (clipSecret(clip)) {
@@ -223,7 +223,7 @@ function Body({ clip, spans, labelSpans, styles, showSpecialSymbols }: BodyProps
             showSpecialSymbols={false}
           />
         </span>
-        {/* The raw content still has to be *there* — a name that hid the clip
+        {/* The raw content still has to be *there*, a name that hid the clip
             would make two differently-named copies of the same token
             indistinguishable, and you would have no way to check you named the
             right one. Muted and second, not gone. */}
@@ -346,7 +346,7 @@ function Trailing({
 
       <span className="dibs-hub-meta dibs-hub-when">{formatRelative(clip.lastCopiedAt)}</span>
 
-      {/* A shortcut *hint*, not pin state — the ★ below carries the state. Only
+      {/* A shortcut *hint*, not pin state, the ★ below carries the state. Only
           drawn when an alias exists, because "⚲" next to a filled star said the
           same thing twice. */}
       {clip.pinAlias !== null && clip.pinAlias.length === 1 && (

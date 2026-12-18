@@ -1,5 +1,5 @@
 /**
- * The harness's file system refuses what Rust refuses — so a panel that passes in `dev:web`
+ * The harness's file system refuses what Rust refuses, so a panel that passes in `dev:web`
  * cannot be one the binary rejects. Each refusal here has its Rust twin named beside it.
  */
 import { beforeEach, describe, expect, it } from 'vitest';

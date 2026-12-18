@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import type { PrivacyFacts } from '@dibs/api';
 import { invoke } from '../../ipc/client';
 
-/** The facts, or the reason they could not be read — never nothing (AGENTS.md §1.1). */
+/** The facts, or the reason they could not be read, never nothing (AGENTS.md §1.1). */
 export type PrivacyFactsState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly facts: PrivacyFacts }

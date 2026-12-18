@@ -7,13 +7,13 @@
  *
  * The count lives in one place on purpose. It used to read "38 settings today"
  * here and in four other files in this directory, and all five were stale
- * against a schema that now ships 56 — one derived number restated five times,
+ * against a schema that now ships 56, one derived number restated five times,
  * which is the failure the spec suite calls §11.71. `src-tauri/src/settings/schema.rs`
  * is the source; `src/fixtures/settings-schema.json` is generated from it and
  * `npm run check:contracts` fails if the two disagree.
  * Adding a preference is an appended `SettingDef` in
  * `src-tauri/src/settings/schema.rs` and nothing else. Adding a *kind* is one
- * new branch here plus one component — which has happened seven times and will
+ * new branch here plus one component, which has happened seven times and will
  * happen rarely.
  *
  * The switch is exhaustive over `SettingKind`, so a new kind in Rust plus a
@@ -35,7 +35,7 @@ const SYNCED_SETTINGS = 'sync.settings';
 
 /**
  * The shipped default as a "No limit" field's placeholder: the number in the field's
- * own unit, and — for a byte budget — the size Settings shows under it, because
+ * own unit, and, for a byte budget, the size Settings shows under it, because
  * "2147483648" alone reads as nothing.
  */
 function limitedPlaceholder(def: SettingDef): string | undefined {
@@ -69,13 +69,13 @@ export interface SettingControlProps {
    * A control's complaint about the value just entered, for the row to render.
    *
    * Optional because only `hotkey` raises one, and because a caller rendering a
-   * control in isolation — the tests here, a future preview — has no row to
+   * control in isolation, the tests here, a future preview, has no row to
    * render it in. The fallback is silence rather than a throw: a missing handler
    * should cost the message, not the control.
    */
   onMessage?: ((message: string | null) => void) | undefined;
   /**
-   * The whole schema, for a control that names other settings — `sync.settings`'s checklist.
+   * The whole schema, for a control that names other settings: `sync.settings`'s checklist.
    * Without it that setting falls back to the generic list editor.
    */
   defs?: readonly SettingDef[] | undefined;

@@ -203,7 +203,7 @@
   color: var(--dibs-fg-muted);
 }
 
-/* A chip Rust would not read: struck through, with its reason beside it — not silently missing. */
+/* A chip Rust would not read: struck through, with its reason beside it, not silently missing. */
 .dibs-hub-fieldcard-chip[data-refused] .dibs-hub-fieldcard-chipsource {
   text-decoration: line-through;
   color: var(--dibs-fg-muted);

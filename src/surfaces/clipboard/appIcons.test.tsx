@@ -1,5 +1,5 @@
 /**
- * Real application icons in the launcher's rows — "the applications in the list of
+ * Real application icons in the launcher's rows: "the applications in the list of
  * launcher items should show their icons".
  *
  * Asserted through the assembled surface rather than against `AppIcon` directly, because
@@ -48,7 +48,7 @@ function appRow(title: string): HTMLElement {
 }
 
 /**
- * The leading slot's contents — `--dibs-icon`, the one column every row kind shares.
+ * The leading slot's contents: `--dibs-icon`, the one column every row kind shares.
  *
  * Typed `Element` rather than `HTMLElement` on purpose, and it cost a red run to find out:
  * an `<svg>` in the DOM is an `SVGElement`, which is **not** an `HTMLElement`, so an
@@ -73,7 +73,7 @@ describe('an application row before its icon arrives', () => {
     expect(slack.tagName.toLowerCase()).toBe('svg');
     // The same class the picture carries. This is the whole no-layout-shift claim: one CSS
     // rule sizes both marks, so the swap cannot resize the row. Asserted on the element
-    // because jsdom applies no stylesheet — the rule itself is pinned by `the one CSS rule`
+    // because jsdom applies no stylesheet, the rule itself is pinned by `the one CSS rule`
     // test below, which reads `clipboard.css` across a file boundary.
     expect(slack.getAttribute('class')).toBe('dibs-hub-appicon');
   });
@@ -133,7 +133,7 @@ describe('an application row once its icon arrives', () => {
 
 describe('an icon that cannot be produced', () => {
   it('leaves the row and the list intact', async () => {
-    // Safari has a picture, Slack does not — the mixed case, because a list where one
+    // Safari has a picture, Slack does not, the mixed case, because a list where one
     // failure takes the others with it is the failure that matters. `s` rather than `sa`
     // because the double matches on substring and only Safari contains `sa`.
     fake.appIcons = { 'app.safari': A_REAL_PNG };
@@ -170,7 +170,7 @@ describe('an icon that cannot be produced', () => {
 // The stylesheet, read as text.
 //
 // jsdom applies no stylesheet, so no rendered assertion above can see a size. The
-// no-layout-shift claim is a claim about CSS and has to be asserted against the CSS —
+// no-layout-shift claim is a claim about CSS and has to be asserted against the CSS,
 // across a file boundary, because an assertion that reads the file it is written in would
 // match its own text. The mechanics (and the three ways reading it fails quietly) are
 // documented at length in `FooterActions.test.tsx`.
@@ -212,13 +212,13 @@ function declarations(css: string, selector: string): string | null {
  * `inline-size: 100%`, and that is how the block axis came to be wrong in a change whose
  * one claim was that it could not be: the fallback is an `<svg>`, so `tokens.css`'s
  * `.dibs-row-kind > svg { block-size: var(--dibs-icon-glyph) }` went on applying to it
- * unopposed while the `<img>` — matched by no `svg` rule — took its height from
+ * unopposed while the `<img>`, matched by no `svg` rule, took its height from
  * `aspect-ratio`. Two different boxes, one per mark, which is the exact regression the
  * comment above the rule says is "the obvious version of this bug". **A text read cannot
  * see a cascade, and the cascade is where this property lives.**
  *
- * jsdom does not resolve `var()` — `getComputedStyle` hands back the literal
- * `var(--dibs-icon)` — but it *does* apply both stylesheets, with specificity, which is the
+ * jsdom does not resolve `var()`, `getComputedStyle` hands back the literal
+ * `var(--dibs-icon)`, but it *does* apply both stylesheets, with specificity, which is the
  * part that was broken. So these assertions compare the two marks against **each other**:
  * whatever the box is, both have to compute the same one. That is the guarantee, stated
  * as a guarantee, and it fails for either half of the defect.
@@ -258,10 +258,10 @@ describe('the box both marks share', () => {
     // ── The positive control, and it has to come first ──────────────────────────
     // An ordinary line glyph in the slot still takes `--dibs-icon-glyph` on BOTH axes. This
     // proves two things at once that the assertions below depend on: `tokens.css` really
-    // was parsed and applied, and its `svg` rule really does reach into this slot — so
+    // was parsed and applied, and its `svg` rule really does reach into this slot, so
     // when the two marks agree, it is because `clipboard.css` overrode it and not because
     // nothing was loaded.
-    expect(line.inlineSize, 'tokens.css did not apply — the rest is vacuous').toBe(
+    expect(line.inlineSize, 'tokens.css did not apply: the rest is vacuous').toBe(
       'var(--dibs-icon-glyph)',
     );
     expect(line.blockSize).toBe('var(--dibs-icon-glyph)');
@@ -284,7 +284,7 @@ describe('the box both marks share', () => {
     // `inline-size: 100%; block-size: 100%` makes every assertion above pass: both marks
     // compute `100%`, they agree, and `'100%' === '100%'` is square. In a real browser it
     // is broken. `.dibs-row` is `display:flex; align-items:center`, so `.dibs-row-kind` is a
-    // flex item whose cross size is content-based and therefore INDEFINITE — a percentage
+    // flex item whose cross size is content-based and therefore INDEFINITE, a percentage
     // `block-size` against an indefinite containing block degrades to `auto`, leaving the
     // `<img>` at its intrinsic edge (72 px) inside a ~21 px slot. jsdom resolves the
     // percentage happily and reports agreement, so only this assertion catches it.
@@ -297,7 +297,7 @@ describe('the box both marks share', () => {
 
     // ── The deliberate divergence, recorded so it cannot happen silently ────────
     // An application's artwork is NOT a line glyph: it fills the slot, like `.dibs-hub-swatch`
-    // and `.dibs-hub-thumb` — marks that *are* the content. That is a real departure from
+    // and `.dibs-hub-thumb`, marks that *are* the content. That is a real departure from
     // `tokens.css`'s "drawn at its own size and centred in the slot" rule, and the reason
     // it is asserted here is that neither mark would look wrong on its own; only the
     // comparison shows the choice was made. Drawn at `--dibs-icon-glyph` a real icon is

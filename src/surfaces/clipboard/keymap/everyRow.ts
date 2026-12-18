@@ -1,6 +1,6 @@
 /**
  * The keys every row of All answers the same way, for the Help sheet: the chords `onMixedKeyDown`
- * gives every row, each with the matcher that keymap asks — so the sheet cannot name a key the
+ * gives every row, each with the matcher that keymap asks, so the sheet cannot name a key the
  * keymap does not answer, and a key the keymap answers is not missing from the sheet.
  *
  * Before this, "Keys on every row" listed the one-key AI verbs and nothing else: ⌘↵, ⌘Z and
@@ -21,7 +21,7 @@ export interface EveryRowKey {
   readonly label: string;
   /** The line it is printed on: every row's, or the AI verbs'. */
   readonly group: 'any' | 'ai';
-  /** Whether this keystroke is the key — the keymap's own test. */
+  /** Whether this keystroke is the key, the keymap's own test. */
   readonly matches: (event: KeyboardEvent) => boolean;
 }
 

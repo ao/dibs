@@ -5,7 +5,7 @@
  * of it off.
  *
  * Over `testing.ts` with `fake.settingsPanes.live`, which answers from the harness's small
- * catalogue (`ipc/mockSettingsPanes.ts`) — Rust's own rules are `tests/settings_panes_*.rs`'.
+ * catalogue (`ipc/mockSettingsPanes.ts`): Rust's own rules are `tests/settings_panes_*.rs`'.
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -34,7 +34,7 @@ function searchField(): HTMLInputElement {
   return screen.getByLabelText('Search everything') as HTMLInputElement;
 }
 
-/** The System Settings rows on screen — not the Ask row every scope keeps last. */
+/** The System Settings rows on screen, not the Ask row every scope keeps last. */
 function paneRows(): HTMLElement[] {
   return screen.queryAllByRole('option').filter((row) => row.getAttribute('data-type') === 'settingsPane');
 }
@@ -105,7 +105,7 @@ describe('System Settings in the window', () => {
     await waitFor(() => expect(paneRows().some((o) => o.textContent?.includes('Wi‑Fi'))).toBe(true));
   });
 
-  it('⌘C copies the row’s link through Rust — the page never sees it', async () => {
+  it('⌘C copies the row’s link through Rust, the page never sees it', async () => {
     const user = await renderHub();
     await user.type(searchField(), 'full disk');
     await waitFor(() => expect(selectedRow()).toHaveTextContent('Full Disk Access'));
@@ -134,7 +134,7 @@ describe('System Settings in the window', () => {
     expect(callsTo('hide_surface')).toHaveLength(0);
   });
 
-  it('switched off, nothing is offered — and @settings says where to switch it on', async () => {
+  it('switched off, nothing is offered, and @settings says where to switch it on', async () => {
     fake.settings = { ...defaultFakeSettings(), 'launcher.systemSettings': false };
     const user = await renderHub();
     await user.type(searchField(), 'display');

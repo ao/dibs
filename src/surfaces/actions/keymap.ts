@@ -17,7 +17,7 @@
  * ## Why `event.code`
  *
  * On macOS `⌥`-chords compose: `⌥V` produces `key === '√'`, not `'v'`. Matching
- * on `key` would make `⌥⌘V` — the join binding — silently fail on the only
+ * on `key` would make `⌥⌘V`, the join binding, silently fail on the only
  * platform Dibs ships. `code` is the physical key. This is the same reasoning,
  * and the same `matchesChord`, that the clipboard panel uses; it is imported
  * rather than reimplemented so a rebind behaves identically in both panels.
@@ -30,18 +30,18 @@ export type ActionIntent =
   | 'toggle'
   /** Esc. Layered by the caller: clear the stack if there is one, else close. */
   | 'escape'
-  /** `⇥` — mark or unmark the selected clip. */
+  /** `⇥`: mark or unmark the selected clip. */
   | 'mark'
-  /** `⌥⌘V` — join the stack with the separator and paste the result. */
+  /** `⌥⌘V`: join the stack with the separator and paste the result. */
   | 'join'
-  /** `⌘⇧V` — paste the next item in the stack. */
+  /** `⌘⇧V`: paste the next item in the stack. */
   | 'drainNext'
   /**
-   * `←` — leave the panel and go back to whatever opened it.
+   * `←`: leave the panel and go back to whatever opened it.
    *
    * The return half of `→`'s verb-object gesture: `→` picks a verb for the
    * selected clip, `←` gives up on picking one. Distinct from `escape` on
-   * purpose — `escape` is *layered* and clears an armed stack before it closes
+   * purpose: `escape` is *layered* and clears an armed stack before it closes
    * anything, whereas nothing about "go back" implies "discard my marks".
    */
   | 'back';
@@ -58,7 +58,7 @@ export interface ActionChords {
  * Parse the chords out of a settings map.
  *
  * A key that fails to parse yields `null`, which `matchesChord` treats as "never
- * fires" — an unbound or mistyped accelerator disables its binding instead of
+ * fires", an unbound or mistyped accelerator disables its binding instead of
  * matching everything.
  */
 export function actionChords(raw: Readonly<Record<string, unknown>>): ActionChords {
@@ -84,7 +84,7 @@ export function intentFor(
    * Whether the panel's filter is empty, which is what decides `←`.
    *
    * Passed in rather than read from the DOM because this function is pure and
-   * its tests depend on that — and because the panel already holds the filter as
+   * its tests depend on that, and because the panel already holds the filter as
    * state, so the DOM would be a second source of truth for it.
    */
   filterIsEmpty = false,

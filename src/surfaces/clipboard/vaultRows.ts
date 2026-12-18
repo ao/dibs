@@ -1,6 +1,6 @@
 /**
  * Notes mode (⌘4) with a vault: Dibs's own notes, then the vault's, as one list with two
- * groups — the same flattening the mixed list uses, so ↓ walks out of one into the other and
+ * groups, the same flattening the mixed list uses, so ↓ walks out of one into the other and
  * the selection stays one number.
  *
  * Without vault rows Notes mode keeps its own `NoteList` (pin stars, the empty state with

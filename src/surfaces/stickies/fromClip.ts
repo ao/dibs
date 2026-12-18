@@ -1,11 +1,11 @@
 /**
- * "Make a note" and "Make a sticky" on a clip — the hub's half (`src-tauri/src/stickies/from_clip.rs`
+ * "Make a note" and "Make a sticky" on a clip, the hub's half (`src-tauri/src/stickies/from_clip.rs`
  * has the verbs and the write).
  *
- * The verb names a view; this makes the note from the clip — Rust reads the clip by id and
- * refuses a hidden one — then opens it in Notes ("Make a note") or leaves Rust to open its sticky
+ * The verb names a view; this makes the note from the clip, Rust reads the clip by id and
+ * refuses a hidden one, then opens it in Notes ("Make a note") or leaves Rust to open its sticky
  * ("Make a sticky", on top, without the keyboard, so the hub stays in front with the toast). The
- * toast names the note and offers Undo, which deletes it and closes its sticky — unless the note
+ * toast names the note and offers Undo, which deletes it and closes its sticky, unless the note
  * was written since, when Rust refuses and says so: an Undo never takes words the user typed.
  *
  * **Once per ↵.** A second ↵ or click while the first is with Rust makes nothing more, and Undo
@@ -34,12 +34,12 @@ export interface FromClipHost {
     /** How long it stays up; the toast's own default when absent. */
     durationMs?: number,
   ) => void;
-  /** The hub editor's pending save, written now — `null` once saved, or with no editor open. */
+  /** The hub editor's pending save, written now: `null` once saved, or with no editor open. */
   readonly flushEditor: () => Promise<string | null>;
   /** Close the hub's editor if it has note `id` open. */
   readonly closeEditor: (id: string) => void;
   /**
-   * What the hub is showing now — its mode, its field's text, the note in its editor — as one
+   * What the hub is showing now, its mode, its field's text, the note in its editor, as one
    * string, compared and never read: a note made seconds after its verb ran (a picture's text,
    * `../clipboard/imageText.ts`) opens in Notes only if this has not changed since.
    */
@@ -65,11 +65,11 @@ export function makeFromClip(view: string, clipId: string, host: FromClipHost): 
 }
 
 /**
- * A note Rust has just made of a clip — its text, or a picture's (`../clipboard/imageText.ts`):
+ * A note Rust has just made of a clip, its text, or a picture's (`../clipboard/imageText.ts`):
  * opened in Notes unless it is a sticky's, and the toast that names it and offers Undo, which runs
  * once however often it is clicked.
  *
- * `openHere: false` — the hub moved on while Rust worked, the user typing or elsewhere: the note is
+ * `openHere: false`: the hub moved on while Rust worked, the user typing or elsewhere: the note is
  * not pulled up over what they are doing (the re-check of img-text, #5). The toast offers "Open"
  * instead, which opens it in Notes; the note is kept, and deleted from Notes like any other.
  */
@@ -96,7 +96,7 @@ function undo(note: Note, name: string, sticky: boolean, host: FromClipHost): vo
   // What the open editor holds is written first, so words typed into the new note count as a
   // change and Undo leaves them (Rust's refusal names the note). Words it could not write are on
   // screen only: the take-back is refused, saying why, never run under them (the re-check of st040,
-  // PROBE-4). A sticky's own are its page's to write — Rust asks it (`note_from_clip_undo`).
+  // PROBE-4). A sticky's own are its page's to write: Rust asks it (`note_from_clip_undo`).
   host
     .flushEditor()
     .then((unsaved) => {

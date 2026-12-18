@@ -1,5 +1,5 @@
 /**
- * The provider and model saved for Ask — and nothing else — or why there is none: what the
+ * The provider and model saved for Ask, and nothing else, or why there is none: what the
  * field's ⌘↵ card (`clipboard/useFieldAsk.ts`) and the `!` scope's ⌘↵ (`clipboard/shell/
  * useShellAsk.ts`) send with. Never a fallback to whichever provider has a key: the user chose
  * one provider for Ask, and a question asked from anywhere goes there or nowhere.
@@ -42,7 +42,7 @@ export function savedChoice(
       ? say(`${gate.providerName} has no API key yet`, door.addKey)
       : { blocked: `${gate.providerName}: ${gate.message}` };
   }
-  // No model saved means the provider's own recommendation — what Ask itself sends then. A model
+  // No model saved means the provider's own recommendation, what Ask itself sends then. A model
   // saved and no longer offered is a choice that cannot be honoured, so it is not replaced.
   const model =
     savedModel === null ? recommendedModel(provider) : provider.models.find((m) => m.id === savedModel) ?? null;

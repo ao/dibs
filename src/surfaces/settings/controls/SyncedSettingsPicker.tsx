@@ -1,5 +1,5 @@
 /**
- * `sync.settings` — which settings sync — as a checklist of settings by their labels.
+ * `sync.settings`, which settings sync, as a checklist of settings by their labels.
  *
  * The setting stores setting keys, and nobody knows them: "Add an entry" asked for
  * `clipboard.searchMode`. This draws the same list as the settings it names, by the labels the
@@ -14,7 +14,7 @@
  *   syncs, stays in the stored list as it was.
  * - **"Use the defaults"** stores the schema's default, `local::DEFAULT_SYNCED_SETTINGS`.
  *
- * Folded by default to one line — how many sync — because the list is long (every setting that can
+ * Folded by default to one line, how many sync, because the list is long (every setting that can
  * sync), with a field that finds a setting by its label or section.
  */
 import { useMemo, useState } from 'react';

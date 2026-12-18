@@ -29,7 +29,7 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** A list of choices: ↑ ↓ move, ↵ chooses — focus stays on the buttons, as `PanelSheet` wants. */
+/** A list of choices: ↑ ↓ move, ↵ chooses, focus stays on the buttons, as `PanelSheet` wants. */
 function Choices<T>({
   items,
   label,
